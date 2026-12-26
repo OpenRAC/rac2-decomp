@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -30,9 +31,9 @@ extern HeroState g_hero_state;
 
 extern float g_fragment_fan_angle __attribute__((sda)); /* degrees */
 extern float g_fragment_jitter_range __attribute__((sda));
-extern int g_fragment_burst_param_a __attribute__((sda)); /* the alpha */
-extern int g_fragment_burst_param_b __attribute__((sda)); /* the colour */
-extern unsigned int g_fragment_color __attribute__((sda)); /* not a colour: the life in frames */
+extern int g_fragment_cloud_alpha __attribute__((sda)); /* the alpha */
+extern int g_fragment_cloud_color __attribute__((sda));
+extern unsigned int g_fragment_cloud_life __attribute__((sda)); /* in frames */
 extern float g_fragment_spawn_param_b __attribute__((sda)); /* what the speed is multiplied by each frame (assumed) */
 extern float g_fragment_speed_min __attribute__((sda)); /* units a second */
 extern float g_fragment_speed_max __attribute__((sda));
@@ -43,7 +44,7 @@ extern float g_fragment_spawn_param_a __attribute__((sda)); /* added to the size
 /* Turns vector around axis. */
 extern void math_build_axis_angle_quat(void *quaternion, void *axis, float angle);
 extern Particle *part_spawn_streak_effect(void *position, void *velocity);
-extern Particle *part_spawn_burst(void *position, void *velocity, unsigned int life, int alpha, int rgb,
+extern Particle *part_spawn_cloud(void *position, void *velocity, unsigned int life, int alpha, int rgb,
                                   int spin_speed, float size, float size_step, float velocity_scale,
                                   float up_speed, float carry);
 
@@ -110,14 +111,14 @@ void part_spawn_fragment_fan_and_smoke(Moby *moby)
                      math_random_float_range(g_fragment_speed_min * (1.0f / 60.0f),
                                              g_fragment_speed_max * (1.0f / 60.0f)));
         FastVecAdd(velocity, velocity, hero_velocity);
-        life = g_fragment_color;
+        life = g_fragment_cloud_life;
         spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         position[0] = origin[0] + math_random_signed_float_range(0.0f, g_fragment_jitter_range);
         position[1] = origin[1] + math_random_signed_float_range(0.0f, g_fragment_jitter_range);
         position[2] = origin[2] + math_random_signed_float_range(0.0f, g_fragment_jitter_range);
         size = math_random_float_range(g_fragment_size_min, g_fragment_size_max) * PARTICLE_SIZE_ONE;
         FastVecSub(position, position, velocity);
-        part_spawn_burst(position, velocity, life, g_fragment_burst_param_a, g_fragment_burst_param_b, spin_speed,
+        part_spawn_cloud(position, velocity, life, g_fragment_cloud_alpha, g_fragment_cloud_color, spin_speed,
                          size, g_fragment_spawn_param_a, g_fragment_spawn_param_b, 0.0f, 0.0f);
         if (math_fabs(angle) > 0.00001f) {
             math_build_axis_angle_quat(rotation, g_hero_state.aim, angle);

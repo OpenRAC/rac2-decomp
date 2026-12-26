@@ -7,28 +7,28 @@ typedef struct {
     char pad[0x140];
     float position[4];
 } EffectCamera;
-extern char g_scalar_transition_state[];
+extern char g_camera_l00_state[];
 typedef struct {
     char pad[0xD4];
     unsigned char *smoke;
     char padD8[0x98];
     unsigned char *flash;
 } EffectTextures;
-extern char g_effect_definitions[];
+extern char g_part_tex_l00_by_type[];
 extern float g_particle_effect_size_scale __attribute__((sda));
 extern float g_particle_effect_speed_scale __attribute__((sda));
 extern int g_particle_effect_texture __attribute__((sda));
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
 extern int math_random_int_range(int, int);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 extern char *part_spawn_fading_drift(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
@@ -75,18 +75,18 @@ void burst_particles_spawn_pal(char *object, char *unused)
             size = g_particle_effect_size_scale * state->scale * 210000.0f;
             speed = g_particle_effect_speed_scale * state->scale * 210000.0f;
             particle = part_spawn_gravity_fade(&velocity, g_default_vector, ((s32)(g_particle_effect_texture) * 5 + 2) / 6, 0xF78E38, 0, 100, 0, size, speed, 0.0f, 0);
-            if (particle) particle[2] = (((EffectTextures *)g_effect_definitions)->flash)[0];
+            if (particle) particle[2] = (((EffectTextures *)g_part_tex_l00_by_type)->flash)[0];
             particle = part_spawn_gravity_fade(&velocity, g_default_vector, ((s32)(g_particle_effect_texture) * 5 + 2) / 6, 0xF7, 0, 100, 0, size, speed, 0.0f, 0);
-            if (particle) particle[2] = (((EffectTextures *)g_effect_definitions)->flash)[0];
+            if (particle) particle[2] = (((EffectTextures *)g_part_tex_l00_by_type)->flash)[0];
             for (j = 0; j < 2; j++) {
                 char *particle;
                 particle = part_spawn_gravity_fade(&velocity, g_default_vector, ((s32)(g_particle_effect_texture) * 5 + 2) / 6, 0xF78E38, 0, 127, 0, size, speed, 0.0f, 0);
-                if (particle) particle[2] = (((EffectTextures *)g_effect_definitions)->flash)[5];
+                if (particle) particle[2] = (((EffectTextures *)g_part_tex_l00_by_type)->flash)[5];
             }
             for (j = 0; j < 2; j++) {
                 char *particle;
                 particle = part_spawn_gravity_fade(&velocity, g_default_vector, ((s32)(g_particle_effect_texture) * 5 + 2) / 6, 0xF78E38, 0, 127, 0, size, speed, 0.0f, 0);
-                if (particle) particle[2] = (((EffectTextures *)g_effect_definitions)->flash)[6];
+                if (particle) particle[2] = (((EffectTextures *)g_part_tex_l00_by_type)->flash)[6];
             }
         }
     }
@@ -96,8 +96,8 @@ void burst_particles_spawn_pal(char *object, char *unused)
             char *particle;
             float size, speed, angle, dir;
             int turn, life;
-            angle = mat_fast_helper_a(((EffectCamera *)g_scalar_transition_state)->position[0] - self->position.v[0],
-                                   ((EffectCamera *)g_scalar_transition_state)->position[1] - self->position.v[1]);
+            angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.v[0],
+                                   ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.v[1]);
             turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position.v[0] = self->position.v[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -106,14 +106,14 @@ void burst_particles_spawn_pal(char *object, char *unused)
             size = math_random_float_range(0.6f, 1.0f) * state->scale;
             speed = 2.0f * (math_random_float_range(9.0f, 12.0f) * state->scale);
             dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity.v[0] = math_fast_sin_or_cos_a(dir) * 0.020000001f * speed;
-            velocity.v[1] = math_fast_sin_or_cos_b(dir) * 0.020000001f * speed;
+            velocity.v[0] = FastCos(dir) * 0.020000001f * speed;
+            velocity.v[1] = FastSin(dir) * 0.020000001f * speed;
             velocity.v[2] = 0.0f;
             speed = 2.0f * (math_random_float_range(3.0f, 12.0f) * state->scale);
             velocity.v[2] = speed * 0.020000001f;
             part_spawn_fading_drift(&position, &velocity, ((s32)(life) * 5 + 2) / 6, 0xF78E38, turn, 127, 127, size * 210000.0f, state->scale * 2100.0f, 0.00584f, 1);
             particle = part_spawn_fading_drift(&position, &velocity, ((s32)(life) * 5 + 2) / 6, 0xF71E00, turn * -2, 48, 48, size * 1260000.0f, state->scale * 4200.0f, 0.00584f, 0);
-            if (particle) particle[2] = (((EffectTextures *)g_effect_definitions)->smoke)[0];
+            if (particle) particle[2] = (((EffectTextures *)g_part_tex_l00_by_type)->smoke)[0];
         }
     }
     {
@@ -121,8 +121,8 @@ void burst_particles_spawn_pal(char *object, char *unused)
         for (i = 0; i < state->largeCount; i++) {
             float size, speed, angle, dir;
             int turn, life;
-            angle = mat_fast_helper_a(((EffectCamera *)g_scalar_transition_state)->position[0] - self->position.v[0],
-                                   ((EffectCamera *)g_scalar_transition_state)->position[1] - self->position.v[1]);
+            angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.v[0],
+                                   ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.v[1]);
             turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position.v[0] = self->position.v[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -131,8 +131,8 @@ void burst_particles_spawn_pal(char *object, char *unused)
             size = math_random_float_range(0.75f, 1.5f) * state->scale;
             speed = 2.0f * (math_random_float_range(9.0f, 12.0f) * state->scale);
             dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity.v[0] = math_fast_sin_or_cos_a(dir) * 0.020000001f * speed;
-            velocity.v[1] = math_fast_sin_or_cos_b(dir) * 0.020000001f * speed;
+            velocity.v[0] = FastCos(dir) * 0.020000001f * speed;
+            velocity.v[1] = FastSin(dir) * 0.020000001f * speed;
             velocity.v[2] = 0.0f;
             speed = 2.0f * (math_random_float_range(3.0f, 12.0f) * state->scale);
             velocity.v[2] = speed * 0.020000001f;
@@ -144,8 +144,8 @@ void burst_particles_spawn_pal(char *object, char *unused)
         for (i = 0; i < state->smallCount; i++) {
             float size, speed, angle, dir;
             int turn, life;
-            angle = mat_fast_helper_a(((EffectCamera *)g_scalar_transition_state)->position[0] - self->position.v[0],
-                                   ((EffectCamera *)g_scalar_transition_state)->position[1] - self->position.v[1]);
+            angle = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.v[0],
+                                   ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.v[1]);
             turn = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position.v[0] = self->position.v[0] + math_random_signed_float_range(0.0f, 0.1f) * state->scale;
@@ -154,8 +154,8 @@ void burst_particles_spawn_pal(char *object, char *unused)
             size = math_random_float_range(0.6f, 1.0f) * state->scale;
             speed = math_random_float_range(9.0f, 12.0f) * state->scale;
             dir = FastAddRotations(angle, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity.v[0] = math_fast_sin_or_cos_a(dir) * 0.020000001f * speed;
-            velocity.v[1] = math_fast_sin_or_cos_b(dir) * 0.020000001f * speed;
+            velocity.v[0] = FastCos(dir) * 0.020000001f * speed;
+            velocity.v[1] = FastSin(dir) * 0.020000001f * speed;
             velocity.v[2] = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f) * state->scale;
             velocity.v[2] = speed * 0.020000001f;
@@ -168,8 +168,8 @@ void burst_particles_spawn_pal(char *object, char *unused)
         position.word = velocity.word;
         part_spawn_shockwave_ring(object, &self->position, &position, ((s32)(16) * 5 + 2) / 6, 0, 0, 255, 40, state->scale * 3.5f);
     }
-    heading = mat_fast_helper_a(((EffectCamera *)g_scalar_transition_state)->position[0] - self->position.v[0],
-                           ((EffectCamera *)g_scalar_transition_state)->position[1] - self->position.v[1]);
+    heading = fast_arc_tan(((EffectCamera *)g_camera_l00_state)->position[0] - self->position.v[0],
+                           ((EffectCamera *)g_camera_l00_state)->position[1] - self->position.v[1]);
     sign = 1;
     for (i = 0; i < state->smokeCount; i++) {
         char *particle;

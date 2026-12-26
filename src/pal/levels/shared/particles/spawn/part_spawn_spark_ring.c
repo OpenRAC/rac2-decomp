@@ -13,14 +13,14 @@ typedef struct {
     unsigned char ba;
     unsigned char bb;
 } Sub;
-extern float g_spark_ring_axis_z __attribute__((sda));
+extern float g_spark_ring_radius __attribute__((sda));
 extern int g_spark_ring_spark_count __attribute__((sda));
-extern unsigned short g_spark_ring_effect_id __attribute__((sda));
+extern unsigned short g_spark_ring_life __attribute__((sda));
 extern float g_spark_ring_speed __attribute__((sda));
 extern float g_spark_ring_size __attribute__((sda));
-extern int g_spark_ring_spin_param __attribute__((sda));
+extern int g_spark_ring_color __attribute__((sda));
 extern unsigned char g_spark_ring_alpha __attribute__((sda));
-extern float g_spark_ring_scale __attribute__((sda));
+extern float g_spark_ring_max_growth __attribute__((sda));
 extern float g_camera_l00_position[];
 extern void FastVecSub(void *, void *, void *);
 extern float IntToFloat(int);
@@ -41,7 +41,7 @@ void part_l00_spawn_spark_ring_pal(u8 *obj)
     int i;
 
     axis.bits = 0;
-    axis.f[2] = g_spark_ring_axis_z;
+    axis.f[2] = g_spark_ring_radius;
     FastVecSub(&to_camera, g_camera_l00_position, obj + 0x10);
     step = 6.2831855f / IntToFloat(g_spark_ring_spark_count);
     for (i = 0; i < g_spark_ring_spark_count; i++) {
@@ -53,10 +53,10 @@ void part_l00_spawn_spark_ring_pal(u8 *obj)
         if (math_random_int_below(2) != 0) {
             spin = -spin;
         }
-        effect = part_spawn_spinning_spark_pal(obj + 0x10, 0.5f, 1.0f, g_spark_ring_scale, g_spark_ring_size * 210000.0f, spin, &velocity, g_spark_ring_spin_param, 0);
+        effect = part_spawn_spinning_spark_pal(obj + 0x10, 0.5f, 1.0f, g_spark_ring_max_growth, g_spark_ring_size * 210000.0f, spin, &velocity, g_spark_ring_color, 0);
         if (effect != 0) {
             Sub *sub = (Sub *)(effect + 0x20);
-            *(unsigned short *)(effect + 0xA) = g_spark_ring_effect_id;
+            *(unsigned short *)(effect + 0xA) = g_spark_ring_life;
             sub->w4 = 2;
             sub->ba = g_spark_ring_alpha;
             sub->bb = effect[0xA];

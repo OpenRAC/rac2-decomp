@@ -22,12 +22,12 @@ extern float g_anchor_trail_particle_size __attribute__((sda)), g_anchor_held_pa
 extern int g_anchor_particle_colour __attribute__((sda));
 extern u8 ref_L22_003FC048_08 __attribute__((sda));
 extern u8 * g_effect_owner_moby;
-extern u8 g_tether_origin[];
-extern float math_fast_sin_or_cos_b(float), FastAddRotations(float, float), vec_distance_xy(void *, void *);
+extern u8 g_camera_l22_position[];
+extern float FastSin(float), FastAddRotations(float, float), vec_distance_xy(void *, void *);
 extern void part_rotate_anchor_table(void), part_get_anchor_position(void *, void *, int), gfx_draw_pulsing_ring(void *);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern u8 * part_spawn_bluish_fade(void *, int, int, int);
 
 /* Update existing particles and maintain eight persistent effect slots. */
@@ -44,7 +44,7 @@ void part_update_effect_particles_pal(u8 * obj) {
             u8 * v = ctl->particles[j];
             if (v) {
                 u8 * s = v + 0x20;
-                *(float *)(s + 8) = g_anchor_particle_radius_amplitude * math_fast_sin_or_cos_b(*(float *)(s + 12)) + g_anchor_particle_radius_base;
+                *(float *)(s + 8) = g_anchor_particle_radius_amplitude * FastSin(*(float *)(s + 12)) + g_anchor_particle_radius_base;
                 *(float *)(s + 12) = FastAddRotations(*(float *)(s + 12), g_anchor_particle_phase_steps[j]);
             }
         }
@@ -55,12 +55,12 @@ void part_update_effect_particles_pal(u8 * obj) {
     FastVecScale(tmp, obj + 0xE0, g_anchor_ring_center_up_offset);
     FastVecAdd(p, p, tmp);
     p[3] = 1.0f;
-    if (math_fast_helper_a(p, 64.0f) < 0)
+    if (fast_bsphere_check(p, 64.0f) < 0)
         return;
     gfx_add_draw_callback_first(gfx_draw_pulsing_ring, obj);
     if (obj[0x20])
         return;
-    distance = vec_distance_xy(obj + 0x10, g_tether_origin);
+    distance = vec_distance_xy(obj + 0x10, g_camera_l22_position);
     if (distance > 30.0f)
         count = 2;
     else if (distance > 10.0f)

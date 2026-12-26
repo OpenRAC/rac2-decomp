@@ -42,8 +42,8 @@ extern int math_random_int_below(int);
 extern void moby_spawn_effect_once_pal(char *);
 extern int moby_can_take_next_step(char *);
 extern void follower_start_wander_pal(char *);
-extern int math_fast_float_d(void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_dec_word_timer(void *);
+extern int fast_bsphere_check(void *, float);
 extern void moby_spawn_trail_marks_pal(char *);
 extern char g_sound_state[];
 
@@ -81,10 +81,10 @@ void follower_moby_update_pal(char *obj)
             }
             if (common->flag108 && common->flag104) moby_spawn_effect_once_pal(obj);
             if (moby_can_take_next_step(obj)) follower_start_wander_pal(obj);
-            math_fast_float_d(vars->block1B8);
+            fast_dec_word_timer(vars->block1B8);
             qcopy(b, obj + 0x10);
             b[3] = *(float *)(obj + 0xC) * 0.0009765599970705807f;
-            if (math_fast_helper_a(b, 100.0f) != -1) moby_spawn_trail_marks_pal(obj);
+            if (fast_bsphere_check(b, 100.0f) != -1) moby_spawn_trail_marks_pal(obj);
         }
         break;
     case 2:
@@ -94,7 +94,7 @@ void follower_moby_update_pal(char *obj)
         if (common->state110 == 1) {
             if (common->flag104) moby_spawn_effect_once_pal(obj);
             if (moby_can_take_next_step(obj)) follower_start_wander_pal(obj);
-            math_fast_float_d(vars->block1B8);
+            fast_dec_word_timer(vars->block1B8);
             moby_spawn_trail_marks_pal(obj);
         }
         break;

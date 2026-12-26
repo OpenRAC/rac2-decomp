@@ -1,8 +1,8 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void vec_scale_to_length(void *, void *, float);
 typedef int DriveVector __attribute__((mode(TI)));
 typedef struct PlayerDriveView {
@@ -122,9 +122,9 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
             else ApproachValue((float *)(&g_hero_state.strafe_speed), 0.084f, 0.0032000002f);
         }
         if (g_hero_state.axis_mode == 0) {
-            ((float *)&g_hero_state.velocity)[0] = math_fast_sin_or_cos_a(g_hero_state.input_heading);
+            ((float *)&g_hero_state.velocity)[0] = FastCos(g_hero_state.input_heading);
             ((float *)&g_hero_state.velocity)[0] *= g_hero_state.strafe_speed;
-            ((float *)&g_hero_state.velocity)[1] = math_fast_sin_or_cos_b(g_hero_state.input_heading);
+            ((float *)&g_hero_state.velocity)[1] = FastSin(g_hero_state.input_heading);
             ((float *)&g_hero_state.velocity)[1] *= g_hero_state.strafe_speed;
         } else {
             cam_set_view_space_vector_length(&local, &g_hero_state.local_direction, g_hero_state.strafe_speed);
@@ -134,11 +134,11 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
         }
         if (g_hero_state.axis_mode == 0 && g_hero_state.use_current_speed == 0) {
             float angle = FastDiffRots(g_hero_state.target_heading, g_hero_state.input_heading);
-            float cosine = math_fast_sin_or_cos_b(angle);
+            float cosine = FastSin(angle);
             float amount = g_hero_state.input_speed * cosine;
-            float component = math_fast_sin_or_cos_a(g_hero_state.target_heading);
+            float component = FastCos(g_hero_state.target_heading);
             ((float *)&g_hero_state.velocity)[0] += component * amount;
-            component = math_fast_sin_or_cos_b(g_hero_state.target_heading);
+            component = FastSin(g_hero_state.target_heading);
             ((float *)&g_hero_state.velocity)[1] += component * amount;
         }
         hero_build_move_impulse(0.7f, 0.0f);
@@ -149,9 +149,9 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
         if (g_hero_state.frame > 7) hero_steer_heading(-1, 0.060480002f, 0.28800002f, 0.23736483f);
         if (g_hero_state.frame > 6) {
             if (g_hero_state.request == 0) {
-                ((float *)&g_hero_state.velocity)[0] = math_fast_sin_or_cos_a(g_hero_state.heading);
+                ((float *)&g_hero_state.velocity)[0] = FastCos(g_hero_state.heading);
                 ((float *)&g_hero_state.velocity)[0] *= 0.09800001f;
-                ((float *)&g_hero_state.velocity)[1] = math_fast_sin_or_cos_b(g_hero_state.heading);
+                ((float *)&g_hero_state.velocity)[1] = FastSin(g_hero_state.heading);
                 ((float *)&g_hero_state.velocity)[1] *= 0.09800001f;
             } else {
                 cam_set_view_space_vector_length(&g_hero_state.velocity, &g_hero_state.velocity, 0.0f);

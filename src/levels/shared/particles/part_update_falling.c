@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
 
 typedef int Quad __attribute__((mode(TI)));
@@ -12,7 +13,7 @@ typedef struct {
 #define FALL_AREA_MAX 512.0f
 
 extern float coll_get_heightmap_height(void *position);
-extern float g_falling_l01_part_gravity[]; /* added to the position each frame: how the camera moved */
+extern float g_weather_l01_camera_step[]; /* added to the position each frame: how the camera moved */
 extern float g_falling_part_floor_height MACRO_ADDR; /* the ground is never lower than this */
 extern float g_falling_part_height_offset MACRO_ADDR;
 
@@ -41,7 +42,7 @@ void part_l01_update_falling(Particle *particle)
     old_y = (int)particle->position[1];
     step[3] = 0.0f;
     FastVecAdd(position, position, step);
-    FastVecAdd(position, position, g_falling_l01_part_gravity);
+    FastVecAdd(position, position, g_weather_l01_camera_step);
     /* The height of the ground is looked up again only over another square of the grid. */
     if ((old_x != (int)particle->position[0]) || (old_y != (int)particle->position[1])) {
         *(Quad *)place = *(Quad *)position;

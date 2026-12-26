@@ -9,10 +9,10 @@ extern HeroPosition g_hero_state;
 extern char *CreateMoby(int);
 extern void func_002A0F48(void *);
 extern void moby_transform_joint_point(void *, int, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void func_PAL_002A0F68(void *);
 extern void func_002A10E8(void *);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void AttachManipulator(void *, int, void *);
 extern void moby_set_state(void *, int, int);
 extern float math_random_float_range(float, float);
@@ -52,8 +52,8 @@ void ReinitializeActorAndChild_pal(char *actor, int alternate) {
     }
     moby_transform_joint_point(actor, 0, transform);
     qcopy(CHILD + 0x10, &transform[3]);
-    *(float *)(actor + 0xF8) = mat_fast_helper_a(g_hero_state.x - *(float *)(actor + 0x10), g_hero_state.y - *(float *)(actor + 0x14));
-    ((ActorFlags *)CHILD)->heading = mat_fast_helper_a(g_hero_state.x - *(float *)(actor + 0x10), g_hero_state.y - *(float *)(actor + 0x14));
+    *(float *)(actor + 0xF8) = fast_arc_tan(g_hero_state.x - *(float *)(actor + 0x10), g_hero_state.y - *(float *)(actor + 0x14));
+    ((ActorFlags *)CHILD)->heading = fast_arc_tan(g_hero_state.x - *(float *)(actor + 0x10), g_hero_state.y - *(float *)(actor + 0x14));
     func_PAL_002A0F68(CHILD);
     func_002A0F48(CHILD);
     func_002A10E8(CHILD);
@@ -61,15 +61,15 @@ void ReinitializeActorAndChild_pal(char *actor, int alternate) {
     *(unsigned char *)(CHILD + 0x31) = 1;
     *(int *)(CHILD + 0x98) = *(int *)(*(char **)(CHILD + 0x24) + 0x10);
     if (*(unsigned char *)(state + 0x171) == 0) {
-        mem_clear(state + 0x170, 0, 0x40);
+        FastMemSet(state + 0x170, 0, 0x40);
         AttachManipulator(CHILD, 2, state + 0x170);
     }
     if (*(unsigned char *)(state + 0x1B1) == 0) {
-        mem_clear(state + 0x1B0, 0, 0x40);
+        FastMemSet(state + 0x1B0, 0, 0x40);
         AttachManipulator(CHILD, 3, state + 0x1B0);
     }
     if (*(unsigned char *)(state + 0x1F1) == 0) {
-        mem_clear(state + 0x1F0, 0, 0x40);
+        FastMemSet(state + 0x1F0, 0, 0x40);
         AttachManipulator(CHILD, 4, state + 0x1F0);
     }
     if (alternate == 0) {

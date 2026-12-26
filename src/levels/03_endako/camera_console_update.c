@@ -22,7 +22,7 @@ typedef struct {
     char b1;           /* 0x3E9 */
 } AimState6A28;
 
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void moby_set_state(char *, int, int);
 extern float vec_distance_xy(char *, char *);
 extern void matrix_from_basis_rows(void *, void *);
@@ -72,7 +72,7 @@ void camera_console_update(char *obj)
     switch (*(u8 *)(obj + 0x20)) {
     case 0:
         if (*(int *)vars == -1) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             break;
         }
         *(int *)(vars + 0x30) = -1;

@@ -70,7 +70,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void *table_find_by_id(void *, int);
 extern void gfx_draw_scaled_object_two_axes(char *, u32, float, float, float, float, float);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 extern u32 FastTweenColor(u32, u32, float);
 extern void AppendScreenRectPacket(int, int, int, int, unsigned long, int);
@@ -199,7 +199,7 @@ void DrawPathPuzzleHud_pal(u8 *moby)
         int pulse;
 
         pulse = FastTweenColor(0x80F0C070, 0x40F0C070,
-                          math_fast_sin_or_cos_b(IntToFloat(g_frame_l03_counter % 50) * 0.12483149f
+                          FastSin(IntToFloat(g_frame_l03_counter % 50) * 0.12483149f
                                         - 3.14159274f) * half + half);
         numerator = IntToFloat(puzzle->amount);
         denominator = IntToFloat(g_path_puzzle_timer_max);

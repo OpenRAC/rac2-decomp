@@ -74,7 +74,7 @@ extern s32 g_entity_group_count[] __attribute__((sda));
 
 extern s32 math_random_int_below(s32 n);
 
-extern s32 math_fast_float_d(s32 *counter);
+extern s32 fast_dec_word_timer(s32 *counter);
 
 /* Picks at random one of the group's entities that are in state 1: counts them, draws an index
    below the count, then walks the list again stepping the index down (func_00282948) until it
@@ -107,7 +107,7 @@ u8 *group_pick_random_active_entity(s32 group)
         entity = g_moby_l07_array[0] + ((*id_ptr_b & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (entity[0x20] == 1 && math_fast_float_d(&pick_index) != 0)
+        if (entity[0x20] == 1 && fast_dec_word_timer(&pick_index) != 0)
             return entity;
     }
     return 0;

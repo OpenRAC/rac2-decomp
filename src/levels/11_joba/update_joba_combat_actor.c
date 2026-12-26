@@ -76,7 +76,7 @@ extern float g_fighter_hit_param_d SDATA(D_L11_001B1D84);
 extern float g_fighter_hit_param_e SDATA(D_L11_001B1D88);
 extern float g_fighter_hit_param_f SDATA(D_L11_001B1D8C);
 extern void moby_set_state(void *, int, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern float vec_distance_squared_xy(void *, void *);
 extern float math_random_float_range(float, float);
@@ -104,8 +104,8 @@ extern void joba_fighter_walk_dust(void *, void *);
 extern float MobySpringTurn(void *, float, float, float, float *, float);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void joba_damage_objects_in_radius(void *, int, float, float, float, float, float, float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_hit_at_bone(void *, float, float, int, int, float, int, int, int);
 
@@ -131,11 +131,11 @@ void UpdateJobaCombatActor(ActorObject *actor)
     animationFrame = moby_get_anim_value(actor);
     if (data->target) {
         *(ActorQuadword *)target = *(ActorQuadword *)(data->target->pos);
-        heading = mat_fast_helper_a(data->target->pos[0] - actor->pos[0],
+        heading = fast_arc_tan(data->target->pos[0] - actor->pos[0],
                                 data->target->pos[1] - actor->pos[1]);
     } else {
         *(ActorQuadword *)target = *(ActorQuadword *)g_hero_state.position;
-        heading = mat_fast_helper_a(g_hero_state.position[0] - actor->pos[0],
+        heading = fast_arc_tan(g_hero_state.position[0] - actor->pos[0],
                                 g_hero_state.position[1] - actor->pos[1]);
     }
     delta = FastDiffRots(actor->heading, heading);
@@ -221,7 +221,7 @@ void UpdateJobaCombatActor(ActorObject *actor)
                 entity = g_moby_l11_table[0] + (*ids & 0x7FFF);
                 if (entity == 0) break;
                 if (entity->classId == 0xDF9) continue;
-                if (FastDiffRots(actor->heading, mat_fast_helper_a(entity->pos[0] - actor->pos[0],
+                if (FastDiffRots(actor->heading, fast_arc_tan(entity->pos[0] - actor->pos[0],
                                                         entity->pos[1] - actor->pos[1])) < 0.52359885f &&
                     vec_distance_squared_xy(actor->pos, entity->pos) < 20.0f) {
                     data->aimTarget = entity;
@@ -255,7 +255,7 @@ void UpdateJobaCombatActor(ActorObject *actor)
                 entity = g_moby_l11_table[0] + (*ids & 0x7FFF);
                 if (entity == 0) break;
                 if (entity->classId == 0xDF9) continue;
-                if (FastDiffRots(actor->heading, mat_fast_helper_a(entity->pos[0] - actor->pos[0],
+                if (FastDiffRots(actor->heading, fast_arc_tan(entity->pos[0] - actor->pos[0],
                                                         entity->pos[1] - actor->pos[1])) < 0.52359885f &&
                     vec_distance_squared_xy(actor->pos, entity->pos) < 20.0f) {
                     data->aimTarget = entity;
@@ -268,7 +268,7 @@ void UpdateJobaCombatActor(ActorObject *actor)
         if (data->aimTarget) {
             moby_l01_turn_toward_target(actor, data->aimTarget->pos);
             MobySpringTurn(actor,
-                          mat_fast_helper_a(data->aimTarget->pos[0] - actor->pos[0],
+                          fast_arc_tan(data->aimTarget->pos[0] - actor->pos[0],
                                         data->aimTarget->pos[1] - actor->pos[1]),
                           0.001f, 0.01f, &data->turnRate, 0.1f);
         } else {
@@ -286,8 +286,8 @@ void UpdateJobaCombatActor(ActorObject *actor)
             if (actor->nextAnimation != 5) anim_start_blended(actor, 5, 0, 3);
             moby_set_controller_speed_limits(actor, 0.00416666688f, 0.0333333351f, 0.000436332368f, 0.0130899716f);
         }
-        scratch[0] = 4.0f * math_fast_sin_or_cos_a(actor->heading);
-        scratch[1] = 4.0f * math_fast_sin_or_cos_b(actor->heading);
+        scratch[0] = 4.0f * FastCos(actor->heading);
+        scratch[1] = 4.0f * FastSin(actor->heading);
         scratch[2] = 0.0f;
         FastVecAdd(scratch, actor->pos, scratch);
         moby_l01_turn_toward_target(actor, scratch);
@@ -300,8 +300,8 @@ void UpdateJobaCombatActor(ActorObject *actor)
         if (flag_set_first_pending(actor)) {
             if (actor->nextAnimation != 4) anim_start_blended(actor, 4, 0, 10);
         }
-        scratch[0] = 4.0f * math_fast_sin_or_cos_a(actor->heading);
-        scratch[1] = 4.0f * math_fast_sin_or_cos_b(actor->heading);
+        scratch[0] = 4.0f * FastCos(actor->heading);
+        scratch[1] = 4.0f * FastSin(actor->heading);
         scratch[2] = 0.0f;
         FastVecAdd(scratch, actor->pos, scratch);
         moby_l01_turn_toward_target(actor, scratch);

@@ -3,7 +3,7 @@
 extern char g_hero_state[];
 extern s32 g_hero_mode_state[] __attribute__((sda));
 
-extern void moby_mark_spawned(s32);
+extern void DeleteMoby(s32);
 extern void set_animation_parameter(s32, s32);
 extern void attachment_reset_all(void);
 extern int hud_set_slot_contents(s32, s32, void *, void *, void *, s32, s32);
@@ -30,11 +30,11 @@ void hero_reset_for_restart(void)
         *(s32 *)(hero + 0x24D0) = *(s32 *)(hero + 0x24CC);
         *(s32 *)(hero + 0x24CC) = *(short *)(hero + 0x24D4);
         if (*(s32 *)(hero + 0x1860) != 0) {
-            moby_mark_spawned(*(s32 *)(hero + 0x1860));
+            DeleteMoby(*(s32 *)(hero + 0x1860));
             *(s32 *)(hero + 0x1860) = 0;
         }
         if (*(s32 *)(hero + 0x1864) != 0) {
-            moby_mark_spawned(*(s32 *)(hero + 0x1864));
+            DeleteMoby(*(s32 *)(hero + 0x1864));
             *(s32 *)(hero + 0x1864) = 0;
         }
     }

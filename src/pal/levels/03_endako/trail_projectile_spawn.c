@@ -3,7 +3,7 @@
 #include "common.h"
 extern char *CreateMoby(s32);
 extern void moby_init_child_from_parent(char *, char *);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 vec_length_xy(f32 *);
 extern f32 g_trail_projectile_scale __attribute__((sda));
 
@@ -19,10 +19,10 @@ char *trail_projectile_spawn_pal(char *parent, char *position, f32 *velocity, s3
         moby_init_child_from_parent(moby, parent);
         qcopy(moby + 0x10, position);
         qcopy(vars, velocity);
-        *(f32 *)(moby + 0xF8) = mat_fast_helper_a(velocity[0], velocity[1]);
+        *(f32 *)(moby + 0xF8) = fast_arc_tan(velocity[0], velocity[1]);
         {
             f32 xy_length = vec_length_xy(velocity);
-            f32 angle = -mat_fast_helper_a(xy_length, velocity[2]);
+            f32 angle = -fast_arc_tan(xy_length, velocity[2]);
             f32 scale = g_trail_projectile_scale;
 
             *(f32 *)(moby + 0xF4) = angle;

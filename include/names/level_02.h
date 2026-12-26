@@ -6,14 +6,14 @@
 /* descriptive */
 #define g_message_sequence_flags                D_L02_001395B8
 #define g_sound_l02_record_table                D_L02_00188660
-#define g_spark_trail_param                     D_L02_001A8D50
+#define g_spark_trail_texture                   D_L02_001A8D50
 #define g_spark_first_color_a                   D_L02_001A8D58
 #define g_spark_first_color_b                   D_L02_001A8D5C
 #define g_spark_second_color_a                  D_L02_001A8D60
 #define g_spark_second_color_b                  D_L02_001A8D64
 #define g_spark_rgb                             D_L02_001A8D68
 #define g_spark_position_range                  D_L02_001A8D78
-#define g_spark_position_range_max              D_L02_001A8D7C
+#define g_spark_size_max                        D_L02_001A8D7C
 #define g_arena_state_words                     D_L02_001A8F00
 #define g_zero_l02_vector                       D_L02_001A8F20
 #define g_teleporter_state                      D_L02_001A8FB4
@@ -126,7 +126,7 @@
 #define g_dust_pair_speed_max                   D_L02_001B0154
 #define g_dust_pair_rise_min                    D_L02_001B0158
 #define g_dust_pair_rise_max                    D_L02_001B015C
-#define g_dust_pair_ground_param                D_L02_001B0160
+#define g_dust_pair_gravity                     D_L02_001B0160
 #define g_dust_pair_scale_min                   D_L02_001B0164
 #define g_dust_pair_scale_max                   D_L02_001B0168
 #define g_enemy_aim_range                       D_L02_001B016C
@@ -600,7 +600,7 @@
 #define g_impact_particle_speed_max             D_L02_001B1FAC
 #define g_impact_particle_rise_min              D_L02_001B1FB0
 #define g_impact_particle_rise_max              D_L02_001B1FB4
-#define g_ground_effect_last_arg                D_L02_001B1FB8
+#define g_ground_effect_gravity                 D_L02_001B1FB8
 #define g_impact_size_min                       D_L02_001B1FBC
 #define g_impact_size_max                       D_L02_001B1FC0
 #define g_spinning_moby_rot_rate                D_L02_001B1FC4
@@ -680,7 +680,7 @@
 #define g_tether_state_flag                     D_L02_001B420C
 #define g_str_carried_object_a                  D_L02_001B5B40
 #define g_str_carried_object_b                  D_L02_001B6140
-#define g_hero_effect_state                     D_L02_001BA3C0
+#define g_camera_l02_state                      D_L02_001BA3C0
 #define g_particle_attach_frame                 D_L02_001BA480
 #define g_camera_l02_position                   D_L02_001BA500
 #define g_scratch_floats                        D_L02_001BA518

@@ -8,7 +8,7 @@ extern void FastVecAdd(void *, void *, void *);
 typedef struct EntityEntry { char bytes[256]; } EntityEntry;
 extern EntityEntry *g_moby_l04_pool MACRO_ADDR;
 extern char *g_route_path_table[];
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_angle(void);
 extern void moby_set_state(void *, int, int);
 extern int flag_is_third_pending_set(void *);
@@ -65,7 +65,7 @@ void flying_vehicle_update(char *moby)
   ((State *)vars)->motion.i7c = 0;
   ((State *)vars)->motion.i64 = 0;
   ((State *)vars)->motion.i6c = 0;
-  *(float *)(moby + 0xF8) = mat_fast_helper_a(*(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x24) - *(float *)(moby + 0x14));
+  *(float *)(moby + 0xF8) = fast_arc_tan(*(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x24) - *(float *)(moby + 0x14));
   *(float *)(vars + 0x1A8) = math_random_angle();
   *(float *)(vars + 0x1AC) = math_random_angle();
   *(float *)(vars + 0x1C0) = math_random_angle();
@@ -76,17 +76,17 @@ void flying_vehicle_update(char *moby)
  }
  case 2:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
-  else {float heading = mat_fast_helper_a(*(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x24) - *(float *)(moby + 0x14)); moby_step_controller(moby, moby + 0x10, heading);}
+  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x24) - *(float *)(moby + 0x14)); moby_step_controller(moby, moby + 0x10, heading);}
   break;
  case 4:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 5, -1);}
   else if (func_00342228(g_hero_position, *(int *)(vars + 0x194))) moby_set_state(moby, 5, -1);
-  else {float heading = mat_fast_helper_a(*(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x10) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x14) - *(float *)(moby + 0x14)); MobySpringTurn(moby, heading, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f, vars + 0x18C);}
+  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x10) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x14) - *(float *)(moby + 0x14)); MobySpringTurn(moby, heading, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f, vars + 0x18C);}
   break;
  case 3:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
   else if (func_00342228(g_hero_position, *(int *)(vars + 0x190))) moby_set_state(moby, 6, -1);
-  else {float heading = mat_fast_helper_a(*(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x24) - *(float *)(moby + 0x14)); MobySpringTurn(moby, heading, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f, vars + 0x18C);}
+  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(vars + 0x184)] + 0x24) - *(float *)(moby + 0x14)); MobySpringTurn(moby, heading, 0.0011635529808700085f, 0.0011635529808700085f, 0.10471977293491364f, vars + 0x18C);}
   break;
  case 6:
   qcopy(temp, entry + 0x10);

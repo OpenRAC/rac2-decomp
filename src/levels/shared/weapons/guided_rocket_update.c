@@ -47,7 +47,7 @@ extern f32 g_guided_rocket_turn_rate __attribute__((sda));
 
 extern u8 *level_get_slot_body(int id, int index);
 extern int *level_get_slot_header(int id, int index);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -57,12 +57,12 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
 extern void math_build_axis_angle_quat(void *, void *, float);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern int FastDecTimer(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_fabs(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
@@ -78,7 +78,7 @@ extern char *guided_rocket_create(int, void *, int, int, int, int);
 extern float missile_steer_toward_target(char *, void *, void *);
 extern void part_steer_effect_direction(int, void *, int);
 extern void table_clear_entry_flag(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void level_release_slot_list(void *);
 extern void moby_update_transform_history_followers(void *, int);
 extern void snd_stop_voice(int);
@@ -142,7 +142,7 @@ void guided_rocket_update(char *rocket)
     base = (char *)level_get_slot_body(*(int *)(vars + 0x50), *(int *)(vars + 0x3C));
     if (base == 0) {
         table_clear_entry_flag(*(int *)(vars + 0x6C));
-        moby_mark_spawned(rocket);
+        DeleteMoby(rocket);
         return;
     }
     slot_offsets = level_get_slot_header(*(int *)(vars + 0x50), *(int *)(vars + 0x3C));
@@ -150,7 +150,7 @@ void guided_rocket_update(char *rocket)
     flags = base + slot_offsets[1];
     ribbons = base + slot_offsets[2];
     qcopy(old_position, rocket + 0x10);
-    cam_compute_view_direction(rocket + 0x10, view_dir, 1);
+    gravity_get_up_direction(rocket + 0x10, view_dir, 1);
     vec_transform_or_copy(rocket + 0x10, rocket + 0x10);
     vec_transform_or_copy(vars + 0x40, vars + 0x40);
     FastVecSub(aim_offset, vars + 0x40, &((Hero *)g_hero_state)->b[0x80]);
@@ -236,7 +236,7 @@ void guided_rocket_update(char *rocket)
             }
             *(int *)(vars + 0x38) = -1;
             table_clear_entry_flag(*(int *)(vars + 0x6C));
-            moby_mark_spawned(rocket);
+            DeleteMoby(rocket);
             return;
         }
         if (*(s16 *)(vars + 0x18) != 0) {
@@ -297,7 +297,7 @@ void guided_rocket_update(char *rocket)
                     FastVecScale(vec_a, g_collision_result.normal, 0.0009765625f);
                     vec_scale_to_length(vec_a, vec_a, 1.0f);
                 }
-                vec_fast_normalize(vars, vars, vec_a);
+                reflect_vector(vars, vars, vec_a);
                 FastVecScale(vec_b, vec_a, 0.2f);
                 FastVecAdd(rocket + 0x10, rocket + 0x10, vec_b);
                 if (*(char **)(vars + 0x14) == 0) {
@@ -311,7 +311,7 @@ void guided_rocket_update(char *rocket)
                 *(s16 *)(vars + 0x12) = 0;
                 if (g_weapon_l00_table[g_item_slot_to_record[0x16]].upgraded != 0 && *(char **)(vars + 0x68) != 0) {
                     *(char **)(vars + 0x68) = 0;
-                    cam_compute_view_direction(rocket + 0x10, vec_a, 1);
+                    gravity_get_up_direction(rocket + 0x10, vec_a, 1);
                     split_angle = math_random_signed_float_range(0.785398245f, 1.3962636f);
                     math_build_axis_angle_quat(vec_b, vec_a, split_angle);
                     vec_rotate_by_quaternion(vars, vars, vec_b);
@@ -407,7 +407,7 @@ void guided_rocket_update(char *rocket)
             if (*(int *)(vars + 0x54) < 40) {
                 *(int *)(vars + 0x54) += 1;
             }
-            if (math_fast_float_d(vars + 0x60) != 0) {
+            if (fast_dec_word_timer(vars + 0x60) != 0) {
                 ribbon_width = 0.5f;
                 if (*(char **)(vars + 0x68) == 0) {
                     ribbon_width = 0.25f;
@@ -457,7 +457,7 @@ void guided_rocket_update(char *rocket)
             ref_L00_0041CB80_00(rocket_draw_trail, rocket);
         }
         *(f32 *)(vars + 0x64) = FastAddRotations(*(f32 *)(vars + 0x64), g_guided_rocket_turn_rate * 0.000290888245f);
-        glow = math_fast_sin_or_cos_b(*(f32 *)(vars + 0x64)) * 0.5f + 0.5f;
+        glow = FastSin(*(f32 *)(vars + 0x64)) * 0.5f + 0.5f;
         if (g_weapon_l00_table[g_item_slot_to_record[0x16]].upgraded != 0) {
             if (*(char **)(vars + 0x68) != 0) {
                 glow_color_a = 0xFF0A0A;
@@ -495,7 +495,7 @@ void guided_rocket_update(char *rocket)
         *(int *)(vars + 0x38) = -1;
         part_spawn_explosion_with_sparks(rocket, rocket + 0x10, -1, 0.5f, 5.0f);
         table_clear_entry_flag(*(int *)(vars + 0x6C));
-        moby_mark_spawned(rocket);
+        DeleteMoby(rocket);
         break;
     }
 }

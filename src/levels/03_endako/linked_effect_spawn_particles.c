@@ -6,7 +6,7 @@ extern float g_effect_count_scale __attribute__((sda)), g_effect_lower_bound __a
 extern float g_effect_upper_bound __attribute__((nosda)), g_effect_param_min __attribute__((nosda)), g_effect_param_max __attribute__((nosda));
 extern float g_effect_velocity_min __attribute__((sda)), g_effect_velocity_max __attribute__((nosda)), g_effect_spread_min __attribute__((nosda)), g_effect_spread_max __attribute__((nosda));
 extern unsigned int g_effect_color_start __attribute__((sda)), g_effect_color_end __attribute__((nosda)), g_effect_flags __attribute__((sda)), g_effect_start_value __attribute__((nosda)), g_effect_end_value __attribute__((nosda));
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float math_random_float_range(float, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -26,7 +26,7 @@ void linked_effect_spawn_particles(char *moby)
             float count = g_effect_count_scale * *(float *)(entry + 0x7C);
             qcopy(point, entry + 0x30);
             point[3] = *(float *)(entry + 0x3C);
-            if (math_fast_helper_a(point, 64) == -1) count *= 0.5f;
+            if (fast_bsphere_check(point, 64) == -1) count *= 0.5f;
             while (count > 0) {
                 if (count >= 1 || math_random_float_range(0, 1) < count) {
                     unsigned int color;

@@ -97,13 +97,13 @@ extern s32 g_hero_flag_a;
 
 extern s32 g_current_map_index;
 
-extern s32 g_game_mode __attribute__((nosda));
+extern s32 g_hero_current_state __attribute__((nosda));
 
 extern Player g_hero_state;
 
 extern Pad g_pad_state;
 
-extern CameraManager g_hero_l22_state_block;
+extern CameraManager g_camera_l22_state;
 
 extern s32 g_ride_camera_mode;
 
@@ -155,7 +155,7 @@ extern void cam_set_lock_flag(void);
 
 extern void cam_set_speeds_if_nonzero(f32, f32);
 
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 
 extern void cam_set_strength_and_steer(void *, f32, f32);
 
@@ -186,7 +186,7 @@ void ride_update_camera_control(MobyView *moby)
     s32 i;
 
     if (pvars->active == 0) {
-        if (g_hero_flag_a != 0 || (g_current_map_index == 16 && g_game_mode == 0x81)) {
+        if (g_hero_flag_a != 0 || (g_current_map_index == 16 && g_hero_current_state == 0x81)) {
             f32 entry_position[4];
 
             entry_position[0] = ride_entry->x;
@@ -198,9 +198,9 @@ void ride_update_camera_control(MobyView *moby)
         }
         return;
     }
-    if (g_hero_l22_state_block.cam->f86 != 0
-        || (g_hero_flag_a == 0 && (g_current_map_index != 16 || g_game_mode != 0x81))) {
-        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_hero_l22_state_block.f140)) {
+    if (g_camera_l22_state.cam->f86 != 0
+        || (g_hero_flag_a == 0 && (g_current_map_index != 16 || g_hero_current_state != 0x81))) {
+        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_camera_l22_state.f140)) {
             g_ride_camera_mode = 3;
         } else {
             g_ride_camera_mode = 0;
@@ -236,7 +236,7 @@ void ride_update_camera_control(MobyView *moby)
     }
     cam_set_lock_flag();
     cam_set_speeds_if_nonzero(g_ride_cam_speed, 0.2f);
-    if (math_fast_float_d(&pvars->steer_delay) != 0 && !(g_hero_state.f170 > 0.005f)) {
+    if (fast_dec_word_timer(&pvars->steer_delay) != 0 && !(g_hero_state.f170 > 0.005f)) {
         cam_set_strength_and_steer(g_hero_state.f2290 + 0xC0, 0.0052359886f, 0.0f);
     }
     if (math_fabs(g_pad_state.f100) >= 0.3f || math_fabs(g_pad_state.f104) >= 0.3f) {
@@ -245,7 +245,7 @@ void ride_update_camera_control(MobyView *moby)
     if (g_hero_state.f22B4 == 2) {
         s32 frames_to_collision;
 
-        g_hero_l22_state_block.cam->f70->f250 = 2;
+        g_camera_l22_state.cam->f70->f250 = 2;
         frames_to_collision = 0;
         if (g_hero_state.f49E != 0) {
             frames_to_collision = FloatToInt(hero_find_collision_time(90.0f, g_hero_state.f520, -1.0f));
@@ -283,7 +283,7 @@ void ride_update_camera_control(MobyView *moby)
             follow_camera_set_distance(1, camera_distance, 0.005f);
             follow_camera_set_height(camera_height, 0.005f);
         }
-        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_hero_l22_state_block.f140)) {
+        if (g_ride_cam_gravity_dist < gravity_get_center_distance(g_camera_l22_state.f140)) {
             g_ride_camera_mode = 3;
         } else {
             g_ride_camera_mode = 0;

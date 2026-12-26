@@ -1,14 +1,14 @@
 #include "common.h"
 typedef int Quad __attribute__((mode(TI)));
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern float math_random_float_range(float, float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void part_explode_object_into_pieces(void *,void *,void *,void *,int,int,int,int,int,unsigned char,int);
 extern void *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int g_pickup_piece_lifetime __attribute__((sda));
 extern int g_pickup_piece_spread_range __attribute__((sda));
 extern int g_pickup_piece_speed_range __attribute__((sda));
@@ -23,7 +23,7 @@ void breakable_pickup_update(u8 *moby) {
     switch(moby[0x20]) {
     case 0: moby_set_state(moby,1,-1); break;
     case 1:
-        hit=part_find_owned_effect_slot(moby,0x4010000,0);
+        hit=moby_get_hit(moby,0x4010000,0);
         if(hit && !*(int *)vars) {
             *(Quad *)spread=0;
             spread[0]=3.0f;
@@ -44,7 +44,7 @@ void breakable_pickup_update(u8 *moby) {
             if((unsigned)*(int *)(vars+4)<8) g_game_flag_table.bits |= 1<<*(int *)(vars+4);
         } else part_explode_object_into_pieces(moby,&g_pickup_piece_offset,&g_pickup_piece_spread_range,&g_pickup_piece_speed_range,65535,0,g_pickup_piece_lifetime,0,254,255,0);
         SpawnExplosion(moby+0x10,0,5,5,5,5,5,0,*(float *)(moby+0x2C)*10.0f,20.0f,1,0,1,0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

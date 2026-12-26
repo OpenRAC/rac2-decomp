@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
@@ -20,14 +21,14 @@ extern void *part_spawn_hero_relative(void *position, void *velocity, int color,
                                       int follows_hero, float size);
 extern unsigned char *part_spawn_fading(void *position, int color, int spin, int texture_type, int blends, int life,
                                         int follows_hero, float size);
-extern Vector g_level_origin_vec; /* the camera's position (assumed) */
+extern Vector g_camera_l01_position;
 extern int g_oozla_intro_stage; /* a counter: its low byte turns the rings */
 extern int ref_L01_003CEB00_0; /* a counter that makes the colours pulse */
 extern float g_sparkle_l01_speed_min __attribute__((sda));
 extern float g_sparkle_l01_speed_max __attribute__((sda));
 extern float g_glow_ring_jitter_min __attribute__((sda));
 extern float g_sparkle_jitter_speed_max __attribute__((sda));
-extern unsigned char g_sparkle_l01_alpha __attribute__((sda)); /* the life of a sparkle, in frames */
+extern unsigned char g_sparkle_l01_life __attribute__((sda)); /* in frames */
 /* These two are the colours of the sparkles. */
 extern int g_sparkle_particle_sprite __attribute__((sda));
 extern int g_sparkle_trail_particle_sprite __attribute__((sda));
@@ -53,7 +54,7 @@ void part_spawn_sparkles_and_glow_rings(Moby *moby)
     qcopy(position, moby->position);
     if (math_random_int_below(4) == 0) {
         vec_random_direction(velocity, g_sparkle_l01_speed_min * PER_FRAME, g_sparkle_l01_speed_max * PER_FRAME);
-        life = g_sparkle_l01_alpha;
+        life = g_sparkle_l01_life;
         spin = math_random_int_below(255);
         part_spawn_hero_relative(position, velocity, g_sparkle_particle_sprite, life, spin & 255, 0,
                                  g_sparkle_particle_size);
@@ -62,14 +63,14 @@ void part_spawn_sparkles_and_glow_rings(Moby *moby)
 
             vec_random_direction(jitter, g_glow_ring_jitter_min * PER_FRAME, g_sparkle_jitter_speed_max * PER_FRAME);
             FastVecAdd(velocity, velocity, jitter);
-            small_life = g_sparkle_l01_alpha;
+            small_life = g_sparkle_l01_life;
             spin = math_random_int_below(255);
             part_spawn_hero_relative(position, velocity, g_sparkle_trail_particle_sprite, small_life, spin & 255, 0,
                                      g_sparkle_trail_particle_size);
         }
     }
     inverse_255 = 1.0f / 255.0f;
-    FastVecSub(ring_position, &g_level_origin_vec, position);
+    FastVecSub(ring_position, &g_camera_l01_position, position);
     half = 0.5f;
     vec_scale_to_length(ring_position, ring_position, -0.3f);
     vec_scale_to_length(ring_step, ring_position, 0.1f);

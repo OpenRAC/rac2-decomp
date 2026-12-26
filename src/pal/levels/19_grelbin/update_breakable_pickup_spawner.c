@@ -9,12 +9,12 @@ extern struct { char pad[0x464]; u8 state[0]; } g_trigger_active_table;
 extern int g_current_map_index SDATA(D_001A79F0);
 extern int g_moby_default_word __attribute__((sda));
 extern char g_hit_matrix_buf[];
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int moby_is_in_selected_zone(void *);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void mat_align_to_dir(void *, void *, void *), moby_set_state(void *, int, int), EmitGrelbinGlowSprites_pal(void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength_pal(void *, void *), IntToFloat(int);
 extern int FloatToInt(float);
 extern void gfx_start_color_fade_pal(void *, void *), anim_start_immediate(void *, int, int), gfx_update_color_fade_pal(void *, void *);
@@ -34,7 +34,7 @@ void UpdateBreakablePickupSpawner_pal(char *moby)
  if (*(u8 *)(moby+0xb0)!=255) {
   unsigned short id=*(unsigned short *)(moby+0xb2);
   int saved_count;
-  if (g_trigger_active_table.state[(short)id] || (saved_count=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id&1) ? ((saved_count>>4)&7) : (saved_count&7))) {moby_mark_spawned(moby);return;}
+  if (g_trigger_active_table.state[(short)id] || (saved_count=g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id&1) ? ((saved_count>>4)&7) : (saved_count&7))) {DeleteMoby(moby);return;}
  }
  if (!moby_is_in_selected_zone(moby+0x10)) return;
  vars=*(char **)(moby+0x68);
@@ -48,7 +48,7 @@ void UpdateBreakablePickupSpawner_pal(char *moby)
  }
  if (*(u8 *)(moby+0x31)) EmitGrelbinGlowSprites_pal(moby);
  if (*(u8 *)(moby+0x20)!=1) return;
- hit_info=part_find_owned_effect_slot(moby,0x230000,0);
+ hit_info=moby_get_hit(moby,0x230000,0);
  health=(float *)(vars+0x20);color=vars+0x50;
  damage=moby_update_aim_target_strength_pal(moby,hit_info);
  if(damage>0) {

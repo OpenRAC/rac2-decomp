@@ -2,18 +2,18 @@
 /* func_PAL_L19_004205C8, the PAL copy of func_L19_0041B078: the same C, where rename func_L19_0041BFD0 becomes func_PAL_L19_00421568; rename func_002A7470 becomes func_PAL_002A7E68; rename func_002A6C58 becomes func_PAL_002A7650; rename func_L01_00321178 becomes func_PAL_L01_00323068; rename func_002AEB60 becomes func_PAL_002AF6C0; rename func_002B4FF0 becomes func_PAL_002B5BA8; rename func_L02_00331440 becomes func_PAL_L02_00333638; scale timer; scale func_002A7820(480,600). */
 #include "common.h"
 
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 extern int g_active_yeti_count __attribute__((sda));
 extern int g_max_active_yetis __attribute__((sda));
 extern char *g_moby_l19_array __attribute__((sda));
 extern void *g_group_ptr_table[];
 extern int moby_is_in_selected_zone(void *);
 extern int yeti_init_stats_pal(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int moby_count_group_not_in_state(int,int);
 extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int math_random_int_range(int,int);
 extern int flag_set_second_pending(void *);
 extern int flag_set_first_pending(void *);
@@ -28,7 +28,7 @@ extern void FastVecAdd(void *,void *,void *);
 extern void moby_set_controller_speed_limits(void *,float,float,float,float);
 extern int moby_l01_turn_toward_target_pal(void *,void *);
 extern float vec_distance_xy(void *,void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern int moby_start_effect_from_entry(void *,float);
 extern int math_is_value_within_step_pal(void *,float);
 extern float FastDiffRots(float,float);
@@ -36,8 +36,8 @@ extern int moby_turn_toward_target_and_step_pal(void *,void *,float);
 extern float moby_get_anim_value(void *);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
 extern float FastAddRotations(float,float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int moby_move_to_target_temp_limits_pal(void *,void *,int,float,float,float);
 extern void moby_update_timers_attachment(void *);
 
@@ -69,9 +69,9 @@ void yeti_update_pal(char *obj)
     float vec[4] __attribute__((aligned(16)));
     float distance, angle;
     int ai_mode, path_result;
-    if (!moby_is_in_selected_zone(obj+0x10) || g_game_mode==111) return;
+    if (!moby_is_in_selected_zone(obj+0x10) || g_hero_current_state==111) return;
     data=*(char **)(obj+0x68);
-    if (yeti_init_stats_pal(obj)) { moby_mark_spawned(obj); return; }
+    if (yeti_init_stats_pal(obj)) { DeleteMoby(obj); return; }
     if(B(obj,0x20)==1) H(obj)&=0xEFFF;
     ai_mode=B(obj,0x95);
     switch(ai_mode) {
@@ -89,7 +89,7 @@ void yeti_update_pal(char *obj)
                     HIDE(); moby_set_state(obj,10,2); ANIM(0,0,8); g_active_yeti_count++;
                 }
             }
-        } else if(I(data,0x240) && math_fast_float_d(data+0x238)) {
+        } else if(I(data,0x240) && fast_dec_word_timer(data+0x238)) {
             I(data,0x240)=0;
             if(I(data,0x230)<250) I(data,0x230)=(((int)(math_random_int_range(480,600)) * 5 + 2) / 6);
         }
@@ -147,7 +147,7 @@ void yeti_update_pal(char *obj)
         break;
     case 10:
         entity=*(char **)(data+0x200);
-        moby_start_effect_from_entry(obj,mat_fast_helper_a(F(entity,0x10)-F(obj,0x10),F(entity,0x14)-F(obj,0x14)));
+        moby_start_effect_from_entry(obj,fast_arc_tan(F(entity,0x10)-F(obj,0x10),F(entity,0x14)-F(obj,0x14)));
         if(math_is_value_within_step_pal(obj,23.0f)) {
             ANIM(7,1,2);
             if(math_random_int_below(2)) {ANIM(6,0,2);}
@@ -157,7 +157,7 @@ void yeti_update_pal(char *obj)
         break;
     case 11:
         entity=*(char **)(data+0x200);
-        moby_start_effect_from_entry(obj,mat_fast_helper_a(F(entity,0x10)-F(obj,0x10),F(entity,0x14)-F(obj,0x14)));
+        moby_start_effect_from_entry(obj,fast_arc_tan(F(entity,0x10)-F(obj,0x10),F(entity,0x14)-F(obj,0x14)));
         if(B(obj,0x60)&2) { ANIM(3,0,8);moby_set_state(obj,14,-1); }
         break;
     case 14:
@@ -165,10 +165,10 @@ void yeti_update_pal(char *obj)
             moby_set_controller_speed_limits(obj,0.0048f,0.120000005f,0.010053098f,1.0053098f); SOLID();
         }
         if(vec_distance_xy(obj+0x10,*(char **)(data+0x200)+0x10)<7.0f && vec_distance_xy(obj+0x10,*(char **)(data+0x200)+0x10)>4.0f &&
-            FastDiffRots(F(obj,0xF8),mat_fast_helper_a(F(data,0x1F0)-F(obj,0x10),F(data,0x1F4)-F(obj,0x14)))<0.52359885f) {
+            FastDiffRots(F(obj,0xF8),fast_arc_tan(F(data,0x1F0)-F(obj,0x10),F(data,0x1F4)-F(obj,0x14)))<0.52359885f) {
             moby_set_controller_speed_limits(obj,0.028800001f,0.72f,0.010053098f,1.0053098f);ANIM(4,0,8);moby_set_state(obj,15,-1);
         } else if(vec_distance_xy(obj+0x10,*(char **)(data+0x200)+0x10)<=3.0f &&
-            FastDiffRots(F(obj,0xF8),mat_fast_helper_a(F(data,0x1F0)-F(obj,0x10),F(data,0x1F4)-F(obj,0x14)))<0.52359885f) {
+            FastDiffRots(F(obj,0xF8),fast_arc_tan(F(data,0x1F0)-F(obj,0x10),F(data,0x1F4)-F(obj,0x14)))<0.52359885f) {
             ANIM(10,0,8);moby_set_state(obj,16,-1);
         } else moby_turn_toward_target_and_step_pal(obj,data+0x1F0,F(data,0x270));
         break;
@@ -201,8 +201,8 @@ void yeti_update_pal(char *obj)
     case 17: {
         char *target;
         if(flag_set_first_pending(obj)) {
-            vec[0]=math_fast_sin_or_cos_a(FastAddRotations(F(obj,0xF8),3.141593f))*18.0f;
-            vec[1]=math_fast_sin_or_cos_b(FastAddRotations(F(obj,0xF8),3.141593f))*18.0f;
+            vec[0]=FastCos(FastAddRotations(F(obj,0xF8),3.141593f))*18.0f;
+            vec[1]=FastSin(FastAddRotations(F(obj,0xF8),3.141593f))*18.0f;
             vec[2]=0.0f;
             FastVecAdd(data+0x280,vec,obj+0x10);
             moby_set_controller_speed_limits(obj,0.033600003f,0.96000004f,0.010053098f,1.0053098f);
@@ -211,7 +211,7 @@ void yeti_update_pal(char *obj)
         if(range>4.0f && range<14.0f) {
             target=data+0x280;
             { float dx=F(data,0x280)-F(obj,0x10); float dy=F(data,0x284)-F(obj,0x14);
-            angle=mat_fast_helper_a(dx,dy); }
+            angle=fast_arc_tan(dx,dy); }
             moby_move_to_target_temp_limits_pal(obj,target,16,angle,-1.0f,-1.0f);
         }}
         if(math_is_value_within_step_pal(obj,21.0f)) {

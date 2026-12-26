@@ -6,7 +6,7 @@ typedef struct { u8 reserved00[0x68]; u8 *state; } LinkEntityPrefix;
 extern u8 *g_moby_l18_table MACRO_ADDR;
 extern void moby_start_or_forward_anim_pal(u8 *, s32, s32, float);
 extern s32 moby_set_path(u8 *, s32, s32);
-extern s32 vec_fast_helper_a(void *);
+extern s32 fast_dec_byte_timer(void *);
 extern s32 moby_fuse_linked_objects(u8 *, void *, void *, s32, s32);
 extern void moby_set_state(u8 *, s32, s32);
 
@@ -33,7 +33,7 @@ void moby_wake_linked_enemy_pal(u8 *object)
     *(s32 *)(object + 0x98) = 0;
     object[0x7F] = 0;
     ((ObjectFlagsPrefix *)object)->flags &= ~0x1000;
-    if (!(state[0x3B1] & 0x80)) vec_fast_helper_a(state + 0x3B1);
+    if (!(state[0x3B1] & 0x80)) fast_dec_byte_timer(state + 0x3B1);
     *(float *)(state + 0x100) = 0.7f;
     if (*(s32 *)(state + 0x3B4) != -1 && (target = (u8 *)((*(s32 *)(state + 0x3B4) << 8) + (u32)g_moby_l18_table), *(s16 *)(target + 0xAA)) == 0x114D && target[0x20] != 0xFE && target[0x20] != 0xFD) {
         u8 *entities;

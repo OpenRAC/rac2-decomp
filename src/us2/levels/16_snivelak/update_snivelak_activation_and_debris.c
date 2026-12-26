@@ -20,7 +20,7 @@ extern u8 *CreateMoby(int);
 extern void moby_init_child_from_parent(void *, void *), hero_copy_field_to_moby(void *), moby_fade_out_update(void *);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern char *part_l13_spawn_flash(void *, int, int, int, int, int, int, int, float, int, int);
-extern void SetDeathBits_us2(void *, int, int), moby_mark_spawned(void *);
+extern void SetDeathBits_us2(void *, int, int), DeleteMoby(void *);
 extern int math_is_value_within_step_us2(void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void moby_transform_joint_to_world(char *, int, char *);
@@ -92,11 +92,11 @@ void UpdateSnivelakActivationAndDebris_us2(u8 *moby)
             *(float *)(child + 0x18) = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
             hero_copy_field_to_moby(child);
             part_l13_spawn_flash(moby + 0x10, 0, 45, 40, 40, 40, 45, 1, 1.0f, 1, 1);
-            g_snivelak_hero_state.lifetime = 90;
-            g_snivelak_hero_state.strength = 0.2f;
-            g_snivelak_hero_state.duration = 60;
-            g_snivelak_hero_state.damping = 0.1f;
-            g_snivelak_hero_state.timer = 0;
+            g_camera_l16_state.lifetime = 90;
+            g_camera_l16_state.strength = 0.2f;
+            g_camera_l16_state.duration = 60;
+            g_camera_l16_state.damping = 0.1f;
+            g_camera_l16_state.timer = 0;
             velocity[0] = math_random_signed_float_range(0.5f, 4.0f) * 0.016666668f;
             velocity[1] = math_random_signed_float_range(0.0f, 4.0f) * 0.016666668f;
             velocity[2] = math_random_float_range(7.0f, 9.0f) * 0.016666668f;
@@ -107,7 +107,7 @@ void UpdateSnivelakActivationAndDebris_us2(u8 *moby)
                 moby + 0xf0, velocity, 255, 180.0f, 25.0f);
             hero_copy_field_to_moby(child);
             SetDeathBits_us2(moby, 0, 3);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         if ((flags & 2UL) == 2UL) {

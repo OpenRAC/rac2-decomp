@@ -4,7 +4,7 @@ extern int g_sheepinator_record_count __attribute__((sda));
 extern int g_sheepinator_slot_table[][4];
 extern void glow_ring_free_entries(void *);
 extern void table_clear_entry_flag(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Cleans up when the object is removed: frees its effect slot and its sound, then deletes it. */
 void spark_destroy_moby_free_slot(char *object)
@@ -15,7 +15,7 @@ void spark_destroy_moby_free_slot(char *object)
     g_sheepinator_slot_table[index][0] = 0;
     glow_ring_free_entries(object);
     table_clear_entry_flag(*(int *)(data + 0x44));
-    moby_mark_spawned(object);
+    DeleteMoby(object);
 }
 
 extern int g_flyer_trail_start_color __attribute__((sda));

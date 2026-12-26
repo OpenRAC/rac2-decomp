@@ -33,7 +33,7 @@ extern char g_camera_eye_state[];                       /* the camera position *
 extern Collision g_collision_hit;
 extern Hero g_hero_state;
 
-extern int math_fast_helper_a(void *sphere, float);
+extern int fast_bsphere_check(void *sphere, float);
 extern int CollLine(void *start, void *end, int, void *moby, int);
 extern float vec_distance_xy(void *a, void *b);
 extern float fast_vec_dist(void *a, void *b);
@@ -55,7 +55,7 @@ Moby *FindNearestEligibleTarget(Moby *self)
 
             qcopy(sphere, moby->position);
             sphere[3] = 0.5f;
-            if (math_fast_helper_a(sphere, *(float *)(moby->vars + 8)) != -1) {
+            if (fast_bsphere_check(sphere, *(float *)(moby->vars + 8)) != -1) {
                 accept = 1;
                 if (CollLine(g_camera_eye_state, moby->position, 6, moby, 0)) {
                     Moby *hit = g_collision_hit.moby;

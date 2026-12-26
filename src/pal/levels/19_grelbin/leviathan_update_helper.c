@@ -43,8 +43,8 @@ typedef struct { u8 pad0[0x464]; u8 active[0]; } GrelbinEntityFlags;
 extern GrelbinEntityFlags g_trigger_active_table;
 extern GrelbinMoby *g_moby_l19_array __attribute__((sda));
 extern void moby_set_state(GrelbinMoby *,int,int);
-extern void moby_mark_spawned(GrelbinMoby *);
-extern void *part_find_owned_effect_slot(GrelbinMoby *,int,int);
+extern void DeleteMoby(GrelbinMoby *);
+extern void *moby_get_hit(GrelbinMoby *,int,int);
 extern GrelbinMoby *CreateMoby(int);
 extern void moby_init_child_from_parent(void *,void *);
 extern int CollLine(void *,void *,int,void *,int);
@@ -199,7 +199,7 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
             replacement->group=moby->group;replacement->drawDistance=moby->drawDistance;
             { float (*src)[4]=state->source->transform;
             for(i=0;i<4;i++) qcopy(replacement->transform[i],src[i]); }
-            moby_mark_spawned(state->source);
+            DeleteMoby(state->source);
             state->source=replacement;
             goto success;
         }
@@ -226,7 +226,7 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
     }
     gfx_update_color_fade_pal(moby,&state->damageState);
     {
-    other=part_find_owned_effect_slot(moby,0x10000,0);
+    other=moby_get_hit(moby,0x10000,0);
     if(!FastDecTimer((u8 *)state+0x26)) other=0;
     if(other) {
         float damage=F(other,0x2C);
@@ -247,7 +247,7 @@ int leviathan_update_helper_pal(GrelbinMoby *moby)
             target=state->target;
             if(target && target->classId==MOBY_CLASS_YETI) {
                 g_active_yeti_count=g_active_yeti_count-1;
-                moby_mark_spawned(target);
+                DeleteMoby(target);
                 state->target=g_hero_state.object;
                 state->targetSet=1;qcopy(state->targetPosition,g_hero_state.previousPosition);
             }

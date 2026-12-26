@@ -39,7 +39,7 @@ typedef struct { char pad[0x18]; char *object; char unused[4]; float position[4]
 extern AimInput g_pad_state;
 extern AimProbe g_collision_result;
 typedef struct { char pad[0x158]; float height; char pad15C[0x214]; HeroVector motion; } AimCamera;
-extern AimCamera g_scalar_transition_state;
+extern AimCamera g_camera_l00_state;
 extern char g_cam_follow_matrix[];
 extern int g_invert_aim_option, g_hero_locked_flag;
 extern int g_hero_aim_min_timer __attribute__((sda));
@@ -50,7 +50,7 @@ extern float g_aim_correction_scale __attribute__((sda)), g_aim_damping_scale __
 extern int hero_is_action_allowed(void);
 extern int hero_get_camera_params_pal(float *, float *, float *);
 extern void hero_update_camera_block_pal(void), UpdateHeroHeldObject_pal(void);
-extern float FastVecLength(void *), vec_length_xy(void *), mat_fast_helper_a(float,float);
+extern float FastVecLength(void *), vec_length_xy(void *), fast_arc_tan(float,float);
 extern void vec_scale_to_length(void *,void *,float), matrix_mul_vec3(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
 extern int CollLine(void *,void *,int,int,int);
@@ -82,8 +82,8 @@ void UpdateHeroAimAndTransitions_pal(void)
         hero = aim - 0x14E0;
         if (HF(0x2C8) > -0.99f)
             matrix_mul_vec3(aim, aim, aim - 0x14A0);
-        yaw = mat_fast_helper_a(HF(0x14E0), HF(0x14E4));
-        pitch = mat_fast_helper_a(vec_length_xy(aim), HF(0x14E8));
+        yaw = fast_arc_tan(HF(0x14E0), HF(0x14E4));
+        pitch = fast_arc_tan(vec_length_xy(aim), HF(0x14E8));
         if (hero_get_camera_params_pal(&target, &probe_rate, &probe_limit)) {
             math_approach_target_with_braking(-pitch, (float *)(aim + 0x10), probe_rate, probe_rate, probe_limit);
             value = fast_subtract_rotations(target, yaw);
@@ -152,7 +152,7 @@ void UpdateHeroAimAndTransitions_pal(void)
         if (g_hero_state.groundNormalZ > -0.99f) matrix_mul_vec3(aim, aim, hero);
         hero_update_camera_block_pal();
         if (!hero_get_camera_params_pal(0, 0, 0)) {
-            AimCamera *camera = &g_scalar_transition_state;
+            AimCamera *camera = &g_camera_l00_state;
             *(short *)(hero + 0x1454) = 2;
             *(float *)(hero + 0x1A0) = camera->height;
             camera = (AimCamera *)((char *)camera + 0x370);

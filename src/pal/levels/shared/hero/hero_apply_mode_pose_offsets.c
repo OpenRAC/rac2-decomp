@@ -17,8 +17,8 @@ extern float math_fabs(float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float ApproachValue(float *, float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 
 /* func_PAL_L00_002B7AF0, the PAL copy of func_L00_002B7B80: the same C, where 40 becomes 33, 10.526316f becomes
    8.771929f (x5/6), and the pose constants 0.27f, 0.037f, 0.025f, 0.055f, 0.3f and 0.07f are scaled by 36/25. */
@@ -142,8 +142,8 @@ void hero_apply_mode_pose_offsets_pal(void)
         if (((Hero *)g_hero_state)->f[0x24B8 / 4] > 0.1f) {
             ang = fast_subtract_rotations(((Hero *)g_hero_state)->f[0x1A0 / 4], ((Hero *)g_hero_state)->f[0x98 / 4]);
             mag = ((Hero *)g_hero_state)->f[0x24B8 / 4] * 0.6108653f;
-            ((Pose *)g_hero_item_attach_records)->f[0x60 / 4] = -math_fast_sin_or_cos_b(ang) * mag;
-            ((Pose *)g_hero_item_attach_records)->f[0x64 / 4] = FastAddRotations(((Pose *)g_hero_item_attach_records)->f[0x64 / 4], math_fast_sin_or_cos_a(ang) * mag);
+            ((Pose *)g_hero_item_attach_records)->f[0x60 / 4] = -FastSin(ang) * mag;
+            ((Pose *)g_hero_item_attach_records)->f[0x64 / 4] = FastAddRotations(((Pose *)g_hero_item_attach_records)->f[0x64 / 4], FastCos(ang) * mag);
             if (((Pose *)g_hero_item_attach_records)->f[0x60 / 4] > 0.47123894f) ((Pose *)g_hero_item_attach_records)->f[0x60 / 4] = 0.47123894f;
             else if (((Pose *)g_hero_item_attach_records)->f[0x60 / 4] < -0.47123894f) ((Pose *)g_hero_item_attach_records)->f[0x60 / 4] = -0.47123894f;
             if (((Pose *)g_hero_item_attach_records)->f[0x64 / 4] > 0.47123894f) ((Pose *)g_hero_item_attach_records)->f[0x64 / 4] = 0.47123894f;

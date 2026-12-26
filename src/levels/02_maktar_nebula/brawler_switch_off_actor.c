@@ -11,7 +11,7 @@ extern void anim_start_blended(char *, int, int, int);
 
 extern void func_002A05A8(char *);
 
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 extern void moby_detach_manipulator(char *, char *);
 
@@ -57,7 +57,7 @@ void brawler_switch_off_actor(char *arg0) {
     *(unsigned char *)(CHILD003DB6D8 + 0x31) = 0;
     *(int *)(CHILD003DB6D8 + 0x98) = 0;
     if (*(char **)(*(char **)(arg0 + 0x68) + 0x260) != 0)
-        moby_mark_spawned(*(char **)(*(char **)(arg0 + 0x68) + 0x260));
+        DeleteMoby(*(char **)(*(char **)(arg0 + 0x68) + 0x260));
     if (*(unsigned char *)(state + 0x171) != 0)
         moby_detach_manipulator(CHILD003DB6D8, state + 0x170);
     if (*(unsigned char *)(state + 0x1B1) != 0)
@@ -153,7 +153,7 @@ void brawler_head_react_hero_near(char *actor) {
 /* func_L02_003E7370 is defined in L02_003E7370-g8.c. */
 
 extern int flag_set_first_pending(char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FloatToInt(float);
 extern int g_slot_reel_symbol_table[3][9];
 
@@ -199,7 +199,7 @@ void slot_machine_update_reels(char *actor) {
             st->pos[i] = st->pos[i] - st->speed[i];
             if (st->pos[i] < 0.0f)
                 st->pos[i] += 9.0f;
-            if (math_fast_float_d(&st->timer[i]))
+            if (fast_dec_word_timer(&st->timer[i]))
                 st->mode[i] = 2;
             break;
         case 2:
@@ -417,7 +417,7 @@ float path_update_progress(char *actor) {
 }
 
 extern float math_fabs(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void math_approach_target_with_braking(void *, float, float, float, float);
@@ -472,10 +472,10 @@ void path_update_hero_heading(char *actor) {
         char *p0 = path + i * 16;
         char *p1 = path + j * 16;
 
-        segment_angle = mat_fast_helper_a(*(float *)(p1 + 0x10) - *(float *)(p0 + 0x10),
+        segment_angle = fast_arc_tan(*(float *)(p1 + 0x10) - *(float *)(p0 + 0x10),
                            *(float *)(p1 + 0x14) - *(float *)(p0 + 0x14));
     }
-    hero_angle = mat_fast_helper_a(dir[0], dir[1]);
+    hero_angle = fast_arc_tan(dir[0], dir[1]);
     hero_angle = FastAddRotations(hero_angle, 3.1415927f);
     segment_angle = fast_subtract_rotations(segment_angle, hero_angle);
     if (math_fabs(segment_angle) < 0.0017453294713050127f) {
@@ -527,7 +527,7 @@ extern float FastAddRotations(float, float);
 extern void enemy_spawn_child_parts(void *, void *, int, int);
 extern void enemy_attach_turn_child_parts(float, void *, void *, int, void *);
 extern void group_sync_counter(void *, void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object(void *, void *, int);
 extern void actor_tear_down(char *);
 extern void actor_update_loop_effect(char *);
@@ -626,7 +626,7 @@ void swaying_actor_update(char *actor) {
     enemy_attach_turn_child_parts(vars->f4BC, actor, vars->x4C0, 1, g_zero_l02_vector);
     group_sync_counter(actor, vars->x4DC);
     if (*(u8 *)(actor + 0x31) != 0 && *(u8 *)(actor + 0x20) >= 3) {
-        char *contact = part_find_owned_effect_slot(actor, 0x10000, 1);
+        char *contact = moby_get_hit(actor, 0x10000, 1);
 
         if (contact != 0 && *(char **)(contact + 0x20) != 0 && *(u8 *)(actor + 0x31) == 0 &&
             (*(short *)(*(char **)(contact + 0x20) + 0xAA) == 0xA03 /* moby class 2563 */ ||

@@ -24,7 +24,7 @@ extern void math_build_axis_angle_quat(void *, void *, float);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
 extern int FloatToInt(float);
 extern void FastVecSub(void *, void *, void *);
-extern void *part_spawn_burst(void *, void *, int, int, int, int, float, float, float, float, float);
+extern void *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
 extern char g_hero_matrix[];
 
 typedef struct {
@@ -105,7 +105,7 @@ void particle_burst_around_object_pal(char *object, int mode)
         point[2] = position[2] + math_random_signed_float_range(0.0f, spread);
         jitter = math_random_float_range(g_burst_jitter_min, scale) * 210000.0f;
         FastVecSub(point, point, velocity);
-        part_spawn_burst(point, velocity, kind, g_burst_count_min, g_burst_count_max,
+        part_spawn_cloud(point, velocity, kind, g_burst_count_min, g_burst_count_max,
                       life2, jitter, speed, g_burst_extra_param, 0.0f, 0.0f);
         if (math_fabs(angle) > 0.00001f) {
             math_build_axis_angle_quat(rotation, g_hero_matrix, angle);

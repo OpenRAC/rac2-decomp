@@ -18,10 +18,10 @@ extern void moby_set_flag_bit(void *, s32);
 extern void moby_set_controller_speed_limits(void *, f32, f32, f32, f32);
 
 extern char g_str_debug_lieutenant[];
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern s32 g_enemy_spawn_enabled, g_tribe_group_limit, g_arena_progress_level;
 extern u8 *CreateMoby(s32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, s32, s32);
 extern void anim_start_blended(void *, s32, s32, s32);
 extern void func_002A0F48(void *);
@@ -187,21 +187,21 @@ s32 jobian_lieutenant_update(u8 *object) {
         *(f32 *)(data + 0x12C) = 8.0f;
         *(f32 *)(data + 0x130) = 10.0f;
     }
-    if (object[0x31] && fast_vec_dist(object + 0x10, g_hero_l11_position) < 24.0f) {
+    if (object[0x31] && fast_vec_dist(object + 0x10, g_camera_l11_position) < 24.0f) {
         moby_update_ground_check(object);
         object[0x6F] = 22;
     }
     if (data[0x2E] == 2) {
         if (*(void **)(data + 0x29C)) {
-            moby_mark_spawned(*(void **)(data + 0x29C));
+            DeleteMoby(*(void **)(data + 0x29C));
             *(void **)(data + 0x29C) = 0;
         }
         if (*(void **)(data + 0x278)) {
-            moby_mark_spawned(*(void **)(data + 0x278));
+            DeleteMoby(*(void **)(data + 0x278));
             *(void **)(data + 0x278) = 0;
         }
         if (*(void **)(data + 0x280)) {
-            moby_mark_spawned(*(void **)(data + 0x280));
+            DeleteMoby(*(void **)(data + 0x280));
             *(void **)(data + 0x280) = 0;
         }
         return 1;
@@ -221,7 +221,7 @@ s32 jobian_lieutenant_update(u8 *object) {
     if (*(f32 *)(data + 0x20) <= 1.0f) {
         if (*(u8 **)(data + 0x29C)) {
             part_spawn_explosion_with_sparks(object, *(u8 **)(data + 0x29C) + 0x10, 0.5f, 3.0f, -1);
-            moby_mark_spawned(*(void **)(data + 0x29C));
+            DeleteMoby(*(void **)(data + 0x29C));
             *(void **)(data + 0x29C) = 0;
         }
         *(s32 *)(data + 0x290) = 0;
@@ -247,7 +247,7 @@ s32 jobian_lieutenant_update(u8 *object) {
             *(s32 *)(data + 0xF0) = 0;
             if (*(u8 **)(data + 0x29C)) {
                 part_spawn_explosion_with_sparks(object, *(u8 **)(data + 0x29C) + 0x10, 0.5f, 3.0f, -1);
-                moby_mark_spawned(*(void **)(data + 0x29C));
+                DeleteMoby(*(void **)(data + 0x29C));
                 *(void **)(data + 0x29C) = 0;
             }
         }
@@ -273,7 +273,7 @@ s32 jobian_lieutenant_update(u8 *object) {
         if (*(f32 *)(object + 0x18) < floor) *(f32 *)(object + 0x18) = floor;
     }
     if (*(f32 *)(object + 0x18) < 61.0f && g_arena_progress_level >= 6) {
-        moby_mark_spawned(*(void **)(data + 0x278));
+        DeleteMoby(*(void **)(data + 0x278));
         SetDeathBits(object, 0, 3);
         if (g_tribe_group_limit >= object[0x21] && moby_count_group_not_in_state(object[0x21], -1) >= 2) {
             u16 *deathIds = g_group_id_lists[object[0x21]];
@@ -287,7 +287,7 @@ s32 jobian_lieutenant_update(u8 *object) {
         }
         if (*(u8 **)(data + 0x29C)) {
             part_spawn_explosion_with_sparks(object, *(u8 **)(data + 0x29C) + 0x10, 0.5f, 3.0f, -1);
-            moby_mark_spawned(*(void **)(data + 0x29C));
+            DeleteMoby(*(void **)(data + 0x29C));
             *(void **)(data + 0x29C) = 0;
         }
         g_active_rider_count--;
@@ -343,7 +343,7 @@ extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 /* The two uv columns: macro-addressed tables, so each base is one la. */
 extern float g_saur_beast_beam_uv_u[] __attribute__((sda));
 extern float g_saur_beast_beam_uv_v[] __attribute__((sda));
@@ -360,8 +360,8 @@ void saur_beast_draw_beam_quad(char *obj, void *q)
     quad_frame.saved = *(TI128 *)q;
     vars = *(char **)(obj + 0x68);
     FastVecSub(quad_frame.c, vars + 0x230, vars + 0x240);
-    FastVecSub(quad_frame.a, vars + 0x230, g_hero_l11_position);
-    FastVecSub(quad_frame.b, vars + 0x240, g_hero_l11_position);
+    FastVecSub(quad_frame.a, vars + 0x230, g_camera_l11_position);
+    FastVecSub(quad_frame.b, vars + 0x240, g_camera_l11_position);
     FastVecCross(quad_frame.a, quad_frame.a, quad_frame.c);
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.1f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
@@ -386,7 +386,7 @@ void saur_beast_draw_beam_quad(char *obj, void *q)
     draw_world_quad(&quad_frame.quad, 0, 0);
 }
 
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 /* The two uv columns: macro-addressed tables, so each base is one la. */
 extern float g_saur_beast_beam_uv_u[] __attribute__((sda));
 extern float g_saur_beast_beam_uv_v[] __attribute__((sda));
@@ -403,8 +403,8 @@ void saur_beast_draw_beam_quad_overlay(char *obj, void *q)
     quad_frame.saved = *(TI128 *)q;
     vars = *(char **)(obj + 0x68);
     FastVecSub(quad_frame.c, vars + 0x230, vars + 0x240);
-    FastVecSub(quad_frame.a, vars + 0x230, g_hero_l11_position);
-    FastVecSub(quad_frame.b, vars + 0x240, g_hero_l11_position);
+    FastVecSub(quad_frame.a, vars + 0x230, g_camera_l11_position);
+    FastVecSub(quad_frame.b, vars + 0x240, g_camera_l11_position);
     FastVecCross(quad_frame.a, quad_frame.a, quad_frame.c);
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.05f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);

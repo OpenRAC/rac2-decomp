@@ -8,7 +8,7 @@ extern float fast_vec_dist(void *, void *);
 
 extern int snd_play_from_class_bank(int, int, char *, int);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Same shape as func_L05_004260B8, on its own data slot and with its own tail. */
 /* Turns the object towards the global target and clamps its aim cone; a target within
@@ -19,7 +19,7 @@ typedef struct {
     float damage; int enabled; float field24;
 } Impact;
 extern void stub_l05_empty_pal(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float vec_distance_xy(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
@@ -34,7 +34,7 @@ extern void QueueMobyImpact(void *, Impact *);
 extern void light_spot_add_nearby_object(void *);
 extern void gfx_add_draw_callback_third(void *, void *);
 extern void gfx_draw_energy_blast(void *);
-extern char g_projectile_target_pos[], g_hero_l05_state[];
+extern char g_projectile_target_pos[], g_camera_l05_state[];
 extern u8 *g_nearby_l05_mobys[];
 extern float g_equipment_trigger_radius __attribute__((sda));
 
@@ -50,21 +50,21 @@ void UpdateFeltzinProjectile_pal(u8 *actor)
     qcopy(&previous, actor + 0x10);
     stub_l05_empty_pal(actor);
     FastVecAdd(actor + 0x10, actor + 0x10, state + 0x10);
-    if (math_fast_float_d(state) != 0) {
-        moby_mark_spawned(actor);
+    if (fast_dec_word_timer(state) != 0) {
+        DeleteMoby(actor);
         return;
     }
     if (*(float *)(actor + 0x10) < 2.0f || *(float *)(actor + 0x10) > 1021.0f ||
         *(float *)(actor + 0x14) < 2.0f || *(float *)(actor + 0x14) > 1021.0f ||
         *(float *)(actor + 0x18) < 2.0f || *(float *)(actor + 0x18) > 1021.0f) {
         if (*(int *)(state + 0x38) == 0) {
-            moby_mark_spawned(actor);
+            DeleteMoby(actor);
             return;
         }
     }
     if (*(int *)(state + 0x38) != 0) {
-        if (vec_distance_xy(actor + 0x10, g_hero_l05_state + 0x140) < 2.0f) {
-            moby_mark_spawned(actor);
+        if (vec_distance_xy(actor + 0x10, g_camera_l05_state + 0x140) < 2.0f) {
+            DeleteMoby(actor);
             return;
         }
     }
@@ -89,26 +89,26 @@ void UpdateFeltzinProjectile_pal(u8 *actor)
         GetCollHitMaterial() != 6) {
         snd_play_from_class_bank(7, 0, (char *)actor, 0xFBF);
         part_spawn_sprite_pair_burst_pal(g_projectile_target_pos, 20, *(u32 *)(state + 0x24), actor);
-        moby_mark_spawned(actor);
+        DeleteMoby(actor);
         return;
     }
     if (*(s16 *)(*(u8 **)(state + 4) + 0xAA) != 0xFBF) {
-        coll_project_point_on_segment(&point, &previous, actor + 0x10, g_hero_l05_state + 0x140);
-        if (fast_vec_dist(&point, g_hero_l05_state + 0x140) < g_equipment_trigger_radius) {
+        coll_project_point_on_segment(&point, &previous, actor + 0x10, g_camera_l05_state + 0x140);
+        if (fast_vec_dist(&point, g_camera_l05_state + 0x140) < g_equipment_trigger_radius) {
             snd_play_from_class_bank(7, 0, (char *)actor, 0xFBF);
             {
-                char *camera = g_hero_l05_state;
+                char *camera = g_camera_l05_state;
                 *(int *)(camera + 0x16C) = 0;
                 *(int *)(camera + 0x168) = 25;
                 *(float *)(camera + 0x160) = 0.05f;
             }
             part_spawn_sprite_pair_burst_pal(&point, 20, *(u32 *)(state + 0x24), actor);
-            moby_mark_spawned(actor);
+            DeleteMoby(actor);
             return;
         }
         goto finish;
 destroy:
-        moby_mark_spawned(actor);
+        DeleteMoby(actor);
         return;
     }
     lerp_vector(&point, &previous, actor + 0x10, 0.5f);

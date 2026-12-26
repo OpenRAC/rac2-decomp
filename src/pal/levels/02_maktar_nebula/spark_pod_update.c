@@ -8,16 +8,16 @@ typedef signed int s32;
 extern void moby_set_state();
 extern void FastVecAdd(void *, void *, void *);
 typedef int TI128 __attribute__((mode(TI)));
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
 extern s32 req_push_queue(u8 *, s32);
 extern s32 req_launch_queued(u8 *);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void matrix_mul_vec3(void *, void *, void *);
 struct Pair {
     float size_a;
@@ -59,7 +59,7 @@ void spark_pod_update_pal(u8 *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) != 0 && *(s32 *)vars == 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *(s32 *)vars == 0) {
             g_hovering_object_count = g_hovering_object_count - 1;
             moby_set_state(moby, 2, -1);
         }
@@ -84,7 +84,7 @@ void spark_pod_update_pal(u8 *moby) {
         matrix_mul_vec3(flare_dir, flare_dir, moby + 0xC0);
         part_spawn_glow_fade_effects_pal(moby,flare_pos,4,1,flare_dir,0x50404040,0,0.25f,5.0f,0.5f,1.0f);
         part_throw_spark_fan_pal(moby, 0.020000001f, 0.28000003f);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

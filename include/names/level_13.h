@@ -77,8 +77,8 @@
 #define g_beam_step_length                      D_L13_001B12FC
 #define g_sign_sparkle_flags_a                  D_L13_001B1300
 #define g_sign_sparkle_flags_b                  D_L13_001B1304
-#define g_sparkle_effect_type_a                 D_L13_001B1308
-#define g_sparkle_effect_type_b                 D_L13_001B130C
+#define g_sign_sparkle_color_a                  D_L13_001B1308
+#define g_sign_sparkle_color_b                  D_L13_001B130C
 #define g_sign_sparkle_scale                    D_L13_001B1310
 #define g_sign_sparkle_scale_factor             D_L13_001B1314
 #define g_beam_outer_red                        D_L13_001B1318
@@ -100,7 +100,7 @@
 #define g_effect_object_scale                   D_L13_001B1360
 #define g_explosion_inner_radius_scale          D_L13_001B14D0
 #define g_explosion_outer_radius_scale          D_L13_001B14D4
-#define g_explosion_effect_type                 D_L13_001B14D8
+#define g_explosion_l13_flash_life              D_L13_001B14D8
 #define g_lightning_beam_countdown              D_L13_001B1618
 #define g_lightning_beam_low_value              D_L13_001B161C
 #define g_lightning_beam_high_value             D_L13_001B1620
@@ -180,7 +180,7 @@
 #define g_door_list_table                       D_L13_001FB420
 #define g_target_l13_list                       D_L13_001FB7E0
 #define g_guard_path_table                      D_L13_001FE580
-#define g_explosion_effect_table                D_L13_001FF440
+#define g_part_tex_l13_by_type                  D_L13_001FF440
 #define g_level_menu_entries                    D_L13_0021D9F0
 #define g_tether_l13_line_starts                D_L13_0023A430
 #define g_tether_l13_node_offsets               D_L13_0023A440

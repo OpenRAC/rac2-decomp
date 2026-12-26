@@ -21,8 +21,8 @@ extern u32 g_frame_counter MACRO_ADDR;
 extern u32 g_current_map_index[] __attribute__((sda));
 extern char *g_follow_camera_object;
 extern float g_hero_scalar_transition_value __attribute__((sda));
-extern int math_fast_float_d(int *), weapon_spend_ammo(int, int);
-extern float vec_length_xy(void *), mat_fast_helper_a(float, float);
+extern int fast_dec_word_timer(int *), weapon_spend_ammo(int, int);
+extern float vec_length_xy(void *), fast_arc_tan(float, float);
 extern void vec_build_spherical_offset(float *, float, float, float), FastVecAdd(void *, void *, void *);
 extern void anim_start_blended(void *, int, int, int), level_start_timed_object_once(void);
 extern char *visibomb_create_missile(char *, char *, float, float);
@@ -37,8 +37,8 @@ void visibomb_gun_update_us2(char *actor) {
     if (!actor) return;
     state = *(int **)(actor + 0x68);
     ready = 1;
-    math_fast_float_d(state);
-    if (g_hero_state.level == 29) { if (!math_fast_float_d(&g_hero_state.cooldown)) ready = 0; }
+    fast_dec_word_timer(state);
+    if (g_hero_state.level == 29) { if (!fast_dec_word_timer(&g_hero_state.cooldown)) ready = 0; }
     else g_hero_state.cooldown = 40;
     if (g_game_l00_mode[0] || g_input_lock_state[0] != -2 || !(g_pad_state.buttons & g_hero_state.buttons) || state[0] || state[1] || g_hero_state.busy) goto finish;
     if (g_hero_state.state == 7 || g_hero_state.state == 2 || g_hero_state.state == 3 || g_hero_state.state == 4 || g_hero_state.state == 5 || g_hero_state.state == 6 || g_hero_state.state == 16 || g_hero_state.state == 14 || g_hero_state.state == 9 || g_hero_state.state == 10 || g_hero_state.state == 11 || g_hero_state.state >= 13 || g_hero_state.level == 111 || g_hero_state.level == 98) goto finish;
@@ -49,7 +49,7 @@ void visibomb_gun_update_us2(char *actor) {
     pitch = 0.0f;
     heading = g_hero_state.heading;
     if (g_hero_state.platform == 1 || g_hero_state.special) {
-        pitch = mat_fast_helper_a(vec_length_xy(actor + 0xD0), *(float *)(actor + 0xD8));
+        pitch = fast_arc_tan(vec_length_xy(actor + 0xD0), *(float *)(actor + 0xD8));
         vec_build_spherical_offset(point, 0.6f, heading, -pitch);
         FastVecAdd(point, point, actor + 0x10);
     } else {

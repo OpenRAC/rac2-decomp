@@ -3,7 +3,7 @@
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } RibbonVector;
 struct RibbonQuad { RibbonVector position[4]; u32 color[4]; float uv[4][2]; u64 clear, texture, giftag, flags; };
-extern float g_hero_l11_position[4];
+extern float g_camera_l11_position[4];
 extern float g_ribbon_u_step __attribute__((sda));
 extern long long GetEffectTextureDescriptor(int);
 extern void ref_L11_00397E68_00(char *);
@@ -50,7 +50,7 @@ void ribbon_draw_two_layer(RibbonVector *points, int count, int flags, u32 color
     template1.f[2] = width * scale;
     FastVecSub(&basis[0], &points[1], &points[0]);
     vec_scale_to_length(&basis[0], &basis[0], 1.0f);
-    FastVecSub(&basis[1], g_hero_l11_position, &points[0]);
+    FastVecSub(&basis[1], g_camera_l11_position, &points[0]);
     FastVecCross(&basis[2], &basis[1], &basis[0]);
     vec_scale_to_length(&basis[2], &basis[2], 1.0f);
     FastVecCross(&basis[1], &basis[0], &basis[2]);
@@ -70,7 +70,7 @@ void ribbon_draw_two_layer(RibbonVector *points, int count, int flags, u32 color
         FastVecScale(&innerQuad.position[3], &innerQuad.position[2], -1.0f);
         FastVecSub(&basis[0], &points[i + 1], &points[i]);
         vec_scale_to_length(&basis[0], &basis[0], 1.0f);
-        FastVecSub(&basis[1], g_hero_l11_position, &points[i]);
+        FastVecSub(&basis[1], g_camera_l11_position, &points[i]);
         FastVecCross(&basis[2], &basis[1], &basis[0]);
         vec_scale_to_length(&basis[2], &basis[2], 1.0f);
         FastVecCross(&basis[1], &basis[0], &basis[2]);

@@ -64,7 +64,7 @@ extern Weapon g_weapon_l00_table[];
 extern void vec_clear_128(void *);
 extern void copy_matrix_rotation(void *, void *);
 extern MobyView *CreateMoby(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern void SetDeathBits(void *, int, int);
 extern int math_random_int_range(int, int);
@@ -72,7 +72,7 @@ extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
 extern Link *moby_get_private_value_0(void *);
 extern void mat_get_euler_angles(float *, float *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern struct { char pad[0x80]; float x, y; } g_hero_state;
 extern short g_dark_sheep_moby_index_list[] __attribute__((sda));
 extern void AddMobyToIndexList(void *, short *, short);
@@ -101,7 +101,7 @@ MobyView *dark_sheep_spawn_from_object(MobyView *self) {
             mat_get_euler_angles(mtx, m->rot);
         } else {
             vec_clear_128(m->rot);
-            m->rot[2] = mat_fast_helper_a(m->pos[0] - g_hero_state.x, m->pos[1] - g_hero_state.y);
+            m->rot[2] = fast_arc_tan(m->pos[0] - g_hero_state.x, m->pos[1] - g_hero_state.y);
         }
         m->state = 1;
         vars->f56 = 0;
@@ -126,7 +126,7 @@ MobyView *dark_sheep_spawn_from_object(MobyView *self) {
         if (link != 0 && link->mode == 1) {
             link->mode = 2;
         } else {
-            moby_mark_spawned(self);
+            DeleteMoby(self);
         }
         AddMobyToIndexList(m, g_dark_sheep_moby_index_list, 31);
         func_002A0F48(m);

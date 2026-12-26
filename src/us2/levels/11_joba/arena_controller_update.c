@@ -171,7 +171,7 @@ extern s32 g_arena_saved_value;
 extern u8 *g_arena_camera_table;
 extern s32 g_arena_sound_handles[2];
 extern JobaLight *g_joba_lights;
-extern JobaFlags g_hero_l11_state_block;
+extern JobaFlags g_camera_l11_state;
 extern s32 g_enemy_freeze_flag[];
 extern u8 g_enemy_damage_accum[];
 /* One 0xE0-byte record of the level's selection table. */
@@ -184,9 +184,9 @@ typedef struct {
 extern JobaChoice g_item_l11_record_table[];
 
 extern int sprintf(char *, const char *, ...);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern f32 vec_distance_xy(void *, void *);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 extern f32 IntToFloat(s32);
 extern s32 flag_is_byte_set(void);
@@ -576,8 +576,8 @@ void arena_controller_update_us2(u8 *obj) {
                 st->counts[k4] = 0;
             }
             st->lost = 0;
-            if (g_hero_l11_state_block.owner == st->owner) {
-                g_hero_l11_state_block.owner = 0;
+            if (g_camera_l11_state.owner == st->owner) {
+                g_camera_l11_state.owner = 0;
             }
             cls1 = st->cls;
             cls3 = (u16)st->cls;
@@ -686,14 +686,14 @@ void arena_controller_update_us2(u8 *obj) {
                 r3 = arena_activate_boss_of_class(obj, 0xD4A, 0);
                 st->sound = r3;
                 st->owner = r3;
-                if (g_hero_l11_state_block.owner == 0) {
-                    g_hero_l11_state_block.owner = r3;
-                    g_hero_l11_state_block.timer = 0;
+                if (g_camera_l11_state.owner == 0) {
+                    g_camera_l11_state.owner = r3;
+                    g_camera_l11_state.timer = 0;
                 }
                 snd1 = st->sound;
                 if (g_arena_sound_handles[0] == 0) {
                     g_arena_sound_handles[0] = snd1;
-                    mem_clear(g_enemy_damage_accum, 0, 0xE0);
+                    FastMemSet(g_enemy_damage_accum, 0, 0xE0);
                 }
                 arena_queue_voice_line(obj, 10);
                 script_queue_keyed_request(st->track, st->trackVolume);
@@ -734,15 +734,15 @@ void arena_controller_update_us2(u8 *obj) {
                     r4 = arena_activate_boss_of_class(obj, 0xB3A, 0);
                     st->sound = r4;
                     st->owner = r4;
-                    if (g_hero_l11_state_block.owner == 0) {
-                        g_hero_l11_state_block.owner = r4;
-                        g_hero_l11_state_block.timer = 0;
+                    if (g_camera_l11_state.owner == 0) {
+                        g_camera_l11_state.owner = r4;
+                        g_camera_l11_state.timer = 0;
                     }
                     snd2 = st->sound;
                     if (g_arena_sound_handles[1] == 0) {
                         g_arena_sound_handles[1] = snd2;
                         buf2 = g_enemy_damage_accum;
-                        mem_clear(buf2 + 0xE0, 0, 0xE0);
+                        FastMemSet(buf2 + 0xE0, 0, 0xE0);
                     }
                     arena_queue_voice_line(obj, 4);
                     script_queue_keyed_request(st->track, st->trackVolume);
@@ -826,7 +826,7 @@ void arena_controller_update_us2(u8 *obj) {
                 for (c10 = 0; c10 < 6; c10++) {
                     st->counts[c10] = 0;
                 }
-                st->heading = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - ((f32 *)arena_get_center_point(obj))[0],
+                st->heading = fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - ((f32 *)arena_get_center_point(obj))[0],
                                            ((Hero *)g_hero_state)->f[0x84 / 4] - ((f32 *)arena_get_center_point(obj))[1]);
                 st->heading = FastAddRotations(st->heading, -1.5707965f);
                 for (k10 = st->counts[3]; k10 < rec6->h[3]; k10++) {
@@ -861,7 +861,7 @@ void arena_controller_update_us2(u8 *obj) {
                 w1 = st->wave;
                 next1 = &cl1->records[w1 + 1];
                 if (w1 + 1 < cl1->count && next1->b[3] != 0) {
-                    st->heading = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - ((f32 *)arena_get_center_point(obj))[0],
+                    st->heading = fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - ((f32 *)arena_get_center_point(obj))[0],
                                                ((Hero *)g_hero_state)->f[0x84 / 4] - ((f32 *)arena_get_center_point(obj))[1]);
                     st->heading = FastAddRotations(st->heading, -1.5707965f);
                     st->wave++;
@@ -885,15 +885,15 @@ void arena_controller_update_us2(u8 *obj) {
                         r5 = arena_activate_boss_of_class(obj, 0xB3A, 0);
                         st->sound = r5;
                         st->owner = r5;
-                        if (g_hero_l11_state_block.owner == 0) {
-                            g_hero_l11_state_block.owner = r5;
-                            g_hero_l11_state_block.timer = 0;
+                        if (g_camera_l11_state.owner == 0) {
+                            g_camera_l11_state.owner = r5;
+                            g_camera_l11_state.timer = 0;
                         }
                         snd3 = st->sound;
                         if (g_arena_sound_handles[1] == 0) {
                             g_arena_sound_handles[1] = snd3;
                             buf3 = g_enemy_damage_accum;
-                            mem_clear(buf3 + 0xE0, 0, 0xE0);
+                            FastMemSet(buf3 + 0xE0, 0, 0xE0);
                         }
                         arena_queue_voice_line(obj, 4);
                     }
@@ -956,8 +956,8 @@ void arena_controller_update_us2(u8 *obj) {
                     st->counts[k13] = 0;
                 }
                 st->lost = 0;
-                if (g_hero_l11_state_block.owner == st->owner) {
-                    g_hero_l11_state_block.owner = 0;
+                if (g_camera_l11_state.owner == st->owner) {
+                    g_camera_l11_state.owner = 0;
                 }
                 cls2 = st->cls;
                 st->sound = 0;

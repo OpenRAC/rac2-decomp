@@ -3,7 +3,7 @@
 
 extern void *g_sheep_board_tiles[24];
 
-extern void moby_mark_spawned(void *arg);
+extern void DeleteMoby(void *arg);
 
 /* Removes the two Synthenoids and the 24 sheep that the board created. */
 void sheep_board_destroy_objects(char *owner)
@@ -15,7 +15,7 @@ void sheep_board_destroy_objects(char *owner)
         slot++;
         remaining--;
         if (object) {
-            moby_mark_spawned((void *)object);
+            DeleteMoby((void *)object);
         }
     } while (remaining >= 0);
     slot = g_sheep_board_tiles;
@@ -25,7 +25,7 @@ void sheep_board_destroy_objects(char *owner)
         slot++;
         remaining--;
         if (object) {
-            moby_mark_spawned((void *)object);
+            DeleteMoby((void *)object);
         }
     } while (remaining >= 0);
 }

@@ -18,13 +18,13 @@ typedef struct {
 } SoundSlot;
 extern SoundSlot g_sound_state[];
 extern Vec g_hero_l00_position;
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float IntToFloat(int);
 extern void math_build_axis_angle_quat(void *, void *, float);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int IsPointInCuboid(void *, int);
 extern void gfx_draw_scrolling_rings(void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
@@ -60,8 +60,8 @@ void ring_of_light_update_pal(unsigned char *moby) {
         frame.offset.q = 0;
         frame.offset.f[3] = 1.0f;
         frame.offset.f[2] = 3.0f;
-        frame.direction.f[0] = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8));
-        frame.direction.f[1] = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8));
+        frame.direction.f[0] = FastCos(*(float *)(moby + 0xF8));
+        frame.direction.f[1] = FastSin(*(float *)(moby + 0xF8));
         angle = 0.0f;
         frame.direction.f[3] = 1.0f;
         frame.direction.f[2] = angle;
@@ -79,12 +79,12 @@ void ring_of_light_update_pal(unsigned char *moby) {
         } while (i >= 0);
         moby[0x20] = 1;
     }
-    if ((unsigned char)moby[0x20] == 1 && math_fast_float_d((int *)(vars + 0x208))) {
+    if ((unsigned char)moby[0x20] == 1 && fast_dec_word_timer((int *)(vars + 0x208))) {
         moby[0x20] = 2;
     }
     if ((unsigned char)moby[0x20] == 2) {
-        frame.offset.f[0] = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8)) * 0.10000001f;
-        frame.offset.f[1] = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8)) * 0.10000001f;
+        frame.offset.f[0] = FastCos(*(float *)(moby + 0xF8)) * 0.10000001f;
+        frame.offset.f[1] = FastSin(*(float *)(moby + 0xF8)) * 0.10000001f;
         frame.offset.f[2] = 0.0f;
         FastVecAdd(moby + 0x10, &frame.offset, moby + 0x10);
         if (++*(int *)(vars + 0x204) > 0x1B0) {

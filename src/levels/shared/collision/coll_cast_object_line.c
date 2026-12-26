@@ -13,8 +13,8 @@ typedef struct {
     float distance;
     int enabled;
 } CollisionQuery;
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecScale(void *, void *, float);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
 extern int CollLine(char *, char *, int, char *, void *);
@@ -28,8 +28,8 @@ int coll_cast_object_line(void *owner, void *start, void *end, s32 queryMode,
     if (*(u16 *)(object + 0x34) & 0x100) {
         qcopy(&direction, object + 0xC0);
     } else {
-        direction.f[0] = math_fast_sin_or_cos_a(*(float *)(object + 0xF8));
-        direction.f[1] = math_fast_sin_or_cos_b(*(float *)(object + 0xF8));
+        direction.f[0] = FastCos(*(float *)(object + 0xF8));
+        direction.f[1] = FastSin(*(float *)(object + 0xF8));
         direction.f[2] = 0.0f;
     }
     FastVecScale(&direction, &direction, scale);

@@ -35,11 +35,11 @@ extern int flag_is_third_pending_set(void *moby);
 extern int PlayMobySound(int sound, int mode, void *moby);
 extern void snd_stop_voice(int handle);
 extern float *moby_get_private_value_0(void *moby);
-extern char *part_find_owned_effect_slot(void *moby, int mask, int arg);
+extern char *moby_get_hit(void *moby, int mask, int arg);
 extern void vec_scale_to_length(void *out, void *in, float length);
 extern void part_spawn_masked_debris(void *moby, int a1, float f12, float f13, float f14, float f15, void *vec, int a3);
 extern void part_spawn_explosion_with_sparks(void *moby, float f12, float f13, void *position, int a2);
-extern void moby_mark_spawned(void *moby);
+extern void DeleteMoby(void *moby);
 
 #define GROUP_MEMBER(entry) ((JobaGroupMoby *)(D_L11_001B359C + (((entry) & 0x7FFF) << 8)))
 
@@ -77,7 +77,7 @@ extern void moby_mark_spawned(void *moby);
 static __inline__ void FinishGroupMoby(float *debris_velocity, JobaGroupMoby *self) {
     part_spawn_masked_debris(self, 255, 3.0f, 6.0f, 3.0f, 6.0f, debris_velocity, 255);
     part_spawn_explosion_with_sparks(self, 1.0f, 13.0f, self->position, -1);
-    moby_mark_spawned(self);
+    DeleteMoby(self);
 }
 
 /* Parent moby in vars[0], two member groups in vars[1] and vars[2], sound handle in vars[5]. */
@@ -135,7 +135,7 @@ void UpdateMobyGroupTrigger(JobaGroupMoby *self) {
                 } while (*list++ >= 0);
             }
         }
-        event = part_find_owned_effect_slot(self, 0x10000, 0);
+        event = moby_get_hit(self, 0x10000, 0);
         if (event) {
             vec_scale_to_length(vec, self->target, 0.4166666865f);
             if ((*(JobaGroupMoby **)(event + 0x20))->type == 0xDD9 /* moby class 3545 */) {
@@ -170,7 +170,7 @@ void UpdateMobyGroupTrigger(JobaGroupMoby *self) {
                 } while (*list++ >= 0);
                 part_spawn_explosion_with_sparks(self, 1.0f, 13.0f, self->position, -1);
                 part_spawn_masked_debris(self, 255, 3.0f, 6.0f, 3.0f, 6.0f, vec, 255);
-                moby_mark_spawned(self);
+                DeleteMoby(self);
                 return;
             }
             self->slot = 255;

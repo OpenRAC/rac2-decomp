@@ -1,6 +1,6 @@
 #include "common.h"
 extern void moby_set_state(void *, s32, s32);
-extern u8 *part_find_owned_effect_slot(void *, s32, s32);
+extern u8 *moby_get_hit(void *, s32, s32);
 extern f32 fast_vec_dist(void *, void *);
 extern s32 CollLine(void *, void *, s32, void *, s32);
 extern int PlayMobySound(s32, s32, void *);
@@ -8,8 +8,8 @@ extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32,
 extern void part_l07_spawn_spark_burst(void *);
 extern int snd_play_from_global_bank(s32, s32, s32);
 extern void value_set_entry_by_index(s32, s32);
-extern s32 math_fast_float_d(void *);
-extern void moby_mark_spawned(void *);
+extern s32 fast_dec_word_timer(void *);
+extern void DeleteMoby(void *);
 extern u8 g_trigger_explode_part_bytes_a[16] __attribute__((sda));
 extern u8 g_trigger_explode_part_bytes_b[8] __attribute__((sda));
 extern u8 g_trigger_explode_part_bytes_c[8] __attribute__((sda));
@@ -34,7 +34,7 @@ void siberius_trigger_update(u8 *moby)
         break;
     case 1:
         if (!*(s32 *)vars) {
-            target = part_find_owned_effect_slot(moby, 0x4010000, 0);
+            target = moby_get_hit(moby, 0x4010000, 0);
             if (target) {
                 qcopy(my_pos, moby + 0x10);
                 my_pos[2] += 0.5f;
@@ -68,9 +68,9 @@ void siberius_trigger_update(u8 *moby)
         moby_set_state(moby, 3, -1);
         break;
     case 3:
-        if (math_fast_float_d(vars + 4)) {
+        if (fast_dec_word_timer(vars + 4)) {
             g_spark_burst_scale = g_spark_burst_saved_value;
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         break;
     }

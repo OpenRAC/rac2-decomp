@@ -139,7 +139,7 @@ typedef struct {
 } GroupVars;
 extern char *g_moby_group_entries __attribute__((sda));
 extern unsigned short *g_fighter_target_lists[];
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void euler_rotation_basis(void *, void *);
 extern void enemy_init_state(void *, int, int);
 
@@ -168,7 +168,7 @@ int arena_launch_fighter_toward_target(u8 *object, float *target)
             member->fF0 = 0.0f;
             member->fF4 = -1.5707965f;
             dx = target[0] - ((float *)arena_get_center_point(object))[0];
-            member->fF8 = mat_fast_helper_a(dx, target[1] - ((float *)arena_get_center_point(object))[1]);
+            member->fF8 = fast_arc_tan(dx, target[1] - ((float *)arena_get_center_point(object))[1]);
             euler_rotation_basis(member->rot, &member->fF0);
             enemy_init_state(member, 0, 1);
             return 1;
@@ -371,17 +371,17 @@ void arena_run_member_handlers(u8 *obj)
 /* arms the one-shot flag block when it is idle and the state agrees */
 typedef struct { u8 pad[0x284]; s32 field284; s32 field288; } JobaFlagBlockView;
 
-extern JobaFlagBlockView g_hero_l11_state_block;
+extern JobaFlagBlockView g_camera_l11_state;
 
 /* Remembers which boss is in charge of the arena music and its health bar. */
 void arena_set_boss_owner(u8 *object, s32 value) {
     u8 *state = *(u8 **)(object + 0x68);
-    if (g_hero_l11_state_block.field284 == *(s32 *)(state + 0x184)) {
-        g_hero_l11_state_block.field284 = 0;
+    if (g_camera_l11_state.field284 == *(s32 *)(state + 0x184)) {
+        g_camera_l11_state.field284 = 0;
     }
-    if (value != 0 && g_hero_l11_state_block.field284 == 0) {
-        g_hero_l11_state_block.field284 = value;
-        g_hero_l11_state_block.field288 = 0;
+    if (value != 0 && g_camera_l11_state.field284 == 0) {
+        g_camera_l11_state.field284 = value;
+        g_camera_l11_state.field288 = 0;
     }
     *(s32 *)(state + 0x184) = value;
 }

@@ -191,9 +191,9 @@ void ApplyHeroVelocityAndResolveDisplacement(void) {
 }
 
 extern float vec_length_xy(void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float,float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float fast_arc_tan(float,float);
 extern int coll_check_ground_below_point(void *,void *,int,float,float);
 extern int math_blend_scaled_count(float,void *,void *,int,float,int);
 extern float coll_probe_ground_height_below(void *,int,float);
@@ -223,11 +223,11 @@ int moby_move_toward_target(char *obj,MovementConfig *cfg,float *target,void *ou
     if (max<cfg->f[0x10/4]) cfg->f[0x10/4]=max;
     else if (cfg->f[0x10/4]<-max) cfg->f[0x10/4]=-max;
     if (cfg->i[0x38/4]&4) {
-        move[0]=math_fast_sin_or_cos_a(cfg->f[0x4C/4])*cfg->f[0x10/4];
-        move[1]=math_fast_sin_or_cos_b(cfg->f[0x4C/4])*cfg->f[0x10/4];
+        move[0]=FastCos(cfg->f[0x4C/4])*cfg->f[0x10/4];
+        move[1]=FastSin(cfg->f[0x4C/4])*cfg->f[0x10/4];
     } else {
-        move[0]=math_fast_sin_or_cos_a(F(obj,0xF8))*cfg->f[0x10/4];
-        move[1]=math_fast_sin_or_cos_b(F(obj,0xF8))*cfg->f[0x10/4];
+        move[0]=FastCos(F(obj,0xF8))*cfg->f[0x10/4];
+        move[1]=FastSin(F(obj,0xF8))*cfg->f[0x10/4];
     }
     if (cfg->i[0x38/4]&1) move[2]=0;
     else { move[2]=cfg->f[0x18/4]; cfg->f[0x18/4]-=0.0025f; }
@@ -235,7 +235,7 @@ int moby_move_toward_target(char *obj,MovementConfig *cfg,float *target,void *ou
     FastVecAdd(test,obj+0x10,move);
     test[2]=F(obj,0x18)-cfg->f[0x30/4];
     if (coll_check_ground_below_point(test,obj,cfg->i[0x38/4]&0x20,cfg->f[8/4],cfg->f[12/4])) {
-        step=mat_fast_helper_a(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal));
+        step=fast_arc_tan(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal));
         first=g_probe_hit.fields[10];
         if (step>0.5f) {
             if (vec_length_xy(move)>0.1f) {
@@ -244,7 +244,7 @@ int moby_move_toward_target(char *obj,MovementConfig *cfg,float *target,void *ou
                 probe[2]=F(obj,0x18)-cfg->f[0x30/4];
                 if (coll_check_ground_below_point(probe,obj,cfg->i[0x38/4]&0x20,cfg->f[8/4],cfg->f[12/4])) {
                     second=g_probe_hit.fields[10];
-                    if (mat_fast_helper_a(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal))>=0.5f) {
+                    if (fast_arc_tan(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal))>=0.5f) {
                         flags=0x22;
                         if ((cfg->i[0x38/4]&8) && second<height && first<height) flags=8;
                     }

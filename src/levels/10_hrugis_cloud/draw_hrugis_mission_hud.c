@@ -72,7 +72,7 @@ extern s32 sprintf(char *, char *, ...);
 extern void text_draw_medium(s32, s32, u64, char *, s32);
 extern s32 hrugis_take_boss_flag_a(void), hrugis_take_boss_flag_b(void);
 extern int level_l00_call_module_handler_with_arg_9(char *, s32);
-extern s32 math_fast_float_d(s32 *);
+extern s32 fast_dec_word_timer(s32 *);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
 extern void *table_find_by_id(void *, s32);
 extern f32 IntToFloat(s32);
@@ -157,8 +157,8 @@ s32 DrawHrugisMissionHud(void) {
             level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x31d9), -1);
         if (g_hud_blink_timer_second)
             level_l00_call_module_handler_with_arg_9(GetLocalizedString(0x31da), -1);
-        math_fast_float_d(&g_hud_blink_timer_first);
-        math_fast_float_d(&g_hud_blink_timer_second);
+        fast_dec_word_timer(&g_hud_blink_timer_first);
+        fast_dec_word_timer(&g_hud_blink_timer_second);
         break;
     case 1: {
         f32 half = 0.5f;
@@ -262,7 +262,7 @@ s32 DrawHrugisMissionHud(void) {
         fill = g_mission_state.health * 0.01f;
         if (fill > 0.3f) {
             data->blinkOn = 1;
-        } else if (math_fast_float_d(&data->blinkTimer)) {
+        } else if (fast_dec_word_timer(&data->blinkTimer)) {
             data->blinkTimer = 5;
             data->blinkOn ^= 1;
         }

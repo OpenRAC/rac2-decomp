@@ -15,8 +15,8 @@ extern float g_spark_burst_alt_speed_min __attribute__((sda));
 extern float g_spark_burst_alt_speed_max __attribute__((sda));
 extern int g_spark_burst_alt_long_color __attribute__((sda));
 extern int g_spark_burst_alt_short_color __attribute__((sda));
-extern float g_spark_burst_alt_effect_arg __attribute__((sda));
-extern int g_spark_burst_alt_effect_type __attribute__((sda));
+extern float g_spark_burst_alt_gravity __attribute__((sda));
+extern int g_spark_burst_alt_life __attribute__((sda));
 /* Emits two ground-effect particles for each randomly perturbed point of a spark burst (PAL: 50 Hz timings). */
 void part_emit_spark_burst_alt_pal(float *position, float *direction, int count) {
     float velocity[4] __attribute__((aligned(16)));
@@ -40,7 +40,7 @@ void part_emit_spark_burst_alt_pal(float *position, float *direction, int count)
         point[0] += math_random_signed_float_range(0.0f, 0.0375f);
         point[1] += math_random_signed_float_range(0.0f, 0.0375f);
         point[2] += math_random_signed_float_range(0.0f, 0.0375f);
-        part_spawn_ground_effect(point, ((s32)(g_spark_burst_alt_effect_type) * 5 + 2) / 6, g_spark_burst_alt_long_color, 0, sign, velocity, 0, life * 0.1f, life, g_spark_burst_alt_effect_arg);
-        part_spawn_ground_effect(point, ((s32)(g_spark_burst_alt_effect_type) * 5 + 2) / 6, g_spark_burst_alt_short_color, 1, -sign, velocity, 0, life * 0.05f, life * 0.5f, g_spark_burst_alt_effect_arg);
+        part_spawn_ground_effect(point, ((s32)(g_spark_burst_alt_life) * 5 + 2) / 6, g_spark_burst_alt_long_color, 0, sign, velocity, 0, life * 0.1f, life, g_spark_burst_alt_gravity);
+        part_spawn_ground_effect(point, ((s32)(g_spark_burst_alt_life) * 5 + 2) / 6, g_spark_burst_alt_short_color, 1, -sign, velocity, 0, life * 0.05f, life * 0.5f, g_spark_burst_alt_gravity);
     }
 }

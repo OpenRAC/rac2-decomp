@@ -2,8 +2,8 @@
 
 
 #include "common.h"
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern char g_hero_position[];
 extern char g_identity_l14_matrix[] __attribute__((sda));
@@ -17,7 +17,7 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern int coll_test_point(void *, float, int, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
 extern u8 g_moby_group_flags[];
 extern unsigned char *g_moby_l14_pool __attribute__((sda));
@@ -26,8 +26,8 @@ extern char g_hero_position[];
 extern u8 g_hero_state[];
 extern u8 g_lift_scene_flag;
 extern int IsPointInCuboid(void *, int);
-extern void moby_mark_spawned(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern void DeleteMoby(void *);
+extern float FastSin(float);
 extern unsigned char *g_group_entity_lists[];
 typedef struct {
     int linked[4];
@@ -150,8 +150,8 @@ void prison_gate_update_pal(PrisonEntity *self)
     }
 
     if (self->mode == 2) {
-        temp[0] = math_fast_sin_or_cos_a(self->angle - 1.57079649f) * 0.36f;
-        temp[1] = math_fast_sin_or_cos_b(self->angle - 1.57079649f) * 0.36f;
+        temp[0] = FastCos(self->angle - 1.57079649f) * 0.36f;
+        temp[1] = FastSin(self->angle - 1.57079649f) * 0.36f;
         temp[2] = 0;
         FastVecAdd(self->pos, self->pos, temp);
         qcopy(front, self->pos);
@@ -160,11 +160,11 @@ void prison_gate_update_pal(PrisonEntity *self)
         front[2] += 0.75f;
         left[2] += 0.75f;
         right[2] += 0.75f;
-        temp[0] = math_fast_sin_or_cos_a(self->angle) * 0.8f;
-        temp[1] = math_fast_sin_or_cos_b(self->angle) * 0.8f;
+        temp[0] = FastCos(self->angle) * 0.8f;
+        temp[1] = FastSin(self->angle) * 0.8f;
         temp[2] = 0;
-        temp[0] = math_fast_sin_or_cos_a(self->angle + 3.14159298f) * 0.8f;
-        temp[1] = math_fast_sin_or_cos_b(self->angle + 3.14159298f) * 0.8f;
+        temp[0] = FastCos(self->angle + 3.14159298f) * 0.8f;
+        temp[1] = FastSin(self->angle + 3.14159298f) * 0.8f;
         temp[2] = 0;
         FastVecAdd(left, left, left_offset);
         FastVecAdd(right, right, right_offset);
@@ -172,7 +172,7 @@ void prison_gate_update_pal(PrisonEntity *self)
             prisonStartSound(2, 0, self);
             SpawnExplosionEffects_pal(self, g_identity_l14_matrix, front, 0.0f, 0.0f, 10, 3, 16,
                 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 0, 9, -1, 0, 0x810001);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
     }

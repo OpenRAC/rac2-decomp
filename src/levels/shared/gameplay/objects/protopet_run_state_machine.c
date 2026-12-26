@@ -10,7 +10,7 @@ typedef int TI128 __attribute__((mode(TI)));
 extern char g_hero_state[];
 extern char g_hero_position[];
 extern u8 *g_active_attacker_robot[];
-extern s32 g_game_mode[];
+extern s32 g_hero_current_state[];
 extern s32 g_player_stats[] __attribute__((section(".sdata")));
 extern u8 *g_tether_l18_hit_result[];
 extern u8 *g_nearby_hit_targets[];
@@ -43,7 +43,7 @@ extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern float math_random_float_range(float, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
-extern void part_queue_impact_effect(void *, void *, int, void *, void *, float);
+extern void moby_queue_hit(void *, void *, int, void *, void *, float);
 extern void vec_add_random_offset(void *, float);
 extern int IsPointInCuboid(void *, int);
 extern int ApplyObjectReaction(void *, void *, void *, int);
@@ -179,7 +179,7 @@ void protopet_run_state_machine(u8 *moby)
             moby_set_state(moby, 0xB, -1);
         } else if (*(s32 *)(vars + 0x278) != -1) {
             moby_set_state(moby, 0xD, -1);
-        } else if (*(s32 *)(vars + 0x248) == 1 && g_game_mode[0] != 0x6F) {
+        } else if (*(s32 *)(vars + 0x248) == 1 && g_hero_current_state[0] != 0x6F) {
             moby_set_state(moby, 0xC, -1);
         }
         if (moby[0x60] & 2) {
@@ -289,7 +289,7 @@ void protopet_run_state_machine(u8 *moby)
                     offset[2] = 0.0f;
                     vec_scale_to_length(offset, offset, 2.0f);
                     offset[3] = 5627.925f;
-                    part_queue_impact_effect(other, moby, 0x10001, other + 0x10, offset, vars[0x34]);
+                    moby_queue_hit(other, moby, 0x10001, other + 0x10, offset, vars[0x34]);
                 }
             }
         }

@@ -16,8 +16,8 @@ extern void vec_scale_to_length(void *out, void *v, float length);
 extern void math_apply_axis_rotation_to_quat(void *out, void *v, void *axis, float angle);
 extern float math_step_spring_damper_clamped(void *state, float current, float goal, float a, float b, float c);
 extern float math_step_spring_damper_stored(void *state, float current, float goal, float a, float b, float c);
-extern float math_fast_angle_helper(float x);
-extern float mat_fast_helper_a(float y, float x);
+extern float FastArcSin(float x);
+extern float fast_arc_tan(float y, float x);
 extern float fast_subtract_rotations(float a, float b);
 extern float IntToFloat(int n);
 
@@ -85,7 +85,7 @@ void follow_camera_build_view(char *cam)
         length = FastVecLength(v3);
         if (length != 0.0f) {
             pitch = FastVecDot(cam, v3);
-            pitch = 1.5707964f - math_fast_angle_helper(pitch / length);
+            pitch = 1.5707964f - FastArcSin(pitch / length);
             FastVecCross(up, right, cam);
             if (FastVecDot(up, v3) < 0.0f) {
                 pitch = -pitch;
@@ -93,7 +93,7 @@ void follow_camera_build_view(char *cam)
             up_speed = FastVecDot(rates, view + 0x20);
             speed = FastVecLength(rates);
             if (g_controller_active) {
-                ratio = mat_fast_helper_a(speed, up_speed) / g_cam_vehicle_turn_divisor;
+                ratio = fast_arc_tan(speed, up_speed) / g_cam_vehicle_turn_divisor;
                 if (ratio < -0.1f) {
                     ratio = -ratio;
                     if (0.5f < ratio) {

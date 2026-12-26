@@ -16,7 +16,7 @@ extern void moby_check_player_in_view_and_range(u8 *a0, s32 a1, f32 f12);
 extern void hrugis_start_timed_effect_pal(u8 *arg0);
 extern s32 moby_can_take_next_step(u8 *a0);
 extern void follower_start_wander_pal(u8 *a0);
-extern int math_fast_float_d(u8 *a0);
+extern int fast_dec_word_timer(u8 *a0);
 extern void part_spawn_small_tail_trail_pal(u8 *arg0);
 extern void snd_stop_moby_effect(u8 *arg0);
 
@@ -64,7 +64,7 @@ void mission_target_ship_update_pal(u8 *moby) {
             hrugis_start_timed_effect_pal(moby);
         if (moby_can_take_next_step(moby) != 0)
             follower_start_wander_pal(moby);
-        math_fast_float_d(vars + 0x268);
+        fast_dec_word_timer(vars + 0x268);
         part_spawn_small_tail_trail_pal(moby);
     }
     sound = g_effect_l10_record_table + *(s32 *)(vars + 0x26C) * 0x70;

@@ -70,7 +70,7 @@ extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, fl
 extern int moby_dispatch_action_by_kind(void *, void *);
 extern void STUB_printf(char *, ...);
 extern void SetDeathBits_us2(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, int, int);
 /* Keeps state 21's transition from cross-jumping into state 23's call tail, as
    RAC1 pause.c does for its duplicate start_audio_stream_read_r3/r4 calls. Both names
@@ -84,7 +84,7 @@ extern void moby_set_controller_speed_limits(void *, float, float, float, float)
 extern void moby_transform_joint_point(void *, int, void *);
 extern void transform_vector(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void StepAngleTowardTarget(void *, int, float, float);
 extern int moby_l01_turn_toward_target(void *, void *);
 extern float coll_probe_ground_height_below(void *, int, float);
@@ -180,7 +180,7 @@ void robot_guard_update_us2(u8 *moby) {
 deathFinish:
             SetDeathBits_us2(moby, 0, 3);
 destroy:
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         if (damage & 2)
@@ -283,7 +283,7 @@ destroy:
         }
         {
             u8 *other = ((L12PathEnemyState *)state)->target_object;
-            angle = mat_fast_helper_a(*(float *)(other + 0x10) - *(float *)(moby + 0x10),
+            angle = fast_arc_tan(*(float *)(other + 0x10) - *(float *)(moby + 0x10),
                                   *(float *)(other + 0x14) - *(float *)(moby + 0x14));
             StepAngleTowardTarget(moby + 0xF8, 0, angle, 0.10471977293491364f);
         }
@@ -357,7 +357,7 @@ destroy:
         }
         {
             u8 *other = ((L12PathEnemyState *)state)->target_object;
-            angle = mat_fast_helper_a(*(float *)(other + 0x10) - *(float *)(moby + 0x10),
+            angle = fast_arc_tan(*(float *)(other + 0x10) - *(float *)(moby + 0x10),
                                   *(float *)(other + 0x14) - *(float *)(moby + 0x14));
             StepAngleTowardTarget(moby + 0xF8, 0, angle, 6.000000476837158f);
         }
@@ -518,7 +518,7 @@ destroy:
             PlayMobySound(3, 0, moby);
         moby_transform_joint_point(moby, 2, matrix);
         transform_vector(&pos, g_robot_guard_effect_offset, matrix);
-        angle = mat_fast_helper_a(*(float *)(state + 0x130) - *(float *)(moby + 0x10),
+        angle = fast_arc_tan(*(float *)(state + 0x130) - *(float *)(moby + 0x10),
                               *(float *)(state + 0x134) - *(float *)(moby + 0x14));
         if (math_fabs(fast_subtract_rotations(*(float *)(moby + 0xF8), angle)) > 0.174532949924469f) {
             float speed = vec_distance_xy(&pos, (moby + 0x10));

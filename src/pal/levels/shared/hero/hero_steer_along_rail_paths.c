@@ -13,7 +13,7 @@ extern float fast_vec_dist(void *, void *);
 extern int find_nearest_path_point(void *, void *, void *, int *, float *, int, float, float, float);
 extern int Spline_AdvanceByDistance(void *, void *, int *, float *, int, float);
 extern void FastVecSub(void *, void *, void *);
-extern float vec_length_xy(void *), mat_fast_helper_a(float, float), ApproachValue(float *, float, float), FastVecLength(void *);
+extern float vec_length_xy(void *), fast_arc_tan(float, float), ApproachValue(float *, float, float), FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float), FastVecScale(void *, void *, float);
 /* Precomputes path segment lengths and steers the hero along the nearest active path. */
 typedef struct { float f[4]; } PV; typedef struct { char h[16]; PV p[1]; } PC;
@@ -71,8 +71,8 @@ void hero_steer_along_rail_paths_pal(char *actor) {
         if (!result) {
             FastVecSub(step, point, previous);
             FastVecSub(delta, point, g_hero_state.point);
-            g_hero_state.angles.pitch = mat_fast_helper_a(vec_length_xy(step), step[2]);
-            g_hero_state.angles.heading = mat_fast_helper_a(delta[0], delta[1]);
+            g_hero_state.angles.pitch = fast_arc_tan(vec_length_xy(step), step[2]);
+            g_hero_state.angles.heading = fast_arc_tan(delta[0], delta[1]);
             delta[2] = 0;
             ApproachValue(&g_hero_state.angles.speed, state->speed, 0.0052000005f);
             length = FastVecLength(delta);

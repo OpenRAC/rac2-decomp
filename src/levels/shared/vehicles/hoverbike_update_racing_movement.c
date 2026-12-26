@@ -14,7 +14,7 @@ extern void matrix_from_basis_rows(void *dst, void *src);
 extern void FastVecSub(float *out, float *a, float *b);
 extern void transform_vector(float *out, float *a, float *m);
 extern float math_fabs(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern void FastVecScale(float *out, float *in, float scale);
@@ -32,11 +32,11 @@ extern void part_spawn_impact_smoke_and_sparks(Vec *, int, int, float, float);
 extern float IntToFloat(int);
 extern int vec_apply_scaled_value(u8 *, float);
 extern float math_lerp_float(float, float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void vec_clamp_length(float *p, float threshold);
 extern void moby_update_eased_node(void *a0, void *a1, int a2, float f12, float f13);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void part_l04_spawn_burst(Vec *, void *, int, int);
 extern void vec_scale_to_length(float *, float *, float);
 extern void mat_aim_with_spring(void *a0, void *a1, void *a2, void *a3, float f1, float f2, float f3);
@@ -45,7 +45,7 @@ extern void vec_build_spherical_offset(float *, float, float, float);
 extern int ResolveVehicleMovementCollisions(u8 *, u8 *, u8 *, u8 *, Vec *, Vec *, Vec *, u8 *, int, int *,
                              float, float, float, float, float);
 extern int racer_is_in_jump_window(int a0, int a1, float f12);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
@@ -107,7 +107,7 @@ void hoverbike_update_racing_movement(u8 *object, u8 *bike)
         }
         F(0x2B0) = 0.0f;
         if (I(0x1F0) == 1 && *(s16 *)(rider + 0x274) == 0) {
-            F(0x2B0) = fast_subtract_rotations(mat_fast_helper_a(delta.f[0], delta.f[1]), OF(0xF8)) * 0.9f;
+            F(0x2B0) = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), OF(0xF8)) * 0.9f;
             if (F(0x2B0) > 1.5707964f) F(0x2B0) = 1.5707964f;
             if (F(0x2B0) < -1.5707964f) F(0x2B0) = -1.5707964f;
             if (I(0x178) > 0) F(0x2B0) = F(0x2B0) * 0.45f;
@@ -204,7 +204,7 @@ void hoverbike_update_racing_movement(u8 *object, u8 *bike)
             side = 1.0f;
             damping = 0.03f;
             limit = 0.0f;
-            heading = mat_fast_helper_a(F(0xF0) - OF(0x10), F(0xF4) - OF(0x14));
+            heading = fast_arc_tan(F(0xF0) - OF(0x10), F(0xF4) - OF(0x14));
             blend = F(0x138) * 2.70880365f;
             if (blend > side) blend = side;
             if (vec_apply_scaled_value(object, IntToFloat(*(s16 *)(object + 0x32))) < 0) blend = limit;
@@ -225,8 +225,8 @@ void hoverbike_update_racing_movement(u8 *object, u8 *bike)
             if (cap < speed) speed = cap;
         }
         blend = OF(0xF8);
-        delta.f[0] = math_fast_sin_or_cos_a(blend) * speed;
-        delta.f[1] = math_fast_sin_or_cos_b(blend) * speed;
+        delta.f[0] = FastCos(blend) * speed;
+        delta.f[1] = FastSin(blend) * speed;
         delta.i[2] = 0;
         if (I(0x244) != 0) {
             if (I(0x178) != 0 && I(0x248) != 0) {
@@ -244,7 +244,7 @@ void hoverbike_update_racing_movement(u8 *object, u8 *bike)
     if (g_unlocked_item_flags[7] != 0) F(0x2C0) = 2.5f;
     else F(0x2C0) = 1.0f;
     if (P(0x8C) != 0) moby_update_eased_node(P(0x8C), bike + 0x250, 0, 0.08f, 0.5f);
-    if (!math_fast_float_d(bike + 0x178)) {
+    if (!fast_dec_word_timer(bike + 0x178)) {
         FastVecScale(delta.f, (float *)(bike + 0x100), (float)I(0x178) * 0.025f);
         FastVecAdd((float *)(bike + 0xD0), (float *)(bike + 0xD0), delta.f);
         I(0x248) = 1;
@@ -316,7 +316,7 @@ void hoverbike_update_racing_movement(u8 *object, u8 *bike)
         blend = OF(0xF0);
         if (bike[0xA4] != 0) {
             OF(0xF4) = OF(0xF4) + F(0x14C);
-            math_fast_float_d(bike + 0x148);
+            fast_dec_word_timer(bike + 0x148);
             if (I(0x148) == 0) bike[0xA4] = 0;
         } else if (bike[0xA5] == 0) {
             vec_scale_to_length(up_target.f, g_scratch_direction_quad, 1.0f);
@@ -330,8 +330,8 @@ void hoverbike_update_racing_movement(u8 *object, u8 *bike)
     {
         float wobble;
         F(0x150) = FastAddRotations(F(0x150), 0.15f);
-        wobble = math_fast_sin_or_cos_a(F(0x150)) * 0.004f;
-        OF(0xF4) = OF(0xF4) + math_fast_sin_or_cos_b(F(0x150)) * 0.004f;
+        wobble = FastCos(F(0x150)) * 0.004f;
+        OF(0xF4) = OF(0xF4) + FastSin(F(0x150)) * 0.004f;
         OF(0xF0) = OF(0xF0) + wobble;
     }
     *(Quad *)(bike + 0xE0) = *(Quad *)(bike + 0xD0);
@@ -344,7 +344,7 @@ void hoverbike_update_racing_movement(u8 *object, u8 *bike)
     else
         I(0x1AC) = 0;
     if (OF(0x18) < F(0x98) || racer_is_in_jump_window(I(0x120), I(0x124), OF(0x18))) crash_result = 2;
-    if (part_find_owned_effect_slot(object, -1, 0)) {
+    if (moby_get_hit(object, -1, 0)) {
         crash_result = 2;
         crash_velocity.q = *(Quad *)(bike + 0xD0);
     }
@@ -363,11 +363,11 @@ void hoverbike_update_racing_movement(u8 *object, u8 *bike)
        a crash: the bike breaks into debris and explodes. */
     switch (crash_result) {
     case 1: {
-        float hit_angle = FastAddRotations(mat_fast_helper_a(hit.f[0] - OF(0x10), hit.f[1] - OF(0x14)), 3.14159274f);
+        float hit_angle = FastAddRotations(fast_arc_tan(hit.f[0] - OF(0x10), hit.f[1] - OF(0x14)), 3.14159274f);
         math_approach_with_velocity((float *)(object + 0xF8), hit_angle, (float *)(bike + 0x130), 0.011f, 0.3f, 6.0f, 0);
         if (P(0x8C) != 0) {
             int hit_side;
-            hit_angle = fast_subtract_rotations(OF(0xF8), mat_fast_helper_a(hit.f[0] - OF(0x10), hit.f[1] - OF(0x14)));
+            hit_angle = fast_subtract_rotations(OF(0xF8), fast_arc_tan(hit.f[0] - OF(0x10), hit.f[1] - OF(0x14)));
             if (hit_angle > 0.52359885f && hit_angle < 2.61799407f) hit_side = 2;
             else if (hit_angle < -0.52359885f && hit_angle > -2.61799407f) hit_side = 1;
             else if (math_fabs(hit_angle) < 0.52359885f) hit_side = 4;

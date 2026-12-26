@@ -10,13 +10,13 @@ extern float g_level_float_param_b __attribute__((sda));
 extern float g_level_float_param_c __attribute__((sda));
 extern float g_level_float_param_d __attribute__((sda));
 extern int moby_is_state_at_least_2(u8 *);
-extern int math_fast_helper_a(float *, float);
+extern int fast_bsphere_check(float *, float);
 extern void moby_start_idle_anim_variant(u8 *);
 extern int flag_set_first_pending(u8 *);
 extern int math_random_int_below(int);
 extern void anim_start_blended(u8 *, int, int, int);
 extern void moby_set_state(u8 *, int, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float FastAddRotations(float, float);
 
@@ -44,7 +44,7 @@ void wandering_l02_creature_update(u8 *moby) {
     point[2] = *(float *)(moby + 0x18);
     point[3] = 5.0f;
     *(Quadword *)sphere = *(Quadword *)point;
-    if (math_fast_helper_a(sphere, 255.0f) <= 0) {
+    if (fast_bsphere_check(sphere, 255.0f) <= 0) {
         *(unsigned short *)(moby + 0x32) = 0;
         return;
     }
@@ -82,7 +82,7 @@ void wandering_l02_creature_update(u8 *moby) {
             point[2] = 500.0f;
             point[3] = 1.0f;
             dx = *(float *)(moby + 0x10) - point[0];
-            moby_angle = mat_fast_helper_a(dx, *(float *)(moby + 0x14) - point[1]);
+            moby_angle = fast_arc_tan(dx, *(float *)(moby + 0x14) - point[1]);
         }
         if (FastDiffRots(moby_angle, wave_angle) < g_wandering_creature_wave_angle_window ||
             FastDiffRots(moby_angle, FastAddRotations(wave_angle, 3.1415927f)) < g_wandering_creature_wave_angle_window) {

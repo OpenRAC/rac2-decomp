@@ -2,7 +2,7 @@
 
 extern unsigned int g_moby_l04_pool;
 
-extern int math_fast_float_d(void *a0);
+extern int fast_dec_word_timer(void *a0);
 
 extern void glow_ring_init_variant(unsigned char *a0);
 
@@ -27,7 +27,7 @@ void hoverbike_race_item_box_update(unsigned char *moby) {
         moby[0x20] = 1;
         glow_ring_init_variant(moby);
     }
-    if (math_fast_float_d(vars) != 0) {
+    if (fast_dec_word_timer(vars) != 0) {
         glow_ring_update_variant(moby);
         *(unsigned short *)(moby + 0x34) &= 0xFFBE;
     } else {
@@ -104,14 +104,14 @@ unsigned char *shield_dome_spawn(unsigned char *owner, L04_FBD80Quad *pos_in)
 typedef int UpdateQuad __attribute__((mode(TI)));
 typedef float L04_EE090Vec[4] __attribute__((aligned(16)));
 extern int g_game_tick_counter MACRO_ADDR;
-extern L04_EE090Vec g_tether_zero_vec, g_hero_position;
+extern L04_EE090Vec g_camera_l04_position, g_hero_position;
 extern unsigned char g_effect_default_params[] MACRO_ADDR;
 /* Table of 0x80-byte target records; targets[] below holds indices into it. */
 extern unsigned char *g_linked_record_table __attribute__((sda));
 extern unsigned char *g_route_path_table[];
 extern void moby_start_timed_effect(unsigned char *, unsigned char *);
 extern int moby_count_slot_objects_find_free(unsigned char *, unsigned char *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int GetFirstMobyInGroup(unsigned char **, int, int, int);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
@@ -123,7 +123,7 @@ extern int math_random_int_range(int, int);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern void vec_fast_divide_helper(void *, void *, float);
+extern void clamp_vector_length(void *, void *, float);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void math_random_planar_offset(void *, float);
@@ -179,7 +179,7 @@ void LaunchSpawnerMobyUpdate(unsigned char *moby)
     float speed_scale, ground_z;
 
     moby_start_timed_effect(moby, (unsigned char *)vars);
-    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_tether_zero_vec) < 24.0f) {
+    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_camera_l04_position) < 24.0f) {
         moby_update_ground_check(moby);
         moby[0x6F] = 22;
     }
@@ -192,7 +192,7 @@ void LaunchSpawnerMobyUpdate(unsigned char *moby)
             cursor_moby = 0;
             found_count = 0;
             while (!GetFirstMobyInGroup(&cursor_moby, vars->group, 0, 0)) {
-                moby_mark_spawned(cursor_moby);
+                DeleteMoby(cursor_moby);
                 found_count++;
             }
             if (found_count < vars->limit)
@@ -260,7 +260,7 @@ void LaunchSpawnerMobyUpdate(unsigned char *moby)
                 FastVecSub(target, &vars->goal, moby + 0x10);
                 FastVecScale(target, target, 0.5f);
                 if (vars->range > 1.0f)
-                    vec_fast_divide_helper(target, target, 1.0f);
+                    clamp_vector_length(target, target, 1.0f);
                 if (FastVecLength(target) < 1.0f)
                     vec_scale_to_length(target, target, 1.0f);
                 FastVecAdd(target, target, moby + 0x10);
@@ -329,7 +329,7 @@ void LaunchSpawnerMobyUpdate(unsigned char *moby)
         vars->speed = 0;
         PlayMobySound(1, 0, moby);
         SetDeathBits(moby, 0, 3);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

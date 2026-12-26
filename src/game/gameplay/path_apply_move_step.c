@@ -85,7 +85,7 @@ extern void matrix_mul_vec3(float *, const float *, const float *);
 
 extern void vec_scale_by_direction(OozlaAppendObject164 *, float *, const float *);
 
-extern void vec_fast_normalize(void *a, void *b, void *c);
+extern void reflect_vector(void *a, void *b, void *c);
 
 extern float func_00282DF0_5(void *a);
 
@@ -109,7 +109,7 @@ extern int Fcdb4d905_FUN_0027A0F8(int a, int b, int c);
 extern void lerp_vector(float *out, float *a, float *b, float t);
 extern void vec_scale_to_length(float *out, float *in, float s);
 extern void FastVecCross(float *out, float *a, float *b);
-extern void cam_compute_view_direction(float *a, float *b, int c);
+extern void gravity_get_up_direction(float *a, float *b, int c);
 extern void quaternion_to_rotation_basis(float *a, float *b);
 extern void multiply_matrix3x3(float *a, float *b, float *c);
 extern void coll_clamp_movement_vector(char *o, float *p, float *v);
@@ -156,7 +156,7 @@ extern void FadeToBlack(int);
 extern int g_saved_draw_position;
 extern int g_vram_frame_base __attribute__((sda));
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern char g_shared_data_block[];
 
 /* Index holder at 0x1B7F80: the current item index and the key that goes with it. */
@@ -197,7 +197,7 @@ extern int g_level_sequence_state __attribute__((sda));
 
 extern int g_vis_update_mode __attribute__((sda));
 extern char g_visibility_bitmap[];
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void UpdateVisibilityBitmap(void);
 
 /* Occlusion state read by func_0027A288: the camera position, the current and
@@ -213,10 +213,10 @@ extern int g_vis_fallback_mode __attribute__((sda));
 extern int g_vis_cell_found_flag __attribute__((sda));
 extern unsigned char *g_vis_previous_bitmap __attribute__((sda));
 extern int FloatToInt(float);
-extern void mem_fast_helper_c(void *, const void *, int);
-extern void mem_fast_helper_b(void *, int);
-extern void mem_fast_helper_d(void *, const void *, const void *, int);
-extern float mat_fast_helper_a(float, float);
+extern void FastMemCopy(void *, const void *, int);
+extern void FastMemZero16(void *, int);
+extern void fast_mem_or16(void *, const void *, const void *, int);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(const void *, const void *);
 
 /* The screen extent record: size, half size and the four <<4 edges around 0x800. Its
@@ -289,7 +289,7 @@ void moby_slide_along_hit_points(char *moby)
         rotation = (float *)(moby + 0xC0);
     }
     matrix_mul_vec3(contact_before, contact_local, rotation);
-    cam_compute_view_direction((float *)(moby + 0x10), down_dir, 1);
+    gravity_get_up_direction((float *)(moby + 0x10), down_dir, 1);
     FastVecSub(lever, contact_local, (float *)(pvars + 0x20));
     matrix_mul_vec3(lever, lever, rotation);
     vec_scale_to_length(lever, lever, 1.0f);
@@ -407,7 +407,7 @@ int vec_shorten_by_dot(void *vec, void *other, void *compare, float scale, float
     float scaled;
     float dot;
 
-    vec_fast_normalize(vec, vec, other);
+    reflect_vector(vec, vec, other);
     saved = func_00282DF0_5(vec);
     dot = func_00282DB0_3(compare, other);
     if (dot > 0.7f) {
@@ -538,7 +538,7 @@ int AdvanceGroupedTableOffset(int value, int *out_index, int *out_offset)
 
 /* Asks a helper about the shared data block and returns the answer. */
 int data_query_shared_block(void) {
-    return math_fast_float_d(g_shared_data_block);
+    return fast_dec_word_timer(g_shared_data_block);
 }
 
 /* Moves the current item index to the next group of items in the table. Returns whether it moved on. */
@@ -632,7 +632,7 @@ void UpdateVisibilityBitmap(void)
     vis = (unsigned char *)Fcdb4d905_FUN_0027A0F8(x, y, z);
     if (vis) {
         g_vis_cell_found_flag = 0;
-        mem_fast_helper_c(g_visibility_bitmap, vis, 128);
+        FastMemCopy(g_visibility_bitmap, vis, 128);
         g_vis_previous_bitmap = vis;
     } else {
         g_vis_cell_found_flag = 1;
@@ -650,21 +650,21 @@ void UpdateVisibilityBitmap(void)
             fraction = IntToFloat(z);
             gz = (unsigned char *)vis_find_nearer_cell(g_active_camera.position[2] * scale - fraction, x, y, zm, x, y, zp);
             if (gx || gy || gz) {
-                mem_fast_helper_b(g_visibility_work_bitmap, 128);
-                if (gx) mem_fast_helper_d(g_visibility_work_bitmap, g_visibility_work_bitmap, gx, 128);
-                if (gy) mem_fast_helper_d(g_visibility_work_bitmap, g_visibility_work_bitmap, gy, 128);
-                if (gz) mem_fast_helper_d(g_visibility_work_bitmap, g_visibility_work_bitmap, gz, 128);
+                FastMemZero16(g_visibility_work_bitmap, 128);
+                if (gx) fast_mem_or16(g_visibility_work_bitmap, g_visibility_work_bitmap, gx, 128);
+                if (gy) fast_mem_or16(g_visibility_work_bitmap, g_visibility_work_bitmap, gy, 128);
+                if (gz) fast_mem_or16(g_visibility_work_bitmap, g_visibility_work_bitmap, gz, 128);
                 vis = g_visibility_work_bitmap;
                 g_vis_previous_bitmap = vis;
-                mem_fast_helper_c(g_visibility_bitmap, vis, 128);
+                FastMemCopy(g_visibility_bitmap, vis, 128);
             }
         }
         if (!vis) {
             switch (g_vis_fallback_mode) {
             case 0:
                 previous = g_vis_previous_bitmap;
-                if (previous) mem_fast_helper_c(g_visibility_bitmap, previous, 128);
-                else mem_clear(g_visibility_bitmap, -1, 128);
+                if (previous) FastMemCopy(g_visibility_bitmap, previous, 128);
+                else FastMemSet(g_visibility_bitmap, -1, 128);
                 break;
             case 2:
                 p = g_vis_cell_cursor;
@@ -672,16 +672,16 @@ void UpdateVisibilityBitmap(void)
                     bx = 0.0f < g_active_camera.position[0] - p[0];
                     by = 0.0f < g_active_camera.position[1] - p[1];
                     bz = 0.0f < g_active_camera.position[2] - p[2];
-                    mem_fast_helper_c(g_visibility_bitmap, (char *)p + ((bz + by * 2 + bx * 4) * 128 + 16), 128);
+                    FastMemCopy(g_visibility_bitmap, (char *)p + ((bz + by * 2 + bx * 4) * 128 + 16), 128);
                     break;
                 }
                 if (g_vis_previous_bitmap) {
-                    mem_fast_helper_c(g_visibility_bitmap, g_vis_previous_bitmap, 128);
+                    FastMemCopy(g_visibility_bitmap, g_vis_previous_bitmap, 128);
                     break;
                 }
                 /* fall through */
             case 1:
-                mem_clear(g_visibility_bitmap, -1, 128);
+                FastMemSet(g_visibility_bitmap, -1, 128);
                 break;
             case 3: {
                 float *directional = g_vis_directional_data;
@@ -696,47 +696,47 @@ void UpdateVisibilityBitmap(void)
                     delta[3] = 0;
                     index = 0;
                     if (delta[0] > 0 && delta[1] > 0) {
-                        index = FloatToInt(mat_fast_helper_a(delta[0], delta[1]) * 10.185916f) << 6;
+                        index = FloatToInt(fast_arc_tan(delta[0], delta[1]) * 10.185916f) << 6;
                         delta[0] = vec_distance_xy(g_active_camera.position, origin);
                     } else if (delta[0] <= 0 && delta[1] > 0) {
                         index = 1024;
                         if (delta[0] == 0) {
                             delta[0] = delta[1];
                         } else {
-                            index += FloatToInt(mat_fast_helper_a(delta[1], -delta[0]) * 10.185916f) << 6;
+                            index += FloatToInt(fast_arc_tan(delta[1], -delta[0]) * 10.185916f) << 6;
                             delta[0] = vec_distance_xy(g_active_camera.position, origin);
                         }
                     } else if (delta[0] < 0 && delta[1] < 0) {
-                        index = FloatToInt(mat_fast_helper_a(-delta[0], -delta[1]) * 10.185916f) << 6;
+                        index = FloatToInt(fast_arc_tan(-delta[0], -delta[1]) * 10.185916f) << 6;
                         delta[0] = -vec_distance_xy(g_active_camera.position, origin);
                     } else if (delta[0] >= 0 && delta[1] < 0) {
                         index = 1024;
                         if (delta[0] == 0) {
                             delta[0] = delta[1];
                         } else {
-                            index += FloatToInt(mat_fast_helper_a(-delta[1], delta[0]) * 10.185916f) << 6;
+                            index += FloatToInt(fast_arc_tan(-delta[1], delta[0]) * 10.185916f) << 6;
                             delta[0] = -vec_distance_xy(g_active_camera.position, origin);
                         }
                     }
                     if (delta[2] > 0 && delta[0] > 0) {
-                        index += FloatToInt(mat_fast_helper_a(delta[2], delta[0]) * 10.185916f);
+                        index += FloatToInt(fast_arc_tan(delta[2], delta[0]) * 10.185916f);
                     } else if (delta[2] <= 0 && delta[0] > 0) {
                         index += 16;
-                        if (delta[2] != 0) index += FloatToInt(mat_fast_helper_a(delta[0], -delta[2]) * 10.185916f);
+                        if (delta[2] != 0) index += FloatToInt(fast_arc_tan(delta[0], -delta[2]) * 10.185916f);
                     } else if (delta[2] < 0 && delta[0] <= 0) {
                         index += 32;
-                        if (delta[0] != 0) index += FloatToInt(mat_fast_helper_a(-delta[2], -delta[0]) * 10.185916f);
+                        if (delta[0] != 0) index += FloatToInt(fast_arc_tan(-delta[2], -delta[0]) * 10.185916f);
                     } else if (delta[2] >= 0 && delta[0] < 0) {
                         index += 48;
-                        if (delta[2] != 0) index += FloatToInt(mat_fast_helper_a(-delta[0], delta[2]) * 10.185916f);
+                        if (delta[2] != 0) index += FloatToInt(fast_arc_tan(-delta[0], delta[2]) * 10.185916f);
                     }
-                    mem_fast_helper_c(g_visibility_bitmap, ((OcclDirectional *)g_vis_directional_data)->visibility[index], 128);
+                    FastMemCopy(g_visibility_bitmap, ((OcclDirectional *)g_vis_directional_data)->visibility[index], 128);
                 } else {
                     previous = g_vis_previous_bitmap;
                     if (previous) {
-                        mem_fast_helper_c(g_visibility_bitmap, previous, 128);
+                        FastMemCopy(g_visibility_bitmap, previous, 128);
                     } else {
-                        mem_clear(g_visibility_bitmap, -1, 128);
+                        FastMemSet(g_visibility_bitmap, -1, 128);
                     }
                 }
                 break;
@@ -752,7 +752,7 @@ void UpdateVisibilityBitmap(void)
 void vis_update_by_mode(void)
 {
     if (g_vis_update_mode == 0)
-        mem_clear(g_visibility_bitmap, -1, 0x80);
+        FastMemSet(g_visibility_bitmap, -1, 0x80);
     else if (g_vis_update_mode == 2)
         UpdateVisibilityBitmap();
 }
@@ -954,7 +954,7 @@ void SetPalMode(int clear) {
         FlushCache(0);
         gfx_wait_paths_idle(0, 0);
         gfx_query_display_buffer();
-        mem_clear(g_gs_transfer_buffer, 0, 0x1000);
+        FastMemSet(g_gs_transfer_buffer, 0, 0x1000);
         n = (FsAaBuffer.storage_width * FsAaBuffer.storage_height) >> 10;
         for (i = 0; i < n; i++) {
             func_00126288(&image, i << 4, 1, 0, 0, 0, 32, 32);

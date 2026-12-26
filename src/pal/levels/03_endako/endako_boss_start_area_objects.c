@@ -10,7 +10,7 @@ extern u8 *g_entity_id_lists[];
 extern void part_start_record_effect_by_index(s32, s32);
 extern void help_unlock_entry(s32);
 extern s32 moby_handle_request_slot_state(s32);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern int MemcardSave(s32, s32);
 extern u8 g_status_flag_b[0x40] __attribute__((sda));
 extern s32 g_object_group_count[] __attribute__((sda));
@@ -36,7 +36,7 @@ void endako_boss_start_area_objects_pal(u8 *entity) {
         record = g_moby_record_base + ((*id_ptr & 0x7FFF) << 8);
         if (record == 0)
             break;
-        moby_mark_spawned(record);
+        DeleteMoby(record);
     }
     MemcardSave(0, -1);
 }

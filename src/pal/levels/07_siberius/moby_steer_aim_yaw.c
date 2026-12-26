@@ -24,7 +24,7 @@ extern u8 *g_joint_record_table;
 extern u8 *g_matrix_l07_record_table;
 extern s32 g_ship_phase_state;
 extern u8 *cam_alloc_override_slot(s32);
-extern f32 mat_fast_helper_a(f32 a, f32 b);
+extern f32 fast_arc_tan(f32 a, f32 b);
 extern f32 fast_subtract_rotations(f32 a, f32 b);
 extern f32 math_approach_target_with_direction_mode(void *a0, void *a1, f32 a2, f32 a3, f32 a4, f32 a5, s32 a6);
 extern f32 g_aim_yaw_turn_accel __attribute__((sda));
@@ -69,7 +69,7 @@ void moby_steer_aim_yaw_pal(u8 *moby)
     cam_pos = (f32 *)(world_state + 0x160);
     target_yaw = FastAddRotations(*(f32 *)(target_moby + 0xF8), pi);
     cam_state = world_state + 0x1C0;
-    current_yaw = mat_fast_helper_a(cam_pos[0], cam_pos[1]);
+    current_yaw = fast_arc_tan(cam_pos[0], cam_pos[1]);
     yaw_error = fast_subtract_rotations(target_yaw, current_yaw);
     turn_accel = g_aim_yaw_turn_accel * 6.981318e-06f;
     max_turn_speed = g_aim_yaw_max_turn_speed * 0.0003490659f;

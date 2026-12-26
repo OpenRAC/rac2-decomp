@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void cam_compute_view_direction(char *moby, void *a1, int a2);
+extern void gravity_get_up_direction(char *moby, void *a1, int a2);
 extern void FastVecScale(void *moby, void *a1, float f12);
 extern void lightning_arcs_update_owned_pal(char *moby);
 extern char g_tracked_target_records[];
@@ -24,7 +24,7 @@ void tracked_target_offsets_update_pal(char *moby)
     for (i = 0x1D; i >= 0; i--) {
         if (*(char **)(slot + 0x18) != 0) {
             target = *(char **)(slot + 0x18);
-            cam_compute_view_direction(target + 0x10, offset, 1);
+            gravity_get_up_direction(target + 0x10, offset, 1);
             target = *(char **)(slot + 0x18);
             FastVecScale(offset, offset, *(float *)(target + 0xC) * 0.0008300250046886504f);
             target = *(char **)(slot + 0x18);

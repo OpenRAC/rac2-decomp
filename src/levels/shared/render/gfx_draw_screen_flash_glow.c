@@ -14,7 +14,7 @@ extern Vector g_camera_l00_position;
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_draw_colored_rectangle(int, int, int, int, unsigned long);
 extern void ref_L05_003FE430_00(void *, float, float, float, float, float, int, int);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
@@ -56,7 +56,7 @@ void gfx_draw_screen_flash_glow(char *object)
     }
     if (context->active != 0 && g_current_map_index != 13 && g_current_map_index != 16 && context->visible != 0) {
         width = 0.075f;
-        cam_compute_view_direction(object + 0x10, (char *)&up, 1);
+        gravity_get_up_direction(object + 0x10, (char *)&up, 1);
         opacity = IntToFloat(context->active);
         opacity *= context->opacity;
         gfx_init_quad_packet_state(&packet, 11, 4, 0x80);

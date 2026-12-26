@@ -6,7 +6,7 @@ extern char *g_spawned_effect_mobys[] MACRO_ADDR;
 extern int g_spawned_effect_times[] MACRO_ADDR;
 extern int g_glow_effect_blends[] MACRO_ADDR;
 extern int g_feltzin_mission_index MACRO_ADDR;
-extern void moby_mark_spawned(void *object);
+extern void DeleteMoby(void *object);
 extern unsigned char *CreateMoby(int type);
 
 /* Spawns a 0x986 object into the first free one of five slots, passing VALUE and its slot in its
@@ -42,7 +42,7 @@ unsigned char *space_explosion_allocate_slot(void *position, int value, int evic
                 }
             }
             if (selected >= 0) {
-                moby_mark_spawned(g_spawned_effect_mobys[selected]);
+                DeleteMoby(g_spawned_effect_mobys[selected]);
                 g_spawned_effect_mobys[selected] = 0;
                 g_glow_effect_blends[selected] = 0;
                 g_effect_slot_state -= 1.0f;

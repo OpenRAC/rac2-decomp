@@ -51,7 +51,7 @@ typedef struct SwampMonsterAnimMoby {
     float f48;
 } SwampMonsterAnimMoby;
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern void gfx_free_point_light(int);
 
@@ -61,9 +61,9 @@ extern void func_002A0F48(char *);
 
 extern void *CreateMoby(int);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern void FastVecAdd(void *, void *, void *);
 
@@ -91,8 +91,8 @@ void moby_pick_random_home_target(char *moby)
     char *target_pos = vars + 0x1E0;
     Buffer offset;
 
-    *(float *)(vars + 0x1E0) = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927f, 3.1415927f)) * (float)*(unsigned char *)(vars + 0x201);
-    *(float *)(vars + 0x1E4) = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927f, 3.1415927f)) * (float)*(unsigned char *)(vars + 0x201);
+    *(float *)(vars + 0x1E0) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * (float)*(unsigned char *)(vars + 0x201);
+    *(float *)(vars + 0x1E4) = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * (float)*(unsigned char *)(vars + 0x201);
     *(int *)(vars + 0x1E8) = 0;
     FastVecAdd(target_pos, target_pos, vars + 0x1D0);
     *(float *)(vars + 0x1E8) = *(float *)(vars + 0x1E8) + 1.7f;
@@ -133,8 +133,8 @@ void part_spawn_water_splash_particles(char *moby)
         first = math_random_float_range(0.0f, 1.5f);
         second = math_random_float_range(1.5f, 5.7f);
         life = math_random_int_range(100, 180);
-        position[0] = math_fast_sin_or_cos_a(angle) * radius;
-        position[1] = math_fast_sin_or_cos_b(angle) * radius;
+        position[0] = FastCos(angle) * radius;
+        position[1] = FastSin(angle) * radius;
         position[2] = 0.0f;
         FastVecAdd(position, position, moby + 0x10);
         position[2] = *(float *)(state + 0x224) + 0.025f;
@@ -179,7 +179,7 @@ void moby_release_attack_slot(FireflyAttackSlotMoby *moby)
     OwnedData *vars = moby->f68;
 
     if (vars->f254 != 0) {
-        math_fast_float_d(vars->f250);
+        fast_dec_word_timer(vars->f250);
         vars->f254 = 0;
     }
 }
@@ -206,8 +206,8 @@ void moby_choose_wander_destination(void *object)
             }
             math_closest_point_on_polygon_edge(vars + 0x1E0, vars + 0x1E0, g_path_l01_table[index] + 0x10, *(int *)g_path_l01_table[index]);
         } else {
-            *(float *)(vars + 0x1E0) = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
-            *(float *)(vars + 0x1E4) = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
+            *(float *)(vars + 0x1E0) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
+            *(float *)(vars + 0x1E4) = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
             *(int *)(vars + 0x1E8) = 0;
             FastVecAdd(vars + 0x1E0, vars + 0x1E0, g_hero_position);
             *(float *)(vars + 0x1E8) += 1.7f;
@@ -287,13 +287,13 @@ void firefly_update_timers_and_color(FireflyMoby *moby)
         }
     }
     if (vars->f114 != 1) {
-        math_fast_float_d(&vars->timer238);
+        fast_dec_word_timer(&vars->timer238);
     }
     if (moby->f96 <= 0xFFFD) {
         moby->f96 = moby->f96 + 1;
     }
-    math_fast_float_d(&vars->timer230);
-    math_fast_float_d(&vars->timer23C);
+    fast_dec_word_timer(&vars->timer230);
+    fast_dec_word_timer(&vars->timer23C);
     /* Pack the current colour as 0x80BBGGRR, then blend it towards the target. */
     get_moby_color(moby, &red, &green, &blue);
     {

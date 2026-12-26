@@ -10,7 +10,7 @@
 extern char g_hero_prev_position[];
 extern int FloatToInt(float);
 extern float fast_vec_dist(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
 extern void moby_update_ground_check(void *);
@@ -66,7 +66,7 @@ void robot_guard_init_update_state(char *obj) {
         B(vars, 0xD3) = 17;
         B(vars, 0xD5) = 1;
         if (W(vars, 0x158) == -1) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         W(vars, 0x1A8) |= 0x15;

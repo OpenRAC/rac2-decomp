@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* The blast's own data. Its times are in frames, and each rate is 1 / such a time. */
@@ -22,9 +23,9 @@ typedef struct {
 } BlastEffect;
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
-extern void cam_compute_view_direction(void *position, void *out, int mode);
+extern void gravity_get_up_direction(void *position, void *out, int mode);
 extern int CollLine(void *from, void *to, int flags, void *skip, int hit);
-extern int math_fast_helper_a(void *sphere, float distance); /* 1: the sphere is in view and near (assumed) */
+extern int fast_bsphere_check(void *sphere, float distance); /* 1: the sphere is in view and near (assumed) */
 extern void part_emit_blast_and_shake(void *moby, void *unused);
 extern char g_camera_eye_state[];
 extern float g_blast_moby_height_limit __attribute__((sda));
@@ -55,7 +56,7 @@ Moby *part_spawn_blast_effect_moby(int unused, float *position, float *direction
         moby->state = 0;
         qcopy(moby->position, position);
         moby->position[3] = 1.0f;
-        cam_compute_view_direction(moby->position, up, 1);
+        gravity_get_up_direction(moby->position, up, 1);
         qcopy(moby->rot_rows[0], direction);
         FastVecCross(moby->rot_rows[1], moby->rot_rows[0], up);
         vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
@@ -98,7 +99,7 @@ Moby *part_spawn_blast_effect_moby(int unused, float *position, float *direction
             blast->seen_rate = 1.0f / IntToFloat(blast->seen_time);
             qcopy(sphere, moby->position);
             sphere[3] = 1.0f;
-            if (math_fast_helper_a(sphere, 128.0f) == 1) {
+            if (fast_bsphere_check(sphere, 128.0f) == 1) {
                 blast->near_time = g_blast_moby_state_short_b;
                 blast->near_rate = 1.0f / IntToFloat(blast->near_time);
                 blast->shake_time = g_blast_moby_state_word;

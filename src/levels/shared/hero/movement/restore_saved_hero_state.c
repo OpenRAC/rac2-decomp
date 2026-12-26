@@ -42,10 +42,10 @@ extern float g_fog_near_intensity[] __attribute__((sda));
 extern float g_fog_far_intensity;
 extern unsigned char *g_moby_array_base[] __attribute__((sda));
 extern unsigned char *g_moby_array_end_sentinel[] __attribute__((sda));
-extern void mem_clear(void *, int, unsigned int);
+extern void FastMemSet(void *, int, unsigned int);
 extern void mem_copy_aligned(void *, const void *, unsigned int);
 extern void load_scene_chunk(int, int);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern void SetHeroMode(int, int, void *);
 extern void func_002A0F48(void *);
 extern void euler_rotation_basis(void *, const void *);
@@ -59,7 +59,7 @@ void RestoreSavedHeroState(void) {
     int i;
     g_hero_state.state = 15;
     if (g_controller_level_state.active == 0) {
-        mem_clear(g_level_work_area, 0, 0xC70);
+        FastMemSet(g_level_work_area, 0, 0xC70);
         return;
     }
     mem_copy_aligned(g_level_work_area, &g_controller_level_state, 0xC70);
@@ -92,7 +92,7 @@ void RestoreSavedHeroState(void) {
             kind = 0x1A3;
             break;
         default:
-            math_trap_always();
+            raise_kernel_trap();
         }
         for (i = 0; (entity = g_moby_array_base[0] + (i << 8)) < g_moby_array_end_sentinel[0]; i++) {
             if (*(short *)(entity + 0xAA) == kind) {

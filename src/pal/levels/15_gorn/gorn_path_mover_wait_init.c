@@ -41,7 +41,7 @@ extern char *g_path_l15_table[];
 extern void gorn_path_mover_init_pal(char *);
 extern void gorn_path_mover_start_follow_pal(void);
 extern char *moby_get_motion_data(unsigned char *owner);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FloatToInt(float);
 extern float math_random_float_range(float, float);
 extern void *state_get_stored_pointer_value(void);
@@ -111,7 +111,7 @@ void gorn_path_mover_update_pal(char *object) {
         break;
     }
     case 2:
-        if (math_fast_float_d((int *)(state + 0x274)) != 0) {
+        if (fast_dec_word_timer((int *)(state + 0x274)) != 0) {
             *(unsigned char *)(mover + 0x20) = 1;
         }
         break;

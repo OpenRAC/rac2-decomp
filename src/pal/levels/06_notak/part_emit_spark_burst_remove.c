@@ -7,7 +7,7 @@ extern float math_random_float_range(float, float);
 extern float g_spark_burst_threshold __attribute__((sda));
 extern float g_level_float_param __attribute__((sda));
 extern int PlayMobySound(int, int, char *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern double __extendsfdf2(float);
 extern void STUB_printf(char *, ...);
@@ -33,13 +33,13 @@ void part_emit_spark_burst_remove_pal(char *moby) {
         part_spawn_glow_fade_effects_pal(moby, pos, 1, 0.0f, 1, vel, 3.0f, 0x50808040, 1.0f, 5.5f, 0);
         PlayMobySound(0, 0, moby);
     }
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }
 
 extern void part_spawn_debris_mask(char *, int, void *, int, float, float, float, float);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char *cam_moby_create_pal(char *, int, int, int, char *, char *,
                            float *, int, float, float);
 
@@ -59,8 +59,8 @@ void part_spawn_debris_mask_pal(char *object, int mask, void *offset, int color,
             continue;
         angle = math_random_angle();
         speed = math_random_float_range(speed_min, speed_max) * (0.020000001f);
-        velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
-        velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
+        velocity[0] = FastCos(angle) * speed;
+        velocity[1] = FastSin(angle) * speed;
         velocity[2] = 0.0f;
         velocity[2] = math_random_float_range(vertical_min, vertical_max) * (0.020000001f);
         FastVecAdd(velocity, velocity, offset);

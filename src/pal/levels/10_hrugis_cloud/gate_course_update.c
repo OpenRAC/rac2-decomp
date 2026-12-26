@@ -55,12 +55,12 @@ extern GateObject *level_find_object_by_class_id(int);
 extern int level_get_saved_value_b(void *);
 extern void entry_spawn_list_objects_with_flag_pal(void *, int);
 extern GateObject *CreateMoby(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void FastVecSub(void *, void *, void *), FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *), fast_vec_dist(void *, void *);
 extern void hrugis_finish_mission_reward_pal(void *, int), hrugis_reset_mission_state(void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9_pal(void *, int);
 extern int snd_play_from_class_bank(int, int, void *, int);
@@ -98,7 +98,7 @@ void gate_course_update_pal(GateObject *p)
         music_Unpause();
         cloud_destroy_leftover_objects();
         if (g_gate_pending_moby)
-            moby_mark_spawned(g_gate_pending_moby);
+            DeleteMoby(g_gate_pending_moby);
         entry_init_all_registered();
         g_gate_pending_moby = 0;
         hero_set_state_value_b(1);
@@ -149,7 +149,7 @@ void gate_course_update_pal(GateObject *p)
 
     if (level_get_saved_value_b(level_find_object_by_class_id(0xf82))) {
         g_gate_search_flag = 1;
-        if (math_fast_float_d((int *)(st + 0x50))) {
+        if (fast_dec_word_timer((int *)(st + 0x50))) {
             g_gate_search_flag = 0;
             *(int *)(st + 0x50) = 200;
             hrugis_reset_mission_state(p);
@@ -158,7 +158,7 @@ void gate_course_update_pal(GateObject *p)
             goto warning;
     } else if (g_gate_frame_counter >= 12) {
         g_gate_search_flag = 1;
-        if (!math_fast_float_d((int *)(st + 0x50))) {
+        if (!fast_dec_word_timer((int *)(st + 0x50))) {
         warning:
             level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x10F6), -1);
         } else {
@@ -194,7 +194,7 @@ void gate_course_update_pal(GateObject *p)
             hero_add_clamped_stat(-0.75f);
             g_gate_frame_counter++;
         }
-        moby_mark_spawned(g_gate_first);
+        DeleteMoby(g_gate_first);
         g_gate_first = g_gate_second;
         g_gate_second = 0;
         while (!g_gate_second && g_gate_l10_path_index != path->count) {

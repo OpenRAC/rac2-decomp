@@ -10,7 +10,7 @@ extern void FastVecAdd(void *,void *,void *);
 extern void FastVecSub(f32 *,const f32 *,const f32 *);
 extern s32 IsPointInCuboid(void *, s32);
 extern f32 IntToFloat(s32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 /* Slides the object one way while its trigger object is active, then back the other way when it stops, playing a sound while it moves. */
 void joba_sliding_door_update(u8 *moby_arg) {
     f32 step[4];
@@ -39,7 +39,7 @@ void joba_sliding_door_update(u8 *moby_arg) {
         duration = *(f32 *)(vars + 0x68) / duration;
         vec_scale_to_length(step, step, duration);
         FastVecAdd(moby + 0x10, moby + 0x10, step);
-        if (math_fast_float_d(vars + 0x64)) {
+        if (fast_dec_word_timer(vars + 0x64)) {
             s32 sound = *(s32 *)(vars + 0x70);
             if (sound != -1) {
                 u8 *sound_slot = g_sound_l11_slot_table + sound * 0x70;
@@ -64,7 +64,7 @@ void joba_sliding_door_update(u8 *moby_arg) {
         duration = *(f32 *)(vars + 0x68) / duration;
         vec_scale_to_length(step, step, duration);
         FastVecSub((f32 *)(moby + 0x10), (f32 *)(moby + 0x10), step);
-        if (math_fast_float_d(vars + 0x64)) {
+        if (fast_dec_word_timer(vars + 0x64)) {
             s32 sound = *(s32 *)(vars + 0x70);
             if (sound != -1) {
                 u8 *sound_slot = g_sound_l11_slot_table + sound * 0x70;

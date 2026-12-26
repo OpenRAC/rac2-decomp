@@ -63,7 +63,7 @@ extern void cam_set_view_space_height(void *, void *, float);
 extern void cam_project_vector_onto_view_plane(void *, void *);
 extern void vec_clear_128(void *);
 extern float vec_length_xy(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern void hero_resolve_collision_with_rewind(void);
 extern void hero_l00_update_ground_contact(void);
 extern void EaseHeroPositionToGoal(void);
@@ -91,7 +91,7 @@ void ApplyHeroMotionAndResolveCollisions(void) {
     } else if (MOVE_HERO.control_mode == 15) {
         if (MOVE_HERO.air_frames == 0) {
             if (vec_length_xy(&MOVE_HERO.velocity) > MOVE_HERO.speed_limit - 0.02f) {
-                vec_fast_normalize_helper(&MOVE_HERO.velocity, &MOVE_HERO.velocity,
+                vec_set_length_xy(&MOVE_HERO.velocity, &MOVE_HERO.velocity,
                              MOVE_HERO.speed_limit - 0.02f);
             }
         }

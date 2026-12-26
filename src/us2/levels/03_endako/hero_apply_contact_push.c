@@ -63,7 +63,7 @@ extern void hero_clear_tracked_slots(void);
 extern void FastVecSub(void *, void *, void *);
 extern void hero_build_relative_point(void *, s32, float, float, float);
 extern s32 hero_l03_set_move_state_us2(s32, s32);
-extern u8 *part_find_owned_effect_slot(u8 *, s32, s32);
+extern u8 *moby_get_hit(u8 *, s32, s32);
 extern void AdjustPlayerHealth_us2(s32);
 extern int hero_play_sound(s32, s32);
 extern void hero_flatten_push_vector(void *, s32, float, float);
@@ -143,7 +143,7 @@ s32 hero_l03_apply_contact_push_us2(s32 apply_push) {
         }
         if ((g_hero_state.f2294 == 1 || g_hero_state.f2294 == 0x1D || g_hero_state.f1500 != 0)
             && !(entry->f24 & 8)) {
-            u8 *effect = part_find_owned_effect_slot(g_hero_state.f2290, 1, 0);
+            u8 *effect = moby_get_hit(g_hero_state.f2290, 1, 0);
 
             if (effect != 0) {
                 AdjustPlayerHealth_us2(FloatToInt(*(float *)(effect + 0x2C)));

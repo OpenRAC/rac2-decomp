@@ -19,7 +19,7 @@ extern float FastAddRotations(float,float);
 extern int coll_sweep_from_object(char *,void *,float,float,float,int,int,int,int);
 extern void part_spawn_masked_debris(char *,int,void *,int,float,float,float,float);
 extern void part_spawn_crash_debris(char *);
-extern int g_game_mode __attribute__((nosda));
+extern int g_hero_current_state __attribute__((nosda));
 extern float g_breakable_local_point __attribute__((sda));
 extern float D_L06_001B1D70_4[] MACRO_ADDR;
 extern struct { char pad[0x160]; float f160; int pad164, n168, n16c; char pad170[16]; float f180; int pad184,n188; } g_camera_state __attribute__((nosda));
@@ -56,7 +56,7 @@ void breakable_machine_update(char *moby) {
  gfx_update_color_fade(moby,vars+0x50);
  *(float *)(vars+0x68)+=0.000290888245f;
  *(float *)(moby+0xF4)=FastAddRotations(*(float *)(moby+0xF4),*(float *)(vars+0x68));
- if(*(float *)(moby+0xF4)>0.628318548f && g_game_mode!=140) {
+ if(*(float *)(moby+0xF4)>0.628318548f && g_hero_current_state!=140) {
  *(int *)(moby+0x98)=0;
  for(i=0;i<6;i++) {
  frac=i*0.2f;

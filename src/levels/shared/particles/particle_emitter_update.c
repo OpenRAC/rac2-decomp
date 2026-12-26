@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "structs/particle.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
@@ -50,14 +51,14 @@ extern u8 g_particle_mirror_flags[];
 extern s16 g_particle_fade_in_timers[];
 extern float g_spark_bound_radius __attribute__((sda));
 extern int g_spark_particle_count __attribute__((sda));
-extern int g_spark_kind_min __attribute__((sda)); /* these two: the spin speed */
-extern int g_spark_kind_max __attribute__((sda));
+extern int g_spark_spin_speed_min __attribute__((sda)); /* these two: the spin speed */
+extern int g_spark_spin_speed_max __attribute__((sda));
 extern int g_spark_color_rgb __attribute__((sda));
 extern float g_spark_particle_param_a __attribute__((sda));
 extern float g_spark_particle_param_b __attribute__((sda));
-extern f32 g_tether_zero_vec[]; /* the position of the camera or the hero (assumed) */
-extern int math_fast_helper_a(void *sphere, float distance); /* below 0: it is out of view (assumed) */
-extern void moby_mark_spawned(Moby *moby); /* deletes it (assumed) */
+extern f32 g_camera_l04_position[];
+extern int fast_bsphere_check(void *sphere, float distance); /* below 0: it is out of view (assumed) */
+extern void DeleteMoby(Moby *moby);
 /* KEPT: the floats stand between the others, which sets up the arguments in retail's order. */
 extern Particle *SpawnSpinningSparkParticle(float jitter, void *position, int spin_speed, float min_growth,
                                             void *velocity, float max_growth, int color, float size, int position_w);
@@ -84,7 +85,7 @@ void particle_l04_emitter_update(Moby *moby)
         moby->state = EMITTER_RUNS;
         moby->update_dist = 255;
         if (emitter->box == -1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         emitter->radius = FastVecLength(g_linked_record_table[emitter->box].sides[1]);
@@ -123,10 +124,10 @@ void particle_l04_emitter_update(Moby *moby)
         qcopy(&bound, box->position);
         bound.f[2] += 9.0f;
         bound.f[3] = 10.0f;
-        if (math_fast_helper_a(&bound, g_spark_bound_radius) < 0) {
+        if (fast_bsphere_check(&bound, g_spark_bound_radius) < 0) {
             return;
         }
-        if (emitter->makes_sparks && (vec_distance_xy(g_tether_zero_vec, moby->position) < 128.0f)) {
+        if (emitter->makes_sparks && (vec_distance_xy(g_camera_l04_position, moby->position) < 128.0f)) {
             for (j = 0; j < g_spark_particle_count; j++) {
                 /* A random place at the top of the box. */
                 velocity.f[0] = math_random_signed_float_range(0.0f, 1.0f);
@@ -141,7 +142,7 @@ void particle_l04_emitter_update(Moby *moby)
                 size = math_random_float_range(emitter->spark_size_min, emitter->spark_size_max);
                 color = (math_random_int_range(emitter->spark_alpha_min, emitter->spark_alpha_max) << 24)
                         | g_spark_color_rgb;
-                spin_speed = math_random_int_range(g_spark_kind_min, g_spark_kind_max);
+                spin_speed = math_random_int_range(g_spark_spin_speed_min, g_spark_spin_speed_max);
                 particle = SpawnSpinningSparkParticle(g_spark_particle_param_a, &position, spin_speed, 1.0f, &velocity,
                                                       g_spark_particle_param_b, color, size, 0);
                 if (particle) {

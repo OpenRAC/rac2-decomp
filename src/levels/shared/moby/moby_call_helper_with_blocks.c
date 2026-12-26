@@ -42,7 +42,7 @@ extern void ref_L11_00458DF0_01(char *p, float scale);
 
 extern long long GetEffectTextureDescriptor(int id);
 
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 
 extern float vec_distance_xy(char *a0, float *a1);
 
@@ -50,11 +50,11 @@ extern void euler_to_matrix(void *dst, void *src);
 
 extern void draw_world_quad(void *dst, void *src, int flag);
 
-extern float g_hero_l11_state_block[];
+extern float g_camera_l11_state[];
 
 extern int IsPointInCuboid(void *a, int b);
 
-extern int vec_fast_helper_b(void *a);
+extern int fast_dec_float_timer(void *a);
 
 extern unsigned char g_hero_l11_state_data[];
 
@@ -237,10 +237,10 @@ void part_draw_billboard_sprite(char *position, void *color, void *alpha, int te
     local.k0 = (int)color + ((int)alpha << 24);
     local.v112 = 0;
     local.v220 = 0.0f;
-    local.f216 = mat_fast_helper_a(g_hero_l11_state_block[0x50] - *(float *)position,
-                                g_hero_l11_state_block[0x51] - *(float *)(position + 4));
-    pitch = mat_fast_helper_a(vec_distance_xy(position, g_hero_l11_state_block + 0x50),
-                      g_hero_l11_state_block[0x52] - *(float *)(position + 8));
+    local.f216 = fast_arc_tan(g_camera_l11_state[0x50] - *(float *)position,
+                                g_camera_l11_state[0x51] - *(float *)(position + 4));
+    pitch = fast_arc_tan(vec_distance_xy(position, g_camera_l11_state + 0x50),
+                      g_camera_l11_state[0x52] - *(float *)(position + 8));
     local.f212 = -pitch;
     local.v208 = roll;
     euler_to_matrix(&local.m00, &local.v208);
@@ -357,15 +357,15 @@ void hero_check_state_repeat_helper(char *moby)
 {
     if (IsPointInCuboid(g_hero_l11_state_data, *(int *)(*(char **)(moby + 0x68))) == 0) return;
     if (*(int *)(g_hero_l11_state_data + 0x2214) != 0x82) return;
-    vec_fast_helper_b(g_hero_l11_state_data + 0x530);
-    vec_fast_helper_b(g_hero_l11_state_data + 0x530);
-    vec_fast_helper_b(g_hero_l11_state_data + 0x530);
-    vec_fast_helper_b(g_hero_l11_state_data + 0x530);
-    vec_fast_helper_b(g_hero_l11_state_data + 0x530);
-    vec_fast_helper_b(g_hero_l11_state_data + 0x530);
-    vec_fast_helper_b(g_hero_l11_state_data + 0x530);
-    vec_fast_helper_b(g_hero_l11_state_data + 0x530);
-    vec_fast_helper_b(g_hero_l11_state_data + 0x530);
+    fast_dec_float_timer(g_hero_l11_state_data + 0x530);
+    fast_dec_float_timer(g_hero_l11_state_data + 0x530);
+    fast_dec_float_timer(g_hero_l11_state_data + 0x530);
+    fast_dec_float_timer(g_hero_l11_state_data + 0x530);
+    fast_dec_float_timer(g_hero_l11_state_data + 0x530);
+    fast_dec_float_timer(g_hero_l11_state_data + 0x530);
+    fast_dec_float_timer(g_hero_l11_state_data + 0x530);
+    fast_dec_float_timer(g_hero_l11_state_data + 0x530);
+    fast_dec_float_timer(g_hero_l11_state_data + 0x530);
 }
 
 /* resets a state record: zero words, plus/minus one float flags and two 64-bit fields in the retail store order */

@@ -7,7 +7,7 @@ extern void armed_enemy_release_held_object(char *, TI128 *);
 extern void enemy_release_effect_record(char *);
 extern void moby_set_anim_type_three(char *, int, int);
 extern void part_queue_moby_for_glow(char *, int, void *);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void AttachManipulator(char *, int, void *);
 extern void vec_random_direction(char *, float, float);
 extern void part_spawn_masked_debris(char *, int, char *, float, float, float, float, int);
@@ -23,7 +23,7 @@ void armed_enemy_drop_held_and_reset_us2(char *self, int flag1, int flag2) {
         armed_enemy_release_held_object(self, (TI128 *)vec);
     }
     if (*(unsigned char *)(state + 0x291) == 0) {
-        mem_clear(state + 0x290, 0, 0x40);
+        FastMemSet(state + 0x290, 0, 0x40);
         AttachManipulator(self, 3, state + 0x290);
         *(float *)(state + 0x2B0) = *(float *)(state + 0x2B4) = *(float *)(state + 0x2B8) = 0.0001f;
         *(unsigned char *)(state + 0x292) = 1;

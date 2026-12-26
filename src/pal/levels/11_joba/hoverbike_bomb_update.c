@@ -11,8 +11,8 @@ extern u8 g_identity_l11_matrix[] __attribute__((sda));
 extern s32 CollLine(void *, void *, s32, void *, s32);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern int PlayMobySound(s32, s32, u8 *);
-extern void moby_mark_spawned(u8 *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void DeleteMoby(u8 *);
+extern void *moby_get_hit(void *, int, int);
 extern void FastVecAdd(void *, void *, void *);
 extern void moby_set_state(void *, int, int);
 
@@ -41,9 +41,9 @@ void hoverbike_bomb_update_pal(u8 *moby) {
         if (*(u16 *)(moby + 0x96) >= 0x65) flag = state;
         break;
     }
-    if (part_find_owned_effect_slot(moby, -1, 0) != 0 || flag != 0) {
+    if (moby_get_hit(moby, -1, 0) != 0 || flag != 0) {
         SpawnExplosionEffects_pal(moby, g_identity_l11_matrix, moby + 0x10, g_bomb_explosion_size, 1.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         PlayMobySound(0, 0, moby);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }

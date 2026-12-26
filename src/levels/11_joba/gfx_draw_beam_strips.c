@@ -11,7 +11,7 @@ typedef struct {
 extern unsigned int g_beam_strips_l11_middle_color __attribute__((sda));
 extern unsigned int g_beam_strips_l11_outer_color __attribute__((sda));
 extern unsigned int g_beam_strips_l11_inner_color __attribute__((sda));
-extern Vector g_camera_l11_position;
+extern Vector g_beam_l11_camera_position;
 extern u64 GetEffectTextureDescriptor(int);
 extern int func_001163B0(void);
 extern float math_random_float_range(float,float);
@@ -61,7 +61,7 @@ void gfx_l11_draw_beam_strips(u8 *moby)
     /* Builds a basis with the beam direction first and the start point as the origin. */
     FastVecSub(&basis[0],pvars+0x20,pvars+0x10);
     vec_scale_to_length(&basis[0],&basis[0],1.0f);
-    FastVecSub(&basis[1],&g_camera_l11_position,pvars+0x10);
+    FastVecSub(&basis[1],&g_beam_l11_camera_position,pvars+0x10);
     FastVecCross(&basis[2],&basis[1],&basis[0]);
     vec_scale_to_length(&basis[2],&basis[2],1.0f);
     FastVecCross(&basis[1],&basis[0],&basis[2]);

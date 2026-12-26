@@ -21,7 +21,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float FastAddRotations(float, float);
 extern int math_random_int_range(int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* Updates every particle record that belongs to the owner. Colour, size and spin change over
    its life, it moves, and it is freed when its time runs out. */
@@ -75,7 +75,7 @@ interpolate:
                 record->initialCount = record->count;
                 record->spinStart = record->spin;
             }
-            if (math_fast_float_d(&record->remaining) != 0) {
+            if (fast_dec_word_timer(&record->remaining) != 0) {
                 if (record->state == 0) {
                     record->state = 1;
                     if (record->kind == 1) {

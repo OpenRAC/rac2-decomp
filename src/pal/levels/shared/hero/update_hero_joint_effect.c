@@ -30,7 +30,7 @@ extern float ApproachValue(float *, float, float);
 extern float FastAddRotations(float, float);
 extern int FastDecTimer(short *);
 extern int PlayMobySound(int, int, char *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 
 /* Create and pose the hero effect object, then advance and blend its colors. */
@@ -94,7 +94,7 @@ void UpdateHeroJointEffect_pal(void)
         if (g_hero_state.timer >= 41 && (g_hero_state.timer & 1))
             PlayMobySound(g_hero_state.variant + 16, 0, g_hero_state.moby);
     }
-    color = FastTweenColor(first, second, math_fast_sin_or_cos_b(g_hero_state.phase) * 0.5f + 0.5f);
+    color = FastTweenColor(first, second, FastSin(g_hero_state.phase) * 0.5f + 0.5f);
     if (g_hero_state.object)
         *(unsigned int *)(g_hero_state.object + 0x78) = FastTweenColor(*(unsigned int *)(g_hero_state.object + 0x78), color, 0.120000005f);
     g_hero_state.color = FastTweenColor(g_hero_state.color, color, 0.120000005f);

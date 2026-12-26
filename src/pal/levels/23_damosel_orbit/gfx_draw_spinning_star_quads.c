@@ -87,11 +87,11 @@ extern float g_star_quad_uvs[][2];
 
 extern float FastAddRotations(float, float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_float_g(float);
+extern float FastNormalizeAngle(float);
 
 extern float math_random_float_range(float, float);
 
@@ -134,7 +134,7 @@ void gfx_draw_spinning_star_quads_pal(u8 *moby) {
         vars = *(L23Spin **)(moby + 0x68);
         g_star_quad_scale = g_mothership_scale_factor * 1.1f;
         vars->turn = FastAddRotations(vars->turn, (float)g_spinning_quad_turn_speed * 0.0003490659f);
-        wave = math_fast_sin_or_cos_b((float)(*(u16 *)(moby + 0x96) % g_spinning_quad_period) * (1.0f / (float)g_spinning_quad_period) * 3.1415927f);
+        wave = FastSin((float)(*(u16 *)(moby + 0x96) % g_spinning_quad_period) * (1.0f / (float)g_spinning_quad_period) * 3.1415927f);
         vars->alpha = (s32)(wave * g_spinning_quad_alpha_scale);
         vars->alpha += g_spinning_quad_alpha_base;
         alpha_reg = g_alpha_blend_a | ((s64)g_alpha_blend_b << 2);
@@ -182,17 +182,17 @@ void gfx_draw_spinning_star_quads_pal(u8 *moby) {
 
                 FastVecScale(pos, &g_star_quad_vertices[corner->a], g_star_quad_scale);
                 vars->spin = FastAddRotations(vars->spin, g_star_spin_speed * 0.0003490659f);
-                math_fast_float_g(vars->spin);
+                FastNormalizeAngle(vars->spin);
                 if (g_boss_fight_timer == 0) {
-                    offset_a = math_fast_sin_or_cos_a(vars->spin) * g_star_offset_a;
-                    offset_b = math_fast_sin_or_cos_b(vars->spin) * g_star_offset_b;
-                    offset_c = math_fast_sin_or_cos_a(vars->spin) * g_star_offset_c;
-                    offset_d = math_fast_sin_or_cos_b(vars->spin) * g_star_offset_d;
+                    offset_a = FastCos(vars->spin) * g_star_offset_a;
+                    offset_b = FastSin(vars->spin) * g_star_offset_b;
+                    offset_c = FastCos(vars->spin) * g_star_offset_c;
+                    offset_d = FastSin(vars->spin) * g_star_offset_d;
                 } else {
-                    offset_a = math_fast_sin_or_cos_a(vars->spin) * g_star_offset_e;
-                    offset_b = math_fast_sin_or_cos_b(vars->spin) * g_star_offset_f;
-                    offset_c = math_fast_sin_or_cos_a(vars->spin) * g_star_offset_g;
-                    offset_d = math_fast_sin_or_cos_b(vars->spin) * g_star_offset_h;
+                    offset_a = FastCos(vars->spin) * g_star_offset_e;
+                    offset_b = FastSin(vars->spin) * g_star_offset_f;
+                    offset_c = FastCos(vars->spin) * g_star_offset_g;
+                    offset_d = FastSin(vars->spin) * g_star_offset_h;
                 }
                 wave = math_random_float_range(g_star_size_min, g_star_size_max);
                 *uv_x = (g_star_quad_uvs[uv_index][0] * offset_a + offset_b) * wave;

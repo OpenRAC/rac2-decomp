@@ -53,12 +53,12 @@ extern TargetRecord g_scoped_weapon_rumble_waves[];
 extern void cam_set_value_target(int, int, float, float, float, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern int CollLine(void *, void *, int, int, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_float_timer(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float IntToFloat(int);
 extern int subtitle_request_voice_line(int, int);
 extern int gfx_add_point_light(float, void *, u32, float);
@@ -169,7 +169,7 @@ void UpdateScopedWeapon(u8 *moby)
         st->zoomed = 0;
         st->reload = 0.36666667f;
         moby[0x20] = 3;
-        max = mat_fast_helper_a(1.0f, g_fast_math_ratio[0]) * 2.0f;
+        max = fast_arc_tan(1.0f, g_fast_math_ratio[0]) * 2.0f;
         st->zoom_max = max;
         st->zoom = max + (0.17453295f - max) * 0.25f;
         g_zoom_saved_param_a = g_zoom_fov_value_b;
@@ -201,7 +201,7 @@ void UpdateScopedWeapon(u8 *moby)
         fire = 1;
         if (HERO->i[0x1500 / 4] != 0) {
             fire = 0;
-            if (math_fast_float_d(&HERO->i[0x2534 / 4]) != 0)
+            if (fast_dec_word_timer(&HERO->i[0x2534 / 4]) != 0)
                 fire = 1;
             if (st->zoomed == 0)
                 g_render_state_word = 0;
@@ -302,12 +302,12 @@ void UpdateScopedWeapon(u8 *moby)
         }
         break;
     case 3:
-        if (vec_fast_helper_b(&st->reload) != 0)
+        if (fast_dec_float_timer(&st->reload) != 0)
             moby[0x20] = 1;
         break;
     }
     if (st->flash != 0) {
-        if (math_fast_float_d(&st->flash) != 0) {
+        if (fast_dec_word_timer(&st->flash) != 0) {
             if (st->light >= 0)
                 gfx_free_point_light(st->light);
             st->light = -1;

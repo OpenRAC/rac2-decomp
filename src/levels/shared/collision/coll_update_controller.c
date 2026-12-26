@@ -11,7 +11,7 @@
 extern void *moby_get_vars_word_18(char *);
 extern void timer_update_ticks_per_frame(void);
 extern void matrix_from_basis_rows(void *, void *);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void vec_negate_and_forward(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void moby_start_attachment(char *, char *);
@@ -34,7 +34,7 @@ int coll_update_controller(char *object, void *target, void *input) {
     timer_update_ticks_per_frame();
     matrix_from_basis_rows(inverse, object + 0xC0);
     m = inverse;
-    cam_compute_view_direction(object + 0x10, (char *)direction, 0);
+    gravity_get_up_direction(object + 0x10, (char *)direction, 0);
     vec_negate_and_forward(object + 0xC0, direction, rotated);
     matrix_mul_vec3(data + 0xA0, data + 0xA0, rotated);
     *(int *)(data + 0x98) = *(int *)(data + 0x94);

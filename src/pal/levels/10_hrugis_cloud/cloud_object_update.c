@@ -3,7 +3,7 @@
 #include "common.h"
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern char g_cloud_path_points[];
 extern char g_cloud_target_pos[16] __attribute__((sda));
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
@@ -16,7 +16,7 @@ extern float FastAddRotations(float, float);
 extern int cloud_check_object_blocked(void *);
 extern char *moby_spawn_explosion_effect_pal(void *, int, int, int, int, int, int, int, float);
 extern char *moby_spawn_large_explosion_pal(void *, int, int, int, int, int, int, int, int, int, int, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void cloud_object_bounce_velocity_pal(void *);
 extern void cloud_drop_reward(char *, int);
 extern char *cloud_spawn_object_pal(int);
@@ -34,7 +34,7 @@ void cloud_object_update_pal(char *object)
 
     switch (*(unsigned char *)(object + 0x20)) {
     case 0:
-        if (math_fast_float_d(st + 0x1C))
+        if (fast_dec_word_timer(st + 0x1C))
             moby_set_state(object, 1, -1);
         break;
     case 1: {
@@ -54,7 +54,7 @@ void cloud_object_update_pal(char *object)
             else
                 moby_spawn_large_explosion_pal(object + 0x10, 0, 0, 0, 0, 10, 20, 1, 1, 0, 0, 0.7f);
             cloud_spawn_object_pal(*(int *)(st + 0x14));
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         break;
@@ -73,7 +73,7 @@ void cloud_object_update_pal(char *object)
         else
             moby_spawn_large_explosion_pal(object + 0x10, 0, 0, 0, 0, 20, 40, 1, 1, 0, 0, 0.7f);
         cloud_spawn_object_pal(*(int *)(st + 0x14));
-        moby_mark_spawned(object);
+        DeleteMoby(object);
     } else if (math_random_int_below(2)) {
         cloud_object_bounce_velocity_pal(object);
     }

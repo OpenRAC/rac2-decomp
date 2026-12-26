@@ -23,10 +23,10 @@ extern s32 req_push_queue(char *,int);
 extern void moby_set_state(char *,int,int), module_call_table_handler(int), text_print_localized_formatted(int,int,int);
 extern int game_is_either_mode_two(void), hero_is_reachable_for_count(char *,int,float);
 extern void hero_reset_position_and_direction(void *,void *,int,int), moby_set_byte_on_group(int,int), STUB_printf(char *);
-extern void moby_mark_flag_and_append_to_list(int), snd_play_indexed_us2(int), moby_mark_spawned(char *);
+extern void moby_mark_flag_and_append_to_list(int), snd_play_indexed_us2(int), DeleteMoby(char *);
 extern int MemcardSave(int,int);
-extern int FastDecTimer(char *),math_fast_float_d(char *),math_random_int_range(int,int),FloatToInt(float);
-extern float math_random_float_range(float,float),vec_distance_xy(char *,char *),mat_fast_helper_a(float,float),FastDiffRots(float,float),FastVecLength(char *),FastAddRotations(float,float),fast_subtract_rotations(float,float),vec_length_xy(char *);
+extern int FastDecTimer(char *),fast_dec_word_timer(char *),math_random_int_range(int,int),FloatToInt(float);
+extern float math_random_float_range(float,float),vec_distance_xy(char *,char *),fast_arc_tan(float,float),FastDiffRots(float,float),FastVecLength(char *),FastAddRotations(float,float),fast_subtract_rotations(float,float),vec_length_xy(char *);
 extern void anim_start_blended(char *,int,int,int),vec_build_spherical_offset(char *,float,float,float),FastVecAdd(char *,char *,char *),FastVecSub(char *,char *,char *),moby_update_eased_node(char *,char *,int,float,float);
 static __inline__ void joint_step(char *obj,char *joint,int index,float speed,float limit)
 {
@@ -132,7 +132,7 @@ void coin_gated_door_update_us2(char *obj)
     case 6:
         if(g_coin_door_state==2) {B(obj,0x31)=0;H(obj,0x34)|=1;}
         else {B(obj,0x31)=1;H(obj,0x34)&=0xfffe;}
-        if(g_door_destroy_flag) {destroy:moby_mark_spawned(obj);return;}
+        if(g_door_destroy_flag) {destroy:DeleteMoby(obj);return;}
         break;
     }
     if(B(obj,0x20)) {
@@ -148,11 +148,11 @@ void coin_gated_door_update_us2(char *obj)
     active=0;
     if(B(obj,0x43)==2) {
         active=1;
-        if(vec_distance_xy(obj+0x10,PLAYER_POSITION)<8.0f && FastDiffRots(F(obj,0xf8),mat_fast_helper_a(g_hero_state.vector_e0[0]-F(obj,0x10),g_hero_state.vector_e0[1]-F(obj,0x14)))<1.5707964897155762f) {
+        if(vec_distance_xy(obj+0x10,PLAYER_POSITION)<8.0f && FastDiffRots(F(obj,0xf8),fast_arc_tan(g_hero_state.vector_e0[0]-F(obj,0x10),g_hero_state.vector_e0[1]-F(obj,0x14)))<1.5707964897155762f) {
             if(FastVecLength(PLAYER_POSITION+0x90)>0.01f) I(s,0x114)=120;
-            else math_fast_float_d(s+0x114);
+            else fast_dec_word_timer(s+0x114);
         } else if(I(s,0x114)) {I(s,0x114)=0;qcopy(s+0x100,g_hero_target_point);}
-        if(math_fast_float_d(s+0x118)) {
+        if(fast_dec_word_timer(s+0x118)) {
             I(s,0x118)=FloatToInt(math_random_float_range(180,300));
             angle=FastAddRotations(F(obj,0xf8),math_random_float_range(-90,90)*0.01745329424738884f);
             vec_build_spherical_offset(s+0x100,6,angle,math_random_float_range(0,30)*0.01745329424738884f);
@@ -164,8 +164,8 @@ void coin_gated_door_update_us2(char *obj)
     if(active) {
         qcopy(origin,obj+0x10);origin[2]+=2;
         FastVecSub((char *)delta,(char *)target,(char *)origin);
-        yaw=fast_subtract_rotations(mat_fast_helper_a(delta[0],delta[1]),F(obj,0xf8));
-        pitch=-mat_fast_helper_a(vec_length_xy((char *)delta),delta[2]);
+        yaw=fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),F(obj,0xf8));
+        pitch=-fast_arc_tan(vec_length_xy((char *)delta),delta[2]);
         if(yaw>1.5707964897155762f) yaw=1.5707964897155762f;
         else if(yaw< -1.5707964897155762f) yaw= -1.5707964897155762f;
         if(pitch>0.523598849773407f) pitch=0.523598849773407f;

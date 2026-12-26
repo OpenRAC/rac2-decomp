@@ -92,7 +92,7 @@ extern f32 ApproachValue(float *, float, float);
 extern float fast_vec_dist(void *, void *);
 extern void func_001290E0(void *, void *);
 extern float cam_get_view_space_angle(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -187,7 +187,7 @@ void UpdateOozlaHeroGroundContacts(void)
         g_hero_state.groundMoby = g_collision_l01_hit.moby;
         func_001290E0(&g_hero_state.groundNormal, &g_collision_l01_hit.normal);
         g_hero_state.groundSlope.f = cam_get_view_space_angle(&g_collision_l01_hit.normal);
-        g_hero_state.downhillYaw = mat_fast_helper_a(g_collision_l01_hit.normal.f[0], g_collision_l01_hit.normal.f[1]);
+        g_hero_state.downhillYaw = fast_arc_tan(g_collision_l01_hit.normal.f[0], g_collision_l01_hit.normal.f[1]);
         FastVecSub(&work, &g_hero_state.groundPoint, &g_hero_state.position);
         if (0.0f < FastVecDot(&work, &g_hero_state.groundNormal))
             g_hero_state.groundDistance = -g_hero_state.groundDistance;

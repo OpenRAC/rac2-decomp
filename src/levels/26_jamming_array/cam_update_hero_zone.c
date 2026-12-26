@@ -97,7 +97,7 @@ extern s32 g_hero_tether_enabled;
 
 extern s32 g_current_map_index;
 
-extern s32 g_game_mode __attribute__((nosda));
+extern s32 g_hero_current_state __attribute__((nosda));
 
 extern Player g_hero_state;
 
@@ -155,7 +155,7 @@ extern void cam_set_lock_flag(void);
 
 extern void cam_set_speeds_if_nonzero(f32, f32);
 
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 
 extern void cam_set_strength_and_steer(void *, f32, f32);
 
@@ -186,7 +186,7 @@ void cam_update_hero_zone(MobyView *moby)
     s32 i;
 
     if (vars->initialized == 0) {
-        if (g_hero_tether_enabled != 0 || (g_current_map_index == 16 && g_game_mode == 0x81)) {
+        if (g_hero_tether_enabled != 0 || (g_current_map_index == 16 && g_hero_current_state == 0x81)) {
             f32 zone_pos[4];
 
             zone_pos[0] = entry->x;
@@ -199,7 +199,7 @@ void cam_update_hero_zone(MobyView *moby)
         return;
     }
     if (g_hero_l26_state.cam->f86 != 0
-        || (g_hero_tether_enabled == 0 && (g_current_map_index != 16 || g_game_mode != 0x81))) {
+        || (g_hero_tether_enabled == 0 && (g_current_map_index != 16 || g_hero_current_state != 0x81))) {
         if (g_cam_zone_gravity_distance < gravity_get_center_distance(g_hero_l26_state.f140)) {
             g_cam_zone_mode = 3;
         } else {
@@ -236,7 +236,7 @@ void cam_update_hero_zone(MobyView *moby)
     }
     cam_set_lock_flag();
     cam_set_speeds_if_nonzero(g_cam_zone_speed, 0.2f);
-    if (math_fast_float_d(&vars->steer_delay) != 0 && !(g_hero_state.f170 > 0.005f)) {
+    if (fast_dec_word_timer(&vars->steer_delay) != 0 && !(g_hero_state.f170 > 0.005f)) {
         cam_set_strength_and_steer(g_hero_state.f2290 + 0xC0, 0.0052359886f, 0.0f);
     }
     if (math_fabs(g_pad_state.stick_x) >= 0.3f || math_fabs(g_pad_state.stick_y) >= 0.3f) {

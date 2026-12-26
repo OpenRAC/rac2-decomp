@@ -23,7 +23,7 @@ extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float moby_get_anim_value(void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float IntToFloat(int);
 extern void anim_start_blended(void *, int, int, int);
 extern void part_spawn_random_direction_effect(void *, float, float);
@@ -62,12 +62,12 @@ void UpdateLightningArcs(char *object)
             distance = moby_get_anim_value(object);
             if (distance >= 6.0f) {
                 emitting = 1;
-                if (!math_fast_float_d(&g_arc_cooldown_a)) {
+                if (!fast_dec_word_timer(&g_arc_cooldown_a)) {
                     float elapsed = IntToFloat(g_arc_cooldown_a);
                     elapsed /= IntToFloat(g_arc_duration_ticks_a);
                     g_arc_fade_scale = 1.0f - elapsed;
                 } else if (distance >= 12.0f) {
-                    if (!math_fast_float_d(&g_arc_cooldown_b)) {
+                    if (!fast_dec_word_timer(&g_arc_cooldown_b)) {
                         float elapsed = IntToFloat(g_arc_cooldown_b);
                         elapsed /= IntToFloat(g_arc_duration_ticks_b);
                         g_arc_fade_scale = elapsed;

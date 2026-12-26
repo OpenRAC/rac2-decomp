@@ -15,7 +15,7 @@ extern void moby_transform_joint_to_world(char *, int, char *);
 extern void moby_transform_joint_point(char *, int, char *);
 extern void copy_matrix3x4(void *, void *);
 extern void mat_normalize_columns(void *);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void FastVecScale(void *, void *, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -58,7 +58,7 @@ int chainblade_update_chain_throw_pal(char *self, int joint) {
     copy_matrix3x4(rotation, matrix);
     mat_normalize_columns(rotation);
     qcopy(direction, rotation);
-    travel = (origin[2] - g_chainblade_ground_height) / math_fast_sin_or_cos_a(1.15f);
+    travel = (origin[2] - g_chainblade_ground_height) / FastCos(1.15f);
     FastVecScale(impact, direction, travel);
     FastVecAdd(impact, impact, origin);
     travel -= 5.3f;

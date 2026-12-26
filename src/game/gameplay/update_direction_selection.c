@@ -7,7 +7,7 @@
 extern char g_pad_state[];
 extern float g_list_menu_input_threshold __attribute__((sda));
 extern float square_root(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 #define RANGES (*(float (**)[2])(object + 0x144))
 
@@ -32,7 +32,7 @@ int UpdateDirectionSelection(char *object)
             stick_x /= stick_length;
             stick_y /= stick_length;
         }
-        stick_angle = mat_fast_helper_a(stick_x, stick_y);
+        stick_angle = fast_arc_tan(stick_x, stick_y);
         i = 0;
         if (*(int *)(object + 0x150) == 0)
             *(int *)(object + 0x14C) = -1;

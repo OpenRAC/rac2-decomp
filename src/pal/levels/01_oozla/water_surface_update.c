@@ -34,7 +34,7 @@ extern float math_random_angle(void);
 extern void moby_set_state(void *, int, int);
 extern void moby_init_controller_params_pal(void *, void *, int, int, void *, int, int, int, void *, void *, int);
 extern void moby_update_sway_pal(void *, void *, int);
-extern char g_level_origin_vec[];
+extern char g_camera_l01_position[];
 extern float g_water_surface_height_offset __attribute__((sda));
 extern long long g_water_surface_param_b __attribute__((sda));
 extern long long g_water_surface_param_c __attribute__((sda));
@@ -68,7 +68,7 @@ void water_surface_update_pal(ObjectView *moby)
         moby_init_controller_params_pal(moby, (char *)state + 0x60, 0, 0, &g_water_surface_param_a, 0, 0, 0, &g_water_surface_param_b, &g_water_surface_param_c, 0);
         return;
     case 1:
-        if (moby->f31 != 0 && vec_distance_xy(moby_bytes + 0x10, g_level_origin_vec) < 32.0f) {
+        if (moby->f31 != 0 && vec_distance_xy(moby_bytes + 0x10, g_camera_l01_position) < 32.0f) {
             state->f68 = level_get_water_height_pal() + g_water_surface_height_offset;
             moby_update_sway_pal(moby, (char *)state + 0x60, 0);
         }

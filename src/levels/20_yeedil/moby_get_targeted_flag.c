@@ -15,7 +15,7 @@ extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, in
 
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
 
-extern void moby_mark_spawned(char *object);
+extern void DeleteMoby(char *object);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void snd_stop_voice(int);
@@ -58,7 +58,7 @@ void projectile_explode(char *moby, char *hitKind) {
         coll_sweep_from_object(*(char **)(moby + 0xB8), moby + 0x10, (int)hitKind, 0, 1.5f,
                       4.0f, 1.0f, 1, 0);
     }
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }
 
 /* func_L20_0044A1C8 is defined in L20_0044A1C8-g8.c (it reaches data through $gp). */

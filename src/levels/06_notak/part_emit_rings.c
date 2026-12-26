@@ -1,8 +1,8 @@
 #include "common.h"
 
 extern void vec_scale_to_length(void *, void *, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float math_random_float_range(float low, float high);
 extern void matrix_mul_vec3(float *out, float *in, char *matrix);
 extern char *part_spawn_spark_moby(char *moby, float *position, float *velocity,
@@ -26,8 +26,8 @@ void part_emit_rings(char *moby)
             if (ring != 0 || !(spoke & 1)) {
                 shell = (float)ring + math_random_float_range(0.0f, 1.0f);
                 angle = 1.57079637f * ((float)spoke + (1.0f / 3.0f) * shell);
-                velocity[0] = math_fast_sin_or_cos_a(angle);
-                velocity[1] = math_fast_sin_or_cos_b(angle) * 0.25f;
+                velocity[0] = FastCos(angle);
+                velocity[1] = FastSin(angle) * 0.25f;
                 velocity[2] = 0.0f;
                 velocity[2] = ((float)ring - 0.5f) * 0.25f;
                 vec_scale_to_length(velocity, velocity,

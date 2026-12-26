@@ -44,7 +44,7 @@ typedef struct DriveSettings {
     unsigned char pad0[0x158]; float heading;
     unsigned char pad15C[0x370 - 0x15C]; DriveVector direction;
 } DriveSettings;
-extern DriveSettings g_drive_settings;
+extern DriveSettings g_camera_l01_state;
 extern void hero_build_move_impulse(float, float);
 extern void hero_approach_speed(float, float);
 extern void hero_steer_heading(int, float, float, float);
@@ -56,8 +56,8 @@ extern float cam_get_view_space_vector_length(char *);
 extern float ApproachValue(float *, float, float);
 extern float FastVecDot(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastDiffRots(float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -117,9 +117,9 @@ void UpdateHeroVelocityForState(void)
             else ApproachValue((float *)(&g_hero_state.strafeSpeed), 0.07f, 0.0022222223f);
         }
         if (g_hero_state.axisMode == 0) {
-            ((float *)&g_hero_state.velocity)[0] = math_fast_sin_or_cos_a(g_hero_state.inputHeading);
+            ((float *)&g_hero_state.velocity)[0] = FastCos(g_hero_state.inputHeading);
             ((float *)&g_hero_state.velocity)[0] *= g_hero_state.strafeSpeed;
-            ((float *)&g_hero_state.velocity)[1] = math_fast_sin_or_cos_b(g_hero_state.inputHeading);
+            ((float *)&g_hero_state.velocity)[1] = FastSin(g_hero_state.inputHeading);
             ((float *)&g_hero_state.velocity)[1] *= g_hero_state.strafeSpeed;
         } else {
             cam_set_view_space_vector_length(&local, &g_hero_state.localDirection, g_hero_state.strafeSpeed);
@@ -129,11 +129,11 @@ void UpdateHeroVelocityForState(void)
         }
         if (g_hero_state.axisMode == 0 && g_hero_state.useCurrentSpeed == 0) {
             float angle = FastDiffRots(g_hero_state.targetHeading, g_hero_state.inputHeading);
-            float cosine = math_fast_sin_or_cos_b(angle);
+            float cosine = FastSin(angle);
             float amount = g_hero_state.inputSpeed * cosine;
-            float component = math_fast_sin_or_cos_a(g_hero_state.targetHeading);
+            float component = FastCos(g_hero_state.targetHeading);
             ((float *)&g_hero_state.velocity)[0] += component * amount;
-            component = math_fast_sin_or_cos_b(g_hero_state.targetHeading);
+            component = FastSin(g_hero_state.targetHeading);
             ((float *)&g_hero_state.velocity)[1] += component * amount;
         }
         hero_build_move_impulse(0.7f, 0.0f);
@@ -144,9 +144,9 @@ void UpdateHeroVelocityForState(void)
         if (g_hero_state.frame > 9) hero_steer_heading(-1, 0.042f, 0.2f, 0.19780402f);
         if (g_hero_state.frame > 8) {
             if (g_hero_state.request == 0) {
-                ((float *)&g_hero_state.velocity)[0] = math_fast_sin_or_cos_a(g_hero_state.heading);
+                ((float *)&g_hero_state.velocity)[0] = FastCos(g_hero_state.heading);
                 ((float *)&g_hero_state.velocity)[0] *= 0.08166667f;
-                ((float *)&g_hero_state.velocity)[1] = math_fast_sin_or_cos_b(g_hero_state.heading);
+                ((float *)&g_hero_state.velocity)[1] = FastSin(g_hero_state.heading);
                 ((float *)&g_hero_state.velocity)[1] *= 0.08166667f;
             } else {
                 cam_set_view_space_vector_length(&g_hero_state.velocity, &g_hero_state.velocity, 0.0f);
@@ -162,8 +162,8 @@ void UpdateHeroVelocityForState(void)
         oldHeading = g_hero_state.heading;
         qcopy(&local, &g_hero_state.direction);
         if (g_hero_state.overrideDirection != 0) {
-            g_hero_state.heading = g_drive_settings.heading;
-            qcopy(&g_hero_state.direction, &g_drive_settings.direction);
+            g_hero_state.heading = g_camera_l01_state.heading;
+            qcopy(&g_hero_state.direction, &g_camera_l01_state.direction);
         }
         hero_steer_heading(0, 0.04f, 0.2f, g_hero_state.acceleration);
         if (g_hero_state.overrideDirection != 0) {

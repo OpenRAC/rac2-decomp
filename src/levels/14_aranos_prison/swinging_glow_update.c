@@ -11,7 +11,7 @@ extern void moby_set_state(void *, int, int);
 extern int flag_set_first_pending(void *);
 extern float fast_vec_dist(void *, void *);
 extern int IsPointInCuboid(void *, int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void moby_set_flag_bit(void *, int);
 extern void moby_rotate_about_point(void *, void *, float, float, float);
 extern void euler_rotation_basis(void *, void *);
@@ -83,5 +83,5 @@ void swinging_glow_update(char *self) {
         break;
     }
     ++*(int *)(vars + 0x14);
-    *(int *)(vars + 0x18) = (int)(math_fast_sin_or_cos_b((float)(*(int *)(vars + 0x14) % 150) * 0.041887905f) * 48.0f) + 80;
+    *(int *)(vars + 0x18) = (int)(FastSin((float)(*(int *)(vars + 0x14) % 150) * 0.041887905f) * 48.0f) + 80;
 }

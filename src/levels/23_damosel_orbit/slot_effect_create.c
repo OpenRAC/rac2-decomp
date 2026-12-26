@@ -9,13 +9,13 @@ extern u8 g_hero_l23_state_block[];
 
 extern void *CreateMoby(s32);
 extern float math_random_signed_float_range(float, float);
-extern s32 math_fast_helper_a(void *, float);
+extern s32 fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
-extern void part_spawn_fire_explosion(void *);
+extern float FastArcSin(float);
+extern void part_spawn_blue_explosion(void *);
 
 /* spawns object 0x11DF at pos with parent's orientation, when one of the five slots is free:
    fills its vars from the arguments and, if it is in view, grades it against the reference
@@ -78,7 +78,7 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
         *(float *)(pvars + 0x44) = math_random_signed_float_range(65.0f, 80.0f);
         qcopy(&sphere, moby + 0x10);
         ((float *)&sphere)[3] = scale * 3.0f;
-        if (math_fast_helper_a(&sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(&sphere, 128.0f) == 1) {
             *(s16 *)(pvars + 4) = 0x19;
             *(float *)(pvars + 0x10) = 0.04f;
             if (fast_vec_dist(pos, g_hero_l23_state_block + 0x140) < 48.0f && shake_camera != 0) {
@@ -90,7 +90,7 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
             if (*(s32 *)(pvars + 0x18) != 0) {
                 FastVecSub(&from_hero, moby + 0x10, g_hero_l23_state_block + 0x140);
                 vec_scale_to_length(&from_hero, &from_hero, 1.0f);
-                angle = math_fast_angle_helper(FastVecDot(&from_hero, g_hero_l23_state_block + 0x370));
+                angle = FastArcSin(FastVecDot(&from_hero, g_hero_l23_state_block + 0x370));
                 if (1.5707964f - angle < 0.45378566f) {
                     *(s32 *)(pvars + 0x18) = 1;
                 } else {
@@ -101,7 +101,7 @@ void *slot_effect_create(u8 *pos, u8 *parent, s32 shake_camera, float scale, s32
             *(s16 *)(pvars + 4) = 0;
             *(s32 *)(pvars + 0x18) = 0;
         }
-        part_spawn_fire_explosion(moby);
+        part_spawn_blue_explosion(moby);
     }
     return moby;
 }

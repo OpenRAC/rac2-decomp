@@ -29,15 +29,15 @@ extern char g_zero_l23_vec[] __attribute__((sda));
 /* Unsized view: read through a separate lui rather than the small-data lw macro. */
 extern unsigned char *g_spark_color_ptr[];
 extern Light413 g_light_effect_table[];
-extern float IntToFloat(int), math_random_float_range(float,float), math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float IntToFloat(int), math_random_float_range(float,float), FastCos(float), FastSin(float);
 extern int FloatToInt(float), math_random_int_range(int,int), math_random_int_below(int);
 extern void vec_scale_to_length(void*,void*,float), add_vectors(void*,void*,void*);
 extern void part_spawn_homing_trail(int,void*,void*);
 extern void part_spawn_glow_record(void*,int,int,int,int,float,float);
 extern short gfx_add_point_light(void*,int,float,float);
 extern int snd_start_in_slot(int,int,int);
-extern void snd_stop_voice(int), gfx_free_point_light(int), moby_mark_spawned(int);
-extern void FastVecScale(void*,void*,float),cam_compute_view_direction(void*,void*,int),vec_negate_and_forward(void*,void*,int);
+extern void snd_stop_voice(int), gfx_free_point_light(int), DeleteMoby(int);
+extern void FastVecScale(void*,void*,float),gravity_get_up_direction(void*,void*,int),vec_negate_and_forward(void*,void*,int);
 extern void FastVecCross(void*,void*,void*),quaternion_to_rotation_basis(void*,void*),multiply_matrix3x3(void*,void*,void*);
 extern float FastVecLength(void*),square_root(float);
 extern int coll_process_hit(void*,int,void*,int,float);
@@ -135,8 +135,8 @@ void UpdateChargedProjectileEffects(unsigned char *moby)
                 g_enemy_charge_sound_handle=snd_start_in_slot(21,0,0);
             }
             if (!g_hero_special_mode) {
-                pvars->velocity.f.x=math_fast_sin_or_cos_a(g_hero_state.angle)*0.6666667f;
-                pvars->velocity.f.y=math_fast_sin_or_cos_b(g_hero_state.angle)*0.6666667f;
+                pvars->velocity.f.x=FastCos(g_hero_state.angle)*0.6666667f;
+                pvars->velocity.f.y=FastSin(g_hero_state.angle)*0.6666667f;
                 pvars->velocity.f.z=0;
                 moby[0x20]=1;
                 pvars->age=0;
@@ -152,7 +152,7 @@ void UpdateChargedProjectileEffects(unsigned char *moby)
         float extra = 3.5f;
         radius=IntToFloat(pvars->age)*0.33333334f+1.3f;
         ++pvars->age;
-        cam_compute_view_direction(moby+0x10,&frame.position,1);
+        gravity_get_up_direction(moby+0x10,&frame.position,1);
         spread=radius+extra;
         if (pvars->kind) vec_scale_to_length(&frame.scaled,moby+0xC0,2.0f);
         else vec_scale_to_length(&frame.scaled,moby+0xC0,extra);
@@ -183,7 +183,7 @@ void UpdateChargedProjectileEffects(unsigned char *moby)
             if (*(int *)(moby+0xB8)==g_hero_state.owner) {
                 if(g_hero_charge_sound_handle!=-1) {snd_stop_voice(g_hero_charge_sound_handle);g_hero_charge_sound_handle=-1;}
             } else if(g_enemy_charge_sound_handle!=-1) {snd_stop_voice(g_enemy_charge_sound_handle);g_enemy_charge_sound_handle=-1;}
-            moby_mark_spawned(*shot_slot);
+            DeleteMoby(*shot_slot);
             *shot_slot=0;
             return;
         } else {
@@ -194,7 +194,7 @@ void UpdateChargedProjectileEffects(unsigned char *moby)
                 if (*(int *)(moby+0xB8)==g_hero_state.owner) {
                     if(g_hero_charge_sound_handle!=-1) {snd_stop_voice(g_hero_charge_sound_handle);g_hero_charge_sound_handle=-1;}
                 } else if(g_enemy_charge_sound_handle!=-1) {snd_stop_voice(g_enemy_charge_sound_handle);g_enemy_charge_sound_handle=-1;}
-                moby_mark_spawned(*shot_slot);
+                DeleteMoby(*shot_slot);
                 *shot_slot=0;
                 return;
             } else if (pvars->kind) {
@@ -281,7 +281,7 @@ void UpdateChargedProjectileEffects(unsigned char *moby)
     }
     }
     if(g_hero_special_mode) {
-        cam_compute_view_direction(moby+0x10,&pvars->orientation,0);
+        gravity_get_up_direction(moby+0x10,&pvars->orientation,0);
         vec_negate_and_forward(moby+0xC0,&pvars->orientation,0);
     }
     pvars->triggered=0;

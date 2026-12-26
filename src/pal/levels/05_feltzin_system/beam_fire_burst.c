@@ -2,7 +2,7 @@
 
 #include "common.h"
 typedef struct { char pad[0x160]; float strength; int unused; int timer, mode; } Camera05;
-extern Camera05 g_hero_l05_state;
+extern Camera05 g_camera_l05_state;
 extern struct { char pad[0x18]; char *hit; } g_collision_l05_result;
 extern char *moby_get_motion_data(char *object);
 extern void moby_transform_joint_to_world(char *object, int a1, char *out);
@@ -48,9 +48,9 @@ void beam_fire_burst_pal(char *object)
     if (CollLine(position, end, 0, object, 0)) {
         char *hit = g_collision_l05_result.hit;
         if (hit && *(short *)(hit + 0xAA) == 0xFBF) {
-            g_hero_l05_state.strength = 0.05f;
-            g_hero_l05_state.timer = 25;
-            g_hero_l05_state.mode = 0;
+            g_camera_l05_state.strength = 0.05f;
+            g_camera_l05_state.timer = 25;
+            g_camera_l05_state.mode = 0;
             hero_apply_damage_pal(1.0f);
         }
     }

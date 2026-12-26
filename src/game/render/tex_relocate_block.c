@@ -3,7 +3,7 @@
 typedef unsigned char U8;
 typedef unsigned int Q128 __attribute__((mode(TI)));
 extern void STUB_printf(const char *, ...);
-extern void mem_fast_helper_c(void *destination, void *source, int bytes);
+extern void FastMemCopy(void *destination, void *source, int bytes);
 extern void tex_draw_batches(void *entries, void *textures, U8 *map, int count);
 extern const char g_str_tex_block_compact[];
 extern U8 g_tex_block_slot_lookup[];
@@ -51,7 +51,7 @@ void tex_relocate_block(U8 *block, void *textures, U8 *map, int index)
                     ((unsigned short *)data)[j] = ((unsigned short *)data)[j * 2];
                 *(unsigned short *)(data + 0xE) = 0;
                 *(unsigned short *)(data + 0xC) = *(unsigned short *)(data + 0x18) - 16;
-                mem_fast_helper_c((unsigned short *)data + j, data + 32, (entry[0xC] - 2) * 16);
+                FastMemCopy((unsigned short *)data + j, data + 32, (entry[0xC] - 2) * 16);
             }
         }
     }

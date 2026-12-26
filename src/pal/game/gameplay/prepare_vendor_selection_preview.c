@@ -76,10 +76,10 @@ extern PreviewInfo g_weapon_table[];
 extern void shop_clear_preview(void), shop_set_message_text(char *);
 extern char *GetLocalizedString(int);
 extern void tex_load_level_pack_pal(void *), LoadDiscTableTexture_pal(int);
-extern float mat_fast_helper_a(float, float), FastAddRotations(float, float), fast_subtract_rotations(float, float);
+extern float fast_arc_tan(float, float), FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void moby_init_instance_pal(void *, int), gfx_pack_render_command_fields(void *, int, int, int, int);
 extern void func_002A0F48(void *), update_moby_animation_state(void *);
-extern void mem_clear(void *, int, int), AttachManipulator(void *, unsigned int, void *);
+extern void FastMemSet(void *, int, int), AttachManipulator(void *, unsigned int, void *);
 extern void func_002A1130(void *, unsigned int, long long, unsigned int);
 extern int help_copy_record_at_depth(void *, int, int);
 extern short snd_pump_music_and_disc_read_pal(int);
@@ -112,7 +112,7 @@ void PrepareVendorSelectionPreview_pal(void)
                 tex_load_level_pack_pal((void *)g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].value);
             shop_set_message_text(((char *)GetLocalizedString(g_shop_armor_text_ids[g_vendor_menu_state.rows.armor[g_vendor_menu_state.selected].value])));
         }
-        facing = FastAddRotations(mat_fast_helper_a(g_active_camera.x, g_active_camera.y), 1.7453294f);
+        facing = FastAddRotations(fast_arc_tan(g_active_camera.x, g_active_camera.y), 1.7453294f);
         while (classes.ids[g_vendor_menu_state.objectCount] >= 0) {
             moby = &g_vendor_menu_state.objects[g_vendor_menu_state.objectCount];
             moby_init_instance_pal(moby, classes.ids[g_vendor_menu_state.objectCount]);
@@ -135,14 +135,14 @@ void PrepareVendorSelectionPreview_pal(void)
             if (g_iop_block_table[0] >= 3 && moby->classId == 0xA73) moby->flags |= 1;
             g_vendor_menu_state.objectCount++;
         }
-        mem_clear(g_cutscene_scratch_a, 0, 0x40);
+        FastMemSet(g_cutscene_scratch_a, 0, 0x40);
         AttachManipulator(g_vendor_menu_state.objects, 24, g_cutscene_scratch_a);
         g_cutscene_scratch_a[10] = g_preview_float_params[0];
         g_cutscene_scratch_a[9] = g_cutscene_scratch_a[8] = g_preview_float_params[0] * 0.97f;
         if (g_iop_block_table[0] < 3) {
             int i;
-            mem_clear(&g_cutscene_scratch_state[0], 0, 0x40);
-            mem_clear(&g_cutscene_scratch_state[1], 0, 0x40);
+            FastMemSet(&g_cutscene_scratch_state[0], 0, 0x40);
+            FastMemSet(&g_cutscene_scratch_state[1], 0, 0x40);
             for (i = 0; i < 2; i++) {
                 PreviewTransform *transform = &g_cutscene_scratch_state[i];
                 AttachManipulator(g_vendor_menu_state.objects, i + 22, transform);

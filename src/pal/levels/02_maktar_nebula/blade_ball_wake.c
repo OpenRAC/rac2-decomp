@@ -88,7 +88,7 @@ extern int IsPointInCuboid(void *, int);
 extern int game_is_either_mode_two(void);
 extern void moby_mark_flag_and_append_to_list(int);
 extern void snd_play_indexed(int);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 hands it to func_0029F338 when it holds no
    record at +0x68 and calls func_002A7750 with 1 otherwise. Kind 1 waits for D_001A7BCB and the
@@ -102,7 +102,7 @@ void message_sequence_update_pal(u8 *moby) {
     switch (moby[0x20]) {
     case 0:
         if (state == 0)
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         else
             moby_set_state(moby, 1, -1);
         break;

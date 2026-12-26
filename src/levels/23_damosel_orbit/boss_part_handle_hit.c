@@ -19,7 +19,7 @@ extern float g_mothership_max_health;
 
 extern char g_hero_l23_state_block[];
 
-extern u8 *part_find_owned_effect_slot(u8 *, s32, s32);
+extern u8 *moby_get_hit(u8 *, s32, s32);
 
 extern int FastDecTimer(u8 *);
 
@@ -41,9 +41,9 @@ extern float FastAddRotations(float, float);
 
 extern float math_random_float_range(float, float);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern u8 *cam_moby_create(u8 *, s32, s32, s32, u8 *, u8 *, float *, float, float, s32);
 
@@ -61,7 +61,7 @@ void boss_part_handle_hit(u8 *moby) {
     s32 i;
     float vec[3];
 
-    hit = part_find_owned_effect_slot(moby, 0x30000, 1);
+    hit = moby_get_hit(moby, 0x30000, 1);
     moby[0xA8] = 0xFF;
     FastDecTimer(vars + 0x26);
     if (hit != 0) {
@@ -101,8 +101,8 @@ void boss_part_handle_hit(u8 *moby) {
                         angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,
                                               *(float *)(base + 0x158));
                         speed = math_random_float_range(2.0f, 4.0f) * per_tick;
-                        vec[0] = math_fast_sin_or_cos_a(angle) * speed;
-                        vec[1] = math_fast_sin_or_cos_b(angle) * speed;
+                        vec[0] = FastCos(angle) * speed;
+                        vec[1] = FastSin(angle) * speed;
                         vec[2] = 0.0f;
                         vec[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
                         piece = cam_moby_create(moby, 1, *(s16 *)(moby + 0xAA), i, moby + 0x10, moby + 0xF0,

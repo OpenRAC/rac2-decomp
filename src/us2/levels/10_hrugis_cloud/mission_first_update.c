@@ -22,7 +22,7 @@ extern int g_no_first_completion_flag __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
 extern char *g_moby_base_table;
 extern void *CreateEnergyStrip(void *, void *, int, int, int, int, int, int, float, float, float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void moby_set_flag_bit(void *, int);
 extern void moby_mark_flag_and_append_to_list(int);
 
@@ -40,7 +40,7 @@ extern int list_count_ready_objects(void *);
 extern void FadeToBlack(int);
 extern void hrugis_reset_mission_state(void *);
 extern void *g_gate_first __attribute__((sda)), *g_gate_second __attribute__((sda));
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 void mission_first_update_us2(char *object)
 {
@@ -71,11 +71,11 @@ void mission_first_update_us2(char *object)
         end_point.f[0] = 476.13f; end_point.f[1] = 415.41f; end_point.f[2] = 502.79f;
         CreateEnergyStrip(&start_point,&end_point,1,2000000,0x7F7F7F,0xFF1010,70,70,0.5f,0.2f,0.402f,1.12225f);
         if (g_gate_first) {
-            moby_mark_spawned(g_gate_first);
+            DeleteMoby(g_gate_first);
             g_gate_first = 0;
         }
         if (g_gate_second) {
-            moby_mark_spawned(g_gate_second);
+            DeleteMoby(g_gate_second);
             g_gate_second = 0;
         }
     }
@@ -84,7 +84,7 @@ void mission_first_update_us2(char *object)
     if (!count) {
         entry_init_all_registered();
         if (g_no_first_completion_flag) {
-            if (math_fast_float_d(vars + 0x58)) {
+            if (fast_dec_word_timer(vars + 0x58)) {
                 *(int *)(vars + 0x58) = 10;
                 moby_mark_flag_and_append_to_list(12);
                 moby_set_flag_bit(g_moby_base_table + *(int *)(vars + 0x2C) * 256,1);
@@ -92,7 +92,7 @@ void mission_first_update_us2(char *object)
                 g_no_first_completion_flag = 0;
                 hero_set_state_value_c(1);
             }
-        } else if (math_fast_float_d(vars + 0x58)) {
+        } else if (fast_dec_word_timer(vars + 0x58)) {
             hrugis_finish_mission_reward_us2(object,0);
             g_hud_blink_timer_first = 0;
             g_hud_blink_timer_second = 0;
@@ -133,11 +133,11 @@ void mission_second_update_us2(u8 *moby) {
         cloud_destroy_leftover_objects();
         cloud_spawn_objects(0x2D, 12);
         if (g_gate_first) {
-            moby_mark_spawned(g_gate_first);
+            DeleteMoby(g_gate_first);
             g_gate_first = 0;
         }
         if (g_gate_second) {
-            moby_mark_spawned(g_gate_second);
+            DeleteMoby(g_gate_second);
             g_gate_second = 0;
         }
     }

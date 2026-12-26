@@ -19,7 +19,7 @@ extern f32 math_random_angle(void);
 extern void ribbon_init_emitters(u8 *);
 extern void moby_set_state(u8 *, s32, s32);
 extern f32 IntToFloat(s32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastCos(f32);
 extern s32 PulseColor(s32, s32, f32);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, f32);
@@ -61,7 +61,7 @@ void banner_update(u8 *obj) {
         phase = phase * 6.2831855f;
         phase = phase / rise;
         phase = phase - 3.1415927f;
-        rise = math_fast_sin_or_cos_a(phase);
+        rise = FastCos(phase);
         x = g_banner_x;
         y = g_banner_y;
         *(f32 *)(state + 0x158) = rise * 0.5f + 0.5f;

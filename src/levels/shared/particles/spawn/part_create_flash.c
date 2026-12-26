@@ -1,18 +1,19 @@
 #include "structs/explosion.h"
+#include "names.h"
 #include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
 typedef int Vector128 __attribute__((mode(TI)));
 
-extern void cam_compute_view_direction(float *position, void *out, int unk_mode);
+extern void gravity_get_up_direction(float *position, void *out, int unk_mode);
 /* Whether a sphere is in view, not further than a distance. */
-extern int math_fast_helper_a(void *sphere, float distance);
+extern int fast_bsphere_check(void *sphere, float distance);
 /* An angle from a sine (assumed). */
-extern float math_fast_angle_helper(float value);
+extern float FastArcSin(float value);
 extern void part_l16_spawn_explosion_burst(Moby *moby, void *unused);
 
-extern CameraView g_snivelak_hero_state; /* the camera */
+extern CameraView g_camera_l16_state;
 
 /* Makes a green explosion with the given counts, turned towards the camera, and shakes the camera when it is close.
    Returns its moby, or 0. */
@@ -33,10 +34,10 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
         moby->state = 0;
         qcopy(moby->position, position);
         moby->position[3] = 1.0f;
-        camera = (char *)g_snivelak_hero_state.position;
+        camera = (char *)g_camera_l16_state.position;
         FastVecSub(direction, camera, moby->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(moby->position, view, 1);
+        gravity_get_up_direction(moby->position, view, 1);
         qcopy(moby->rot_rows[0], direction);
         FastVecCross(moby->rot_rows[1], moby->rot_rows[0], view);
         vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
@@ -56,7 +57,7 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
         vars->scale = size;
         qcopy(sphere, moby->position);
         ((float *)sphere)[3] = size * 3.0f;
-        if (math_fast_helper_a(sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(sphere, 128.0f) == 1) {
             vars->flash_frames = 10;
             vars->flash_step = 0.1f;
             if ((fast_vec_dist(position, camera) < 48.0f) && (shake_camera != 0)) {
@@ -69,10 +70,10 @@ Moby *part_create_flash(float size, void *position, int shake_camera, int puff_c
             }
             if (vars->has_flash != 0) {
                 /* Only within 26 degrees of where the camera looks. */
-                FastVecSub(difference, moby->position, g_snivelak_hero_state.position);
+                FastVecSub(difference, moby->position, g_camera_l16_state.position);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = math_fast_angle_helper(FastVecDot(difference,
-                                                          ((CameraState *)&g_snivelak_hero_state)->forward));
+                angle = FastArcSin(FastVecDot(difference,
+                                                          ((CameraState *)&g_camera_l16_state)->forward));
                 if (1.5707963705f - angle < 0.4537856579f) {
                     vars->has_flash = 1;
                 } else {

@@ -16,7 +16,7 @@ extern float g_hopping_enemy_hop_rate __attribute__((sda));
 extern int FloatToInt(float);
 extern float fast_vec_dist(void *, void *);
 extern float coll_get_ground_distance_below(void *, void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_angle(void);
@@ -26,7 +26,7 @@ extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void hopping_enemy_alert_group(void *);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 struct L12Private277 {
     char pad0[0x28];
     unsigned char f28;
@@ -100,7 +100,7 @@ void hopping_enemy_init_react_pal(char *obj) {
             W(obj,0x9C)=12;
             vars->f90=F(obj,0x18)-1.0f;
         }
-        if (vars->f230==-1) { moby_mark_spawned(obj); return; }
+        if (vars->f230==-1) { DeleteMoby(obj); return; }
         { char *v=g_hopping_enemy_vertex_table[0]+vars->f230*0x30;
         if (H(v,0x30)) {
             vars->f238=W(P(v,0x3C),0);
@@ -150,5 +150,5 @@ void hopping_enemy_init_react_pal(char *obj) {
     }
     if((unsigned)(B(obj,0x95)-3)>=2)
         vars->f334=weapon_select_aim_target(obj,vars->f230,0,0,16.0f,0.0f);
-    if(vars->f358) cam_compute_view_direction(obj+0x10,(char *)vars+0x320,0);
+    if(vars->f358) gravity_get_up_direction(obj+0x10,(char *)vars+0x320,0);
 }

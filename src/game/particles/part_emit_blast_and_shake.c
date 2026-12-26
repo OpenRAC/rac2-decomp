@@ -1,5 +1,6 @@
 /* KEPT: built with -G8 for the settings below and with -g, which gives retail's order of the loops. */
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
@@ -23,11 +24,11 @@ typedef struct {
 
 extern CameraView g_active_camera;
 extern char g_hero_state_block[]; /* a vector that points up (assumed) */
-extern char g_effect_definitions[];
+extern char g_part_tex_l00_by_type[];
 extern char g_default_effect_vector[] __attribute__((sda));
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern int math_fast_helper_a(void *sphere, float distance); /* 1: the sphere is in view and near (assumed) */
+extern int fast_bsphere_check(void *sphere, float distance); /* 1: the sphere is in view and near (assumed) */
 extern void cam_set_zoom_effect(float distance);
 extern Particle *SpawnSpinningSparkParticle(void *position, float unk_a, float unk_b, float size_factor, float size, int spin_speed, void *velocity, int color, int unk_c);
 extern Particle *part_spawn_gravity_fade(void *position, void *velocity, int life, int color, int spin_speed, int start_alpha, int end_alpha, int position_w, float start_size, float end_size, float gravity);
@@ -71,7 +72,7 @@ void part_emit_blast_and_shake(Moby *moby)
 
     qcopy(sphere, moby->position);
     sphere[3] = 2;
-    if (math_fast_helper_a(sphere, 48) == 1) {
+    if (fast_bsphere_check(sphere, 48) == 1) {
         cam_set_zoom_effect(fast_vec_dist(moby->position, g_active_camera.position));
         g_active_camera.unk_16C = 0;
         g_active_camera.shake_time = 40;
@@ -84,7 +85,7 @@ void part_emit_blast_and_shake(Moby *moby)
     vec_scale_to_length(to_camera, to_camera, g_blast_delta_length);
     FastVecAdd(center, moby->position, to_camera);
     qcopy(moby->position, center);
-    angle = mat_fast_helper_a(g_active_camera.position[0] - moby->position[0], g_active_camera.position[1] - moby->position[1]);
+    angle = fast_arc_tan(g_active_camera.position[0] - moby->position[0], g_active_camera.position[1] - moby->position[1]);
 
     /* Sparks, towards the camera's side. */
     spin_speed = 1;
@@ -118,7 +119,7 @@ void part_emit_blast_and_shake(Moby *moby)
         float size, speed, yaw, particle_size;
         int spin, life;
         Particle *particle;
-        int definitions = (int)g_effect_definitions;
+        int definitions = (int)g_part_tex_l00_by_type;
 
         spin = FloatToInt(math_random_signed_float_range(2, 5));
         life = math_random_int_range(g_blast_kind_min, g_blast_kind_max);
@@ -128,8 +129,8 @@ void part_emit_blast_and_shake(Moby *moby)
         size = math_random_float_range(g_blast_size_min, g_blast_size_max);
         speed = math_random_float_range(g_blast_speed_min, g_blast_speed_max);
         yaw = FastAddRotations(angle, math_random_signed_float_range(0, MAX_PITCH));
-        velocity[0] = math_fast_sin_or_cos_a(yaw) * PER_FRAME * speed;
-        velocity[1] = math_fast_sin_or_cos_b(yaw) * PER_FRAME * speed;
+        velocity[0] = FastCos(yaw) * PER_FRAME * speed;
+        velocity[1] = FastSin(yaw) * PER_FRAME * speed;
         velocity[2] = 0;
         velocity[2] = math_random_float_range(g_blast_velocity_z_min, g_blast_velocity_z_max) * PER_FRAME;
         particle_size = size * PARTICLE_SIZE_ONE;

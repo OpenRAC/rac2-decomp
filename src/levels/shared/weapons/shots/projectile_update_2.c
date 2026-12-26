@@ -3,7 +3,7 @@
 
 /* Matched in its own unit: the timer test needs an int-returning func_00282948, which
    L09_002B7238.c declares void. */
-extern void cam_compute_view_direction(void *pos, void *out, int mode);
+extern void gravity_get_up_direction(void *pos, void *out, int mode);
 extern void FastVecAdd(void *dst, void *a, void *b);
 extern void vec_scale_to_length(void *dst, void *src, float scale);
 extern int CollLine(void *from, void *to, int mode, int filter, void *hit);
@@ -13,8 +13,8 @@ extern int FloatToInt(float x);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float,
                           int, float, int, int, int, int, int);
 extern int coll_process_hit(void *pos, int kind, int filter, void *hit, float amount);
-extern int math_fast_float_d(void *timer);
-extern void moby_mark_spawned(void *object);
+extern int fast_dec_word_timer(void *timer);
+extern void DeleteMoby(void *object);
 extern void projectile_update_orientation(void *object);
 
 #define I(p, o) (*(int *)((p) + (o)))
@@ -42,7 +42,7 @@ void projectile_l09_update(char *moby)
     Hit hit __attribute__((aligned(16)));
 
     qcopy(previous_position, moby + 0x10);
-    cam_compute_view_direction(moby + 0x10, view_dir, 1);
+    gravity_get_up_direction(moby + 0x10, view_dir, 1);
     qcopy(start_position, moby + 0x10);
     if (B(moby, 0x20) == 0) {
         FastVecAdd(moby + 0x10, moby + 0x10, vars + 0x30);
@@ -67,11 +67,11 @@ void projectile_l09_update(char *moby)
             SpawnExplosionEffects(moby, vars + 0x30, 0, 0.0f, 0.0f, effect_count_a, effect_count_b, effect_count_c, 0.0f, 0.0f, 9.0f, F(vars, 0x50),
                           -1, 0.0f, 0, 1, -1, 0, 0x810001);
             coll_process_hit(moby + 0x10, 16, I(vars, 0x40), &hit, 1.0f);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }
-    if (math_fast_float_d(vars + 0x48)) {
+    if (fast_dec_word_timer(vars + 0x48)) {
         int effect_count_a, effect_count_b, effect_count_c;
 
         effect_count_a = FloatToInt(F(vars, 0x50) * 5.0f);
@@ -79,12 +79,12 @@ void projectile_l09_update(char *moby)
         effect_count_c = FloatToInt(F(vars, 0x50) * 10.0f);
         SpawnExplosionEffects(moby, vars + 0x30, 0, 2.0f, F(vars, 0x54), effect_count_a, effect_count_b, effect_count_c, 0.0f, 0.0f, 9.0f, F(vars, 0x50),
                       -1, 0.0f, 0, 1, -1, 0, 0x810001);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (F(moby, 0x10) < 2.0f || F(moby, 0x10) > 1021.0f || F(moby, 0x14) < 2.0f
         || F(moby, 0x14) > 1021.0f || F(moby, 0x18) < 2.0f || F(moby, 0x18) > 1021.0f) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     projectile_update_orientation(moby);

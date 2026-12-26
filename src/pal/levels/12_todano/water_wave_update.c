@@ -25,7 +25,7 @@ typedef struct { char pad[0x70]; float material; char tail[0x6C]; } Material;
 extern Collision g_collision_l12_result;
 extern Material g_item_l12_material_table[];
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 /* func_L12_002CF7B0 is in the sibling file L12_002CF7B0-decider.c (its own profile). */
 
 /* func_L12_002FFF88 is in the sibling file L12_002CF7B0-g8.c: it reads a
@@ -81,13 +81,13 @@ void water_wave_update_pal(unsigned char *moby)
         qcopy(g_water_wave_position, g_hero_position);
         *(short *)(g_hero_position + 0x17E) = 5;
         g_water_wave_position[3] = 48.0f;
-        g_water_wave_position[2] = math_fast_sin_or_cos_b((float)(g_frame_l12_counter[0] % 360) * 0.01744444482028484344482421875f - 3.14f) * 0.25f + 59.5f;
+        g_water_wave_position[2] = FastSin((float)(g_frame_l12_counter[0] % 360) * 0.01744444482028484344482421875f - 3.14f) * 0.25f + 59.5f;
         wave_state[4] += ((wave_state[5]) * 1.2f);
         if (wave_state[4] >= 8.0f) wave_state[4] -= 8.0f;
-        wave_a = math_fast_sin_or_cos_b(wave_state[0] * 3.141590118408203125f) * 0.01f;
-        wave_b = math_fast_sin_or_cos_b(wave_state[1] * 3.141590118408203125f) * 0.025f;
-        wave_c = math_fast_sin_or_cos_b(wave_state[2] * 3.141590118408203125f) * 0.01f;
-        wave_d = math_fast_sin_or_cos_b(wave_state[3] * 3.141590118408203125f) * 0.025f;
+        wave_a = FastSin(wave_state[0] * 3.141590118408203125f) * 0.01f;
+        wave_b = FastSin(wave_state[1] * 3.141590118408203125f) * 0.025f;
+        wave_c = FastSin(wave_state[2] * 3.141590118408203125f) * 0.01f;
+        wave_d = FastSin(wave_state[3] * 3.141590118408203125f) * 0.025f;
         g_water_wave_matrix.rows[0][2] += wave_a;
         g_water_wave_matrix.rows[1][2] += wave_b;
         g_water_wave_matrix.rows[2][2] += wave_c;

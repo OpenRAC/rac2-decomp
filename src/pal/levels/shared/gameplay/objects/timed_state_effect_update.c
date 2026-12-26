@@ -7,7 +7,7 @@ extern void effect_init_moby_state_pal(void *);
 extern void moby_recenter_group_vertices(void *);
 extern void moby_set_state(u8 *, s32, s32);
 extern int flag_set_first_pending(u8 *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void math_refresh_random_vector_table(void);
 extern void rope_update_strand_points(u8 *);
 typedef void (*EffectDrawCallback)(void *);
@@ -26,7 +26,7 @@ typedef struct {
 } SoundSlotPrefix;
 extern void snd_stop_voice(int);
 extern int PlayMobySound(int, int, char *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Updates a moby (class 2832) that cycles through three timed states, draws its effect, and blows up with a sound when destroyed. (PAL: timers scaled to 50 Hz) */
 void timed_state_effect_update_pal(unsigned char *object) {
@@ -46,19 +46,19 @@ void timed_state_effect_update_pal(unsigned char *object) {
     case 1:
         if (flag_set_first_pending(object))
             qcopy(object + 0x10, state);
-        if (math_fast_float_d(state + 0x24)) {
+        if (fast_dec_word_timer(state + 0x24)) {
             *(int *)(state + 0x24) = *(int *)(state + 0x18);
             moby_set_state(object, 2, -1);
         }
         break;
     case 2:
-        if (math_fast_float_d(state + 0x24)) {
+        if (fast_dec_word_timer(state + 0x24)) {
             *(int *)(state + 0x24) = *(int *)(state + 0x1C);
             moby_set_state(object, 3, -1);
         }
         break;
     case 3:
-        if (math_fast_float_d(state + 0x24)) {
+        if (fast_dec_word_timer(state + 0x24)) {
             *(int *)(state + 0x24) = *(int *)(state + 0x20);
             moby_set_state(object, 1, -1);
         }
@@ -85,7 +85,7 @@ void timed_state_effect_update_pal(unsigned char *object) {
         }
         *(int *)(state + 0xD8) = -1;
         PlayMobySound(1, 0, (char *)object);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
     } else {
         if (((SoundSlotPrefix *)(g_sound_state + *(int *)(state + 0xD8) * 0x70))->owner != object || !((SoundSlotPrefix *)(g_sound_state + *(int *)(state + 0xD8) * 0x70))->active)
             *(int *)(state + 0xD8) = PlayMobySound(0, 4, (char *)object);

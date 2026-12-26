@@ -15,7 +15,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecLength(void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern float math_random_angle(void);
 extern void vec_build_spherical_offset(void *, float, float, float);
 /* The three floats come before the last int ($f14 is set before $t2 at every call). */
@@ -51,7 +51,7 @@ void follower_clamp_range_spawn_sparks(u8 *owner)
             FastVecAdd(owner + 0x10, offset, tuneVec);
         }
         if (*(int *)(vars + 0x15C) >= 7) {
-            vec_fast_normalize(vars + 0x90, vars + 0x90, vars + 0xD0);
+            reflect_vector(vars + 0x90, vars + 0x90, vars + 0xD0);
             *(int *)(vars + 0x15C) = 0;
             for (i = 0x13; i >= 0; i--) {
                 float randA = math_random_angle();

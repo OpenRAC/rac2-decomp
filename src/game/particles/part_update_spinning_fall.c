@@ -1,6 +1,7 @@
 /* Particles that fly and fall: a turning piece, a ring in a box, one that breaks on the floor and one that gives off
    sparks. */
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/spinning_fall.h"
 #include "structs/particles/spark_emitting.h"
 
@@ -50,7 +51,7 @@ extern float g_bounded_fade_offset __attribute__((sda));
 
 /* Moves a particle inside a fixed box and fades it out in steps. It disappears when it leaves the box or has faded
    away. */
-void part_update_bounded_fade(Particle *particle)
+void part_update_ripple(Particle *particle)
 {
     BoundedFade *fade = (BoundedFade *)particle->data;
 
@@ -127,8 +128,8 @@ void part_update_bouncing_split(Particle *particle)
 
 extern float g_spark_random_range __attribute__((sda));
 extern float g_spark_pull_base __attribute__((sda));
-extern void *part_spawn_drifting(void *position, int surface_z, int color, float size, float size_rate);
-extern void *part_spawn_spark_2(void *position, void *velocity, int kind, int life);
+extern void *part_spawn_ripple(void *position, int surface_z, int color, float size, float size_rate);
+extern void *part_spawn_water_drop(void *position, void *velocity, int kind, int life);
 
 /* Updates a falling particle that grows. After a while it gives off sparks now and then, and below its surface it
    leaves rings that drift. */
@@ -158,12 +159,12 @@ void part_update_spark_emitting(Particle *particle)
     func_00282CC0_17(position, position, &velocity);
     if (particle->position[2] <= emitter->surface_z) {
         if (math_random_int_below(6) == 1) {
-            part_spawn_drifting(position, 0, -1, 0.4f, PARTICLE_SIZE_ONE * 0.15f);
+            part_spawn_ripple(position, 0, -1, 0.4f, PARTICLE_SIZE_ONE * 0.15f);
         }
     }
     if (math_random_int_below(6) == 1) {
         if (emitter->age >= 50) {
-            part_spawn_spark_2(particle->position, &velocity, 1, 20);
+            part_spawn_water_drop(particle->position, &velocity, 1, 20);
         }
     }
     emitter->age++;

@@ -19,7 +19,7 @@ extern u8 g_barlow_burst_scatter_b[8] __attribute__((sda));
 extern u8 g_barlow_burst_scatter_c[8] __attribute__((sda));
 extern s32 g_barlow_burst_scatter_param __attribute__((sda));
 extern void moby_set_state(void *moby, s32 a1, s32 a2);
-extern void *part_find_owned_effect_slot(void *moby, s32 a1, s32 a2);
+extern void *moby_get_hit(void *moby, s32 a1, s32 a2);
 extern void ScatterObjectPieces_pal(void *moby, void *a1, void *a2, void *a3, s32 a4, s32 a5, s32 a6,
                               s32 a7, s32 a8, s32 a9, s32 a10);
 extern void part_spawn_scaled_bolts_pal(void *moby, s32 a1, f32 f12);
@@ -27,7 +27,7 @@ extern void vec_local_offset_to_world(void *moby, void *a1, f32 f12, f32 f13, f3
 extern void SpawnExplosionEffects_pal(void *o, void *a, void *b, f32 f0, f32 f1, s32 i0, s32 i1, s32 i2,
                           f32 f2, f32 f3, f32 f4, f32 f5, s32 i3, f32 f6, s32 i4, s32 i5, s32 i6,
                           s32 i7, s32 i8);
-extern void moby_mark_spawned(void *moby);
+extern void DeleteMoby(void *moby);
 extern s32 g_game_l04_mode;
 extern u8 g_unlocked_item_flags;
 extern u8 g_effect_reset_byte_a;
@@ -54,7 +54,7 @@ void barlow_effect_burst_update_pal(u8 *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0) {
             if (*(s32 *)vars == 0)
                 moby_set_state(moby, 2, -1);
         }
@@ -84,7 +84,7 @@ void barlow_effect_burst_update_pal(u8 *moby)
                 light[0x1E] |= 4;
             }
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

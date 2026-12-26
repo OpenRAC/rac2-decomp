@@ -17,7 +17,7 @@ typedef struct {
     float z_148;
 } L00AimVector;
 
-extern L00AimVector g_scalar_transition_state;
+extern L00AimVector g_camera_l00_state;
 
 /* The 128-bit unit four of these bodies copy whole. */
 /* Measured partial layouts; original type and game roles are unknown. */

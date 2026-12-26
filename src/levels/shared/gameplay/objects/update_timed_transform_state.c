@@ -41,7 +41,7 @@ extern int actuator_play_waves(void *);
 extern void ship_respawn_at_best_saved_slot(void *);
 extern float hero_get_clamped_stat(void);
 extern int hero_get_state_value_c(void);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 #define F(p, o) (*(float *)((char *)(p) + (o)))
 #define P(p, o) (*(char **)((char *)(p) + (o)))
@@ -105,7 +105,7 @@ void UpdateTimedTransformState(char *obj)
         }
         break;
     case 5:
-        if (math_fast_float_d(&g_ship_transition_timer)) g_ship_state = 3;
+        if (fast_dec_word_timer(&g_ship_transition_timer)) g_ship_state = 3;
         break;
     case 3:
         D_L05_001B1F60_sda = g_ship_fade_level_a + 0.05f;
@@ -132,7 +132,7 @@ void UpdateTimedTransformState(char *obj)
     case 6:
         qcopy(obj + 0x30, g_ship_record_position);
         euler_rotation_basis(obj, g_ship_saved_euler);
-        if (math_fast_float_d(&g_ship_transition_timer)) {
+        if (fast_dec_word_timer(&g_ship_transition_timer)) {
             hero_record_play_counters();
         } else {
             float reset_speed = 0.13333334f;

@@ -1,6 +1,6 @@
 #include "common.h"
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
 extern int PulseColor(int, int, float);
 extern int FastDecTimer(void *);
@@ -19,7 +19,7 @@ void moby_update_glow_pulse_timers(unsigned char *object)
     float phase;
     if (object[0x31]) {
         *(float *)(state + 0x38c) = FastAddRotations(*(float *)(state + 0x38c), g_glow_pulse_rate_b * 0.0002908882452175021f);
-        phase = math_fast_sin_or_cos_b(*(float *)(state + 0x38c)) * 4.0f + 4.0f;
+        phase = FastSin(*(float *)(state + 0x38c)) * 4.0f + 4.0f;
         if (phase > 1.0f)
             phase = 1.0f;
         else if (phase < 0.0f)

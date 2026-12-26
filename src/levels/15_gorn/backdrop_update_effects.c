@@ -2,7 +2,7 @@
 extern int g_backdrop_grid_enabled __attribute__((sda));
 extern char *g_moby_base __attribute__((sda));
 extern void DrawScrollingGridLayers(void *,int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_random_float_range(float,float);
 extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
 extern void vec_scale_to_length(void *,void *,float);
@@ -24,7 +24,7 @@ void backdrop_update_effects(char *moby) {
  float far_distance;
  if(!g_backdrop_grid_enabled) return;
  DrawScrollingGridLayers(moby,0);
- if(!math_fast_float_d(pvars+0xC)) return;
+ if(!fast_dec_word_timer(pvars+0xC)) return;
  tracked_moby=g_moby_base+(*(int *)pvars<<8);
  forward=tracked_moby+0xC0;
  qcopy(start_point,forward);

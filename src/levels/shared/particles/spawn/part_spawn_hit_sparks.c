@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
 
 #define ANGLE_60 1.0471977f /* 60 degrees */
@@ -28,7 +29,7 @@ extern float g_hit_l00_sparks_speed_min __attribute__((sda)); /* speeds are in u
 extern float g_hit_l00_sparks_speed_max __attribute__((sda));
 extern float g_hit_l00_sparks_velocity_z_min __attribute__((sda));
 extern float g_hit_l00_sparks_velocity_z_max __attribute__((sda));
-extern float g_hit_l00_sparks_ground_param __attribute__((sda)); /* the gravity */
+extern float g_hit_l00_sparks_gravity __attribute__((sda));
 extern Particle *part_spawn_ground_effect(void *position, int life, unsigned int color, float end_size,
                                           float start_size, int turn, int spin_speed, void *velocity, int carry,
                                           float gravity);
@@ -90,12 +91,12 @@ void part_l00_spawn_hit_sparks(float *position, int count, int mode)
             color = 0x202080;
         }
         particle = part_spawn_ground_effect(position, SPARK_LIFE, color | SPARK_ALPHA, size * 0.1f, size, 0, side,
-                                            velocity, 1, g_hit_l00_sparks_ground_param);
+                                            velocity, 1, g_hit_l00_sparks_gravity);
         if (particle) {
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }
         particle = part_spawn_ground_effect(position, SPARK_LIFE, WHITE, size * 0.07f, size * 0.7f, 1, -side,
-                                            velocity, 1, g_hit_l00_sparks_ground_param);
+                                            velocity, 1, g_hit_l00_sparks_gravity);
         if (particle) {
             particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
         }

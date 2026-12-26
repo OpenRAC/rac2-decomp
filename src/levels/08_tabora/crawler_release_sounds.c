@@ -9,9 +9,9 @@ typedef struct {
 
 extern CollisionResult g_collision_l08_result;
 extern int coll_test_point(void *, int, void *, float);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int CollLine(void *, void *, int, void *, int);
 
 
@@ -42,8 +42,8 @@ extern void DrawTexturedQuad(int, int, int, int, int, int, int, int, long long, 
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 
 
 extern int FloatToInt(float);
@@ -191,7 +191,7 @@ void crawler_release_sounds(Ent *moby)
 /* func_L08_003D8CA8 is matched in its own unit, src/levels/08_tabora/crawler_choose_goal.c (-g). */
 
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_random_float_range(float, float);
 extern float vec_distance_xy(void *, void *);
 extern int moby_turn_toward_target_and_step(u8 *, void *, float);
@@ -210,7 +210,7 @@ int crawler_move_toward_goal(u8 *object, float accel, float unused1, float dampi
                   accel * 4.848137450608192e-06f,
                   damping * 0.0002908882452175021f);
     *(float *)(state + 0x154) = friction;
-    if (math_fast_float_d(state + 0x474) != 0) {
+    if (fast_dec_word_timer(state + 0x474) != 0) {
         *(float *)(state + 0x46C) = -*(float *)(state + 0x46C);
         *(float *)(state + 0x470) = *(float *)(state + 0x46C) * 0.01745329424738884f;
         *(int *)(state + 0x474) = math_random_float_range(30.0f, 90.0f);
@@ -223,7 +223,7 @@ int crawler_move_toward_goal(u8 *object, float accel, float unused1, float dampi
     amount = FastVecLength(state + 0x1C0);
     amount += math_fabs(*(float *)(state + 0x1D4));
     if (result & 15) {
-        math_fast_float_d(state + 0x448);
+        fast_dec_word_timer(state + 0x448);
         amount = math_fabs(*(float *)(state + 0x1D4)) + 0.010000000707805157f;
     }
     *(float *)(object + 0x48) = amount * 29.999998092651367f;
@@ -287,7 +287,7 @@ extern void moby_store_ground_height(void *);
 extern void euler_to_matrix(void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
 extern float coll_probe_ground_height_below(void *, int, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 /* EE ABI interleaving of (f32 *, f32 *, s32, f32, f32, f32, f32): each bank keeps its order. */
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
 extern float fast_subtract_rotations(float, float);
@@ -344,10 +344,10 @@ void crawler_update_hits_aim(u8 *object)
         coll_probe_ground_height_below(object + 0x10, 0, 0.5f);
         func_2FA0B8(angles, g_collision_aim_vector, 1.0f);
         matrix_mul_vec3(angles, angles, inverse);
-        target = mat_fast_helper_a(angles[2], angles[0]);
+        target = fast_arc_tan(angles[2], angles[0]);
         math_approach_target_with_direction_mode(pitchAngle, state + 0x460, target, 0.0017453294713050127f,
                       0.0017453294713050127f, 0.10471977293491364f, 0);
-        target = -mat_fast_helper_a(angles[2], angles[1]);
+        target = -fast_arc_tan(angles[2], angles[1]);
         math_approach_target_with_direction_mode(rollAngle, state + 0x464, target, 0.0017453294713050127f,
                       0.0017453294713050127f, 0.10471977293491364f, 0);
     }
@@ -359,8 +359,8 @@ void crawler_update_hits_aim(u8 *object)
         }
         pointY = point[1];
         pointX = point[0];
-        yaw = mat_fast_helper_a(*(float *)(state + 0x230) - pointX, *(float *)(state + 0x234) - pointY);
-        pitch = mat_fast_helper_a(vec_distance_xy(point, state + 0x230), *(float *)(state + 0x238) - point[2]);
+        yaw = fast_arc_tan(*(float *)(state + 0x230) - pointX, *(float *)(state + 0x234) - pointY);
+        pitch = fast_arc_tan(vec_distance_xy(point, state + 0x230), *(float *)(state + 0x238) - point[2]);
         yaw = fast_subtract_rotations(yaw, *(float *)(object + 0xF8)) * 0.5f;
         pitch = fast_subtract_rotations(-pitch, *(float *)(object + 0xF4)) * 0.3333333432674408f;
         {
@@ -426,13 +426,13 @@ void crawler_spawn_spit_effect(char *object)
         position[0]+=math_random_float_range(-0.065f,0.065f);
         position[1]+=math_random_float_range(-0.065f,0.065f);
         position[2]+=math_random_float_range(-0.065f,0.065f);
-        velocity[0]=math_fast_sin_or_cos_a(heading)*0.28333336114883423f;
-        velocity[1]=math_fast_sin_or_cos_b(heading)*0.28333336114883423f;
+        velocity[0]=FastCos(heading)*0.28333336114883423f;
+        velocity[1]=FastSin(heading)*0.28333336114883423f;
         velocity[2]=0;
         velocity[2]=math_random_float_range(0,0);
         angle=math_random_float_range(-90,90)*0.01745329424738884f;
-        accel[0]=math_fast_sin_or_cos_a(FastAddRotations(heading,angle))*0.008333333767950535f;
-        accel[1]=math_fast_sin_or_cos_b(FastAddRotations(heading,angle))*0.008333333767950535f;
+        accel[0]=FastCos(FastAddRotations(heading,angle))*0.008333333767950535f;
+        accel[1]=FastSin(FastAddRotations(heading,angle))*0.008333333767950535f;
         accel[2]=0;
         accel[2]=math_random_float_range(0.015000000596046448f,0.01833333447575569f);
         fade_in=FloatToInt(math_random_float_range(2,4));
@@ -449,13 +449,13 @@ void crawler_spawn_spit_effect(char *object)
         position[1]+=math_random_float_range(-0.2f,0.2f);
         position[2]+=math_random_float_range(-0.2f,0.2f);
         angle=math_random_float_range(-10,10)*0.01745329424738884f;
-        velocity[0]=math_fast_sin_or_cos_a(FastAddRotations(heading,angle))*0.20000001788139343f;
-        velocity[1]=math_fast_sin_or_cos_b(FastAddRotations(heading,angle))*0.20000001788139343f;
+        velocity[0]=FastCos(FastAddRotations(heading,angle))*0.20000001788139343f;
+        velocity[1]=FastSin(FastAddRotations(heading,angle))*0.20000001788139343f;
         velocity[2]=0;
         velocity[2]=math_random_float_range(0,0);
         angle=math_random_float_range(-90,90)*0.01745329424738884f;
-        accel[0]=math_fast_sin_or_cos_a(FastAddRotations(heading,angle))*0.008333333767950535f;
-        accel[1]=math_fast_sin_or_cos_b(FastAddRotations(heading,angle))*0.008333333767950535f;
+        accel[0]=FastCos(FastAddRotations(heading,angle))*0.008333333767950535f;
+        accel[1]=FastSin(FastAddRotations(heading,angle))*0.008333333767950535f;
         accel[2]=0;
         accel[2]=math_random_float_range(0.011666666716337204f,0.02500000223517418f);
         fade_in=FloatToInt(math_random_float_range(2,4));
@@ -569,7 +569,7 @@ void glider_update(u8 *self) {
     switch (self[0x20]) {
     case 0:
         if (g_inventory_have_flags[13] != 0) {
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             break;
         }
         *(float *)(self + 0x18) = *(float *)(self + 0x18) + 0.75f;
@@ -604,7 +604,7 @@ void glider_update(u8 *self) {
         help_unlock_entry(0x15);
         value_set_entry_by_index(0x122B, -1);
         MemcardSave(0, -1);
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         break;
     }
 }
@@ -632,10 +632,10 @@ void thrown_l08_object_update(char *object)
     if (hit) {
         qcopy(object + 0x10, g_collision_l08_result.adjusted);
         *(float *)(object + 0x18) -= 0.3f;
-        vec_fast_normalize(state, state, g_collision_l08_result.normal);
+        reflect_vector(state, state, g_collision_l08_result.normal);
         FastVecScale(state, state, 0.75f);
         if (FastVecLength(state) < 0.01f) {
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     } else {
@@ -649,7 +649,7 @@ void thrown_l08_object_update(char *object)
         *(float *)(object + 0x10) < 2 || *(float *)(object + 0x10) > 1021 ||
         *(float *)(object + 0x14) < 2 || *(float *)(object + 0x14) > 1021 ||
         *(float *)(object + 0x18) < 2 || *(float *)(object + 0x18) > 1021) {
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     qcopy_nc(mount + 0x10, object + 0x10);
@@ -662,8 +662,8 @@ extern void vec_scale_to_length(void *, void *, float);
 extern int FloatToInt(float);
 extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int func_001163B0(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 
 /* Sprays a ring of dust puffs around a point, flying outward and upward. */
@@ -679,9 +679,9 @@ void part_spawn_dust_burst(char *moby, void *position, int count,
         int i;
         for (i = 0; i < count; i++) {
             float x, y;
-            x = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            x = FastCos(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
             offset[0] = x * math_random_float_range(minRadius, maxRadius);
-            y = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            y = FastSin(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
             y *= math_random_float_range(minRadius, maxRadius);
             offset[1] = y;
             offset[2] = 0;
@@ -708,8 +708,8 @@ void part_spawn_dust_burst(char *moby, void *position, int count,
 
 extern f32 math_random_angle(void);
 extern s32 math_random_int_range(s32, s32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern void FastVecAdd(void *, void *, void *);
 extern void *part_l01_spawn_glow(void *, int, int, float, float, int);
 
@@ -728,8 +728,8 @@ void part_spawn_ground_sparkles(Ent *moby)
         first = math_random_float_range(0.0f, 1.5f);
         second = math_random_float_range(1.5f, 5.7f);
         life = math_random_int_range(100, 180);
-        position[0] = math_fast_sin_or_cos_a(angle) * radius;
-        position[1] = math_fast_sin_or_cos_b(angle) * radius;
+        position[0] = FastCos(angle) * radius;
+        position[1] = FastSin(angle) * radius;
         position[2] = 0.0f;
         FastVecAdd(position, position, (char *)moby + 0x10);
         position[2] = vars->f1B0 + 0.025f;
@@ -789,9 +789,9 @@ void sandfly_pick_flight_target(Ent *object) {
             if (*(int *)(state + 0x184) == -1 || (func_001163B0() & 1)) {
                 qcopy(state + 0x160, state + 0x150);
             } else {
-                *(float *)(state + 0x160) = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+                *(float *)(state + 0x160) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
                 {
-                    float y = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+                    float y = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
                     int handle = *(int *)(state + 0x184);
                     char *entry = g_moby_array[0];
                     *(float *)(state + 0x168) = 0;
@@ -801,9 +801,9 @@ void sandfly_pick_flight_target(Ent *object) {
             }
             *(float *)(state + 0x168) += 1.7f;
         } else {
-            *(float *)(state + 0x160) = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
+            *(float *)(state + 0x160) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
             {
-                float y = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
+                float y = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 1.2f;
                 *(float *)(state + 0x168) = 0;
                 *(float *)(state + 0x164) = y;
                 FastVecAdd(state + 0x160, state + 0x160, g_hero_position);

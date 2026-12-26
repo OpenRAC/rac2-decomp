@@ -27,8 +27,8 @@ typedef struct {
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 extern void set_moby_color(void *, int, int, int);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
-extern f32 math_fast_sin_or_cos_a(f32 a0);
-extern f32 math_fast_sin_or_cos_b(f32 a0);
+extern f32 FastCos(f32 a0);
+extern f32 FastSin(f32 a0);
 extern f32 FastAddRotations(f32 a0, f32 a1);
 extern void euler_rotation_basis(void *a0, void *a1);
 extern f32 *arena_get_center_point(s32 a0);
@@ -63,10 +63,10 @@ void joba_rail_reset_pal(u8 *moby) {
     }
     moby_set_state(moby, 2, 2);
     *(s32 *)(vars + 0x250) = 0;
-    trig_value = math_fast_sin_or_cos_a(*(f32 *)(vars + 0x250));
+    trig_value = FastCos(*(f32 *)(vars + 0x250));
     center = arena_get_center_point(m->slot);
     m->x = g_joba_orbit_radius * trig_value + center[0];
-    trig_value = math_fast_sin_or_cos_b(*(f32 *)(vars + 0x250));
+    trig_value = FastSin(*(f32 *)(vars + 0x250));
     center = arena_get_center_point(m->slot);
     orbit_y = g_joba_orbit_radius * trig_value + center[1];
     m->z = g_orbit_enemy_start_z;

@@ -5,7 +5,7 @@ typedef union { unsigned int q __attribute__((mode(TI))); float f[4]; } Vec;
 extern void FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern int math_random_int_below(int);
-extern void cam_compute_view_direction(void *,void *,int);
+extern void gravity_get_up_direction(void *,void *,int);
 #define U8(p,o) (*(unsigned char *)((char *)(p)+(o)))
 #define U16(p,o) (*(unsigned short *)((char *)(p)+(o)))
 #define S16(p,o) (*(short *)((char *)(p)+(o)))
@@ -96,7 +96,7 @@ finish:
     if (U8(moby,0x20)!=6) {
         FL(moby,0x2c)=FL(PTR(moby,0x24),0x24)*0.4f;
         moby_apply_damage_to_object_pal(moby,vars+0x140,0);
-        cam_compute_view_direction(moby+0x10,vars+0x290,0);
+        gravity_get_up_direction(moby+0x10,vars+0x290,0);
         vec_negate_and_forward(moby+0xc0,vars+0x290,0);
     }
 }

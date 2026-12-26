@@ -85,7 +85,7 @@ extern int text_draw_centered_medium(int, int, U64, unsigned char *, int);
 extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9(int, int);
 extern void resident_msg_box_init_localized(int, int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FontSetWindow(unsigned short *, int, int, int, int, int, int, int, int);
 extern void level_forward_draw_args(int, int, int, int, int, int, int, int, int, int);
 extern void module_l00_call_handler_2(void);
@@ -240,7 +240,7 @@ int L23_DrawEncounterHud(void) {
             break;
         }
         g_boss_hud_display_timer = 0;
-        math_fast_float_d(&g_boss_hud_display_timer);
+        fast_dec_word_timer(&g_boss_hud_display_timer);
         if (g_boss_hud_display_timer <= 0)
             g_boss_hud_stat_index = -1;
     }

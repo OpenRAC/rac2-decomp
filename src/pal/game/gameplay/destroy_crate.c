@@ -51,7 +51,7 @@ extern int subtract_integer_with_clamp(int);
 extern int snd_play_from_class_bank(int index, int value, char *object, int kind);
 extern int PlayMobySound(int index, int a1, char *a2);
 extern int moby_is_in_special_class_range(void *);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern char *part_spawn_flash_pal(char *pos, int spin, int color, float spread, float low, float high,
                            float accel, float size);
 extern void FastVecSub(void *out, void *a, void *b);
@@ -88,7 +88,7 @@ void DestroyCrate_pal(CrateMoby *self, int explode, CrateHit *hit)
     }
     if (vars->below) {
         if (!moby_is_in_special_class_range(vars->below->vars->above))
-            math_trap_always();
+            raise_kernel_trap();
         vars->below->vars->above = vars->above;
         vars->below->vars->flags |= 0x24;
     }

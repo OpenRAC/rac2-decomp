@@ -22,7 +22,7 @@ extern void euler_rotation_basis(void *, void *);
 extern u32 PulseColor(float, u32, u32);
 extern void FillQuadPacket(struct RingPacket *, int, u32, float (*)[2], void *, int);
 extern void gfx_transform_and_draw_entries(struct RingPacket *, int, float *, int, float *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern u32 FastTweenColor(u32, u32, float);
 extern void draw_world_quad(struct RingPacket *, float *, int);
 extern void multiply_matrix3x3(float *, float *, float *);
@@ -64,7 +64,7 @@ void DrawPulsingRingEffect(char *obj) {
     copy_matrix_rotation(second, obj + 0xC0);
     qcopy(second + 12, obj + 0x10);
     second[15] = 1.0f;
-    second[14] += g_pulsing_ring_bob_base_height + g_pulsing_ring_bob_height * math_fast_sin_or_cos_b(*(float *)(data + 0x1C));
+    second[14] += g_pulsing_ring_bob_base_height + g_pulsing_ring_bob_height * FastSin(*(float *)(data + 0x1C));
     angles[2] = 6.283185482f / g_pulsing_ring_band_segment_count;
     euler_rotation_basis(rotate, angles);
     color = PulseColor(*(float *)(data + 0x18), *(u32 *)(data + 0x28), *(u32 *)(data + 0x2C));

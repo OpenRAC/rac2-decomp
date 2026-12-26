@@ -19,7 +19,7 @@ extern Vector g_electric_orb_strip_directions[];
 extern short g_electric_orb_quad_faces[32][4];
 extern unsigned long long GetEffectTextureDescriptor(int);
 extern void VU1_addGSregister(unsigned int,unsigned long long);
-extern void vec_copy_helper_a(void *);
+extern void set_vector_unit_z(void *);
 extern void FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecCross(void *,void *,void *);
@@ -46,7 +46,7 @@ void electric_orb_draw_ball(u8 *object)
     packet.flags=0x8000000044ULL;
     packet.reserved=0;
     VU1_addGSregister(0x47,0x53001);
-    vec_copy_helper_a(&up);
+    set_vector_unit_z(&up);
     basis[3].q=*(Quadword *)(object+0x10);
     basis[3].f[3]=1.0f;
     FastVecSub(&relative,&g_camera_l20_position,&basis[3]);

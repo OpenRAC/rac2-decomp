@@ -23,18 +23,18 @@ extern void follow_camera_set_height(float, float);
 extern int flag_set_second_pending(void *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern int moby_dispatch_action_by_kind(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int flag_set_first_pending(void *);
 extern void anim_start_blended(void *, int, int, int);
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern int moby_l01_turn_toward_target(void *, void *);
 extern int math_random_int_below(int);
 extern int moby_check_target_point_from_offset(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_move_to_target_temp_limits(void *, void *, int, float, float, float);
 extern int moby_turn_toward_target_and_step(void *, void *, float);
 extern float vec_distance_xy(void *, void *);
@@ -83,7 +83,7 @@ void UpdateSiberiusEntityActions(char *actor)
                 entity_spawn_death_effects(actor);
 cleanup:
                 /* The initialization helper also reaches this shared cleanup. */
-                moby_mark_spawned(actor);
+                DeleteMoby(actor);
                 return;
             }
             if (result & 2) {moby_set_state(actor, 7, 2);I(state, 0x344) = math_random_int_range(580, 600);}
@@ -101,8 +101,8 @@ cleanup:
             if (B(actor, 0x43) != 8) anim_start_blended(actor, 8, 0, 20);
             radius = math_random_float_range(0, 5);
             angle = math_random_angle();
-            F(state, 0x300) = math_fast_sin_or_cos_a(angle)*radius;
-            F(state, 0x304) = math_fast_sin_or_cos_b(angle)*radius;
+            F(state, 0x300) = FastCos(angle)*radius;
+            F(state, 0x304) = FastSin(angle)*radius;
             F(state, 0x308) = 0;
             FastVecAdd(state + 0x300, state + 0x300, state + 0x2F0);
         }
@@ -123,13 +123,13 @@ cleanup:
             if (B(actor, 0x43) != 8) anim_start_blended(actor, 8, 0, 20);
             radius = math_random_float_range(0, 3);
             angle = math_random_angle();
-            F(state, 0x300) = math_fast_sin_or_cos_a(angle)*radius;
-            F(state, 0x304) = math_fast_sin_or_cos_b(angle)*radius;
+            F(state, 0x300) = FastCos(angle)*radius;
+            F(state, 0x304) = FastSin(angle)*radius;
             F(state, 0x308) = 0;
             FastVecAdd(state + 0x300, state + 0x300, state + 0x2F0);
         }
         moby_check_target_point_from_offset(actor, state + 0x210);
-        angle = mat_fast_helper_a(F(state, 0x300)-F(actor, 0x10), F(state, 0x304)-F(actor, 0x14));
+        angle = fast_arc_tan(F(state, 0x300)-F(actor, 0x10), F(state, 0x304)-F(actor, 0x14));
         result = moby_move_to_target_temp_limits(actor, state + 0x300, 16, angle, -1, -1);
         if (result == 128 || (I(state, 0xD0) && H(actor, 0x96) > 40) || H(actor, 0x96) > 180) moby_set_state(actor, 3, -1);
         break;
@@ -142,7 +142,7 @@ cleanup:
     case 7:
         if (flag_set_first_pending(actor) && B(actor, 0x43) != 12) anim_start_blended(actor, 12, 5, 10);
         time = moby_get_anim_value(actor);
-        if (time < 19) moby_start_effect_from_entry(actor, mat_fast_helper_a(F(state, 0x210)-F(actor, 0x10), F(state, 0x214)-F(actor, 0x14)));
+        if (time < 19) moby_start_effect_from_entry(actor, fast_arc_tan(F(state, 0x210)-F(actor, 0x10), F(state, 0x214)-F(actor, 0x14)));
         else if (time<=22) {
             coll_sweep_from_object(actor, *(char **)(state + 0x330)+0x10, 1, 0.333f, (float)B(state, 0x34), 0, 1.0f, 1, 0);
             coll_sweep_from_object(actor, *(char **)(state + 0x334)+0x10, 1, 0.333f, (float)B(state, 0x34), 0, 1.0f, 1, 0);
@@ -150,7 +150,7 @@ cleanup:
         if (B(actor, 0x60) & 2) {
             time = vec_distance_xy(actor + 0x10, state + 0x210);
             if (g_entity_arrive_distance+0.5f < time ||
-                FastDiffRots(F(actor, 0xF8), mat_fast_helper_a(F(state, 0x210)-F(actor, 0x10), F(state, 0x214)-F(actor, 0x14))) > 0.349065899848938f)
+                FastDiffRots(F(actor, 0xF8), fast_arc_tan(F(state, 0x210)-F(actor, 0x10), F(state, 0x214)-F(actor, 0x14))) > 0.349065899848938f)
                 moby_set_state(actor, 6, -1);
         }
         break;

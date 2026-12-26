@@ -11,7 +11,7 @@ typedef struct {
     void *state;
 } Object9E60;
 extern void FastVecSub(char *, void *, char *);
-extern void vec_fast_divide_helper(char *, char *, float);
+extern void clamp_vector_length(char *, char *, float);
 extern float FastDiffRots(float, float);
 extern float math_ease_out_quad(float);
 extern float FastVecLength(char *);
@@ -48,7 +48,7 @@ int path_move_moby_turn_speed(Object9E60 *obj, void *buf, float distance)
         scale = 1.0f;
         FastVecSub((char *)toTarget, buf, (char *)&obj->position);
         pos = (char *)&obj->position;
-        vec_fast_divide_helper((char *)toTarget, (char *)toTarget, state->field78);
+        clamp_vector_length((char *)toTarget, (char *)toTarget, state->field78);
         angle = func_002EAB28(toTarget[0], toTarget[1]);
         if (*(unsigned char *)(object + 0x20) < 4) {
             math_approach_target_with_direction_mode(object + 0xF8, angle, state->field64, state->field68, state->field6C, (char *)&state->field104, 0);

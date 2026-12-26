@@ -9,7 +9,7 @@
 
 /* func_L25_0040D208 is in L25_00373ED0-hud-g8.c. */
 
-extern char *part_find_owned_effect_slot(char *a0, int a1, int a2);
+extern char *moby_get_hit(char *a0, int a1, int a2);
 
 extern void gfx_update_color_fade(char *a0, char *a1);
 
@@ -38,7 +38,7 @@ int moby_tick_death_timer(char *objectMoby, int flag)
     char *vars;
     int ret = 0;
 
-    frameInfo = part_find_owned_effect_slot(objectMoby, 0x230000, 0);
+    frameInfo = moby_get_hit(objectMoby, 0x230000, 0);
     *(unsigned char *)(objectMoby + 0xA8) = 0xFF;
     vars = *(char **)(objectMoby + 0x68);
     effectLink = *(char **)(vars + 0x10);

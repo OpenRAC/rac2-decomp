@@ -15,17 +15,17 @@ extern void FastVecSub(void *, void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern float FastVecLength(void *);
 extern int FloatToInt(float);
 extern void euler_rotation_basis(void *, void *);
 extern void part_l00_spawn_explosion_burst_pal(void *, void *, float, float, int);
 extern char *SpawnExplosion_pal(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int coll_test_point(void *, int, float, void *);
 extern void math_build_axis_angle_quat(void *, void *, float);
-extern void mat_from_rotation(void *, void *);
+extern void quaternion_to_matrix(void *, void *);
 extern void mat_get_euler_angles(void *, void *);
 extern float g_scratch_direction_quad[];
 extern void racer_draw_trail_pal(void *);
@@ -65,7 +65,7 @@ void debris_l04_piece_update_pal(unsigned char *moby)
         if (FastDecTimer(vars + 0x30)) {
         case 0:
         destroy:
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         moby[0x23] = FloatToInt((float)*(short *)(vars + 0x30) * 14.76923f);
@@ -87,14 +87,14 @@ void debris_l04_piece_update_pal(unsigned char *moby)
         speed = FastVecLength(vars);
         dot = FastVecDot(vars, g_scratch_direction_quad);
         if (dot < 0.0f) {
-            vec_fast_normalize(vars, vars, g_scratch_direction_quad);
+            reflect_vector(vars, vars, g_scratch_direction_quad);
             vec_scale_to_length(bounce, g_scratch_direction_quad, dot * 0.5f);
             FastVecAdd(vars, vars, bounce);
             vec_scale_to_length(vars, vars, speed);
             FastVecCross(axis, g_scratch_direction_quad, vars);
             vec_scale_to_length(axis, axis, 1.0f);
             math_build_axis_angle_quat(axis, axis, FastVecLength(vars + 0x10));
-            mat_from_rotation(axis, matrix);
+            quaternion_to_matrix(axis, matrix);
             mat_get_euler_angles(matrix, vars + 0x10);
             if (*(short *)(vars + 0x32) >= 13) *(short *)(vars + 0x30) = 0;
         }

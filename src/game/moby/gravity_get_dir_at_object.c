@@ -6,7 +6,7 @@ typedef unsigned long long u64;
 /* Measured partial C views; original types and object ownership are unknown. */
 
 
-extern void cam_compute_view_direction(u8 *input, float *output, u64 mode);
+extern void gravity_get_up_direction(u8 *input, float *output, u64 mode);
 
 extern void func_002AFFD8_1(void *a, void *b, int c);
 
@@ -71,7 +71,7 @@ extern int F9a90bcc4_FUN_002A77E0(int count);
 /* Finds which way gravity pulls at an object's position and stores that direction. */
 void gravity_get_dir_at_object(u8 *object, float *direction, u64 mode)
 {
-    cam_compute_view_direction(object + 0x10, direction, mode);
+    gravity_get_up_direction(object + 0x10, direction, mode);
     return;
 }
 
@@ -145,7 +145,7 @@ void mat_align_to_dir(void *rotation, void *direction, void *outMatrix)
 
 
 extern void vec_transform_by_object_or_given(char *a0, char *a1, char *a2, char *a3);
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 
 typedef int Quadword __attribute__((mode(TI)));
 
@@ -156,7 +156,7 @@ float vec_get_heading_angle(char *object, float *vector, char *extra)
 
     *(Quadword *)localVec = *(Quadword *)vector;
     vec_transform_by_object_or_given(object, (char *)localVec, (char *)localVec, extra);
-    return mat_fast_helper_a(localVec[0], localVec[1]);
+    return fast_arc_tan(localVec[0], localVec[1]);
 }
 
 
@@ -175,13 +175,13 @@ float math_get_even_angle(int index, int count)
 }
 
 extern float math_get_even_angle(int, int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
 /* Fades between two colours using a smooth wave that follows the step number. */
 int gfx_blend_colors_by_cycle(int index, int count, int colorA, int colorB)
 {
     float phase = math_get_even_angle(index, count);
-    phase = math_fast_sin_or_cos_b(phase);
+    phase = FastSin(phase);
     return FastTweenColor(colorA, colorB, phase * 0.5f + 0.5f);
 }
 

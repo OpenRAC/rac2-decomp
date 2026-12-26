@@ -44,11 +44,11 @@ extern float FastDiffRots(float, float);
 extern void vec_clear_128(void *);
 extern float vec_distance_xy(void *, void *);
 extern float square_root(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern void vec_clamp_length(void *, float);
@@ -82,7 +82,7 @@ void moby_update_controller_velocity(Self *self, Ctl *ctl, void *target, float x
                 scale = ctl->f28;
             h = x;
             if (ctl->w80 != 0) {
-                x = FastAddRotations(mat_fast_helper_a(ctl->f60 - self->pos[0], ctl->f64 - self->pos[1]), 3.14159f);
+                x = FastAddRotations(fast_arc_tan(ctl->f60 - self->pos[0], ctl->f64 - self->pos[1]), 3.14159f);
                 h = fast_subtract_rotations(h, x);
                 if (g_controller_velocity_limit < h)
                     h = g_controller_velocity_limit;
@@ -90,8 +90,8 @@ void moby_update_controller_velocity(Self *self, Ctl *ctl, void *target, float x
                     h = -g_controller_velocity_limit;
                 h = FastAddRotations(h, x);
             }
-            local[0] = math_fast_sin_or_cos_a(h) * scale;
-            local[1] = math_fast_sin_or_cos_b(h) * scale;
+            local[0] = FastCos(h) * scale;
+            local[1] = FastSin(h) * scale;
             local[2] = 0;
         }
     }
@@ -112,7 +112,7 @@ void moby_update_controller_velocity(Self *self, Ctl *ctl, void *target, float x
         if (ctl->hC2 < 2) {
             if (self->pos[2] - g90 < 0.15f) {
                 len2 = vec_length_xy(ctl->v50);
-                if (0.087266475f < mat_fast_helper_a(ctl->v50[2], len2)) {
+                if (0.087266475f < fast_arc_tan(ctl->v50[2], len2)) {
                     if (-FastVecDot(ctl->vel, ctl->v50) < ctl->vel[2])
                         ctl->vel[2] = -FastVecDot(ctl->vel, ctl->v50);
                 }

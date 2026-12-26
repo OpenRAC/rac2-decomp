@@ -27,7 +27,7 @@ typedef struct {
 extern F328Particle g_object_particles[300];
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void gfx_set_gs_register_constant(void);
 extern void stub_no_op(void);
 extern void gfx_draw_billboard_quad_with_uv(float, float, float, void *, int, float **);
@@ -53,7 +53,7 @@ void DrawAndReleaseObjectParticles(void *owner) {
         else
             fade = 1.0f;
         alpha = FloatToInt(fade * max_alpha);
-        wave = math_fast_sin_or_cos_a(particle->t.phase);
+        wave = FastCos(particle->t.phase);
         pulse = (wave + 1.0f) * 0.5f;
         b = pulse * (fade * -0.025f);
         glow_position[2] = glow_position[1] = glow_position[0] = wave * 0.05f;

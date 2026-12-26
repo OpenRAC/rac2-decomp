@@ -8,13 +8,13 @@ extern float FastAddRotations(float, float);
 extern void enemy_spawn_child_parts(char *, char *, s32, s32);
 extern void enemy_attach_turn_child_parts(char *, char *, s32, void *, float);
 extern void group_sync_counter(char *, char *);
-extern char *part_find_owned_effect_slot(char *, s32, s32);
+extern char *moby_get_hit(char *, s32, s32);
 extern s32 moby_apply_damage_to_object(char *, char *, s32);
 extern void matrix_from_basis_rows(char *, char *);
-extern void cam_compute_view_direction(char *, char *, s32);
+extern void gravity_get_up_direction(char *, char *, s32);
 extern s32 arena_is_point_in_inner_zone(s32, char *);
 extern void moby_set_state(char *, s32, s32);
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern char g_identity_l11_matrix[] __attribute__((sda));
 extern s32 g_enemy_ai_frozen;
 extern void smasher_robot_deactivate(char *);
@@ -61,7 +61,7 @@ void smasher_robot_update_aim_and_init(char *object)
     }
     if (*(short *)(state + 0x4D2) == 0 && *(u8 *)(object + 0x20) != 11 && !g_enemy_ai_frozen) {
         *(u16 *)(object + 0x34) |= 0x400;
-        if (*(u8 *)(object + 0x31) && fast_vec_dist(object + 0x10, g_hero_l11_position) < 24.0f) {
+        if (*(u8 *)(object + 0x31) && fast_vec_dist(object + 0x10, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
             *(u8 *)(object + 0x6F) = 22;
         }
@@ -71,7 +71,7 @@ void smasher_robot_update_aim_and_init(char *object)
     enemy_attach_turn_child_parts(object, state + 0x4A0, 1, g_identity_l11_matrix, angle);
     group_sync_counter(object, state + 0x4BC);
     if (*(u8 *)(object + 0x20) >= 3) {
-        hit = part_find_owned_effect_slot(object, 0x10000, 1);
+        hit = moby_get_hit(object, 0x10000, 1);
         if (hit && (other = *(char **)(hit + 0x20)) && !*(u8 *)(object + 0x31)) {
             if (*(short *)(other + 0xAA) == 0xA03 /* moby class 2563 */ || *(short *)(other + 0xAA) == 0xB89 /* moby class 2953 */)
                 *(int *)(hit + 0x2C) = 0;
@@ -83,7 +83,7 @@ void smasher_robot_update_aim_and_init(char *object)
         smasher_robot_update_pairing(object);
         if (*(short *)(state + 0x4D2)) {
             matrix_from_basis_rows(state + 0x230, object + 0xC0);
-            cam_compute_view_direction(object + 0x10, state + 0x260, 0);
+            gravity_get_up_direction(object + 0x10, state + 0x260, 0);
             if (!arena_is_point_in_inner_zone(*(int *)(object + 0xB8), object + 0x10)) {
                 *(int *)(state + 0x20) = 0;
                 moby_set_state(object, 11, 5);

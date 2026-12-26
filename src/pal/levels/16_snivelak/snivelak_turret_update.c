@@ -38,18 +38,18 @@ extern int g_snivelak_target, g_snivelak_turret_state;
 extern int g_snivelak_turret_timer __attribute__((sda));
 extern int g_turret_local_offset __attribute__((sda));
 extern float g_turret_angle_offset __attribute__((sda)), g_turret_hero_range __attribute__((sda));
-extern void moby_mark_spawned(char *), moby_set_state(char *, int, int);
+extern void DeleteMoby(char *), moby_set_state(char *, int, int);
 extern float coll_get_ground_distance_below(char *, char *, char *);
 extern void matrix_mul_vec3(char *, char *, char *), FastVecAdd(char *, char *, char *);
 extern int subtitle_request_voice_line_pal(int, int);
 extern int flag_set_first_pending(char *), PlayMobySound(int, int, char *);
 extern void hero_reset_position_and_direction_pal(char *, char *, int, int), SetCamera5Pose(char *, char *, int, int, int);
-extern float math_fabs(float), vec_distance_xy(char *, char *), mat_fast_helper_a(float, float), FastAddRotations(float, float), fast_subtract_rotations(float, float), FastDiffRots(float, float);
+extern float math_fabs(float), vec_distance_xy(char *, char *), fast_arc_tan(float, float), FastAddRotations(float, float), fast_subtract_rotations(float, float), FastDiffRots(float, float);
 extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern f32 math_approach_target_with_direction_mode(float *, float *, float, float, float, float, int);
 extern void snd_stop_voice(int), turret_set_camera_matrices(char *), FireAlternatingMuzzleShot_pal(char *), cam_update_turret_follow(char *), UpdateSnivelakSteering_pal(char *), turret_reset_camera_state(char *), turret_explode_into_debris_pal(char *);
 extern void hud_add_moby_marker(char *, unsigned, int, int, int, int, float, float, float);
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern void AdjustPlayerHealth_pal(int), module_l00_call_handler_with_arg_4_pal(int);
 extern f32 ApproachValue(float *, float, float);
 extern int FloatToInt(float);
@@ -64,7 +64,7 @@ void snivelak_turret_update_pal(char *moby) {
     switch (B(moby, 0x20)) {
     case 0:
         if (I(vars, 0x60) == -1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         coll_get_ground_distance_below(moby + 0x10, moby, moby + 0x10);
@@ -97,7 +97,7 @@ void snivelak_turret_update_pal(char *moby) {
         if (math_fabs(F(moby, 0x18) - F(vars, 0x78) + g_turret_angle_offset) > 0.01f)
             math_step_value_toward_target((float *)(moby + 0x18), (float *)(vars + 0x98), F(vars, 0x78) - g_turret_angle_offset, 0.00080000004f, 0.00080000004f, 0.040000003f);
         if (vec_distance_xy(moby + 0x10, (char *)&g_hero_state.x) > g_turret_hero_range) {
-            angle = FastAddRotations(mat_fast_helper_a(g_hero_state.x - F(moby, 0x10), g_hero_state.y - F(moby, 0x14)), 3.1415927410125732f);
+            angle = FastAddRotations(fast_arc_tan(g_hero_state.x - F(moby, 0x10), g_hero_state.y - F(moby, 0x14)), 3.1415927410125732f);
             math_approach_target_with_direction_mode((float *)(moby + 0xf8), (float *)(vars + 0x9c), angle, 0.0025132746f, 0.0025132746f, 0.12566373f, 0);
         }
         break;
@@ -106,7 +106,7 @@ void snivelak_turret_update_pal(char *moby) {
             PlayMobySound(3, 0, moby);
             I(vars, 0x90) = 0;
         }
-        angle = mat_fast_helper_a(F((char *)((I(vars, 0x64) << 8) + (int)g_moby_instance_table), 0x10) - F(moby, 0x10), F((char *)((I(vars, 0x64) << 8) + (int)g_moby_instance_table), 0x14) - F(moby, 0x14));
+        angle = fast_arc_tan(F((char *)((I(vars, 0x64) << 8) + (int)g_moby_instance_table), 0x10) - F(moby, 0x10), F((char *)((I(vars, 0x64) << 8) + (int)g_moby_instance_table), 0x14) - F(moby, 0x14));
         math_step_value_toward_target((float *)(moby + 0x18), (float *)(vars + 0x98), F(vars, 0x78), 0.0024f, 0.0024f, 0.120000005f);
         math_approach_target_with_direction_mode((float *)(moby + 0xf8), (float *)(vars + 0x9c), angle, 0.0016755164f, 0.0016755164f, 0.12566373f, 0);
         if (math_fabs(fast_subtract_rotations(F(moby, 0xf8), angle)) < 0.174532949924469f) {
@@ -152,7 +152,7 @@ void snivelak_turret_update_pal(char *moby) {
         }
         break;
     }
-    hit = part_find_owned_effect_slot(moby, 1, 0);
+    hit = moby_get_hit(moby, 1, 0);
     if (!hit)
         return;
     if (P(hit, 0x20) && H(P(hit, 0x20), 0xaa) == 0x12be)

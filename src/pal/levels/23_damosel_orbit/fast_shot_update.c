@@ -25,7 +25,7 @@ extern void FastVecScale(void *, void *, float);
 extern void vec_clear_128(void *);
 extern s32 snd_start_in_slot(s32, s32, s32);
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float, s32, s32, s32, s32);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void gfx_add_draw_callback_third(void *, u8 *);
 extern void part_draw_sign_band_sparkles(u8 *);
@@ -99,7 +99,7 @@ void fast_shot_update_pal(u8 *moby) {
             break;
         case 1:
             SpawnExplosion(moby + 0x10, 0, 25, 25, 25, 25, 0, 0, 1.0f, 20.0f, 1, 0, 0, 0);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }

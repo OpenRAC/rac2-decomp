@@ -14,7 +14,7 @@ extern s32 g_gorn_challenge_vars[];
 extern u8 *g_scene_object_base[] __attribute__((sda));
 extern s32 g_gorn_challenge_count[] __attribute__((sda));
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void music_Unpause(void);
 extern s32 level_get_saved_value(void);
 extern MobyView **level_get_object_list(void);
@@ -58,11 +58,11 @@ void scene_trigger_update_pal(void *self) {
             gorn_path_mover_wait_init_pal(spawned);
         }
         if (g_gorn_path_first_node != 0) {
-            moby_mark_spawned(g_gorn_path_first_node);
+            DeleteMoby(g_gorn_path_first_node);
             g_gorn_path_first_node = 0;
         }
         if (g_gorn_path_next_node != 0) {
-            moby_mark_spawned(g_gorn_path_next_node);
+            DeleteMoby(g_gorn_path_next_node);
             g_gorn_path_next_node = 0;
         }
     }

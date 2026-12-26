@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/particle_trail.h"
 #include "vector_math.h"
 
@@ -6,7 +7,7 @@ typedef unsigned int U128 __attribute__((mode(TI)));
 typedef union { U128 q; float f[4]; } Vector;
 
 /* FastTweenColor */
-extern int moby_forward_two_values_and_amount(int from, int to, float amount);
+extern int color_tween(int from, int to, float amount);
 extern void vec_transform_or_copy(void *out, void *vector);
 extern int g_game_time[] __attribute__((sda));
 extern void *part_spawn_spark(void *position, void *velocity, int color, int end_color, int life, int has_trail,
@@ -26,7 +27,7 @@ void UpdateParticleTrail(Particle *particle) {
     }
     life_left = IntToFloat(particle->timer);
     life_left /= IntToFloat(trail->life);
-    particle->color = moby_forward_two_values_and_amount(trail->end_color, trail->start_color, life_left);
+    particle->color = color_tween(trail->end_color, trail->start_color, life_left);
     FastVecAdd(particle->position, particle->position, trail->velocity);
     trail->velocity[2] -= trail->gravity;
     qcopy(&unused_position, particle->position);

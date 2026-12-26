@@ -3,7 +3,7 @@
 
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int FloatToInt(float);
 extern void armed_enemy_setup(char *, int);
 extern void actor_revive(char *, int);
@@ -66,7 +66,7 @@ void chainblade_release_held_actors_pal(char *self) {
         *(int *)(held + 0xF0) = 0;
         *(int *)(held + 0xF4) = 0;
         *(float *)(held + 0xF8) =
-            mat_fast_helper_a(hero->x - *(float *)(held + 0x10),
+            fast_arc_tan(hero->x - *(float *)(held + 0x10),
                           hero->y - *(float *)(held + 0x14));
         *(int *)(held + 0xFC) = 0;
         switch (*(short *)(held + 0xAA)) {

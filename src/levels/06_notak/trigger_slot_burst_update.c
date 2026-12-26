@@ -6,13 +6,13 @@ extern u8 g_sound_state[];
 extern void moby_set_state(u8 *, u8, s32);
 extern s32 PlayMobySound(s32, s32, char *);
 extern float FastAddRotations(float, float);
-extern void *part_find_owned_effect_slot(void *, u32, s32);
+extern void *moby_get_hit(void *, u32, s32);
 extern void snd_stop_voice(s32);
 extern s32 moby_count_group_not_in_state(s32, s32);
 extern void part_spawn_scaled_bolts(void *, s32, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_masked_debris(char *, s32, void *, u8, float, float, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Keep the trigger slot alive until touched, then release it and emit the final burst. */
 void trigger_slot_burst_update(u8 *object)
@@ -33,7 +33,7 @@ void trigger_slot_burst_update(u8 *object)
                 *(s32 *)(state + 0xC) = PlayMobySound(1, 4, (char *)object);
         }
         *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), *(float *)(state + 4) * 0.00029088825f);
-        if (part_find_owned_effect_slot(object, 0x4010000, 0) && *(s32 *)state == 0) {
+        if (moby_get_hit(object, 0x4010000, 0) && *(s32 *)state == 0) {
             PlayMobySound(0, 0, (char *)object);
             moby_set_state(object, 2, -1);
             slot = *(s32 *)(state + 0xC);
@@ -53,7 +53,7 @@ void trigger_slot_burst_update(u8 *object)
         offset.f[0] = -0.116666675f;
         matrix_mul_vec3(&offset, &offset, object + 0xC0);
         part_spawn_masked_debris((char *)object, 31, &offset, 255, 3.0f, 6.0f, 3.0f, 6.0f);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         break;
     }
 }

@@ -2,8 +2,8 @@
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern int math_fast_float_d(void *);
+extern float FastCos(float);
+extern int fast_dec_word_timer(void *);
 extern void moby_set_byte_on_group(int, int);
 extern void gfx_free_point_light(int);
 typedef struct { char pad[0x30]; float position[4]; char rest[0x40]; } Path;
@@ -11,7 +11,7 @@ extern Path *g_swamp_patrol_positions;
 extern char g_dynamic_light_table[];
 extern float fast_vec_dist(void *);
 extern void moby_set_state(void *, int, int);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
@@ -45,7 +45,7 @@ void scrolling_ribbon_update(char *moby)
         *(float *)(vars + 0x70) += 1.0f / *(float *)(vars + 0x60);
         if (*(float *)(vars + 0x70) > 1.0f) *(float *)(vars + 0x70) = 1.0f;
         else if (*(float *)(vars + 0x70) < 0.0f) *(float *)(vars + 0x70) = 0.0f;
-        blend = (1.0f - math_fast_sin_or_cos_a(*(float *)(vars + 0x70) * 3.1415927f)) * 0.5f;
+        blend = (1.0f - FastCos(*(float *)(vars + 0x70) * 3.1415927f)) * 0.5f;
         if (*(int *)(vars + 0x94) == -1) {
             vec_scale_to_length(vec, moby + 0xC0, blend * 10.0f);
             FastVecSub(moby + 0x10, vars + 0x80, vec);
@@ -61,13 +61,13 @@ void scrolling_ribbon_update(char *moby)
         break;
     case 3:
         blend = 1.0f;
-        if (math_fast_float_d(vars + 0x6C)) moby_set_state(moby, 4, -1);
+        if (fast_dec_word_timer(vars + 0x6C)) moby_set_state(moby, 4, -1);
         break;
     case 4:
         *(float *)(vars + 0x70) -= 1.0f / *(float *)(vars + 0x60);
         if (*(float *)(vars + 0x70) > 1.0f) *(float *)(vars + 0x70) = 1.0f;
         else if (*(float *)(vars + 0x70) < 0.0f) *(float *)(vars + 0x70) = 0.0f;
-        blend = (1.0f - math_fast_sin_or_cos_a(*(float *)(vars + 0x70) * 3.1415927f)) * 0.5f;
+        blend = (1.0f - FastCos(*(float *)(vars + 0x70) * 3.1415927f)) * 0.5f;
         if (*(int *)(vars + 0x94) == -1) {
             vec_scale_to_length(vec, moby + 0xC0, blend * 10.0f);
             FastVecSub(moby + 0x10, vars + 0x80, vec);
@@ -91,7 +91,7 @@ void scrolling_ribbon_update(char *moby)
     }
     qcopy(vec, moby + 0x10);
     vec[3] = 10.0f;
-    if (*(unsigned char *)(moby + 0x20) >= 2 && (*(unsigned char *)(moby + 0x31) || math_fast_helper_a(vec, 255.0f) != -1)) {
+    if (*(unsigned char *)(moby + 0x20) >= 2 && (*(unsigned char *)(moby + 0x31) || fast_bsphere_check(vec, 255.0f) != -1)) {
         if (*(int *)(vars + 0x90) == -1) {
             *(int *)(vars + 0x90) = part_l00_alloc_effect_slot_2(vars + 0x80, 10.0f, 0.0f, blend * 0.8f, blend * 0.9f, blend * 1.1f);
         } else {

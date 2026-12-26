@@ -3,7 +3,7 @@
 #include "common.h"
 typedef int BossQuadword __attribute__((mode(TI)));
 extern u8 *g_beam_definition_table;
-extern float g_scene_origin_transform[4];
+extern float g_camera_l16_position[4];
 extern float g_snivelak_rock_spawn_radius __attribute__((sda));
 extern float g_snivelak_rock_spawn_height __attribute__((sda));
 extern float g_snivelak_rock_flight_time __attribute__((sda));
@@ -12,16 +12,16 @@ extern int math_random_int_below(int);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern u8 *CreateMoby(int);
 extern void moby_init_child_from_parent(u8 *, u8 *);
 extern void moby_set_state(u8 *, int, int);
 extern void vec_store_helper(void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern void transform_vector(void *, void *, void *);
-extern float FastAddRotations(float, float), math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastAddRotations(float, float), FastCos(float), FastSin(float);
 extern int FloatToInt(float);
-extern void moby_mark_spawned(void *), func_002A0F48(void *);
+extern void DeleteMoby(void *), func_002A0F48(void *);
 extern void debris_l16_piece_update_pal(u8 *);
 
 /* Creates an aimed projectile or a random trajectory across the arena. */
@@ -38,11 +38,11 @@ u8 *snivelak_spawn_rock_projectile_pal(u8 *moby, int aimed)
         moby_set_state(object, 0, -1);
         motion = *(u8 **)(object + 0x68);
         if (aimed) {
-            *(BossQuadword *)(object + 0x10) = *(BossQuadword *)g_scene_origin_transform;
+            *(BossQuadword *)(object + 0x10) = *(BossQuadword *)g_camera_l16_position;
             *(float *)(object + 0x18) += 20.0f;
-            angle = FastAddRotations(mat_fast_helper_a(*(float *)(*(u8 **)(state + 0x24c) + 0x10) - *(float *)(object + 0x10), *(float *)(*(u8 **)(state + 0x24c) + 0x14) - *(float *)(object + 0x14)), 1.5707964f);
-            position[0] = math_fast_sin_or_cos_a(angle) * g_snivelak_rock_spawn_radius;
-            position[1] = math_fast_sin_or_cos_b(angle) * g_snivelak_rock_spawn_radius;
+            angle = FastAddRotations(fast_arc_tan(*(float *)(*(u8 **)(state + 0x24c) + 0x10) - *(float *)(object + 0x10), *(float *)(*(u8 **)(state + 0x24c) + 0x14) - *(float *)(object + 0x14)), 1.5707964f);
+            position[0] = FastCos(angle) * g_snivelak_rock_spawn_radius;
+            position[1] = FastSin(angle) * g_snivelak_rock_spawn_radius;
             position[2] = 0.0f;
             FastVecAdd(position, position, moby + 0x10);
             position[2] = *(float *)(state + 0x264) + g_snivelak_rock_spawn_height;
@@ -62,7 +62,7 @@ u8 *snivelak_spawn_rock_projectile_pal(u8 *moby, int aimed)
             target[1] = -position[1];
             transform_vector(position, position, g_beam_definition_table + *(int *)(scatter_state + 0x19c) * 128);
             position[3] = 3.0f;
-            if (math_fast_helper_a(position, 255.0f) != -1) { moby_mark_spawned(object); return 0; }
+            if (fast_bsphere_check(position, 255.0f) != -1) { DeleteMoby(object); return 0; }
             transform_vector(target, target, g_beam_definition_table + *(int *)(scatter_state + 0x19c) * 128);
             *(BossQuadword *)(object + 0x10) = *(BossQuadword *)position;
             *(BossQuadword *)(motion + 0x10) = *(BossQuadword *)target;
@@ -70,7 +70,7 @@ u8 *snivelak_spawn_rock_projectile_pal(u8 *moby, int aimed)
             FastVecScale(motion, motion, 0.002f);
             *(int *)(motion + 0x30) = 500;
         }
-        *(float *)(object + 0xf8) = mat_fast_helper_a(*(float *)motion, *(float *)(motion + 4));
+        *(float *)(object + 0xf8) = fast_arc_tan(*(float *)motion, *(float *)(motion + 4));
         *(void (**)(u8 *))(object + 0x64) = debris_l16_piece_update_pal;
         func_002A0F48(object);
     }

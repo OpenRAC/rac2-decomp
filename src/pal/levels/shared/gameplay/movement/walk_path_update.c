@@ -214,7 +214,7 @@ extern void pickup_reset_tables(char *);
 extern int math_random_int_below(int);
 extern void *memset(void *, int, unsigned int);
 extern void SpawnRandomKindAt(void *, int);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecScale(void *, void *, float);
 
 /* func_L22_003A3B50 is defined in L22_0039D708-g8.c. */

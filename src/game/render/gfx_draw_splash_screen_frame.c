@@ -428,7 +428,7 @@ typedef struct {
     int psm;
 } PifHeader;
 
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern int log2dim(int);
 extern int func_00126288(GsLoadImage *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
@@ -442,7 +442,7 @@ void LoadPifAsPSMT8H(char *pifData, unsigned long long *out, int tbp, int cbp)
     PifHeader *pif = (PifHeader *)pifData;
     int clut_block;
 
-    mem_clear(&tex, 0, sizeof(tex));
+    FastMemSet(&tex, 0, sizeof(tex));
     tex.clut = (char *)pif + 0x20;
     if (pif->psm == 0) {
         tex.clutSize = 0x400;
@@ -519,8 +519,8 @@ typedef struct {
 extern Aim g_active_camera;
 extern float g_fov_tangent[];
 extern float math_step_spring_damper_stored(char *, float, float, float, float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float math_cosine_blend(float, float, float);
 extern float IntToFloat(int);
 extern int FastDecTimer(void *);
@@ -555,13 +555,13 @@ void cam_update_fov_transition(void) {
             break;
         }
         half_fov = g_active_camera.f3D8 * 0.5f;
-        g_fov_tangent[0] = math_fast_sin_or_cos_b(half_fov) / math_fast_sin_or_cos_a(half_fov);
+        g_fov_tangent[0] = FastSin(half_fov) / FastCos(half_fov);
         UpdateViewContext();
     }
 }
 
 
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 extern char *g_camera_state_ptr;
 extern char g_camera_working_data[];
 extern char g_camera_work_buffer[];
@@ -569,8 +569,8 @@ extern char g_camera_work_buffer[];
 /* Copies the current camera data into the working copy and links the second block to it. */
 void cam_copy_working_data(void)
 {
-    mem_fast_helper_c(g_camera_working_data, g_camera_state_ptr, 0xA0);
-    mem_fast_helper_c(g_camera_work_buffer, g_camera_work_buffer - 0x500, 0x280);
+    FastMemCopy(g_camera_working_data, g_camera_state_ptr, 0xA0);
+    FastMemCopy(g_camera_work_buffer, g_camera_work_buffer - 0x500, 0x280);
     *(char **)(g_camera_working_data + 0x70) = g_camera_work_buffer;
 }
 
@@ -681,7 +681,7 @@ void moby_clear_visible_flags(void) {
 
 extern char g_camera_follow_state[];
 extern void *moby_place_fixed_id_object(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Starts or stops an effect on an object depending on whether a value in the object is zero. */
 void moby_toggle_effect(char *p)
@@ -692,7 +692,7 @@ void moby_toggle_effect(char *p)
             *(void **)(base + 0xC4) = moby_place_fixed_id_object(base - 0x60);
     } else {
         if (*(void **)(base + 0xC4) != 0) {
-            moby_mark_spawned(*(void **)(base + 0xC4));
+            DeleteMoby(*(void **)(base + 0xC4));
             *(void **)(base + 0xC4) = 0;
         }
     }
@@ -725,7 +725,7 @@ extern void FastVecSub(float *dst, float *a, float *b);
 extern float FastVecDot(float *a, float *b);
 extern float FastVecLength(float *a);
 extern void vec_scale_to_length(float *dst, float *a, float len);
-extern float math_fast_angle_helper(float x);
+extern float FastArcSin(float x);
 extern void math_apply_axis_rotation_to_quat(float *dst, float *vec, float *axis, float angle);
 
 /* The angles of a target seen from a camera: the difference of the two points is
@@ -754,7 +754,7 @@ void cam_compute_aim_angles(float *angles, float *point, float *center, float *f
     if (flat_length == 0.0f) {
         flat_length = 0.0001f;
     }
-    angle1 = math_fast_angle_helper(forward_dot / flat_length);
+    angle1 = FastArcSin(forward_dot / flat_length);
     yaw = 1.57079637f - angle1;
 
     vec_scale_to_length(unit, flat_offset, 1.0f);
@@ -770,7 +770,7 @@ void cam_compute_aim_angles(float *angles, float *point, float *center, float *f
     if (distance == 0.0f) {
         distance = 0.0001f;
     }
-    angle2 = math_fast_angle_helper(rotated_dot / distance);
+    angle2 = FastArcSin(rotated_dot / distance);
     pitch = -(1.57079637f - angle2);
 
     vec_scale_to_length(unit, offset, 1.0f);
@@ -813,27 +813,27 @@ typedef struct {
     float target2;
     int timer2;
 } ScalarTransitionView;
-extern ScalarTransitionView g_scalar_transition_state;
+extern ScalarTransitionView g_camera_l00_state;
 extern float g_hero_scalar_transition_value __attribute__((sda));
 extern float ApproachValue(float *, float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* Moves the hero's transition value toward its target by the step size. On arrival it counts
    down the timer and then sets the target back to 0; once both are back at 0 the transition
    stops. */
 void cam_update_scalar_transition(void)
 {
-    ScalarTransitionView *state = &g_scalar_transition_state;
+    ScalarTransitionView *state = &g_camera_l00_state;
 
     if (state->step != 0.0f) {
         ApproachValue(&g_hero_scalar_transition_value,
                      state->target, state->step);
         if (g_hero_scalar_transition_value == state->target) {
-            if (math_fast_float_d(&state->timer) == 1)
+            if (fast_dec_word_timer(&state->timer) == 1)
                 state->target = 0.0f;
         }
-        if (g_scalar_transition_state.target <= 0.0f && g_hero_scalar_transition_value <= 0.0f)
-            g_scalar_transition_state.step = 0.0f;
+        if (g_camera_l00_state.target <= 0.0f && g_hero_scalar_transition_value <= 0.0f)
+            g_camera_l00_state.step = 0.0f;
     }
 }
 
@@ -844,17 +844,17 @@ extern float g_hero_second_scalar_transition_value __attribute__((sda));
    size while returning to 0. */
 void cam_update_second_scalar_transition(void)
 {
-    if (g_scalar_transition_state.step2 != 0.0f) {
-        if (g_scalar_transition_state.target2 != 0.0f)
-            ApproachValue(&g_hero_second_scalar_transition_value, g_scalar_transition_state.target2, g_scalar_transition_state.step2);
+    if (g_camera_l00_state.step2 != 0.0f) {
+        if (g_camera_l00_state.target2 != 0.0f)
+            ApproachValue(&g_hero_second_scalar_transition_value, g_camera_l00_state.target2, g_camera_l00_state.step2);
         else
-            ApproachValue(&g_hero_second_scalar_transition_value, g_scalar_transition_state.target2, g_scalar_transition_state.return_step2);
-        if (g_hero_second_scalar_transition_value == g_scalar_transition_state.target2) {
-            if (math_fast_float_d(&g_scalar_transition_state.timer2) == 1)
-                g_scalar_transition_state.target2 = 0.0f;
+            ApproachValue(&g_hero_second_scalar_transition_value, g_camera_l00_state.target2, g_camera_l00_state.return_step2);
+        if (g_hero_second_scalar_transition_value == g_camera_l00_state.target2) {
+            if (fast_dec_word_timer(&g_camera_l00_state.timer2) == 1)
+                g_camera_l00_state.target2 = 0.0f;
         }
-        if (g_scalar_transition_state.target2 <= 0.0f && g_hero_second_scalar_transition_value <= 0.0f)
-            g_scalar_transition_state.step2 = 0.0f;
+        if (g_camera_l00_state.target2 <= 0.0f && g_hero_second_scalar_transition_value <= 0.0f)
+            g_camera_l00_state.step2 = 0.0f;
     }
 }
 

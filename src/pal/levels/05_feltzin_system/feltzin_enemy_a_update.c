@@ -12,7 +12,7 @@ extern int moby_process_collision_hit(char *object, int a1, int a2, int a3);
 extern void moby_check_player_in_view_and_range(char *object, int a1, float a2);
 extern int moby_can_take_next_step(char *object);
 extern void follower_start_wander_pal(char *object);
-extern int math_fast_float_d(char *block);
+extern int fast_dec_word_timer(char *block);
 extern char *g_feltzin_target_mobys __attribute__((sda));
 extern char g_sound_state[];
 extern int snd_play_from_class_bank(int, int, char *, int);
@@ -74,7 +74,7 @@ void feltzin_enemy_a_update_pal(char *object)
                 feltzin_enemy_fire_burst_shot_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
-            math_fast_float_d(state + 0x268);
+            fast_dec_word_timer(state + 0x268);
             tail_trail_spawn_marks_a_pal(object);
         }
     }
@@ -210,7 +210,7 @@ void feltzin_enemy_b_update_pal(char *object)
                 feltzin_enemy_fire_shot_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
-            math_fast_float_d(state + 0x268);
+            fast_dec_word_timer(state + 0x268);
             tail_trail_spawn_marks_b_pal(object);
         }
     }

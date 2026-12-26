@@ -9,7 +9,7 @@ extern float math_fabs(float);
 extern int FloatToInt(float);
 extern void moby_set_state(void *, int, int);
 extern int PlayMobySound(int, int, void *);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -55,7 +55,7 @@ void moving_platform_update(u8 *moby)
         else platform->progress-=1.0f/platform->duration;
         if(platform->progress>1.0f) platform->progress=1.0f;
         else if(platform->progress<0.0f) platform->progress=0.0f;
-        blend=(1.0f-math_fast_sin_or_cos_a(platform->progress*3.141592741f))*0.5f;
+        blend=(1.0f-FastCos(platform->progress*3.141592741f))*0.5f;
         FastVecSub(&delta,g_collision_box_table+platform->index*128+0x30,&platform->pos);
         FastVecScale(&delta,&delta,blend);
         FastVecAdd(moby+0x10,&platform->pos,&delta);

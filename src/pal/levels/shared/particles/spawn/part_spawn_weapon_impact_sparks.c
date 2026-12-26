@@ -11,7 +11,7 @@ extern float math_random_float_range(float,float);
 extern float math_random_signed_float_range(float,float);
 extern void vec_build_spherical_offset(float *,float,float,float);
 extern int math_random_int_range(int,int);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float vec_length_xy(void *);
 extern float FastAddRotations(float,float);
 extern char *part_spawn_streak_effect(void *,void *);
@@ -28,8 +28,8 @@ void part_spawn_weapon_impact_sparks_pal(char *owner)
     float tilt,unused_heading,angle;
     int i;
     FastVecSub(&velocity,&g_camera_l00_position,&g_collision_result.position);
-    tilt=-mat_fast_helper_a(vec_length_xy(&velocity),velocity.f[2]);
-    unused_heading=mat_fast_helper_a(velocity.f[0],velocity.f[1]);
+    tilt=-fast_arc_tan(vec_length_xy(&velocity),velocity.f[2]);
+    unused_heading=fast_arc_tan(velocity.f[0],velocity.f[1]);
     for(i=19;i>=0;--i) {
         angle=FastAddRotations(math_random_signed_float_range(0,3.1415927f),tilt);
         vec_build_spherical_offset(velocity.f,0.2f,FastAddRotations(math_random_signed_float_range(0,3.1415927f),tilt),angle);

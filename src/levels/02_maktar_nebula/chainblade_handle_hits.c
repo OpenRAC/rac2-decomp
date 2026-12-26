@@ -7,7 +7,7 @@ extern float g_camera_l02_position[4];
 extern int FloatToInt(float);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(char *);
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 extern int moby_apply_damage_to_object(char *, void *, int);
 extern void anim_start_blended(char *, int, int, int);
 extern void brawler_advance_damage_stage(char *);
@@ -54,7 +54,7 @@ void chainblade_handle_hits(char *self) {
         }
     }
     if (*(short *)(state + 0x330) == 0) {
-        damage = part_find_owned_effect_slot(self, 0x10000, 0);
+        damage = moby_get_hit(self, 0x10000, 0);
         if (damage) {
             if (*(unsigned char *)(self + 0x20) < 5 ||
                 (*(unsigned char *)(self + 0x20) == 10 && *(short *)(state + 0x324) < 5))

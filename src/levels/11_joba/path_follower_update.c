@@ -3,7 +3,7 @@ extern void moby_set_state(u8 *, s32, s32);
 extern s32 FloatToInt(f32);
 extern float math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
 extern u8 *g_path_l11_table[];
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern void lerp_vector(void *, void *, void *, f32);
 /* Moves the object along a stored path, waits at each end, then goes back the other way. */
 void path_l11_follower_update(u8 *moby_arg) {
@@ -25,7 +25,7 @@ void path_l11_follower_update(u8 *moby_arg) {
         *(s32 *)(vars + 0x1C) = (s32)(*(f32 *)(vars + 8) * 60.0f);
         break;
     case 1:
-        if (math_fast_float_d(vars + 0x1C)) {
+        if (fast_dec_word_timer(vars + 0x1C)) {
             moby_set_state(moby, 2, -1);
             *(s32 *)(vars + 0x14) = (*(s32 *)(vars + 0x14) + 1) & 1;
         }

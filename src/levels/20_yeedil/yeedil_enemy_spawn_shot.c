@@ -13,7 +13,7 @@ extern void *CreateMoby(int);
 extern void moby_init_child_from_parent(void *, void *);
 extern void FastVecSub(float *, void *, void *);
 extern float vec_length_xy(float *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_float_range(float, float);
 extern float g_yeedil_shot_base_timer __attribute__((sda));
 
@@ -35,7 +35,7 @@ char *yeedil_enemy_spawn_shot(char *owner, char *spawn_pos, int lifetime, int si
     FastVecSub(v, (void *)(obj + 0x10), owner + 0x10);
     state = *(char **)(obj + 0x68);
     *(float *)(state + 0x40) = vec_length_xy(v);
-    *(float *)(state + 0x44) = mat_fast_helper_a(v[0], v[1]);
+    *(float *)(state + 0x44) = fast_arc_tan(v[0], v[1]);
     *(float *)(state + 0x5C) = *(float *)(owner + 0x18);
     random_value = math_random_float_range(1.0f, 4.0f);
     *(float *)(state + 0x4C) = *(float *)(state + 0x5C) + random_value;

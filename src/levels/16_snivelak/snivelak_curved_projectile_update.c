@@ -7,15 +7,15 @@
 extern f32 D_L16_001B1C40_gp[] SDATA(D_L16_001B1C40);
 extern f32 D_L16_001B1C50_gp[] SDATA(D_L16_001B1C50);
 extern f32 g_curved_projectile_weight_limit __attribute__((sda));
-extern char g_scene_origin_transform[];
+extern char g_camera_l16_position[];
 extern float math_step_value_toward_target(char *, char *, f32, f32, f32, f32);
 extern void FastVecSub(char *, char *, char *);
 extern void FastVecScale(char *, char *, f32);
 extern void FastVecAdd(char *, char *, char *);
 extern void EmitSnivelakFallingParticles(char *);
-extern void *part_find_owned_effect_slot(char *, u32, s32);
+extern void *moby_get_hit(char *, u32, s32);
 extern char *SpawnExplosion(char *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern s32 coll_test_point(char *, s32, char *, f32);
 extern void moby_set_state(char *, s32, s32);
 extern void vec_scale_to_length(char *, char *, f32);
@@ -51,21 +51,21 @@ void snivelak_curved_projectile_update(char *self) {
             FastVecAdd(self + 16, self + 16, delta);
         }
         EmitSnivelakFallingParticles(self);
-        if (part_find_owned_effect_slot(self, 0x10000, 0)) {
+        if (moby_get_hit(self, 0x10000, 0)) {
             SpawnExplosion(self + 16, 0, 0, 0, 0, 20, 45, 1, 1, 0, 0, 0, 1.0f, 20.0f);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
         } else if (*(f32 *)(vars + 0x48) >= 1.0f || (*(f32 *)(vars + 0x44) >= 0.5f && coll_test_point(self + 16, 0, self, 0.5f)))
             moby_set_state(self, 1, -1);
         break;
     case 1:
     {
         char *endPosition = self + 16;
-        FastVecSub(delta, g_scene_origin_transform, endPosition);
+        FastVecSub(delta, g_camera_l16_position, endPosition);
         vec_scale_to_length(delta, delta, 1.0f);
         part_spawn_blast_effect_moby(self, endPosition, delta, 0.0f);
         /* radius 2.0f is the first FP argument: each register bank keeps its order */
         coll_sweep_from_object(self, endPosition, 2.0f, 0x10001, 0, 1, 0, 5.0f, 1.0f);
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         break;
     }
     }

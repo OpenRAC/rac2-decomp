@@ -14,9 +14,9 @@ extern void vec_scale_to_length(char *, char *, float);
 
 extern void FastVecAdd(void *, void *, void *);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 /* Moves the Chainblade's follow point towards its goal point, snapping to it when close and curving the path otherwise. */
 void chainblade_step_follow_point(char *self) {
@@ -30,10 +30,10 @@ void chainblade_step_follow_point(char *self) {
     } else {
         FastVecSub(v, goal, current);
         vec_scale_to_length((char *)v, (char *)v, 0.8333334f);
-        v[0] = v[0] * math_fast_sin_or_cos_a(*(float *)(state + 0x308)) -
-               v[1] * math_fast_sin_or_cos_b(*(float *)(state + 0x308));
-        v[1] = v[0] * math_fast_sin_or_cos_b(*(float *)(state + 0x308)) +
-               v[1] * math_fast_sin_or_cos_a(*(float *)(state + 0x308));
+        v[0] = v[0] * FastCos(*(float *)(state + 0x308)) -
+               v[1] * FastSin(*(float *)(state + 0x308));
+        v[1] = v[0] * FastSin(*(float *)(state + 0x308)) +
+               v[1] * FastCos(*(float *)(state + 0x308));
         FastVecAdd(current, current, v);
     }
 }

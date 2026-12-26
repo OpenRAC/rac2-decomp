@@ -65,11 +65,11 @@ extern float FastVecLength(char *arg0);
 
 extern float vec_distance_xy(char *arg0, char *arg1);
 
-extern float mat_fast_helper_a(float arg0, float arg1);
+extern float fast_arc_tan(float arg0, float arg1);
 
-extern float math_fast_sin_or_cos_a(float arg0);
+extern float FastCos(float arg0);
 
-extern float math_fast_sin_or_cos_b(float arg0);
+extern float FastSin(float arg0);
 
 struct S {
     char pad[52];
@@ -118,13 +118,13 @@ void hero_update_landing_slide(void)
             f32 dx = *(f32 *)(hero + 0x80) - *(f32 *)(hero + 0x240);
             f32 dy = *(f32 *)(hero + 0x84) - *(f32 *)(hero + 0x244);
 
-            ang = mat_fast_helper_a(dx, dy);
+            ang = fast_arc_tan(dx, dy);
             if (dist < *(f32 *)(hero + 0x264) * 0.05f)
                 ang = *(f32 *)(hero + 0x98);
             overshoot = dist - range;
             math_spring_float_to_goal(&overshoot, (f32 *)(hero + 0x274), 0.0f, 0.03f, 0.3f, 0.046666667f);
-            *(f32 *)(hero + 0x100) = math_fast_sin_or_cos_a(ang) * *(f32 *)(hero + 0x274);
-            *(f32 *)(hero + 0x104) = math_fast_sin_or_cos_b(ang) * *(f32 *)(hero + 0x274);
+            *(f32 *)(hero + 0x100) = FastCos(ang) * *(f32 *)(hero + 0x274);
+            *(f32 *)(hero + 0x104) = FastSin(ang) * *(f32 *)(hero + 0x274);
             *(f32 *)(hero + 0x108) = 0.0f;
         }
     } else {

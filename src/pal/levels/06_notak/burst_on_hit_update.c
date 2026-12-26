@@ -4,7 +4,7 @@
 
 extern float g_spark_burst_threshold __attribute__((sda));
 extern float g_level_float_param __attribute__((sda));
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 extern void part_l01_spawn_ring_of_sparks(char *, int, float, float, float, float);
 extern int PlayMobySound(int, int, char *);
 
@@ -19,7 +19,7 @@ void burst_on_hit_update_pal(char *moby)
         *(unsigned short *)(moby + 0x34) |= 0x800;
     }
 
-    hit = (char *)part_find_owned_effect_slot(moby, 0x4010000, 0);
+    hit = (char *)moby_get_hit(moby, 0x4010000, 0);
     if (hit != 0 && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
         ring_count = 3;
         if (g_spark_burst_threshold < 0.8999999761581421f && g_level_float_param < 0.8999999761581421f)
@@ -28,7 +28,7 @@ void burst_on_hit_update_pal(char *moby)
         part_l01_spawn_ring_of_sparks(moby, ring_count, 0.0f, 3.263000011444092f, 1.9739999771118164f,
                           0.14000002f);
         PlayMobySound(0, 0, moby);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     } else {
         *(unsigned char *)(moby + 0xA8) = 0xFF;
     }
@@ -40,7 +40,7 @@ void burst_on_hit_update_pal(char *moby)
 #include "common.h"
 extern int cam_moby_update(char *);
 extern void moby_set_state(char *, int, int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void flying_fragment_update(unsigned char *);
 
 /* A fragment flying through the air; it fades out and is removed. */
@@ -56,7 +56,7 @@ void flying_fragment_update_pal(unsigned char *moby)
     case 1:
         cam_moby_update((char *)moby);
         if (moby[0x23] < 2) {
-            moby_mark_spawned((char *)moby);
+            DeleteMoby((char *)moby);
         } else {
             moby[0x23] -= 2;
         }
@@ -80,7 +80,7 @@ extern void part_spawn_scaled_bolts_pal(char *, int, float);
 extern void func_00350388(char *);
 extern int math_random_int_range(int, int);
 extern float vec_distance_xy(void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void snd_stop_voice(int);
 extern void part_emit_facing_pal(char *);
 
@@ -120,7 +120,7 @@ void particle_l06_emitter_update_pal(char *moby)
         if (vec_distance_xy(moby + 0x10, g_hero_position) < 32.0f) {
             part_emit_facing_pal(moby);
         }
-        if (math_fast_float_d(vars + 4)) {
+        if (fast_dec_word_timer(vars + 4)) {
             *(int *)vars = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
             if (*(int *)(vars + 8) != -1) {
                 char *snd = g_sound_state + *(int *)(vars + 8) * 0x70;
@@ -134,7 +134,7 @@ void particle_l06_emitter_update_pal(char *moby)
         }
         break;
     case 2:
-        if (math_fast_float_d(vars) && *(unsigned char *)(moby + 0xBC) == 0) {
+        if (fast_dec_word_timer(vars) && *(unsigned char *)(moby + 0xBC) == 0) {
             char *snd;
             *(int *)(vars + 4) = ((s32)(math_random_int_range(200, 250)) * 5 + 2) / 6;
             snd = g_sound_state + *(int *)(vars + 8) * 0x70;

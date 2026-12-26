@@ -12,7 +12,7 @@ extern f32 func_00313F98(f32, f32);
 extern f32 func_00313F38(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
-extern s32 vec_fast_helper_b(char *);
+extern s32 fast_dec_float_timer(char *);
 extern void FastVecSub(char *, char *, char *);
 extern s32 math_random_int_range(s32, s32);
 extern s32 func_00313EA0(s32);

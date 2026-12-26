@@ -46,16 +46,16 @@ extern float FastVecLength(void *);
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_angle_helper(float);
-extern void moby_mark_spawned(void *);
+extern float FastSin(float);
+extern float FastArcSin(float);
+extern void DeleteMoby(void *);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void QueueMobyImpact(void *, void *);
 extern char *moby_get_private_value_0(char *);
 extern void math_build_axis_angle_quat(void *, void *, float);
 extern void RemoveMobyFromIndexList(void *, unsigned short *);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern int PlayMobySound(int, int, void *);
 extern void table_clear_entry_flag(int);
 extern void part_steer_effect_direction(int, void *, int);
@@ -99,7 +99,7 @@ void homing_l00_shot_update(char *object)
     state = *(char **)(object + 0x68);
     target = *(char **)(state + 0x10);
     qcopy(start, object + 0x10);
-    cam_compute_view_direction(object + 0x10, forward, 1);
+    gravity_get_up_direction(object + 0x10, forward, 1);
     if (target != 0) {
         info = moby_get_private_value_0(target);
         kind = *(unsigned char *)(target + 0x20);
@@ -128,14 +128,14 @@ void homing_l00_shot_update(char *object)
         length = FastVecLength(offset);
         if (length != 0.0f && distance != 0.0f) {
             angle = FastVecDot(offset, delta);
-            angle = 1.5707964f - math_fast_angle_helper(angle / (length * distance));
+            angle = 1.5707964f - FastArcSin(angle / (length * distance));
             FastVecCross(u.t.axis, delta, offset);
             FastVecCross(u.t.side, delta, u.t.axis);
             if (FastVecDot(offset, u.t.side) < 0.0f) {
                 angle = -angle;
             }
             length = distance / *(float *)(state + 0x18);
-            angle = length * math_fast_sin_or_cos_b(angle);
+            angle = length * FastSin(angle);
             if (math_fabs(angle) > 100.0f) {
                 angle = 0.0f;
             }
@@ -145,7 +145,7 @@ void homing_l00_shot_update(char *object)
             while (angle < -1.0f) {
                 angle += 1.0f;
             }
-            angle = math_fast_angle_helper(angle);
+            angle = FastArcSin(angle);
             FastVecScale(offset, offset, -1.0f);
             vec_scale_to_length(offset, offset, 1.0f);
             if (math_fabs(angle) > 1e-05f) {
@@ -195,7 +195,7 @@ void homing_l00_shot_update(char *object)
         || *(float *)(object + 0x18) < 2.0f || *(float *)(object + 0x18) > 1021.0f) {
         RemoveMobyFromIndexList(object, g_homing_moby_index_list);
         table_clear_entry_flag(*(int *)(state + 0x50));
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     moby_transform_offset_to_world(object, delta);
@@ -267,7 +267,7 @@ checked:
 
         PlayMobySound(0, 0, object);
         bounce = 1;
-        cam_compute_view_direction(object + 0x10, up, 1);
+        gravity_get_up_direction(object + 0x10, up, 1);
         if (g_collision_result.hit != 0 && g_collision_result.count <= 0) {
             FastVecSub(normal, g_camera_l00_position, object + 0x10);
             vec_scale_to_length(normal, normal, 1.0f);
@@ -286,12 +286,12 @@ checked:
     }
     RemoveMobyFromIndexList(object, g_homing_moby_index_list);
     table_clear_entry_flag(*(int *)(state + 0x50));
-    moby_mark_spawned(object);
+    DeleteMoby(object);
     return;
 far:
     if (FastDecTimer(state + 0x24) != 0 || vec_distance_xy(object + 0x10, g_hero_position) > 75.0f) {
         RemoveMobyFromIndexList(object, g_homing_moby_index_list);
         table_clear_entry_flag(*(int *)(state + 0x50));
-        moby_mark_spawned(object);
+        DeleteMoby(object);
     }
 }

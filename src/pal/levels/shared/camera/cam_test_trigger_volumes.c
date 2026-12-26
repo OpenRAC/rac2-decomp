@@ -67,8 +67,8 @@ typedef struct Hero {
     float axis[4];
 } Hero;
 extern Hero g_hero_state_aim_view;
-extern float mat_fast_helper_a(float, float), FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float), math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float);
+extern float fast_arc_tan(float, float), FastDiffRots(float, float);
+extern float fast_subtract_rotations(float, float), FastSin(float), FastCos(float);
 extern void FastVecSub(char *, char *, char *);
 extern float FastVecDot(char *, char *), FastVecLength(char *);
 extern void FastVecScale(char *, char *, float);
@@ -114,7 +114,7 @@ run:
             *(float *)(params + 0x2C) = *(float *)(table + *(short *)(camera + 0x84)*32 + 0x14);
             *(float *)(params + 0x30) = *(float *)(table + *(short *)(camera + 0x84)*32 + 0x18);
         }
-        yaw = mat_fast_helper_a(
+        yaw = fast_arc_tan(
             g_hero_state_aim_view.position[0] - ((Row *)g_camera_def_table)[*(short *)(camera + 0x84)].position[0],
             g_hero_state_aim_view.position[1] - ((Row *)g_camera_def_table)[*(short *)(camera + 0x84)].position[1]);
         if (FastDiffRots(*(float *)(params + 0x30), yaw)>0.03490658849477768f)
@@ -132,8 +132,8 @@ run:
         pitch = *(float *)(params + 0x2C);
         if (math_fabs(pitch)==1.5707964897155762f) *(float *)(params + 0x40) = 0.0f;
         else {
-            tangent = math_fast_sin_or_cos_b(pitch);
-            tangent/=math_fast_sin_or_cos_a(pitch);
+            tangent = FastSin(pitch);
+            tangent/=FastCos(pitch);
             *(float *)(params + 0x40) = *(float *)(params + 0x3C) - *(float *)(params + 0x38)*tangent;
         }
         camera_position = g_follow_camera_object;

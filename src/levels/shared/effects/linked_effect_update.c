@@ -34,9 +34,9 @@ typedef struct Vars {
     MobyView *link;
 } Vars;
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern MobyView *CreateMoby(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, int, int);
 extern void moby_init_child_from_parent(void *, void *);
 
@@ -46,16 +46,16 @@ void linked_effect_update(MobyView *m)
     Vars *v = m->vars;
 
     if (v->timer == 0) {
-        if (v->link != 0 && (v->link->type == 0xA20 /* moby class 2592 */ || v->link->type == 0xA21 /* moby class 2593 */)) moby_mark_spawned(v->link);
-        moby_mark_spawned(m);
+        if (v->link != 0 && (v->link->type == 0xA20 /* moby class 2592 */ || v->link->type == 0xA21 /* moby class 2593 */)) DeleteMoby(v->link);
+        DeleteMoby(m);
         return;
     }
-    math_fast_float_d(&v->timer);
+    fast_dec_word_timer(&v->timer);
     if (v->link != 0 && !(v->link->type == 0xA20 /* moby class 2592 */ || v->link->type == 0xA21 /* moby class 2593 */)) {
         if (v->h310 == 0) v->link = CreateMoby(0xA20 /* moby class 2592 */);
         else v->link = CreateMoby(0xA21 /* moby class 2593 */);
         if (v->link == 0) {
-            moby_mark_spawned(m);
+            DeleteMoby(m);
             return;
         }
         moby_init_child_from_parent(v->link, m);

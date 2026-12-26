@@ -26,7 +26,7 @@ extern float g_stream_scroll_w_a __attribute__((sda));
 extern float g_stream_scroll_x_a __attribute__((sda));
 extern float g_stream_scroll_y_a __attribute__((sda));
 extern void *g_scrolling_stream_actor __attribute__((sda));
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -45,7 +45,7 @@ void scrolling_stream_update_pal(u8 *actor)
     Vector position, step, rotation;
     u8 *state = *(u8 **)(actor + 0x68);
     if (g_stream_scroll_flags[0] != 0 || (g_moby_group_flags[actor[0xB0] + (g_current_map_index << 4)] & 0x80)) {
-        moby_mark_spawned(actor);
+        DeleteMoby(actor);
         return;
     }
     if (actor[0x20] == 0) {

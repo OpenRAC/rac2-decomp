@@ -16,7 +16,7 @@ extern char *projectile_l09_spawn_pal(char *, char *, char *, s32, s32, float, f
 extern void FastVecSub(char *, void *, char *);
 extern char *part_spawn_blast_effect_moby_pal(char *, char *, char *, float);
 extern void SetDeathBits_pal(char *, s32, s32);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern int g_hero_vehicle_mode;
 extern int g_level_l20_progress_stage __attribute__((nosda));
 extern int g_frame_l20_counter;
@@ -38,7 +38,7 @@ void yeedil_enemy_update_pal(char *moby)
     state = *(char **)(moby + 0x68);
     object_life_timer_update_pal(moby);
     if (g_hero_vehicle_mode == 2 && g_level_l20_progress_stage >= 5) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     switch (*(u8 *)(moby + 0x20)) {
@@ -72,7 +72,7 @@ void yeedil_enemy_update_pal(char *moby)
         vec_scale_to_length(buf_a, buf_a, 1.0f);
         part_spawn_blast_effect_moby_pal(moby, moby + 0x10, buf_a, 0.0f);
         SetDeathBits_pal(moby, 0, 3);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     default:
         break;

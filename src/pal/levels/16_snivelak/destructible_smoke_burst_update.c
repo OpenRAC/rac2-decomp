@@ -4,7 +4,7 @@
 typedef int Vector128 __attribute__((mode(TI)));
 extern void FastVecScale(void *,void *,float);
 extern char *part_spawn_object_following_effect(void *,void *,unsigned int,int,int,int,int,int,float,float);
-extern void *part_find_owned_effect_slot(void *,unsigned int,int);
+extern void *moby_get_hit(void *,unsigned int,int);
 extern void moby_set_state(unsigned char *,int,int);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,int,int);
 extern void part_l00_spawn_spark_burst_pal(void *,void *,float,void *,float,int,int,float,float,float);
@@ -12,7 +12,7 @@ extern void vec_local_offset_to_world(char *,char *,float,float,float);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,int,float,float,float,float,int,int,int,int,int);
 extern void part_kill(void *);
 extern char *moby_l00_spawn_child(char *,int,int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int math_random_int_range(int,int);
 extern char g_destructible_smoke_params_c[] SDATA(D_L16_001B1BF0);
 extern char g_destructible_smoke_params_b[] SDATA(D_L16_001B1BE8);
@@ -37,7 +37,7 @@ void destructible_smoke_burst_update_pal(char *moby)
     case 1:
         FastVecScale(position,position,*(float *)(moby+0x2c));
         state[1]=(int)part_spawn_object_following_effect(position,moby,0x28202080u,-1,1,2,0,0x60,*(float *)(moby+0x2c)*3780000.0f,0.75f);
-        if(part_find_owned_effect_slot(moby,0x4010000u,0)!=0 && state[0]==0) moby_set_state((unsigned char *)moby,2,-1);
+        if(moby_get_hit(moby,0x4010000u,0)!=0 && state[0]==0) moby_set_state((unsigned char *)moby,2,-1);
         *(unsigned char *)(moby+0xa8)=0xff;
         break;
     case 2:
@@ -59,7 +59,7 @@ void destructible_smoke_burst_update_pal(char *moby)
             FastVecScale(velocity,velocity,0.5f);
             part_l00_spawn_spark_burst_pal(moby,position,0.0f,velocity,0.060000002f,4,1,1.0f,5.0f,1.0f);
         }
-        if(math_fast_float_d(state+2)!=0) {
+        if(fast_dec_word_timer(state+2)!=0) {
             FastVecScale(velocity,velocity,0.3333333433f);
             ((float *)velocity)[2]*=0.3333333433f;
             part_l00_spawn_spark_burst_pal(moby,position,0.0f,velocity,0.060000002f,math_random_int_range(3,6),1,0.5f,15.0f,1.0f);

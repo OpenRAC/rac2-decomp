@@ -13,7 +13,7 @@ extern f32 g_enemy_smooth_time __attribute__((sda));
 
 extern int math_random_int_range(int, int);
 extern int FastDecTimer(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void value_set_and_smooth(char *, char *, int, int, float);
 
 /* Per-frame timer tick for an enemy moby. When the byte at pvars+0x39A is set it clears it and
@@ -32,7 +32,7 @@ void enemy_tick_timers(char *moby) {
     FastDecTimer(pvars + 0x392);
     FastDecTimer(pvars + 0x396);
     *(u16 *)(pvars + 0x394) += 1;
-    math_fast_float_d(*(void **)(pvars + 0x3A8));
+    fast_dec_word_timer(*(void **)(pvars + 0x3A8));
     if (*(u16 *)(moby + 0x96) <= 0xFFFE) {
         *(u16 *)(moby + 0x96) += 1;
     }

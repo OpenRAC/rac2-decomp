@@ -11,7 +11,7 @@ extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern int FastDecTimer(char *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void part_kill(char *);
 extern int g_game_time __attribute__((sda));
 extern char g_active_camera[];
@@ -45,7 +45,7 @@ void part_update_floating_dust_pal(char *p)
     }
     if (g_game_time % 10 == 0) {
         *(float *)(d + 28) = FastAddRotations(*(float *)(d + 28), 1.0f);
-        a = math_fast_sin_or_cos_b(*(float *)(d + 28));
+        a = FastSin(*(float *)(d + 28));
         vec_scale_to_length((char *)v, g_active_camera, a * 0.0075f);
         FastVecAdd(d, d, (char *)v);
     }

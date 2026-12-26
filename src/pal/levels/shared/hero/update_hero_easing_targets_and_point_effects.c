@@ -48,7 +48,7 @@ typedef struct {
 extern PointEffectJoints g_hero_item_attach_records;
 extern int hero_is_in_special_kind_or_mode(void);
 extern float math_fabs(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void hero_set_level_clock_and_bytes(short, unsigned char, unsigned char, unsigned char, float, float);
 extern void moby_transform_joint_to_world(char *, int, char *);
@@ -78,8 +78,8 @@ void UpdateHeroEasingTargetsAndPointEffects_pal(void)
         g_hero_state.f348 != 1) {
         g_hero_item_attach_records.f324 = -g_hero_state.f308;
         g_hero_item_attach_records.f3D4 = -g_hero_state.f30C;
-        left = mat_fast_helper_a(0.2f, g_hero_state.f300) * 1.2f;
-        right = -mat_fast_helper_a(0.2f, g_hero_state.f304) * 1.2f;
+        left = fast_arc_tan(0.2f, g_hero_state.f300) * 1.2f;
+        right = -fast_arc_tan(0.2f, g_hero_state.f304) * 1.2f;
         if (left > 0.785398244857788f)
             left = 0.785398244857788f;
         if (left < -0.174532949924469f)

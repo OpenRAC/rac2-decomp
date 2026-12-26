@@ -7,12 +7,12 @@ extern void snd_stop_voice(int);
 extern int PlayMobySound(int, int, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern void *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32, float, float, s32, s32, s32, s32);
 extern int moby_transform_point_by_attachment(void *, void *, void *, void *);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
 extern void moby_set_state(u8 *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern u8 g_sound_state[];
 extern u8 g_hero_position[];
 extern float g_death_explosion_scale __attribute__((sda));
@@ -48,7 +48,7 @@ void entity_handle_death_or_respawn_pal(u8 *moby) {
     SpawnExplosion_pal(&explosion_pos, 0, 0, 0, 0, 0x14, 0x2D, 1, g_death_explosion_scale, 20.0f, 1, 0, 0, *(s32 *)(vars + 0x260));
     FastVecSub(push_vel, moby_pos, g_hero_position);
     push_vel[2] = 0.0f;
-    vec_fast_normalize_helper(push_vel, push_vel, 0.080000006f);
+    vec_set_length_xy(push_vel, push_vel, 0.080000006f);
     parent = *(u8 **)(vars + 0x260);
     if (parent != 0) {
         moby_transform_point_by_attachment(moby, parent, moby_pos, parent_point);
@@ -65,7 +65,7 @@ void entity_handle_death_or_respawn_pal(u8 *moby) {
         vars[0x2E] = 1;
         *(f32 *)(vars + 0x20) = *(s16 *)(vars + 0x24);
     } else {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }
 

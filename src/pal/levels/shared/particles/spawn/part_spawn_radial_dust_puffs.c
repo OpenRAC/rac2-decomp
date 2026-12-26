@@ -4,8 +4,8 @@
    becomes 0.020000001f and the three random lifetimes take the 50 Hz scale, here in float. */
 
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -27,9 +27,9 @@ void part_spawn_radial_dust_puffs_pal(char *moby, void *position, int count,
         int i;
         for (i = 0; i < count; i++) {
             float x, y;
-            x = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            x = FastCos(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
             offset[0] = x * math_random_float_range(min_radius, max_radius);
-            y = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            y = FastSin(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
             y *= math_random_float_range(min_radius, max_radius);
             offset[1] = y;
             offset[2] = 0;

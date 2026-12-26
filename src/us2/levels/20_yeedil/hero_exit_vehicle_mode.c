@@ -4,7 +4,7 @@
 extern u8 g_hero_state[];
 extern u8 g_anim_entry_buffer_low[], g_anim_entry_buffer_high[];
 extern s32 g_hero_vehicle_mode[] __attribute__((sda));
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern char *moby_get_private_value_0(u8 *);
 extern void level_store_value_pair_us2(s32, s32);
 extern void hero_reset_speeds_and_vectors(void);
@@ -41,11 +41,11 @@ void hero_exit_vehicle_mode_us2(s32 keep)
         *(s32 *)(hero + 0x24D0) = *(s32 *)(hero + 0x24CC);
         *(s32 *)(hero + 0x24CC) = *(s16 *)(hero + 0x24D4);
         if (*(void **)(hero + 0x1860)) {
-            moby_mark_spawned(*(void **)(hero + 0x1860));
+            DeleteMoby(*(void **)(hero + 0x1860));
             *(void **)(hero + 0x1860) = 0;
         }
         if (*(void **)(hero + 0x1864)) {
-            moby_mark_spawned(*(void **)(hero + 0x1864));
+            DeleteMoby(*(void **)(hero + 0x1864));
             *(void **)(hero + 0x1864) = 0;
         }
     }

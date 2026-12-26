@@ -19,7 +19,7 @@ extern int g_cam_collision_mask_alt __attribute__((section(".sdata")));
 extern int g_cam_collision_mask_saved __attribute__((section(".sdata")));
 extern int g_cam_collision_mask __attribute__((sda));
 extern int g_current_map_index __attribute__((section(".sdata")));
-extern float g_water_level_threshold[];
+extern float g_camera_eye_z[];
 /* Chooses which things the camera collides with, based on what the hero is doing. */
 void cam_select_coll_masks(void) {
     HeroView *hero = &g_hero_state;
@@ -28,7 +28,7 @@ void cam_select_coll_masks(void) {
     if ((unsigned)(hero->state-17)<2 || hero->mode==112) g_cam_collision_mask_alt = 52;
     {
         HeroView *heroWater = &g_hero_state;
-        if (heroWater->state!=17 && heroWater->water<g_water_level_threshold[0]) g_cam_collision_mask_alt = 20;
+        if (heroWater->state!=17 && heroWater->water<g_camera_eye_z[0]) g_cam_collision_mask_alt = 20;
     }
     if (g_current_map_index==6) {
         HeroView *heroArea = &g_hero_state;

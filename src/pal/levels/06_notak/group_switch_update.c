@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int,
                                int, int, int);
 extern void moby_compute_local_point(char *, float *, float, float, float);
@@ -13,7 +13,7 @@ extern void *D_L06_002E1DA0[];
 extern void initialize_path_moby_group_pal(int);
 extern void update_path_moby_spacing_pal(char *);
 extern int coll_point_inside_region(void *, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int math_random_int_below(int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void euler_rotation_basis(void *, void *);
@@ -75,7 +75,7 @@ c1:
         *(int *)(state + 0x54) = PlayMobySound(0, 4, s1);
     if (*(unsigned char *)(s1 + 0x31) == 0)
         goto done;
-    if (math_fast_float_d(state + 0x44)) {
+    if (fast_dec_word_timer(state + 0x44)) {
         if (*(unsigned short *)(s1 + 0x34) & 0x10) {
             *(unsigned short *)(s1 + 0x34) &= 0xFFEF;
             *(int *)(state + 0x44) = *(int *)(state + 0x48);
@@ -84,7 +84,7 @@ c1:
             *(int *)(state + 0x44) = 4;
         }
     }
-    if (part_find_owned_effect_slot(s1, 0x4010000, 0)) {
+    if (moby_get_hit(s1, 0x4010000, 0)) {
         cls = *(short *)(s1 + 0xAA) == 0x86B ? 2 : 3;
         part_explode_object_into_pieces_pal(s1, &g_switch_explode_param_a, &g_switch_explode_param_b, &g_switch_explode_param_c, 0xFFFF, 1, cls, 0, 0xFFFF,
                           0xFF, 0);
@@ -122,7 +122,7 @@ c2:
         moby_compute_local_point(s1, point, -1.5f, 0.0f, 1.0f);
         part_l01_spawn_spark_burst_pal(point, velocity, 1, 0x40F0E0D0, 0, 0.050000004f, 2.0f, 1.02f);
     }
-    if (math_fast_float_d(state + 0x58)) {
+    if (fast_dec_word_timer(state + 0x58)) {
         *(unsigned char *)(s1 + 0x31) = 0;
         *(unsigned short *)(s1 + 0x34) |= 1;
         moby_set_state(s1, 3, -1);

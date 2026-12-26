@@ -20,8 +20,8 @@ extern BurstTemplate g_particle_packet_template;
 extern unsigned char g_item_slot_to_record[];
 extern BurstWeapon g_weapon_l00_table[];
 extern char g_camera_l00_position[];
-extern BurstCamera g_scalar_transition_state;
-extern BurstParticles g_effect_definitions;
+extern BurstCamera g_camera_l00_state;
+extern BurstParticles g_part_tex_l00_by_type;
 extern float IntToFloat(int);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
@@ -38,13 +38,13 @@ extern int snd_play_from_class_bank(int, int, void *, int);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern float coll_get_ground_height_under_object(void *);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void *SpawnDistanceFadedParticle(void *, void *, unsigned int, float, float, int, float, int, int);
 extern int math_lerp_int_fraction(int, int, float);
 extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 extern void *moby_spawn_template_effect(void *, void *, int, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Makes the big burst when a shot lands: flying shards, splash, glowing sparks, sound and camera shake. Then removes the object (PAL: 50 Hz timings). */
 void part_l00_spawn_impact_burst_pal(char *object, BurstVector *velocity, BurstVector *normal)
@@ -146,8 +146,8 @@ void part_l00_spawn_impact_burst_pal(char *object, BurstVector *velocity, BurstV
                 radius = math_random_float_range(0.0f, 0.35f);
                 half = 0.5f;
                 angle = math_random_angle();
-                point.f[0] = math_fast_sin_or_cos_a(angle) * radius;
-                point.f[1] = math_fast_sin_or_cos_b(angle) * radius;
+                point.f[0] = FastCos(angle) * radius;
+                point.f[1] = FastSin(angle) * radius;
                 point.f[2] = 0.0f;
                 FastVecAdd(&point, &point, o3 + 0x10);
                 radius *= 0.16000001f;
@@ -181,20 +181,20 @@ void part_l00_spawn_impact_burst_pal(char *object, BurstVector *velocity, BurstV
                 drift.f[2] = h5;
                 life = math_random_float_range(31500.001953125f, 52500.0f);
                 part_spawn_spark(&drift, &point, color1, color2, life, math_random_int_range(lmin, lmax),
-                one, *g_effect_definitions.texture, ntex, zero);
+                one, *g_part_tex_l00_by_type.texture, ntex, zero);
             }
         }
     }
     }
     {
-        BurstCamera *camera = &g_scalar_transition_state;
+        BurstCamera *camera = &g_camera_l00_state;
         if (distance < 20.0f)
             camera->shake = 0.4f - distance * 0.0175f;
         else
             camera->shake = 0.050000011920928955f;
     }
-    g_scalar_transition_state.duration = 21;
-    g_scalar_transition_state.timer = 0;
+    g_camera_l00_state.duration = 21;
+    g_camera_l00_state.timer = 0;
     moby_spawn_template_effect(&tmpl, object + 0x10, 0, 0);
-    moby_mark_spawned(object);
+    DeleteMoby(object);
 }

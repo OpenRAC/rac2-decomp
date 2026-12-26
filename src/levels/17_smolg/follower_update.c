@@ -16,8 +16,8 @@ typedef struct {
 
 extern unsigned char g_sound_state[];
 extern char *g_moby_l17_pool;
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float math_fabs(float);
 extern char *moby_get_private_value_2(void *);
 extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
@@ -42,8 +42,8 @@ void follower_l17_update(char *obj)
     }
     I(state, 0x8C) |= 4;
     H(state, 0x3E) |= 8;
-    velocity[0] = math_fast_sin_or_cos_a(F(obj, 0xF8)) * (1.0f / 15.0f);
-    velocity[1] = math_fast_sin_or_cos_b(F(obj, 0xF8)) * (1.0f / 15.0f);
+    velocity[0] = FastCos(F(obj, 0xF8)) * (1.0f / 15.0f);
+    velocity[1] = FastSin(F(obj, 0xF8)) * (1.0f / 15.0f);
     velocity[2] = 0;
     mat_combine_and_store(state + 0x50, velocity, obj + 0xF0, obj + 0xF0);
 
@@ -56,13 +56,13 @@ void follower_l17_update(char *obj)
         target[2] = 0;
         FastVecSub(delta, target, obj + 0x10);
         *(Quad *)target = *(Quad *)delta;
-        dir[0] = math_fast_sin_or_cos_a(F(obj, 0xF8));
-        dir[1] = math_fast_sin_or_cos_b(F(obj, 0xF8));
+        dir[0] = FastCos(F(obj, 0xF8));
+        dir[1] = FastSin(F(obj, 0xF8));
         dir[2] = 0;
         F(state, 0x9C) = FastVecDot(target, dir);
     }
-    velocity[0] = math_fast_sin_or_cos_a(F(obj, 0xF8)) * F(state, 0x9C);
-    velocity[1] = math_fast_sin_or_cos_b(F(obj, 0xF8)) * F(state, 0x9C);
+    velocity[0] = FastCos(F(obj, 0xF8)) * F(state, 0x9C);
+    velocity[1] = FastSin(F(obj, 0xF8)) * F(state, 0x9C);
     velocity[2] = 0;
     mat_combine_and_store(state + 0x50, velocity, obj + 0xF0, obj + 0xF0);
     F(obj, 0x48) = F(state, 0x9C) * 14.999999f;

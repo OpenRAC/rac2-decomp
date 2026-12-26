@@ -10,8 +10,8 @@ extern float math_approach_target_with_direction_mode(char *, char *, float, flo
 extern f32 func_00303270(f32, f32);
 extern f32 math_random_float_range(f32, f32);
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern f32 FastVecLength(void *);
 extern f32 vec_distance_xy(void *, void *);
 extern s32 path_check_entry_for_moby(char *, s32);

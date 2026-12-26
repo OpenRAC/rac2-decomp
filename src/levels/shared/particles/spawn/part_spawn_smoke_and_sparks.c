@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "structs/particle.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
@@ -12,14 +13,14 @@ extern Moby *flare_spawn(float *position, float size, int shake_camera, int puff
 extern Particle *SpawnSpinningSparkParticle(void *position, float jitter, float size_factor_min,
                                             float size_factor_max, float size, int spin_speed, void *velocity,
                                             unsigned int color, int carry);
-extern Particle *part_spawn_burst(void *position, void *velocity, int life, int alpha, unsigned int rgb,
+extern Particle *part_spawn_cloud(void *position, void *velocity, int life, int alpha, unsigned int rgb,
                                   int spin_speed, float size, float size_step, float velocity_scale,
                                   float up_speed, float carry);
 /* The angle of a direction. */
 
 extern char g_camera_l00_position[];
 extern char g_hero_state_block[]; /* up (assumed) */
-extern u8 *g_part_resident_buffer[]; /* the pictures of each PARTICLE_* type */
+extern u8 *g_part_tex_by_type[]; /* the pictures of each PARTICLE_* type */
 
 /* Makes a cloud of 20 grey puffs and 20 bright glows that fly to the side where the camera is. The glows are red, with
    a small explosion, when is_red is set, and green otherwise. */
@@ -46,7 +47,7 @@ void part_spawn_smoke_and_sparks(float *position, int unused, int is_red)
         color = 0x7F20FF20;
     }
     FastVecSub(to_camera, g_camera_l00_position, position);
-    camera_yaw = mat_fast_helper_a(to_camera[0], to_camera[1]);
+    camera_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
 
     for (i = PUFF_COUNT - 1; i >= 0; i--) {
         value = math_random_float_range(0.2f, 3.0f);
@@ -74,11 +75,11 @@ void part_spawn_smoke_and_sparks(float *position, int unused, int is_red)
         point[0] = position[0] + math_random_signed_float_range(0.0f, 0.1f);
         point[1] = position[1] + math_random_signed_float_range(0.0f, 0.1f);
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.1f);
-        particle = part_spawn_burst(point, velocity, 30, 127, color, spin_speed,
+        particle = part_spawn_cloud(point, velocity, 30, 127, color, spin_speed,
                                     math_random_float_range(0.25f, 0.7f) * PARTICLE_SIZE_ONE, 500.0f, 1.0f, 0.0f,
                                     0.0f);
         if (particle != 0) {
-            particle->texture = g_part_resident_buffer[PARTICLE_FADING_DRIFT_ALT][6];
+            particle->texture = g_part_tex_by_type[PARTICLE_FADING_DRIFT_ALT][6];
         }
     }
 }

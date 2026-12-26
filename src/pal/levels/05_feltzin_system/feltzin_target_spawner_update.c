@@ -6,7 +6,7 @@ typedef signed short s16;
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
-extern s32 math_fast_float_d(u8 *a0);
+extern s32 fast_dec_word_timer(u8 *a0);
 extern s32 func_0030CBA8(s32 a0);
 extern u8 **func_00379EB8(void);
 extern s32 func_00379EC8(void);
@@ -58,7 +58,7 @@ void feltzin_target_spawner_update_pal(u8 *moby)
     moby_process_collision_hit(moby, 0, 1, 1);
     if (*(s32 *)(vars + 0x264) == 0)
         return;
-    if (math_fast_float_d(vars + 0x26C) == 0)
+    if (fast_dec_word_timer(vars + 0x26C) == 0)
         return;
     target = 0;
     list_count = list_count_ready_objects(moby);

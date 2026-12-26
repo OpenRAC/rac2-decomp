@@ -29,14 +29,14 @@ extern float g_arena_surface_offset MACRO_ADDR, g_boss_knockback_force MACRO_ADD
 extern unsigned char *g_spark_color_ptr __attribute__((nosda));
 extern float IntToFloat(int);
 extern int FloatToInt(float), math_random_int_range(int,int), math_random_int_below(int);
-extern float math_random_float_range(float,float), math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float), square_root(float);
+extern float math_random_float_range(float,float), FastCos(float), FastSin(float), square_root(float);
 extern void vec_scale_to_length(void *,void *,float), FastVecScale(void *,void *,float);
 extern void add_vectors(void *,void *,void *), FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
 extern void part_spawn_homing_trail(int,void *,void *), part_spawn_glow_record(void *,int,int,int,int,float,float);
 extern int gfx_add_point_light(void *,float,float,int);
-extern void snd_stop_voice(int), moby_mark_spawned(char *), gfx_free_point_light(int);
+extern void snd_stop_voice(int), DeleteMoby(char *), gfx_free_point_light(int);
 extern int snd_start_in_slot(int,int,int);
-extern void cam_compute_view_direction(void *,void *,int), vec_negate_and_forward(void *,void *,int);
+extern void gravity_get_up_direction(void *,void *,int), vec_negate_and_forward(void *,void *,int);
 extern void quaternion_to_rotation_basis(void *,void *), multiply_matrix3x3(void *,void *,void *);
 extern float FastVecLength(void *),FastVecDot(void *,void *),fast_vec_dist(void *,void *),gravity_get_center_distance(void *);
 extern void FastVecCross(void *,void *,void *);
@@ -116,8 +116,8 @@ void UpdateChargedBlast(char *moby) {
             if(S16(pvars,0x40)) { if(g_shot_hero_voice!=-1) {snd_stop_voice(g_shot_hero_voice);g_shot_hero_voice=snd_start_in_slot(21,0,0);} }
             else if(g_shot_alt_voice!=-1) {snd_stop_voice(g_shot_alt_voice);g_shot_alt_voice=snd_start_in_slot(21,0,0);}
             if(!g_hero_special_mode) {
-                F32(pvars,0)=math_fast_sin_or_cos_a(g_hero_state.angle)*0.6666667f;
-                F32(pvars,4)=math_fast_sin_or_cos_b(g_hero_state.angle)*0.6666667f;F32(pvars,8)=0.0f;U8(moby,0x20)=1;
+                F32(pvars,0)=FastCos(g_hero_state.angle)*0.6666667f;
+                F32(pvars,4)=FastSin(g_hero_state.angle)*0.6666667f;F32(pvars,8)=0.0f;U8(moby,0x20)=1;
             } else {FastVecScale(pvars,moby+0xC0,2.0f);U8(moby,0x20)=1;}
             I32(pvars,0x14)=0;
         }
@@ -125,7 +125,7 @@ void UpdateChargedBlast(char *moby) {
     case 1: {
         radius=IntToFloat(I32(pvars,0x14))*0.33333334f+1.3f;
         I32(pvars,0x14)++;scale=radius+3.5f;radius*=0.5f;
-        cam_compute_view_direction(moby+0x10,&frame.ground,1);
+        gravity_get_up_direction(moby+0x10,&frame.ground,1);
         if (S16(pvars,0x40)) vec_scale_to_length(&frame.motion,moby+0xC0,2.0f);
         else vec_scale_to_length(&frame.motion,moby+0xC0,g_shot_motion_length);
         vec_scale_to_length(&frame.direction,&frame.ground,1.0f);
@@ -157,14 +157,14 @@ void UpdateChargedBlast(char *moby) {
         if(I32(pvars,0x14)>50 || g_hero_state.state!=2) {
             if(I32(moby,0xB8)==g_hero_state.object) {if(g_shot_hero_voice!=-1){snd_stop_voice(g_shot_hero_voice);g_shot_hero_voice=-1;}}
             else if(g_shot_alt_voice!=-1){snd_stop_voice(g_shot_alt_voice);g_shot_alt_voice=-1;}
-            moby_mark_spawned(*shot_slot);*shot_slot=0;return;
+            DeleteMoby(*shot_slot);*shot_slot=0;return;
         }
         add_vectors(&frame.ground,moby+0x10,pvars);
         if(!S16(pvars,0x40) && gravity_get_center_distance(moby+0x10)-g_arena_surface_offset<1.3f) arena_push_point_out(moby+0x10,1.3f);
         if(F32(moby,0x10)<2.0f || F32(moby,0x10)>1021.0f || F32(moby,0x14)<2.0f || F32(moby,0x14)>1021.0f || F32(moby,0x18)<2.0f || F32(moby,0x18)>1021.0f) {
             if(I32(moby,0xB8)==g_hero_state.object) {if(g_shot_hero_voice!=-1){snd_stop_voice(g_shot_hero_voice);g_shot_hero_voice=-1;}}
             else if(g_shot_alt_voice!=-1){snd_stop_voice(g_shot_alt_voice);g_shot_alt_voice=-1;}
-            moby_mark_spawned(*shot_slot);*shot_slot=0;return;
+            DeleteMoby(*shot_slot);*shot_slot=0;return;
         }
         if(S16(pvars,0x40)) {
             int count,i; float emission; char *particle;
@@ -213,6 +213,6 @@ void UpdateChargedBlast(char *moby) {
     } break;
     default: break;
     }
-    if(g_hero_special_mode) {cam_compute_view_direction(moby+0x10,pvars+0x30,0);vec_negate_and_forward(moby+0xC0,pvars+0x30,0);}
+    if(g_hero_special_mode) {gravity_get_up_direction(moby+0x10,pvars+0x30,0);vec_negate_and_forward(moby+0xC0,pvars+0x30,0);}
     S16(pvars,0x2E)=0;
 }

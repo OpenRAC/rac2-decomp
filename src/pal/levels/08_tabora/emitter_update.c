@@ -5,15 +5,15 @@ extern s32 g_moby_array __attribute__((sda));
 extern f32 g_emitter_spawn_fraction __attribute__((sda));
 extern s32 g_active_emitter_count __attribute__((sda));
 extern char g_str_effect_name[] MACRO_ADDR;
-extern char *part_find_owned_effect_slot(s32 a, s32 b, s32 c);
+extern char *moby_get_hit(s32 a, s32 b, s32 c);
 extern void moby_set_state(char *moby, s32 a1, s32 a2);
 extern void part_spawn_masked_debris_pal(char *moby, f32 f12, f32 f13, s32 a1, char *a2,
                         f32 f14, f32 f15, s32 a3);
 extern void part_spawn_scaled_bolts_pal(char *moby, s32 a1, f32 f12);
 extern int PlayMobySound(s32 moby, s32 a1, char *a2);
 extern s32 flag_set_first_pending(char *moby);
-extern s32 math_fast_float_d(char *moby);
-extern void moby_mark_spawned(char *moby);
+extern s32 fast_dec_word_timer(char *moby);
+extern void DeleteMoby(char *moby);
 
 /* Waits for the player, then fires its burst of particles and counts itself in the level counter
    until its timer runs out (PAL version). */
@@ -29,7 +29,7 @@ void emitter_update_pal(char *moby) {
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        effect_slot = part_find_owned_effect_slot((s32)moby, 0x04010000, 0);
+        effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
         if (effect_slot != 0 && *(s32 *)vars == 0) {
             moby_set_state(moby, 2, -1);
             return;
@@ -69,9 +69,9 @@ void emitter_update_pal(char *moby) {
             g_active_emitter_count = count + 1;
             *(s32 *)(vars + 8) = 0x64;
         }
-        if (math_fast_float_d(vars + 8) != 0) {
+        if (fast_dec_word_timer(vars + 8) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         return;
     }
@@ -96,7 +96,7 @@ void emitter_burst_update_pal(char *moby) {
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        effect_slot = part_find_owned_effect_slot((s32)moby, 0x04010000, 0);
+        effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
         if (effect_slot != 0 && *(s32 *)vars == 0) {
             moby_set_state(moby, 2, -1);
             return;
@@ -140,9 +140,9 @@ void emitter_burst_update_pal(char *moby) {
             g_active_emitter_count = count + 1;
             *(s32 *)(vars + 8) = 0x64;
         }
-        if (math_fast_float_d(vars + 8) != 0) {
+        if (fast_dec_word_timer(vars + 8) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         return;
     }
@@ -164,7 +164,7 @@ void emitter_alt_update_pal(char *moby) {
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        effect_slot = part_find_owned_effect_slot((s32)moby, 0x04010000, 0);
+        effect_slot = moby_get_hit((s32)moby, 0x04010000, 0);
         if (effect_slot != 0 && *(s32 *)vars == 0) {
             moby_set_state(moby, 2, -1);
             return;
@@ -204,9 +204,9 @@ void emitter_alt_update_pal(char *moby) {
             g_active_emitter_count = count + 1;
             *(s32 *)(vars + 8) = 0x64;
         }
-        if (math_fast_float_d(vars + 8) != 0) {
+        if (fast_dec_word_timer(vars + 8) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         return;
     }

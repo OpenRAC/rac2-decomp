@@ -12,8 +12,8 @@ extern char *g_sweeping_laser_target_a MACRO_ADDR;
 extern char *g_sweeping_laser_target_b MACRO_ADDR;
 extern Quad16 g_particle_template MACRO_ADDR;
 extern float FastAddRotations(float,float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *,void *,void *);
 extern int snd_play_from_class_bank(int,int,char *,int);
 extern float vec_spring_to_target(void *,void *,void *,float,float,float);
@@ -39,8 +39,8 @@ void sweeping_laser_update_pal(char *object)
     case 0:
         *(float *)(object+0x18)+=0.57f;
         qcopy(state,(object+0x10));
-        ((float *)&local.beam)[0]=math_fast_sin_or_cos_a(FastAddRotations(*(float *)(object+0xf8),1.570796490f))*9.5f;
-        ((float *)&local.beam)[1]=math_fast_sin_or_cos_b(FastAddRotations(*(float *)(object+0xf8),1.570796490f))*9.5f;
+        ((float *)&local.beam)[0]=FastCos(FastAddRotations(*(float *)(object+0xf8),1.570796490f))*9.5f;
+        ((float *)&local.beam)[1]=FastSin(FastAddRotations(*(float *)(object+0xf8),1.570796490f))*9.5f;
         ((float *)&local.beam)[2]=0.0f;
         FastVecAdd(state+0x10,((float *)&local.beam),object+0x10);
         *(int *)(state+0x24)=-1;
@@ -63,8 +63,8 @@ void sweeping_laser_update_pal(char *object)
     gfx_add_draw_callback_first(DrawBeamQuads,object);
     make_hit_descriptor((char *)&local.request,(int)object,1,4.0f,&g_particle_template);
     local.request.id=*(unsigned short *)(object+0xaa);
-    ((float *)&local.beam)[0]=math_fast_sin_or_cos_a(*(float *)(object+0xf8))*25.0f;
-    ((float *)&local.beam)[1]=math_fast_sin_or_cos_b(*(float *)(object+0xf8))*25.0f;
+    ((float *)&local.beam)[0]=FastCos(*(float *)(object+0xf8))*25.0f;
+    ((float *)&local.beam)[1]=FastSin(*(float *)(object+0xf8))*25.0f;
     ((float *)&local.beam)[2]=0.0f;
     FastVecAdd(((float *)&local.beam),object+0x10,((float *)&local.beam));
     if(CollLine(object+0x10,((float *)&local.beam),0,object,&local.request)!=0 && g_aim_target_moby==g_hero_moby) {

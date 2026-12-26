@@ -3,7 +3,7 @@
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { Vector128 rotation[3], inverse[4], axes[3], point, angles; } AimWorkspace;
 extern char *g_moby_instance_table[] __attribute__((sda));
-extern char g_scene_origin_transform[];
+extern char g_camera_l16_position[];
 extern Vector128 g_cam_blend_start_rotation[] __attribute__((sda));
 extern Vector128 g_cam_blend_end_rotation[] __attribute__((sda));
 extern Vector128 g_cam_blend_start_offset[] __attribute__((sda));
@@ -28,7 +28,7 @@ void cam_start_blend_to_target(char *object)
     char *cameraPosition;
     char *target;
     if (*(int *)(state+4)==-1) return;
-    camera=g_scene_origin_transform;
+    camera=g_camera_l16_position;
     cameraPosition=camera+0x10;
     target=g_moby_instance_table[0]+*(int *)(state+4)*0x100;
     SetCamera5Pose(camera,cameraPosition,1,0,0);

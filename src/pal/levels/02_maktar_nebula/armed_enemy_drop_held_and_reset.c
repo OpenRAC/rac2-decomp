@@ -3,7 +3,7 @@
 
 typedef int TI128 __attribute__((mode(TI)));
 
-extern void mem_clear(char *, int, int);
+extern void FastMemSet(char *, int, int);
 extern void AttachManipulator(char *, int, char *);
 extern void vec_random_direction(char *, float, float);
 extern void part_spawn_masked_debris_pal(char *, int, char *, float, float, float, float, int);
@@ -23,7 +23,7 @@ void armed_enemy_drop_held_and_reset_pal(char *self, int flag1, int flag2) {
         armed_enemy_release_held_object_pal(self, (TI128 *)vec);
     }
     if (*(unsigned char *)(state + 0x291) == 0) {
-        mem_clear(state + 0x290, 0, 0x40);
+        FastMemSet(state + 0x290, 0, 0x40);
         AttachManipulator(self, 3, state + 0x290);
         *(float *)(state + 0x2B0) = *(float *)(state + 0x2B4) = *(float *)(state + 0x2B8) = 0.0001f;
         *(unsigned char *)(state + 0x292) = 1;

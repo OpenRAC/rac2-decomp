@@ -9,7 +9,7 @@ extern float g_turret_bob_phase __attribute__((sda));
 extern float g_turret_bob_amount __attribute__((sda));
 
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void part_queue_ground_shadow(char *, float);
 extern void turret_turn_toward_target(char *);
 
@@ -25,7 +25,7 @@ void turret_update_bob_aim(char *moby) {
         phase = g_turret_bob_phase;
         phase = FastAddRotations(*(float *)(state + 0x1A0), phase * 0.000290888245f);
         *(float *)(state + 0x1A0) = phase;
-        phase = math_fast_sin_or_cos_b(phase);
+        phase = FastSin(phase);
         {
             float amount = g_turret_bob_amount;
             *(float *)(moby + 0x18) = *(float *)(moby + 0x18) + g_turret_bob_amplitude * phase;

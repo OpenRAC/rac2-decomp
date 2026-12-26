@@ -6,7 +6,7 @@ extern unsigned char *g_moby_array_base __attribute__((sda));
 extern void moby_set_state(char *, int, int);
 extern void part_spawn_masked_debris(char *, int, void *, unsigned char, float, float, float, float);
 extern int PlayMobySound(int, int, char *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 /* Waits until the two linked objects are gone, then plays a spark effect and removes itself. */
 void linked_pair_watcher_update(char *obj) {
@@ -36,7 +36,7 @@ void linked_pair_watcher_update(char *obj) {
         words.f[1] = 0.10000001f;
         part_spawn_masked_debris(obj, 1, &words, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, obj);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     default:
         return;

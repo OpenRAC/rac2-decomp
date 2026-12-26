@@ -4,7 +4,7 @@ typedef int TI16 __attribute__((mode(TI)));
 
 extern int PlayMobySound(int, int, u8 *);
 
-extern void moby_mark_spawned(u8 *object);
+extern void DeleteMoby(u8 *object);
 
 /* the steering constants of the homing shot */
 extern float g_homing_shot_turn_a __attribute__((sda));
@@ -46,7 +46,7 @@ typedef struct {
     s32 f20;
 } L22Rec;
 
-extern void cam_compute_view_direction(void *, void *, s32);
+extern void gravity_get_up_direction(void *, void *, s32);
 
 extern float ApproachValue(float *, float, float);
 
@@ -78,7 +78,7 @@ extern void vec_random_direction(void *, float, float);
 
 extern s32 CollLine(void *, void *, s32, s32, void *);
 
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 
 extern void SpawnExplosionEffects(u8 *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           float, float, float, float, float, float, float);
@@ -114,7 +114,7 @@ void homing_l22_shot_update(u8 *moby) {
 
     *(u16 *)(moby + 0x34) &= 0xFFBE;
     pvars = *(u8 **)(moby + 0x68);
-    cam_compute_view_direction(moby + 0x10, up, 0);
+    gravity_get_up_direction(moby + 0x10, up, 0);
     ApproachValue((float *)(pvars + 0x1C), 2.3333335f, 0.055555556f);
     vec_scale_to_length(vel, moby + 0xC0, *(float *)(pvars + 0x1C));
     vec_scale_to_length(unit_up, up, 1.0f);
@@ -159,7 +159,7 @@ void homing_l22_shot_update(u8 *moby) {
     qcopy(a, moby + 0x10);
     FastVecAdd(moby + 0x10, moby + 0x10, vel);
     if (*(float *)(moby + 0x10) < 0.0f || *(float *)(moby + 0x14) < 0.0f || *(float *)(moby + 0x18) < 0.0f) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     damage.source = moby;
@@ -192,14 +192,14 @@ void homing_l22_shot_update(u8 *moby) {
         if (played_special_sound == 0) {
             PlayMobySound(0, 0, moby);
         }
-    } else if (math_fast_float_d(pvars + 0x14) != 0) {
-        moby_mark_spawned(moby);
+    } else if (fast_dec_word_timer(pvars + 0x14) != 0) {
+        DeleteMoby(moby);
         return;
     }
     if (moby[0xBC] != 0) {
         SpawnExplosionEffects(moby, g_effect_position_params, 0, 2, 1, 4, -1, 0, 0, -1, 0, 0x810001,
                       0.0f, 0.0f, 1.5f, 1.0f, 9.0f, 1.0f, 15.0f);
         coll_process_hit(moby + 0x10, 0, *(s32 *)(pvars + 0x10), &damage, 2.0f);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }

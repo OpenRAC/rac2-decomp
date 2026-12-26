@@ -37,7 +37,7 @@ extern void hero_clear_tracked_slots(void);
 extern void FastVecSub(void *, void *, void *);
 extern void hero_build_relative_point(void *, int, float, float, float);
 extern void ref_L00_002B2CC8_0(int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int FloatToInt(float);
 extern void AdjustPlayerHealth(int);
 extern int hero_play_sound(int, int);
@@ -111,7 +111,7 @@ int hero_try_grab_object(int apply)
         }
         if ((g_hero_state.move_state == 1 || g_hero_state.move_state == 29 || g_hero_state.interrupted) &&
             !(SI(0x24) & 8)) {
-            other = part_find_owned_effect_slot(g_hero_state.moby, 1, 0);
+            other = moby_get_hit(g_hero_state.moby, 1, 0);
             if (other)
                 AdjustPlayerHealth(FloatToInt(*(float *)(other + 0x2c)));
             if (!g_hero_state.health)

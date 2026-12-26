@@ -6,8 +6,8 @@ extern int FloatToInt(float);
 extern float FastVecLength(void *);
 extern void FastVecScale(void *, void *, float);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void vec_random_direction(void *, float, float);
 extern void func_002A0F48(void *);
 
@@ -45,8 +45,8 @@ unsigned char *debris_spawn(unsigned char *parent, int kind, void *position, voi
             angle = math_random_angle();
             unit = 0.016666668f;
             speed = math_random_float_range(2.0f, 4.0f) * unit;
-            scratch[0] = math_fast_sin_or_cos_a(angle) * speed;
-            scratch[1] = math_fast_sin_or_cos_b(angle) * speed;
+            scratch[0] = FastCos(angle) * speed;
+            scratch[1] = FastSin(angle) * speed;
             scratch[2] = 0.0f;
             scratch[2] = math_random_float_range(5.0f, 8.0f) * unit;
             qcopy(debris_vars, scratch);

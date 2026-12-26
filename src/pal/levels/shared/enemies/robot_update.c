@@ -15,17 +15,17 @@ extern u32 g_path_table[];
 extern char g_str_robot_debug[];
 
 extern int group_enemy_init_update_pal(char *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int moby_step_at_own_position_factor_pal(char *object, float factor);
 extern int flag_set_second_pending(char *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern float vec_distance_xy(void *, void *);
-extern void *part_find_owned_effect_slot(void *, u32, s32);
+extern void *moby_get_hit(void *, u32, s32);
 extern int moby_dispatch_action_by_kind(char *, char *);
 extern int PlayMobySound(int, int, char *);
 extern void group_destroy_attached_parts(char *, char *);
@@ -49,7 +49,7 @@ extern float math_step_value_toward_target(void *, void *, float, float, float, 
 extern void STUB_printf(const char *, ...);
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecSub(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_length_xy(void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern float fast_vec_dist(void *, void *);
@@ -73,7 +73,7 @@ void robot_l02_update_pal(char *self)
     char *vars = *(char **)(self + 0x68);
 
     if (group_enemy_init_update_pal(self) != 0) {
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
 
@@ -112,7 +112,7 @@ void robot_l02_update_pal(char *self)
         if (flag_set_second_pending(self) != 0)
             moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         if (*(int *)(vars + 0x258) == 1 && *(int *)(vars + 0x294) != 0 && g_current_game_mode != 2) {
-            if (math_fast_float_d(vars + 0x2D0) != 0) {
+            if (fast_dec_word_timer(vars + 0x2D0) != 0) {
                 moby_set_state(self, 0xB, 4);
                 if (*(u8 *)(self + 0x42) == 0) {
                     if (*(u8 *)(self + 0x43) != 1)
@@ -150,7 +150,7 @@ void robot_l02_update_pal(char *self)
             moby_set_controller_speed_limits(self, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         *(int *)(self + 0x98) = 0;
         if (*(int *)(vars + 0x258) == 1 && *(int *)(vars + 0x294) != 0 && *(int *)(vars + 0x2E4) == 0) {
-            if (math_fast_float_d(vars + 0x2D0) != 0) {
+            if (fast_dec_word_timer(vars + 0x2D0) != 0) {
                 moby_set_state(self, 5, -1);
                 if (*(u8 *)(self + 0x43) != 0x19)
                     anim_start_blended_pal(self, 0x19, 0, 3);
@@ -163,7 +163,7 @@ void robot_l02_update_pal(char *self)
                 anim_start_blended_pal(self, 0x19, 0, 3);
             *(int *)(vars + 0x2E4) = 1;
         }
-        hit = part_find_owned_effect_slot(*(char **)(vars + 0x2E0), 0x10000, 0);
+        hit = moby_get_hit(*(char **)(vars + 0x2E0), 0x10000, 0);
         if (hit != 0 && *(s16 *)(vars + 0x26) <= 0) {
             *(float *)(vars + 0x20) -= *(float *)(hit + 0x2C);
             *(u8 *)(*(char **)(vars + 0x2E0) + 0xA8) = 0xFF;
@@ -222,7 +222,7 @@ void robot_l02_update_pal(char *self)
             group_destroy_attached_parts(self, vars + 0x2A0);
             child = *(char **)(vars + 0x2E0);
             if (child != 0 && *(s16 *)(child + 0xAA) == 0xAB7)
-                moby_mark_spawned(child);
+                DeleteMoby(child);
             *(Quadword *)v = 0;
             v[2] = 0.75f;
             matrix_mul_vec3(v, v, self + 0xC0);
@@ -236,7 +236,7 @@ void robot_l02_update_pal(char *self)
             part_spawn_masked_debris_pal(self, 0x3F8, w, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
 
             SetDeathBits_pal(self, 0, 3);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         if (flags & 2) {
@@ -263,7 +263,7 @@ void robot_l02_update_pal(char *self)
             group_destroy_attached_parts(self, vars + 0x2A0);
             part_spawn_explosion_with_sparks_pal(self, self + 0x10, 0.5f, 13.0f, -1);
             SetDeathBits_pal(self, 0, 3);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         v[0] = 0.0f;
@@ -280,7 +280,7 @@ void robot_l02_update_pal(char *self)
         break;
     case 2: {
         int anim;
-        math_fast_float_d(vars + 0x2D8);
+        fast_dec_word_timer(vars + 0x2D8);
         anim = *(u8 *)(self + 0x43);
         if (anim != 8 && anim != 2 && anim != 4 && anim != 8)
             anim_start_blended_pal(self, 8, 0, 0xC);
@@ -369,7 +369,7 @@ void robot_l02_update_pal(char *self)
             *(int *)(self + 0x98) = *(int *)(*(char **)(self + 0x24) + 0x10);
             child = *(char **)(vars + 0x2E0);
             if (*(s16 *)(child + 0xAA) == 0xAB7)
-                moby_mark_spawned(child);
+                DeleteMoby(child);
             *(float *)(vars + 0x30) = 0.5f;
             *(u16 *)(self + 0x34) |= 0x1000;
         }
@@ -411,7 +411,7 @@ void robot_l02_update_pal(char *self)
         break;
     case 9: {
         u8 anim;
-        math_fast_float_d(vars + 0x2D8);
+        fast_dec_word_timer(vars + 0x2D8);
         anim = *(u8 *)(self + 0x43);
         if (anim != 0xB && anim != 6 && anim != 7 && anim != 0xB)
             anim_start_blended_pal(self, 0xB, 0, 0xC);
@@ -439,8 +439,8 @@ void robot_l02_update_pal(char *self)
         qcopy(v, vars + 0x300);
         v[2] -= 3.0f;
         FastVecSub(w, v, self + 0x10);
-        *(float *)(self + 0xF8) = mat_fast_helper_a(w[0], w[1]);
-        *(float *)(self + 0xF4) = mat_fast_helper_a(vec_length_xy(w), w[2]);
+        *(float *)(self + 0xF8) = fast_arc_tan(w[0], w[1]);
+        *(float *)(self + 0xF4) = fast_arc_tan(vec_length_xy(w), w[2]);
         euler_rotation_basis(self + 0xC0, self + 0xF0);
         vec_spring_to_target(self + 0x10, v, vars + 0x280, 0.020000001f, 0.0f, 0.40000004f);
         if (fast_vec_dist(self + 0x10, v) < 0.4f) {
@@ -465,7 +465,7 @@ void robot_l02_update_pal(char *self)
                 *(int *)(vars + 0x2F8) = -1;
         } else if (vec_distance_xy(self + 0x10, *(char **)(vars + 0x240) + 0x10) < 2.8f
                    && FastDiffRots(*(float *)(self + 0xF8),
-                                    mat_fast_helper_a(*(float *)(vars + 0x230) - *(float *)(self + 0x10),
+                                    fast_arc_tan(*(float *)(vars + 0x230) - *(float *)(self + 0x10),
                                                   *(float *)(vars + 0x234) - *(float *)(self + 0x14))) < 0.20943953f) {
             moby_set_state(self, 0xD, -1);
             if (*(u8 *)(self + 0x43) != 0x1B)
@@ -480,7 +480,7 @@ void robot_l02_update_pal(char *self)
         } else {
             char *target = *(char **)(vars + 0x240);
             moby_step_controller_pal(self, self + 0x10,
-                          mat_fast_helper_a(*(float *)(target + 0x10) - *(float *)(self + 0x10),
+                          fast_arc_tan(*(float *)(target + 0x10) - *(float *)(self + 0x10),
                                         *(float *)(target + 0x14) - *(float *)(self + 0x14)));
         }
         if (vec_distance_xy(self + 0x10, *(char **)(vars + 0x240) + 0x10) > 5.0f && *(u8 *)(self + 0x42) == 8) {

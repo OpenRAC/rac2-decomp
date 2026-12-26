@@ -2,7 +2,7 @@
 #include "common.h"
 
 extern void *CreateMoby(int id);
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 extern float vec_length_xy(char *a);
 extern int g_child_slot_used[];
 extern int g_child_slot_light_ids[];
@@ -31,9 +31,9 @@ char *moby_spawn_child_in_slot(char *object, char *direction, char *position, in
         *(float *)(child_vars + 0x40) = speed;
         *(int *)(child_vars + 0x48) = index;
         *(int *)(child_vars + 0x4C) = -1;
-        *(float *)(child + 0xF8) = mat_fast_helper_a(*(float *)direction, *(float *)(direction + 4));
+        *(float *)(child + 0xF8) = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
         flat_length = vec_length_xy(direction);
-        *(float *)(child + 0xF4) = -mat_fast_helper_a(flat_length, *(float *)(direction + 8));
+        *(float *)(child + 0xF4) = -fast_arc_tan(flat_length, *(float *)(direction + 8));
         g_child_slot_light_ids[index] = -1;
     }
     return child;

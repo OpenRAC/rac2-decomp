@@ -9,7 +9,7 @@ extern float g_ship_aim_length __attribute__((sda)), g_ship_muzzle_speed __attri
 extern unsigned short g_ship_shot_var_half_a __attribute__((sda)),g_ship_shot_var_half_b __attribute__((sda)),g_ship_shot_var_half_c __attribute__((sda));
 extern int g_ship_shot_var_word_a __attribute__((sda)),g_ship_shot_var_word_b __attribute__((sda)),g_ship_shot_voice_id __attribute__((sda));
 extern float g_ship_muzzle_left_offset __attribute__((sda)),g_ship_muzzle_right_offset __attribute__((sda)),g_ship_muzzle_left_alt_offset __attribute__((sda)),g_ship_muzzle_right_alt_offset __attribute__((sda));
-extern int FastDecTimer(void *),math_fast_float_d(void *),slot_find_active_in_chain(int);
+extern int FastDecTimer(void *),fast_dec_word_timer(void *),slot_find_active_in_chain(int);
 extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float),matrix_mul_vec3(void *,void *,void *),FastVecScale(void *,void *,float);
 /* The sound call and the four spawners below return a value this function ignores. Declaring them
    void changes the code: their call_value is what ends the zero register's dependence on the later
@@ -121,7 +121,7 @@ void UpdateShipWeapons(char *moby, char *driver)
 
     {
         int slot = slot_find_active_in_chain(2);
-        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && math_fast_float_d(vars + 0x20c)
+        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && fast_dec_word_timer(vars + 0x20c)
             && (g_pad_pressed_flags[0] & 0x20)) {
             slot_subtract_value_clamped(2, 1);
             aim.q = 0;
@@ -152,7 +152,7 @@ void UpdateShipWeapons(char *moby, char *driver)
 
     {
         int slot = slot_find_active_in_chain(4);
-        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && math_fast_float_d(vars + 0x210)
+        if (slot >= 0 && g_spawn_entry_table[slot].ammo != 0 && fast_dec_word_timer(vars + 0x210)
             && (g_pad_pressed_flags[0] & 0x20)) {
             slot_subtract_value_clamped(4, 1);
             aim.q = 0;
@@ -174,7 +174,7 @@ void UpdateShipWeapons(char *moby, char *driver)
             g_ship_shot_voice_id = snd_play_from_class_bank(0x11, 4, moby, 0xfbf);
         if (++I(vars, 0x34) >= 8) {
             I(vars, 0x34) = 8;
-            math_fast_float_d(&g_spawn_entry_table[index].ammo);
+            fast_dec_word_timer(&g_spawn_entry_table[index].ammo);
         }
     } else {
         if (g_ship_shot_voice_id != -1) {
@@ -183,7 +183,7 @@ void UpdateShipWeapons(char *moby, char *driver)
                 snd_stop_voice(g_ship_shot_voice_id);
         }
         g_ship_shot_voice_id = -1;
-        math_fast_float_d(vars + 0x34);
+        fast_dec_word_timer(vars + 0x34);
         if (I(vars, 0x34) == 0 && g_feltzin_mission_index % 3 == 0 && !(g_pad_pressed_flags[0] & 0x80)) {
             ++g_spawn_entry_table[index].ammo;
             if (g_spawn_entry_table[index].ammo > g_spawn_entry_table[index].maximum)
@@ -191,6 +191,6 @@ void UpdateShipWeapons(char *moby, char *driver)
         }
     }
 
-    if (!math_fast_float_d(vars + 0x218))
+    if (!fast_dec_word_timer(vars + 0x218))
         I(vars, 0x214) = actuator_play_waves(g_ship_l05_rumble_waves);
 }

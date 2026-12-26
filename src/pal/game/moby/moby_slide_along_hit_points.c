@@ -22,7 +22,7 @@ extern void vec_scale_by_direction(OozlaAppendObject164 *, float *, const float 
 extern void lerp_vector(float *out, float *a, float *b, float t);
 extern void vec_scale_to_length(float *out, float *in, float s);
 extern void FastVecCross(float *out, float *a, float *b);
-extern void cam_compute_view_direction(float *a, float *b, int c);
+extern void gravity_get_up_direction(float *a, float *b, int c);
 extern void quaternion_to_rotation_basis(float *a, float *b);
 extern void multiply_matrix3x3(float *a, float *b, float *c);
 extern void coll_clamp_movement_vector_pal(char *o, float *p, float *v);
@@ -51,7 +51,7 @@ void moby_slide_along_hit_points_pal(char *o)
         w = (float *)(o + 0xC0);
     }
     matrix_mul_vec3(c, a, w);
-    cam_compute_view_direction((float *)(o + 0x10), d, 1);
+    gravity_get_up_direction((float *)(o + 0x10), d, 1);
     FastVecSub(e, a, (float *)(m + 0x20));
     matrix_mul_vec3(e, e, w);
     vec_scale_to_length(e, e, 1.0f);

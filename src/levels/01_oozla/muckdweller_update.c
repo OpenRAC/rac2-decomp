@@ -22,9 +22,9 @@ extern void SetDeathBits(void *, s32, s32);
 extern f32 math_fabs(f32);
 extern f32 FastVecLength(void *);
 extern f32 vec_distance_xy(void *, void *);
-extern f32 mat_fast_helper_a(f32, f32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 fast_arc_tan(f32, f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern f32 moby_get_anim_value(void *);
 extern f32 math_random_signed_float_range(f32, f32);
 extern f32 coll_probe_ground_height_below(void *, s32, f32);
@@ -112,7 +112,7 @@ void muckdweller_update(u8 *obj)
         f32 distance;
 
         FastVecAdd(obj + 0x10, obj + 0x10, state + 0x190);
-        MobySpringTurn(obj, mat_fast_helper_a(F(state, 0x2E0) - F(obj, 0x10), F(state, 0x2E4) - F(obj, 0x14)),
+        MobySpringTurn(obj, fast_arc_tan(F(state, 0x2E0) - F(obj, 0x10), F(state, 0x2E4) - F(obj, 0x14)),
                       F(state, 0x1D4), F(state, 0x1E4), F(state, 0x1DC) * 2, state + 0x274);
         F(state, 0x198) -= 0.005f;
         if (F(state, 0x198) <= 0 && math_fabs(F(obj, 0x18) - F(state, 0x398)) < -F(state, 0x198)) {
@@ -232,7 +232,7 @@ void muckdweller_update(u8 *obj)
             }
             break;
         case 5:
-            MobySpringTurn(obj, mat_fast_helper_a(F(state, 0x2E0) - F(obj, 0x10), F(state, 0x2E4) - F(obj, 0x14)),
+            MobySpringTurn(obj, fast_arc_tan(F(state, 0x2E0) - F(obj, 0x10), F(state, 0x2E4) - F(obj, 0x14)),
                           F(state, 0x1D4) * 2, F(state, 0x1E4), F(state, 0x1DC) * 2, state + 0x274);
             if (obj[0x60] & 2) {
                 if (obj[0x43] != 7)
@@ -248,7 +248,7 @@ void muckdweller_update(u8 *obj)
 
         distance = moby_get_anim_value(obj);
         target = *(u8 **)(state + 0x2F0);
-        math_approach_target_with_direction_mode(obj + 0xF8, mat_fast_helper_a(F(target, 0x10) - F(obj, 0x10), F(target, 0x14) - F(obj, 0x14)),
+        math_approach_target_with_direction_mode(obj + 0xF8, fast_arc_tan(F(target, 0x10) - F(obj, 0x10), F(target, 0x14) - F(obj, 0x14)),
                       F(state, 0x1D4), F(state, 0x1D8), F(state, 0x1DC), state + 0x274, 0);
         if (obj[0x42] == 8 && distance >= 18 && distance <= 23) {
             F(obj, 0x48) = 0.4f;
@@ -259,8 +259,8 @@ void muckdweller_update(u8 *obj)
             muckdweller_fire_spit_shot(obj, 1);
         }
         if (obj[0x42] == 8 && distance >= 25) {
-            F(state, 0x380) = math_fast_sin_or_cos_a(F(obj, 0xF8)) * 3.25f;
-            F(state, 0x384) = math_fast_sin_or_cos_b(F(obj, 0xF8)) * 3.25f;
+            F(state, 0x380) = FastCos(F(obj, 0xF8)) * 3.25f;
+            F(state, 0x384) = FastSin(F(obj, 0xF8)) * 3.25f;
             I(state, 0x388) = 0;
             FastVecAdd(state + 0x380, state + 0x380, obj + 0x10);
             F(state, 0x388) = coll_probe_ground_height_below(state + 0x380, 0, 0.5f) + 0.025f;
@@ -317,8 +317,8 @@ void muckdweller_update(u8 *obj)
             v = pos;
             matrix_mul_vec3(v, v, inverse);
         }
-        angle = mat_fast_helper_a(pos[2], pos[0]);
-        pitch = -mat_fast_helper_a(pos[2], pos[1]);
+        angle = fast_arc_tan(pos[2], pos[0]);
+        pitch = -fast_arc_tan(pos[2], pos[1]);
         if (angle > 0.69813179969787597656f)
             angle = 0.69813179969787597656f;
         else if (angle < -0.69813179969787597656f)

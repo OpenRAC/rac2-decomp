@@ -5,7 +5,7 @@ typedef unsigned char u8;
 typedef signed int s32;
 typedef float f32;
 extern u8 *cam_alloc_override_slot_pal(s32 a0);
-extern f32 mat_fast_helper_a(f32 a, f32 b);
+extern f32 fast_arc_tan(f32 a, f32 b);
 extern f32 FastAddRotations(f32 a, f32 b);
 extern f32 fast_subtract_rotations(f32 a, f32 b);
 extern f32 math_approach_target_with_direction_mode(void *a0, void *a1, f32 a3, f32 a4, f32 a5, f32 a6, void *a2);
@@ -42,14 +42,14 @@ void endako_boss_ease_view_angle_pal(u8 *entity) {
     arg_a = *(f32 *)(entity + 0x10) - g_hero_state.x;
     arg_b = *(f32 *)(entity + 0x14) - g_hero_state.y;
     parts = *(u8 **)(g_endako_boss_state_ptr + 0x70);
-    first = mat_fast_helper_a(arg_a, arg_b);
+    first = fast_arc_tan(arg_a, arg_b);
     /* The base moves on between the two reads: combine cannot then fold the
      * second read's address, so retail's addiu and based load remain. */
     { f32 *rot = (f32 *)(parts + 0x160);
     arg_a = rot[0];
     parts += 0x1C0;
     arg_b = rot[1]; }
-    angle = mat_fast_helper_a(arg_a, arg_b);
+    angle = fast_arc_tan(arg_a, arg_b);
 
     arg_b = 3.14159274f;
     angle = FastAddRotations(angle, arg_b);

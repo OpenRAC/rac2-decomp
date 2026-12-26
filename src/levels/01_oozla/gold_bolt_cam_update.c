@@ -3,7 +3,7 @@ typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword whole; float f[4]; } Vector;
 extern float moby_get_anim_value(char *);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 extern void lerp_vector(void *, void *, void *, float);
 extern void object_copy_vector_to_selected(void *), cam_set_state_rotation(void *);
@@ -23,8 +23,8 @@ void gold_bolt_cam_update(char *object)
     weight = value * 0.0058823530562222003937f;
     if (state[1] == -1 || state[2] == -1) {
         heading = FastAddRotations(weight * 0.69813179969787597656f - 0.34906589984893798828f, g_hero_state.heading);
-        position.f[0] = math_fast_sin_or_cos_a(heading) * 5.0f;
-        position.f[1] = math_fast_sin_or_cos_b(heading) * 5.0f;
+        position.f[0] = FastCos(heading) * 5.0f;
+        position.f[1] = FastSin(heading) * 5.0f;
         position.f[2] = 0;
         FastVecAdd(&position, &position, &g_hero_state.position);
         position.f[2] += 1.0f;

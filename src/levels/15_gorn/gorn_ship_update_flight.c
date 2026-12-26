@@ -3,7 +3,7 @@
 typedef int GornQuad __attribute__((mode(TI)));
 extern char *g_path_l15_table[];
 extern char *moby_get_motion_data(unsigned char *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -30,7 +30,7 @@ extern int moby_process_collision_hit(void *, int, int, int);
 extern int follower_has_reached_target(void *);
 extern void follower_set_state(void *, int);
 extern void moby_update_movement_state(void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void snd_stop_voice(int);
 extern void mat_get_euler_angles(void *, void *);
@@ -55,7 +55,7 @@ void gorn_ship_update_flight(char *object, int flag) {
     owner = (GornOwner *)moby_get_motion_data((unsigned char *)object);
     owner->flag11C = 1;
     owner->target = g_moby_base + (*(int *)(vars + 0x260) << 8);
-    if (math_fast_float_d(vars + 0x444)) {
+    if (fast_dec_word_timer(vars + 0x444)) {
         *(int *)(vars + 0x444) = 300;
         for (i = *(int *)(vars + 0x440) * 3; i < *(int *)(vars + 0x440) * 3 + 3; i++) {
             qcopy_nc(point, g_ship_route_points + i * 16);
@@ -97,11 +97,11 @@ void gorn_ship_update_flight(char *object, int flag) {
     moby_update_movement_state(object);
     qcopy_nc(point, object + 0x10);
     point[3] = *(float *)(object + 0xC) * 0.0009765599970705807f;
-    if (math_fast_helper_a(point, 100.0f) != -1 &&
+    if (fast_bsphere_check(point, 100.0f) != -1 &&
         CollLine(object + 0x10, owner->target + 0x10, 0, object, 0) &&
         g_line_hit_result[0] && *(short *)(g_line_hit_result[0] + 0xAA) == *(short *)(owner->target + 0xAA))
         gorn_path_mover_fire_shots(object);
-    if (math_fast_helper_a(point, 192.0f) != -1 && (unsigned char)object[0x20] != 2)
+    if (fast_bsphere_check(point, 192.0f) != -1 && (unsigned char)object[0x20] != 2)
         part_l15_spawn_exhaust(object);
     if (!flag && moby_process_collision_hit(object, 1, 1, 1)) {
         object[0x20] = 6;

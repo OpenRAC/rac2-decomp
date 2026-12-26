@@ -19,7 +19,7 @@ extern void water_fill_grid_points(void *);
 extern void water_scroll_texture_coords(void *);
 extern u64 GetEffectTextureDescriptor(int);
 extern void water_cull_and_submit_tile(void *,int,int);
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern union { u32 *words; char *bytes; } g_water_dma_packet_ptr MACRO_ADDR;
 extern int g_water_color_a __attribute__((sda));
 extern int g_water_color_b __attribute__((sda));
@@ -115,11 +115,11 @@ void render_water_grids(WaterGrid *water_grid, s32 count) {
         near_bits = 0;
         far_bits = 0;
         for (j = 0; j < 4; j++) {
-            FastVecSub(near_clip, corners[j], g_tether_zero_vec);
+            FastVecSub(near_clip, corners[j], g_camera_l04_position);
             FastVecScale(far_clip, near_clip, 1024.0f);
             FastVecScale(near_clip, near_clip, 1024.0f);
-            transform_vector(far_clip, far_clip, g_tether_zero_vec - 0x80);
-            transform_vector(near_clip, near_clip, g_tether_zero_vec - 0x40);
+            transform_vector(far_clip, far_clip, g_camera_l04_position - 0x80);
+            transform_vector(near_clip, near_clip, g_camera_l04_position - 0x40);
             far_bits = (far_bits << 8) | is_vector_outside_clip(far_clip);
             near_bits = (near_bits << 8) | is_vector_outside_clip(near_clip);
         }

@@ -13,9 +13,9 @@ extern void anim_start_blended(void *, int, int, int);
 extern void gfx_start_color_fade(void *, void *);
 extern int g_tether_l05_active_flag;
 extern float vec_get_vertical_offset(void *, void *, int);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_scale_to_length(void *, void *, float);
-extern void vec_pack_direction(void *, void *);
+extern void vec_pack_to_word(void *, void *);
 extern float FastVecDot(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
@@ -23,8 +23,8 @@ extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int moby_steer_toward_nearby(void *, void *, void *, float, float, float);
 extern float vec_length_xy(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
-extern float mat_fast_helper_a(float, float);
+extern void vec_set_length_xy(void *, void *, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 
 /* Select a reaction animation and initialize its velocity and timers. */
@@ -136,9 +136,9 @@ update:
         length = vec_get_vertical_offset(object, vector, 0);
         if (length < 1.0f)
             length = 1.0f;
-        cam_compute_view_direction(object + 0x10, forward, 0);
+        gravity_get_up_direction(object + 0x10, forward, 0);
         vec_scale_to_length(backward, vector, -1.0f);
-        vec_pack_direction(backward, state + 0x64);
+        vec_pack_to_word(backward, state + 0x64);
         {
             float dot = FastVecDot(forward, vector);
             vec_scale_to_length(projected, forward, dot);
@@ -152,13 +152,13 @@ update:
     } else {
         moby_steer_toward_nearby(object, vector, vector, 5.0f, 0.7853982448577881f, 4.0f);
         if (vec_length_xy(vector) < 1.0f)
-            vec_fast_normalize_helper(vector, vector, 1.0f);
+            vec_set_length_xy(vector, vector, 1.0f);
         if (vector[2] < 1.0f)
             vector[2] = 1.0f;
         F(state, 0x80) = vector[0] * horizontal;
         F(state, 0x84) = vector[1] * horizontal;
         F(state, 0x88) = vector[2] * vertical;
-        F(state, 0x64) = FastAddRotations(mat_fast_helper_a(vector[0], vector[1]), 3.14159f);
+        F(state, 0x64) = FastAddRotations(fast_arc_tan(vector[0], vector[1]), 3.14159f);
     }
     if (U(state, 0x76) && reaction < 4) {
         F(state, 0x4c) = 0.0f;

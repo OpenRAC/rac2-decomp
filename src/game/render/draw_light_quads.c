@@ -4,7 +4,7 @@ typedef float FVec4[4] __attribute__((aligned(16)));
 typedef struct { FVec4 v; } FRow;
 typedef struct { FRow pos; FRow dir; } LightRec;
 extern float g_quad_uv_rows __attribute__((sda));
-extern LightRec g_light_records[];
+extern LightRec g_ground_shadows[];
 extern int g_ground_shadow_count;
 extern long long GetEffectTextureDescriptor(int);
 extern void vec_scale_to_length(void *, void *, float);
@@ -33,16 +33,16 @@ void DrawLightQuads(void) {
         float size;
         int k;
 
-        qcopy(&dir, &g_light_records[i].dir);
+        qcopy(&dir, &g_ground_shadows[i].dir);
         vec_scale_to_length(&dir, &dir, 1.0f);
-        size = g_light_records[i].pos.v[3];
+        size = g_ground_shadows[i].pos.v[3];
         for (k = 0; k < 4; k++) {
             float corner_x = ((FRow *)&g_quad_uv_rows)[k].v[0];
             float dir_x = dir.v[0];
             float corner_y = ((FRow *)&g_quad_uv_rows)[k].v[1];
             float along = corner_x * dir_x + corner_y * dir.v[1];
 
-            qcopy(&corners[k], &g_light_records[i].pos);
+            qcopy(&corners[k], &g_ground_shadows[i].pos);
             corners[k].v[0] += (corner_x - dir_x * along) * size;
             corners[k].v[1] += (corner_y - dir.v[1] * along) * size;
             corners[k].v[2] -= dir.v[2] * along * size;

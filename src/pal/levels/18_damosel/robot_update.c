@@ -90,10 +90,10 @@ void robot_init_pal(u8 *object) {
 
 
 typedef int u128 __attribute__((mode(TI)));
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern void SetDeathBits_pal(char *, int, int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void FastVecAdd(void *, void *, void *);
 extern int coll_sweep_from_object(char *, void *, float, float, float, int, int, int, int);
 extern void gfx_add_draw_callback_third(void *, char *);
@@ -103,7 +103,7 @@ extern char g_robot_draw_callback[];
 void robot_handle_hits_pal(char *moby)
 {
     char *vars = *(char **)(moby + 0x68);
-    char *hit = part_find_owned_effect_slot(moby, 0x10000, 1);
+    char *hit = moby_get_hit(moby, 0x10000, 1);
     int old_state;
     float position[4] __attribute__((aligned(16)));
     float temp[4] __attribute__((aligned(16)));
@@ -122,7 +122,7 @@ void robot_handle_hits_pal(char *moby)
         *(unsigned char *)(moby + 0x94) = old_state;
     if (*(float *)(moby + 0x18) < 90.0f) {
         SetDeathBits_pal(moby, 0, 3);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     *(u128 *)zero = 0;

@@ -13,7 +13,7 @@ extern char *SpawnExplosion_pal(char *, f32, f32, s32, s32, s32, s32, s32, s32, 
 extern int coll_sweep_from_object(char *, char *, f32, f32, u32, s32, s32, s32, f32);
 extern s32 flag_set_first_pending(char *);
 extern f32 ApproachValue(f32 *, f32, f32);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void SweepAndDrawRibbonRing(char *);
 extern void gfx_add_draw_callback_first(void (*)(char *), char *);
 
@@ -41,7 +41,7 @@ void fragment_shockwave_update_pal(char *self) {
         char *position = self + 16;
         SpawnExplosion_pal(position, 1.0f, 20.0f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, 0);
         coll_sweep_from_object(self, position, 2.0f, 6.0f, 0x10001, 0, 1, 0, 1.0f);
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         break;
     }
     case 2:
@@ -61,7 +61,7 @@ void fragment_shockwave_update_pal(char *self) {
           *(f32 *)(vars + 0x2C) = radius;
         if (radius >= limit) ApproachValue((f32 *)(vars + 0x30), 0.0f, 0.080000006f);
         }
-        if (*(f32 *)(vars + 0x30) <= 0.0f) moby_mark_spawned(self);
+        if (*(f32 *)(vars + 0x30) <= 0.0f) DeleteMoby(self);
         else gfx_add_draw_callback_first(SweepAndDrawRibbonRing, self);
         break;
     }

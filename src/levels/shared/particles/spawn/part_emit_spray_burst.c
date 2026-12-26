@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* KEPT: built with -fno-gcse, which holds the two constants of the random offset in registers. */
@@ -11,14 +12,14 @@ extern Particle *part_spawn_ground_effect(void *position, int life, int color, i
 
 /* The names say "dist", "life", "left", "right" and "type"; they are speeds in units a second, sizes, two colours and
    the life in frames. */
-extern f32 g_spray_burst_arg __attribute__((sda)); /* the gravity */
+extern f32 g_spray_burst_gravity __attribute__((sda));
 extern f32 g_spray_burst_dist_min __attribute__((sda));
 extern f32 g_spray_burst_dist_max __attribute__((sda));
 extern f32 g_spray_burst_life_min __attribute__((sda));
 extern f32 g_spray_burst_life_max __attribute__((sda));
 extern int g_spray_ground_effect_left __attribute__((sda));
 extern int g_spray_ground_effect_right __attribute__((sda));
-extern int g_spray_ground_effect_type __attribute__((sda));
+extern int g_spray_ground_effect_life __attribute__((sda));
 
 /* Throws up count pairs of sparks, 40 to 88 degrees steep: a glow and a smaller one inside it that turns the other
    way. */
@@ -59,10 +60,10 @@ void part_emit_spray_burst(f32 *position, f32 *direction, int count)
             point[0] += math_random_signed_float_range(offset_min, offset_max);
             point[1] += math_random_signed_float_range(offset_min, offset_max);
             point[2] += math_random_signed_float_range(offset_min, offset_max);
-            part_spawn_ground_effect(point, g_spray_ground_effect_type, g_spray_ground_effect_left, 0, spin_side,
-                                     velocity, 0, size * 0.1f, size, g_spray_burst_arg);
-            part_spawn_ground_effect(point, g_spray_ground_effect_type, g_spray_ground_effect_right, 1, -spin_side,
-                                     velocity, 0, size * 0.07f, size * 0.7f, g_spray_burst_arg);
+            part_spawn_ground_effect(point, g_spray_ground_effect_life, g_spray_ground_effect_left, 0, spin_side,
+                                     velocity, 0, size * 0.1f, size, g_spray_burst_gravity);
+            part_spawn_ground_effect(point, g_spray_ground_effect_life, g_spray_ground_effect_right, 1, -spin_side,
+                                     velocity, 0, size * 0.07f, size * 0.7f, g_spray_burst_gravity);
         }
     }
 }

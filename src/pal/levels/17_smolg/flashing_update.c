@@ -32,7 +32,7 @@ typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern float g_burst_l17_speed_scale __attribute__((sda)), g_burst_jitter_scale __attribute__((sda));
 extern char g_sound_state[];
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_random_float_range(float, float);
 extern void euler_to_matrix(void *, void *);
 extern void vec_clear_128(void *);
@@ -60,7 +60,7 @@ void part_burst_update_pal(unsigned char *obj)
         break;
     case 1:
         *(int *)(state + 0x10) = -1;
-        if (math_fast_float_d(state + 0xC)) {
+        if (fast_dec_word_timer(state + 0xC)) {
             *(int *)(state + 0xC) = *(int *)(state + 4);
             obj[0x20] = 2;
         }
@@ -86,7 +86,7 @@ void part_burst_update_pal(unsigned char *obj)
             FastVecAdd(&position, &position, &step);
             part_spawn_scaled_smoke_pal(&position, &velocity, 0x40, obj, 0x80, 0x1FF);
         }
-        if (math_fast_float_d(state + 0xC)) {
+        if (fast_dec_word_timer(state + 0xC)) {
             int index;
             *(int *)(state + 0xC) = *(int *)(state + 8);
             obj[0x20] = 1;

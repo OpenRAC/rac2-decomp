@@ -11,7 +11,7 @@ extern void FastVecScale(char *local, void *value, float scale);
 extern void FastVecAdd(void *out, void *a, void *b);
 extern void moby_transform_joint_to_world(void *entity, int a, void *out);
 extern void FastVecSub(void *out, void *a, void *b);
-extern void mat_fast_helper_c(float *out, float *in);
+extern void invert_rotation_matrix(float *out, float *in);
 extern void matrix_mul_vec3(void *out, void *a, void *b);
 
 /* Aims the Megaturret at its locked target. Drops the target and goes idle when the target is gone. */
@@ -39,6 +39,6 @@ void megaturret_aim_at_target(char *object)
     }
     moby_transform_joint_to_world(object, 0, &vec[8]);
     FastVecSub(&vec[12], &vec[0], &vec[8]);
-    mat_fast_helper_c(&vec[16], (float *)(object + 0xC0));
+    invert_rotation_matrix(&vec[16], (float *)(object + 0xC0));
     matrix_mul_vec3(vars + 0x20, &vec[12], &vec[16]);
 }

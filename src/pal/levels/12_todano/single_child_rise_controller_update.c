@@ -4,9 +4,9 @@
 
 extern s32 linked_moby_is_finished(u8 *);
 extern void linked_moby_trigger_burst_pal(u8 *);
-extern s32 math_fast_float_d(s32 *);
+extern s32 fast_dec_word_timer(s32 *);
 extern void moby_set_state(u8 *, u8, s32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern u8 *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32,
                           f32, f32, s32, s32, s32, void *);
 extern void vec_scale_to_length(f32 *, void *, f32);
@@ -99,7 +99,7 @@ void single_child_rise_controller_update_pal(Actor *self)
 
     }
     case 2:
-        if (math_fast_float_d(&vars->fC) != 0)
+        if (fast_dec_word_timer(&vars->fC) != 0)
             return;
         moby_set_state((u8 *)self, 3, -1);
         vars->fC = (((int)(g_rise_controller_duration) * 5 + 2) / 6);
@@ -108,7 +108,7 @@ void single_child_rise_controller_update_pal(Actor *self)
     case 3: {
         u16 object_id;
 
-        if (math_fast_float_d(&vars->fC) != 0) {
+        if (fast_dec_word_timer(&vars->fC) != 0) {
             u8 *child = (u8 *)g_moby_list_start + (vars->f0 << 8);
             f32 push_vec[4];
 
@@ -121,7 +121,7 @@ void single_child_rise_controller_update_pal(Actor *self)
             part_spawn_masked_debris_pal(3.0f, 6.0f, 3.0f, 6.0f, (char *)self, 0x3F, push_vec, 0xFF);
             if (vars->f0 != -1) {
                 ((Actor *)g_moby_list_start)[vars->f0].f34 &= 0xEFFF;
-                moby_mark_spawned(g_moby_list_start + (vars->f0 << 8));
+                DeleteMoby(g_moby_list_start + (vars->f0 << 8));
             }
         object_id = self->fB2;
         if (object_id & 1) {
@@ -134,7 +134,7 @@ void single_child_rise_controller_update_pal(Actor *self)
                 *cell += 1;
         }
 Destroy:
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         } else if (vars->fC == (((int)(g_rise_controller_duration / 2) * 5 + 2) / 6)) {
             if (vars->f0 != -1)
                 ((Actor *)g_moby_list_start)[vars->f0].f20 = 4;
@@ -155,7 +155,7 @@ Destroy:
             if ((*cell & 7) != 7)
                 *cell += 1;
         }
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
     }

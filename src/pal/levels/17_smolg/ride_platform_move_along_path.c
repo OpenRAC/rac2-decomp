@@ -19,7 +19,7 @@ extern float vec_length_xy(void *);
 extern float ApproachValue(void *,float,float);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float math_approach_target_with_direction_mode(void *,float,void *,int,float,float,float);
 extern float func_002AAA00_yaw(void *,float,void *,float,float,float,int) __asm__("func_002AAA00");
 extern int snd_is_voice_playing_for_owner(void *,int);
@@ -48,11 +48,11 @@ int ride_platform_move_along_path_pal(char *object,int path_index,int *sound)
     else ApproachValue(state+0x90,g_platform_move_speed*0.020000001f,deceleration);
     vec_scale_to_length(&delta,&delta,*(float *)(state+0x90));
     FastVecAdd(object+16,&delta,object+16);
-    pitch=-mat_fast_helper_a(vec_length_xy(&delta),delta.f[2]);
+    pitch=-fast_arc_tan(vec_length_xy(&delta),delta.f[2]);
     if(pitch>0.261799425f) pitch=0.261799425f;
     else if(pitch< -0.261799425f) pitch= -0.261799425f;
     math_approach_target_with_direction_mode(object+0xf4,pitch,state+0x9c,0,g_platform_stop_angle_rate*6.981318e-06f,g_platform_stop_angle_rate*6.981318e-06f,0.25132746f);
-    func_002AAA00_yaw(object+0xf8,mat_fast_helper_a(target.f[0]-*(float *)(object+16),target.f[1]-*(float *)(object+20)),state+0x98,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
+    func_002AAA00_yaw(object+0xf8,fast_arc_tan(target.f[0]-*(float *)(object+16),target.f[1]-*(float *)(object+20)),state+0x98,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
     math_approach_target_with_direction_mode(object+0xf0,*(float *)(state+0x98)* *(float *)(state+0x90)*g_platform_turn_scale,state+0xa0,0,g_platform_turn_rate*6.981318e-06f,g_platform_turn_rate*6.981318e-06f,0.25132746f);
     if(!complete) {
         if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_l17_sound_flag_2[0]!=255)
@@ -89,11 +89,11 @@ int platform_move_along_path_with_sound_pal(char *object,int path_index,int *sou
     else ApproachValue(state+0x90,g_platform_move_speed*0.020000001f,deceleration);
     vec_scale_to_length(&delta,&delta,*(float *)(state+0x90));
     FastVecAdd(object+16,&delta,object+16);
-    pitch=-mat_fast_helper_a(vec_length_xy(&delta),delta.f[2]);
+    pitch=-fast_arc_tan(vec_length_xy(&delta),delta.f[2]);
     if(pitch>0.261799425f) pitch=0.261799425f;
     else if(pitch< -0.261799425f) pitch= -0.261799425f;
     math_approach_target_with_direction_mode(object+0xf4,pitch,state+0x9c,0,g_platform_stop_angle_rate*6.981318e-06f,g_platform_stop_angle_rate*6.981318e-06f,0.25132746f);
-    func_002AAA00_yaw(object+0xf8,mat_fast_helper_a(target.f[0]-*(float *)(object+16),target.f[1]-*(float *)(object+20)),state+0x98,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
+    func_002AAA00_yaw(object+0xf8,fast_arc_tan(target.f[0]-*(float *)(object+16),target.f[1]-*(float *)(object+20)),state+0x98,g_platform_yaw_rate*6.981318e-06f,g_platform_yaw_rate*6.981318e-06f,0.25132746f,0);
     math_approach_target_with_direction_mode(object+0xf0,*(float *)(state+0x98)* *(float *)(state+0x90)*g_platform_turn_scale,state+0xa0,0,g_platform_turn_rate*6.981318e-06f,g_platform_turn_rate*6.981318e-06f,0.25132746f);
     if(!complete) {
         if(!snd_is_voice_playing_for_owner(object,*sound) && g_platform_l17_sound_flag_2[0]!=255)

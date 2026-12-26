@@ -28,7 +28,7 @@ extern char *g_route_path_table[];
 extern u32 FastDecTimer(u8 *);
 extern int FloatToInt(float);
 extern float FastVecDot(void *, void *);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
 extern f32 math_approach_with_velocity(f32 *position, f32 target, f32 *velocity,
@@ -52,7 +52,7 @@ extern s32 GetFirstMobyInGroup(u32 *out, s32 kind, s32 arg2, s32 arg3);
 extern s32 GetNextMobyInGroup(u32 *out, u32 value, s32 arg2, s32 arg3);
 extern f32 FastVecDot(void *a, void *b);
 extern f32 square_root(f32 x);
-extern f32 mat_fast_helper_a(f32 a, f32 b);
+extern f32 fast_arc_tan(f32 a, f32 b);
 extern s32 func_001163B0(void);
 extern u8 *g_part_tex_joint_follow[];
 extern s32 FloatToInt(f32);
@@ -126,7 +126,7 @@ void water_update_controller_pal(char *moby) {
     }
     half = (WFLOAT(vars, 0) - WFLOAT(vars, 4)) * 0.5f;
     WFLOAT(WPTR(moby, 0x28), 0x18) =
-        WFLOAT(vars, 4) + (math_fast_sin_or_cos_a(WFLOAT(vars, 8)) * half + half);
+        WFLOAT(vars, 4) + (FastCos(WFLOAT(vars, 8)) * half + half);
     if (RIPPLE_HERO.unk_229C != 20 && RIPPLE_HERO.unk_229C != 25 &&
         RIPPLE_HERO.unk_2294 != 0x39 && RIPPLE_HERO.unk_2294 != 0x78 &&
         RIPPLE_HERO.unk_2294 != 0x79)

@@ -18,8 +18,8 @@ extern float FastVecDot(void *, void *);
 extern void hero_start_loader_state(int);
 extern int flag_set_first_pending(void *);
 extern float ApproachValue(void *, float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void hero_reset_position_and_direction(void *, void *, int, int);
 extern void cam_reset_entry(int);
@@ -137,8 +137,8 @@ void tube_start_update_us2(char *moby)
         g_hero_state.interactionLock=1;
         ApproachValue(vars+0x1C,1.57079649f,0.104719773f);
         g_hero_state.transform=1;
-        g_hero_state.scale[0]=g_hero_state.scale[1]=1.0f-math_fast_sin_or_cos_b(F(vars,0x1C));
-        g_hero_state.scale[2]=2.0f-math_fast_sin_or_cos_a(F(vars,0x1C));
+        g_hero_state.scale[0]=g_hero_state.scale[1]=1.0f-FastSin(F(vars,0x1C));
+        g_hero_state.scale[2]=2.0f-FastCos(F(vars,0x1C));
         if (H(moby,0x96)==0x30) {
             qcopy(pos,g_linked_effect_records+I(vars,0)*128+0x30);
             pos[2]=coll_probe_ground_height_below(pos,0,0.5f);
@@ -152,8 +152,8 @@ void tube_start_update_us2(char *moby)
         if (flag_set_first_pending(moby) && I(vars,0xC)) g_tube_start_flags[0]=1;
         ApproachValue(vars+0x1C,0.0f,0.104719773f);
         g_hero_state.transform=1;
-        g_hero_state.scale[0]=g_hero_state.scale[1]=1.0f-math_fast_sin_or_cos_b(F(vars,0x1C));
-        g_hero_state.scale[2]=2.0f-math_fast_sin_or_cos_a(F(vars,0x1C));
+        g_hero_state.scale[0]=g_hero_state.scale[1]=1.0f-FastSin(F(vars,0x1C));
+        g_hero_state.scale[2]=2.0f-FastCos(F(vars,0x1C));
         g_hero_state.interactionLock=1;
         if (F(vars,0x1C)<=0.0f) {
             B(moby,0x30)=B(moby,0x32);
@@ -201,8 +201,8 @@ void tube_start_update_us2(char *moby)
         if (F(vars,0x18)<1.0f) ApproachValue(vars+0x18,1.0f,0.0333333351f);
         if (math_random_int_below(2)) {
             angle=math_random_angle();
-            pos[0]=math_fast_sin_or_cos_a(angle)*0.85f;
-            pos[1]=math_fast_sin_or_cos_b(angle)*0.85f;
+            pos[0]=FastCos(angle)*0.85f;
+            pos[1]=FastSin(angle)*0.85f;
             pos[2]=0;
             FastVecAdd(pos,pos,moby+0x10);
             pos[2]+=0.1f;

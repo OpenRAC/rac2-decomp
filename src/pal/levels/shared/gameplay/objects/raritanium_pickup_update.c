@@ -30,10 +30,10 @@ extern float coll_probe_ground_height_below(void *position, int flags, float dis
 extern float vec_distance_xy(void *a, void *b);
 extern void FastVecSub(void *out, void *a, void *b);
 extern void FastVecScale(void *out, void *a, float scale);
-extern void vec_fast_divide_helper(void *out, void *a, float magnitude);
+extern void clamp_vector_length(void *out, void *a, float magnitude);
 extern void FastVecAdd(void *out, void *a, void *b);
-extern int math_fast_float_d(int *timer);
-extern void moby_mark_spawned(void *object);
+extern int fast_dec_word_timer(int *timer);
+extern void DeleteMoby(void *object);
 extern void spawn_particles_and_draw_glow_rings_pal(u8 *object);
 
 typedef struct { u8 p[0x464]; u8 x[1]; } Hist;
@@ -96,9 +96,9 @@ void raritanium_pickup_update_pal(u8 *object)
         FastVecSub(movement, &g_hero_state.position, object + 0x10);
         FastVecScale(movement, movement, 0.1f);
         movement[2] = 0;
-        vec_fast_divide_helper(movement, movement, g_pickup_pull_scale * 0.020000001f);
+        clamp_vector_length(movement, movement, g_pickup_pull_scale * 0.020000001f);
         FastVecAdd(object + 0x10, object + 0x10, movement);
-        if (!math_fast_float_d(&data->timer))
+        if (!fast_dec_word_timer(&data->timer))
             return;
         ((VData *)vehicle_data)->lock = 180;
         data->timer = (((int)(g_raritanium_pickup_timer) * 5 + 2) / 6);
@@ -119,7 +119,7 @@ void raritanium_pickup_update_pal(u8 *object)
         data->progress = value;
         *(float *)(object + 0x48) = value * 2.0f;
         qcopy(object + 0x10, &g_hero_state.position);
-        if (math_fast_float_d(&data->timer) || *(float *)(object + 0x2c) <= 0.0f) {
+        if (fast_dec_word_timer(&data->timer) || *(float *)(object + 0x2c) <= 0.0f) {
             cost = g_raritanium_pickup_drain_scale * ((*(float *)(*(u8 **)(object + 0x24) + 0x24)) * 1.2f);
             if (cost < *(float *)(object + 0x2c) || g_hero_state.world == 20 ||
                 g_hero_state.world == 25 ||
@@ -139,7 +139,7 @@ void raritanium_pickup_update_pal(u8 *object)
                         (*h)++;
                 } }
 kill:
-                moby_mark_spawned(object);
+                DeleteMoby(object);
                 return;
             }
         }

@@ -13,7 +13,7 @@ extern float vec_distance_xy(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void vec_clear_128(void *);
 extern f32 vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 /* Works out where the moby should aim and which angles it needs to face a target seen through the camera. */
 void cam_compute_aim_and_angles(u8 *self, f32 *aim, f32 *angles)
@@ -44,6 +44,6 @@ void cam_compute_aim_and_angles(u8 *self, f32 *aim, f32 *angles)
     rel[2] = *(f32 *)(self + 0x18);
     FastVecSub(dir, rel, aim);
     dir[2] += 2.0f;
-    angles[1] = -mat_fast_helper_a(vec_length_xy(dir), dir[2]);
-    angles[2] = mat_fast_helper_a(dir[0], dir[1]);
+    angles[1] = -fast_arc_tan(vec_length_xy(dir), dir[2]);
+    angles[2] = fast_arc_tan(dir[0], dir[1]);
 }

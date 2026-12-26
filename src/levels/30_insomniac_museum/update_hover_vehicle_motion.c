@@ -85,8 +85,8 @@ extern void part_spawn_museum_dust_burst(void *,void *,int,float,float,float,flo
 extern float FastVecLength(void *);
 extern float FastVecDot(void *,void *);
 extern float math_fabs(float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastAddRotations(float,float);
 extern float fast_subtract_rotations(float,float);
 extern void FastVecAdd(void *,void *,void *);
@@ -142,8 +142,8 @@ void UpdateHoverVehicleMotion(MoveObject *object,int input)
     rollSpeed*=motion->control;
     targetRoll=rollSpeed*(g_vehicle_roll_throttle_blend*in.throttle+(1.0f-g_vehicle_roll_throttle_blend));
     motion->roll+=(targetRoll-object->basis[3].x)*g_vehicle_roll_follow;
-    frame.dir.x=math_fast_sin_or_cos_a(motion->yaw);
-    frame.dir.y=math_fast_sin_or_cos_b(motion->yaw); frame.dir.z=0;
+    frame.dir.x=FastCos(motion->yaw);
+    frame.dir.y=FastSin(motion->yaw); frame.dir.z=0;
     if(in.throttle<0) in.throttle*=g_vehicle_reverse_throttle_scale;
     sign=1.0f;
     if(in.throttle<0) sign=-1.0f;

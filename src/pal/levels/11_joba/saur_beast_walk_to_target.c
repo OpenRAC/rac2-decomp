@@ -12,7 +12,7 @@ extern u8 *g_linked_record_table[] __attribute__((sda));
 extern u8 g_hero_position[];
 extern u8 g_moby_group_flags[];
 extern u8 g_request_l04_queue[];
-extern u8 g_tether_zero_vec[];
+extern u8 g_camera_l04_position[];
 extern f32 fast_vec_dist(void *, void *);
 extern f32 IntToFloat(int);
 extern f32 math_fabs(f32);

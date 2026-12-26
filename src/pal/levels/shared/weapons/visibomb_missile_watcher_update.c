@@ -3,7 +3,7 @@
 
 /* func_PAL_L00_003A3FC8 is defined in L00_003A3FC8-tile.c. */
 
-extern int g_game_mode;
+extern int g_hero_current_state;
 extern char *g_moby_l00_list_head[] __attribute__((sda));
 extern char *g_object_pointer_table[];
 extern int g_visibomb_watcher_flag __attribute__((sda));
@@ -27,7 +27,7 @@ void visibomb_missile_watcher_update_pal(char *object)
 
     *(unsigned char *)(object + 0x30) = 0xFF;
     state = *(char **)(object + 0x68);
-    if (g_game_mode != 0x1C)
+    if (g_hero_current_state != 0x1C)
         goto reset;
     for (p = g_moby_l00_list_head[0]; p != 0; p = *(char **)(p + 0x28)) {
         if (*(short *)(p + 0xAA) == 0xAC) {

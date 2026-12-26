@@ -10,9 +10,9 @@ extern f32 g_burst_offset_y __attribute__((nosda));
 extern f32 g_burst_offset_z __attribute__((nosda));
 extern char g_burst_piece_params_d[];
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern s32 PlayMobySound(s32, s32, s32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, unsigned char, int);
 extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
@@ -37,7 +37,7 @@ void hit_l12_burst_update_pal(u8 *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) != 0 && *vars == 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *vars == 0) {
             moby_set_state(moby, 2, -1);
             PlayMobySound(0, 0, (s32)moby);
         }
@@ -51,7 +51,7 @@ void hit_l12_burst_update_pal(u8 *moby)
         vec_local_offset_to_world(moby, pos, g_burst_offset_x, g_burst_offset_y, g_burst_offset_z);
         SpawnExplosion_pal(pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, *(f32 *)(moby + 0x2C) * 20.0f, 20.0f,
                       1, 0, 1, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

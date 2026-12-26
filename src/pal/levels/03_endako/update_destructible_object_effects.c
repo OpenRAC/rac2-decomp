@@ -8,7 +8,7 @@ extern int g_explode_skip_flag __attribute__((sda));
 extern float g_explode_piece_lifetimes[8] SDATA(D_L03_001B1B30) __attribute__((sda)), g_explode_piece_spin[2] SDATA(D_L03_001B1B28) __attribute__((sda)), g_explode_piece_speeds[2] SDATA(D_L03_001B1B20) __attribute__((sda));
 extern void FastVecScale(void *,void *,float);
 extern void *part_spawn_object_following_effect(void *,void *,int,float,int,int,float,int,int,int);
-extern void *part_find_owned_effect_slot(void *,u32,int);
+extern void *moby_get_hit(void *,u32,int);
 extern void moby_set_state(void *,int,int);
 extern void part_explode_object_into_pieces_pal(void *,float *,float *,float *,int,int,int,int,int,u8,void *);
 extern void *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
@@ -17,8 +17,8 @@ extern char *moby_l00_spawn_child(void *,int,int);
 extern int flag_set_first_pending(void *);
 extern void part_spawn_particle_burst_l03_pal(void *,void *,void *,void *,void *,int,int);
 extern void lerp_vector(void *,void *,void *,float);
-extern int math_fast_float_d(void *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(void *);
+extern void DeleteMoby(void *);
 typedef struct { int enabled; void *handle; int timer; } DestructionState;
 
 /* Destructible object: follows effect, explodes into pieces, then fades out debris sparks (PAL). */
@@ -34,7 +34,7 @@ void UpdateDestructibleObjectEffects_pal(u8 *moby) {
         if (state->enabled) g_arc_effect_count--;
         break;
     case 1:
-        if(part_find_owned_effect_slot(moby,0x4010000,0) && !state->enabled) {
+        if(moby_get_hit(moby,0x4010000,0) && !state->enabled) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
         moby[0xa8]=255;
@@ -67,7 +67,7 @@ void UpdateDestructibleObjectEffects_pal(u8 *moby) {
         lerp_vector(&j,&a,&c,1.0f-(float)state->timer*0.04f);
         lerp_vector(&k,&b,&d,1.0f-(float)state->timer*0.04f);
         part_spawn_particle_burst_l03_pal(moby,&j,&k,&l,&m,3,1);
-        if(math_fast_float_d(&state->timer)) moby_mark_spawned(moby);
+        if(fast_dec_word_timer(&state->timer)) DeleteMoby(moby);
         break;
     }
 }

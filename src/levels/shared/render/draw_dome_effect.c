@@ -19,10 +19,10 @@ typedef struct {
 extern int g_game_tick_counter MACRO_ADDR;
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void euler_to_matrix(void *, void *);
-extern float math_fast_float_g(float);
+extern float FastNormalizeAngle(float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern float fast_fmod(float, float);
@@ -59,23 +59,23 @@ void DrawDomeEffect(unsigned char *moby)
         float elevation_low = IntToFloat(i) * 0.17453295f / IntToFloat(10) - 0.087266475f;
         float elevation_high = IntToFloat(i + 1) * 0.17453295f / IntToFloat(10) - 0.087266475f;
         for (j = 0; j < 16; j++) {
-            float left = math_fast_float_g(IntToFloat(j) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
-            float right = math_fast_float_g(IntToFloat(j + 1) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
+            float left = FastNormalizeAngle(IntToFloat(j) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
+            float right = FastNormalizeAngle(IntToFloat(j + 1) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
             float alpha, base_alpha;
             int alpha_low, alpha_high;
-            quad.uv[0] = u_scroll + (math_fast_sin_or_cos_a(left) + 1.0f) * 0.5f;
-            quad.uv[2] = u_scroll + (math_fast_sin_or_cos_a(right) + 1.0f) * 0.5f;
-            quad.uv[4] = u_scroll + (math_fast_sin_or_cos_a(left) + 1.0f) * 0.5f;
-            quad.uv[6] = u_scroll + (math_fast_sin_or_cos_a(right) + 1.0f) * 0.5f;
-            quad.uv[1] = (math_fast_sin_or_cos_b(elevation_low) + 1.0f) * 0.5f;
-            quad.uv[3] = (math_fast_sin_or_cos_b(elevation_low) + 1.0f) * 0.5f;
-            quad.uv[5] = (math_fast_sin_or_cos_b(elevation_high) + 1.0f) * 0.5f;
-            quad.uv[7] = (math_fast_sin_or_cos_b(elevation_high) + 1.0f) * 0.5f;
+            quad.uv[0] = u_scroll + (FastCos(left) + 1.0f) * 0.5f;
+            quad.uv[2] = u_scroll + (FastCos(right) + 1.0f) * 0.5f;
+            quad.uv[4] = u_scroll + (FastCos(left) + 1.0f) * 0.5f;
+            quad.uv[6] = u_scroll + (FastCos(right) + 1.0f) * 0.5f;
+            quad.uv[1] = (FastSin(elevation_low) + 1.0f) * 0.5f;
+            quad.uv[3] = (FastSin(elevation_low) + 1.0f) * 0.5f;
+            quad.uv[5] = (FastSin(elevation_high) + 1.0f) * 0.5f;
+            quad.uv[7] = (FastSin(elevation_high) + 1.0f) * 0.5f;
             base_alpha = IntToFloat(64);
             if (dome->timer) alpha = IntToFloat(dome->timer) * (base_alpha * (1.0f / 15.0f));
             else alpha = base_alpha;
-            alpha_low = FloatToInt(alpha * math_fast_sin_or_cos_b(IntToFloat(i) * 3.141593f / IntToFloat(10)));
-            alpha_high = FloatToInt(alpha * math_fast_sin_or_cos_b(IntToFloat(i + 1) * 3.141593f / IntToFloat(10)));
+            alpha_low = FloatToInt(alpha * FastSin(IntToFloat(i) * 3.141593f / IntToFloat(10)));
+            alpha_high = FloatToInt(alpha * FastSin(IntToFloat(i + 1) * 3.141593f / IntToFloat(10)));
             quad.colors[0] = j ? ((unsigned)alpha_low << 24) | 0xA06060 : 0xA06060;
             quad.colors[1] = j != 15 ? ((unsigned)alpha_low << 24) | 0xA06060 : 0xA06060;
             quad.colors[2] = j ? ((unsigned)alpha_high << 24) | 0xA06060 : 0xA06060;
@@ -95,8 +95,8 @@ void DrawDomeEffect(unsigned char *moby)
     for (band_ring = 0; band_ring < 3; band_ring++) {
         float previous_height = 0, previous_angle = 0;
         for (segment = 0; segment < 28; segment++) {
-            float left = math_fast_float_g(IntToFloat(segment) * 0.04986656f) - 0.6981318f;
-            float right = math_fast_float_g(IntToFloat(segment + 1) * 0.04986656f) - 0.6981318f;
+            float left = FastNormalizeAngle(IntToFloat(segment) * 0.04986656f) - 0.6981318f;
+            float right = FastNormalizeAngle(IntToFloat(segment + 1) * 0.04986656f) - 0.6981318f;
             float next_angle = math_random_float_range(left, right);
             float alpha, height;
             unsigned int color;

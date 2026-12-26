@@ -75,8 +75,8 @@ extern void FastVecAdd(float *, float *, float *);
 extern void FastVecSub(float *, float *, float *);
 extern void FastVecCross(float *, float *, float *);
 extern void vec_scale_to_length(float *, float *, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern float math_random_angle(void);
 extern void gfx_draw_billboard_quad(u8 *, s32, u32, s32, float, float, float);
@@ -174,8 +174,8 @@ void laser_beam_draw(s32 unused0, s32 unused1, s32 unused2, s32 unused3, s32 unu
     q.uv[3][0] = 1.0f;
     q.uv[3][1] = 1.0f;
     angle = vars->spin;
-    sine = math_fast_sin_or_cos_a(angle);
-    cosine = math_fast_sin_or_cos_b(angle);
+    sine = FastCos(angle);
+    cosine = FastSin(angle);
     for (j = 0; j < 4; j++) {
         uv_offset[0] = q.uv[j][0] - 0.5f;
         uv_offset[1] = q.uv[j][1] - 0.5f;

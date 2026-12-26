@@ -20,11 +20,11 @@ typedef int TI128 __attribute__((mode(TI)));
 
 extern char g_hero_state[];
 extern void vec_transform_by_object_or_given(char *object, void *out, void *table, int a3);
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 extern float math_fabs(float a);
 extern void vec_scale_to_length(char *dst, char *src, float x);
-extern float math_fast_sin_or_cos_b(float a);
-extern float math_fast_sin_or_cos_a(float a);
+extern float FastSin(float a);
+extern float FastCos(float a);
 extern void quaternion_to_rotation_basis(char *a, char *b);
 extern void multiply_matrix3x3(char *a, char *b, char *c);
 

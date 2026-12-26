@@ -7,7 +7,7 @@ extern int CollLine(void *, void *, int, void *, int);
 extern void FastVecSub(void *, void *, void *);
 extern int coll_test_point(void *, float, int, void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float g_coll_hit_position[];
 extern float g_coll_hit_point[];
 extern char g_collision_hit[];
@@ -67,7 +67,7 @@ int moby_move_and_collide(char *object, float *movement, int flags,
             float normal;
             result |= 2;
             normal = vec_length_xy(hit + 0x40);
-            if (mat_fast_helper_a(*(float *)(hit + 0x48), normal) > 0.5f)
+            if (fast_arc_tan(*(float *)(hit + 0x48), normal) > 0.5f)
                 result |= 4;
             if (base < *(float *)(hit + 0x28))
                 *(float *)(object + 0x18) += (*(float *)(hit + 0x28) - base) * 0.3f;

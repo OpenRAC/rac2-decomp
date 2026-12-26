@@ -11,7 +11,7 @@ extern struct { u8 header[0x464]; u8 collected[0]; } g_level_save_state_backup;
 extern u8 g_hero_position[] NOT_SDA;
 extern s32 IsPointInCuboid(void *, s32);
 extern void moby_set_state(void *, s32, s32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastCos(f32);
 extern void FastVecScale(void *, void *, f32);
 extern void euler_rotation_basis(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -19,7 +19,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern f32 FastAddRotations(f32, f32);
 extern f32 math_move_angle_toward_target(f32, f32, f32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void gfx_draw_scrolling_ribbon(void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
@@ -87,7 +87,7 @@ void UpdateTriggeredTransformMover(u8 *moby)
             F(vars, 0xAC) = 1.0f;
         else if (F(vars, 0xAC) < 0.0f)
             F(vars, 0xAC) = 0.0f;
-        t = 1.0f - math_fast_sin_or_cos_a(F(vars, 0xAC) * 3.14159274f);
+        t = 1.0f - FastCos(F(vars, 0xAC) * 3.14159274f);
         t = t * 0.5f;
         FastVecScale(delta, vars + 0x80, t);
         euler_rotation_basis(rotation, vars + 0x70);
@@ -118,7 +118,7 @@ void UpdateTriggeredTransformMover(u8 *moby)
             }
             vars[0xA8] = 1;
         }
-        if (!vars[0xA8] && !moby[0xBC] && math_fast_float_d(vars + 0xB0))
+        if (!vars[0xA8] && !moby[0xBC] && fast_dec_word_timer(vars + 0xB0))
             moby_set_state(moby, 4, -1);
         break;
     }
@@ -130,7 +130,7 @@ void UpdateTriggeredTransformMover(u8 *moby)
             F(vars, 0xAC) = 1.0f;
         else if (F(vars, 0xAC) < 0.0f)
             F(vars, 0xAC) = 0.0f;
-        t = 1.0f - math_fast_sin_or_cos_a(F(vars, 0xAC) * 3.14159274f);
+        t = 1.0f - FastCos(F(vars, 0xAC) * 3.14159274f);
         t = t * 0.5f;
         FastVecScale(delta, vars + 0x80, t);
         euler_rotation_basis(rotation, vars + 0x70);

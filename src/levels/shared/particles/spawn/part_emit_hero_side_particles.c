@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* The parts of the hero that this file reads. */
@@ -42,15 +43,15 @@ void part_emit_hero_side_particles(int max_head_start, int wait)
             } else {
                 angle = fast_subtract_rotations(g_hero_state_spawn_base.yaw, EIGHTH_TURN);
             }
-            velocity[0] = math_fast_sin_or_cos_a(angle) * (0.6f * (1.0f / 60.0f));
-            velocity[1] = math_fast_sin_or_cos_b(angle) * (0.6f * (1.0f / 60.0f));
+            velocity[0] = FastCos(angle) * (0.6f * (1.0f / 60.0f));
+            velocity[1] = FastSin(angle) * (0.6f * (1.0f / 60.0f));
             position[0] = g_hero_state_spawn_base.x + velocity[0] * 18.0f;
             position[1] = g_hero_state_spawn_base.y + velocity[1] * 18.0f;
             position[2] = g_hero_state_spawn_base.water_z;
             velocity[2] = 0.0f;
             /* They stay behind. */
-            velocity[0] = velocity[0] - math_fast_sin_or_cos_a(g_hero_state_spawn_base.yaw) * (1.5f * (1.0f / 60.0f));
-            velocity[1] = velocity[1] - math_fast_sin_or_cos_b(g_hero_state_spawn_base.yaw) * (1.5f * (1.0f / 60.0f));
+            velocity[0] = velocity[0] - FastCos(g_hero_state_spawn_base.yaw) * (1.5f * (1.0f / 60.0f));
+            velocity[1] = velocity[1] - FastSin(g_hero_state_spawn_base.yaw) * (1.5f * (1.0f / 60.0f));
             size = math_random_float_range(0.4f, 0.5f);
             part_spawn_random_tinted_effect(size, i == 0 ? 2.0f : -2.0f, position, velocity,
                                             &g_hero_state_spawn_base.water_z);

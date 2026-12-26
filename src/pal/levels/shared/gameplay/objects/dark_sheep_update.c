@@ -9,16 +9,16 @@ extern void copy_matrix_rotation(void *, void *);
 extern void mat_get_euler_angles(void *, void *);
 extern int moby_transform_point_and_rotation_by_parent(void *, int, void *, void *, void *, void *);
 extern void euler_rotation_basis(void *, void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void moby_explode_and_hurt_nearby_pal(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void part_queue_ground_shadow(void *, float);
 extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern float math_random_float_range(float, float);
 extern void *FindBestTargetByReach(void *, float, float, float, float);
 extern float vec_distance_xy(void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern void MobySpringTurn(float, void *, void *, float, float, float);
@@ -53,9 +53,9 @@ void dark_sheep_update_pal(char *object)
         euler_rotation_basis(object+0xC0,offset);
         qcopy(object+0xF0,offset);
     }
-    if (part_find_owned_effect_slot(object,0x4010000,0)) moby_explode_and_hurt_nearby_pal(object);
+    if (moby_get_hit(object,0x4010000,0)) moby_explode_and_hurt_nearby_pal(object);
     AI_I(state,0x78)++;
-    angle=mat_fast_helper_a(AI_F(object,0x10)-g_hero_state.pos[0],AI_F(object,0x14)-g_hero_state.pos[1]);
+    angle=fast_arc_tan(AI_F(object,0x10)-g_hero_state.pos[0],AI_F(object,0x14)-g_hero_state.pos[1]);
     part_queue_ground_shadow(object,0.5f);
     switch (AI_B(object,0x20)) {
     case 0:
@@ -82,7 +82,7 @@ void dark_sheep_update_pal(char *object)
             anim_start_blended_pal(object,5,0,1);
             AI_F(object,0x48)=1.7f;
         }
-        if (math_fast_float_d(state+0x70)) {
+        if (fast_dec_word_timer(state+0x70)) {
             if (g_hero_effect_inhibit) return;
             if (!g_ground_check_inhibit) {
                 if (math_random_int_below(2)) {
@@ -99,7 +99,7 @@ void dark_sheep_update_pal(char *object)
         break;
     case 8:
         target=AI_P(state,0x7C);
-        choice=mat_fast_helper_a(AI_F(target,0x10)-AI_F(object,0x10),AI_F(target,0x14)-AI_F(object,0x14));
+        choice=fast_arc_tan(AI_F(target,0x10)-AI_F(object,0x10),AI_F(target,0x14)-AI_F(object,0x14));
         MobySpringTurn(choice,object,state+0x58,0.00031415932f,0.00062831864f,0.020943955f);
         vec_scale_to_length(offset,object+0xC0,0.050000004f);
         FastVecAdd(end,object+0x10,offset);
@@ -107,7 +107,7 @@ void dark_sheep_update_pal(char *object)
         break;
     case 6:
         if (AI_B(object,0x60)&2) anim_start_blended_pal(object,3,0,8);
-        if (math_fast_float_d(state+0x70)) {
+        if (fast_dec_word_timer(state+0x70)) {
             moby_set_state(object,1,-1);
             AI_I(state,0x70)=((s32)(math_random_int_range(120,600)) * 5 + 2) / 6;
             anim_start_blended_pal(object,math_random_int_below(2),0,8);
@@ -119,7 +119,7 @@ void dark_sheep_update_pal(char *object)
             moby_set_state(object,2,-1);
             anim_start_blended_pal(object,5,0,1);
         }
-        if (math_fast_float_d(state+0x70)) {
+        if (fast_dec_word_timer(state+0x70)) {
             moby_set_state(object,1,-1);
             AI_I(state,0x70)=((s32)(math_random_int_range(400,600)) * 5 + 2) / 6;
         }
@@ -136,7 +136,7 @@ void dark_sheep_update_pal(char *object)
         AI_P(state,0x7C)=FindBestTargetByReach(scratch,1.5707964897155762f,999.0f,-1.0f,-1.0f);
         target=AI_P(state,0x7C);
         if (target) {
-            choice=mat_fast_helper_a(AI_F(target,0x10)-AI_F(object,0x10),AI_F(target,0x14)-AI_F(object,0x14));
+            choice=fast_arc_tan(AI_F(target,0x10)-AI_F(object,0x10),AI_F(target,0x14)-AI_F(object,0x14));
             MobySpringTurn(choice,object,state+0x58,0.00031415932f,0.00062831864f,0.020943955f);
             vec_scale_to_length(offset,object+0xC0,0.050000004f);
             FastVecAdd(end,position,offset);

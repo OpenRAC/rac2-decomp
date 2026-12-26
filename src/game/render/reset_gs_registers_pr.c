@@ -10,7 +10,7 @@ extern union QuadCursor g_dma_packet_cursor __attribute__((sda));
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 
 /* Write the measured GS privileged 64-bit register configuration in order. */
@@ -262,7 +262,7 @@ extern int g_text_pulse_counter;
 
 extern unsigned char g_display_mode_flag __attribute__((sda));
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
 extern int FastTweenColor(float, int, int);
 
@@ -291,7 +291,7 @@ void text_draw_pulsing(void)
     if (1.0f < wave) {
         wave = 1.0f;
     }
-    wave = math_fast_sin_or_cos_a(wave * 3.14159274f);
+    wave = FastCos(wave * 3.14159274f);
     wave = wave + 1.0f;
     style = FastTweenColor(wave * 0.5f, 0x7FE0E0E0, 0x5FF0C070);
     text = GetLocalizedString(0x2F20);
@@ -492,10 +492,10 @@ void AppendRotatedSpriteQuad(float center_x, float center_y, float quad_width, f
     center.x = center_x;
     center.y = center_y;
     inverse_pivot_v = 1.0f - pivot_v;
-    vertical_edge.x = quad_height * math_fast_sin_or_cos_b(angle);
-    vertical_edge.y = quad_height * math_fast_sin_or_cos_a(angle);
-    horizontal_edge.x = quad_width * math_fast_sin_or_cos_a(angle);
-    horizontal_edge.y = -quad_width * math_fast_sin_or_cos_b(angle);
+    vertical_edge.x = quad_height * FastSin(angle);
+    vertical_edge.y = quad_height * FastCos(angle);
+    horizontal_edge.x = quad_width * FastCos(angle);
+    horizontal_edge.y = -quad_width * FastSin(angle);
     inverse_pivot_u = 1.0f - pivot_u;
     FastVecScale(&temporary, &vertical_edge, inverse_pivot_v);
     FastVecAdd(&top_left, &center, &temporary);

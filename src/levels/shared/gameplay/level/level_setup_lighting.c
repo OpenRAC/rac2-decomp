@@ -35,9 +35,9 @@ extern f32 ref_L04_003A1868_05 __attribute__((sda));
 extern u32 ref_L04_003A1868_06 __attribute__((sda));
 extern void *g_water_lighting_setup_args[3] MACRO_ADDR;
 
-extern f32 mat_fast_helper_a(f32 a, f32 b);
-extern f32 math_fast_sin_or_cos_a(f32 a);
-extern f32 math_fast_sin_or_cos_b(f32 a);
+extern f32 fast_arc_tan(f32 a, f32 b);
+extern f32 FastCos(f32 a);
+extern f32 FastSin(f32 a);
 
 /* Sets the level's lighting values: the light direction comes from the angle
    func_00283248 gives for the table's two floats, scaled by 1/sqrt(3). Stores
@@ -56,10 +56,10 @@ void level_setup_lighting(void *first, void *second, void *third) {
     g_water_lighting_values.f10 = 1.0f;
     g_water_lighting_values.f14 = 0.9f;
     g_water_lighting_values.f1C = 0.1f;
-    angle = mat_fast_helper_a(table->field10, table->field14);
+    angle = fast_arc_tan(table->field10, table->field14);
     scale = 0.57735f;
-    g_water_lighting_values.dir[0] = math_fast_sin_or_cos_a(angle) * scale;
-    g_water_lighting_values.dir[1] = math_fast_sin_or_cos_b(angle) * scale;
+    g_water_lighting_values.dir[0] = FastCos(angle) * scale;
+    g_water_lighting_values.dir[1] = FastSin(angle) * scale;
     g_water_lighting_values.dir[2] = -0.57735f;
     g_water_lighting_values.f24 = 63;
     g_water_lighting_values.f28 = 64;

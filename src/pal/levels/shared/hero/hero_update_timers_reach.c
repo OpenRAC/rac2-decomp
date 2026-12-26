@@ -95,11 +95,11 @@ extern float g_hero_l18_reach_timer_b, g_hero_l18_reach_timer_a;
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
 extern void hero_ease_lean_to_upright_pal(void), hero_queue_glow_draw_routine(void), hero_update_landing_slide_pal(void), hero_record_play_counters_pal(void);
 extern s32 hero_l18_set_move_state_pal(int, int);
-extern int FastDecTimer(void *), math_fast_float_d(void *);
+extern int FastDecTimer(void *), fast_dec_word_timer(void *);
 extern void vec_clear_128(void *);
 extern int moby_is_in_special_class_range(void *), math_random_int_below(int);
 extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float);
-extern void part_queue_impact_effect(void *, int, int, void *, void *, float);
+extern void moby_queue_hit(void *, int, int, void *, void *, float);
 extern void FastVecAdd(void *, void *, void *), FastVecScale(void *, void *, float);
 extern float cam_get_view_space_height(void *), FastVecLength(void *);
 extern float fast_vec_dist(void *, void *);
@@ -129,7 +129,7 @@ void hero_update_timers_reach_pal(void) {
     FastDecTimer(((unsigned char *)&g_hero_state)+0x1E4);
     FastDecTimer(((unsigned char *)&g_hero_state)+0x1F8);
     FastDecTimer(((unsigned char *)&g_hero_state)+0x1FE);
-    math_fast_float_d(((unsigned char *)&g_hero_state)+0x1D4);
+    fast_dec_word_timer(((unsigned char *)&g_hero_state)+0x1D4);
     FastDecTimer(((unsigned char *)&g_hero_state)+0x210);
     FastDecTimer(((unsigned char *)&g_hero_state)+0x1D0);
     FastDecTimer(((unsigned char *)&g_hero_state)+0x1F4);
@@ -201,13 +201,13 @@ void hero_update_timers_reach_pal(void) {
                     if (fast_vec_dist(hero_position, moby_position)<15.37f) {
                         FastVecSub(sum, moby_position, hero_position);
                         vec_scale_to_length(sum, sum, 1.7f);
-                        part_queue_impact_effect(moby, g_hero_state.field_2290, 0x4000000, hero_position, sum, 1.0f);
+                        moby_queue_hit(moby, g_hero_state.field_2290, 0x4000000, hero_position, sum, 1.0f);
                     }
                 }
             }
         }
     }
-    for (i = 0;i<4;i++) math_fast_float_d(g_item_timer_records+i*0x70);
+    for (i = 0;i<4;i++) fast_dec_word_timer(g_item_timer_records+i*0x70);
     g_hero_state.current_path_dist = 9999.0f;
     if (g_hero_state.field_34E && cam_get_view_space_height(((unsigned char *)&g_hero_state)+0xF0)<0) {
         if (g_hero_state.pos_history_count != 32) goto history_done;

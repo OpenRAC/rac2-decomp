@@ -10,7 +10,7 @@ typedef struct {
 } ExhaustTail;
 
 extern int math_random_int_below(int);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern int FloatToInt(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -38,7 +38,7 @@ void UpdatePairedSparkEmitter(unsigned char *obj) {
         *(float *)(ctx + 0x28) = *(float *)(obj + 0x18);
     }
     if ((unsigned char)obj[0x20] == 1) {
-        if (math_fast_float_d(ctx + 0x10)) obj[0x20] = 2;
+        if (fast_dec_word_timer(ctx + 0x10)) obj[0x20] = 2;
         {
             int angle;
             vec_scale_to_length(&frame.velocity, obj + 0xC0, -0.15f);

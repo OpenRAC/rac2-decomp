@@ -21,7 +21,7 @@ extern float g_wave_line_width_max __attribute__((sda));
 extern float g_wave_ribbon_width_start __attribute__((sda));
 extern float g_wave_ribbon_outline_scale __attribute__((sda));
 extern int g_wave_ribbon_second_alpha __attribute__((sda));
-extern char g_scalar_transition_state[];
+extern char g_camera_l00_state[];
 
 extern long GetEffectTextureDescriptor(int id);
 extern void FastVecSub(void *dst, void *a, void *b);
@@ -96,7 +96,7 @@ void wave_line_draw_ribbon(char *object, Vec *points, int alpha, int alpha2, int
     transform_vector(&second, &points[1], &frame);
     FastVecSub(&segment.row[0], &second, &first);
     vec_scale_to_length(&segment.row[0], &segment.row[0], 1);
-    FastVecSub(&segment.row[1], g_scalar_transition_state + 0x140, &first);
+    FastVecSub(&segment.row[1], g_camera_l00_state + 0x140, &first);
     FastVecCross(&segment.row[2], &segment.row[1], &segment.row[0]);
     vec_scale_to_length(&segment.row[2], &segment.row[2], 1);
     FastVecCross(&segment.row[1], &segment.row[0], &segment.row[2]);
@@ -118,7 +118,7 @@ void wave_line_draw_ribbon(char *object, Vec *points, int alpha, int alpha2, int
             transform_vector(&second, &points[i + 1], &frame);
             FastVecSub(&segment.row[0], &second, &first);
             vec_scale_to_length(&segment.row[0], &segment.row[0], 1);
-            FastVecSub(&segment.row[1], g_scalar_transition_state + 0x140, &first);
+            FastVecSub(&segment.row[1], g_camera_l00_state + 0x140, &first);
             FastVecCross(&segment.row[2], &segment.row[1], &segment.row[0]);
             vec_scale_to_length(&segment.row[2], &segment.row[2], 1);
             FastVecCross(&segment.row[1], &segment.row[0], &segment.row[2]);
@@ -224,8 +224,8 @@ extern float g_wave_ribbon_wave_amplitude __attribute__((sda));
 extern float g_wave_ribbon_wave_gain __attribute__((sda));
 
 extern float fast_vec_dist(void *a, void *b);
-extern float math_fast_sin_or_cos_b(float angle);
-extern float math_fast_sin_or_cos_a(float angle);
+extern float FastSin(float angle);
+extern float FastCos(float angle);
 extern float FastAddRotations(float angle, float delta);
 extern float fast_subtract_rotations(float angle, float delta);
 extern float math_wrap_angle_to_pi(float angle);
@@ -288,7 +288,7 @@ void UpdateWaveLineEffect(char *object)
         if (line_idx == 0 || line_idx == 9) {
             amp10 = 0;
         } else {
-            amp10 *= math_fast_sin_or_cos_b(math_wrap_angle_to_pi(state->phase1 + point10 * step));
+            amp10 *= FastSin(math_wrap_angle_to_pi(state->phase1 + point10 * step));
             amp10 += math_random_signed_float_range(0, g_wave_ribbon_noise_max);
         }
         state->line[line_idx].f[2] = amp10;
@@ -302,10 +302,10 @@ void UpdateWaveLineEffect(char *object)
         rate19 = point19 * g_wave_ribbon_rate_scale;
         state->wave[wave_idx].f[2] = 0.0f;
         phase19 = math_wrap_angle_to_pi(state->phase2 + rate19);
-        wave19 = g_wave_ribbon_wave_amplitude * math_fast_sin_or_cos_b(math_wrap_angle_to_pi(state->phase3 + point19 * g_wave_ribbon_phase3_spread));
-        amp19 = wave19 * math_fast_sin_or_cos_b(phase19) + math_random_signed_float_range(g_wave_ribbon_noise_min, g_wave_ribbon_noise_max);
+        wave19 = g_wave_ribbon_wave_amplitude * FastSin(math_wrap_angle_to_pi(state->phase3 + point19 * g_wave_ribbon_phase3_spread));
+        amp19 = wave19 * FastSin(phase19) + math_random_signed_float_range(g_wave_ribbon_noise_min, g_wave_ribbon_noise_max);
         state->wave[wave_idx].f[2] += amp19;
-        state->wave[wave_idx].f[1] = g_wave_ribbon_wave_gain * math_fast_sin_or_cos_a(phase19);
+        state->wave[wave_idx].f[1] = g_wave_ribbon_wave_gain * FastCos(phase19);
         state->wave[wave_idx].f[0] = spacing * point19;
         state->wave[wave_idx].f[3] = 1;
     }

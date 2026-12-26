@@ -3,11 +3,11 @@
 
 typedef unsigned int TI128 __attribute__((mode(TI)));
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 extern void moby_transform_joint_to_world(void *, int, void *);
 
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 
 extern void QueueMobyImpact(void *, void *);
 
@@ -30,7 +30,7 @@ typedef struct {
 
 extern D00189E20_View g_hero_state;
 
-extern int math_fast_float_d();
+extern int fast_dec_word_timer();
 
 /* func_L01_003835D8 is defined in L01_003835D8-match.c. */
 
@@ -51,14 +51,14 @@ void hit_relay_helper_update(u8 *object) {
 
     if (parent == 0 || *(s16 *)(parent + 0xAA) != *(s32 *)(vars + 0x54) ||
         parent[0x20] == 0xFE || parent[0x20] == 0xFD) {
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     {
         if (*(s32 *)(vars + 0x5C) != -1) {
             moby_transform_joint_to_world(*(u32 *)(vars + 0x50), *(s32 *)(vars + 0x5C), object + 0x10);
         }
-        result = part_find_owned_effect_slot(object, -1, 0);
+        result = moby_get_hit(object, -1, 0);
         if (result != 0) {
             qcopy(&hit.f00, (u8 *)result + 0x10);
             hit.f10 = *(u32 *)((u8 *)result + 0x20);
@@ -153,7 +153,7 @@ void swamp_beast_release_group_slot(u8 *object) {
 
     if (object[0x21] != 0xFF) {
         if (*(int *)(vars + 0x340) != 0) {
-            math_fast_float_d(*(int **)(vars + 0x33C));
+            fast_dec_word_timer(*(int **)(vars + 0x33C));
         }
     }
     *(int *)(vars + 0x340) = 0;
@@ -180,8 +180,8 @@ extern float coll_probe_ground_height_below(void *, int, float);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
 extern int math_random_int_range(int, int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void *part_l01_spawn_glow(void *, int, int, float, float, int);
 extern void value_set_and_smooth(u8 *, u8 *, s32, s32, f32);
@@ -208,8 +208,8 @@ void part_spawn_surface_particles(char *object, int count, float height)
         first = math_random_float_range(0.0f, 1.5f);
         second = math_random_float_range(1.5f, 5.7f);
         life = math_random_int_range(100, 180);
-        position[0] = math_fast_sin_or_cos_a(angle) * radius;
-        position[1] = math_fast_sin_or_cos_b(angle) * radius;
+        position[0] = FastCos(angle) * radius;
+        position[1] = FastSin(angle) * radius;
         position[2] = 0.0f;
         FastVecAdd(position, position, object + 0x10);
         position[2] = height;
@@ -231,12 +231,12 @@ void swamp_beast_update_timers(u8 *object) {
         }
     }
     if (*(u32 *)(vars + 0x244) != 1)
-        math_fast_float_d(vars + 0x330);
+        fast_dec_word_timer(vars + 0x330);
     flags = *(u16 *)(object + 0x96);
     if (flags < 65534)
         *(u16 *)(object + 0x96) = flags + 1;
-    math_fast_float_d(vars + 0x32C);
-    math_fast_float_d(vars + 0x334);
+    fast_dec_word_timer(vars + 0x32C);
+    fast_dec_word_timer(vars + 0x334);
     value_set_and_smooth(object, vars + 0x250, 6, 1, 4.0f);
 }
 

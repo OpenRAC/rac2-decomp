@@ -1,7 +1,7 @@
 #include "common.h"
 extern int g_active_rider_count;
 extern int g_enemy_spawn_enabled;
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int FloatToInt(float);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
@@ -48,7 +48,7 @@ void saur_beast_update_base(u8 *obj) {
   *(float *)(obj+0x48)=math_random_float_range(0.5f,1.25f);
   if (I(0x2bc)!=-1) moby_set_state(obj,2,-1);
  }
- if(obj[0x31] && fast_vec_dist(obj+0x10,g_hero_l11_position)<24.0f) {moby_update_ground_check(obj);obj[0x6f]=22;}
+ if(obj[0x31] && fast_vec_dist(obj+0x10,g_camera_l11_position)<24.0f) {moby_update_ground_check(obj);obj[0x6f]=22;}
  if(obj[0x95]!=3) {
   float height=coll_probe_ground_height_below(obj+0x10,0,0.5f);
   *(float *)(obj+0x18)-=1.146666765f;

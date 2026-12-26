@@ -3,8 +3,8 @@
 
 typedef int Quadword __attribute__((mode(TI)));
 extern float FastVecDot(void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void moby_set_state(void *, int, int);
@@ -44,12 +44,12 @@ void homing_follower_update_pal(char *moby) {
             FastVecSub(side_vel, to_target, moby + 0x10);
             *(Quadword *)to_target = *(Quadword *)side_vel;
             to_target[2] = 0.0f;
-            forward[0] = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8) + 4.7123895f);
-            forward[1] = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8) + 4.7123895f);
+            forward[0] = FastCos(*(float *)(moby + 0xF8) + 4.7123895f);
+            forward[1] = FastSin(*(float *)(moby + 0xF8) + 4.7123895f);
             forward[2] = 0.0f;
             dot = FastVecDot(to_target, forward);
-            side_vel[0] = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8)) * dot * 0.1f;
-            side_vel[1] = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8)) * dot * 0.1f;
+            side_vel[0] = FastCos(*(float *)(moby + 0xF8)) * dot * 0.1f;
+            side_vel[1] = FastSin(*(float *)(moby + 0xF8)) * dot * 0.1f;
             side_vel[2] = 0.0f;
             mat_combine_and_store(vars + 0x20, side_vel, moby + 0xF0, moby + 0xF0);
             *(float *)(moby + 0x48) = dot * 49.999996f;

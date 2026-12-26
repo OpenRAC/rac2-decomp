@@ -23,7 +23,7 @@ typedef union {
 #define UV(p) ((p).fields.uv)
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -75,7 +75,7 @@ void gfx_draw_ribbon_effect(char *moby) {
     endpoint.v[3] = 0.0f;
     origin.word = *(EffectVectorWord *)(moby + 0x10);
     fade = IntToFloat(pvars->timer) * pvars->rate;
-    fade = math_fast_sin_or_cos_b(fade * 3.1415927f);
+    fade = FastSin(fade * 3.1415927f);
     gfx_init_quad_packet_state(&packet.header, 23, 0, 0x80);
     alpha = fade * 128.0f;
     COLORS(packet)[0] = COLORS(packet)[1] = COLORS(packet)[2] = COLORS(packet)[3] =

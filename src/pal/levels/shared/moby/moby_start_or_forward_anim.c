@@ -31,8 +31,8 @@ void moby_start_or_forward_anim_pal(BatchA_A18_u8 *moby, BatchA_A18_s32 anim_or_
 }
 
 extern void moby_set_controller_speed_limits(BatchA_A18_u8 *, float, float, float, float);
-extern int math_fast_float_d(void *a0);
-extern int math_fast_float_d(void *a0);
+extern int fast_dec_word_timer(void *a0);
+extern int fast_dec_word_timer(void *a0);
 
 /* the object's scale angles are re-submitted in degrees, then the matrix is rebuilt */
 void moby_apply_pending_speed_limits_pal(BatchA_A18_u8 *moby) {
@@ -43,7 +43,7 @@ void moby_apply_pending_speed_limits_pal(BatchA_A18_u8 *moby) {
                           0.020000001f * *(float *)(vars + 0x3C0),
                           6.981318e-06f * *(float *)(vars + 0x3D4),
                           0.0003490659f * *(float *)(vars + 0x3D0));
-            math_fast_float_d(*(void **)(vars + 0x388));
+            fast_dec_word_timer(*(void **)(vars + 0x388));
         }
     }
     *(BatchA_A18_u8 *)(vars + 0x39F) = 0;

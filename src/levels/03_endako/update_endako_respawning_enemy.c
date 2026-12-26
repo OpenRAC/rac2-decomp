@@ -47,14 +47,14 @@ extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,i
 extern int snd_play_from_global_bank(int,int,void *);
 extern void value_set_entry_by_index(int,int);
 extern void SetDeathBits(void *,int,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int math_random_int_range(int,int);
-extern float math_random_float_range(float,float),math_random_angle(void),math_fast_sin_or_cos_a(float),math_fast_sin_or_cos_b(float);
+extern float math_random_float_range(float,float),math_random_angle(void),FastCos(float),FastSin(float);
 extern void path_clamp_move_to_area(void *,void *,void *,int,float);
 extern int flag_set_first_pending(void *),moby_l01_turn_toward_target(void *,void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern int moby_start_effect_from_entry(void *,float);
-extern int math_fast_float_d(void *),flag_is_third_pending_set(void *);
+extern int fast_dec_word_timer(void *),flag_is_third_pending_set(void *);
 extern int enemy_aim_toward_target(void *,void *,int,float,float,float);
 extern int moby_move_to_target_temp_limits(void *,void *,int,float,float,float);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
@@ -124,7 +124,7 @@ void UpdateEndakoRespawningEnemy(u8 *moby) {
             SetDeathBits(moby,0,3);
             if(I(vars,0x2a4)) {
                 moby_set_state(moby,8,4); I(moby,0x98)=0; U(moby,0x34)=(U(moby,0x34)|0x41)&0xefff;
-            } else {moby_mark_spawned(moby);return;}
+            } else {DeleteMoby(moby);return;}
         } else if(hit&2) {
             if(I(vars,0x204)==1) moby_set_state(moby,6,2);
             else {moby_set_state(moby,3,1); H(vars,0x2d0)=math_random_int_range(580,600);}
@@ -135,8 +135,8 @@ void UpdateEndakoRespawningEnemy(u8 *moby) {
     case 1:
         if(moby[0x31] && U(moby,0x96)>10 && vec_distance_xy(moby+0x10,g_camera_pose_buffer)<50.0f) {
             speed=math_random_float_range(2.0f,5.0f); angle=math_random_angle();
-            F(vars,0x2c0)=math_fast_sin_or_cos_a(angle)*speed;
-            F(vars,0x2c4)=math_fast_sin_or_cos_b(angle)*speed; I(vars,0x2c8)=0;
+            F(vars,0x2c0)=FastCos(angle)*speed;
+            F(vars,0x2c4)=FastSin(angle)*speed; I(vars,0x2c8)=0;
             FastVecAdd(vars+0x2c0,vars+0x2c0,vars+0x2b0);
             a.q=*(Quad *)(vars+0x2b0);
             path_clamp_move_to_area(&a,vars+0x2c0,vars+0x2c0,I(vars,0x290),1.5f);
@@ -152,9 +152,9 @@ void UpdateEndakoRespawningEnemy(u8 *moby) {
             float heading;
             if(g_hero_state.state==49) {
                 u8 *target=g_hero_state.target;
-                heading=mat_fast_helper_a(F(target,0x10)-F(moby,0x10),F(target,0x14)-F(moby,0x14));
+                heading=fast_arc_tan(F(target,0x10)-F(moby,0x10),F(target,0x14)-F(moby,0x14));
             } else {
-                heading=mat_fast_helper_a(g_hero_state.position[0]-F(moby,0x10),g_hero_state.position[1]-F(moby,0x14));
+                heading=fast_arc_tan(g_hero_state.position[0]-F(moby,0x10),g_hero_state.position[1]-F(moby,0x14));
             }
             moby_start_effect_from_entry(moby,heading);
         }
@@ -164,8 +164,8 @@ void UpdateEndakoRespawningEnemy(u8 *moby) {
         if(flag_set_first_pending(moby)) {
             I(vars,0x88)|=0x10;
             speed=math_random_float_range(2.0f,5.0f); angle=math_random_angle();
-            F(vars,0x2c0)=math_fast_sin_or_cos_a(angle)*speed;
-            F(vars,0x2c4)=math_fast_sin_or_cos_b(angle)*speed; I(vars,0x2c8)=0;
+            F(vars,0x2c0)=FastCos(angle)*speed;
+            F(vars,0x2c4)=FastSin(angle)*speed; I(vars,0x2c8)=0;
             FastVecAdd(vars+0x2c0,vars+0x2c0,vars+0x2b0);
             a.q=*(Quad *)(vars+0x2b0);
             path_clamp_move_to_area(&a,vars+0x2c0,vars+0x2c0,I(vars,0x290),1.0f);
@@ -174,9 +174,9 @@ void UpdateEndakoRespawningEnemy(u8 *moby) {
             float heading;
             if(g_hero_state.state==49) {
                 u8 *target=g_hero_state.target;
-                heading=mat_fast_helper_a(F(target,0x10)-F(moby,0x10),F(target,0x14)-F(moby,0x14));
+                heading=fast_arc_tan(F(target,0x10)-F(moby,0x10),F(target,0x14)-F(moby,0x14));
             } else {
-                heading=mat_fast_helper_a(g_hero_state.position[0]-F(moby,0x10),g_hero_state.position[1]-F(moby,0x14));
+                heading=fast_arc_tan(g_hero_state.position[0]-F(moby,0x10),g_hero_state.position[1]-F(moby,0x14));
             }
             moby_start_effect_from_entry(moby,heading);
         }
@@ -184,8 +184,8 @@ void UpdateEndakoRespawningEnemy(u8 *moby) {
         break;
     case 5:
         if(flag_set_first_pending(moby)) PlayMobySound(5,0,moby);
-        if(math_fast_float_d(vars+0x2e4) && I(vars,0xd0)>60) {I(vars,0x2e4)=60; F(vars,0x2e0)=-F(vars,0x2e0);}
-        angle=mat_fast_helper_a(F(vars,0x1f0)-F(moby,0x10),F(vars,0x1f4)-F(moby,0x14));
+        if(fast_dec_word_timer(vars+0x2e4) && I(vars,0xd0)>60) {I(vars,0x2e4)=60; F(vars,0x2e0)=-F(vars,0x2e0);}
+        angle=fast_arc_tan(F(vars,0x1f0)-F(moby,0x10),F(vars,0x1f4)-F(moby,0x14));
         moby_start_effect_from_entry(moby,angle);
         enemy_aim_toward_target(moby,vars+0x1f0,16,F(vars,0x2e0),-1.0f,-1.0f);
         if(U(moby,0x96)>60 && vec_distance_xy(moby+0x10,g_hero_state.position)<scale*speed) {
@@ -202,17 +202,17 @@ void UpdateEndakoRespawningEnemy(u8 *moby) {
         }
         {
             float *target=(float *)(vars+0x1f0);
-            angle=mat_fast_helper_a(F(vars,0x1f0)-F(moby,0x10),F(vars,0x1f4)-F(moby,0x14)); moby_start_effect_from_entry(moby,angle);
+            angle=fast_arc_tan(F(vars,0x1f0)-F(moby,0x10),F(vars,0x1f4)-F(moby,0x14)); moby_start_effect_from_entry(moby,angle);
             {
                 float x=target[0];
-                angle=mat_fast_helper_a(x-F(moby,0x10),F(vars,0x1f4)-F(moby,0x14));
+                angle=fast_arc_tan(x-F(moby,0x10),F(vars,0x1f4)-F(moby,0x14));
                 moby_move_to_target_temp_limits(moby,target,16,angle,-1.0f,-1.0f);
             }
         }
         break;
     }
     case 8:
-        if(flag_is_third_pending_set(moby) && math_fast_float_d(vars+0x2d8)) {
+        if(flag_is_third_pending_set(moby) && fast_dec_word_timer(vars+0x2d8)) {
             if(I(vars,0x2a0)!=-1) {
                 qcopy(&a,D_L03_001B2B0C_gp+I(vars,0x2a0)*128+0x30);
                 a.f[2]=coll_probe_ground_height_below(&a,0,0.5f); qcopy(&b,&a);

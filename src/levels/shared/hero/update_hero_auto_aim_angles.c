@@ -35,7 +35,7 @@ extern CameraAngles g_hero_item_attach_records;
 
 extern char *moby_get_private_value_0(void *);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float math_fabs(float);
@@ -80,13 +80,13 @@ void UpdateHeroAutoAimAngles(void)
                 distance = vec_distance_xy(g_hero_state.pos, obj + 0x10);
                 if ((unsigned char)info[0x28] < distance)
                     continue;
-                angle = mat_fast_helper_a(*(float *)(obj + 0x10) - g_hero_state.pos[0],
+                angle = fast_arc_tan(*(float *)(obj + 0x10) - g_hero_state.pos[0],
                                      *(float *)(obj + 0x14) - g_hero_state.pos[1]);
                 angle = FastDiffRots(angle, g_hero_state.heading);
                 if (angle > 1.9198623895645142f)
                     continue;
                 pitch = vec_distance_xy(obj + 0x10, g_hero_state.pos);
-                pitch = mat_fast_helper_a(pitch, g_hero_state.pos[2] - *(float *)(obj + 0x18));
+                pitch = fast_arc_tan(pitch, g_hero_state.pos[2] - *(float *)(obj + 0x18));
                 pitch = math_fabs(pitch);
                 if (pitch > 1.047197699546814f)
                     continue;
@@ -132,10 +132,10 @@ void UpdateHeroAutoAimAngles(void)
             hero_build_relative_point(0.5f, 0, 0.55f, b, 1);
         else
             hero_build_relative_point(0.3f, 0, 0.85f, b, 1);
-        yaw = mat_fast_helper_a(a[0] - b[0], a[1] - b[1]);
+        yaw = fast_arc_tan(a[0] - b[0], a[1] - b[1]);
         yaw = fast_subtract_rotations(yaw, g_hero_state.heading);
         pitch = vec_distance_xy(a, b);
-        pitch = mat_fast_helper_a(pitch, b[2] - a[2]);
+        pitch = fast_arc_tan(pitch, b[2] - a[2]);
         if (yaw > 1.0297443866729736f)
             yaw = 1.0297443866729736f;
         else if (yaw < -1.0297443866729736f)

@@ -36,7 +36,7 @@ extern Selection g_item_slot_to_record;
 extern Entry g_weapon_l00_table[];
 extern char g_meteor_gun_muzzle[] __attribute__((sda));
 extern void meteor_gun_draw_glow(void);
-extern int math_fast_float_d(void *), vec_fast_helper_b(void *);
+extern int fast_dec_word_timer(void *), fast_dec_float_timer(void *);
 extern int weapon_spend_ammo(int, int), get_ammo(int);
 extern void anim_start_blended_with_flags(char *, int, int, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
@@ -58,7 +58,7 @@ void meteor_gun_update_pal(char *self)
     char *shot;
 
     if (g_hero_state.field_2294 == 0x1D) {
-        if (!math_fast_float_d(&g_hero_state.field_2534))
+        if (!fast_dec_word_timer(&g_hero_state.field_2534))
             ready = 0;
     } else {
         g_hero_state.field_2534 = 33;
@@ -78,7 +78,7 @@ void meteor_gun_update_pal(char *self)
         *(int *)(vars + 8) = level_get_slot_body(*(short *)(self + 0xAA), *(int *)(vars + 4));
         /* Fall through. */
     case 1:
-        if (vec_fast_helper_b(vars) && ready && g_hero_state.field_1240 >= 19 &&
+        if (fast_dec_float_timer(vars) && ready && g_hero_state.field_1240 >= 19 &&
             (g_pad_state.field_1A0 & g_hero_state.field_1230) &&
             !g_hero_state.field_22BC && weapon_spend_ammo(-1, 1)) {
             vec_clear_128(direction);

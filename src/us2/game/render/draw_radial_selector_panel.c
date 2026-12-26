@@ -19,8 +19,8 @@ extern char *g_resident_data_base;
 extern float g_menu_alpha_scale;
 extern float IntToFloat(int);
 extern float FastAddRotations(float,float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void *table_find_by_id(char *,int);
 extern void gfx_draw_scaled_object_two_axes(char *,int,float,float,float,float,float);
 extern int math_ping_pong_blend_values(int,int,int,int,int);
@@ -98,8 +98,8 @@ int DrawRadialSelectorPanel_us2(unsigned char *panel)
     selected_available = 0;
     for (i=0;i<g_radial_slot_count;i++) {
         angle = FastAddRotations((float)i * 2.0f * 3.1415927f / (float)g_radial_slot_count - 3.1415927f,1.5707964f);
-        x = (int)(math_fast_sin_or_cos_a(angle)*80.0f)+114;
-        y = (int)(math_fast_sin_or_cos_b(angle)*75.0f)+192;
+        x = (int)(FastCos(angle)*80.0f)+114;
+        y = (int)(FastSin(angle)*75.0f)+192;
         if (!g_radial_menu_pages[g_radial_menu_page_index][i].icon) continue;
         frame = g_radial_menu_pages[g_radial_menu_page_index][i].frame;
         previous = 0;

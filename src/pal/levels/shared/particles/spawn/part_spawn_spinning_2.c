@@ -4,7 +4,7 @@
 extern char *part_alloc(int);
 extern int FloatToInt(float);
 extern float math_random_float_range(float, float);
-extern unsigned char *g_spinning_particle_colors;
+extern unsigned char *g_part_tex_l04_spinning_table;
 
 /* Spawns a spinning particle (record kind 0x32) with a random start angle and a random sideways drift (PAL). */
 char *part_l04_spawn_spinning_pal(void *position, void *velocity, int word, int color,
@@ -18,7 +18,7 @@ char *part_l04_spawn_spinning_pal(void *position, void *velocity, int word, int 
         particle[9] = FloatToInt(1.0f) + 0x40;
         particle[3] = 0x44;
         particle[1] = 0;
-        particle[2] = g_spinning_particle_colors[index];
+        particle[2] = g_part_tex_l04_spinning_table[index];
         *(int *)(particle + 4) = color;
         *(float *)(particle + 0xC) = lifetime * 210000.0f;
         particle[8] = (int)math_random_float_range(0.0f, 255.0f);

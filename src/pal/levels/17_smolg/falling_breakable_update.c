@@ -7,8 +7,8 @@ extern unsigned char g_breakable_model_index[];
 extern char *g_breakable_model_table[];
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void anim_start_immediate(void *, int, int);
-extern int math_fast_float_d(void *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(void *);
+extern void DeleteMoby(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 typedef unsigned int StateQuad __attribute__((mode(TI)));
@@ -47,8 +47,8 @@ void falling_breakable_update_pal(char *self) {
         }
         break;
     case 2:
-        if (*(int *)(data + 0x90) != -1 && math_fast_float_d(data + 0x94)) {
-            moby_mark_spawned(self);
+        if (*(int *)(data + 0x90) != -1 && fast_dec_word_timer(data + 0x94)) {
+            DeleteMoby(self);
             return;
         }
         break;

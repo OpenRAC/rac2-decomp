@@ -32,7 +32,7 @@ extern s32 snd_set_voice_pitch_bend(int, int);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern int FastDecTimer(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int flag_set_first_pending(void *);
 extern int request_end_slot(int, int);
 extern void gfx_add_draw_callback_first(void *, void *);
@@ -165,7 +165,7 @@ void infiltrator_ball_update_pal(char *moby)
             moby_set_flag_on(g_infiltrator_ball_mobys[0]);
     destroy:
         request_end_slot(0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (*(unsigned char *)(moby + 0x20) != 5 && puzzle->field6a)

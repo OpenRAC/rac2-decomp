@@ -1,7 +1,7 @@
 #include "names.h"
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword whole; float f[4]; } Vector;
-extern Vector g_level_origin_vec;
+extern Vector g_camera_l01_position;
 extern struct { unsigned char prefix[0x80]; Vector position; } g_hero_state;
 extern int g_oozla_intro_stage __attribute__((sda));
 extern char *g_moby_l01_table __attribute__((sda));
@@ -19,7 +19,7 @@ void muckdweller_update_targeting(unsigned char *object)
     char *cursor;
     float nearest, distance, floor;
     *(float *)(object + 0x2c) = *(float *)(*(char **)(object + 0x24) + 0x24) * 1.5f;
-    if (object[0x31] && fast_vec_dist(object + 0x10, &g_level_origin_vec) < 24.0f) {
+    if (object[0x31] && fast_vec_dist(object + 0x10, &g_camera_l01_position) < 24.0f) {
         moby_update_ground_check(object);
         object[0x6f] = 0x16;
     }

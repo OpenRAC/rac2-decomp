@@ -74,7 +74,7 @@ extern void vec_compute_flat_direction_from_point(void *, void *, int);
 extern f32 ApproachValue(float *, float, float);
 extern float fast_vec_dist(void *, void *);
 extern void func_001290E0(void *, void *);
-extern float cam_get_view_space_angle(void *), mat_fast_helper_a(float, float);
+extern float cam_get_view_space_angle(void *), fast_arc_tan(float, float);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern void FastVecScale(void *, void *, float), vec_scale_to_length(void *, void *, float);
@@ -177,7 +177,7 @@ void hero_l00_update_ground_contact(void) {
         g_hero_state.xI2fc = g_collision_result.i18;
         func_001290E0((u8 *)&g_hero_state + 0x2A0, (u8 *)&g_collision_result.f40);
         g_hero_state.u2e0.F = cam_get_view_space_angle((u8 *)&g_collision_result.f40);
-        g_hero_state.xF2ec = mat_fast_helper_a(g_collision_result.f40, g_collision_result.f44);
+        g_hero_state.xF2ec = fast_arc_tan(g_collision_result.f40, g_collision_result.f44);
         FastVecSub(&scratch_vec, ((u8 *)&g_hero_state + 0x2D0), (u8 *)&g_hero_state + 0x80);
         if (0.0f < FastVecDot(&scratch_vec, (u8 *)&g_hero_state + 0x2A0)) {
             g_hero_state.xF2dc = -g_hero_state.xF2dc;

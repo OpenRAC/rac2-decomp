@@ -34,7 +34,7 @@ extern s32 math_random_int_range(s32, s32);
 
 extern int FastDecTimer(void *);
 
-extern int math_fast_float_d(s32);
+extern int fast_dec_word_timer(s32);
 
 extern void value_set_and_smooth(void *, void *, s32, s32, f32);
 

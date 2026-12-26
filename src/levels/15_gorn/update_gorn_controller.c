@@ -112,7 +112,7 @@ extern s32 LockedEntryMenuInput(void);
 extern void ship_save_transform_state(void);
 extern s32 subtitle_request_voice_line(s32 key, s32 selection);
 extern s32 status_any_record_nonzero(void);
-extern s32 math_fast_float_d(s32 *timer);
+extern s32 fast_dec_word_timer(s32 *timer);
 extern void gorn_cutscene_update(Moby *moby);
 extern void ApplyGornStageMaterials(Moby *moby);
 extern void scene_trigger_update(Moby *moby);
@@ -226,7 +226,7 @@ void UpdateGornController(Moby *moby)
             subtitle_request_voice_line(0xA18, 0x6F);
             g_gorn_save_loaded_flag = 1;
         }
-        if (math_fast_float_d(&vars->timer))
+        if (fast_dec_word_timer(&vars->timer))
             g_gorn_challenge_vars.waiting = 0;
         else
             g_gorn_challenge_vars.waiting = 1;

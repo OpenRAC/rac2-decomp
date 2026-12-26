@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 extern u32 g_hit_l01_result[];
 extern u32 g_pHeroMoby[];
 extern s32 func_3120A8(void *a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5,
@@ -59,7 +59,7 @@ void cutscene_trigger_update_us2(u8 *moby)
     switch (moby[0x20]) {
     case 0:
         if (g_swamp_cutscene_flag) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
         *(float *)(moby + 0x18) += 0.75f;
@@ -120,7 +120,7 @@ void cutscene_trigger_update_us2(u8 *moby)
                 }
             }
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

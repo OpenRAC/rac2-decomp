@@ -72452,7 +72452,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/particles/part_queue_impact_effect.c",
+    "source_path": "src/game/moby/moby_queue_hit.c",
     "progress_categories": [
      "executable",
      "game"
@@ -72697,7 +72697,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/particles/part_start_effect_default_table.c",
+    "source_path": "src/game/moby/moby_queue_hit_default_push.c",
     "progress_categories": [
      "executable",
      "game"
@@ -72767,7 +72767,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/particles/part_find_owned_effect_slot.c",
+    "source_path": "src/game/moby/moby_get_hit.c",
     "progress_categories": [
      "executable",
      "game"
@@ -73652,7 +73652,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/math/vec_decode_byte_color.c",
+    "source_path": "src/game/math/vec_unpack_from_word.c",
     "progress_categories": [
      "executable",
      "game"
@@ -73845,7 +73845,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/camera/cam_compute_view_direction.c",
+    "source_path": "src/game/camera/gravity_get_up_direction.c",
     "progress_categories": [
      "executable",
      "game"
@@ -76352,7 +76352,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/particles/part_update_orbiting_glow.c",
+    "source_path": "src/game/particles/part_update_pulsing_light.c",
     "progress_categories": [
      "executable",
      "game"
@@ -86070,7 +86070,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/particles/part_update_ring_pieces.c",
+    "source_path": "src/game/particles/part_update_lightning_bolts.c",
     "progress_categories": [
      "executable",
      "game"
@@ -87184,7 +87184,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/particles/part_setup_object_effect_entry.c",
+    "source_path": "src/game/camera/cam_switch_to_camera_27.c",
     "progress_categories": [
      "executable",
      "game"
@@ -96126,7 +96126,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/particles/part_update_bouncing_fade.c",
+    "source_path": "src/pal/game/particles/part_update_spiral_fade.c",
     "progress_categories": [
      "executable",
      "game"
@@ -96608,7 +96608,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/particles/part_update_smoothed_drift.c",
+    "source_path": "src/pal/game/particles/part_update_camera_glow.c",
     "progress_categories": [
      "executable",
      "game"
@@ -96818,7 +96818,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/particles/part_spawn_burst.c",
+    "source_path": "src/pal/game/particles/part_spawn_cloud.c",
     "progress_categories": [
      "executable",
      "game"
@@ -96923,7 +96923,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/particles/part_update_trail_emitter.c",
+    "source_path": "src/pal/game/particles/part_update_path_fire.c",
     "progress_categories": [
      "executable",
      "game"
@@ -97606,7 +97606,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/particles/part_spawn_spinning_spark_2.c",
+    "source_path": "src/pal/game/particles/part_spawn_floating_dust.c",
     "progress_categories": [
      "executable",
      "game"
@@ -107272,7 +107272,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/particles/part_claim_ring_piece.c",
+    "source_path": "src/pal/game/particles/part_claim_lightning_bolt.c",
     "progress_categories": [
      "executable",
      "game"
@@ -107342,7 +107342,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/pal/game/particles/part_draw_ring_piece_flashes.c",
+    "source_path": "src/pal/game/particles/part_draw_lightning_bolts.c",
     "progress_categories": [
      "executable",
      "game"

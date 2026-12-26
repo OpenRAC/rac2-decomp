@@ -40,13 +40,13 @@ extern s32 req_launch_queued(void *);
 extern int game_is_either_mode_two(void);
 extern int hero_is_reachable_for_count(s32, s32, float);
 extern void module_call_table_handler(s32), text_print_localized_formatted(s32, s32, s32);
-extern void moby_mark_spawned(s32), moby_set_byte_on_group(s32, s32);
+extern void DeleteMoby(s32), moby_set_byte_on_group(s32, s32);
 extern int MemcardSave(s32, s32);
-extern int math_fast_float_d(s32);
+extern int fast_dec_word_timer(s32);
 extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
 extern void anim_start_blended(s32, s32, s32, s32);
-extern float vec_distance_xy(s32, void *), mat_fast_helper_a(float, float), FastDiffRots(float, float);
+extern float vec_distance_xy(s32, void *), fast_arc_tan(float, float), FastDiffRots(float, float);
 extern float FastVecLength(void *), FastAddRotations(float, float);
 extern void vec_build_spherical_offset(s32, float, float, float), FastVecAdd(s32, s32, s32);
 extern void FastVecSub(void *, void *, void *);
@@ -69,7 +69,7 @@ void item_seller_update_pal(s32 moby) {
     case 0:
         I(vars, 0x120) = 0;
         if (g_item_seller_busy || g_item_seller_flags[1] || (request_table = (s32)g_request_flag_table, I(request_table, 0x7C) < 0)) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         moby_reset_vars_defaults(moby);
@@ -164,7 +164,7 @@ void item_seller_update_pal(s32 moby) {
             H(moby, 0x34) &= 0xfffe;
             if (B(moby, 0x21) != 0xff) moby_set_byte_on_group(B(moby, 0x21), 1);
             if (I(vars, 0x120)) {
-                moby_mark_spawned(I(vars, 0x120));
+                DeleteMoby(I(vars, 0x120));
                 I(vars, 0x120) = 0;
             }
             if (!g_item_seller_flags[1]) {
@@ -180,7 +180,7 @@ void item_seller_update_pal(s32 moby) {
     }
 
     if (B(moby, 0x20) == 1 || B(moby, 0x20) == 2 || B(moby, 0x20) == 6) {
-        if (!B(moby, 0x43) && math_fast_float_d(vars + 0x11C))
+        if (!B(moby, 0x43) && fast_dec_word_timer(vars + 0x11C))
             I(vars, 0x11C) = FloatToInt((math_random_float_range(1200.f, 2400.f) * 5.0f + 2.0f) * 0.16666667f);
         else if ((B(moby, 0x60) & 2) && B(moby, 0x43))
             anim_start_blended(moby, 0, 0, 8);
@@ -189,15 +189,15 @@ void item_seller_update_pal(s32 moby) {
     speed = .02f;
     rate = .3f;
     if (vec_distance_xy(moby + 0x10, g_hero_state.obj) < 8.f
-        && FastDiffRots(F(moby, 0xf8), mat_fast_helper_a(g_hero_state.pos.f[0] - F(moby, 0x10),
+        && FastDiffRots(F(moby, 0xf8), fast_arc_tan(g_hero_state.pos.f[0] - F(moby, 0x10),
                                                      g_hero_state.pos.f[1] - F(moby, 0x14))) < 1.5707964897155762f) {
         if (FastVecLength(g_hero_state.obj + 0x90) > .01f) I(vars, 0x114) = 100;
-        else math_fast_float_d(vars + 0x114);
+        else fast_dec_word_timer(vars + 0x114);
     } else if (I(vars, 0x114)) {
         I(vars, 0x114) = 0;
         qcopy((void *)(vars + 0x100), &g_hero_state.pos);
     }
-    if (math_fast_float_d(vars + 0x118)) {
+    if (fast_dec_word_timer(vars + 0x118)) {
         I(vars, 0x118) = FloatToInt((math_random_float_range(180.f, 300.f) * 5.0f + 2.0f) * 0.16666667f);
         aim_yaw = FastAddRotations(F(moby, 0xf8), math_random_float_range(-90.f, 90.f) * 0.01745329424738884f);
         pitch = math_random_float_range(0.f, 30.f) * 0.01745329424738884f;
@@ -214,8 +214,8 @@ void item_seller_update_pal(s32 moby) {
     qcopy(&raised, (void *)(moby + 0x10));
     raised.f[2] += 2.f;
     FastVecSub(&delta, &target, &raised);
-    yaw = fast_subtract_rotations(mat_fast_helper_a(delta.f[0], delta.f[1]), F(moby, 0xf8));
-    pitch = -mat_fast_helper_a(vec_length_xy(&delta), delta.f[2]);
+    yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), F(moby, 0xf8));
+    pitch = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
     if (yaw > .8726647f) yaw = .8726647f;
     else if (yaw < -.8726647f) yaw = -.8726647f;
     if (pitch > .52359885f) pitch = .52359885f;

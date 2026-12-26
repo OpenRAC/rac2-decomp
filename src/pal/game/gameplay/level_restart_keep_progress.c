@@ -47,7 +47,7 @@ extern unsigned char g_hero_state[];
 extern unsigned char g_memcard_state[];
 extern char g_save_packet_scratch[];
 extern void mem_copy_aligned(void *, void *, int);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void save_load_game_data_reset_menu(void);
 extern int menu_seek_chain_entry(int, int);
 extern int help_copy_record_at_depth(RecordDE990 *, int, int);
@@ -113,7 +113,7 @@ void level_restart_keep_progress_pal(int selected)
     mem_copy_aligned(g_level_progress_flags, saved_progress, 112);
     block = g_game_flag_table;
     block[0x90] = control;
-    mem_clear(g_movie_channel_flags, 0, 56);
+    FastMemSet(g_movie_channel_flags, 0, 56);
     for (i = 0; i < 56; i++) g_movie_seen_flags[i] = saved_movie_seen[i];
     { int m; for (m = 7; m >= 0; m--) g_weapon_menu_slots[m] = 0; }
     g_player_bolts = saved_state;

@@ -12,7 +12,7 @@
 extern char g_camera_move_state[],g_hero_l00_position[];
 typedef struct { char pad[404]; char *active; char gap[620]; int counter; } GlobalCamera243;
 typedef struct { char pad[256]; float x, y; } Controls243;
-extern GlobalCamera243 g_scalar_transition_state;
+extern GlobalCamera243 g_camera_l00_state;
 extern Controls243 g_pad_state;
 extern char *g_area_hit_targets[], *g_hidden_area_hit_targets[];
 extern char *g_cam_collision_line_mask;
@@ -22,7 +22,7 @@ extern Player243 g_camera_player;
 extern void lerp_vector(void *,void *,void *,float);
 extern int coll_process_hit(void *,int,void *,int,float),level_has_pending_inner_flag(void *);
 extern void FastVecSub(void *,void *,void *),FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
-extern float FastVecDot(void *,void *),math_fast_angle_helper(float),math_fabs(float);
+extern float FastVecDot(void *,void *),FastArcSin(float),math_fabs(float);
 extern void FastVecCross(void *,void *,void *),math_apply_axis_rotation_to_quat(void *,void *,void *,float);
 extern int cam_follow_sweep_probe_pal(void *), cam_check_noop(void *);
 extern void *cam_follow_probe_collision(void *);
@@ -81,7 +81,7 @@ void follow_camera_hide_obstructions_pal(char *obj)
                     {
                     float span=move->distance-state->offset;
                     span=dot/span;
-                    t=math_fast_angle_helper(span);
+                    t=FastArcSin(span);
                     }
                     t=math_fabs(1.5707963705062866f-t);
                     if(t<0.4363323450088501f) {
@@ -109,8 +109,8 @@ void follow_camera_hide_obstructions_pal(char *obj)
     }
     }
     {
-    char *active_camera=g_scalar_transition_state.active;
-    if(active_camera && ((camera_type=S(active_camera,134))==4 || camera_type==81) && g_scalar_transition_state.counter<8) state->timer=1417;
+    char *active_camera=g_camera_l00_state.active;
+    if(active_camera && ((camera_type=S(active_camera,134))==4 || camera_type==81) && g_camera_l00_state.counter<8) state->timer=1417;
     }
     if(!state->flag) {
         timer=(unsigned short)state->timer;

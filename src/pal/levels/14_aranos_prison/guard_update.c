@@ -30,15 +30,15 @@ extern float fast_vec_dist(void *,void *);
 extern float vec_distance_xy(void *,void *);
 extern float math_random_angle(void);
 extern float math_random_float_range(float,float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *,void *,void *);
 extern void path_clamp_move_to_area(void *,void *,void *,int,float);
 extern int moby_run_entry_hook_by_mode_pal(void *,void *,int);
 extern int moby_check_target_point_from_offset(void *,void *);
 extern int moby_count_group_side_from_object(void *,int,int);
 extern void turret_clamp_aim_yaw_pitch(void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern int moby_start_effect_from_entry(void *,float);
 extern int math_is_value_within_step_pal(void *,float);
 extern int coll_test_hit_at_bone(void *,int,float,float,int,float,int,int,int);
@@ -127,8 +127,8 @@ void guard_l14_update_pal(char *moby) {
         if (flag_set_first_pending(moby)) {
             if (B(moby,0x43)!=6) anim_start_blended_pal(moby,6,0,17);
             angle=math_random_angle(); speed=math_random_float_range(2,5);
-            F(vars,0x2F0)=math_fast_sin_or_cos_a(angle)*speed;
-            F(vars,0x2F4)=math_fast_sin_or_cos_b(angle)*speed;
+            F(vars,0x2F0)=FastCos(angle)*speed;
+            F(vars,0x2F4)=FastSin(angle)*speed;
             W(vars,0x2F8)=0;
             FastVecAdd(vars+0x2F0,vars+0x2F0,vars+0x2E0);
             if (W(vars,0x218)!=-1) {
@@ -178,8 +178,8 @@ void guard_l14_update_pal(char *moby) {
         if (flag_set_first_pending(moby)) {
             if (B(moby,0x43)!=6) anim_start_blended_pal(moby,6,0,17);
             angle=math_random_angle(); speed=math_random_float_range(2,5);
-            F(vars,0x2F0)=math_fast_sin_or_cos_a(angle)*speed;
-            F(vars,0x2F4)=math_fast_sin_or_cos_b(angle)*speed;
+            F(vars,0x2F0)=FastCos(angle)*speed;
+            F(vars,0x2F4)=FastSin(angle)*speed;
             W(vars,0x2F8)=0;
             FastVecAdd(vars+0x2F0,vars+0x2F0,vars+0x2E0);
             if (W(vars,0x218)!=-1) {
@@ -205,7 +205,7 @@ void guard_l14_update_pal(char *moby) {
         break;
     case 10:
         if (flag_set_first_pending(moby)) {
-            F(vars,0x320)=mat_fast_helper_a(F(vars,0x1F0)-F(moby,0x10),F(vars,0x1F4)-F(moby,0x14));
+            F(vars,0x320)=fast_arc_tan(F(vars,0x1F0)-F(moby,0x10),F(vars,0x1F4)-F(moby,0x14));
             if (B(moby,0x43)!=8) anim_start_blended_pal(moby,8,2,8);
         }
         moby_start_effect_from_entry(moby,F(vars,0x320));

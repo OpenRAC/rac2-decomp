@@ -10,7 +10,7 @@ extern void moby_set_state(unsigned char *, unsigned char, int);
 extern unsigned char *CreateMoby(int);
 extern void moby_init_child_from_parent(void *, void *);
 extern int flag_set_first_pending(unsigned char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float FastAddRotations(float, float);
 extern int PlayMobySound(int, int, char *);
 extern void snd_stop_voice(int);
@@ -21,7 +21,7 @@ extern void object_fill_settings_block(char *);
 extern void FastVecSub(void *, const void *, const void *);
 extern void mat_combine_and_store(void *, const void *, const void *, const void *);
 extern void glow_flicker_update_pal(void *, float *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void FastVecScale(void *, const void *, float);
 extern void FastVecAdd(void *, const void *, const void *);
 extern void func_002A0F48(void *);
@@ -78,7 +78,7 @@ clone_failed:
         break;
     case 2:
         if (flag_set_first_pending(object)) *(int *)(state + 0x78) = (int)(*(float *)(state + 0x70) / *(float *)(state + 0x74));
-        if (!math_fast_float_d((int *)(state + 0x78))) {
+        if (!fast_dec_word_timer((int *)(state + 0x78))) {
             *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), *(float *)(state + 0x74));
             slot = *(int *)(state + 0x90) * 0x70 + g_sound_state;
             if (*(unsigned char **)(slot + 0x88) != object || !slot[0x74])
@@ -111,7 +111,7 @@ clone_failed:
         glow_flicker_update_pal(child, (float *)(state + 0x8C), object[0x20] == 2);
         child = *(unsigned char **)(state + 0x88);
         if (!child[0x23]) {
-            moby_mark_spawned(child);
+            DeleteMoby(child);
             *(unsigned char **)(state + 0x88) = 0;
         } else {
             *(Quadword *)(child + 0xF0) = *(Quadword *)(object + 0xF0);

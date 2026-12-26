@@ -6,7 +6,7 @@ extern s32 func_313EA0(s32);
 extern u8 *g_beam_definition_table[] __attribute__((sda));
 extern u8 g_snivelak_boss_state;
 extern void RequestVoiceLine(u8 *, s32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern u8 *g_path_l16_table[];
 extern s32 FloatToInt(float);
 extern s32 moby_apply_damage_to_object(void *, void *, s32);
@@ -23,7 +23,7 @@ typedef struct {
 extern L16VoiceState g_music_state;
 extern int g_snivelak_anim_params[];
 extern void STUB_printf(void *);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern s32 coll_test_point(void *, s32, void *, float);
 
 /* Asks the engine to load voice line idx, from the first table below 20 and the second from 20 up,
@@ -133,7 +133,7 @@ void snivelak_finish_boss_intro_state_pal(u8 *moby)
 }
 
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_spin_group_entities(void *, float);
 extern void moby_mark_flag_and_append_to_list(s32);
 extern char g_hero_position[];
@@ -148,14 +148,14 @@ void snivelak_clean_up_boss_and_free_pal(char *moby) {
     level_capture_checkpoint_state(g_hero_position, g_hero_position + 0x10);
     moby_mark_flag_and_append_to_list(0x11);
     if (*(s32 *)(state + 0x1F0) != 0)
-        moby_mark_spawned((void *)*(s32 *)(state + 0x1F0));
+        DeleteMoby((void *)*(s32 *)(state + 0x1F0));
     if (*(s32 *)(state + 0x238) != 0)
-        moby_mark_spawned((void *)*(s32 *)(state + 0x238));
+        DeleteMoby((void *)*(s32 *)(state + 0x238));
     if (*(s32 *)(state + 0x23C) != 0)
-        moby_mark_spawned((void *)*(s32 *)(state + 0x23C));
+        DeleteMoby((void *)*(s32 *)(state + 0x23C));
     script_queue_keyed_request(*(s32 *)(state + 0x1A0), -1);
     MemcardSave(0, -1);
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }
 
 
@@ -164,7 +164,7 @@ void snivelak_clean_up_boss_and_free_pal(char *moby) {
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern float g_scene_origin_transform[];
+extern float g_camera_l16_position[];
 extern u16 *g_group_l16_id_lists[];
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
@@ -200,8 +200,8 @@ void debris_l16_piece_update_pal(u8 *moby)
     switch (moby[0x20]) {
     case 0:
         FastVecAdd(moby + 0x10, moby + 0x10, state);
-        if (math_fast_float_d(state + 0x30) && !moby[0x31])
-            moby_mark_spawned(moby);
+        if (fast_dec_word_timer(state + 0x30) && !moby[0x31])
+            DeleteMoby(moby);
         break;
     case 2:
         FastVecAdd(moby + 0x10, moby + 0x10, state);
@@ -210,7 +210,7 @@ void debris_l16_piece_update_pal(u8 *moby)
         quaternion_to_rotation_basis(state + 0x20, rotation);
         multiply_matrix3x3(basis, rotation, basis);
         hit = 0;
-        if (part_find_owned_effect_slot(moby, 0x10000, 0))
+        if (moby_get_hit(moby, 0x10000, 0))
             hit = 1;
         age = *(u16 *)(moby + 0x96);
         old = age++;
@@ -218,7 +218,7 @@ void debris_l16_piece_update_pal(u8 *moby)
         if (old > 75 && coll_test_point(moby + 0x10, 0, moby, 1.0f))
             hit = 1;
         if (hit) {
-            FastVecSub(toward, g_scene_origin_transform, moby + 0x10);
+            FastVecSub(toward, g_camera_l16_position, moby + 0x10);
             angles = moby + 0xF0;
             vec_scale_to_length(toward, toward, 1.0f);
             part_spawn_blast_effect_moby_pal(moby, moby + 0x10, toward, 0.0f);
@@ -232,7 +232,7 @@ void debris_l16_piece_update_pal(u8 *moby)
                 life = math_random_float_range(5.0f, 15.0f);
                 cam_moby_create_pal(moby, 2, kind, i, moby + 0x10, moby + 0xF0, velocity, 255, speed, life);
             }
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         break;
     }

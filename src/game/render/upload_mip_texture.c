@@ -10,7 +10,7 @@ extern void FlushCache(int);
 extern int sceGsExecLoadImage(GsLoadImage *, void *);
 extern int gfx_wait_paths_idle(int, unsigned short);
 extern int g_vram_cursor __attribute__((sda));
-extern void mem_clear(unsigned int *, unsigned int, int);
+extern void FastMemSet(unsigned int *, unsigned int, int);
 typedef struct {
     u8 pad0[8];
     s32 width;
@@ -46,7 +46,7 @@ s32 UploadMipTexture(MipTexture *tex, unsigned long *regs)
     unsigned long pal;
     unsigned long lod;
 
-    mem_clear((unsigned int *)&upload, 0, sizeof(upload));
+    FastMemSet((unsigned int *)&upload, 0, sizeof(upload));
     switch (tex->psm) {
     case 0:
     case 2:

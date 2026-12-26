@@ -99,7 +99,7 @@ extern char g_nearby_mobys[];
 extern int g_hero_mode;
 #define HERO ((CrateHero *)D_00189E20)
 extern void UpdateCrateStackMotion_us2(CrateMoby *);
-extern CrateHit *part_find_owned_effect_slot(CrateMoby *, int, int);
+extern CrateHit *moby_get_hit(CrateMoby *, int, int);
 extern int moby_is_in_special_class_range(CrateMoby *);
 extern void vec_clear_128(void *);
 extern void GroundAttachedUpdate(CrateMoby *);
@@ -115,9 +115,9 @@ extern float IntToFloat(int);
 extern int coll_process_hit(void *, int, CrateMoby *, void *, float);
 extern void moby_queue_knockback_for_nodes(CrateMoby *, void *, void *, int, CrateMoby *, int, int, int, float, float, float);
 extern int math_random_int_range(int, int);
-extern void moby_mark_spawned(CrateMoby *);
-extern int math_fast_helper_a(void *, float);
-extern int vec_fast_helper_a(unsigned char *);
+extern void DeleteMoby(CrateMoby *);
+extern int fast_bsphere_check(void *, float);
+extern int fast_dec_byte_timer(unsigned char *);
 extern void moby_set_state(CrateMoby *, int, int);
 extern int GetFirstMobyInGroup(CrateMoby **, int, int, int);
 extern int GetNextMobyInGroup(CrateMoby **, CrateMoby *, int, int);
@@ -145,7 +145,7 @@ void CrateUpdate_us2(CrateMoby *moby)
     if (vars->above == 0) {
         coll->flags |= 1;
     }
-    hit = part_find_owned_effect_slot(moby, 0x5830001, 0);
+    hit = moby_get_hit(moby, 0x5830001, 0);
     touched = 0;
     if (hit != 0 && hit->flags == 0x1000000) {
         hit = 0;
@@ -257,7 +257,7 @@ void CrateUpdate_us2(CrateMoby *moby)
                 vars->respawnTimer = math_random_int_range(30, 60);
             }
         } else {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
         moby->hitSlot = 255;
@@ -270,7 +270,7 @@ void CrateUpdate_us2(CrateMoby *moby)
         qcopy(&burst, moby->position);
         burst.position[2] += 0.5f;
         burst.position[3] = 1.0f;
-        if (math_fast_helper_a(&burst, (float)moby->drawDistance) != -1 || !vec_fast_helper_a(&vars->respawnTimer)) {
+        if (fast_bsphere_check(&burst, (float)moby->drawDistance) != -1 || !fast_dec_byte_timer(&vars->respawnTimer)) {
             goto done;
         }
         if (moby->group == 255) {
@@ -334,7 +334,7 @@ void CrateUpdate_us2(CrateMoby *moby)
         moby->command--;
         break;
     case 4:
-        if (vec_fast_helper_a(&moby->command)) {
+        if (fast_dec_byte_timer(&moby->command)) {
             moby->state = 1;
             moby->flags &= 0xFFFE;
         }

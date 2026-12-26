@@ -36,7 +36,7 @@ typedef struct {
     int count;             
 } List;
 extern s32 PlayMobySound(s32, s32, u8 *);
-extern void mem_clear(unsigned int *, unsigned int, int);
+extern void FastMemSet(unsigned int *, unsigned int, int);
 extern u8 g_hero_anim_ids_by_index[8] __attribute__((sda));
 extern u8 g_hero_l00_action_data[8] __attribute__((sda));
 extern s32 g_hero_l00_action_table[][11];
@@ -54,7 +54,7 @@ extern void vec_scale_to_length(void *, void *, f32);
 extern void vec_clear_128(TI128 *);
 extern s32 math_random_int_range(s32, s32);
 extern f32 math_random_signed_float_range(f32, f32);
-extern void *part_find_owned_effect_slot(void *, u32, s32);
+extern void *moby_get_hit(void *, u32, s32);
 extern void vec_clamp_length(float *, float);
 extern s32 math_l00_return_argument(s32);
 extern void hero_clear_slot_records(void);
@@ -82,9 +82,9 @@ extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, f32);
 extern f32 vec_length_xy(void *);
 extern f32 fast_vec_dist(void *, void *);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 extern f32 FastDiffRots(f32, f32);
 extern s32 FloatToInt(f32);
@@ -125,7 +125,7 @@ extern s32 g_hero_anim_ids_by_mode[2] __attribute__((sda));
 extern f32 g_hero_action_curve_table[][25];
 extern u8 g_hero_l00_action_data_2[];
 typedef struct { u8 pad0[0x148]; f32 f148; u8 pad14C[0x400 - 0x14C]; s32 i400; } LevelState;
-extern LevelState g_scalar_transition_state;
+extern LevelState g_camera_l00_state;
 typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; TI128 q[0x260]; } Hero;
 #define HP ((Hero *)D_00189E20)
 #define BYTE(o) (HP->b[(o)])
@@ -284,7 +284,7 @@ s32 hero_l00_set_move_state_pal(s32 action, s32 animate) {
     case 0x72: case 0x73:
         WORD(0x229C) = 7; BITS(0x24A0) = 0;
         hero_scale_saved_vectors(0.5f); BYTE(0x22B7) = 1; COPY_VECTOR(0xF0, 0x110);
-        hit_10 = part_find_owned_effect_slot(PTR(0x2290), 1, 0);
+        hit_10 = moby_get_hit(PTR(0x2290), 1, 0);
         if (hit_10) AdjustPlayerHealth_pal(FloatToInt(*(f32 *)(hit_10 + 0x2C)));
         else AdjustPlayerHealth_pal(1);
         HALF(0x1DC) = 64;
@@ -390,7 +390,7 @@ s32 hero_l00_set_move_state_pal(s32 action, s32 animate) {
         set_hero_animation_pal(WORD(0x2298) + 3, g_hero_anim_ids_by_mode[WORD(0x2298)], 7.0f); goto finish;
     case 0x30:
         WORD(0x229C) = 16; BITS(0x24A0) = 3; BYTE(0x22B7) = 1;
-        mem_clear((unsigned int *)VEC(0xB40), 0, 0x20);
+        FastMemSet((unsigned int *)VEC(0xB40), 0, 0x20);
         COPY_VECTOR(0x160, 0x110);
         if (!animate) goto finish;
         set_hero_animation_pal(0x5D, 0, 12.0f); goto finish;
@@ -443,7 +443,7 @@ s32 hero_l00_set_move_state_pal(s32 action, s32 animate) {
         if (g_statistics_table[13].count < 0xFFFF) g_statistics_table[13].count++;
         if (g_statistics_table[13].maximum < ((s32)g_frame_counter * 5 + 2) / 6) g_statistics_table[13].maximum = ((s32)g_frame_counter * 5 + 2) / 6;
         g_statistics_table[13].levels = (g_statistics_table[13].levels | (1u << g_current_map_index)) | 0x80000000u;
-        REAL(0x1A0) = mat_fast_helper_a(*(f32 *)(PTR(0xB10) + 0x10) - REAL(0x80),
+        REAL(0x1A0) = fast_arc_tan(*(f32 *)(PTR(0xB10) + 0x10) - REAL(0x80),
                                     *(f32 *)(PTR(0xB10) + 0x14) - REAL(0x84));
         BITS(0xB1C) = 0; { if (animate) { set_hero_animation_pal(0x2F, 2, 4.0f); hero_select_anim_frame(10, 14); } goto finish; }
     case 0x8B:
@@ -454,7 +454,7 @@ s32 hero_l00_set_move_state_pal(s32 action, s32 animate) {
         if (g_statistics_table[13].count < 0xFFFF) g_statistics_table[13].count++;
         if (g_statistics_table[13].maximum < ((s32)g_frame_counter * 5 + 2) / 6) g_statistics_table[13].maximum = ((s32)g_frame_counter * 5 + 2) / 6;
         g_statistics_table[13].levels = (g_statistics_table[13].levels | (1u << g_current_map_index)) | 0x80000000u;
-        REAL(0x1A0) = mat_fast_helper_a(*(f32 *)(PTR(0xAA4) + 0x10) - REAL(0x80),
+        REAL(0x1A0) = fast_arc_tan(*(f32 *)(PTR(0xAA4) + 0x10) - REAL(0x80),
                                     *(f32 *)(PTR(0xAA4) + 0x14) - REAL(0x84));
         if (WORD(0x22A0) == 0x28) COPY_VECTOR(0x160, 0xF0);
         { if (animate) { set_hero_animation_pal(0x2F, 2, 4.0f); hero_select_anim_frame(10, 14); } goto finish; }
@@ -485,7 +485,7 @@ s32 hero_l00_set_move_state_pal(s32 action, s32 animate) {
         if (*(f32 *)(hit_29 + 0x24) != 0.0f) REAL(0xB04) = *(f32 *)(hit_29 + 0x24);
         if (*(f32 *)(hit_29 + 0x28) != 0.0f) REAL(0xB08) = *(f32 *)(hit_29 + 0x28);
         if (*(f32 *)(hit_29 + 0x2C) != 0.0f) REAL(0xB0C) = *(f32 *)(hit_29 + 0x2C);
-        REAL(0xAEC) = mat_fast_helper_a(*(f32 *)(PTR(0xAD4) + 0x10) - REAL(0x80),
+        REAL(0xAEC) = fast_arc_tan(*(f32 *)(PTR(0xAD4) + 0x10) - REAL(0x80),
                                     *(f32 *)(PTR(0xAD4) + 0x14) - REAL(0x84));
         REAL(0xAE4) = fast_vec_dist(VEC(0x80), PTR(0xAD4) + 0x10);
         REAL(0xAF0) = 0.0108f;
@@ -512,8 +512,8 @@ s32 hero_l00_set_move_state_pal(s32 action, s32 animate) {
             if (WORD(0x22A4) != 15) REAL(0x680) = FastVecDot(VEC(0x110), dir);
         }
         if (PTR(0x6A8)) {
-            f32 toward = mat_fast_helper_a(*(f32 *)(PTR(0x6A8) + 0x10) - REAL(0x80), *(f32 *)(PTR(0x6A8) + 0x14) - REAL(0x84));
-            if (FastDiffRots(toward, FastAddRotations(REAL(0x658), mat_fast_helper_a(dir[0], dir[1]))) > 1.57079649f) {
+            f32 toward = fast_arc_tan(*(f32 *)(PTR(0x6A8) + 0x10) - REAL(0x80), *(f32 *)(PTR(0x6A8) + 0x14) - REAL(0x84));
+            if (FastDiffRots(toward, FastAddRotations(REAL(0x658), fast_arc_tan(dir[0], dir[1]))) > 1.57079649f) {
                 REAL(0x658) = 1.57079649f; WORD(0x65C) = 1;
             }
         }
@@ -836,7 +836,7 @@ s32 hero_l00_set_move_state_pal(s32 action, s32 animate) {
         else if (WORD(0x2294) == 0x28) { set_hero_animation_pal(0x4D, 4, 4.0f); goto finish; }
         else if (WORD(0x2294) == 0x29) {
             s32 turn = 0x1E;
-            if (FastDiffRots(REAL(0x98), mat_fast_helper_a(REAL(0x5D0) - REAL(0x610), REAL(0x5D4) - REAL(0x614))) > 1.57079649f) turn = 0x1F;
+            if (FastDiffRots(REAL(0x98), fast_arc_tan(REAL(0x5D0) - REAL(0x610), REAL(0x5D4) - REAL(0x614))) > 1.57079649f) turn = 0x1F;
             set_hero_animation_pal(turn, 0, 4.0f); goto finish;
         }
         else if (WORD(0x2294) == 9) {
@@ -971,7 +971,7 @@ s32 hero_l00_set_move_state_pal(s32 action, s32 animate) {
             if (animate) set_hero_animation_pal(0x2C, 7, 7.0f);
             if (WORD(0x1248) == 12 && PTR(0xBE0)) {
                 WORD(0xBE8) = 1;
-                REAL(0xBEC) = mat_fast_helper_a(*(f32 *)(PTR(0xBE0) + 0x10) - REAL(0x80),
+                REAL(0xBEC) = fast_arc_tan(*(f32 *)(PTR(0xBE0) + 0x10) - REAL(0x80),
                                             *(f32 *)(PTR(0xBE0) + 0x14) - REAL(0x84));
                 FastVecSub(VEC(0xBC0), PTR(0xBE0) + 0x10, VEC(0x80));
             }
@@ -1013,7 +1013,7 @@ s32 hero_l00_set_move_state_pal(s32 action, s32 animate) {
         WORD(0x229C) = 7; BITS(0x24A0) = 0;
         hero_scale_saved_vectors(0.5f); actuator_play_pattern(18); HALF(0x20E) = 37;
         COPY_VECTOR(0xF0, 0x120); vec_clamp_length((f32 *)VEC(0xF0), 0.14000002f);
-        hit_44 = part_find_owned_effect_slot(PTR(0x2290), 1, 0);
+        hit_44 = moby_get_hit(PTR(0x2290), 1, 0);
         if (hit_44) AdjustPlayerHealth_pal(FloatToInt(*(f32 *)(hit_44 + 0x2C)));
         else AdjustPlayerHealth_pal(1);
         HALF(0x1DC) = 64;
@@ -1024,7 +1024,7 @@ s32 hero_l00_set_move_state_pal(s32 action, s32 animate) {
     case 0x8C:
         WORD(0x229C) = 7; BITS(0x24A0) = 0; hero_scale_saved_vectors(0.5f);
         BYTE(0x22BC) = 1; actuator_play_pattern(18);
-        hit_45 = part_find_owned_effect_slot(PTR(0x2290), 8, 0);
+        hit_45 = moby_get_hit(PTR(0x2290), 8, 0);
         if (hit_45) AdjustPlayerHealth_pal(FloatToInt(*(f32 *)(hit_45 + 0x2C)));
         else AdjustPlayerHealth_pal(1);
         HALF(0x1DC) = 64;
@@ -1131,10 +1131,10 @@ s32 hero_l00_set_move_state_pal(s32 action, s32 animate) {
         }
         hero_play_sound(20, 0);
         if (WORD(0x24CC) < 1) {
-            angle_53 = FastAddRotations(mat_fast_helper_a(REAL(0xF0), REAL(0xF4)), 3.14159297943f);
+            angle_53 = FastAddRotations(fast_arc_tan(REAL(0xF0), REAL(0xF4)), 3.14159297943f);
             angle_53 = FastAddRotations(angle_53, math_random_signed_float_range(0.523598849774f, 0.610865294933f));
-            REAL(0x120) = math_fast_sin_or_cos_a(angle_53) * REAL(0x644) * 0.7f;
-            REAL(0x124) = math_fast_sin_or_cos_b(angle_53) * REAL(0x644) * 0.7f; REAL(0x128) = 0.09f;
+            REAL(0x120) = FastCos(angle_53) * REAL(0x644) * 0.7f;
+            REAL(0x124) = FastSin(angle_53) * REAL(0x644) * 0.7f; REAL(0x128) = 0.09f;
             if (WORD(0x640) > 12 && WORD(0x24CC) < 2) WORD(0x24CC) = 2;
             PTR(0x2290)[0xA8] = 255; hero_l00_set_move_state_pal(0x16, 1); HALF(0x1F4) = 125; HALF(0x1D0) = 58;
             return 0;
@@ -1196,7 +1196,7 @@ finish:
         WORD(0x1298) == 20 && WORD(0x2304)) BITS(0x2320) = 1;
     if (WORD(0x229C) == 20) { cancel_hero_item_animation_pal(); BYTE(0x22BC) = 1; }
     if ((!hero_is_in_special_kind_or_mode() || WORD(0x229C) == 18) &&
-        (REAL(0x330) < g_scalar_transition_state.f148 || WORD(0x229C) == 0)) g_scalar_transition_state.i400 = 0;
+        (REAL(0x330) < g_camera_l00_state.f148 || WORD(0x229C) == 0)) g_camera_l00_state.i400 = 0;
     if (WORD(0x229C) != WORD(0x22A4)) hero_clear_tracked_slots();
     WORD(0x1B8) = 0;
     BITS(0x1C0) = 0;

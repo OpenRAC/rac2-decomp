@@ -26,7 +26,7 @@ typedef struct {
 } ViewFogParams;
 extern ViewFogParams g_hud_float_params;
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern void UpdateViewContext(void);
@@ -39,7 +39,7 @@ void cam_update_screen_fade(void)
     if (g_screen_fade_timer <= 0) {
         return;
     }
-    math_fast_float_d(&g_screen_fade_timer);
+    fast_dec_word_timer(&g_screen_fade_timer);
     ratio = IntToFloat(g_screen_fade_timer) / IntToFloat(g_screen_fade_duration);
     g_hud_float_params.fog_color_r =
         FloatToInt(IntToFloat(g_fog_color_r[0]) + (255.0f - IntToFloat(g_fog_color_r[0])) * ratio);

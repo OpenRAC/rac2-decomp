@@ -2,7 +2,7 @@
 
 extern void TriggerSubtitleInCuboid(s32, s32, s32, s32, s32);
 extern s32 IsPointInCuboid(void *, s32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern s32 subtitle_request_voice_line(s32, s32);
 extern u16 g_level_id_word NOT_SDA;
 extern u16 g_level_flag_word NOT_SDA;
@@ -33,7 +33,7 @@ void UpdateJobaSubtitleTriggers(u8 *object) {
         g_level_id_word = 0xFFFF;
     }
     if (IsPointInCuboid(g_hero_position, *(s32 *)(state + 0x0)) != 0) {
-        if (math_fast_float_d(state + 0x8) != 0) {
+        if (fast_dec_word_timer(state + 0x8) != 0) {
             if (g_level_flag_word == 0) {
                 subtitle_request_voice_line(0xA00, 0x57);
                 *(s32 *)(state + 0x8) = 0x1A4;
@@ -45,7 +45,7 @@ void UpdateJobaSubtitleTriggers(u8 *object) {
     }
     if (g_inventory_have_flags[0xB]) {
         if (g_arena_flag_word == 0) {
-            if (math_fast_float_d(state + 0x10) != 0) {
+            if (fast_dec_word_timer(state + 0x10) != 0) {
                 subtitle_request_voice_line(0xA3D, 0x94);
             }
         }

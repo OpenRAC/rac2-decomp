@@ -147,11 +147,11 @@ extern void matrix_mul_vec3(char *, char *, char *);
 
 extern void FastVecScale(void *, void *, float);
 
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 
 extern int g_hero_height_zone_active;
 
-extern void vec_copy_helper_a(void *);
+extern void set_vector_unit_z(void *);
 
 extern void func_L00_003252C8_1(u8 *) __asm__("func_L00_003252C8");
 
@@ -505,7 +505,7 @@ void vec_local_offset_to_world(char *object, char *out, float x, float y, float 
 /* Passes an object's position area on to an engine routine. */
 void moby_forward_position_call(void *object, void *output, int mode)
 {
-    cam_compute_view_direction((char *)object + 0x10, (char *)output, mode);
+    gravity_get_up_direction((char *)object + 0x10, (char *)output, mode);
 }
 
 /* func_L00_003252C8 (flag-routed handler, reads the caller's a1) is a near miss:

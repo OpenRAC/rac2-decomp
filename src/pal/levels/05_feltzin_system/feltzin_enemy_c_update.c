@@ -14,8 +14,8 @@ extern int moby_process_collision_hit(char *object, int a1, int a2, int a3);
 extern void moby_check_player_in_view_and_range(char *object, int a1, float a2);
 extern int moby_can_take_next_step(char *object);
 extern void follower_start_wander_pal(char *object);
-extern int math_fast_float_d(char *block);
-extern int math_fast_helper_a(char *buf, float value);
+extern int fast_dec_word_timer(char *block);
+extern int fast_bsphere_check(char *buf, float value);
 extern void gfx_add_draw_callback_third(void *fn, char *object);
 extern void blast_call_helper_no_args(void);
 extern char g_beam_owned_records[];
@@ -82,10 +82,10 @@ void feltzin_enemy_c_update_pal(char *object)
                 beam_fire_burst_pal(object);
             if (moby_can_take_next_step(object) != 0)
                 follower_start_wander_pal(object);
-            math_fast_float_d(state + 0x268);
+            fast_dec_word_timer(state + 0x268);
             qcopy(&buf, object + 0x10);
             buf.f[3] = *(float *)(object + 0xC) * 0.00097656f;
-            if (math_fast_helper_a((char *)&buf, 100.0f) != -1)
+            if (fast_bsphere_check((char *)&buf, 100.0f) != -1)
                 tail_trail_spawn_burst_pal(object);
         }
     }

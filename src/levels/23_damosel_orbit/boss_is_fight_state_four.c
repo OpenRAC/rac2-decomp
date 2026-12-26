@@ -77,7 +77,7 @@ extern s32 g_screen_effect[4] __attribute__((sda));
 
 extern void snd_stop_voice(s32 handle);
 
-extern void moby_mark_spawned(u8 *object);
+extern void DeleteMoby(u8 *object);
 
 /* releases the handle of the slot chosen by the key, then the object the slot holds */
 /* Cleans up a charged shot: stops its charging sound, stops its glow and removes the shot
@@ -117,7 +117,7 @@ void charged_shot_release(s32 key, s32 flag) {
             if (*(s16 *)(vars + 0x2C) != -1) {
                 gfx_free_point_light(*(s16 *)(vars + 0x2C));
             }
-            moby_mark_spawned((u8 *)*slot);
+            DeleteMoby((u8 *)*slot);
             *slot = 0;
         }
     }

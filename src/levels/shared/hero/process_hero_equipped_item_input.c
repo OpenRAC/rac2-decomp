@@ -110,14 +110,14 @@ extern int get_ammo(int);
 extern int snd_play_from_class_bank(int, int, char *, int);
 extern char *SelectBestEligibleTarget(void *, int, int, float, float, float, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void hero_find_swingshot_node_in_front(void);
 extern int hero_find_active_swingshot_node(void);
 extern int hero_find_blue_swingshot_target(void);
 extern void start_equipped_item_animation(void);
 extern int PlayMobySound(int, int, char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 
 
 /* Selects context-sensitive hero actions from buffered input and nearby targets.
@@ -271,7 +271,7 @@ clear_action:
             g_hero_state.aim_target = 0;
         else {
             char *aim_target = g_hero_state.aim_target;
-            direction = mat_fast_helper_a(g_hero_state.position[0] - *(float *)(aim_target + 16),
+            direction = fast_arc_tan(g_hero_state.position[0] - *(float *)(aim_target + 16),
                                      g_hero_state.position[1] - *(float *)(aim_target + 20));
             g_hero_state.target_angle = fast_subtract_rotations(*(float *)(g_hero_state.aim_target + 0xF8), direction);
         }
@@ -368,7 +368,7 @@ clear_action:
     if (g_hero_state.frame == previous_frame && g_status_flag_b[0x26] && g_frame_counter[3] == 54 &&
         g_hero_state.mode != 29 && g_hero_state.mode != 1 &&
         (g_hero_state.motion_flags & 0xffffffff00000000ULL) == 0) {
-        math_fast_float_d(&g_button_hold_timer);
+        fast_dec_word_timer(&g_button_hold_timer);
         if (g_button_hold_timer &&
             (g_hero_state.state < 2 || g_hero_state.state == 12 ||
              ((g_hero_state.state == 2 || g_hero_state.state == 4) && g_hero_state.action_ready)) &&

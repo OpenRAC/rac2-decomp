@@ -6,8 +6,8 @@ typedef union { OrbitQuad q; float v[4]; } OrbitVector;
 
 extern char g_hero_state[] __attribute__((nosda));
 extern float IntToFloat(int value);
-extern float math_fast_sin_or_cos_a(float angle);
-extern float math_fast_sin_or_cos_b(float angle);
+extern float FastCos(float angle);
+extern float FastSin(float angle);
 extern void vec_scale_to_length(void *out, void *vector, float scale);
 extern void FastVecAdd(void *out, void *left, void *right);
 
@@ -25,15 +25,15 @@ void synthenoid_compute_orbit_point(void *unused, char *vars)
     angle *= wave;
     hero = g_hero_state;
     axis0 = *(char **)(hero + 0x2290) + 0xd0;
-    wave = math_fast_sin_or_cos_a(angle);
+    wave = FastCos(angle);
     vec_scale_to_length(&offset, axis0, wave * scale);
     FastVecAdd(vars, &offset, hero + 0x80);
     axis1 = *(char **)(hero + 0x2290) + 0xe0;
-    wave = math_fast_sin_or_cos_b(angle);
+    wave = FastSin(angle);
     vec_scale_to_length(&offset, axis1, wave * scale + 2.2f);
     FastVecAdd(vars, vars, &offset);
     axis2 = *(char **)(hero + 0x2290) + 0xc0;
-    wave = math_fast_sin_or_cos_b(angle);
+    wave = FastSin(angle);
     vec_scale_to_length(&offset, axis2, wave + wave);
     FastVecAdd(vars, vars, &offset);
 }

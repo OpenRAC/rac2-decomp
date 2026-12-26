@@ -5,7 +5,7 @@ typedef s32 Quadword __attribute__((mode(__TI__)));
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, u8, void *);
 extern void vec_local_offset_to_world(void *, void *, f32, f32, f32);
 extern void *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern void moby_set_state(void *, s32, s32);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern s32 math_random_int_range(s32, s32);
@@ -31,7 +31,7 @@ void big_burst_spark_emitter_update_pal(u8 *self) {
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (math_fast_float_d(vars)) {
+        if (fast_dec_word_timer(vars)) {
             vec_local_offset_to_world(self, spark_pos, D_L12_001B1FF0_gp, g_big_burst_spark_offset[1], g_big_burst_spark_offset[2]);
             SpawnExplosion_pal(spark_pos, 0, 25, 20, 20, 20, 45, 0, 0, 0, 0, 0, *(f32 *)(self + 0x2c)*3.5f, 20.0f);
             vars[1] = 100;
@@ -39,7 +39,7 @@ void big_burst_spark_emitter_update_pal(u8 *self) {
         }
         break;
     case 2:
-        if (math_fast_float_d(vars + 1) || vars[1] >= 76) {
+        if (fast_dec_word_timer(vars + 1) || vars[1] >= 76) {
             *(Quadword *)spark_pos = 0;
             spark_pos[1] = -0.020000001f;
             spark_pos[2] = 0.060000002f;

@@ -6,11 +6,11 @@ extern u8 g_shooter_burst_count __attribute__((sda));
 extern int g_shooter_burst_delay_min __attribute__((sda)), g_shooter_burst_delay_max __attribute__((sda));
 extern u32 g_pad_pressed_flags[];
 extern char g_str_debug_stub[];
-extern float vec_distance_xy(void *, void *), mat_fast_helper_a(float, float);
+extern float vec_distance_xy(void *, void *), fast_arc_tan(float, float);
 extern int moby_step_at_own_position_factor(void *, float);
 extern int moby_step_at_own_position(void *);
 extern int moby_l01_turn_toward_target(void *, void *), enemy_aim_at_target(void *);
-extern int FastDecTimer(short *), vec_fast_helper_a(u8 *);
+extern int FastDecTimer(short *), fast_dec_byte_timer(u8 *);
 extern void SetDeathBits(void *, int, int), moby_set_state(void *, int, int);
 extern void moby_start_or_forward_anim(void *, int, int, float), moby_apply_pending_speed_limits(void *);
 extern u8 *shooter_fire_shot(void *, int);
@@ -52,7 +52,7 @@ int shooter_update_ranged_attack(u8 *object)
     case MOBY_CLASS_RECEIVER_BOT:
         if (object[0xBC] != 1) {
             u8 *target = *(u8 **)(state + 0x230);
-            moby_step_at_own_position_factor(object, mat_fast_helper_a(*(float *)(target + 0x10) - *(float *)(object + 0x10),
+            moby_step_at_own_position_factor(object, fast_arc_tan(*(float *)(target + 0x10) - *(float *)(object + 0x10),
                                              *(float *)(target + 0x14) - *(float *)(object + 0x14)));
         }
         switch (object[0x42]) {
@@ -71,12 +71,12 @@ int shooter_update_ranged_attack(u8 *object)
             if (*(short *)(object + 0xAA) == MOBY_CLASS_RECEIVER_BOT) {
                 if (*(short *)(state + 0x394) % 6 == 0) {
                     shooter_fire_shot(object, 0);
-                    vec_fast_helper_a(state + 0x39D);
+                    fast_dec_byte_timer(state + 0x39D);
                 }
                 if ((*(short *)(state + 0x394) + 3) % 6 == 0) shooter_fire_shot(object, 1);
             } else if (*(short *)(object + 0xAA) == 0xED4 /* moby class 3796 */ && *(short *)(state + 0x394) % 6 != 0) {
                 shooter_fire_shot(object, 0);
-                vec_fast_helper_a(state + 0x39D);
+                fast_dec_byte_timer(state + 0x39D);
             }
             {
                 int controlled = object[0xBC];

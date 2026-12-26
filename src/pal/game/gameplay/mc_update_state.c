@@ -100,7 +100,7 @@ extern int load_start_disc_read(int, int, int);
 extern int sceMcWrite(int fd, void *buffer, int size);
 extern int sceMcDelete(int port, int slot, char *fname);
 extern void STUB_printf(void *, ...);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern void FillSaveSlotInfo(char *, int, int);
 extern int MemcardRestoreData(char *, int, int *);
 extern void save_reset_slot_ids(void);
@@ -736,7 +736,7 @@ void mc_update_state_pal(void)
         case 4:
             g_memcard_state.size = g_memcard_state.card[g_memcard_state.cur].x28;
             if (g_memcard_state.size > 0x2800) {
-                math_trap_always();
+                raise_kernel_trap();
             }
             if (sceMcRead(g_memcard_state.fd, g_memcard_save_buffer, g_memcard_state.size) == 0) {
                 g_memcard_state.sub = 5;
@@ -782,7 +782,7 @@ void mc_update_state_pal(void)
         case 6:
             g_memcard_state.size = g_memcard_state.card[g_memcard_state.cur].x2C;
             if (g_memcard_state.size > 0x1000) {
-                math_trap_always();
+                raise_kernel_trap();
             }
             if (sceMcRead(g_memcard_state.fd, g_memcard_slot_buffer, g_memcard_state.size) == 0) {
                 g_memcard_state.sub = 7;

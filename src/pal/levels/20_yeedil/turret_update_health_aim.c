@@ -4,7 +4,7 @@
 extern float g_turret_health_aim_scale __attribute__((sda));
 extern u32 g_hero_state[] __attribute__((nosda));
 extern void moby_set_state(char *, int, int);
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength_pal(char *, char *);
 extern int weapon_select_aim_target(char *, int, void *, int, float, float);
 extern float ApproachValue(float *, float, float);
@@ -31,7 +31,7 @@ void turret_update_health_aim_pal(char *moby) {
     if (*(u8 *)(moby + 0x20) == 1) {
         return;
     }
-    p = part_find_owned_effect_slot(moby, 0x10000, 0);
+    p = moby_get_hit(moby, 0x10000, 0);
     if (p != 0) {
         q = *(u32 **)(p + 0x20);
         if (q != 0) {
@@ -78,7 +78,7 @@ extern float g_turret_bob_amplitude __attribute__((sda));
 extern float g_turret_bob_phase __attribute__((sda));
 extern float g_turret_bob_amount __attribute__((sda));
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void part_queue_ground_shadow(char *, float);
 extern void turret_turn_toward_target_pal(char *);
 
@@ -94,7 +94,7 @@ void turret_update_bob_aim_pal(char *moby) {
         r = g_turret_bob_phase;
         r = FastAddRotations(*(float *)(state + 0x1A0), r * 0.0003490659f);
         *(float *)(state + 0x1A0) = r;
-        r = math_fast_sin_or_cos_b(r);
+        r = FastSin(r);
         {
             float amount = g_turret_bob_amount;
             *(float *)(moby + 0x18) = *(float *)(moby + 0x18) + g_turret_bob_amplitude * r;

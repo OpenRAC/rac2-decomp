@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern void math_update_wrapped_angle_offset(u8 *, u8 *, u8 *, float, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void gfx_draw_sparkle_trail_to_hero_pal(void *);
 extern float vec_distance_xy(void *, void *);
 extern void value_set_entry_by_index_pal(int, int);
@@ -65,7 +65,7 @@ void collectible_update_todano_pal(u8 *moby) {
     goto update;
 
 kill:
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
     return;
 
 update:
@@ -76,6 +76,6 @@ update:
         moby_set_flag_bit(g_moby_list_start + (*(s32 *)vars << 8), 1);
         moby_handle_request_slot_state(0x10);
         INCREMENT_OBJECT_COUNTER(moby);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }

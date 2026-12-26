@@ -30,7 +30,7 @@ extern float FastAddRotations(float, float);
 extern float math_fabs(float);
 extern void math_build_axis_angle_quat(void *, void *, float);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int actuator_play_waves(void *);
 extern void ResolveLinkedMobyMovementCollisions(void *, void *);
 extern void ship_update_aim_point(void *, void *);
@@ -88,7 +88,7 @@ void UpdateDrivenMobyTransform(char *obj)
     FastVecScale(lift_offset, obj + 0x20, F(state, 0x254) * F(state, 0xC));
     FastVecAdd(moby + 0x10, moby + 0x10, lift_offset);
     if (g_feltzin_challenge_state.flag) {
-        if (!math_fast_float_d(&g_feltzin_challenge_state.timer)) {
+        if (!fast_dec_word_timer(&g_feltzin_challenge_state.timer)) {
             actuator_play_waves(g_ship_l05_rumble_waves);
         } else {
             g_feltzin_challenge_state.flag = 0;

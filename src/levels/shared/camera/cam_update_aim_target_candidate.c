@@ -29,7 +29,7 @@ extern f32 FastVecDot(float *, float *);
 
 extern f32 FastVecLength(float *);
 
-extern f32 math_fast_angle_helper(f32);
+extern f32 FastArcSin(f32);
 
 typedef struct {
     u32 occupant;
@@ -67,14 +67,14 @@ void cam_update_aim_target_candidate(u8 *moby) {
     if (!(0.0f < offset[2]))
         return;
     dot = FastVecDot((float *)cur, offset);
-    angle = 1.5707964f - math_fast_angle_helper(dot / size);
+    angle = 1.5707964f - FastArcSin(dot / size);
     if (angle < 1.1170108f) {
         FastVecSub(offset, (float *)(moby + 0x10), (float *)(cur + 0x30));
         size = FastVecLength(offset);
         if (size == 0.0f)
             size = 0.0001f;
         dot = FastVecDot((float *)cur, offset);
-        angle = 1.5707964f - math_fast_angle_helper(dot / size);
+        angle = 1.5707964f - FastArcSin(dot / size);
         if (angle < 0.6283186f) {
             slot->occupant = (u32)cur;
             slot->size = size;

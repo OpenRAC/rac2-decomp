@@ -20,7 +20,7 @@ extern int PlayMobySound(int, int, char *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 typedef struct {
     unsigned char pad0[0x20];
@@ -62,6 +62,6 @@ void enemy_update_explode_pal(unsigned char *moby)
         vec_scale_to_length(forward, moby + 0xC0, 1.5f);
         FastVecAdd(pos, forward, pos);
         SpawnExplosion_pal(pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 0, 0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }

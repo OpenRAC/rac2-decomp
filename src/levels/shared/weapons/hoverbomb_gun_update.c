@@ -19,8 +19,8 @@ extern AimEntry g_weapon_l00_table[];
 extern s32 hero_l00_set_move_state(int, int);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int FastDecTimer(s16 *);
-extern int math_fast_float_d(int *);
-extern int vec_fast_helper_b(float *);
+extern int fast_dec_word_timer(int *);
+extern int fast_dec_float_timer(float *);
 extern void cancel_hero_item_animation(void);
 extern void start_equipped_item_animation(void);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -67,10 +67,10 @@ void hoverbomb_gun_update(unsigned char *object) {
     if (state->repeat != 0 && FastDecTimer(&state->repeat)) cancel_hero_item_animation();
     matrix_mul_vec3(origin, g_hoverbomb_gun_offset, object + 0xC0);
     FastVecAdd(origin, origin, object + 0x10);
-    vec_fast_helper_b(&state->timer);
+    fast_dec_float_timer(&state->timer);
     allowed = 1;
     if (H->i[2213] == 29) {
-        if (!math_fast_float_d(&H->i[2381])) allowed = 0;
+        if (!fast_dec_word_timer(&H->i[2381])) allowed = 0;
         else {
             if (state->timer > 0.0f || !get_ammo(-1) || object[0x20] != 1)
                 color = 0x600000FF;

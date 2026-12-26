@@ -7,7 +7,7 @@ extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern float fast_vec_dist(void *, void *);
 extern u8 *g_beam_definition_table[] __attribute__((sda));
 extern u8 g_snivelak_boss_state;
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern u8 *g_path_l16_table[];
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern s32 FloatToInt(float);
@@ -15,10 +15,10 @@ extern void moby_update_ground_check(void *);
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
 extern void group_wake_members(u8 *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
-extern float g_scene_origin_transform[];
+extern float g_camera_l16_position[];
 extern u8 *g_moby_instance_table[] __attribute__((sda));
 extern s32 g_group_id_limit[] __attribute__((sda));
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern s32 coll_test_point(void *, s32, void *, float);
 
 /* Object update: on the first frame (+0x20 still zero) sets the state's defaults and
@@ -56,7 +56,7 @@ void small_enemy_part_update_pal(u8 *moby)
         state[0x4A] = FloatToInt(16.0f);
         *(float *)(state + 0x358) = *(float *)(moby + 0x18);
     }
-    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_scene_origin_transform) < 32.0f) {
+    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_camera_l16_position) < 32.0f) {
         moby_update_ground_check(moby);
         moby[0x6F] = 30;
     }

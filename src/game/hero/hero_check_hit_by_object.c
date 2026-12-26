@@ -3,7 +3,7 @@
 
 extern long long GetEffectTextureDescriptor(char *p);
 
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 
 extern float vec_distance_xy(char *p, float *v);
 
@@ -61,15 +61,15 @@ extern float math_random_angle(void);
 
 extern float func_002A7878_1(float a, float b);
 
-extern float math_fast_sin_or_cos_a(float a);
+extern float FastCos(float a);
 
-extern float math_fast_sin_or_cos_b(float a);
+extern float FastSin(float a);
 
 extern int math_random_int_range(int a, int b);
 
 extern int math_random_int_below(int a);
 
-extern void *part_spawn_spark_2(char *p, float *q, int a, int b);
+extern void *part_spawn_water_drop(char *p, float *q, int a, int b);
 
 extern void Fc936841d_FUN_00282CF0(char *local, char *first, char *second);
 
@@ -109,7 +109,7 @@ extern void FastVecAdd(void *, void *, void *);
 
 extern long long GetEffectTextureDescriptor(char *p);
 
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 
 extern float vec_distance_xy(char *p, float *v);
 
@@ -344,7 +344,7 @@ extern float FastAddRotations(float, float);
 extern float math_random_float_range(float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* Updates the owner's particles: their color fades, they spin and drift, and each is freed when its time is up. */
 void part_update_object_particles(void *owner) {
@@ -367,7 +367,7 @@ void part_update_object_particles(void *owner) {
         particle->t.f18 += math_random_float_range(0.001f, 0.003f);
         FastVecAdd(particle, particle, &particle->t);
         FastVecScale(&particle->t, &particle->t, 0.99f);
-        if (math_fast_float_d(&particle->t.f30)) {
+        if (fast_dec_word_timer(&particle->t.f30)) {
             particle->t.owner = 0;
             vars->count--;
         }
@@ -401,9 +401,9 @@ void part_draw_object_particle(char *self)
     *(int *)(packet + 0x40) = color;
 
     rotation[3] = 0.0f;
-    rotation[2] = mat_fast_helper_a(g_active_camera.x_140 - *(float *)(self + 0),
+    rotation[2] = fast_arc_tan(g_active_camera.x_140 - *(float *)(self + 0),
                             g_active_camera.y_144 - *(float *)(self + 4));
-    rotation[1] = -mat_fast_helper_a(vec_distance_xy(self, &g_active_camera.x_140),
+    rotation[1] = -fast_arc_tan(vec_distance_xy(self, &g_active_camera.x_140),
                              g_active_camera.z_148 - *(float *)(self + 8));
     rotation[0] = *(float *)(self + 0x24);
 
@@ -436,12 +436,12 @@ void part_emit_spark_burst(char *self)
     for (i = 47; i >= 0; i--) {
         angle = math_random_angle();
         speed = func_002A7878_1(0.0f, 0.050000004f);
-        velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
-        velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
+        velocity[0] = FastCos(angle) * speed;
+        velocity[1] = FastSin(angle) * speed;
         velocity[2] = func_002A7878_1(0.050000004f, 1.0833334177732467651367e-01f);
         lifetime = math_random_int_range(90, 120);
         spark_type = math_random_int_below(2);
-        part_spawn_spark_2(self + 16, velocity, spark_type, lifetime);
+        part_spawn_water_drop(self + 16, velocity, spark_type, lifetime);
     }
 }
 
@@ -614,9 +614,9 @@ void gfx_draw_facing_sprite_copy(char *pos, int color, int alpha, char *texture_
     *(long long *)(packet + 120) = texture_reg;
 
     rotation[3] = 0.0f;
-    rotation[2] = mat_fast_helper_a(g_active_camera.x_140 - *(float *)(pos + 0),
+    rotation[2] = fast_arc_tan(g_active_camera.x_140 - *(float *)(pos + 0),
                             g_active_camera.y_144 - *(float *)(pos + 4));
-    rotation[1] = -mat_fast_helper_a(vec_distance_xy(pos, &g_active_camera.x_140),
+    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.x_140),
                              g_active_camera.z_148 - *(float *)(pos + 8));
     rotation[0] = roll;
 
@@ -656,9 +656,9 @@ void gfx_draw_facing_sprite_near_cam(char *pos, int color, int alpha, char *text
     *(long long *)(packet + 120) = texture_reg;
 
     rotation[3] = 0.0f;
-    rotation[2] = mat_fast_helper_a(g_active_camera.x_140 - *(float *)(pos + 0),
+    rotation[2] = fast_arc_tan(g_active_camera.x_140 - *(float *)(pos + 0),
                             g_active_camera.y_144 - *(float *)(pos + 4));
-    rotation[1] = -mat_fast_helper_a(vec_distance_xy(pos, &g_active_camera.x_140),
+    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.x_140),
                              g_active_camera.z_148 - *(float *)(pos + 8));
     rotation[0] = roll;
 

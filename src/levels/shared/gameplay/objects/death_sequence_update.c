@@ -6,13 +6,13 @@ typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 extern int math_random_int_below(int);
 extern void anim_start_immediate(void *, int, int);
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int PlayMobySound(int, int, void *);
 extern u8 *moby_l00_spawn_child(void *, int, int);
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void SpawnTintedEffects(void *, void *, int, int, void *, unsigned int, void *, float, float, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 /* Required component/range reads do not establish the complete owning allocations. */
 extern float g_death_piece_params_a[] SDATA(D_L09_001AF9E0);
 extern float g_death_piece_params_b[] SDATA(D_L09_001AF9D8);
@@ -33,7 +33,7 @@ void death_sequence_update(u8 *self)
         break;
     case 1:
         if (*(short *)(self + 0xAA) == 0x852 /* moby class 2130 */) {
-            if (part_find_owned_effect_slot(self, 0x4010000, 0)) {
+            if (moby_get_hit(self, 0x4010000, 0)) {
                 PlayMobySound(0, 0, self);
                 moby_set_state(self, 2, -1);
             }
@@ -49,8 +49,8 @@ void death_sequence_update(u8 *self)
         v.bits = 0;
         v.value[2] = 0.20000002f;
         SpawnTintedEffects(self, self + 0x10, 0x14, 0, &v, 0x80804040, 0, 6.0f, 3.0f, 1.5f, 7.0f);
-        moby_mark_spawned(effect);
-        moby_mark_spawned(self);
+        DeleteMoby(effect);
+        DeleteMoby(self);
         break;
     }
 }

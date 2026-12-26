@@ -126,10 +126,10 @@
 #define g_glow_strip_offset_scale             D_L18_001B0768
 #define g_glow_strip_color_inner              D_L18_001B076C
 #define g_glow_strip_color_outer              D_L18_001B0770
-#define g_burst_intensity_start               D_L18_001B0778
-#define g_burst_intensity_end                 D_L18_001B077C
-#define g_burst_particle_scale                D_L18_001B0780
-#define g_burst_quad_size                     D_L18_001B0784
+#define g_burst_size_start                    D_L18_001B0778
+#define g_burst_size_end                      D_L18_001B077C
+#define g_burst_max_alpha                     D_L18_001B0780
+#define g_burst_quad_inset                    D_L18_001B0784
 #define g_shooter_motion_defaults             D_L18_001B1218
 #define g_receiver_aim_turn_rate              D_L18_001B1230
 #define g_receiver_aim_move_speed             D_L18_001B1238

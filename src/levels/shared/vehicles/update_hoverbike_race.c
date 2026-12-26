@@ -53,8 +53,8 @@ extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern u8 *g_linked_record_table MACRO_ADDR;
 extern int g_race_warning_stage MACRO_ADDR;
 extern char g_route_frame_delta[] MACRO_ADDR;
-extern char g_hero_l04_state[];
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_state[];
+extern char g_camera_l04_position[];
 extern Quad g_collision_quad;
 extern float g_projection_scale_float NOT_SDA;
 extern void hero_record_play_counters(void);
@@ -65,10 +65,10 @@ extern int coll_test_point(void *, int, void *, float);
 extern void UpdateViewContext(void);
 extern void gfx_add_draw_callback_third(void *, void *);
 extern void FadeToBlack(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float fast_vec_dist(void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void set_identity_rotation_rows(void *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
@@ -76,7 +76,7 @@ extern void help_unlock_entry(int);
 extern int subtitle_request_voice_line(int, int);
 extern void load_scene_chunk(int, int);
 extern void level_store_value_pair(int, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void AttachManipulator(void *, int, void *);
 extern void func_002A05A8(void *);
 extern void func_002A0F48(void *);
@@ -156,7 +156,7 @@ void UpdateHoverbikeRace(u8 *self)
     int index;
     float hero_distance;
 
-    if (self[0x31] != 0 && fast_vec_dist(self + 0x10, g_tether_zero_vec) < 24.0f) {
+    if (self[0x31] != 0 && fast_vec_dist(self + 0x10, g_camera_l04_position) < 24.0f) {
         moby_update_ground_check(self);
         self[0x6F] = 22;
     }
@@ -258,7 +258,7 @@ void UpdateHoverbikeRace(u8 *self)
         if (I(pvars, 0x238) == -1 || flag_is_third_pending_set(MOBY(I(pvars, 0x238))) != 0) {
             math_step_angle_offset(self, pvars, 0.02f, 0.00029f);
             ready = 1;
-            F(self, 0x18) = F(pvars, 0x2D8) + math_fast_sin_or_cos_b(F(pvars, 0x38C)) * 0.04f;
+            F(self, 0x18) = F(pvars, 0x2D8) + FastSin(F(pvars, 0x38C)) * 0.04f;
             qzero_nc(temp_position);
             temp_position[0] = F(pvars, 0x38C);
             mat_build_rotation_from_angles(pvars + 0x450, temp_position);
@@ -466,7 +466,7 @@ void UpdateHoverbikeRace(u8 *self)
                 PlayMobySound(0xD, 0, self);
                 g_race_warning_stage++;
             }
-            math_fast_float_d(pvars + 0x394);
+            fast_dec_word_timer(pvars + 0x394);
             if (I(pvars, 0x394) != 0) {
                 return;
             }
@@ -608,7 +608,7 @@ void UpdateHoverbikeRace(u8 *self)
             FindNearestRoutePoint(self, pvars, pvars + 0x314, pvars + 0x318, pvars + 0x310, g_current_lap);
         }
         level_store_value_pair(0, DrawRaceStandingsHud);
-        math_fast_float_d(pvars + 0x398);
+        fast_dec_word_timer(pvars + 0x398);
         if (g_race_init_flag == 0) {
             if (I(pvars, 0x398) > 0 || !(g_pad_held_flags & 0x10)) {
                 return;
@@ -629,11 +629,11 @@ void UpdateHoverbikeRace(u8 *self)
         return;
     case 4:
         g_race_state_flags = 1;
-        I(g_hero_l04_state, 0x160) = 0;
-        I(g_hero_l04_state, 0x168) = 0;
-        I(g_hero_l04_state, 0x180) = 0;
-        I(g_hero_l04_state, 0x188) = 0;
-        I(g_hero_l04_state, 0x16C) = 0;
+        I(g_camera_l04_state, 0x160) = 0;
+        I(g_camera_l04_state, 0x168) = 0;
+        I(g_camera_l04_state, 0x180) = 0;
+        I(g_camera_l04_state, 0x188) = 0;
+        I(g_camera_l04_state, 0x16C) = 0;
         if (g_race_init_flag == 0) {
             g_race_init_flag = 1;
             g_race_float_param = 0.05f;
@@ -662,7 +662,7 @@ void UpdateHoverbikeRace(u8 *self)
                     g_current_race_index = I(pvars, 0x320);
                 }
                 if (g_race_bike_child_moby != 0) {
-                    moby_mark_spawned(g_race_bike_child_moby);
+                    DeleteMoby(g_race_bike_child_moby);
                     g_race_bike_child_moby = 0;
                 }
                 bike = P(g_hero_state, 0x2290);
@@ -680,7 +680,7 @@ void UpdateHoverbikeRace(u8 *self)
                 F(self, 0x2C) = F(P(self, 0x24), 0x24);
                 load_scene_chunk(0, scene_chunk);
                 {
-                    float q = math_fast_sin_or_cos_b(0.56217057f) / math_fast_sin_or_cos_a(0.56217057f);
+                    float q = FastSin(0.56217057f) / FastCos(0.56217057f);
 
                     g_projection_scale_float = q;
                 }
@@ -694,7 +694,7 @@ void UpdateHoverbikeRace(u8 *self)
                         I(rider, 0x2C8) = 0;
                         rider[0x251] = 0;
                         if (P(rider, 0x8C) != 0) {
-                            moby_mark_spawned(P(rider, 0x8C));
+                            DeleteMoby(P(rider, 0x8C));
                             P(rider, 0x8C) = 0;
                         }
                     }

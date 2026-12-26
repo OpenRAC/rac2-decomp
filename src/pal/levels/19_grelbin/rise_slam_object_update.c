@@ -11,7 +11,7 @@ extern void moby_set_state(u8 *,u8,int);
 extern int IsPointInCuboid(void *,int);
 extern int flag_set_first_pending(u8 *);
 extern int PlayMobySound(int,int,char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float math_step_value_toward_target(float *,float *,float,float,float,float);
 extern float math_fabs(float);
 extern void part_spawn_dust_puffs(void *);
@@ -49,7 +49,7 @@ void rise_slam_object_update_pal(u8 *moby)
         break;
     case 2:
         if (flag_set_first_pending(moby)) PlayMobySound(0,0,(char *)moby);
-        if (math_fast_float_d((int *)(vars+0x1C))) moby_set_state(moby,3,-1);
+        if (fast_dec_word_timer((int *)(vars+0x1C))) moby_set_state(moby,3,-1);
         *(float *)(vars+0x24)+=(float)(60-*(int *)(vars+0x1C))*0.25f;
         break;
     case 3:

@@ -10,7 +10,7 @@ extern int PlayMobySound(int, int, char *);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern char *cam_moby_create(char *, int, int, int, void *, void *, void *, int, float, float);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern s32 cam_moby_update(char *);
 extern int math_random_int_range(int, int);
 
@@ -67,7 +67,7 @@ void burst_debris_update(char *moby)
                 moby_set_state(child, 3, -1);
             }
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     case 3:
         if (flag_set_first_pending(moby))
@@ -77,7 +77,7 @@ void burst_debris_update(char *moby)
             if (*(unsigned char *)(moby + 0x23) >= 4)
                 *(unsigned char *)(moby + 0x23) -= 4;
             else
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
         }
         break;
     }

@@ -46,7 +46,7 @@ extern char g_item_l09_record_table[];
 extern char g_hero_l09_aux_state[];
 s32 CollLine(void *, void *, s32, void *, s32);
 s32 coll_test_point(void *, s32, void *, f32);
-s32 math_fast_float_d(void *);
+s32 fast_dec_word_timer(void *);
 s32 FastDecTimer(s16 *);
 f32 math_fabs(f32);
 void FastVecAdd(void *, void *, void *);
@@ -56,8 +56,8 @@ f32 vec_length_xy(void *);
 f32 fast_vec_dist(void *, void *);
 f32 vec_distance_xy(void *, void *);
 void vec_scale_to_length(void *, void *, f32);
-f32 math_fast_sin_or_cos_a(f32);
-f32 math_fast_sin_or_cos_b(f32);
+f32 FastCos(f32);
+f32 FastSin(f32);
 f32 FastAddRotations(f32 a0, f32 a1);
 f32 FastDiffRots(f32 a0, f32 a1);
 s32 FloatToInt(f32);
@@ -273,7 +273,7 @@ void hero_l09_decide_state_transition(void) {
         }
         if (FLD(g_hero_state, s32, 0x1B8) >= 0xB) {
             u8 *second_linked_moby = FLD(g_hero_state, u8 *, 0x1314);
-            if ((second_linked_moby != NULL) && (FLD(second_linked_moby, u8, 0x43) == 1) && (math_fast_float_d(g_hero_state + 0x24E8) != 0) && (FLD(g_hero_l09_state_block, f32, 0x258) < 0.5585054f) && (FLD(g_hero_l09_state_block, f32, 0x254) < 0.3490659f) && (FLD(g_hero_state, s32, 0x1334) == 2)) {
+            if ((second_linked_moby != NULL) && (FLD(second_linked_moby, u8, 0x43) == 1) && (fast_dec_word_timer(g_hero_state + 0x24E8) != 0) && (FLD(g_hero_l09_state_block, f32, 0x258) < 0.5585054f) && (FLD(g_hero_l09_state_block, f32, 0x254) < 0.3490659f) && (FLD(g_hero_state, s32, 0x1334) == 2)) {
                 FLD(g_hero_state, s32, 0x24E8) = math_random_int_range(0x6E, 0x10E);
                 hero_set_linked_objects_anim();
             }
@@ -1110,8 +1110,8 @@ void hero_l09_decide_state_transition(void) {
         if (FLD(g_hero_state, f32, 0x24B8) > 0.5f) {
             if (FastDiffRots(FLD(g_hero_state, f32, 0x1A0), FastAddRotations(FLD(g_hero_state, f32, 0x98), 1.5707965f)) < 0.78539824f) {
                 qcopy(probe_point, g_hero_state + 0x80);
-                probe_point[0] += math_fast_sin_or_cos_a(FastAddRotations(FLD(g_hero_state, f32, 0x98), 1.5707965f)) * 0.3f;
-                probe_point[1] += math_fast_sin_or_cos_b(FastAddRotations(FLD(g_hero_state, f32, 0x98), 1.5707965f)) * 0.3f;
+                probe_point[0] += FastCos(FastAddRotations(FLD(g_hero_state, f32, 0x98), 1.5707965f)) * 0.3f;
+                probe_point[1] += FastSin(FastAddRotations(FLD(g_hero_state, f32, 0x98), 1.5707965f)) * 0.3f;
                 if (ProbeLedgeGrab((s8 *)probe_point, (s8 *)(g_hero_state + 0x90), NULL) != 0) {
                     hero_l09_set_move_state(0x19, 1);
                 }
@@ -1121,8 +1121,8 @@ void hero_l09_decide_state_transition(void) {
         if (FLD(g_hero_state, f32, 0x24B8) > 0.5f) {
             if (FastDiffRots(FLD(g_hero_state, f32, 0x1A0), FastAddRotations(FLD(g_hero_state, f32, 0x98), -1.5707965f)) < 0.78539824f) {
                 qcopy(probe_point, g_hero_state + 0x80);
-                probe_point[0] += math_fast_sin_or_cos_a(FastAddRotations(FLD(g_hero_state, f32, 0x98), -1.5707965f)) * 0.3f;
-                probe_point[1] += math_fast_sin_or_cos_b(FastAddRotations(FLD(g_hero_state, f32, 0x98), -1.5707965f)) * 0.3f;
+                probe_point[0] += FastCos(FastAddRotations(FLD(g_hero_state, f32, 0x98), -1.5707965f)) * 0.3f;
+                probe_point[1] += FastSin(FastAddRotations(FLD(g_hero_state, f32, 0x98), -1.5707965f)) * 0.3f;
                 if (ProbeLedgeGrab((s8 *)probe_point, (s8 *)(g_hero_state + 0x90), NULL) != 0) {
                     hero_l09_set_move_state(0x1A, 1);
                 }
@@ -1138,8 +1138,8 @@ void hero_l09_decide_state_transition(void) {
         if (FLD(g_hero_state, u32, 0x2294) == 0x1A) {
             side = -1.5707965f;
         }
-        probe_point[0] += math_fast_sin_or_cos_a(FastAddRotations(FLD(g_hero_state, f32, 0x98), side)) * 0.3f;
-        probe_point[1] += math_fast_sin_or_cos_b(FastAddRotations(FLD(g_hero_state, f32, 0x98), side)) * 0.3f;
+        probe_point[0] += FastCos(FastAddRotations(FLD(g_hero_state, f32, 0x98), side)) * 0.3f;
+        probe_point[1] += FastSin(FastAddRotations(FLD(g_hero_state, f32, 0x98), side)) * 0.3f;
         hero_resolve_stick_direction(0, 1.0f);
         if ((FLD(g_hero_state, f32, 0x24B8) < 0.5f) || (FastDiffRots(FLD(g_hero_state, f32, 0x1A0), FastAddRotations(FLD(g_hero_state, f32, 0x98), side)) > 0.78539824f) || (ProbeLedgeGrab((s8 *)probe_point, (s8 *)(g_hero_state + 0x90), NULL) == 0)) {
             if (FLD(g_hero_state, s32, 0xC28) & 2) {

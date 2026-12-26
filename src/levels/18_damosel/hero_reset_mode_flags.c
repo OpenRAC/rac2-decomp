@@ -5,7 +5,7 @@
 
 extern char g_hero_state[];
 
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern u8 g_hero_mode_flag MACRO_ADDR;
 
 /* Re-initialises the 16-byte block at 0x1490 and then, from the saved mode in it, raises the matching flags. */
@@ -14,7 +14,7 @@ void hero_reset_mode_flags(void)
     char *hero_base = g_hero_state;
     s16 saved_mode = *(s16 *)(hero_base + 0x1490);
     u8 saved_flag = *(u8 *)(hero_base + 0x149D);
-    mem_fast_helper_b(hero_base + 0x1490, 16);
+    FastMemZero16(hero_base + 0x1490, 16);
     *(u8 *)(hero_base + 0x149D) = saved_flag;
     *(s16 *)(hero_base + 0x1490) = saved_mode;
     *(u8 *)(hero_base + 0x22B9) = 0;

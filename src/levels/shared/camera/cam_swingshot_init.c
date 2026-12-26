@@ -11,7 +11,7 @@ struct SetupOwnerView {
     unsigned char gap294[0x314-0x294];
     int value314;
 };
-extern struct SetupOwnerView g_scalar_transition_state;
+extern struct SetupOwnerView g_camera_l00_state;
 struct SetupBlendView {
     unsigned int word0;
     float value4;
@@ -20,11 +20,11 @@ struct SetupBlendView {
 };
 
 extern void vec_clear_128(void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 
 /* Sets up the swingshot camera when it starts. It copies the starting view, sets the follow and turn settings, and picks what to track based on what the hero is doing. */
 void cam_swingshot_init(unsigned char *object)
@@ -69,7 +69,7 @@ void cam_swingshot_init(unsigned char *object)
     updated=*(unsigned char **)(object+0x70);
     tracking=updated+0xB8;
     *(int *)(tracking+4)=0;
-    matrix=g_scalar_transition_state.matrix;
+    matrix=g_camera_l00_state.matrix;
     translation=object+0x30;
     qcopy(translation,matrix+0x30);
     qcopy(object,matrix);
@@ -78,8 +78,8 @@ void cam_swingshot_init(unsigned char *object)
     qcopy(object+0x40,object);
     *(short *)(object+0x7E)=0;
     if((unsigned int)(*(int *)(hero+0x2294)-0x2B)<2) {
-        *(float *)(part+0x30)=math_fast_sin_or_cos_a(*(float *)(hero+0xAEC));
-        *(float *)(part+0x34)=math_fast_sin_or_cos_b(*(float *)(hero+0xAEC));
+        *(float *)(part+0x30)=FastCos(*(float *)(hero+0xAEC));
+        *(float *)(part+0x34)=FastSin(*(float *)(hero+0xAEC));
         *(int *)(part+0x38)=0;
         *(float *)(updated+0xB8)=*(float *)(hero+0xAEC);
         *(void **)(tracking+8)=*(void **)(hero+0xAD4);
@@ -89,10 +89,10 @@ void cam_swingshot_init(unsigned char *object)
         *(int *)(part+0x38)=0;
         *(int *)(part+0x3C)=0;
         vec_scale_to_length(direction,direction,1.0f);
-        *(float *)(updated+0xB8)=mat_fast_helper_a(*(float *)(part+0x30),*(float *)(part+0x34));
+        *(float *)(updated+0xB8)=fast_arc_tan(*(float *)(part+0x30),*(float *)(part+0x34));
         *(void **)(tracking+8)=*(void **)(hero+0xAA4);
     }
-    g_scalar_transition_state.value293=2;
-    g_scalar_transition_state.value290=1;
-    g_scalar_transition_state.value314=60;
+    g_camera_l00_state.value293=2;
+    g_camera_l00_state.value290=1;
+    g_camera_l00_state.value314=60;
 }

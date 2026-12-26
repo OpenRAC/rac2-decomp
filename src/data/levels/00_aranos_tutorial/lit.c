@@ -675,7 +675,7 @@ s32 g_goal_score_particle_count DATA_SECTION(D_L00_001AEE68) = {
 #include "data_inc/D_L00_001AEE68.inc"
 };
 
-u32 g_goal_score_particle_type DATA_SECTION(D_L00_001AEE6C) = {
+u32 g_goal_score_particle_color DATA_SECTION(D_L00_001AEE6C) = {
 #include "data_inc/D_L00_001AEE6C.inc"
 };
 
@@ -687,7 +687,7 @@ f32 g_goal_score_speed_max DATA_SECTION(D_L00_001AEE74) = {
 #include "data_inc/D_L00_001AEE74.inc"
 };
 
-f32 g_goal_score_spawn_float DATA_SECTION(D_L00_001AEE84) = {
+f32 g_goal_score_particle_size DATA_SECTION(D_L00_001AEE84) = {
 #include "data_inc/D_L00_001AEE84.inc"
 };
 
@@ -1043,15 +1043,15 @@ f32 g_fragment_jitter_range DATA_SECTION(D_L00_001AF630) = {
 #include "data_inc/D_L00_001AF630.inc"
 };
 
-s32 g_fragment_burst_param_a DATA_SECTION(D_L00_001AF634) = {
+s32 g_fragment_cloud_alpha DATA_SECTION(D_L00_001AF634) = {
 #include "data_inc/D_L00_001AF634.inc"
 };
 
-s32 g_fragment_burst_param_b DATA_SECTION(D_L00_001AF638) = {
+s32 g_fragment_cloud_color DATA_SECTION(D_L00_001AF638) = {
 #include "data_inc/D_L00_001AF638.inc"
 };
 
-u32 g_fragment_color DATA_SECTION(D_L00_001AF63C) = {
+u32 g_fragment_cloud_life DATA_SECTION(D_L00_001AF63C) = {
 #include "data_inc/D_L00_001AF63C.inc"
 };
 
@@ -1393,7 +1393,7 @@ f32 g_orb_speed_param DATA_SECTION(D_L00_001AF8F8) = {
 #include "data_inc/D_L00_001AF8F8.inc"
 };
 
-f32 g_spark_burst_speed DATA_SECTION(D_L00_001AF8FC) = {
+f32 g_spark_burst_glow_size DATA_SECTION(D_L00_001AF8FC) = {
 #include "data_inc/D_L00_001AF8FC.inc"
 };
 
@@ -1401,11 +1401,11 @@ s32 g_spark_burst_color DATA_SECTION(D_L00_001AF900) = {
 #include "data_inc/D_L00_001AF900.inc"
 };
 
-s32 g_spark_burst_angle_count DATA_SECTION(D_L00_001AF904) = {
+s32 g_spark_burst_life DATA_SECTION(D_L00_001AF904) = {
 #include "data_inc/D_L00_001AF904.inc"
 };
 
-f32 g_spark_second_speed DATA_SECTION(D_L00_001AF90C) = {
+f32 g_spark_burst_cloud_size DATA_SECTION(D_L00_001AF90C) = {
 #include "data_inc/D_L00_001AF90C.inc"
 };
 
@@ -1593,11 +1593,11 @@ f32 g_explosion_l00_speed_max DATA_SECTION(D_L00_001AFAEC) = {
 #include "data_inc/D_L00_001AFAEC.inc"
 };
 
-f32 g_sparkle_hero_param_a DATA_SECTION(D_L00_001AFAF8) = {
+f32 g_sparkle_size_a DATA_SECTION(D_L00_001AFAF8) = {
 #include "data_inc/D_L00_001AFAF8.inc"
 };
 
-f32 g_sparkle_hero_param_b DATA_SECTION(D_L00_001AFAFC) = {
+f32 g_sparkle_size_b DATA_SECTION(D_L00_001AFAFC) = {
 #include "data_inc/D_L00_001AFAFC.inc"
 };
 
@@ -3307,11 +3307,11 @@ f32 g_effect_spin_speed_b DATA_SECTION(D_L00_001B0AB4) = {
 #include "data_inc/D_L00_001B0AB4.inc"
 };
 
-s32 g_effect_id_min DATA_SECTION(D_L00_001B0AF0) = {
+s32 g_emitter_trail_life_min DATA_SECTION(D_L00_001B0AF0) = {
 #include "data_inc/D_L00_001B0AF0.inc"
 };
 
-s32 g_effect_id_max DATA_SECTION(D_L00_001B0AF4) = {
+s32 g_emitter_trail_life_max DATA_SECTION(D_L00_001B0AF4) = {
 #include "data_inc/D_L00_001B0AF4.inc"
 };
 
@@ -3985,7 +3985,7 @@ f32 g_spark_velocity_z_max DATA_SECTION(D_L00_001B1350) = {
 #include "data_inc/D_L00_001B1350.inc"
 };
 
-f32 g_spark_ground_effect_param DATA_SECTION(D_L00_001B1354) = {
+f32 g_spark_ground_effect_gravity DATA_SECTION(D_L00_001B1354) = {
 #include "data_inc/D_L00_001B1354.inc"
 };
 
@@ -4101,7 +4101,7 @@ f32 g_explosion_burst_outer_scale DATA_SECTION(D_L00_001B13E4) = {
 #include "data_inc/D_L00_001B13E4.inc"
 };
 
-s32 g_explosion_burst_particle_texture DATA_SECTION(D_L00_001B13E8) = {
+s32 g_explosion_burst_flash_life DATA_SECTION(D_L00_001B13E8) = {
 #include "data_inc/D_L00_001B13E8.inc"
 };
 
@@ -4113,7 +4113,7 @@ f32 g_explosion_burst2_outer_scale DATA_SECTION(D_L00_001B13F0) = {
 #include "data_inc/D_L00_001B13F0.inc"
 };
 
-s32 g_explosion_burst2_particle_texture DATA_SECTION(D_L00_001B13F4) = {
+s32 g_explosion_burst2_flash_life DATA_SECTION(D_L00_001B13F4) = {
 #include "data_inc/D_L00_001B13F4.inc"
 };
 
@@ -4175,7 +4175,7 @@ f32 g_hit_l00_sparks_velocity_z_max DATA_SECTION(D_L00_001B1480) = {
 #include "data_inc/D_L00_001B1480.inc"
 };
 
-f32 g_hit_l00_sparks_ground_param DATA_SECTION(D_L00_001B1484) = {
+f32 g_hit_l00_sparks_gravity DATA_SECTION(D_L00_001B1484) = {
 #include "data_inc/D_L00_001B1484.inc"
 };
 

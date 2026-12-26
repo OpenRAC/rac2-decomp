@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern int math_random_int_below(int a0);
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern void vec_scale_to_length(char *, char *, float);
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
 extern float math_random_signed_float_range(float, float);
@@ -21,7 +21,7 @@ void part_l04_spawn_paired_sparks_pal(float *pos, int count) {
     int i;
     int sign;
     char *particle;
-    FastVecSub(direction, (float *)g_tether_zero_vec, pos);
+    FastVecSub(direction, (float *)g_camera_l04_position, pos);
     vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
     direction[2] = 0;
     axis[0] = 0;

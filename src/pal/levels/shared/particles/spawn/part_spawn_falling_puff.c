@@ -27,14 +27,14 @@ extern float math_random_float_range(float, float);
    slot of func_002A7878's call and the first word's load fills it, in the $gp form the assembler
    gives a slot. */
 extern f32 g_puff_fall_speed_range[2];
-extern f32 g_puff_color_a __attribute__((sda));
-extern f32 g_puff_color_b;
-extern s32 g_puff_kind_a __attribute__((sda));
-extern s32 g_puff_kind_b;
-extern s32 g_puff_size_min_a __attribute__((sda));
-extern s32 g_puff_size_max_a;
-extern s32 g_puff_size_min_b;
-extern s32 g_puff_size_max_b;
+extern f32 g_puff_size_a __attribute__((sda));
+extern f32 g_puff_size_b;
+extern s32 g_puff_color_a __attribute__((sda));
+extern s32 g_puff_color_b;
+extern s32 g_puff_life_min_a __attribute__((sda));
+extern s32 g_puff_life_max_a;
+extern s32 g_puff_life_min_b;
+extern s32 g_puff_life_max_b;
 extern s32 g_puff_extra_count __attribute__((sda));
 
 /* Spawns a particle at the object's position (+0x10) with the first colour and size, then
@@ -48,15 +48,15 @@ void part_spawn_falling_puff_pal(u8 *moby)
     f32 pos[4];
     s32 i;
 
-    part_spawn_hero_relative(moby + 0x10, vel, g_puff_kind_a, (u8)(((int)(math_random_int_range(g_puff_size_min_a, g_puff_size_max_a)) * 5 + 2) / 6),
-                  (u8)math_random_int_below(0xFF), 0, g_puff_color_a);
+    part_spawn_hero_relative(moby + 0x10, vel, g_puff_color_a, (u8)(((int)(math_random_int_range(g_puff_life_min_a, g_puff_life_max_a)) * 5 + 2) / 6),
+                  (u8)math_random_int_below(0xFF), 0, g_puff_size_a);
     vec_clear_128(vel);
     for (i = 0; i < g_puff_extra_count; i++) {
         vec_random_direction(pos, 0.0f, 0.5f);
         FastVecAdd(pos, pos, moby + 0x10);
         vel[2] = -(math_random_float_range(g_puff_fall_speed_range[0], g_puff_fall_speed_range[1]) * 0.020000001f);
-        part_spawn_hero_relative(pos, vel, g_puff_kind_b, (u8)(((int)(math_random_int_range(g_puff_size_min_b, g_puff_size_max_b)) * 5 + 2) / 6),
-                      (u8)math_random_int_below(0xFF), 0, g_puff_color_b);
+        part_spawn_hero_relative(pos, vel, g_puff_color_b, (u8)(((int)(math_random_int_range(g_puff_life_min_b, g_puff_life_max_b)) * 5 + 2) / 6),
+                      (u8)math_random_int_below(0xFF), 0, g_puff_size_b);
     }
 }
 

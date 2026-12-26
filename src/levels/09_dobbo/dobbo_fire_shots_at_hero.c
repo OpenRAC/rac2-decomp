@@ -14,7 +14,7 @@ extern void moby_transform_joint_point(char *a0, s32 a1, void *a2);
 extern void FastVecSub(float *a0, char *a1, float *a2);
 extern char *projectile_l09_spawn(float *a0, char *a1, float *a2, s32 a3, s32 t0, float f12, float f13, float f14, float f15);
 extern s32 PlayMobySound(s32 a0, s32 a1, char *a2);
-extern s32 vec_fast_helper_a(char *a0);
+extern s32 fast_dec_byte_timer(char *a0);
 
 /* Shoots at the hero when he is close: picks a muzzle, fires a shot, plays a sound and then waits to reload. */
 void dobbo_fire_shots_at_hero(char *obj) {
@@ -45,7 +45,7 @@ void dobbo_fire_shots_at_hero(char *obj) {
                 }
             }
         } else if (*(u8 *)(vars + 0x428) == 0) {
-            if (vec_fast_helper_a(vars + 0x42A) == 0)
+            if (fast_dec_byte_timer(vars + 0x42A) == 0)
                 *(u8 *)(vars + 0x428) = g_dobbo_shot_cooldown;
         }
     }

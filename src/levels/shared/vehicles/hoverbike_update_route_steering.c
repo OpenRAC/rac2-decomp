@@ -26,13 +26,13 @@ extern void UpdateLinkedRouteSelection(void *);
 extern float UpdateNearestRoutePoint(void *,void *,void *,void *,int,int);
 extern float vec_distance_xy(void *,void *);
 extern float IntToFloat(int);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float FastDiffRots(float,float);
 extern float math_random_float_range(float,float);
 extern int FloatToInt(float);
 extern float FastAddRotations(float,float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int FindNearestRoutePointIndex(void *,void *,int);
 extern void anim_sample_key_track(float,float,void *,void *,void *,void *);
 extern void add_vectors(void *,void *,void *);
@@ -53,7 +53,7 @@ void hoverbike_update_route_steering(char *bike,RouteState1006 *state) {
   anim_sample_key_track(state->distance,state->route->points[0][3],state->route,&state->routeIndex,&state->fraction,state->routePos);
  }
  {
-  angle=mat_fast_helper_a(state->routePos[0]-F(bike,0x10),state->routePos[1]-F(bike,0x14));
+  angle=fast_arc_tan(state->routePos[0]-F(bike,0x10),state->routePos[1]-F(bike,0x14));
   if(FastDiffRots(F(bike,0xf8),angle)>1.0471977f) {
    angle=IntToFloat(FindNearestRoutePointIndex(bike,state->route,0))*state->route->points[0][3];
    state->distance=angle+(g_race_bike_mode?20.0f:5.0f);
@@ -75,8 +75,8 @@ void hoverbike_update_route_steering(char *bike,RouteState1006 *state) {
   if(state->lateral<-1.5f) state->lateral=-1.5f;
   state->lateralTimer=FloatToInt(math_random_float_range(3.0f,6.0f)*60.0f);
  }
- v[0]=math_fast_sin_or_cos_a(FastAddRotations(F(bike,0xf8),1.5707965f))*state->lateral*0.15f;
- v[1]=math_fast_sin_or_cos_b(FastAddRotations(F(bike,0xf8),1.5707965f))*state->lateral*0.15f;
+ v[0]=FastCos(FastAddRotations(F(bike,0xf8),1.5707965f))*state->lateral*0.15f;
+ v[1]=FastSin(FastAddRotations(F(bike,0xf8),1.5707965f))*state->lateral*0.15f;
  v[2]=0;
  add_vectors(out,state->routePos,v);
 }

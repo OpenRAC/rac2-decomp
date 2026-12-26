@@ -74,8 +74,8 @@ extern char g_sound_state[];
 extern int ride_platform_is_carrying(void *);
 extern void table_set_entry_field(void *, int);
 extern unsigned char *effect_create_timed(void *, void *, int, u32, int, int, int, float);
-extern float mat_fast_helper_a(float, float);
-extern void moby_mark_spawned(void *);
+extern float fast_arc_tan(float, float);
+extern void DeleteMoby(void *);
 extern void ride_platform_select_entry(void *);
 extern int ride_platform_move_along_path(void *, int, void *);
 extern int platform_move_along_path_with_sound(void *, int, void *);
@@ -138,12 +138,12 @@ void UpdateRidePlatform(u8 *object)
         if (pvars->entryPaths[0] != -1) {
             PlatformPath *path = g_path_l17_table[pvars->entryPaths[0]];
             qcopy(&moby->position, &path->points[0]);
-            moby->rotation.f[2] = mat_fast_helper_a(path->points[1].f[0] - moby->position.f[0],
+            moby->rotation.f[2] = fast_arc_tan(path->points[1].f[0] - moby->position.f[0],
                                            path->points[1].f[1] - moby->position.f[1]);
         } else if (pvars->middlePaths[0] != -1) {
             PlatformPath *path = g_path_l17_table[pvars->middlePaths[0]];
             qcopy(&moby->position, &path->points[0]);
-            moby->rotation.f[2] = mat_fast_helper_a(path->points[1].f[0] - moby->position.f[0],
+            moby->rotation.f[2] = fast_arc_tan(path->points[1].f[0] - moby->position.f[0],
                                            path->points[1].f[1] - moby->position.f[1]);
         }
         moby->timer = 0;
@@ -159,7 +159,7 @@ void UpdateRidePlatform(u8 *object)
             int packed = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)];
             if ((id & 1) ? ((packed >> 4) & 7) : (packed & 7)) {
         destroy:
-                moby_mark_spawned(object);
+                DeleteMoby(object);
                 return;
             }
         }

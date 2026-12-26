@@ -4,7 +4,7 @@ typedef int SpawnVectorWord __attribute__((mode(TI)));
 
 extern char g_camera_l00_position[];
 extern void FastVecSub(char *, char *, char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern void vec_build_spherical_offset(float *, float, float, float);
@@ -12,7 +12,7 @@ extern int math_random_int_below(int);
 extern int FloatToInt(float);
 extern float FastAddRotations(float, float);
 extern void vec_random_direction(float *, float, float);
-extern void *part_spawn_burst(void *, void *, int, u32, int, int, float, float, float, float, float);
+extern void *part_spawn_cloud(void *, void *, int, u32, int, int, float, float, float, float, float);
 extern void *part_spawn_ground_effect(float, void *, int, float, u32, int, int, void *, int, float);
 
 /* Fifteen particles thrown from the point, as in func_L00_003FC820, then five pairs of trail
@@ -35,7 +35,7 @@ void SpawnParticleTrailBurst(float *point)
     char *effect;
 
     FastVecSub((char *)delta, g_camera_l00_position, (char *)point);
-    base_angle = mat_fast_helper_a(delta[0], delta[1]);
+    base_angle = fast_arc_tan(delta[0], delta[1]);
     for (i = 0; i < 15; i++) {
         scale = math_random_float_range(0.5f, 1.25f);
         kind = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
@@ -45,7 +45,7 @@ void SpawnParticleTrailBurst(float *point)
         position[0] = point[0] + math_random_signed_float_range(0.0f, 0.2f);
         position[1] = point[1] + math_random_signed_float_range(0.0f, 0.2f);
         position[2] = point[2] + math_random_signed_float_range(0.0f, 0.2f);
-        part_spawn_burst(position, direction, 30, 127, 0x007F7F7F, kind,
+        part_spawn_cloud(position, direction, 30, 127, 0x007F7F7F, kind,
                       math_random_float_range(0.1f, 0.3f) * 210000.0f, 500.0f, 1.0f, 0.0f, 0.0f);
     }
     for (j = 0; j < 5; j++) {

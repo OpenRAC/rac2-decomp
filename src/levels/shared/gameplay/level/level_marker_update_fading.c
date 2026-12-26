@@ -23,7 +23,7 @@ extern void snd_stop_voice(s32);
 extern s32 flag_is_third_pending_set(u8 *);
 extern s32 FloatToInt(float);
 extern void gfx_free_point_light(s32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void offset_moby_class_point_pairs(unsigned char *, int, int);
 
 /* Shows a glowing level marker that fades out when its linked object is activated, then removes itself. */
@@ -102,7 +102,7 @@ void level_marker_update_fading(u8 *actor)
         if (actor[0xb0] == 0xff || (!(*(g_level_marker_flags + actor[0xb0]) & 0x80) &&
                 (g_moby_group_flags[actor[0xb0] + g_current_map_index * 16] & 0x80)))
             g_trigger_active_table.slot[*(short *)(actor + 0xb2)] = actor[0xb0] + 2;
-        moby_mark_spawned(actor);
+        DeleteMoby(actor);
         return;
     }
     step = 0x10;

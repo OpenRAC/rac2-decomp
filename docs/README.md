@@ -42,6 +42,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [aug6-retail-anchors.md](research/aug6-retail-anchors.md) | Code shared by the August preview and retail |
 | [rac1-decomp-findings.md](research/rac1-decomp-findings.md) | Findings from rac1-decomp |
 | [shared-with-rac1.md](research/shared-with-rac1.md) | What the two games share, what moved, and how to use rac1-decomp for names |
+| [shared-with-rac3.md](research/shared-with-rac3.md) | What RAC2 and RAC3 share, and how to use rac3-decomp for names |
 | [rac1-to-rac2.md](research/rac1-to-rac2.md) | What carries over from the first game |
 
 ## port/: the native port

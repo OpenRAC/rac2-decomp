@@ -46,16 +46,16 @@ extern void moby_set_byte_on_group(int, int);
 extern void help_unlock_entry(int);
 extern void value_set_entry_by_index_pal(int, int);
 extern int MemcardSave(int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int FastDecTimer(void *);
 extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
 extern void anim_start_blended_pal(u8 *, int, int, int);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float FastVecLength(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float FastAddRotations(float, float);
 extern void vec_build_spherical_offset(float *, float, float, float);
 extern void FastVecAdd(float *, float *, float *);
@@ -76,7 +76,7 @@ void joba_purchase_controller_update_pal(u8 *moby) {
     moby_reset_matching_effects_alt(moby);
     switch (moby[0x20]) {
     case 0:
-        if (g_inventory_have_flags) { moby_mark_spawned(moby); return; }
+        if (g_inventory_have_flags) { DeleteMoby(moby); return; }
         if (g_object_state_flags_d & 0x800) moby_set_state(moby, 2, -1);
         else moby_set_state(moby, 1, -1);
         moby_reset_vars_defaults((char *)moby);
@@ -151,7 +151,7 @@ void joba_purchase_controller_update_pal(u8 *moby) {
             }
             value_set_entry_by_index_pal(0x1230, -1);
             MemcardSave(0, -1);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;
@@ -170,14 +170,14 @@ void joba_purchase_controller_update_pal(u8 *moby) {
     if (moby[0x43] == 0) {
         tracking = 1;
         distance = vec_distance_xy(moby + 0x10, g_hero_state.position);
-        if (distance < 8.0f && FastDiffRots(*(float *)(moby + 0xF8), mat_fast_helper_a(g_hero_state.aim[0] - *(float *)(moby + 0x10), g_hero_state.aim[1] - *(float *)(moby + 0x14))) < 1.5707965f) {
+        if (distance < 8.0f && FastDiffRots(*(float *)(moby + 0xF8), fast_arc_tan(g_hero_state.aim[0] - *(float *)(moby + 0x10), g_hero_state.aim[1] - *(float *)(moby + 0x14))) < 1.5707965f) {
             if (FastVecLength(g_hero_state.velocity) > 0.01f) *(int *)(vars + 0x114) = 100;
-            else math_fast_float_d(vars + 0x114);
+            else fast_dec_word_timer(vars + 0x114);
         } else if (*(int *)(vars + 0x114)) {
             *(int *)(vars + 0x114) = 0;
             qcopy(vars + 0x100, g_hero_target_point);
         }
-        if (math_fast_float_d(vars + 0x118)) {
+        if (fast_dec_word_timer(vars + 0x118)) {
             *(int *)(vars + 0x118) = FloatToInt(((math_random_float_range(180.0f, 300.0f)) * 5.0f + 2.0f) * 0.16666667f);
             yaw_jitter = math_random_float_range(-90.0f, 90.0f);
             heading = FastAddRotations(*(float *)(moby + 0xF8), yaw_jitter * 0.017453294f);
@@ -195,8 +195,8 @@ void joba_purchase_controller_update_pal(u8 *moby) {
         qcopy(origin, moby + 0x10);
         origin[2] += 2.0f;
         FastVecSub(difference, destination, origin);
-        yaw = fast_subtract_rotations(mat_fast_helper_a(difference[0], difference[1]), *(float *)(moby + 0xF8));
-        pitch = -mat_fast_helper_a(vec_length_xy(difference), difference[2]);
+        yaw = fast_subtract_rotations(fast_arc_tan(difference[0], difference[1]), *(float *)(moby + 0xF8));
+        pitch = -fast_arc_tan(vec_length_xy(difference), difference[2]);
         if (yaw > 1.5707965f) yaw = 1.5707965f;
         else if (yaw < -1.5707965f) yaw = -1.5707965f;
         if (pitch > 0.52359885f) pitch = 0.52359885f;

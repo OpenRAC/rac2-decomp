@@ -2,7 +2,7 @@
 
 extern void FastVecScale(void *, void *, float);
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern void transform_vector(void *, void *, void *);
 
 extern void FastVecSub(f32 *,f32 *,f32 *);
@@ -55,8 +55,8 @@ extern void cam_offset_point_by_side_direction(void *, void *, float);
 extern void hero_steer_heading(int, float, float, float);
 extern void ApproachHeroVelocity(float);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastDiffRots(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void hero_start_pose_offset(float, float, float);
@@ -65,7 +65,7 @@ extern int GetCollHitMaterial(void);
 extern void hero_resolve_stick_direction(int, float);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
-extern unsigned char g_scalar_transition_state[];
+extern unsigned char g_camera_l00_state[];
 typedef union {
     int q __attribute__((mode(TI)));
     float f[4];
@@ -253,8 +253,8 @@ void hero_update_airborne_steering(void) {
             ApproachValue(&HOP_PLAYER.high_jump_drift_speed, 0.07f, 0.002222222276031971f);
         }
         if (!HOP_PLAYER.field22C3) {
-            HOP_PLAYER.velocity.f[0] = math_fast_sin_or_cos_a(HOP_PLAYER.high_jump_drift_yaw) * HOP_PLAYER.high_jump_drift_speed;
-            HOP_PLAYER.velocity.f[1] = math_fast_sin_or_cos_b(HOP_PLAYER.high_jump_drift_yaw) * HOP_PLAYER.high_jump_drift_speed;
+            HOP_PLAYER.velocity.f[0] = FastCos(HOP_PLAYER.high_jump_drift_yaw) * HOP_PLAYER.high_jump_drift_speed;
+            HOP_PLAYER.velocity.f[1] = FastSin(HOP_PLAYER.high_jump_drift_yaw) * HOP_PLAYER.high_jump_drift_speed;
         } else {
             cam_set_view_space_vector_length(probe_start, HOP_PLAYER.field470.f, HOP_PLAYER.high_jump_drift_speed);
             cam_set_view_space_height(probe_start, probe_start, 0.0f);
@@ -262,10 +262,10 @@ void hero_update_airborne_steering(void) {
             FastVecAdd(HOP_PLAYER.velocity.f, HOP_PLAYER.velocity.f, probe_start);
         }
         if (!HOP_PLAYER.field22C3 && !HOP_PLAYER.field52D) {
-            float drift = HOP_PLAYER.air_target_speed * math_fast_sin_or_cos_b(FastDiffRots(HOP_PLAYER.takeoff_yaw, HOP_PLAYER.high_jump_drift_yaw));
+            float drift = HOP_PLAYER.air_target_speed * FastSin(FastDiffRots(HOP_PLAYER.takeoff_yaw, HOP_PLAYER.high_jump_drift_yaw));
 
-            HOP_PLAYER.velocity.f[0] += math_fast_sin_or_cos_a(HOP_PLAYER.takeoff_yaw) * drift;
-            HOP_PLAYER.velocity.f[1] += math_fast_sin_or_cos_b(HOP_PLAYER.takeoff_yaw) * drift;
+            HOP_PLAYER.velocity.f[0] += FastCos(HOP_PLAYER.takeoff_yaw) * drift;
+            HOP_PLAYER.velocity.f[1] += FastSin(HOP_PLAYER.takeoff_yaw) * drift;
         }
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy(HOP_PLAYER.momentum.f, HOP_PLAYER.move_impulse.f);
@@ -277,8 +277,8 @@ void hero_update_airborne_steering(void) {
         }
         if (HOP_PLAYER.state_timer >= 9) {
             if (!HOP_PLAYER.field348) {
-                HOP_PLAYER.velocity.f[0] = math_fast_sin_or_cos_a(HOP_PLAYER.move_yaw) * 0.08166667073965073f;
-                HOP_PLAYER.velocity.f[1] = math_fast_sin_or_cos_b(HOP_PLAYER.move_yaw) * 0.08166667073965073f;
+                HOP_PLAYER.velocity.f[0] = FastCos(HOP_PLAYER.move_yaw) * 0.08166667073965073f;
+                HOP_PLAYER.velocity.f[1] = FastSin(HOP_PLAYER.move_yaw) * 0.08166667073965073f;
             } else {
                 cam_set_view_space_vector_length(HOP_PLAYER.velocity.f, HOP_PLAYER.velocity.f, 0.0f);
                 vec_scale_to_length(probe_start, HOP_PLAYER.move_dir.f, 0.08166667073965073f);
@@ -340,10 +340,10 @@ void hero_update_airborne_steering(void) {
             rate = 0.00013888889225199819f;
             if (HOP_PLAYER.stick_magnitude > 0.9f) {
                 BuildOffsetVectorPair(probe_start, probe_end, 0, 0.5f, -1.5f);
-                probe_start[0] += math_fast_sin_or_cos_a(HOP_PLAYER.move_yaw) * 0.7f;
-                probe_start[1] += math_fast_sin_or_cos_b(HOP_PLAYER.move_yaw) * 0.7f;
-                probe_end[0] += math_fast_sin_or_cos_a(HOP_PLAYER.move_yaw) * 0.7f;
-                probe_end[1] += math_fast_sin_or_cos_b(HOP_PLAYER.move_yaw) * 0.7f;
+                probe_start[0] += FastCos(HOP_PLAYER.move_yaw) * 0.7f;
+                probe_start[1] += FastSin(HOP_PLAYER.move_yaw) * 0.7f;
+                probe_end[0] += FastCos(HOP_PLAYER.move_yaw) * 0.7f;
+                probe_end[1] += FastSin(HOP_PLAYER.move_yaw) * 0.7f;
                 if (CollLine(probe_start, probe_end, 2, 0, 0) && GetCollHitMaterial() != 7) {
                     HOP_PLAYER.target_speed = 0.0833333358168602f;
                     rate = 0.0027777778450399637f;

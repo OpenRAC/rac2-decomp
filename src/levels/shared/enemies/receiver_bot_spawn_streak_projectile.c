@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern void *CreateMoby(int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_length_xy(void *);
 extern char *part_spawn_sized(char *, int, float, unsigned int, float, int);
 extern void FastVecCross(void *, void *, void *);
@@ -32,9 +32,9 @@ char *receiver_bot_spawn_streak_projectile(void *position, char *owner, float *d
         object[0x20] = 0;
         qcopy(state, direction);
         qcopy(object + 0x10, position);
-        *(float *)(object + 0xf8) = mat_fast_helper_a(direction[0], direction[1]);
+        *(float *)(object + 0xf8) = fast_arc_tan(direction[0], direction[1]);
         angle = vec_length_xy(direction);
-        *(float *)(object + 0xf4) = -mat_fast_helper_a(angle, direction[2]);
+        *(float *)(object + 0xf4) = -fast_arc_tan(angle, direction[2]);
         *(char **)(state + 0x30) = part_spawn_sized(object, -1, 0.1f, 0xf0208080, 0.01f, 0x60);
         *(float *)(state + 0x1c) = y;
         qcopy(object + 0xc0, state);

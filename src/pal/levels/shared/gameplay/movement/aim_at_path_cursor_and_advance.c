@@ -4,7 +4,7 @@
 
 #include "common.h"
 extern char g_path_zone_table[];
-extern f32 mat_fast_helper_a(f32 a, f32 b);
+extern f32 fast_arc_tan(f32 a, f32 b);
 extern int moby_step_controller_pal(char *a, char *b, f32 c);
 
 /* Aim pass over the slot the 0x110 record names: measure the two position differences,
@@ -31,7 +31,7 @@ s32 AimAtPathCursorAndAdvance_pal(char *moby_arg)
     point = (char *)zone + point_offset;
     delta_x = *(f32 *)(point + 0x10) - *(f32 *)(moby + 0x10);
     delta_y = *(f32 *)(point + 0x14) - *(f32 *)(moby + 0x14);
-    angle = mat_fast_helper_a(delta_x, delta_y);
+    angle = fast_arc_tan(delta_x, delta_y);
     if ((moby_step_controller_pal(moby, (char *)zone + ((*(s32 *)(vars + 0x224) << 4) + 0x10), angle) & 0x8F) != 0) {
         point_index = *(s32 *)(vars + 0x224);
         if (point_index == *(s32 *)(vars + 0x220))

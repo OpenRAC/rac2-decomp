@@ -20,7 +20,7 @@ extern char g_effect_vector[] MACRO_ADDR;
 extern float fast_vec_dist(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern void vec_fast_divide_helper(void *, void *, float);
+extern void clamp_vector_length(void *, void *, float);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void math_random_planar_offset(void *, float);
@@ -36,7 +36,7 @@ extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int
                          int, float, int, int, int, int, int);
 extern int snd_play_from_class_bank(int, int, void *, int);
 extern void *part_spawn_flying_fragment(void *, int, void *, void *, int, int, float, void *, void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int GetFirstMobyInGroup(void *, int, int, int);
 extern void moby_update_ground_check(void *);
 
@@ -69,7 +69,7 @@ void spawner_moby_update_pal(char *moby)
         if (g_game_l06_frame_counter) {
             child = 0;
             while (!GetFirstMobyInGroup(&child, *(int *)(state + 0x84), 0, 0))
-                moby_mark_spawned(child);
+                DeleteMoby(child);
             *(unsigned char *)(moby + 0x20) = 1;
         }
         break;
@@ -130,7 +130,7 @@ void spawner_moby_update_pal(char *moby)
                     FastVecSub(point, state + 0xF0, moby + 0x10);
                     FastVecScale(point, point, 0.5f);
                     if (*(float *)(state + 0x70) > 3.0f)
-                        vec_fast_divide_helper(point, point, 3.0f);
+                        clamp_vector_length(point, point, 3.0f);
                     if (FastVecLength(point) < 3.0f)
                         vec_scale_to_length(point, point, 3.0f);
                     FastVecAdd(point, point, moby + 0x10);
@@ -199,7 +199,7 @@ void spawner_moby_update_pal(char *moby)
                           g_effect_vector, g_effect_vector, g_effect_vector);
         part_spawn_flying_fragment(moby, 0x6C7, moby + 0x10, moby + 0xF0, 0, 0, 0.0f,
                           g_effect_vector, g_effect_vector, g_effect_vector);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (*(unsigned char *)(moby + 0x31) && fast_vec_dist(moby + 0x10, g_hero_l06_position) < 24.0f) {

@@ -11,9 +11,9 @@ extern void follower_set_push_vector(char *, void *), follower_set_state(char *,
 extern int follower_has_reached_target(char *);
 extern s64 follower_try_place_at_saved_spot(char *);
 extern void moby_release_motion_slot(char *), follower_start_random_push_pal(char *), follower_start_push_from_target_pal(char *);
-extern float math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float), FastAddRotations(float, float);
+extern float FastSin(float), FastCos(float), FastAddRotations(float, float);
 extern void vec_scale_to_length(void *, void *, float), FastVecCross(void *, void *, void *);
-extern int math_fast_helper_a(void *, float), math_random_int_range(int, int);
+extern int fast_bsphere_check(void *, float), math_random_int_range(int, int);
 extern char *g_hero_l05_moby;
 typedef unsigned int U128_C160 __attribute__((mode(TI)));
 
@@ -56,8 +56,8 @@ void follower_update_pal(char *obj)
     case 8: {
             float *basis;
             v[2] = 0;
-            v[0] = math_fast_sin_or_cos_b(*(float *)(motion + 0x134)) * *(float *)(motion + 0x144);
-            v[1] = -math_fast_sin_or_cos_a(*(float *)(motion + 0x134)) * *(float *)(motion + 0x144);
+            v[0] = FastSin(*(float *)(motion + 0x134)) * *(float *)(motion + 0x144);
+            v[1] = -FastCos(*(float *)(motion + 0x134)) * *(float *)(motion + 0x144);
             v[3] = 0;
             *(float *)(motion + 0x134) = FastAddRotations(*(float *)(motion + 0x134), *(float *)(motion + 0x140) * 0.015707966f);
             qcopy(v9, player + 0x20);
@@ -72,7 +72,7 @@ void follower_update_pal(char *obj)
             if (follower_has_reached_target(obj)) {
                 qcopy(probe, obj + 0x10);
                 probe[3] = 5;
-                if (math_fast_helper_a(probe, 256.0f) == -1) {
+                if (fast_bsphere_check(probe, 256.0f) == -1) {
                     moby_release_motion_slot(obj);
                     follower_set_state(obj, 1);
                 }
@@ -82,7 +82,7 @@ void follower_update_pal(char *obj)
     case 9:
         qcopy(probe, obj + 0x10);
         probe[3] = 5;
-        if (math_fast_helper_a(probe, 256.0f) == -1) {
+        if (fast_bsphere_check(probe, 256.0f) == -1) {
             moby_release_motion_slot(obj);
             follower_set_state(obj, 1);
         }

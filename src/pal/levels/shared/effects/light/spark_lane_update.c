@@ -34,7 +34,7 @@ extern void spark_emit_random_pal(char *);
 extern void spark_lane_draw(u8 *);
 extern void gfx_add_draw_callback_first(void (*)(u8 *), void *);
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 extern int FastTweenColor(int, int, f32);
 extern u8 g_hero_state[];
 extern f32 fast_vec_dist(void *a0, void *a1);
@@ -110,7 +110,7 @@ void spark_lane_update_pal(u8 *obj)
         float pulse;
         *(float *)(vars + 4) = FastAddRotations(*(float *)(vars + 4),
                                             g_spark_angle_scale[0] * 0.0003490659f);
-        pulse = math_fast_sin_or_cos_b(*(float *)(vars + 4));
+        pulse = FastSin(*(float *)(vars + 4));
         pulse = pulse * pulse;
         pulse = pulse * pulse;
         *(int *)(obj + 0x78) = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], pulse * pulse);

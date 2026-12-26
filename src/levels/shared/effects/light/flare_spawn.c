@@ -9,12 +9,12 @@ extern char *CreateMoby(int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern void SpawnBurstEffects(char *, char *);
-extern char g_scalar_transition_state[];
+extern char g_camera_l00_state[];
 typedef struct SpawnState {
     short life;
     short timer;
@@ -102,7 +102,7 @@ extern void func_00282CF0_9(char *local, char *first, char *second);
 
 extern void func_00282CC0_15(char *target, char *first, char *local);
 
-extern void cam_compute_view_direction(char *a0, void *a1, int a2);
+extern void gravity_get_up_direction(char *a0, void *a1, int a2);
 
 extern void FastVecScale(void *a0, void *a1, float f12);
 
@@ -159,10 +159,10 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
         object[0x20] = 0;
         qcopy(object + 0x10, position);
         *(float *)(object + 0x1c) = 1.0f;
-        camera = g_scalar_transition_state + 0x140;
+        camera = g_camera_l00_state + 0x140;
         FastVecSub(direction, camera, object + 0x10);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(object + 0x10, (char *)up, 1);
+        gravity_get_up_direction(object + 0x10, (char *)up, 1);
         qcopy(object + 0xc0, direction);
         FastVecCross(object + 0xd0, object + 0xc0, up);
         vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
@@ -183,7 +183,7 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
         state->size = size;
         qcopy(sphere, object + 0x10);
         ((float *)sphere)[3] = size*3.0f;
-        if (math_fast_helper_a(sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 10;
             state->fade = 0.1f;
             if (fast_vec_dist(position, camera) < 48.0f && trigger != 0) {
@@ -193,9 +193,9 @@ char *flare_spawn(float size, char *position, int trigger, int kind, int red, in
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_scalar_transition_state + 0x140);
+                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = math_fast_angle_helper(FastVecDot(difference, g_scalar_transition_state + 0x370));
+                angle = FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370));
                 if (1.5707963705f - angle < 0.4537856579f)
                     state->flags = 1;
                 else
@@ -305,7 +305,7 @@ void tracked_target_offsets_update(char *moby)
     for (i = 0x1D; i >= 0; i--) {
         if (*(char **)(slot + 0x18) != 0) {
             target = *(char **)(slot + 0x18);
-            cam_compute_view_direction(target + 0x10, offset, 1);
+            gravity_get_up_direction(target + 0x10, offset, 1);
             target = *(char **)(slot + 0x18);
             FastVecScale(offset, offset, *(float *)(target + 0xC) * 0.0008300250046886504f);
             target = *(char **)(slot + 0x18);
@@ -322,10 +322,10 @@ void tracked_target_offsets_update(char *moby)
 extern char g_tumbling_piece_records[];
 extern char *moby_get_private_value_0(char *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float), IntToFloat(int);
+extern float FastCos(float), FastSin(float), IntToFloat(int);
 extern void FastVecAdd(void *, void *, void *);
 extern void lerp_vector(void *, void *, void *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void QueueMobyImpact(void *, void *);
 extern void part_emit_spark_particle_pairs(void *, int, int);
@@ -345,7 +345,7 @@ void tumbling_pieces_update(char *moby)
         if (*(char **)(record + 0xb4)) {
             link_data = moby_get_private_value_0(*(char **)(record + 0xb4));
             if (link_data) {
-                cam_compute_view_direction(*(char **)(record + 0xb4) + 0x10, offset_vec, 1);
+                gravity_get_up_direction(*(char **)(record + 0xb4) + 0x10, offset_vec, 1);
                 FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
                 FastVecAdd(offset_vec, offset_vec, *(char **)(record + 0xb4) + 0x10);
                 FastVecAdd(current_pos, offset_vec, current_pos);
@@ -366,17 +366,17 @@ void tumbling_pieces_update(char *moby)
             *(float *)(record + 136) = FastAddRotations(*(float *)(record + 136), *(float *)(record + 148));
             *(float *)(record + 140) = FastAddRotations(*(float *)(record + 140), *(float *)(record + 152));
         }
-        *(float *)(record + 0) = math_fast_sin_or_cos_a(*(float *)(record + 96)) * *(float *)(record + 120);
-        *(float *)(record + 4) = math_fast_sin_or_cos_b(*(float *)(record + 100)) * *(float *)(record + 124);
-        *(float *)(record + 8) = -math_fast_sin_or_cos_b(*(float *)(record + 104)) * *(float *)(record + 128);
-        *(float *)(record + 16) = math_fast_sin_or_cos_a(*(float *)(record + 132)) * *(float *)(record + 156);
-        *(float *)(record + 20) = math_fast_sin_or_cos_b(*(float *)(record + 136)) * *(float *)(record + 160);
-        *(float *)(record + 24) = -math_fast_sin_or_cos_b(*(float *)(record + 140)) * *(float *)(record + 164);
+        *(float *)(record + 0) = FastCos(*(float *)(record + 96)) * *(float *)(record + 120);
+        *(float *)(record + 4) = FastSin(*(float *)(record + 100)) * *(float *)(record + 124);
+        *(float *)(record + 8) = -FastSin(*(float *)(record + 104)) * *(float *)(record + 128);
+        *(float *)(record + 16) = FastCos(*(float *)(record + 132)) * *(float *)(record + 156);
+        *(float *)(record + 20) = FastSin(*(float *)(record + 136)) * *(float *)(record + 160);
+        *(float *)(record + 24) = -FastSin(*(float *)(record + 140)) * *(float *)(record + 164);
         qcopy(record + 0x30, record + 0x50);
         if (*(char **)(record + 0xb0)) {
             link_data = moby_get_private_value_0(*(char **)(record + 0xb0));
             if (link_data) {
-                cam_compute_view_direction(*(char **)(record + 0xb0) + 0x10, offset_vec, 1);
+                gravity_get_up_direction(*(char **)(record + 0xb0) + 0x10, offset_vec, 1);
                 FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
                 FastVecAdd(offset_vec, offset_vec, *(char **)(record + 0xb0) + 0x10);
                 FastVecAdd(record + 0x30, offset_vec, record + 0x30);
@@ -388,7 +388,7 @@ void tumbling_pieces_update(char *moby)
         fraction /= IntToFloat(*(int *)(active_record + 0xbc));
         start_pos = active_record + 0x20;
         lerp_vector(current_pos, start_pos, current_pos, 1.0f - fraction);
-        if (!math_fast_float_d(active_record + 0xb8)) continue;
+        if (!fast_dec_word_timer(active_record + 0xb8)) continue;
         if (*(int *)(*(char **)(active_record + 0xb0) + 0x98) && !*(int *)(active_record + 0xc0) && *(int *)(active_record + 0xc4)) {
             FastVecSub(offset_vec, current_pos, start_pos);
             vec_scale_to_length(offset_vec, offset_vec, 0.033333335f);
@@ -402,7 +402,7 @@ void tumbling_pieces_update(char *moby)
             *(int *)(active_record + 0xc0) = 1;
             part_emit_spark_particle_pairs(current_pos, 10, 1);
         }
-        if (math_fast_float_d(active_record + 0xa8)) *(int *)(active_record + 0xac) = 0;
+        if (fast_dec_word_timer(active_record + 0xa8)) *(int *)(active_record + 0xac) = 0;
     }
 }
 

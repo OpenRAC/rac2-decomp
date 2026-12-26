@@ -45,8 +45,8 @@ typedef struct {
     float rot[4];
 } MoverTarget;
 
-extern int math_fast_float_d(void *);
-extern float math_fast_sin_or_cos_a(float);
+extern int fast_dec_word_timer(void *);
+extern float FastCos(float);
 extern void FastVecAdd(void *, void *, void *);
 extern u8 g_sound_state[];
 extern MoverTarget *g_swamp_patrol_positions __attribute__((sda));
@@ -117,7 +117,7 @@ void UpdateEasedMoverMoby(MoverObject *object)
         }
         break;
     case 2:
-        if (math_fast_float_d(&state->wait)) {
+        if (fast_dec_word_timer(&state->wait)) {
             state->t = 0.0f;
             moby_set_state(object, 3, -1);
         }
@@ -139,7 +139,7 @@ void UpdateEasedMoverMoby(MoverObject *object)
         break;
     case 4:
         CLEAR_SOUND()
-        if (math_fast_float_d(&state->wait)) {
+        if (fast_dec_word_timer(&state->wait)) {
             state->t = 1.0f;
             moby_set_state(object, 6, -1);
         }
@@ -161,7 +161,7 @@ void UpdateEasedMoverMoby(MoverObject *object)
             if (state->cycles == -1) {
                 state->wait = state->returnWait;
                 moby_set_state(object, 7, -1);
-            } else if (math_fast_float_d(&state->cycleWait)) {
+            } else if (fast_dec_word_timer(&state->cycleWait)) {
                 moby_set_byte_on_group(object->index, 0);
                 moby_set_state(object, 1, -1);
                 object->timer = 0;
@@ -174,7 +174,7 @@ void UpdateEasedMoverMoby(MoverObject *object)
         break;
     case 7:
         CLEAR_SOUND()
-        if (math_fast_float_d(&state->wait)) {
+        if (fast_dec_word_timer(&state->wait)) {
             state->t = 0.0f;
             moby_set_state(object, 3, -1);
         }

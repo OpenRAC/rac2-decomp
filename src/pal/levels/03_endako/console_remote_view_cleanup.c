@@ -4,7 +4,7 @@
 extern int MemcardSave(s32 a0, s32 a1);
 extern s32  func_32AB10(char *a0);
 extern s32  func_360A80(s32 a0, s32 a1, char *a2);
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 extern s32  func_312898(s32 a0, s32 a1, void *a2);
 extern u8  *g_moby_record_base;
 extern u8   g_clank_scene_done_flag;
@@ -49,9 +49,9 @@ void console_remote_view_cleanup_pal(char *moby)
     hero_reset_position_and_direction_pal(obj + 0x10, obj + 0xF0, 0, 1);
     linked = *(void **)(vars + 0x2C);
     if (linked != 0) {
-        moby_mark_spawned(linked);
+        DeleteMoby(linked);
     }
-    moby_mark_spawned(D_L03_001B2A1C_tbl[0] + (*(s32 *)vars << 8));
+    DeleteMoby(D_L03_001B2A1C_tbl[0] + (*(s32 *)vars << 8));
     *(s32 *)(obj + 0x78) = 0x80468CDC;
     script_queue_keyed_request(*(s32 *)(vars + 0x24), -1);
     level_capture_checkpoint_state(game_state + 0x80, game_state + 0x90);

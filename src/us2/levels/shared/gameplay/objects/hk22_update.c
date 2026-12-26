@@ -21,8 +21,8 @@ extern void ReleaseDeadOrExpiredSlots(void *);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int hero_l00_set_move_state_us2(int, int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
-extern int math_fast_float_d(void *);
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_word_timer(void *);
+extern int fast_dec_float_timer(void *);
 extern int weapon_spend_ammo(int, int);
 extern int get_ammo(int);
 extern void moby_transform_joint_to_world(char *, int, char *);
@@ -31,7 +31,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void math_compute_aim_direction(char *, char *, float, float, float);
 extern void vec_compute_object_to_target(char *, char *, char *, float);
 extern char *effect_spawn_owned_moby_us2(void *, void *, void *, void *, int);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void math_build_axis_angle_quat(void *, int, float);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
 
@@ -64,9 +64,9 @@ void hk22_update_us2(unsigned char *hk22) {
         ((Hero *)g_hero_state)->ptr[766] = ((Hero *)g_hero_state)->ptr[1300];
     allowed = 1;
     if (((Hero *)g_hero_state)->i[2213] == 0x1D) {
-        if (!math_fast_float_d(&((Hero *)g_hero_state)->i[2381])) allowed = 0;
+        if (!fast_dec_word_timer(&((Hero *)g_hero_state)->i[2381])) allowed = 0;
     } else ((Hero *)g_hero_state)->i[2381] = 0x28;
-    if (vec_fast_helper_b(vars) && !((Hero *)g_hero_state)->b[8892] && ((Hero *)g_hero_state)->i[1168] > 22 && allowed) {
+    if (fast_dec_float_timer(vars) && !((Hero *)g_hero_state)->b[8892] && ((Hero *)g_hero_state)->i[1168] > 22 && allowed) {
         if ((((Hero *)g_pad_state)->u[104] & ((Hero *)g_hero_state)->u[1164]) && weapon_spend_ammo(-1, 1)) {
             moby_transform_joint_to_world((char *)hk22, 0, (char *)&aim);
             PlayMobySound(0, 0, (char *)hk22);
@@ -96,7 +96,7 @@ void hk22_update_us2(unsigned char *hk22) {
             if (((Hero *)g_hero_state)->h[420] != 0)
                 qcopy(&direction, ((Hero *)g_hero_state)->ptr[2212] + 0xE0);
             else
-                cam_compute_view_direction((char *)hk22 + 0x10, (char *)&direction, 1);
+                gravity_get_up_direction((char *)hk22 + 0x10, (char *)&direction, 1);
             math_build_axis_angle_quat(&rotation, (int)&direction, -0.122173056f);
             vec_rotate_by_quaternion(&rotated, &velocity, &rotation);
             spawn = effect_spawn_owned_moby_us2(&position, &rotated, hk22, target, second);

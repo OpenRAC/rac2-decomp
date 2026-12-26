@@ -548,7 +548,7 @@
 #define g_glow_quad_params_d                     D_L11_001B2098
 #define g_glow_render_quads_a                    D_L11_001B20A0
 #define g_glow_render_quads_b                    D_L11_001B20E0
-#define g_spark_particle_texture                 D_L11_001B22C0
+#define g_spark_l11_puff_color                   D_L11_001B22C0
 #define g_swirl_effect_scale                     D_L11_001B22C4
 #define g_projectile_coll_radius                 D_L11_001B22C8
 #define g_swirl_effect_arg                       D_L11_001B22CC
@@ -667,9 +667,9 @@
 #define g_effect_path_total_i                    D_L11_001B46C0
 #define g_effect_path_total_j                    D_L11_001B46C4
 #define g_pulse_last_value                       D_L11_001B46D4
-#define g_hero_l11_state_block                   D_L11_001BA780
-#define g_hero_l11_position                      D_L11_001BA8C0
-#define g_hero_l11_matrix_block                  D_L11_001BA8D8
+#define g_camera_l11_state                       D_L11_001BA780
+#define g_camera_l11_position                    D_L11_001BA8C0
+#define g_camera_l11_yaw                         D_L11_001BA8D8
 #define g_arena_reference_dir                    D_L11_001BAAF0
 #define g_hero_l11_view_space_height             D_L11_001BAB48
 #define g_hud_l11_render_state                   D_L11_001BEDC0
@@ -1041,4 +1041,4 @@
 #define g_beam_strips_l11_middle_color           ref_L11_00459F30_0
 #define g_beam_strips_l11_outer_color            ref_L11_00459F30_1
 #define g_beam_strips_l11_inner_color            ref_L11_00459F30_2
-#define g_camera_l11_position                    ref_L11_00459F30_4
+#define g_beam_l11_camera_position               ref_L11_00459F30_4

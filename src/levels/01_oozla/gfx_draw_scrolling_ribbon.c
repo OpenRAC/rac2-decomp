@@ -22,7 +22,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern u32 gfx_pack_color_floats(float, float, float, float);
 extern float SplitFloatFraction(float *, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float math_ease_out_quad(float);
 extern int FloatToInt(float);
 extern void draw_world_quad(void *, int, int);
@@ -130,7 +130,7 @@ void gfx_draw_scrolling_ribbon(u8 *moby)
         quad.uv[3][1]=quad.uv[2][1]=texture_v+1.0f;
         while(progress<1.0f) {
             int rgb = 0xFFFFFF;
-            fade=math_ease_out_quad(math_fast_sin_or_cos_b(progress*3.14159274f))*128.0f;
+            fade=math_ease_out_quad(FastSin(progress*3.14159274f))*128.0f;
             quad.color[0]=quad.color[1]=quad.color[2];
             color=FloatToInt((g_ribbon_alpha_scale*fade)* *(float *)(pvars+0xAC));
             quad.color[2]=quad.color[3]=(quad.color[0]&rgb)|(color<<24);

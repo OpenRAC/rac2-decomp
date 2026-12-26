@@ -20,7 +20,7 @@ extern float math_spring_float_to_goal(float *moby, float *a1, float f12, float 
 extern int PlayMobySound(s32 moby, s32 a1, char *a2);
 extern u8 g_moby_group_flags[];
 extern u8 g_request_l04_queue[];
-extern u8 g_tether_zero_vec[];
+extern u8 g_camera_l04_position[];
 extern f32 fast_vec_dist(void *, void *);
 extern f32 IntToFloat(int);
 extern f32 math_fabs(f32);

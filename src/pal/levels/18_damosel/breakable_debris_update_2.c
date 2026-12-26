@@ -25,10 +25,10 @@ extern s32 g_debris2_piece_lifetime_b __attribute__((sda));
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, int, int);
 extern float math_random_float_range(float, float);
-extern void *part_find_owned_effect_slot(void *, u32, s32);
+extern void *moby_get_hit(void *, u32, s32);
 extern int snd_play_from_class_bank(int, int, void *, int);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
 
@@ -44,7 +44,7 @@ void breakable_l18_debris_update_2_pal(MobyView *self) {
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(self, 0x4010000, 0) != 0 && vars->busy == 0) {
+        if (moby_get_hit(self, 0x4010000, 0) != 0 && vars->busy == 0) {
             *(TI *)ext = 0;
             ext[0] = 3.0f;
             ext[1] = 3.0f;
@@ -55,7 +55,7 @@ void breakable_l18_debris_update_2_pal(MobyView *self) {
             part_explode_object_into_pieces_pal(self, lo, g_debris2_piece_spread_range, g_debris2_piece_speed_range, g_debris2_piece_flags, -1,
                               g_debris2_piece_lifetime_a, 9, g_debris2_piece_lifetime_b, 0xFF, 0);
             snd_play_from_class_bank(0, 0, self, self->uid);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
         } else {
             self->alpha = 0xFF;
         }

@@ -10,14 +10,14 @@ extern void vec_build_spherical_offset(void *,float,float,float);
 extern void FastVecScale(void *,void *,float);
 extern void add_vectors(void *,void *,void *);
 extern void *part_spawn_ground_effect(void *,int,int,int,int,void *,int,float,float,float);
-extern float g_spray_burst_arg __attribute__((sda));
+extern float g_spray_burst_gravity __attribute__((sda));
 extern float g_spray_burst_dist_min __attribute__((sda));
 extern float g_spray_burst_dist_max __attribute__((sda));
 extern float g_spray_burst_life_min __attribute__((sda));
 extern float g_spray_burst_life_max __attribute__((sda));
 extern int g_spray_ground_effect_left __attribute__((sda));
 extern int g_spray_ground_effect_right __attribute__((sda));
-extern int g_spray_ground_effect_type __attribute__((sda));
+extern int g_spray_ground_effect_life __attribute__((sda));
 /* Emits two ground-effect particles for each randomly perturbed point of a spray burst (PAL: 50 Hz timings). */
 void part_emit_spray_burst_pal(float *position, float *direction, int count) {
     float velocity[4] __attribute__((aligned(16)));
@@ -41,7 +41,7 @@ void part_emit_spray_burst_pal(float *position, float *direction, int count) {
         point[0] += math_random_signed_float_range(0.0f, 0.0375f);
         point[1] += math_random_signed_float_range(0.0f, 0.0375f);
         point[2] += math_random_signed_float_range(0.0f, 0.0375f);
-        part_spawn_ground_effect(point, ((s32)(g_spray_ground_effect_type) * 5 + 2) / 6, g_spray_ground_effect_left, 0, sign, velocity, 0, life * 0.1f, life, g_spray_burst_arg);
-        part_spawn_ground_effect(point, ((s32)(g_spray_ground_effect_type) * 5 + 2) / 6, g_spray_ground_effect_right, 1, -sign, velocity, 0, life * 0.07f, life * 0.7f, g_spray_burst_arg);
+        part_spawn_ground_effect(point, ((s32)(g_spray_ground_effect_life) * 5 + 2) / 6, g_spray_ground_effect_left, 0, sign, velocity, 0, life * 0.1f, life, g_spray_burst_gravity);
+        part_spawn_ground_effect(point, ((s32)(g_spray_ground_effect_life) * 5 + 2) / 6, g_spray_ground_effect_right, 1, -sign, velocity, 0, life * 0.07f, life * 0.7f, g_spray_burst_gravity);
     }
 }

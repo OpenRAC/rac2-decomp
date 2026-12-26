@@ -6,7 +6,7 @@ typedef float FVec4[4] __attribute__((aligned(16)));
 typedef struct { FVec4 v; } FRow;
 typedef struct { FRow pos; FRow dir; } LightRec;
 extern float g_quad_uv_rows __attribute__((sda));
-extern LightRec g_light_records[];
+extern LightRec g_ground_shadows[];
 extern int g_ground_shadow_count;
 extern unsigned long tex_get_effect_descriptor_us2(int);
 extern void vec_scale_to_length(void *, void *, float);
@@ -37,16 +37,16 @@ void gfx_draw_light_quads_us2(void) {
         float scale;
         int k;
 
-        qcopy(&dir, &g_light_records[i].dir);
+        qcopy(&dir, &g_ground_shadows[i].dir);
         vec_scale_to_length(&dir, &dir, 1.0f);
-        scale = g_light_records[i].pos.v[3];
+        scale = g_ground_shadows[i].pos.v[3];
         for (k = 0; k < 4; k++) {
             float cx = ((FRow *)&g_quad_uv_rows)[k].v[0];
             float vx = dir.v[0];
             float cy = ((FRow *)&g_quad_uv_rows)[k].v[1];
             float dot = cx * vx + cy * dir.v[1];
 
-            qcopy(&quad[k], &g_light_records[i].pos);
+            qcopy(&quad[k], &g_ground_shadows[i].pos);
             quad[k].v[0] += (cx - vx * dot) * scale;
             quad[k].v[1] += (cy - dir.v[1] * dot) * scale;
             quad[k].v[2] -= dir.v[2] * dot * scale;

@@ -22,16 +22,16 @@ extern s32 g_current_map_index;
 extern float g_lift_path_offset __attribute__((sda));
 extern float g_hero_lift_angle NOT_SDA;
 extern s32 FloatToInt(float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern s32 math_random_int_below(s32);
 extern void anim_start_blended(void *, s32, s32, s32);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(float *, float, float, float, float, float *, s32);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float fast_vec_dist(void *, void *);
-extern s32 math_fast_float_d(s32 *);
+extern s32 fast_dec_word_timer(s32 *);
 extern float math_fabs(float);
 extern s32 IsPointInCuboid(void *, s32);
 extern float FastAddRotations(float,float);
@@ -86,7 +86,7 @@ void hero_lift_update(char *obj)
             }
         } else {
             if (data->path == -1) {
-                moby_mark_spawned(obj);
+                DeleteMoby(obj);
                 return;
             }
             data->point = math_random_int_below(I(g_path_list[data->path],0));
@@ -99,16 +99,16 @@ void hero_lift_update(char *obj)
         break;
     case 1:
         qcopy(pos,g_path_list[data->path] + 0x10 + data->point*16);
-        math_approach_target_with_direction_mode((float *)(obj+0xF8),mat_fast_helper_a(pos[0]-F(obj,0x10),pos[1]-F(obj,0x14)),0.0008726647356525064f,0.0008726647356525064f,0.05235988646745682f,&data->turn,0);
+        math_approach_target_with_direction_mode((float *)(obj+0xF8),fast_arc_tan(pos[0]-F(obj,0x10),pos[1]-F(obj,0x14)),0.0008726647356525064f,0.0008726647356525064f,0.05235988646745682f,&data->turn,0);
         vec_scale_to_length(step,obj+0xC0,0.05000000447034836f);
         FastVecAdd(obj+0x10,obj+0x10,step);
-        if (fast_vec_dist(obj+0x10,pos)<3.0f || math_fast_float_d(&data->timeout)) {
+        if (fast_vec_dist(obj+0x10,pos)<3.0f || fast_dec_word_timer(&data->timeout)) {
             data->point = (data->point+math_random_int_below(I(g_path_list[data->path],0))) % I(g_path_list[data->path],0);
             data->timeout = 600;
         }
         break;
     case 2:
-        math_fast_float_d(&data->wait);
+        fast_dec_word_timer(&data->wait);
         if (math_fabs(g_hero_state.height-data->homeZ)<0.8f && g_hero_state.action==18 && !IsPointInCuboid((char *)&g_hero_state+0x80,data->range)) {
             if (data->wait == 0) {
                 F(obj,0xF4) = -1.5533431768417358f;

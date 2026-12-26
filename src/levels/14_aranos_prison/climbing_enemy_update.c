@@ -21,12 +21,12 @@ extern int math_random_int_below(int);
 /* Integer and FP arguments retain their respective EE register-bank order. */
 extern int coll_sweep_from_object(void *, void *, float, float, int, float, int, int, int);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float moby_get_anim_value(void *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
-extern void part_fire_burst_sound(void *);
-extern void moby_mark_spawned(void *);
+extern void moby_explode_into_parts(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
 extern int moby_step_at_own_position(void *);
@@ -59,7 +59,7 @@ void climbing_enemy_update(char *self)
     } scratch;
 
     if (enemy_update_common(self)) {
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
     {
@@ -83,8 +83,8 @@ void climbing_enemy_update(char *self)
         case 2:
             result = moby_dispatch_action_by_kind(self, vars + 0x140);
             if (result & 1) {
-                part_fire_burst_sound(self);
-                moby_mark_spawned(self);
+                moby_explode_into_parts(self);
+                DeleteMoby(self);
                 return;
             }
             if (result & 2) {
@@ -122,7 +122,7 @@ void climbing_enemy_update(char *self)
                 vec_distance_xy(self + 0x10, g_hero_position) < 8.0f)
                 moby_set_state(self, 3, -1);
         } else {
-            angle = mat_fast_helper_a(HERO->position[0] - F(self, 0x10),
+            angle = fast_arc_tan(HERO->position[0] - F(self, 0x10),
                                  HERO->position[1] - F(self, 0x14));
             if (FastDiffRots(F(self, 0xF8), angle) > 0.7853982449f)
                 moby_set_state(self, 4, -1);
@@ -131,7 +131,7 @@ void climbing_enemy_update(char *self)
     case 4:
         if (flag_set_first_pending(self) && B(self, 0x43) != 8)
             anim_start_blended(self, 8, 0, 20);
-        angle = mat_fast_helper_a(HERO->position[0] - F(self, 0x10),
+        angle = fast_arc_tan(HERO->position[0] - F(self, 0x10),
                              HERO->position[1] - F(self, 0x14));
         moby_start_effect_from_entry(self, angle);
         if (FastDiffRots(F(self, 0xF8), angle) < 0.05235988274f)
@@ -165,7 +165,7 @@ void climbing_enemy_update(char *self)
             anim_start_blended(self, 16, 7, 7);
         anim_time = moby_get_anim_value(self);
         if (anim_time < 19.0f) {
-            angle = mat_fast_helper_a(F(vars, 0x210) - F(self, 0x10),
+            angle = fast_arc_tan(F(vars, 0x210) - F(self, 0x10),
                                  F(vars, 0x214) - F(self, 0x14));
             moby_start_effect_from_entry(self, angle);
             W(vars, 0x320) = 1;

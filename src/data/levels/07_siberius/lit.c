@@ -509,35 +509,35 @@ f32 g_puff_fall_speed_range[2] DATA_SECTION(D_L07_001B0FE8) = {
 #include "data_inc/D_L07_001B0FE8.inc"
 };
 
-f32 g_puff_color_a DATA_SECTION(D_L07_001B0FF0) = {
+f32 g_puff_size_a DATA_SECTION(D_L07_001B0FF0) = {
 #include "data_inc/D_L07_001B0FF0.inc"
 };
 
-f32 g_puff_color_b DATA_SECTION(D_L07_001B0FF4) = {
+f32 g_puff_size_b DATA_SECTION(D_L07_001B0FF4) = {
 #include "data_inc/D_L07_001B0FF4.inc"
 };
 
-s32 g_puff_kind_a DATA_SECTION(D_L07_001B0FF8) = {
+s32 g_puff_color_a DATA_SECTION(D_L07_001B0FF8) = {
 #include "data_inc/D_L07_001B0FF8.inc"
 };
 
-s32 g_puff_kind_b DATA_SECTION(D_L07_001B0FFC) = {
+s32 g_puff_color_b DATA_SECTION(D_L07_001B0FFC) = {
 #include "data_inc/D_L07_001B0FFC.inc"
 };
 
-s32 g_puff_size_min_a DATA_SECTION(D_L07_001B1000) = {
+s32 g_puff_life_min_a DATA_SECTION(D_L07_001B1000) = {
 #include "data_inc/D_L07_001B1000.inc"
 };
 
-s32 g_puff_size_max_a DATA_SECTION(D_L07_001B1004) = {
+s32 g_puff_life_max_a DATA_SECTION(D_L07_001B1004) = {
 #include "data_inc/D_L07_001B1004.inc"
 };
 
-s32 g_puff_size_min_b DATA_SECTION(D_L07_001B1008) = {
+s32 g_puff_life_min_b DATA_SECTION(D_L07_001B1008) = {
 #include "data_inc/D_L07_001B1008.inc"
 };
 
-s32 g_puff_size_max_b DATA_SECTION(D_L07_001B100C) = {
+s32 g_puff_life_max_b DATA_SECTION(D_L07_001B100C) = {
 #include "data_inc/D_L07_001B100C.inc"
 };
 

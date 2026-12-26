@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void cam_compute_view_direction(void *pos, void *out, int mode);
+extern void gravity_get_up_direction(void *pos, void *out, int mode);
 extern void FastVecAdd(void *dst, void *a, void *b);
 extern void vec_scale_to_length(void *dst, void *src, float scale);
 extern int CollLine(void *from, void *to, int mode, int filter, void *hit);
@@ -11,8 +11,8 @@ extern int FloatToInt(float x);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float,
                           int, float, int, int, int, int, int);
 extern int coll_process_hit(void *pos, int kind, int filter, void *hit, float amount);
-extern int math_fast_float_d(void *timer);
-extern void moby_mark_spawned(void *object);
+extern int fast_dec_word_timer(void *timer);
+extern void DeleteMoby(void *object);
 extern void projectile_update_orientation_pal(void *object);
 #define I(p, o) (*(int *)((p) + (o)))
 #define F(p, o) (*(float *)((p) + (o)))
@@ -38,7 +38,7 @@ void projectile_l16_update_pal(char *object)
     Hit hit __attribute__((aligned(16)));
 
     qcopy(old, object + 0x10);
-    cam_compute_view_direction(object + 0x10, scratch, 1);
+    gravity_get_up_direction(object + 0x10, scratch, 1);
     qcopy(start, object + 0x10);
     if (B(object, 0x20) == 0) {
         FastVecAdd(object + 0x10, object + 0x10, vars + 0x30);
@@ -63,11 +63,11 @@ void projectile_l16_update_pal(char *object)
             SpawnExplosionEffects_pal(object, vars + 0x30, 0, 0.0f, 0.0f, r, g, b, 0.0f, 0.0f, 9.0f, F(vars, 0x50),
                           -1, 0.0f, 0, 1, -1, 0, 0x810001);
             coll_process_hit(object + 0x10, 16, I(vars, 0x40), &hit, 1.0f);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     }
-    if (math_fast_float_d(vars + 0x48)) {
+    if (fast_dec_word_timer(vars + 0x48)) {
         int r, g, b;
 
         r = FloatToInt(F(vars, 0x50) * 5.0f);
@@ -75,12 +75,12 @@ void projectile_l16_update_pal(char *object)
         b = FloatToInt(F(vars, 0x50) * 10.0f);
         SpawnExplosionEffects_pal(object, vars + 0x30, 0, 2.0f, F(vars, 0x54), r, g, b, 0.0f, 0.0f, 9.0f, F(vars, 0x50),
                       -1, 0.0f, 0, 1, -1, 0, 0x810001);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     if (F(object, 0x10) < 2.0f || F(object, 0x10) > 1021.0f || F(object, 0x14) < 2.0f
         || F(object, 0x14) > 1021.0f || F(object, 0x18) < 2.0f || F(object, 0x18) > 1021.0f) {
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     projectile_update_orientation_pal(object);

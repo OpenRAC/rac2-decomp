@@ -118,13 +118,13 @@
 #define g_snivelak_shot_scale                   D_L16_001B1500
 #define g_explosion_l16_inner_scale             D_L16_001B1508
 #define g_explosion_l16_outer_scale             D_L16_001B150C
-#define g_explosion_texture                     D_L16_001B1510
+#define g_explosion_l16_flash_life              D_L16_001B1510
 #define g_effect_float_param                    D_L16_001B15B8
 #define g_effect_field_a                        D_L16_001B15BC
 #define g_effect_field_b                        D_L16_001B15C0
 #define g_effect_angle_degrees                  D_L16_001B15C4
 #define g_effect_quad_pad                       D_L16_001B15D0
-#define g_sparkle_field_a                       D_L16_001B15E0
+#define g_sparkle_l16_color                     D_L16_001B15E0
 #define g_sparkle_field_b                       D_L16_001B15E4
 #define g_sparkle_lifetime_min                  D_L16_001B15E8
 #define g_sparkle_lifetime_max                  D_L16_001B15EC
@@ -315,9 +315,9 @@
 #define g_level_macro_word_c                    D_L16_001B3738
 #define g_last_frame_counter                    D_L16_001B3814
 #define g_level_l16_float_param                 D_L16_001B3AAC
-#define g_snivelak_hero_state                   D_L16_001B99C0
-#define g_scene_origin_transform                D_L16_001B9B00
-#define g_hero_l16_aux_state                    D_L16_001B9B18
+#define g_camera_l16_state                      D_L16_001B99C0
+#define g_camera_l16_position                   D_L16_001B9B00
+#define g_camera_l16_yaw                        D_L16_001B9B18
 #define g_linked_node_state_ptr                 D_L16_001B9B50
 #define g_hero_l16_view_height                  D_L16_001B9D88
 #define g_cam_l16_override_slots                D_L16_001BC730
@@ -333,7 +333,7 @@
 #define g_contact_reaction_table                D_L16_001C41C0
 #define g_group_l16_id_lists                    D_L16_001FB660
 #define g_path_l16_table                        D_L16_001FE7C0
-#define g_scene_effect_material                 D_L16_001FF680
+#define g_part_tex_l16_by_type                  D_L16_001FF680
 #define g_hero_record_table                     D_L16_0025D500
 #define g_hero_l16_state_alias                  D_L16_0025D710
 #define g_hero_l16_speed_value                  D_L16_0025D770
@@ -504,7 +504,7 @@
 #define g_beam_l16_base_length_a                ref_L16_00405818_37
 #define g_beam_l16_base_length_b                ref_L16_00405818_38
 #define g_beam_l16_base_length_c                ref_L16_00405818_39
-#define g_camera_l16_position                   ref_L16_00405818_40
+#define g_beam_l16_camera_position              ref_L16_00405818_40
 #define g_beam_l16_length                       ref_L16_00405818_41
 #define g_beam_l16_width                        ref_L16_00405818_42
 #define g_beam_l16_glow_size                    ref_L16_00405818_43

@@ -192,7 +192,7 @@ extern int moby_transform_point_and_rotation_by_parent(void *, int, void *, void
 extern int moby_get_parent_transformed_point(void *, int, void *, void *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int,
                           float, int, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void gfx_add_draw_callback_third(void *, void *);
 extern void part_spawn_bursts_at_moby(void *);
 extern int g_hit_l00_result NOT_SDA;
@@ -272,7 +272,7 @@ void small_projectile_update(char *object)
     case 1:
         SpawnExplosionEffects(object, g_default_vector, object + 0x10, 0.0f, 0.0f, 10, 0, 16, 0.0f, 0.0f, 9.0f, 1.0f, -1,
                       15.0f, 0, 9, -1, 0, 0x810001);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     if (*(float *)(vars + 0x20) < 1.0f)

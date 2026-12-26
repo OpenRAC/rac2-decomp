@@ -25,7 +25,7 @@ extern void level_apply_index_for_key(void *);
 extern int req_push_queue(void *, int);
 extern int req_launch_queued(void *);
 extern void moby_set_byte_on_group(int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int MemcardSave(int, int);
 extern void value_set_entry_by_index(int, int);
 extern int subtitle_request_voice_line(int, int);
@@ -136,7 +136,7 @@ void two_item_trader_npc_update_us2(u8 *moby)
             if (moby[0x21] != 0xFF)
                 moby_set_byte_on_group(moby[0x21], 1);
             if (I(vars, 0x80) != -1) {
-                moby_mark_spawned(g_moby_l19_array + I(vars, 0x80) * 0x100);
+                DeleteMoby(g_moby_l19_array + I(vars, 0x80) * 0x100);
                 I(vars, 0x80) = -1;
             }
             MemcardSave(0, -1);

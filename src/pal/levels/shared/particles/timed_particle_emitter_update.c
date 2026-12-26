@@ -7,8 +7,8 @@ extern void vec_transform_or_copy(void *, void *);
 extern void cam_update_screen_fade_pal(void);
 extern float FastAddRotations(float, float);
 extern int FastDecTimer(void *);
-extern int math_fast_float_d(void *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(void *);
+extern void DeleteMoby(void *);
 extern void gfx_register_final_draw_callback(void *, void *);
 extern void draw_moby_glow_sprites_pal(void);
 extern float math_random_float_range(float, float);
@@ -37,8 +37,8 @@ extern float g_effect_spin_speed_c __attribute__((sda));
 extern float g_effect_spin_speed_d __attribute__((sda));
 extern int g_effect_timer_limit __attribute__((sda));
 extern int g_screen_fade_timer __attribute__((sda));
-extern int g_effect_id_min __attribute__((sda));
-extern int g_effect_id_max __attribute__((sda));
+extern int g_emitter_trail_life_min __attribute__((sda));
+extern int g_emitter_trail_life_max __attribute__((sda));
 extern float g_effect_dir_speed_min __attribute__((sda));
 extern float g_effect_dir_speed_max __attribute__((sda));
 extern float g_effect_trail_speed_scale __attribute__((sda));
@@ -92,10 +92,10 @@ void timed_particle_emitter_update_pal(Emitter *self)
     state->angles[5] = FastAddRotations(state->angles[5], g_effect_spin_speed_d * 0.01745329424738884f);
     FastDecTimer(&state->timer2);
     FastDecTimer(&state->timer3);
-    math_fast_float_d(&state->f40);
+    fast_dec_word_timer(&state->f40);
     if (FastDecTimer(&state->timer1) && state->timer2 == 0) {
         if (!g_screen_fade_timer)
-            moby_mark_spawned(self);
+            DeleteMoby(self);
         return;
     }
 
@@ -113,7 +113,7 @@ void timed_particle_emitter_update_pal(Emitter *self)
             vec_rotate_by_quaternion(vec_b, vec_a, vec_c);
             math_build_axis_angle_quat(vec_c, self->dirC0, angle2);
             vec_rotate_by_quaternion(vec_b, vec_b, vec_c);
-            id = (math_random_int_range(g_effect_id_min, g_effect_id_max) * 5 + 2) / 6;
+            id = (math_random_int_range(g_emitter_trail_life_min, g_emitter_trail_life_max) * 5 + 2) / 6;
             vec_add_transformed_or_copy(vec_b, vec_b, self->pos);
             part_spawn_trail_2(self->pos, vec_b, id, g_effect_trail_speed_scale * 0.00040000002f);
         }

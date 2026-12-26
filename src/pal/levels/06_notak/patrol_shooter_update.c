@@ -7,7 +7,7 @@ extern int PlayMobySound(int, int, char *);
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern int FloatToInt(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_angle(void);
 extern void actor_init_and_check_hits_pal(char *);
 extern void actor_choose_idle_anim_pal(char *);
@@ -26,8 +26,8 @@ extern void vec_scale_to_length(char *, char *, float);
 extern int actor_find_path_area_point(char *, char *);
 extern int actor_steer_toward_goal_pal(char *, char *, float, float, float, float);
 extern float moby_get_anim_value(char *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float coll_probe_ground_height_below(char *, int, float);
 extern int coll_test_point(char *, int, char *, float);
 extern char *g_hit_l06_result;
@@ -97,7 +97,7 @@ void patrol_shooter_update_pal(char *obj)
         if (hit & 2) {
             if (*(int *)(state + 0x228) == 1 || *(int *)(state + 0x22C) == 1) {
                 if (FastDiffRots(*(float *)(obj + 0xF8),
-                        mat_fast_helper_a(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
+                        fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
                                     *(float *)(state + 0x204) - *(float *)(obj + 0x14))) < 0.4363323450088501f) {
                     moby_set_state(obj, 11, 2);
                     if (*(unsigned char *)(obj + 0x43) != 9)
@@ -189,8 +189,8 @@ void patrol_shooter_update_pal(char *obj)
             if ((unsigned char)obj[0x42] == (unsigned char)obj[0x43] &&
                 frame >= 4.0f && frame <= 22.0f) {
                 saved_w = *(float *)(obj + 0x1C);
-                pos[0] = math_fast_sin_or_cos_a(*(float *)(obj + 0xF8)) * 0.16f;
-                pos[1] = math_fast_sin_or_cos_b(*(float *)(obj + 0xF8)) * 0.16f;
+                pos[0] = FastCos(*(float *)(obj + 0xF8)) * 0.16f;
+                pos[1] = FastSin(*(float *)(obj + 0xF8)) * 0.16f;
                 pos[2] = 0.0f;
                 FastVecAdd(obj + 0x10, (char *)pos, obj + 0x10);
                 ground = coll_probe_ground_height_below(obj + 0x10, 0, 0.5f);
@@ -201,8 +201,8 @@ void patrol_shooter_update_pal(char *obj)
             }
             qcopy(pos, obj + 0x10);
             pos[2] += 0.6f;
-            target[0] = math_fast_sin_or_cos_a(*(float *)(obj + 0xF8));
-            target[1] = math_fast_sin_or_cos_b(*(float *)(obj + 0xF8));
+            target[0] = FastCos(*(float *)(obj + 0xF8));
+            target[1] = FastSin(*(float *)(obj + 0xF8));
             target[2] = 0.0f;
             FastVecAdd((char *)pos, (char *)target, (char *)pos);
         } else {
@@ -210,16 +210,16 @@ void patrol_shooter_update_pal(char *obj)
             if ((unsigned char)obj[0x42] == (unsigned char)obj[0x43] &&
                 frame >= 4.0f && frame <= 22.0f) {
                 saved_w = *(float *)(obj + 0x1C);
-                pos[0] = math_fast_sin_or_cos_a(*(float *)(obj + 0xF8)) * 0.16f;
-                pos[1] = math_fast_sin_or_cos_b(*(float *)(obj + 0xF8)) * 0.16f;
+                pos[0] = FastCos(*(float *)(obj + 0xF8)) * 0.16f;
+                pos[1] = FastSin(*(float *)(obj + 0xF8)) * 0.16f;
                 pos[2] = 0.0f;
                 FastVecAdd(obj + 0x10, (char *)pos, obj + 0x10);
                 *(float *)(obj + 0x1C) = saved_w;
             }
             qcopy(pos, obj + 0x10);
             pos[2] += 0.6f;
-            target[0] = math_fast_sin_or_cos_a(*(float *)(obj + 0xF8));
-            target[1] = math_fast_sin_or_cos_b(*(float *)(obj + 0xF8));
+            target[0] = FastCos(*(float *)(obj + 0xF8));
+            target[1] = FastSin(*(float *)(obj + 0xF8));
             target[2] = 0.0f;
             FastVecAdd((char *)pos, (char *)target, (char *)pos);
             if (coll_test_point((char *)pos, 0, obj, 0.5f)) {
@@ -242,7 +242,7 @@ void patrol_shooter_update_pal(char *obj)
         if (*(int *)(state + 0x23C) != -1) {
             char *waypoint = (char *)(sequence + 4) + *(int *)(state + 0x478) * 16;
             actor_steer_toward_goal_pal(obj, waypoint,
-                mat_fast_helper_a(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
+                fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
                             *(float *)(state + 0x204) - *(float *)(obj + 0x14)),
                 8.0f, 0.25f, 0.0f);
             if (vec_distance_xy(obj + 0x10, (char *)(sequence + 4) + *(int *)(state + 0x478) * 16) < 1.5f)
@@ -253,7 +253,7 @@ void patrol_shooter_update_pal(char *obj)
                     *(int *)(state + 0x5A0) = 0;
                     *(int *)(state + 0x478) = count - 1;
                     if (FastDiffRots(*(float *)(obj + 0xF8),
-                        mat_fast_helper_a(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
+                        fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
                                     *(float *)(state + 0x204) - *(float *)(obj + 0x14))) < 0.4363323450088501f) {
                         qcopy(state + 0x460, obj + 0x10);
                         moby_set_state(obj, 10, -1);
@@ -272,11 +272,11 @@ void patrol_shooter_update_pal(char *obj)
         if (*(unsigned short *)(obj + 0x96) < 2)
             *(float *)(state + 0x47C) = math_random_signed_float_range(10.0f, 25.0f) * 0.01745329424738884f;
         if (actor_steer_toward_goal_pal(obj, state + 0x200,
-            mat_fast_helper_a(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
+            fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
                         *(float *)(state + 0x204) - *(float *)(obj + 0x14)),
             8.0f, 16.0f, *(float *)(state + 0x47C))) {
             if (FastDiffRots(*(float *)(obj + 0xF8),
-                mat_fast_helper_a(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
+                fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
                             *(float *)(state + 0x204) - *(float *)(obj + 0x14))) < 0.4363323450088501f) {
                 moby_set_state(obj, 10, -1);
                 if (*(unsigned char *)(obj + 0x43) != 21)
@@ -288,7 +288,7 @@ void patrol_shooter_update_pal(char *obj)
         break;
     case 10:
         actor_steer_toward_goal_pal(obj, obj + 0x10,
-            mat_fast_helper_a(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
+            fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
                         *(float *)(state + 0x204) - *(float *)(obj + 0x14)),
             6.0f, 6.0f, 0.0f);
         if (obj[0x60] & 2) {
@@ -367,7 +367,7 @@ void patrol_shooter_update_pal(char *obj)
             }
             if (vec_distance_xy(obj + 0x10, state + 0x200) < 16.0f) {
                 if (FastDiffRots(*(float *)(obj + 0xF8),
-                    mat_fast_helper_a(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
+                    fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
                                 *(float *)(state + 0x204) - *(float *)(obj + 0x14))) < 0.4363323450088501f) {
                     moby_set_state(obj, 10, -1);
                     if (*(unsigned char *)(obj + 0x43) != 21)

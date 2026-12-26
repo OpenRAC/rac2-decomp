@@ -6,7 +6,7 @@ extern void euler_rotation_basis(void *, void *);
 extern int FloatToInt(float);
 extern float fast_fmod(float, float);
 extern int snd_start_in_slot(int, int, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int snd_is_voice_playing_for_owner(void *, int);
 typedef struct {
     u8 pad00[0x24];
@@ -105,7 +105,7 @@ void UpdateBoldanClock(u8 *moby) {
     hour_angle += (float)I(vars,8)*0.5f;
     F(P(vars,0x14),0xF0)=hour_angle*0.01745329424738884f;
     if(H(moby,0x96)<65535) ++H(moby,0x96);
-    if(math_fast_float_d(vars+0xC) && I(vars,0x20) && !snd_is_voice_playing_for_owner(moby,I(vars,0x18))) {
+    if(fast_dec_word_timer(vars+0xC) && I(vars,0x20) && !snd_is_voice_playing_for_owner(moby,I(vars,0x18))) {
         I(vars,0x18)=-1; snd_start_in_slot(0x11,0x21,moby); I(vars,0xC)=120; --I(vars,0x20);
     }
 }

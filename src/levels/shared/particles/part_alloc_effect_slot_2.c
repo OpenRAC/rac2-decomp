@@ -21,7 +21,7 @@ typedef struct {
 extern LightSlot g_effect_slot_records[];
 extern PointLight g_light_table[];
 extern u8 g_effect_slot_buffers[][0x400];
-extern void mem_fast_helper_b(void *memory, int size); /* clears it (assumed) */
+extern void FastMemZero16(void *memory, int size); /* clears it (assumed) */
 
 /* Takes one of eight point lights (assumed) and sets it up. Returns its index, or -1 when all are in use. */
 int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0C, float red, float green, float blue)
@@ -46,7 +46,7 @@ int part_l00_alloc_effect_slot_2(void *position, float radius, float unk_0C, flo
     light->color[1] = green;
     light->color[2] = blue;
     light->unk_0C = unk_0C;
-    mem_fast_helper_b(slot, sizeof(LightSlot));
+    FastMemZero16(slot, sizeof(LightSlot));
     slot->used = 1;
     slot->buffer = g_effect_slot_buffers[i];
     return i;

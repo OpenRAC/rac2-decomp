@@ -22,7 +22,7 @@ extern void moby_set_state(void *, int, int);
 extern float math_random_float_range(float, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_angle(void);
 
 /* Wakes an idle turret from a group of objects, places it at a position facing a direction, and returns it (or null if none is free). */
@@ -92,7 +92,7 @@ end:
         FastVecAdd(state + 0x190, state + 0x190, pos);
         *(float *)(state + 0x198) = position[2];
         *(float *)(state + 0x20) = (float)*(s16 *)(state + 0x24);
-        *(float *)(found + 0xF8) = mat_fast_helper_a(direction[0], direction[1]);
+        *(float *)(found + 0xF8) = fast_arc_tan(direction[0], direction[1]);
         *(float *)(state + 0x1A0) = math_random_angle();
         *(float *)(state + 0x20) = (float)*(s16 *)(state + 0x24);
     }

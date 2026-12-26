@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern char *g_moby_l02_pool __attribute__((sda));
 extern char *g_entity_group_lists[];
 extern float FastAddRotations(float, float);
@@ -58,7 +58,7 @@ void chickenbot_update_group_pulse_color_pal(struct L02Kind330Object *moby) {
 
     value = FastAddRotations(pulse->f328, 0.25132746f);
     pulse->f328 = value;
-    value = math_fast_sin_or_cos_b(value);
+    value = FastSin(value);
     pulse->f32C = value * 0.5f + 0.5f;
     moby->f78 = FastTweenColor(colors.a, colors.b, pulse->f32C);
     if (pulse->f330 != g_frame_l02_counter) {

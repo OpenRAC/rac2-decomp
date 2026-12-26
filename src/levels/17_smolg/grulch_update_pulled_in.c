@@ -12,14 +12,14 @@ extern f32 g_grulch_pull_min_scale __attribute__((sda));
 extern int g_grulch_pull_decay __attribute__((sda));
 extern f32 g_grulch_pull_minimum __attribute__((sda));
 extern void anim_start_blended(void *, int, int, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float FastAddRotations(float, float);
 extern float FastVecLength(void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float IntToFloat(int);
 
 /* Pulls the creature toward a nearby object while it shrinks and turns. Returns 1 when it
@@ -33,7 +33,7 @@ int grulch_update_pulled_in(u8 *object) {
     if (object[0x43] != g_grulch_anim_index)
         anim_start_blended(object, g_grulch_anim_index, 0, 10);
     if (g_grulch_target_hero) {
-        heading = mat_fast_helper_a(*(float *)(object + 0x10) - *(float *)(g_grulch_target_hero + 0x10),
+        heading = fast_arc_tan(*(float *)(object + 0x10) - *(float *)(g_grulch_target_hero + 0x10),
                                *(float *)(object + 0x14) - *(float *)(g_grulch_target_hero + 0x14));
         angle = FastAddRotations(*(float *)(object + 0xF8),
             fast_subtract_rotations(heading, *(float *)(object + 0xF8)) * 0.1f);
@@ -50,8 +50,8 @@ int grulch_update_pulled_in(u8 *object) {
             fraction = step / length;
             FastVecScale(delta, delta, fraction);
             FastVecAdd(object + 0x10, object + 0x10, delta);
-            delta[0] = math_fast_sin_or_cos_a(FastAddRotations(heading, 1.5707964897155762f)) * 0.01666666753590107f * g_grulch_pull_drift_speed;
-            delta[1] = math_fast_sin_or_cos_b(FastAddRotations(heading, 1.5707964897155762f)) * 0.01666666753590107f * g_grulch_pull_drift_speed;
+            delta[0] = FastCos(FastAddRotations(heading, 1.5707964897155762f)) * 0.01666666753590107f * g_grulch_pull_drift_speed;
+            delta[1] = FastSin(FastAddRotations(heading, 1.5707964897155762f)) * 0.01666666753590107f * g_grulch_pull_drift_speed;
             delta[2] = 0.0f;
             FastVecAdd(object + 0x10, object + 0x10, delta);
         }

@@ -6,8 +6,8 @@ extern f32 fast_vec_dist(void *, void *);
 extern f32 IntToFloat(int);
 extern f32 math_fabs(f32);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 typedef struct {
     f32 unk_0;
     f32 unk_4;
@@ -21,7 +21,7 @@ extern f32 g_ground_height_result;
 extern f32 g_hero_height_limit;
 extern f32 coll_find_ground_height(Quad *, f32, f32, f32, f32);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_random_float_range(float, float);
 extern float vec_distance_xy(void *, void *);
 extern int moby_turn_toward_target_and_step_pal(u8 *, void *, float);
@@ -30,11 +30,11 @@ extern float math_fabs(float);
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern u8 g_request_l08_queue[];
 extern u8 *g_collision_box_table[] __attribute__((sda));
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern f32 math_random_angle(void);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 
 /* Walks the Spitting Dune Crawler toward its goal at the given speed and turn rate, switches its wobble now and then, and sets its animation speed from how fast it moves (PAL: 50 Hz timings). */
 int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float damping,
@@ -48,7 +48,7 @@ int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float d
                   accel * 6.981318e-06f,
                   damping * 0.0003490659f);
     *(float *)(state + 0x154) = friction;
-    if (math_fast_float_d(state + 0x474) != 0) {
+    if (fast_dec_word_timer(state + 0x474) != 0) {
         *(float *)(state + 0x46C) = -*(float *)(state + 0x46C);
         *(float *)(state + 0x470) = *(float *)(state + 0x46C) * 0.01745329424738884f;
         *(int *)(state + 0x474) = ((s32)(math_random_float_range(30.0f, 90.0f)) * 5 + 2) / 6;
@@ -61,7 +61,7 @@ int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float d
     amount = FastVecLength(state + 0x1C0);
     amount += math_fabs(*(float *)(state + 0x1D4));
     if (result & 15) {
-        math_fast_float_d(state + 0x448);
+        fast_dec_word_timer(state + 0x448);
         amount = math_fabs(*(float *)(state + 0x1D4)) + 0.012000001f;
     }
     *(float *)(object + 0x48) = amount * 24.999998f;
@@ -137,7 +137,7 @@ typedef struct {
     s32 unk_488;
     u8  unk_48C[8];
 } Moby;
-extern s32 math_fast_float_d();
+extern s32 fast_dec_word_timer();
 extern s32 math_random_int_range(s32, s32);
 extern s32 func_2EA300(void *, void *, s32, s32, s32);
 extern s32 func_3357E8(Ent *, void *, s32);
@@ -165,15 +165,15 @@ void crawler_tick_timers_pal(Ent *moby)
     }
     age = moby->unk_96;
     if (state->unk_254 == 2) {
-        if (math_fast_float_d(&state->unk_448)) state->unk_40E = 3;
+        if (fast_dec_word_timer(&state->unk_448)) state->unk_40E = 3;
     }
     age = moby->unk_96;
     if (age <= 0xFFFDu) moby->unk_96 = age + 1;
     if (moby->unk_20 == 8) {
-        if (moby->unk_95 == 0) math_fast_float_d(&state->unk_48C);
+        if (moby->unk_95 == 0) fast_dec_word_timer(&state->unk_48C);
     }
-    math_fast_float_d(&state->unk_440);
-    math_fast_float_d(&state->unk_44C);
+    fast_dec_word_timer(&state->unk_440);
+    fast_dec_word_timer(&state->unk_44C);
 }
 
 
@@ -234,13 +234,13 @@ void crawler_spawn_spit_effect_pal(char *object)
         position[0]+=math_random_float_range(-0.065f,0.065f);
         position[1]+=math_random_float_range(-0.065f,0.065f);
         position[2]+=math_random_float_range(-0.065f,0.065f);
-        velocity[0]=math_fast_sin_or_cos_a(heading)*0.34000003f;
-        velocity[1]=math_fast_sin_or_cos_b(heading)*0.34000003f;
+        velocity[0]=FastCos(heading)*0.34000003f;
+        velocity[1]=FastSin(heading)*0.34000003f;
         velocity[2]=0;
         velocity[2]=math_random_float_range(0,0);
         angle=math_random_float_range(-90,90)*0.01745329424738884f;
-        accel[0]=math_fast_sin_or_cos_a(FastAddRotations(heading,angle))*0.010000001f;
-        accel[1]=math_fast_sin_or_cos_b(FastAddRotations(heading,angle))*0.010000001f;
+        accel[0]=FastCos(FastAddRotations(heading,angle))*0.010000001f;
+        accel[1]=FastSin(FastAddRotations(heading,angle))*0.010000001f;
         accel[2]=0;
         accel[2]=math_random_float_range(0.018000001f,0.022000002f);
         trail_a=FloatToInt((math_random_float_range(2,4)*5.0f+2.0f)*0.16666667f);
@@ -257,13 +257,13 @@ void crawler_spawn_spit_effect_pal(char *object)
         position[1]+=math_random_float_range(-0.2f,0.2f);
         position[2]+=math_random_float_range(-0.2f,0.2f);
         angle=math_random_float_range(-10,10)*0.01745329424738884f;
-        velocity[0]=math_fast_sin_or_cos_a(FastAddRotations(heading,angle))*0.24000001f;
-        velocity[1]=math_fast_sin_or_cos_b(FastAddRotations(heading,angle))*0.24000001f;
+        velocity[0]=FastCos(FastAddRotations(heading,angle))*0.24000001f;
+        velocity[1]=FastSin(FastAddRotations(heading,angle))*0.24000001f;
         velocity[2]=0;
         velocity[2]=math_random_float_range(0,0);
         angle=math_random_float_range(-90,90)*0.01745329424738884f;
-        accel[0]=math_fast_sin_or_cos_a(FastAddRotations(heading,angle))*0.010000001f;
-        accel[1]=math_fast_sin_or_cos_b(FastAddRotations(heading,angle))*0.010000001f;
+        accel[0]=FastCos(FastAddRotations(heading,angle))*0.010000001f;
+        accel[1]=FastSin(FastAddRotations(heading,angle))*0.010000001f;
         accel[2]=0;
         accel[2]=math_random_float_range(0.014f,0.030000001f);
         trail_a=FloatToInt((math_random_float_range(2,4)*5.0f+2.0f)*0.16666667f);

@@ -4,7 +4,7 @@ extern float g_lift_rise_frames __attribute__((sda));
 extern float g_lift_lower_frames __attribute__((sda));
 extern float g_lift_trigger_distance __attribute__((sda));
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern float vec_distance_xy(void *, void *);
 extern void moby_set_state(void *, int, int);
 extern int flag_set_first_pending(void *);
@@ -43,7 +43,7 @@ void grelbin_lift_update_pal(u8 *moby)
             moby[0xBC] = 1;
             moby_set_state(moby, 3, -1);
         } else {
-            float ease = (math_fast_sin_or_cos_a(lift->time * 3.1415927f) + 1.0f) * 0.5f;
+            float ease = (FastCos(lift->time * 3.1415927f) + 1.0f) * 0.5f;
             if (ease > 1.0f) ease = 1.0f;
             else if (ease < 0.0f) ease = 0.0f;
             *(float *)(moby + 0x18) = lift->height - ease * g_lift_travel_height;
@@ -57,7 +57,7 @@ void grelbin_lift_update_pal(u8 *moby)
             moby[0xBC] = 2;
             moby_set_state(moby, 4, -1);
         } else {
-            float ease = (math_fast_sin_or_cos_a(lift->time * 3.1415927f) + 1.0f) * 0.5f;
+            float ease = (FastCos(lift->time * 3.1415927f) + 1.0f) * 0.5f;
             *(float *)(moby + 0xF8) = FastAddRotations(lift->angle, ease * 3.1415927f);
         }
         break;
@@ -78,7 +78,7 @@ void grelbin_lift_update_pal(u8 *moby)
             *(float *)(moby + 0xF8) = FastAddRotations(lift->angle, 3.1415927f);
             moby_set_state(moby, 6, -1);
         } else {
-            float ease = (math_fast_sin_or_cos_a(lift->time * 3.1415927f) + 1.0f) * 0.5f;
+            float ease = (FastCos(lift->time * 3.1415927f) + 1.0f) * 0.5f;
             *(float *)(moby + 0xF8) = FastAddRotations(lift->angle, ease * 3.1415927f);
         }
         break;
@@ -91,7 +91,7 @@ void grelbin_lift_update_pal(u8 *moby)
             *(float *)(moby + 0x18) = height;
             moby_set_state(moby, 1, -1);
         } else {
-            float ease = (math_fast_sin_or_cos_a(lift->time * 3.1415927f) + 1.0f) * 0.5f;
+            float ease = (FastCos(lift->time * 3.1415927f) + 1.0f) * 0.5f;
             if (ease > 1.0f) ease = 1.0f;
             else if (ease < 0.0f) ease = 0.0f;
             *(float *)(moby + 0x18) = lift->height - ease * g_lift_travel_height;

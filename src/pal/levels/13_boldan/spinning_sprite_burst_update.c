@@ -5,7 +5,7 @@ typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } V4;
 extern float g_default_l13_effect_vector;
 extern void moby_set_state(char *, s32, s32);
-extern void *part_find_owned_effect_slot(char *, s32, s32);
+extern void *moby_get_hit(char *, s32, s32);
 extern void *part_spawn_object_following_effect(void *, char *, s32, s32, float, float, s32, s32, s32, s32);
 extern int PlayMobySound(s32, s32, char *);
 extern void part_spawn_scaled_bolts_pal(char *, s32, float);
@@ -13,7 +13,7 @@ extern char *SpawnExplosion_pal(void *, s32, s32, s32, float, float, s32, s32, s
 extern float FastAddRotations(float, float);
 extern void euler_rotation_basis(void *, void *);
 extern void part_spawn_masked_debris_pal(char *, s32, float *, float, float, float, float, s32);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 /* Three-state effect object: arms its emitter, waits for the trigger, then spins a burst of four sprites and retires. */
 void spinning_sprite_burst_update_pal(char *obj)
@@ -31,7 +31,7 @@ void spinning_sprite_burst_update_pal(char *obj)
         moby_set_state(obj, 1, -1);
         return;
     case 1:
-        if (part_find_owned_effect_slot(obj, 0x04010000, 0) != 0 && *rec == 0)
+        if (moby_get_hit(obj, 0x04010000, 0) != 0 && *rec == 0)
             moby_set_state(obj, 2, -1);
         *(u8 *)(obj + 0xA8) = 0xFF;
         return;
@@ -49,7 +49,7 @@ void spinning_sprite_burst_update_pal(char *obj)
             part_spawn_masked_debris_pal(obj, 0xF, &g_default_l13_effect_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
             *(short *)(obj + 0x7C) = 0;
         } while (i >= 0);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
 }

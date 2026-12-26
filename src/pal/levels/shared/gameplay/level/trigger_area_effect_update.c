@@ -36,14 +36,14 @@ extern char g_hero_position[];
 extern Row *g_swamp_patrol_positions[] __attribute__((sda));
 extern Row *ref_L01_003D4270_00 __attribute__((sda));
 extern char *g_path_l01_table[];
-extern char g_level_origin_vec[];
+extern char g_camera_l01_position[];
 
 extern int IsPointInCuboid(void *, int);
 extern int moby_count_group_not_in_state(int, int);
 extern void cam_end_override(void *);
 extern Pool *cam_alloc_override_slot_pal(int);
 extern void FastVecSub(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern void SetCamera5Pose(void *, void *, int, int, int);
 extern void object_copy_vector_to_selected(void *);
@@ -51,7 +51,7 @@ extern void cam_set_state_rotation(void *);
 extern int ship_get_docking_state(void);
 extern void SetCamera5Mode(int, int);
 extern void cam_set_mode_state(int);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 
 #define F(p, o) (*(float *)((char *)(p) + (o)))
 #define B(p, o) (*(unsigned char *)((char *)(p) + (o)))
@@ -117,10 +117,10 @@ void trigger_area_effect_update_pal(char *moby)
 
             *(Quad *)(pos) = *(Quad *)(g_hero_position);
             pos[2] += 1.25f;
-            rot[2] = mat_fast_helper_a(pos[0] - F(camera, 0x10), pos[1] - F(camera, 0x14));
-            rot[1] = -mat_fast_helper_a(vec_distance_xy(camera + 0x10, pos), pos[2] - F(camera, 0x18));
+            rot[2] = fast_arc_tan(pos[0] - F(camera, 0x10), pos[1] - F(camera, 0x14));
+            rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - F(camera, 0x18));
             rot[0] = 0;
-            SetCamera5Pose(g_level_origin_vec, g_level_origin_vec + 0x10, 3, 100, 0);
+            SetCamera5Pose(g_camera_l01_position, g_camera_l01_position + 0x10, 3, 100, 0);
             object_copy_vector_to_selected(camera + 0x10);
             cam_set_state_rotation(rot);
             vars->state = 1;
@@ -134,8 +134,8 @@ void trigger_area_effect_update_pal(char *moby)
             camera = g_path_l01_table[vars->target];
             *(Quad *)(pos) = *(Quad *)(g_hero_position);
             pos[2] += 1.25f;
-            rot[2] = mat_fast_helper_a(pos[0] - F(camera, 0x10), pos[1] - F(camera, 0x14));
-            rot[1] = -mat_fast_helper_a(vec_distance_xy(camera + 0x10, pos), pos[2] - F(camera, 0x18));
+            rot[2] = fast_arc_tan(pos[0] - F(camera, 0x10), pos[1] - F(camera, 0x14));
+            rot[1] = -fast_arc_tan(vec_distance_xy(camera + 0x10, pos), pos[2] - F(camera, 0x18));
             rot[0] = 0;
             object_copy_vector_to_selected(camera + 0x10);
             cam_set_state_rotation(rot);
@@ -157,7 +157,7 @@ void trigger_area_effect_update_pal(char *moby)
             if (!vars->b47 && vars->anchor != -1) {
                 qcopy(pos, &ref_L01_003D4270_00[vars->anchor].centre);
                 pos[3] = 1;
-                if (math_fast_helper_a(pos, 255.0f) != -1) {
+                if (fast_bsphere_check(pos, 255.0f) != -1) {
                     vars->b47 = 1;
                     if (vars->b45)
                         vars->pool->f14 = vars->f28;

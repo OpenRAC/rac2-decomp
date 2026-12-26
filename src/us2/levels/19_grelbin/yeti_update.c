@@ -1,18 +1,18 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 extern int g_active_yeti_count __attribute__((sda));
 extern int g_max_active_yetis __attribute__((sda));
 extern char *g_moby_l19_array __attribute__((sda));
 extern void *g_group_ptr_table[];
 extern int moby_is_in_selected_zone(void *);
 extern int yeti_init_stats(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int moby_count_group_not_in_state(int,int);
 extern void moby_set_state(void *,int,int);
 extern void anim_start_blended(void *,int,int,int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int math_random_int_range(int,int);
 extern int flag_set_second_pending(void *);
 extern int flag_set_first_pending(void *);
@@ -27,7 +27,7 @@ extern void FastVecAdd(void *,void *,void *);
 extern void moby_set_controller_speed_limits(void *,float,float,float,float);
 extern int moby_l01_turn_toward_target(void *,void *);
 extern float vec_distance_xy(void *,void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern int moby_start_effect_from_entry(void *,float);
 extern int math_is_value_within_step_us2(void *,float);
 extern float FastDiffRots(float,float);
@@ -35,8 +35,8 @@ extern int moby_turn_toward_target_and_step(void *,void *,float);
 extern float moby_get_anim_value(void *);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
 extern float FastAddRotations(float,float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int moby_move_to_target_temp_limits(void *,void *,int,float,float,float);
 extern void moby_update_timers_attachment(void *);
 #define I(p,n) (*(int *)((p)+(n)))
@@ -65,9 +65,9 @@ void yeti_update_us2(char *obj)
     float vec[4] __attribute__((aligned(16)));
     float distance, angle;
     int mode, result;
-    if (!moby_is_in_selected_zone(obj+0x10) || g_game_mode==111) return;
+    if (!moby_is_in_selected_zone(obj+0x10) || g_hero_current_state==111) return;
     data=*(char **)(obj+0x68);
-    if (yeti_init_stats(obj)) { moby_mark_spawned(obj); return; }
+    if (yeti_init_stats(obj)) { DeleteMoby(obj); return; }
     if(B(obj,0x20)==1) H(obj)&=0xEFFF;
     mode=B(obj,0x95);
     switch(mode) {
@@ -85,7 +85,7 @@ void yeti_update_us2(char *obj)
                     HIDE(); moby_set_state(obj,10,2); ANIM(0,0,10); g_active_yeti_count++;
                 }
             }
-        } else if(I(data,0x240) && math_fast_float_d(data+0x238)) {
+        } else if(I(data,0x240) && fast_dec_word_timer(data+0x238)) {
             I(data,0x240)=0;
             if(I(data,0x230)<300) I(data,0x230)=math_random_int_range(480,600);
         }
@@ -143,7 +143,7 @@ void yeti_update_us2(char *obj)
         break;
     case 10:
         entity=*(char **)(data+0x200);
-        moby_start_effect_from_entry(obj,mat_fast_helper_a(F(entity,0x10)-F(obj,0x10),F(entity,0x14)-F(obj,0x14)));
+        moby_start_effect_from_entry(obj,fast_arc_tan(F(entity,0x10)-F(obj,0x10),F(entity,0x14)-F(obj,0x14)));
         if(math_is_value_within_step_us2(obj,23.0f)) {
             ANIM(7,1,2);
             if(math_random_int_below(2)) {ANIM(6,0,2);}
@@ -153,7 +153,7 @@ void yeti_update_us2(char *obj)
         break;
     case 11:
         entity=*(char **)(data+0x200);
-        moby_start_effect_from_entry(obj,mat_fast_helper_a(F(entity,0x10)-F(obj,0x10),F(entity,0x14)-F(obj,0x14)));
+        moby_start_effect_from_entry(obj,fast_arc_tan(F(entity,0x10)-F(obj,0x10),F(entity,0x14)-F(obj,0x14)));
         if(B(obj,0x60)&2) { ANIM(3,0,10);moby_set_state(obj,14,-1); }
         break;
     case 14:
@@ -161,10 +161,10 @@ void yeti_update_us2(char *obj)
             moby_set_controller_speed_limits(obj,0.0033333334f,0.10000001f,0.0069813179f,0.8377582f); SOLID();
         }
         if(vec_distance_xy(obj+0x10,*(char **)(data+0x200)+0x10)<7.0f && vec_distance_xy(obj+0x10,*(char **)(data+0x200)+0x10)>4.0f &&
-            FastDiffRots(F(obj,0xF8),mat_fast_helper_a(F(data,0x1F0)-F(obj,0x10),F(data,0x1F4)-F(obj,0x14)))<0.52359885f) {
+            FastDiffRots(F(obj,0xF8),fast_arc_tan(F(data,0x1F0)-F(obj,0x10),F(data,0x1F4)-F(obj,0x14)))<0.52359885f) {
             moby_set_controller_speed_limits(obj,0.02f,0.6f,0.0069813179f,0.8377582f);ANIM(4,0,10);moby_set_state(obj,15,-1);
         } else if(vec_distance_xy(obj+0x10,*(char **)(data+0x200)+0x10)<=3.0f &&
-            FastDiffRots(F(obj,0xF8),mat_fast_helper_a(F(data,0x1F0)-F(obj,0x10),F(data,0x1F4)-F(obj,0x14)))<0.52359885f) {
+            FastDiffRots(F(obj,0xF8),fast_arc_tan(F(data,0x1F0)-F(obj,0x10),F(data,0x1F4)-F(obj,0x14)))<0.52359885f) {
             ANIM(10,0,10);moby_set_state(obj,16,-1);
         } else moby_turn_toward_target_and_step(obj,data+0x1F0,F(data,0x270));
         break;
@@ -197,8 +197,8 @@ void yeti_update_us2(char *obj)
     case 17: {
         char *target;
         if(flag_set_first_pending(obj)) {
-            vec[0]=math_fast_sin_or_cos_a(FastAddRotations(F(obj,0xF8),3.141593f))*18.0f;
-            vec[1]=math_fast_sin_or_cos_b(FastAddRotations(F(obj,0xF8),3.141593f))*18.0f;
+            vec[0]=FastCos(FastAddRotations(F(obj,0xF8),3.141593f))*18.0f;
+            vec[1]=FastSin(FastAddRotations(F(obj,0xF8),3.141593f))*18.0f;
             vec[2]=0.0f;
             FastVecAdd(data+0x280,vec,obj+0x10);
             moby_set_controller_speed_limits(obj,0.023333333f,0.8000001f,0.0069813179f,0.8377582f);
@@ -207,7 +207,7 @@ void yeti_update_us2(char *obj)
         if(range>4.0f && range<14.0f) {
             target=data+0x280;
             { float dx=F(data,0x280)-F(obj,0x10); float dy=F(data,0x284)-F(obj,0x14);
-            angle=mat_fast_helper_a(dx,dy); }
+            angle=fast_arc_tan(dx,dy); }
             moby_move_to_target_temp_limits(obj,target,16,angle,-1.0f,-1.0f);
         }}
         if(math_is_value_within_step_us2(obj,21.0f)) {

@@ -4,7 +4,7 @@ extern void surface_grid_build_control(void *);
 extern float math_random_float_range(float, float);
 extern void moby_set_state(unsigned char *, unsigned char, int);
 extern int flag_set_first_pending(unsigned char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern void surface_grid_update_wave_tables(void *);
 extern void surface_grid_update_heights(void *);
@@ -38,21 +38,21 @@ void moby_update_rise_hold_fall(unsigned char *object)
         moby_set_state(object,1,-1);return;
     case 1:
         if(flag_set_first_pending(object)){FIELD(int,work,8)=0;FIELD(int,work,0x20)=FIELD(int,work,0x1C);}
-        if(math_fast_float_d((int *)(work+0x20)))moby_set_state(object,2,-1);
+        if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,2,-1);
         math_step_value_toward_target((float *)(work+4),(float *)(work+8),FIELD(float,work,0x18),FIELD(float,work,0),FIELD(float,work,0),FIELD(float,work,0x14));
         break;
     case 2:
         if(flag_set_first_pending(object)){FIELD(int,work,0x20)=FIELD(int,work,12);FIELD(float,work,4)=FIELD(float,work,0x18);}
-        if(math_fast_float_d((int *)(work+0x20)))moby_set_state(object,3,-1);
+        if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,3,-1);
         break;
     case 3:
         if(flag_set_first_pending(object)){FIELD(int,work,8)=0;FIELD(int,work,0x20)=FIELD(int,work,0x1C);}
-        if(math_fast_float_d((int *)(work+0x20)))moby_set_state(object,4,-1);
+        if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,4,-1);
         math_step_value_toward_target((float *)(work+4),(float *)(work+8),0,FIELD(float,work,0),FIELD(float,work,0),FIELD(float,work,0x14));
         break;
     case 4:
         if(flag_set_first_pending(object)){FIELD(int,work,4)=0;FIELD(int,work,0x20)=FIELD(int,work,16);}
-        if(math_fast_float_d((int *)(work+0x20)))moby_set_state(object,1,-1);
+        if(fast_dec_word_timer((int *)(work+0x20)))moby_set_state(object,1,-1);
         break;
     case 5:break;
     default:break;

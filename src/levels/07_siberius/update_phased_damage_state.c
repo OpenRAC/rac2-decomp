@@ -8,13 +8,13 @@ extern f32 g_boss_default_param __attribute__((sda));
 extern s32 g_boss_hit_counters[] NOT_SDA;
 
 extern void moby_set_state(void *, s32, s32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_init_child_from_parent(void *, void *);
 extern u8 *CreateMoby(s32);
 extern s32 FloatToInt(f32);
 extern f32 math_interpolate_between_limits(s32, s32, f32, f32);
 extern void boss_reset_with_children(void *);
-extern void *part_find_owned_effect_slot(void *, u32, s32);
+extern void *moby_get_hit(void *, u32, s32);
 extern f32 moby_update_aim_target_strength(void *, void *);
 extern void gfx_start_color_fade(void *, void *, s32);
 extern f32 ApproachValue(f32 *, f32, f32);
@@ -35,7 +35,7 @@ void UpdatePhasedDamageState(u8 *moby)
     if (moby[0x20] == 0) {
         if (g_moby_update_inhibit_flag[0]) {
             moby_set_state(moby, 1, 2);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         vars[0x48] = FloatToInt(30.0f);
@@ -75,7 +75,7 @@ void UpdatePhasedDamageState(u8 *moby)
         boss_reset_with_children(moby);
     }
     F(vars, 0x30) = g_boss_default_param;
-    damage = moby_update_aim_target_strength(moby, part_find_owned_effect_slot(moby, 0x10000, 0));
+    damage = moby_update_aim_target_strength(moby, moby_get_hit(moby, 0x10000, 0));
     if ((I(vars, 0x420) >= 3 || (u32)(moby[0x20] - 10) >= 5) &&
         (damage != 0.0f || vars[0x2E] == 2)) {
         s32 amount = (s32)(damage * 32.0f);

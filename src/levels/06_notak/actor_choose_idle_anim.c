@@ -6,7 +6,7 @@ extern char *g_moby_l06_table[] __attribute__((sda));
 extern float func_35A780(void);
 extern void func_458138(char *);
 
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern int math_random_int_below(int);
 extern int FloatToInt(float);
 extern void gfx_update_color_fade(char *, char *);
@@ -263,7 +263,7 @@ extern void actor_alert_group(u8 *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern void SetDeathBits(void *, int, int);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* A Notak enemy's update, the same shape as func_L06_00443A38: spawn-time setup, then the
    distance, target and ground checks. The fields are indexed through typed pointers (in-struct
@@ -349,7 +349,7 @@ void actor_init_and_check_hits(u8 *moby)
     if (*(float *)(moby + 0x18) < 48.0f) {
         SetDeathBits(moby, 0, 3);
         part_spawn_explosion_with_sparks(moby, moby + 0x10, -1, 1.0f, 13.0f);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }
 
@@ -476,11 +476,11 @@ void actor_tick_timers_spawn_dust(unsigned char *moby)
         if (*(int *)(vars + 0x248) < 300)
             *(int *)(vars + 0x248) = math_random_int_range(480, 600);
     }
-    if (math_fast_float_d(vars + 0x24C) && *(int *)(vars + 0x204) != 2)
-        math_fast_float_d(vars + 0x248);
-    math_fast_float_d(vars + 0x240);
+    if (fast_dec_word_timer(vars + 0x24C) && *(int *)(vars + 0x204) != 2)
+        fast_dec_word_timer(vars + 0x248);
+    fast_dec_word_timer(vars + 0x240);
     if (*(unsigned short *)(moby + 0x96) < 65534) ++*(unsigned short *)(moby + 0x96);
-    if (math_fast_float_d(vars + 0x250)) *(float *)(vars + 0x290) = *(float *)(vars + 0x298);
+    if (fast_dec_word_timer(vars + 0x250)) *(float *)(vars + 0x290) = *(float *)(vars + 0x298);
     velocity[0] = 0;
     velocity[2] = -0.05f;
     velocity[3] = 1;
@@ -730,8 +730,8 @@ void effect_pool_clear(void)
 
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern char *cam_moby_create(char *, int, int, int, char *, char *,
                            float *, int, float, float);
@@ -754,8 +754,8 @@ void part_spawn_debris_mask(char *object, int mask, void *offset, int color,
             continue;
         angle = math_random_angle();
         speed = math_random_float_range(speed_min, speed_max) * (1.0f / 60.0f);
-        velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
-        velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
+        velocity[0] = FastCos(angle) * speed;
+        velocity[1] = FastSin(angle) * speed;
         velocity[2] = 0.0f;
         velocity[2] = math_random_float_range(vertical_min, vertical_max) * (1.0f / 60.0f);
         FastVecAdd(velocity, velocity, offset);

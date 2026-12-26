@@ -18,7 +18,7 @@ typedef struct {
 extern Persistent g_hero_state_record;
 extern int g_game_l00_mode __attribute__((sda));
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
 extern void math_store_angle_update_result(int, float *, int, int, float);
 extern int g_glow_fade_mode __attribute__((sda));
@@ -35,7 +35,7 @@ void level_fade_glow_colors_pal(void)
         else
             g_hero_state_record.f250C = FastAddRotations(g_hero_state_record.f250C, 0.04188791f);
         node->field120 = FastTweenColor(0xd2d2d2, 0x285050,
-                                 math_fast_sin_or_cos_b(g_hero_state_record.f250C) * 0.5f + 0.5f);
+                                 FastSin(g_hero_state_record.f250C) * 0.5f + 0.5f);
     }
     node = (Node *)g_hero_state_record.p1364;
     if (node != 0) {
@@ -53,7 +53,7 @@ void level_fade_glow_colors_pal(void)
         } else {
             g_hero_state_record.f2510 = FastAddRotations(g_hero_state_record.f2510, 0.031415932f);
             node->field120 = FastTweenColor(0x1e1ed2, 0x1e1e50,
-                                     math_fast_sin_or_cos_b(g_hero_state_record.f2510) * 0.5f + 0.5f);
+                                     FastSin(g_hero_state_record.f2510) * 0.5f + 0.5f);
         }
     }
     if (g_hero_state_record.p1368 != 0) {

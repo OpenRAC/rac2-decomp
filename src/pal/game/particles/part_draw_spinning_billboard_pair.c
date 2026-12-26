@@ -6,15 +6,15 @@
    DIRECTION and spun in opposite senses, drawn with textures 17 and 18.  Its own
    -G8 unit, as for func_002FD828 and func_002FDF40. */
 
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 extern int ref_L00_002FDBD8_00;
 extern int g_billboard_pair_spin_ticks[] __attribute__((sda));
 extern int g_billboard_pair_default_colors[2] __attribute__((sda));
 extern float square_root(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float IntToFloat(int);
-extern float math_fast_float_g(float);
+extern float FastNormalizeAngle(float);
 extern void euler_to_matrix(float *, float *);
 extern void multiply_matrix(float *, float *, float *);
 extern u64 GetEffectTextureDescriptor(int);
@@ -36,20 +36,20 @@ void part_draw_spinning_billboard_pair_pal(float *origin, float *direction, floa
     float angles[4];
     float spin[4];
     int n, i, odd;
-    if ((unsigned int)(g_game_mode - 23) < 2 || g_game_mode == 27 ||
-        g_game_mode == 25 || g_game_mode == 26 || g_game_mode == 111 ||
-        g_game_mode == 98 || ref_L00_002FDBD8_00 == 2) return;
+    if ((unsigned int)(g_hero_current_state - 23) < 2 || g_hero_current_state == 27 ||
+        g_hero_current_state == 25 || g_hero_current_state == 26 || g_hero_current_state == 111 ||
+        g_hero_current_state == 98 || ref_L00_002FDBD8_00 == 2) return;
     n = 0;
     do {
         odd = n & 1;
-        angles[0] = FastAddRotations(-mat_fast_helper_a(square_root(direction[0]*direction[0] + direction[2]*direction[2]), direction[1]), 1.57079637f);
-        angles[1] = mat_fast_helper_a(direction[2], direction[0]);
+        angles[0] = FastAddRotations(-fast_arc_tan(square_root(direction[0]*direction[0] + direction[2]*direction[2]), direction[1]), 1.57079637f);
+        angles[1] = fast_arc_tan(direction[2], direction[0]);
         angles[2] = 0;
         angles[3] = 0;
         spin[0] = 0;
         {
             /* Two degrees per tick of the counter, mirrored on odd passes. */
-            float turn = math_fast_float_g(IntToFloat(g_billboard_pair_spin_ticks[0] % 150) * 0.041795027f);
+            float turn = FastNormalizeAngle(IntToFloat(g_billboard_pair_spin_ticks[0] % 150) * 0.041795027f);
             if (odd)
                 turn = -turn;
             spin[1] = turn;

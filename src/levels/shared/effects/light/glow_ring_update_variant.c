@@ -5,7 +5,7 @@ extern unsigned char g_glow_ring_view_origin[];
 extern void FastVecSub(float *, void *, float *);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecAdd(float *, float *, float *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float IntToFloat(int);
 extern float math_fabs(float);
 extern int FastTweenColor(unsigned int, unsigned int, float);
@@ -41,7 +41,7 @@ void glow_ring_update_variant(unsigned char *moby)
             glow->phase[i] = value - 255.0f;
         else if (value <= 0.0f)
             glow->phase[i] = value + 255.0f;
-        if (math_fast_float_d(&glow->timer[i]))
+        if (fast_dec_word_timer(&glow->timer[i]))
             glow->timer[i] = 0xFF;
         value = math_fabs(0.5f - IntToFloat(0xFF - glow->timer[i]) * 0.0039215689f);
         color = FastTweenColor(0x4040FFFF, 0x1040FFFF, value);

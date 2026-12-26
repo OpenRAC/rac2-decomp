@@ -23,11 +23,11 @@ extern float g_explode_piece_params_a[2] __attribute__((sda));
 extern float g_explode_piece_params_b[2] __attribute__((sda));
 extern float g_explode_piece_params_c[2] __attribute__((sda));
 extern int g_explode_color __attribute__((sda));
-extern float math_fast_sin_or_cos_b(float x);
+extern float FastSin(float x);
 extern float FastAddRotations(float a, float b);
 extern float fast_subtract_rotations(float a, float b);
 extern void path_sample_position(int *path, int seg, void *pos, void *rot, int flags, float t);
-extern void *part_find_owned_effect_slot(void *e, int a1, int a2);
+extern void *moby_get_hit(void *e, int a1, int a2);
 extern void part_explode_object_into_pieces_pal(void *a0, void *a1, void *a2, void *a3, int t0, int t1, int t2, int t3,
                               int s0, int s1, int s2);
 extern void moby_compute_local_point(char *a0, float *a1, float f12, float f13, float f14);
@@ -65,19 +65,19 @@ void target_update_moving_on_path_pal(unsigned char *group_owner) {
             break;
         moby_vars = *(unsigned char **)(moby + 0x68);
         prev = *(float *)(moby + 0xF8);
-        height = *(float *)(moby_vars + 0x10) + *(float *)(moby_vars + 0x7C) * math_fast_sin_or_cos_b(*(float *)(moby_vars + 0x80));
+        height = *(float *)(moby_vars + 0x10) + *(float *)(moby_vars + 0x7C) * FastSin(*(float *)(moby_vars + 0x80));
         if (range <= height)
             height -= range;
         else if (height < 0.0f)
             height += range;
         path_sample_position(path, seg, moby + 0x10, moby + 0xF0, 0, height);
         *(float *)(moby_vars + 0x68) = FastAddRotations(*(float *)(moby_vars + 0x68), *(float *)(moby_vars + 0x6C));
-        *(float *)(moby + 0x18) += math_fast_sin_or_cos_b(*(float *)(moby_vars + 0x68));
+        *(float *)(moby + 0x18) += FastSin(*(float *)(moby_vars + 0x68));
         *(float *)(moby_vars + 0x10) += step;
         if (range <= *(float *)(moby_vars + 0x10))
             *(float *)(moby_vars + 0x10) -= range;
         *(float *)(moby_vars + 0x80) = FastAddRotations(*(float *)(moby_vars + 0x80), *(float *)(moby_vars + 0x84));
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0) {
             if (moby[0x31] != 0) {
                 Vec4 dir;
                 float pos[4] __attribute__((aligned(16)));

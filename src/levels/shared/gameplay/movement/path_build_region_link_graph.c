@@ -5,7 +5,7 @@ typedef struct { int count; int reserved[3]; RegionPoint points[0]; } RegionGeom
 extern float (*g_path_l03_entry_table[])[4];
 extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern int path_find_touching_polygon_corners(int, int, int *, int *);
 extern void FastVecScale(void *, void *, float);
 extern float vec_distance_xy(void *, void *);
@@ -21,7 +21,7 @@ int path_build_region_link_graph(void *unused, int *ids, RegionRecord *records, 
     int sourceEdge, targetEdge;
     RegionGeometry *geometry;
     float distance;
-    mem_fast_helper_b(depth, 0x100);
+    FastMemZero16(depth, 0x100);
     depth[0] = pass;
     visited = (unsigned int)depth;
     { int i, j;

@@ -44,11 +44,11 @@ extern InputView g_pad_state NOT_SDA;
 /* Only this measured prefix of the level's pulse-curve state is used here. */
 typedef struct { float start; int reserved,ticks,mode; float next; int reserved2,nextTicks; } PulseCurvePrefix;
 typedef struct { char pad[0x160]; PulseCurvePrefix pulse; } CameraView;
-extern CameraView g_scalar_transition_state NOT_SDA;
+extern CameraView g_camera_l00_state NOT_SDA;
 typedef struct { char p0[0x28]; unsigned int animation; char p1[0x28]; float rate; char p2[0x18]; float power; char tail[0x6C]; } WeaponEntry;
 extern WeaponEntry g_weapon_l00_table[];
 extern char *g_area_hit_targets[];
-extern int FastDecTimer(void *),math_fast_float_d(void *),vec_fast_helper_b(void *);
+extern int FastDecTimer(void *),fast_dec_word_timer(void *),fast_dec_float_timer(void *);
 extern int PlayMobySound(int,int,char *);
 extern void anim_start_blended_with_flags(void *,int,int,int,int),anim_start_blended(void *,int,int,int);
 extern int hero_l00_set_move_state(int,int);
@@ -112,7 +112,7 @@ void blitz_gun_update(char *moby)
     }
     if (g_hero_state.c0b4 == 1)
         hero_l00_set_move_state(29,1);
-    vec_fast_helper_b(state);
+    fast_dec_float_timer(state);
     if (g_hero_state.c0b4 == 29) {
         unsigned int color;
         if (*(float *)state > 0.0f && get_ammo(-1))
@@ -128,7 +128,7 @@ void blitz_gun_update(char *moby)
             g_hero_state.aa18 = (char *)g_hero_state.b270;
         ready = 1;
         if (g_hero_state.c0b4 == 29) {
-            if (!math_fast_float_d(&g_hero_state.c354))
+            if (!fast_dec_word_timer(&g_hero_state.c354))
                 ready = 0;
         } else
             g_hero_state.c354 = 40;
@@ -180,7 +180,7 @@ void blitz_gun_update(char *moby)
         if (*(short *)(state + 6) == 0) {
             FastDecTimer(state + 10);
             FastDecTimer(state + 8);
-            math_fast_float_d(state + 0x40);
+            fast_dec_word_timer(state + 0x40);
             if (*(unsigned long *)(state + 8) & 0xFFFFFFFF)
                 ref_L00_003A53E8_00(beam_draw_ring_and_core,moby);
         }
@@ -199,9 +199,9 @@ void blitz_gun_update(char *moby)
             ref_L00_003A53E8_00(beam_draw_ring_and_core,moby);
             PlayMobySound(0,0,moby);
             if (*(int *)(state + 0x48))
-                SetCameraPulse(&g_scalar_transition_state, 0.12f, 30);
+                SetCameraPulse(&g_camera_l00_state, 0.12f, 30);
             else
-                SetCameraPulse(&g_scalar_transition_state, 0.06f, 30);
+                SetCameraPulse(&g_camera_l00_state, 0.06f, 30);
             return;
         }
         *(u8 *)(moby + 0x20) = 6;

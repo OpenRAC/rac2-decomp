@@ -6,7 +6,7 @@ typedef unsigned int u32;
 typedef signed int s32;
 extern u8 g_barlow_trigger_started;
 extern u8 g_barlow_start_trigger_data;
-extern void moby_mark_spawned(void *moby);
+extern void DeleteMoby(void *moby);
 extern int flag_is_third_pending_set(u8 *moby);
 extern void moby_mark_table_entry_flagged(u32 moby);
 extern s32 req_push_queue(u8 *moby, s32 link);
@@ -59,7 +59,7 @@ void barlow_encounter_trigger_update_pal(u8 *moby) {
 
     if (moby[0x20] == 0) {
         if (g_moby_group_flags[moby[0xB0] + g_current_map_index * 16] & 0x80) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         moby[0x20] = 1;
@@ -70,7 +70,7 @@ void barlow_encounter_trigger_update_pal(u8 *moby) {
             req_push_queue(g_request_l04_queue, 0x38);
             req_launch_queued(g_request_l04_queue);
             game_set_slowdown_factor();
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
     }
 }
@@ -82,7 +82,7 @@ extern u8 *g_linked_record_table[] __attribute__((sda));
 extern u8 g_hero_position[];
 extern void hero_reset_position_and_direction_pal(void *moby, void *link, s32 a2, s32 a3);
 extern s32 IsPointInCuboid(void *moby, void *link);
-extern u8 g_tether_zero_vec[];
+extern u8 g_camera_l04_position[];
 extern u8 g_hero_position[];
 extern u8 g_str_linked_groups_debug_a[];
 extern u8 g_str_linked_groups_debug_b[];
@@ -101,7 +101,7 @@ void barlow_item_pickup_trigger_update_pal(u8 *moby) {
             record = g_linked_record_table[0] + (*(s32 *)(vars + 4) << 7);
             hero_reset_position_and_direction_pal(record + 0x30, record + 0x70, 0, 1);
         } else if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] != 0) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         } else {
             moby[0x20] = 1;
@@ -112,7 +112,7 @@ void barlow_item_pickup_trigger_update_pal(u8 *moby) {
         if (IsPointInCuboid(g_hero_position, *(void **)vars) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
                 g_game_flag_table[0x12] = 1;
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
             }
         }
     }

@@ -11,7 +11,7 @@ extern void anim_start_blended_pal(char *, int, int, int);
 extern int math_random_int_below(int);
 extern void FastVecSub(void *, void *, void *);
 extern float vec_get_heading_angle(char *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
@@ -83,7 +83,7 @@ void smasher_robot_update_pal(char *object)
         angle = 0.0f;
     } else {
         position = object + 0x10;
-        angle = mat_fast_helper_a(target[0] - *(float *)(object + 0x10), target[1] - *(float *)(object + 0x14));
+        angle = fast_arc_tan(target[0] - *(float *)(object + 0x10), target[1] - *(float *)(object + 0x14));
         difference = FastDiffRots(angle, *(float *)(object + 0xF8));
     }
     distance = fast_vec_dist(position, target);

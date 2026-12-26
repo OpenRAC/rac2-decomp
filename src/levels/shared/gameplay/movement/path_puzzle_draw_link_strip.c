@@ -9,9 +9,9 @@ extern float g_path_puzzle_strip_v_table[] __attribute__((sda));
 extern void gfx_init_quad_packet_state(void *,int,int,int);
 extern void copy_matrix_rotation(void *,void *);
 extern void FastVecCross(void *,void *,void *);
-extern float FastVecDot(void *,void *),FastVecLength(void *),mat_fast_helper_a(float,float);
+extern float FastVecDot(void *,void *),FastVecLength(void *),fast_arc_tan(float,float);
 extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_b(float),math_fast_sin_or_cos_a(float),math_random_float_range(float,float);
+extern float FastSin(float),FastCos(float),math_random_float_range(float,float);
 extern void vec_scale_to_length(void *,void *,float),quaternion_to_rotation_basis(void *,void *);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),matrix_mul_vec3(void *,void *,void *);
 extern void draw_world_quad(void *,void *,int);
@@ -25,10 +25,10 @@ void path_puzzle_draw_link_strip(u8 *moby,u32 start_color,u32 end_color,void *st
  gfx_init_quad_packet_state(&packet,g_path_puzzle_strip_texture,0,128);
  copy_matrix_rotation(matrix,moby+0xc0);qcopy(matrix[3],moby+0x10);
  FastVecCross(axis,start_point,end_point);count=1;distance=FastVecDot(start_point,end_point);
- angle=FastVecLength(axis);distance=mat_fast_helper_a(distance,angle);
+ angle=FastVecLength(axis);distance=fast_arc_tan(distance,angle);
  {int n=FloatToInt(distance*11.45915412902832f);int z=0;if(n>z)count=n;}
  distance/=count;distance*=0.5f;
- vec_scale_to_length(quat,axis,math_fast_sin_or_cos_b(distance));quat[3]=math_fast_sin_or_cos_a(distance);
+ vec_scale_to_length(quat,axis,FastSin(distance));quat[3]=FastCos(distance);
  quaternion_to_rotation_basis(quat,rotation);vec_scale_to_length(step,axis,g_path_puzzle_strip_step);
  for(i=0;i<4;i++){
   packet.color[i]=start_color;packet.uv[i][0]=g_path_puzzle_strip_u_table[i*2]+phase;packet.uv[i][1]=g_path_puzzle_strip_v_table[i*2];

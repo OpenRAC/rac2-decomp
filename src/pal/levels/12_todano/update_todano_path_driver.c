@@ -57,7 +57,7 @@ extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
 extern int PlayMobySound(int,int,void *);
 extern float fast_vec_dist(void *,void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float math_step_value_toward_target(float *,float *,float,float,float,float);
 extern void path_sample_position(void *,int,void *,void *,int,float);
 extern void part_spawn_driver_spark_bursts_pal(void *);
@@ -69,12 +69,12 @@ extern int space_tourist_all_idle(int);
 extern void moby_reset_to_saved_position(void *);
 extern int moby_is_first_state(void *);
 extern int path_is_at_last_point(void *);
-extern u8 *part_find_owned_effect_slot(void *,int,int);
+extern u8 *moby_get_hit(void *,int,int);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void SetDeathBits_pal(void *,int,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float FastAddRotations(float,float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 #define SOUND_ENTRY(index) ((DriverSound *)((s32)D_00188660 + (index) * 0x70))
 #define SOUND_LIVE(index) (SOUND_ENTRY(index)->owner == self && SOUND_ENTRY(index)->active)
@@ -145,7 +145,7 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
         break;
     case 3:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
-        if (math_fast_float_d(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
             matrix_mul_vec3(sight_start,g_driver_sight_start_local,(u8 *)self+0xC0);
             FastVecAdd(sight_start,sight_start,self->position);
             matrix_mul_vec3(sight_end,g_driver_sight_end_local,(u8 *)self+0xC0);
@@ -176,7 +176,7 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
         path_sample_position(path,0,state->position,state->rotation,0,state->progress);
         part_spawn_driver_spark_bursts_pal(self);
         state->rotation[1] *= -0.333f;
-        if (!math_fast_float_d(&state->soundTimer)) {
+        if (!fast_dec_word_timer(&state->soundTimer)) {
             if (state->sound == -1 || !SOUND_LIVE(state->sound))
                 state->sound = PlayMobySound(2,0,self);
         }
@@ -199,7 +199,7 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
             CLEAR_SOUND();
             if (!SOUND_LIVE(state->sound))
                 state->sound = PlayMobySound(2,4,self);
-        } else if (self->animation == 1 && !math_fast_float_d(&state->soundTimer)) {
+        } else if (self->animation == 1 && !fast_dec_word_timer(&state->soundTimer)) {
             if (state->sound == -1 || !SOUND_LIVE(state->sound) ||
                 SOUND_ENTRY(state->sound)->kind != 1)
                 state->sound = PlayMobySound(1,0,self);
@@ -223,7 +223,7 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
         break;
     case 7:
         if (flag_set_first_pending(self)) CLEAR_SOUND();
-        effect_slot = part_find_owned_effect_slot(self,0x10000,0);
+        effect_slot = moby_get_hit(self,0x10000,0);
         if (effect_slot) {
             u8 *owner = *(u8 **)(effect_slot+0x20);
             accepted = 0;
@@ -232,7 +232,7 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
             if (!accepted) {
                 SpawnExplosionEffects_pal(self,self->position,0,0,0,10,3,9,4,2,9,0,-1,15,1,1,-1,0,0x810001);
                 SetDeathBits_pal(self,0,3);
-                moby_mark_spawned(self);
+                DeleteMoby(self);
                 return;
             }
         }
@@ -242,10 +242,10 @@ void UpdateTodanoPathDriver_pal(DriverObject *self)
         qcopy(self->position,state->position);
         qcopy(self->rotation,state->rotation);
         state->phase0 = FastAddRotations(state->phase0,g_driver_tilt_x_speed*0.0003490659f);
-        self->rotation[0] = FastAddRotations(g_driver_tilt_x_amplitude*(math_fast_sin_or_cos_b(state->phase0)*0.017453294f),state->rotation[0]);
+        self->rotation[0] = FastAddRotations(g_driver_tilt_x_amplitude*(FastSin(state->phase0)*0.017453294f),state->rotation[0]);
         state->phase1 = FastAddRotations(state->phase1,g_driver_tilt_y_speed*0.0003490659f);
-        self->rotation[1] = FastAddRotations(g_driver_tilt_y_amplitude*(math_fast_sin_or_cos_b(state->phase1)*0.017453294f),state->rotation[1]);
+        self->rotation[1] = FastAddRotations(g_driver_tilt_y_amplitude*(FastSin(state->phase1)*0.017453294f),state->rotation[1]);
         state->phase2 = FastAddRotations(state->phase2,g_driver_bob_speed*0.0003490659f);
-        self->position[2] += g_driver_bob_amplitude*math_fast_sin_or_cos_b(state->phase2);
+        self->position[2] += g_driver_bob_amplitude*FastSin(state->phase2);
     }
 }

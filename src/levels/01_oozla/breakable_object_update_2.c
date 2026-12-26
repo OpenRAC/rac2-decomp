@@ -17,7 +17,7 @@ extern float g_breakable_effect_offset_y_alt[] NOT_SDA;
 extern float g_breakable_offset_z[] NOT_SDA;
 
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void FastVecScale(void *, void *, float);
 extern void part_spawn_masked_debris(void *, int, float *, unsigned char, float, float, float, float);
 extern void vec_local_offset_to_world(void *, void *, float, float, float);
@@ -26,8 +26,8 @@ extern void part_l01_spawn_spark_burst(float *, float *, int, int, int, float, f
 extern void part_spawn_scaled_bolts(void *, int, float);
 extern int PlayMobySound(int, int, void *);
 extern int flag_set_first_pending(void *);
-extern int math_fast_float_d(int *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(int *);
+extern void DeleteMoby(void *);
 
 typedef struct { int blocked, timer; } DestructionState;
 
@@ -70,7 +70,7 @@ void breakable_l01_object_update_2(DestructionMoby *object)
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(object, 0x4010000, 0) && !state->blocked) {
+        if (moby_get_hit(object, 0x4010000, 0) && !state->blocked) {
             g_oozla_intro_timer--;
             moby_set_state(object, 2, -1);
         }
@@ -100,9 +100,9 @@ void breakable_l01_object_update_2(DestructionMoby *object)
             state->timer = 120;
             g_breakable_count++;
         }
-        if (math_fast_float_d(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
             g_breakable_count--;
-            moby_mark_spawned(object);
+            DeleteMoby(object);
         }
         break;
     }

@@ -5,7 +5,7 @@
 
 
 #include "common.h"
-extern int vec_fast_helper_a(void *);
+extern int fast_dec_byte_timer(void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int math_random_int_below(int);
@@ -29,7 +29,7 @@ void EmitLayeredSparks_pal(char *moby)
     float size;
     if (!*(unsigned char *)(moby + 0xBC))
         return;
-    vec_fast_helper_a(moby + 0xBC);
+    fast_dec_byte_timer(moby + 0xBC);
     first_style = 7;
     first_kind = 2;
     first_alpha = 127;

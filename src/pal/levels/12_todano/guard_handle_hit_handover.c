@@ -136,7 +136,7 @@ extern f32 math_approach_target_with_direction_mode(void *,void *,int,float,floa
 extern void guard_spray_flame_sprites_pal(u8 *);
 extern void FastVecSub(void *,void *,void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float fast_subtract_rotations(float,float);
 extern float math_random_float_range(float,float);
 
@@ -153,8 +153,8 @@ void guard_aim_partner_hands_pal(u8 *moby) {
         if(*(int *)(vars+0x204)==1 && !vars[0x30F]) {
             moby_transform_joint_to_world(*(u8 **)(vars+0x2F8),4,vec);
             FastVecSub(vec,vars+0x1F0,vec);
-            *(float *)(vars+0x274)=fast_subtract_rotations(-mat_fast_helper_a(vec_length_xy(vec),vec[2]),*(float *)(*(u8 **)(vars+0x2F8)+0xF4));
-            *(float *)(vars+0x278)=fast_subtract_rotations(mat_fast_helper_a(vec[0],vec[1]),*(float *)(*(u8 **)(vars+0x2F8)+0xF8));
+            *(float *)(vars+0x274)=fast_subtract_rotations(-fast_arc_tan(vec_length_xy(vec),vec[2]),*(float *)(*(u8 **)(vars+0x2F8)+0xF4));
+            *(float *)(vars+0x278)=fast_subtract_rotations(fast_arc_tan(vec[0],vec[1]),*(float *)(*(u8 **)(vars+0x2F8)+0xF8));
         }
         moby_update_eased_node(*(u8 **)(vars+0x2F8),vars+0x210,3,0.028800001f,0.43200004f);
         if(!vars[0x30F] && (*(u8 **)(vars+0x2F8))[0x42]>=8 && (*(u8 **)(vars+0x2F8))[0x42]<11) {
@@ -163,8 +163,8 @@ void guard_aim_partner_hands_pal(u8 *moby) {
                     if((*(u16 *)(*(u8 **)(vars+0x2F8)+0x7C)>>(i+4))&1) {
                         moby_transform_joint_to_world(*(u8 **)(vars+0x2F8),i,vec);
                         FastVecSub(vec,vars+0x1F0,vec);
-                        *(float *)(hand_vars+0x384)=-mat_fast_helper_a(vec_length_xy(vec),vec[2]);
-                        *(float *)(hand_vars+0x388)=fast_subtract_rotations(mat_fast_helper_a(vec[0],vec[1]),*(float *)(*(u8 **)(vars+0x2F8)+0xF8));
+                        *(float *)(hand_vars+0x384)=-fast_arc_tan(vec_length_xy(vec),vec[2]);
+                        *(float *)(hand_vars+0x388)=fast_subtract_rotations(fast_arc_tan(vec[0],vec[1]),*(float *)(*(u8 **)(vars+0x2F8)+0xF8));
                         if(i) { if(*(float *)(hand_vars+0x388)>0.087266475f) *(float *)(hand_vars+0x388)=0.087266475f; }
                         else { if(*(float *)(vars+0x388)<-0.087266475f) *(float *)(vars+0x388)=-0.087266475f; }
                     }

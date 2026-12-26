@@ -10,12 +10,12 @@ extern void FastVecSub(void *,void *,void *);
 extern void FastVecCross(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern void vec_transform_by_object_or_given(char *,char *,char *,char *);
-extern void vec_fast_normalize_helper(void *,void *,float);
+extern void vec_set_length_xy(void *,void *,float);
 extern void matrix_mul_vec3(void *,void *,void *);
 extern float FastVecDot(void *,void *);
 extern float ApproachValue(float *,float,float);
 extern void FastVecAdd(void *,void *,void *);
-extern void mem_fast_helper_b(void *,int);
+extern void FastMemZero16(void *,int);
 extern void vec_clamp_length(float *,float);
 
 /* Moves a spinning object across the ground, pushing it along with the player's facing and
@@ -31,7 +31,7 @@ void spinning_object_move_along_ground_pal(char *object)
     FastVecCross((g_hero_state+0x190),&local.difference,object+0xe0);
     vec_scale_to_length((g_hero_state+0x190),(g_hero_state+0x190),1.0f);
     vec_transform_by_object_or_given(object,(char *)&local.local,(char *)&local.difference,0);
-    vec_fast_normalize_helper(&local.velocity,&local.local,g_spinning_move_length);
+    vec_set_length_xy(&local.velocity,&local.local,g_spinning_move_length);
     matrix_mul_vec3(&local.velocity,&local.velocity,object+0xc0);
     alignment=FastVecDot(&local.previous,(g_hero_state+0x190));
     if (*(float *)(g_hero_state+0x24b8)>0.5f && alignment>0.5f)
@@ -44,7 +44,7 @@ void spinning_object_move_along_ground_pal(char *object)
         if (*(float *)(vars+0x34)>1.0f) *(float *)(vars+0x34)=1.0f;
     }
     FastVecAdd(&local.velocity,&local.velocity,object+0x10);
-    mem_fast_helper_b(g_hero_state+0xf0,0xa0);
+    FastMemZero16(g_hero_state+0xf0,0xa0);
     FastVecSub(g_hero_state+0xf0,&local.velocity,g_hero_state+0x80);
     vec_clamp_length((float *)(g_hero_state+0xf0),0.120000005f);
 }

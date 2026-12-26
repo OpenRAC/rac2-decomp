@@ -31,18 +31,18 @@ typedef int Vector128 __attribute__((mode(TI)));
 extern char *CreateMoby(int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecCross(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern void part_l00_spawn_explosion_burst_2(char *, char *);
 extern void SpawnBurstParticles(char *, char *);
 extern void part_spawn_explosion_burst_with_drift(char *, char *, char *);
 extern int moby_transform_point_by_attachment(char *, char *, char *, char *);
 extern char ref_L00_004195C8_00[];
-extern char g_scalar_transition_state[];
+extern char g_camera_l00_state[];
 typedef struct SpawnState {
     short life;
     short timer;
@@ -113,17 +113,17 @@ extern char ref_L00_00415A38_00[];
 
 extern char ref_L00_00414350_00[];
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern unsigned char *part_l00_spawn_spinning(void *, void *, int);
 extern char g_default_vector[] __attribute__((sda));
 typedef struct { char pad[0x140]; float x, y; } CameraHead;
 extern float IntToFloat(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void lerp_vector(void *, void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 
@@ -156,7 +156,7 @@ extern char g_sound_state[];
 typedef union { unsigned char b[0x2600]; int i[0x980]; float f[0x980]; char *ptr[0x980]; } EffectHero;
 typedef struct { char bytes[0x70]; } EffectReleaseSlot;
 extern int FastDecTimer(void *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern float *moby_get_private_value_0(char *);
 extern void UpdateWaveLineEffect(char *);
 /* Preserve the object argument passed to the empty callback in retail. */
@@ -183,7 +183,7 @@ void wave_line_update(char *object)
     int code, index;
     float *child_data;
     if (FastDecTimer(state + 0x1E) != 0) {
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     FastVecScale(local, ((EffectHero *)g_hero_state)->ptr[2212] + 0xE0, 0.75f);
@@ -271,9 +271,9 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
         state = (ParentedSpawnState *)self->state;
         qcopy(object + 0x10, position);
         *(float *)(object + 0x1c) = 1.0f;
-        FastVecSub(direction, g_scalar_transition_state + 0x140, object + 0x10);
+        FastVecSub(direction, g_camera_l00_state + 0x140, object + 0x10);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(object + 0x10, (char *)up, 1);
+        gravity_get_up_direction(object + 0x10, (char *)up, 1);
         qcopy(object + 0xc0, direction);
         FastVecCross(object + 0xd0, object + 0xc0, up);
         vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
@@ -299,19 +299,19 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
             moby_transform_point_by_attachment(object, parent, object + 0x10, (char *)attachment);
         qcopy(sphere, object + 0x10);
         ((float *)sphere)[3] = size*3.0f;
-        if (math_fast_helper_a(sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 10;
             state->fade = 0.1f;
-            if (fast_vec_dist(position, g_scalar_transition_state + 0x140) < 48.0f && trigger != 0) {
-                char *manager = g_scalar_transition_state;
+            if (fast_vec_dist(position, g_camera_l00_state + 0x140) < 48.0f && trigger != 0) {
+                char *manager = g_camera_l00_state;
                 *(int *)(manager + 0x16c) = 0;
                 *(int *)(manager + 0x168) = 20;
                 *(float *)(manager + 0x160) = 0.075f;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_scalar_transition_state + 0x140);
+                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
-                if (1.5707964f - math_fast_angle_helper(FastVecDot(difference, g_scalar_transition_state + 0x370)) < 0.45378566f)
+                if (1.5707964f - FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370)) < 0.45378566f)
                     state->flags = 1;
                 else
                     state->flags = 0;
@@ -376,7 +376,7 @@ void gfx_l00_draw_jittered_billboard_quad(Vector *position, float size, float of
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)&frame.row[0], (char *)(g_scalar_transition_state + 0x140), (char *)&frame.position);
+    FastVecSub((char *)&frame.row[0], (char *)(g_camera_l00_state + 0x140), (char *)&frame.position);
     vec_scale_to_length((char *)&frame.row[0], (char *)&frame.row[0], 1.0f);
     FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], (char *)&g_hero_state_block);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
@@ -476,10 +476,10 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
         object[0x20] = 0;
         qcopy(object + 0x10, position);
         *(float *)(object + 0x1c) = 1.0f;
-        camera = g_scalar_transition_state + 0x140;
+        camera = g_camera_l00_state + 0x140;
         FastVecSub(direction, camera, object + 0x10);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(object + 0x10, (char *)up, 1);
+        gravity_get_up_direction(object + 0x10, (char *)up, 1);
         qcopy(object + 0xc0, direction);
         FastVecCross(object + 0xd0, object + 0xc0, up);
         vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
@@ -500,7 +500,7 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
         state->size = size;
         qcopy(sphere, object + 0x10);
         ((float *)sphere)[3] = size*3.0f;
-        if (math_fast_helper_a(sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 10;
             state->fade = 0.1f;
             if (fast_vec_dist(position, camera) < 48.0f && trigger != 0) {
@@ -510,9 +510,9 @@ char *explosion_spawn(float size, char *position, int trigger, int kind, int red
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_scalar_transition_state + 0x140);
+                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = math_fast_angle_helper(FastVecDot(difference, (char *)&g_scalar_transition_state + 0x370));
+                angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l00_state + 0x370));
                 if (1.5707963705f - angle < 0.4537856579f)
                     state->flags = 1;
                 else
@@ -575,7 +575,7 @@ void gfx_draw_jittered_billboard_quad_copy(Vector *position, float size, float o
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)&frame.row[0], (char *)(g_scalar_transition_state + 0x140), (char *)&frame.position);
+    FastVecSub((char *)&frame.row[0], (char *)(g_camera_l00_state + 0x140), (char *)&frame.position);
     vec_scale_to_length((char *)&frame.row[0], (char *)&frame.row[0], 1.0f);
     FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], (char *)&g_hero_state_block);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);
@@ -675,9 +675,9 @@ char *spark_effect_spawn(Vector128 *position, int kind, char *parent)
         qcopy(first, position);
         *(float *)(object + 0x1c) = 1.0f;
         second = object + 0xc0;
-        FastVecSub(direction, g_scalar_transition_state + 0x140, first);
+        FastVecSub(direction, g_camera_l00_state + 0x140, first);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(first, (char *)up, 1);
+        gravity_get_up_direction(first, (char *)up, 1);
         qcopy(second, direction);
         third = object + 0xd0;
         FastVecCross(third, second, up);
@@ -701,8 +701,8 @@ void part_spawn_drifting_particles(char *object)
     int i;
 
     for (i = 24; i >= 0; i--) {
-        heading = mat_fast_helper_a(((CameraHead *)g_scalar_transition_state)->x - *(float *)(object + 0x10),
-                                ((CameraHead *)g_scalar_transition_state)->y - *(float *)(object + 0x14));
+        heading = fast_arc_tan(((CameraHead *)g_camera_l00_state)->x - *(float *)(object + 0x10),
+                                ((CameraHead *)g_camera_l00_state)->y - *(float *)(object + 0x14));
         speed = math_random_signed_float_range(1.0f, 2.0f);
         FloatToInt(speed);
         spawn[0] = *(float *)(object + 0x10) + math_random_signed_float_range(-0.25f, 0.25f);
@@ -711,8 +711,8 @@ void part_spawn_drifting_particles(char *object)
         spread = 0.0f;
         angle = FastAddRotations(heading, math_random_signed_float_range(spread, -1.5707965f));
         speed = 4.0f;
-        spawn[4] = math_fast_sin_or_cos_a(angle) * 0.016666668f * speed;
-        spawn[5] = math_fast_sin_or_cos_b(angle) * 0.016666668f * speed;
+        spawn[4] = FastCos(angle) * 0.016666668f * speed;
+        spawn[5] = FastSin(angle) * 0.016666668f * speed;
         spawn[6] = 0.075f;
         part_l00_spawn_spinning(spawn, g_default_vector, 300);
     }
@@ -769,12 +769,12 @@ void spark_records_update(char *object)
             record->ang1[1] = FastAddRotations(record->ang1[1], record->rate1[1] * 50.0f);
             record->ang1[2] = FastAddRotations(record->ang1[2], record->rate1[2] * 50.0f);
         }
-        record->out0.v[0] = math_fast_sin_or_cos_a(record->ang0[0]) * record->amp0[0];
-        record->out0.v[1] = math_fast_sin_or_cos_b(record->ang0[1]) * record->amp0[1];
-        record->out0.v[2] = -math_fast_sin_or_cos_b(record->ang0[2]) * record->amp0[2];
-        record->out1.v[0] = math_fast_sin_or_cos_a(record->ang1[0]) * record->amp1[0];
-        record->out1.v[1] = math_fast_sin_or_cos_b(record->ang1[1]) * record->amp1[1];
-        record->out1.v[2] = -math_fast_sin_or_cos_b(record->ang1[2]) * record->amp1[2];
+        record->out0.v[0] = FastCos(record->ang0[0]) * record->amp0[0];
+        record->out0.v[1] = FastSin(record->ang0[1]) * record->amp0[1];
+        record->out0.v[2] = -FastSin(record->ang0[2]) * record->amp0[2];
+        record->out1.v[0] = FastCos(record->ang1[0]) * record->amp1[0];
+        record->out1.v[1] = FastSin(record->ang1[1]) * record->amp1[1];
+        record->out1.v[2] = -FastSin(record->ang1[2]) * record->amp1[2];
         ratio = IntToFloat(record->time);
         ratio /= IntToFloat(record->duration);
         blend = 1.0f - ratio;
@@ -782,10 +782,10 @@ void spark_records_update(char *object)
             lerp_vector(&record->point, &record->start, &record->end, blend);
         else
             lerp_vector(&record->point, &record->start, &record->end, 0.75f);
-        if (math_fast_float_d(&record->time)) {
+        if (fast_dec_word_timer(&record->time)) {
             if (record->started == 0)
                 record->started = 1;
-            if (math_fast_float_d(&record->release))
+            if (fast_dec_word_timer(&record->release))
                 record->owner = 0;
         }
     }
@@ -849,10 +849,10 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
         object[0x20] = 0;
         qcopy(object + 0x10, position);
         *(float *)(object + 0x1c) = 1.0f;
-        camera = g_scalar_transition_state + 0x140;
+        camera = g_camera_l00_state + 0x140;
         FastVecSub(direction, camera, object + 0x10);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(object + 0x10, (char *)up, 1);
+        gravity_get_up_direction(object + 0x10, (char *)up, 1);
         qcopy(object + 0xc0, direction);
         FastVecCross(object + 0xd0, object + 0xc0, up);
         vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
@@ -873,7 +873,7 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
         state->size = size;
         qcopy(sphere, object + 0x10);
         ((float *)sphere)[3] = size*3.0f;
-        if (math_fast_helper_a(sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 10;
             state->fade = 0.1f;
             if (fast_vec_dist(position, camera) < 48.0f && trigger != 0) {
@@ -883,9 +883,9 @@ char *blue_explosion_spawn(float size, char *position, int trigger, int kind, in
                 *(volatile int *)(manager + 0x168) = 40;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_scalar_transition_state + 0x140);
+                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = math_fast_angle_helper(FastVecDot(difference, (char *)&g_scalar_transition_state + 0x370));
+                angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l00_state + 0x370));
                 if (1.5707963705f - angle < 0.4537856579f)
                     state->flags = 1;
                 else
@@ -924,7 +924,7 @@ void effect_with_child_update(char *object)
     if (child != 0 && *(signed char *)(child + 0x20) < 0) {
         func_00310440(object);
     } else if (*(float *)(handle + 0x3C) == 0.0f ||
-               math_fast_helper_a(handle + 0x30, (float)*(short *)(object + 0x32)) != 0) {
+               fast_bsphere_check(handle + 0x30, (float)*(short *)(object + 0x32)) != 0) {
         func_002E6EF8(ref_L00_004195C8_00, object);
     }
 }

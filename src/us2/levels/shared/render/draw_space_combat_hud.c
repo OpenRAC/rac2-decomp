@@ -82,7 +82,7 @@ extern int text_draw_centered_medium(int, int, u64, char *, int);
 extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9(int, int);
 extern void resident_msg_box_init_localized(int, int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FontSetWindow(void *, int, int, int, int, int, int, int, int);
 extern void level_forward_draw_args(void *, unsigned int, char *, int, int, int, int, char *, int, int);
 extern void module_l00_call_handler_2(void);
@@ -234,7 +234,7 @@ int DrawSpaceCombatHud_us2(void) {
         case 1: GetLocalizedString(0x1240); resident_msg_box_init_localized(0x1240, g_pickup_message_amount, -1); break;
         }
         ref_L22_003A5018_05 = 0;
-        math_fast_float_d(&g_pickup_message_timer);
+        fast_dec_word_timer(&g_pickup_message_timer);
         if (g_pickup_message_timer <= 0) g_pickup_message_kind = -1;
     }
     if (g_space_hud_show_hint) {

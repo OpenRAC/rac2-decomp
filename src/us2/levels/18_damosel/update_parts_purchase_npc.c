@@ -32,10 +32,10 @@ extern void text_print_localized_formatted(int, int, int), module_call_table_han
 extern void help_unlock_entry(int), value_set_entry_by_index_us2(int, int);
 extern int moby_handle_request_slot_state(int);
 extern int subtitle_request_voice_line_us2(int, int);
-extern void level_capture_checkpoint_state(void *, void *), moby_mark_spawned(void *);
+extern void level_capture_checkpoint_state(void *, void *), DeleteMoby(void *);
 extern int MemcardSave(int, int);
-extern int math_fast_float_d(void *), FastDecTimer(void *), FloatToInt(float);
-extern float math_random_float_range(float, float), vec_distance_xy(void *, void *), mat_fast_helper_a(float, float);
+extern int fast_dec_word_timer(void *), FastDecTimer(void *), FloatToInt(float);
+extern float math_random_float_range(float, float), vec_distance_xy(void *, void *), fast_arc_tan(float, float);
 extern float FastDiffRots(float, float), FastVecLength(void *), FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
 extern void anim_start_blended(void *, int, int, int), vec_build_spherical_offset(void *, float, float, float);
@@ -168,7 +168,7 @@ void UpdatePartsPurchaseNpc_us2(u8 *obj)
             level_capture_checkpoint_state(g_hero_position, g_hero_position + 16);
             MemcardSave(0, -1);
         remove_object:
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         break;
@@ -189,17 +189,17 @@ void UpdatePartsPurchaseNpc_us2(u8 *obj)
         active = 1;
         if (vec_distance_xy(obj + 0x10, g_hero_position) < 8 &&
             FastDiffRots(F32_AT(obj, 0xF8),
-                          mat_fast_helper_a(((PurchaseHero *)(g_hero_position - 128))->x - F32_AT(obj, 0x10),
+                          fast_arc_tan(((PurchaseHero *)(g_hero_position - 128))->x - F32_AT(obj, 0x10),
                                         ((PurchaseHero *)(g_hero_position - 128))->y - F32_AT(obj, 0x14))) < 1.5707965f) {
             if (FastVecLength(g_hero_position + 0x90) > 0.01f)
                 S32_AT(state, 0x114) = 120;
             else
-                math_fast_float_d(state + 0x114);
+                fast_dec_word_timer(state + 0x114);
         } else if (S32_AT(state, 0x114)) {
             S32_AT(state, 0x114) = 0;
             qcopy_nc(state + 0x100, g_hero_position + 0x60);
         }
-        if (math_fast_float_d(state + 0x118)) {
+        if (fast_dec_word_timer(state + 0x118)) {
             S32_AT(state, 0x118) = FloatToInt(math_random_float_range(180, 300));
             random_yaw = FastAddRotations(F32_AT(obj, 0xF8), math_random_float_range(-90, 90) * 0.017453294f);
             pitch = math_random_float_range(0, 30);
@@ -217,8 +217,8 @@ void UpdatePartsPurchaseNpc_us2(u8 *obj)
         qcopy_nc(position, obj + 0x10);
         position[2] += 2;
         FastVecSub(delta, target, position);
-        yaw = fast_subtract_rotations(mat_fast_helper_a(delta[0], delta[1]), F32_AT(obj, 0xF8));
-        pitch = -mat_fast_helper_a(vec_length_xy(delta), delta[2]);
+        yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), F32_AT(obj, 0xF8));
+        pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
         if (yaw > 1.5707965f)
             yaw = 1.5707965f;
         else if (yaw < -1.5707965f)

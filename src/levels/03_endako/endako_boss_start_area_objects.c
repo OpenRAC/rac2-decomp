@@ -90,7 +90,7 @@ extern Entry *g_path_l03_entry_table[];
 extern void part_start_record_effect_by_index(s32, s32);
 extern void help_unlock_entry(s32);
 extern s32 moby_handle_request_slot_state(s32);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern int MemcardSave(s32, s32);
 
 /* Two flag bytes of the boot's state block, reached as members of one object: the stores
@@ -121,7 +121,7 @@ void endako_boss_start_area_objects(u8 *entity) {
         e = g_moby_record_base + ((*p & 0x7FFF) << 8);
         if (e == 0)
             break;
-        moby_mark_spawned(e);
+        DeleteMoby(e);
     }
     MemcardSave(0, -1);
 }

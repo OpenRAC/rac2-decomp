@@ -12,7 +12,7 @@ typedef struct {
 extern char *g_moby_l04_pool __attribute__((sda));
 extern char *g_linked_record_table[] __attribute__((sda));
 extern char g_hero_position[], g_sound_state[];
-extern HeroD740 g_hero_l04_state;
+extern HeroD740 g_camera_l04_state;
 extern u8 g_moby_group_flags[];
 extern char *g_hero_moby;
 extern int g_current_map_index __attribute__((sda));
@@ -136,9 +136,9 @@ void linked_sequence_controller_update_pal(char *moby)
             obj_b = g_moby_l04_pool + (*(int *)(vars + 0x24) << 8);
             *(u8 *)(obj_a + 0x95) = 4;
             *(u8 *)(obj_a + 0x20) = 17;
-            if (!g_hero_l04_state.target) {
-                g_hero_l04_state.target = obj_b;
-                g_hero_l04_state.timer = 0;
+            if (!g_camera_l04_state.target) {
+                g_camera_l04_state.target = obj_b;
+                g_camera_l04_state.timer = 0;
             }
             *(int *)(obj_a + 0x98) = *(int *)(*(char **)(obj_a + 0x24) + 0x10);
             {

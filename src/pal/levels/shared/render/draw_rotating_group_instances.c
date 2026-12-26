@@ -23,7 +23,7 @@ extern float IntToFloat(int);
 extern void euler_to_matrix(void *, void *);
 extern void copy_matrix_rotation(void *, void *);
 extern void transform_vector(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern void multiply_matrix(void *, void *, void *);
 extern void func_L03_002EFB60(void *, void *, float);
 extern void FillQuadPacket(void *, int, int, void *, void *, int);
@@ -64,7 +64,7 @@ void DrawRotatingGroupInstances_pal(u8 *object)
             matrix[15] = 1.0f;
             transform_vector(projected, sphere, matrix);
             projected[3] = 30.0f;
-            if (math_fast_helper_a(projected, 512.0f) != -1) {
+            if (fast_bsphere_check(projected, 512.0f) != -1) {
                 multiply_matrix(matrix, matrix, rotation);
                 {
                     float scale = *(float *)(other + 0x2C) / (*(float **)(other + 0x24))[9];

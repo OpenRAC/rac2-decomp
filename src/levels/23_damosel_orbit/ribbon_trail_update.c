@@ -13,7 +13,7 @@ typedef int s32;
 
 typedef int TI128 __attribute__((mode(TI)));
 
-extern void cam_compute_view_direction(void *, void *, s32);
+extern void gravity_get_up_direction(void *, void *, s32);
 
 extern s32 math_random_int_below(s32);
 
@@ -23,9 +23,9 @@ extern void gfx_add_draw_callback_third(void *, void *);
 
 extern void trail_draw_ribbon(u8 *);
 
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 
 /* keeps the object's position vector in step with its owner's, runs the state it is in (0: arm
    the object, 1: refresh and re-register), and destroys it when it leaves the 2.0..1021.0 box or
@@ -39,7 +39,7 @@ void ribbon_trail_update(u8 *obj) {
 
     *pos = **(TI128 **)(vars + 0x24);
     loc[0] = *pos;
-    cam_compute_view_direction(pos, &loc[1], 1);
+    gravity_get_up_direction(pos, &loc[1], 1);
     loc[2] = *pos;
     switch (obj[0x20]) {
     case 0:
@@ -56,7 +56,7 @@ void ribbon_trail_update(u8 *obj) {
         || *(float *)(obj + 0x14) < 2.0f || *(float *)(obj + 0x14) > 1021.0f
         || *(float *)(obj + 0x18) < 2.0f || *(float *)(obj + 0x18) > 1021.0f
         || *(s32 *)(vars + 0x2C) == 0) {
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
     } else {
         u16 *cp = (u16 *)(obj + 0x96);
         *cp = *cp + 1;
@@ -64,7 +64,7 @@ void ribbon_trail_update(u8 *obj) {
             *cp = 0;
         }
         if (*(s32 *)(vars + 0x2C) != -1) {
-            math_fast_float_d(vars + 0x2C);
+            fast_dec_word_timer(vars + 0x2C);
         }
     }
 }

@@ -10,7 +10,7 @@ extern char g_hero_position[];
 extern int FastTweenColor(int,int,float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern unsigned char *g_part_tex_drifting, *g_part_tex_spark_trail_table;
-extern int moby_forward_two_values_and_amount(int, int, float);
+extern int color_tween(int, int, float);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -19,7 +19,7 @@ extern int gfx_pack_color_floats(float, float, float, float);
 extern int FloatToInt(float);
 extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
-extern int moby_decrement_top_byte(void *, int);
+extern int color_decrease_alpha(void *, int);
 extern void moby_transform_joint_to_world(void *, int, void *);
 
 /* Qwen draft (branch qwen/autonomy, c8b09022), checked by tools/check.py */
@@ -69,8 +69,8 @@ struct T {
 
 extern int math_random_int_below(int);
 extern void FastVecAdd(char *, char *, char *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 /* Advances one object: the halfword at offset 10 is capped at 12 and, when the
    sub-object's float at 0x30 is below the object's float at 0x18, the word at
    offset 4 is cleared; the packed byte in that word is then rescaled by the
@@ -79,7 +79,7 @@ extern float math_fast_sin_or_cos_b(float);
    motion triple and the last pair of floats is written back from the angle
    kept in the sub-object. */
 extern int CollLine(void *, void *, int, void *, void *);
-extern void *part_spawn_drifting(void *, float, void *, float, int);
+extern void *part_spawn_ripple(void *, float, void *, float, int);
 /* func_002BFE80 is defined in 002BFE80-dbg.c. */
 
 extern void FastVecSub(void *, void *, void *);
@@ -100,11 +100,11 @@ extern int math_random_int_below(int);
 extern int func_001163B0(void);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern unsigned char *g_part_tex_drifting;
 
-void *part_spawn_drifting(void *position, float size, void *owner, float spin, int color);
+void *part_spawn_ripple(void *position, float size, void *owner, float spin, int color);
 
 /* func_002C1B38 is in the -G8 sibling. */
 
@@ -194,7 +194,7 @@ extern void func_002B9180_13(char *self);
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
 /* func_002C6360 is in the -G8 sibling (its two globals are read through $gp). */
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 
 /* func_002C65A0 is in 002BF6F0-c65a0.c. */
@@ -210,7 +210,7 @@ typedef struct {
     short reserved12;
     float scale;
 } ParticleKeyframes;
-extern int moby_forward_two_values_and_amount(int, int, float);
+extern int color_tween(int, int, float);
 
 /* Keyframed particle: moves with drag, then blends its colour and size between the keyframes
    by elapsed time. (PAL: 1.2f scaled drag) */
@@ -231,7 +231,7 @@ void part_update_keyframed_pal(char *self)
         keyframes->times[*(short *)(motion + 0x14)]);
     factor = (float)(elapsed -
         keyframes->times[*(short *)(motion + 0x14)]) / duration;
-    *(int *)(self + 4) = moby_forward_two_values_and_amount(
+    *(int *)(self + 4) = color_tween(
         keyframes->colors[*(short *)(motion + 0x14)],
         keyframes->colors[*(short *)(motion + 0x14) + 1], factor);
     *(float *)(self + 0xC) =
@@ -247,7 +247,7 @@ void part_update_keyframed_pal(char *self)
    the camera). A dead or dying moby (state 0xFE/0xFD) or none lets the emitter finish
    and frees it. */
 extern float g_camera_eye_state[];
-extern int moby_decrement_top_byte(void *, int);
+extern int color_decrease_alpha(void *, int);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);

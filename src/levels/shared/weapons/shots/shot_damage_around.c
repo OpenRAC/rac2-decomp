@@ -1,7 +1,7 @@
 #include "names.h"
 typedef int TI128 __attribute__((mode(TI)));
 
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern int coll_process_hit(void *, int, int, void *, float);
 extern int g_collision_hero_owner;
 
@@ -31,7 +31,7 @@ void shot_damage_around(char *moby, char *vars, char *position) {
     hit.f20 = 1;
     hit.p10 = owner;
     *(TI128 *)&hit.f0 = *(TI128 *)shot;
-    vec_fast_normalize_helper(&hit, &hit, 1.0f);
+    vec_set_length_xy(&hit, &hit, 1.0f);
     hit.f8 = 1.0f;
     hit.fC = 5627.925f;
     hit.b18 = 3;

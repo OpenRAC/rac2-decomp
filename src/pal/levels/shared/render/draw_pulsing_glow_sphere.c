@@ -16,9 +16,9 @@ typedef struct {
 extern int g_game_tick_counter[] __attribute__((sda));
 extern float IntToFloat(int);
 extern float fast_fmod(float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_float_g(float);
+extern float FastSin(float);
+extern float FastCos(float);
+extern float FastNormalizeAngle(float);
 extern float FastAddRotations(float, float);
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern void euler_to_matrix(void *, void *);
@@ -48,7 +48,7 @@ void draw_pulsing_glow_sphere_pal(unsigned char *moby, int alpha)
     int i, j;
     int rows = 10, cols = 10;
 
-    t = math_fast_sin_or_cos_b(fast_fmod(IntToFloat(g_game_tick_counter[0]), 150.33334f) * 0.0066518844f * 6.283186f);
+    t = FastSin(fast_fmod(IntToFloat(g_game_tick_counter[0]), 150.33334f) * 0.0066518844f * 6.283186f);
     t = (t + 1.0f) * 0.5f;
     if (alpha == -1) {
         color = FastTweenColor(0x1fb43264, 0x1f502800, t);
@@ -71,13 +71,13 @@ void draw_pulsing_glow_sphere_pal(unsigned char *moby, int alpha)
     for (i = 0; i < rows; i++) {
         lat0 = IntToFloat(i) * 3.141593f / IntToFloat(rows) - 1.5707965f;
         lat1 = IntToFloat(i + 1) * 3.141593f / IntToFloat(rows) - 1.5707965f;
-        v0 = (math_fast_sin_or_cos_b(lat0) + 1.0f) * 0.5f;
-        v1 = (math_fast_sin_or_cos_b(lat1) + 1.0f) * 0.5f;
+        v0 = (FastSin(lat0) + 1.0f) * 0.5f;
+        v1 = (FastSin(lat1) + 1.0f) * 0.5f;
         for (j = 0; j < cols; j++) {
-            lon0 = math_fast_float_g(IntToFloat(j) * 6.283186f / IntToFloat(cols));
-            lon1 = math_fast_float_g(IntToFloat(j + 1) * 6.283186f / IntToFloat(cols));
-            cos0 = math_fast_sin_or_cos_a(lon0);
-            cos1 = math_fast_sin_or_cos_a(lon1);
+            lon0 = FastNormalizeAngle(IntToFloat(j) * 6.283186f / IntToFloat(cols));
+            lon1 = FastNormalizeAngle(IntToFloat(j + 1) * 6.283186f / IntToFloat(cols));
+            cos0 = FastCos(lon0);
+            cos1 = FastCos(lon1);
             u0 = offset + (cos0 + 1.0f) * 0.5f;
             t = offset + (cos1 + 1.0f) * 0.5f;
             packet.uv[1][1] = v0;

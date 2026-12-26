@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* The parts of the hero that this file reads. */
@@ -45,8 +46,8 @@ void part_emit_hero_radial_particles(void)
         pitch = math_random_float_range(0.3490659f /* 20 degrees */, 1.3962636f /* 80 degrees */);
         radius = math_random_float_range(0.05f, hero->width + 0.2f);
         func_002AF000_1((char *)velocity, speed, yaw, pitch);
-        position[0] += math_fast_sin_or_cos_a(yaw) * radius;
-        position[1] += math_fast_sin_or_cos_b(yaw) * radius;
+        position[0] += FastCos(yaw) * radius;
+        position[1] += FastSin(yaw) * radius;
         part_spawn_scaling(position, velocity, 0x7000C0F0, 0x70F0, 40, size_start, size_gain, 1);
     } while (i >= 0);
 }

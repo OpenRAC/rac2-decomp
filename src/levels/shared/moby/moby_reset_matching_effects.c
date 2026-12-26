@@ -21,7 +21,7 @@ extern int part_l00_alloc_effect_slot(s32 a0, u16 a1, u16 a2, s32 a3, s32 a4, s3
 extern s32 g_screen_width __attribute__((sda));
 extern s32 g_screen_height;
 extern f32 g_race_float_extra __attribute__((sda));
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 
 /* Projects the object into the screen, and while its position is inside the
    view asks the level's cursor helper to follow it. */
@@ -36,7 +36,7 @@ extern u8 g_barlow_burst_scatter_c[8] __attribute__((sda));
 extern s32 g_barlow_burst_scatter_param __attribute__((sda));
 
 extern void moby_set_state(void *a0, s32 a1, s32 a2);
-extern void *part_find_owned_effect_slot(void *a0, s32 a1, s32 a2);
+extern void *moby_get_hit(void *a0, s32 a1, s32 a2);
 extern void ScatterObjectPieces(void *a0, void *a1, void *a2, void *a3, s32 a4, s32 a5, s32 a6,
                               s32 a7, s32 a8, s32 a9, s32 a10);
 extern void part_spawn_scaled_bolts(void *a0, s32 a1, f32 f12);
@@ -46,7 +46,7 @@ extern void vec_local_offset_to_world(void *a0, void *a1, f32 f12, f32 f13, f32 
 extern void SpawnExplosionEffects(void *o, void *a, void *b, f32 f0, f32 f1, s32 i0, s32 i1, s32 i2,
                           f32 f2, f32 f3, f32 f4, f32 f5, s32 i3, f32 f6, s32 i4, s32 i5, s32 i6,
                           s32 i7, s32 i8);
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 
 extern s32 g_game_l04_mode;
 extern u8 g_unlocked_item_flags;

@@ -13,9 +13,9 @@ extern float coll_probe_ground_height_below(char *, int, float);
 extern float math_move_angle_toward_target(float, float, float);
 extern void StepAngleTowardTarget(float *, int, float, float);
 extern int FastDecTimer(char *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(char *, char *);
 
 /* The hero's world position is the 0x80 field of the resident block at D_00189E20;
@@ -52,13 +52,13 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
     }
     pos = (Quadword *)(obj + 0x10);
     *(Quadword *)nextPos = *pos;
-    nextPos[0] = nextPos[0] + math_fast_sin_or_cos_a(*(float *)(obj + 0xF8)) * *(float *)(st + 0x14);
-    nextPos[1] = nextPos[1] + math_fast_sin_or_cos_b(*(float *)(obj + 0xF8)) * *(float *)(st + 0x14);
+    nextPos[0] = nextPos[0] + FastCos(*(float *)(obj + 0xF8)) * *(float *)(st + 0x14);
+    nextPos[1] = nextPos[1] + FastSin(*(float *)(obj + 0xF8)) * *(float *)(st + 0x14);
     moveResult = moby_move_over_ground(obj, (char *)pos, nextPos, 0, speed, *(float *)(st + 0x10), slopeLimit, 0.52359885f);
     *(float *)(obj + 0x18) = coll_probe_ground_height_below((char *)pos, 0, 0.5f);
     distance = vec_distance_xy((char *)pos, st);
     if (moveResult == 0 || *(float *)(st + 0x1C) < distance) {
-        *(float *)(st + 0x24) = mat_fast_helper_a(*(float *)(st + 0x0) - *(float *)(obj + 0x10),
+        *(float *)(st + 0x24) = fast_arc_tan(*(float *)(st + 0x0) - *(float *)(obj + 0x10),
                                               *(float *)(st + 0x4) - *(float *)(obj + 0x14));
         *(short *)(st + 0x2A) = math_random_int_range(30, 90);
         *(short *)(st + 0x28) = 1;
@@ -70,7 +70,7 @@ void moby_wander_around_home_point(char *objectPtr, char *statePtr, float speed,
         if (distance < limit) {
             ratio = distance / limit;
             *(float *)(st + 0x24) = math_move_angle_toward_target(*(float *)(st + 0x24),
-                    mat_fast_helper_a(*(float *)(obj + 0x10) - g_hero_state.pos[0],
+                    fast_arc_tan(*(float *)(obj + 0x10) - g_hero_state.pos[0],
                                   *(float *)(obj + 0x14) - g_hero_state.pos[1]), ratio);
         }
     }

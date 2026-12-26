@@ -15,7 +15,7 @@ extern void shared_counter_release(char *);
 
 extern void moby_destroy_linked(char *);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Destroys every Megacorp Trooper Legs object in the given group. */
 void trooper_legs_destroy_group(s32 group) {
@@ -44,7 +44,7 @@ void trooper_legs_destroy_group(s32 group) {
                     *(int *)(*(char **)(member + 0x68) + 0x20) = 0;
                     shared_counter_release(member);
                     moby_destroy_linked(member);
-                    moby_mark_spawned(member);
+                    DeleteMoby(member);
                 }
             }
         }

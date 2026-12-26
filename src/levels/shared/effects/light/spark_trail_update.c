@@ -1,10 +1,10 @@
 #include "common.h"
 typedef int EffectQuadword __attribute__((mode(TI)));
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern int math_fast_float_d(int *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(int *);
+extern void DeleteMoby(void *);
 extern int math_random_int_below(int);
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 extern void ref_L00_003FC228_00(void (*)(void *), void *);
@@ -24,7 +24,7 @@ void spark_trail_update(char *object) {
     unsigned char *particle;
     int phase;
     qcopy(before, position);
-    cam_compute_view_direction(position, (char *)scratch, 1);
+    gravity_get_up_direction(position, (char *)scratch, 1);
     qcopy(after, position);
     vec_transform_or_copy(position, position);
     vec_transform_or_copy(state + 0x50, state + 0x50);
@@ -32,8 +32,8 @@ void spark_trail_update(char *object) {
         /* Only the far end of the trail (pvars +0x50) moves, by the velocity at +0x20; the moby
            is removed when the timer at +0x38 runs out. */
         FastVecAdd(state + 0x50, state + 0x50, state + 0x20);
-        if (math_fast_float_d((int *)(state + 0x38))) {
-            moby_mark_spawned(object);
+        if (fast_dec_word_timer((int *)(state + 0x38))) {
+            DeleteMoby(object);
             return;
         }
         phase = math_random_int_below(255);
@@ -48,5 +48,5 @@ void spark_trail_update(char *object) {
     if (*(float *)(object + 0x10) < 2.0f || *(float *)(object + 0x10) > 1021.0f ||
         *(float *)(object + 0x14) < 2.0f || *(float *)(object + 0x14) > 1021.0f ||
         *(float *)(object + 0x18) < 2.0f || *(float *)(object + 0x18) > 1021.0f)
-        moby_mark_spawned(object);
+        DeleteMoby(object);
 }

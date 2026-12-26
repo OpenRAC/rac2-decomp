@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern s32 g_game_mode __attribute__((nosda));
+extern s32 g_hero_current_state __attribute__((nosda));
 extern u8 g_game_flag_table[];
 extern u8 g_item_slot_to_record[];
 extern void moby_set_state(char *, int, int);
@@ -29,7 +29,7 @@ void joba_menu_select_next(char *moby) {
     s32 i;
     Record *record;
 
-    if (g_game_mode != 0x6F)
+    if (g_hero_current_state != 0x6F)
         hero_l11_set_move_state(0x6F, 1);
     if (PadPressedWithin(0x40, 0x3C, 0) != 0) {
         moby_set_state(moby, 7, -1);

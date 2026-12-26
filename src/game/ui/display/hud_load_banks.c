@@ -10,7 +10,7 @@ extern HudBankArena g_hud_group_size_table MACRO_ADDR;
 extern char g_str_hud_alloc_file[], g_str_hud_bank_a[], g_str_hud_bank_b[], g_str_hud_bank_c[], g_str_hud_bank_d[];
 extern int g_loader_memory[];
 extern void *hud_alloc_mem(int, int, char *, int);
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 extern void hud_unpack_bank_data(int, void *);
 extern int gfx_alloc_buffer_slot(void *, int, int, char *);
 extern void Hud_SendResidentBank(int, void *, int);
@@ -36,7 +36,7 @@ void hud_load_banks(void)
     resources = g_loader_memory;
     bank_size = (root[7]+63)&0xffffffc0U;
     header = hud_alloc_mem(bank_size, 0, allocation_file, 0x2ff);
-    mem_fast_helper_c(header, (void *)(root[6] + (int)root), bank_size);
+    FastMemCopy(header, (void *)(root[6] + (int)root), bank_size);
     g_hud_group_size_table.header = header;
     g_hud_group_size_table.table04 = (int *)((char *)header + header[1]);
     bank1_target = (char *)(resources[4] + 0x60000);

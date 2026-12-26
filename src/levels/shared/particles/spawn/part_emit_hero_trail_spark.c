@@ -1,5 +1,6 @@
 #include "structs/particle.h"
-#include "structs/particles/falling_spark.h"
+#include "names.h"
+#include "structs/particles/water_drop.h"
 #include "vector_math.h"
 
 /* The parts of the hero that this file reads. */
@@ -19,7 +20,7 @@ typedef struct {
 } HeroState;
 
 extern char g_hero_state[];
-extern Particle *part_spawn_spark_2(void *position, void *velocity, int mode, int frames);
+extern Particle *part_spawn_water_drop(void *position, void *velocity, int mode, int frames);
 
 /* Now and then throws up a drop of water near the hero, which moves with the hero. It is done after more than wait
    frames; the next wait is up to max_head_start frames shorter. */
@@ -39,14 +40,14 @@ void part_emit_hero_trail_spark(int max_head_start, int wait)
         position[2] = hero->water_z + 0.1f;
         angle = math_random_angle();
         speed = math_random_float_range(0.0f, 3.0f * (1.0f / 60.0f));
-        velocity[0] = math_fast_sin_or_cos_a(angle) * speed + hero->velocity_x * 0.75f;
-        velocity[1] = math_fast_sin_or_cos_b(angle) * speed + hero->velocity_y * 0.75f;
+        velocity[0] = FastCos(angle) * speed + hero->velocity_x * 0.75f;
+        velocity[1] = FastSin(angle) * speed + hero->velocity_y * 0.75f;
         velocity[2] = math_random_float_range(3.0f * (1.0f / 60.0f), 6.5f * (1.0f / 60.0f));
         frames = math_random_int_range(90, 120);
         if (hero->unk_24C4 < 0.25f) {
-            part_spawn_spark_2(position, velocity, DROP_RINGS_ON_HERO_WATER, frames);
+            part_spawn_water_drop(position, velocity, DROP_RINGS_ON_HERO_WATER, frames);
         } else {
-            part_spawn_spark_2(position, velocity, DROP_RINGS_ON_WATER, frames);
+            part_spawn_water_drop(position, velocity, DROP_RINGS_ON_WATER, frames);
         }
         ((HeroState *)g_hero_state)->drop_timer = math_random_int_below(max_head_start);
     }

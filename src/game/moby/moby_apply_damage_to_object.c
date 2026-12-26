@@ -5,7 +5,7 @@
 #define H(p,o) (*(short *)((char *)(p)+(o)))
 #define U(p,o) (*(u8 *)((char *)(p)+(o)))
 extern void gfx_update_color_fade(void *,void *);
-extern char *part_find_owned_effect_slot(void *,int,int);
+extern char *moby_get_hit(void *,int,int);
 extern int FastDecTimer(void *);
 extern float moby_update_aim_target_strength(void *,void *);
 extern int part_spawn_damage_debris(void *,void *,void *);
@@ -39,7 +39,7 @@ int moby_apply_damage_to_object(char *object,char *state,int special)
     if (!state || !health) return 0;
     gfx_update_color_fade(object,state);
     original=0.0f;
-    hit=part_find_owned_effect_slot(object,0x10000,0);
+    hit=moby_get_hit(object,0x10000,0);
     if (!FastDecTimer(health+6)) hit=0;
     if (hit) {
         original=F(hit,0x2c);

@@ -13,7 +13,7 @@ extern char *part_spawn_scaling(void *pos, void *vel, unsigned int color, int a3
                            int fade, int a7);
 extern char g_hero_position[];
 extern float g_falling_part_hero_range __attribute__((sda));
-extern float g_falling_l09_part_gravity __attribute__((sda));
+extern float g_falling_l09_part_drop __attribute__((sda));
 extern float g_falling_part_sweep_radius __attribute__((sda));
 extern float g_hero_busy_amount_b MACRO_ADDR;
 extern float g_hero_busy_amount_a MACRO_ADDR;
@@ -35,7 +35,7 @@ void part_spawn_falling_pal(char *object) {
         moby_transform_joint_to_world(object, i, &pos);
         if (vec_distance_xy(&pos, g_hero_position) < g_falling_part_hero_range) {
             qcopy(&vel, &pos);
-            vel.f[2] -= g_falling_l09_part_gravity;
+            vel.f[2] -= g_falling_l09_part_drop;
             coll_sweep_from_object(object, &vel, 0x10001, 0, 1, 0, g_falling_part_sweep_radius,
                           (float)*(unsigned char *)(data + 0x35), 2.0f);
         }

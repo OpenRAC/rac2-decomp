@@ -1,8 +1,8 @@
 #include "common.h"
 extern void FastVecAdd(void *, void *, void *);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int func_001163B0(void);
 extern char g_hero_position[];
 extern char *g_path_segment_list;
@@ -26,9 +26,9 @@ void crawler_pick_walk_target(char *object)
             if (*(int *)(state + 0x404) == -1 || (func_001163B0() & 1)) {
                 qcopy(target, state + 0x3E0);
             } else {
-                *(float *)(state + 0x3F0) = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+                *(float *)(state + 0x3F0) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
                 {
-                    float y = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+                    float y = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
                     int handle = *(int *)(state + 0x404);
                     char *entry = g_moby_array[0];
                     *(float *)(state + 0x3F8) = 0;
@@ -37,8 +37,8 @@ void crawler_pick_walk_target(char *object)
                 }
             }
         } else {
-            *(float *)(state + 0x3F0) = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
-            *(float *)(state + 0x3F4) = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+            *(float *)(state + 0x3F0) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+            *(float *)(state + 0x3F4) = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
             *(float *)(state + 0x3F8) = 0;
             FastVecAdd(pos, pos, g_hero_position);
         }

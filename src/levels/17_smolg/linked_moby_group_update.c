@@ -15,9 +15,9 @@ extern u8 g_str_linked_group_debug_a[],g_str_linked_group_debug_b[],g_str_linked
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern void STUB_printf(void *,...);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void coll_hit_mobys_inside_box_copy(void *,void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 typedef struct {int index;short uid;signed char state;u8 pad;} Link;
 /* Counts the linked objects that are still alive, copies position and turn from its
    target, and removes itself when it is finished (moby class 4869). */
@@ -76,12 +76,12 @@ dispatch:
         if(!(I(vars,8)&4)) {
             if(target && *(signed char *)(vars+0x17)!=-1 && target[0x20]==*(signed char *)(vars+0x17)) obj[0x20]=3;
         }
-        if(!(I(vars,8)&8) && math_fast_float_d(vars+0x40)) obj[0x20]=3;
+        if(!(I(vars,8)&8) && fast_dec_word_timer(vars+0x40)) obj[0x20]=3;
         coll_hit_mobys_inside_box_copy(obj,vars);
         break;
     case 3:
-        if(target && !(I(vars,8)&1)) moby_mark_spawned(target);
-        moby_mark_spawned(obj);
+        if(target && !(I(vars,8)&1)) DeleteMoby(target);
+        DeleteMoby(obj);
         break;
     case 4:
         break;

@@ -49,7 +49,7 @@ void part_spawn_colored_burst_pal(float *pos, int count) {
 
 
 extern void moby_set_state(char *, int, int);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 
 /* Picks the actor's next walking or idle animation after it reaches a goal or finishes a turn (PAL: 50 Hz timings). */
@@ -59,7 +59,7 @@ void actor_choose_idle_anim_pal(char *moby)
 
     if (*(int *)(state + 0x5A0) == 1) {
         if (*(int *)(state + 0x23C) == -1) {
-            if (math_fast_float_d(state + 0x25C)) {
+            if (fast_dec_word_timer(state + 0x25C)) {
                 moby_set_state(moby, 7, 2);
                 if (*(unsigned char *)(moby + 0x43) != 0x13) {
                     anim_start_blended_pal(moby, 0x13, 0, 17);
@@ -75,7 +75,7 @@ void actor_choose_idle_anim_pal(char *moby)
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(24.0f);
         }
-    } else if (*(short *)(state + 0x492) != 0 && math_fast_float_d(state + 0x25C)) {
+    } else if (*(short *)(state + 0x492) != 0 && fast_dec_word_timer(state + 0x25C)) {
         *(short *)(state + 0x492) = 0;
         moby_set_state(moby, 7, 2);
         if (!math_random_int_below(2)) {
@@ -91,7 +91,7 @@ void actor_choose_idle_anim_pal(char *moby)
             state[0x48] = FloatToInt(20.0f);
             state[0x4A] = FloatToInt(24.0f);
         }
-    } else if (*(short *)(state + 0x492) == 0 && math_fast_float_d(state + 0x25C)) {
+    } else if (*(short *)(state + 0x492) == 0 && fast_dec_word_timer(state + 0x25C)) {
         moby_set_state(moby, 9, 2);
         if (*(unsigned char *)(moby + 0x43) != 0x12) {
             anim_start_blended_pal(moby, 0x12, 0, 17);

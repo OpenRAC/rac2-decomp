@@ -109,7 +109,7 @@ extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void draw_world_quad(void *packet, void *frame, int mode);
 
 /* Draws a ball made of 64 textured quads around the object, a larger and flatter version than the next function. */
@@ -147,7 +147,7 @@ void gfx_draw_quad_sphere_large(char *object)
     packet.color[2] = color;
     packet.color[1] = color;
     packet.color[0] = color;
-    cam_compute_view_direction(object + 0x10, (char *)&offset, 1);
+    gravity_get_up_direction(object + 0x10, (char *)&offset, 1);
     FastVecScale(&offset, &offset, quarter);
     u_base = &packet.uv[0][0];
     v_base = &packet.uv[0][1];
@@ -202,7 +202,7 @@ void gfx_draw_quad_sphere_small(char *object)
     packet.color[2] = color;
     packet.color[1] = color;
     packet.color[0] = color;
-    cam_compute_view_direction(object + 0x10, (char *)&offset, 1);
+    gravity_get_up_direction(object + 0x10, (char *)&offset, 1);
     FastVecScale(&offset, &offset, 0.25f);
     u_base = &packet.uv[0][0];
     v_base = &packet.uv[0][1];
@@ -305,9 +305,9 @@ extern void vec_build_spherical_offset(float *, float, float, float);
 extern void FastVecSub(Vector *, const Vector *, const Vector *);
 extern void vec_scale_to_length(Vector *, const Vector *, float);
 extern int CollLine(Vector *, Vector *, int, char *, int);
-extern void part_claim_ring_piece(char *, Vector *, int);
+extern void part_claim_lightning_bolt(char *, Vector *, int);
 extern void part_claim_debris_piece(char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int coll_process_hit(Vector *, int, char *, DamageRequest *, float);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
 extern void QueueMobyImpact(char *, DamageRequest *);
@@ -315,16 +315,16 @@ extern void QueueMobyImpact(char *, DamageRequest *);
    takes no parameters, so this caller declares it without a prototype. */
 extern void math_init_random_direction_table();
 extern void part_init_trail_sparkle_pairs(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void gfx_free_point_light(int);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern int FloatToInt(float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void euler_rotation_basis(Vector *, const Vector *);
 extern void part_update_debris_pieces(int);
 extern void part_update_trail_nodes(s8 *);
-extern void part_update_ring_pieces(char *);
+extern void part_update_lightning_bolts(char *);
 /* The binder: func_L00_002E6EF8 in most programs, a per-level variant in levels 08, 09, 19 and 30. */
 extern void ref_L00_003F0CC8_00(void (*)(void *), void *);
 extern void gfx_update_screen_fade(void *);
@@ -365,11 +365,11 @@ void hero_lightning_burst_update(char *object)
             FastVecAdd(&point, &point, (Vector *)&((Hero *)g_hero_state)->b[0xE0]);
             if (CollLine((Vector *)&((Hero *)g_hero_state)->b[0xE0], &point, 0, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0) != 0)
                 qcopy(&point, &g_hero_l00_position);
-            part_claim_ring_piece(object, &point, 10);
+            part_claim_lightning_bolt(object, &point, 10);
         }
         if (state->timer < 10 && (state->timer & 7) == 0)
             part_claim_debris_piece(object);
-        if (math_fast_float_d(&state->timer) != 0) {
+        if (fast_dec_word_timer(&state->timer) != 0) {
             state->timer = 120;
             *(unsigned char *)(object + 0x20) = 3;
             count = coll_process_hit((Vector *)&((Hero *)g_hero_state)->b[0xE0], 0, object, 0, 15.0f);
@@ -402,17 +402,17 @@ void hero_lightning_burst_update(char *object)
         break;
     case 3:
         if ((state->timer & 7) == 0) part_claim_debris_piece(object);
-        math_fast_float_d(&state->timer);
+        fast_dec_word_timer(&state->timer);
         part_init_trail_sparkle_pairs(object);
         if (state->timer == 40) *(unsigned char *)(object + 0x20) = 4;
         break;
     case 4:
-        if (math_fast_float_d(&state->timer) != 0 && state->pending == 0) {
-            if (state->first != 0) moby_mark_spawned(state->first);
-            if (state->second != 0) moby_mark_spawned(state->second);
+        if (fast_dec_word_timer(&state->timer) != 0 && state->pending == 0) {
+            if (state->first != 0) DeleteMoby(state->first);
+            if (state->second != 0) DeleteMoby(state->second);
             if (state->light != -1) gfx_free_point_light(state->light);
             g_lightning_burst_object = 0;
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         break;
@@ -421,7 +421,7 @@ void hero_lightning_burst_update(char *object)
     progress = 1.0f - progress;
     progress *= 6.2831855f;
     progress -= 3.1415927f;
-    progress = math_fast_sin_or_cos_a(progress);
+    progress = FastCos(progress);
     progress = (progress + 1.0f) * 0.5f;
     if (state->first != 0) {
         **(int **)(state->first + 0x68) = FloatToInt(progress * 32.0f);
@@ -454,6 +454,6 @@ void hero_lightning_burst_update(char *object)
     }
     part_update_debris_pieces((int)object);
     part_update_trail_nodes((s8 *)object);
-    part_update_ring_pieces(object);
+    part_update_lightning_bolts(object);
     ref_L00_003F0CC8_00(gfx_update_screen_fade, object);
 }

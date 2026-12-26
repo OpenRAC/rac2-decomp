@@ -6,7 +6,7 @@ extern char g_hero_position[];
 extern char *g_moby_pool_base_copy __attribute__((sda));
 extern int IsPointInCuboid(void *, int);
 extern int PlayMobySound(int, int, void *);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern float math_move_angle_toward_target(float, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -59,7 +59,7 @@ void UpdateCuboidTriggeredMoby(char *moby)
         BF(vars, 0xAC) += 1.0f / BF(vars, 0xA4);
         if (BF(vars, 0xAC) > 1.0f) BF(vars, 0xAC) = 1.0f;
         else if (BF(vars, 0xAC) < 0.0f) BF(vars, 0xAC) = 0.0f;
-        t = 1.0f - math_fast_sin_or_cos_a(BF(vars, 0xAC) * 3.1415927410125732f);
+        t = 1.0f - FastCos(BF(vars, 0xAC) * 3.1415927410125732f);
         t *= 0.5f;
         FastVecScale(offset, vars + 0x80, t);
         euler_rotation_basis(rotationMatrix, vars + 0x70);
@@ -90,7 +90,7 @@ void UpdateCuboidTriggeredMoby(char *moby)
         BF(vars, 0xAC) -= 1.0f / BF(vars, 0xA4);
         if (BF(vars, 0xAC) > 1.0f) BF(vars, 0xAC) = 1.0f;
         else if (BF(vars, 0xAC) < 0.0f) BF(vars, 0xAC) = 0.0f;
-        t = 1.0f - math_fast_sin_or_cos_a(BF(vars, 0xAC) * 3.1415927410125732f);
+        t = 1.0f - FastCos(BF(vars, 0xAC) * 3.1415927410125732f);
         t *= 0.5f;
         FastVecScale(offset, vars + 0x80, t);
         euler_rotation_basis(rotationMatrix, vars + 0x70);

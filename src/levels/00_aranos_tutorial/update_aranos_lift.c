@@ -44,7 +44,7 @@ typedef struct { unsigned char pad[0x80]; Vec position; } LiftHero;
 extern LiftHero g_hero_state;
 extern unsigned char g_sound_state[];
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float math_fabs(float);
 extern float math_random_angle(void);
 extern float vec_distance_xy(void *, void *);
@@ -56,7 +56,7 @@ extern int PlayMobySound(int, int, void *);
 extern int IsPointInCuboid(void *, int);
 extern void moby_set_state(void *, int, int);
 extern void snd_stop_voice(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern void anim_start_blended(void *, int, int, int);
 extern LiftObject *CreateMoby(int);
@@ -119,7 +119,7 @@ void UpdateAranosLift(LiftObject *obj) {
         ctx->sound = -1;
         ctx->child = CreateMoby(0xC16 /* moby class 3094 */);
         if (!ctx->child) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         ctx->child->group = obj->group;
@@ -136,7 +136,7 @@ void UpdateAranosLift(LiftObject *obj) {
     }
     case 1:
         ctx->phase = FastAddRotations(ctx->phase, 0.10471977f);
-        value = FloatToInt((math_fast_sin_or_cos_b(ctx->phase) * 4.0f - 3.0f) * 208.0f);
+        value = FloatToInt((FastSin(ctx->phase) * 4.0f - 3.0f) * 208.0f);
         if (value > 208) value = 208;
         else if (value < 80) value = 80;
         brightness = (value << 8) | 0x80000000;

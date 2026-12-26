@@ -16,10 +16,10 @@ extern u32 g_two_step_trigger_step[] __attribute__((sda));
 
 typedef int u128 __attribute__((mode(TI)));
 
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern int moby_apply_damage_to_object(char *, char *, int);
 extern void SetDeathBits(char *, int, int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void FastVecAdd(void *, void *, void *);
 extern int coll_sweep_from_object(char *, void *, float, float, float, int, int, int, int);
 extern void gfx_add_draw_callback_third(void *, char *);
@@ -41,8 +41,8 @@ extern void func_34B1D0(s32);
 extern char *part_alloc(s32);
 extern s32 func_001163B0(void);
 extern s32 FloatToInt(float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern u8 *g_orbiting_effect_type_table;
 
 /* func_L18_002E68B0 is in the sibling file L18_002E68B0-decider.c (its own profile). */
@@ -73,9 +73,9 @@ char *part_create_orbiting_effect(char *center, float radius, float angle, float
         *(u16 *)(orbit + 0x14) = frame_step;
         *(float *)(orbit + 0x10) = scale_b * 210000.0f;
         *(float *)(record + 0x10) = *(float *)(*(char **)(orbit + 0)) +
-                                *(float *)(orbit + 4) * math_fast_sin_or_cos_a(angle);
+                                *(float *)(orbit + 4) * FastCos(angle);
         *(float *)(record + 0x18) = *(float *)(*(char **)(orbit + 0) + 8) +
-                                *(float *)(orbit + 4) * math_fast_sin_or_cos_b(*(float *)(orbit + 8));
+                                *(float *)(orbit + 4) * FastSin(*(float *)(orbit + 8));
         *(float *)(record + 0x14) = *(float *)(*(char **)(orbit + 0) + 4);
     }
     return record;
@@ -230,7 +230,7 @@ void robot_init(u8 *object) {
 void robot_handle_hits(char *moby)
 {
     char *vars = *(char **)(moby + 0x68);
-    char *hit_info = part_find_owned_effect_slot(moby, 0x10000, 1);
+    char *hit_info = moby_get_hit(moby, 0x10000, 1);
     int old_anim;
     float world_pos[4] __attribute__((aligned(16)));
     float offset_temp[4] __attribute__((aligned(16)));
@@ -249,7 +249,7 @@ void robot_handle_hits(char *moby)
         *(unsigned char *)(moby + 0x94) = old_anim;
     if (*(float *)(moby + 0x18) < 90.0f) {
         SetDeathBits(moby, 0, 3);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     *(u128 *)offset = 0;

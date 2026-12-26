@@ -218,7 +218,7 @@ extern s32 g_frame_l09_counter;
 
 extern f32 FastAddRotations(f32, f32);
 
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 
 extern void moby_transform_joint_point(u8 *, s32, u8 *);
 
@@ -243,7 +243,7 @@ void dobbo_update_pulsing_tint(u8 *moby) {
 
     angle = FastAddRotations(*(f32 *)(state + 0x348), 0.20943954f);
     *(f32 *)(state + 0x348) = angle;
-    wave = math_fast_sin_or_cos_b(angle) * 0.5f + 0.5f;
+    wave = FastSin(angle) * 0.5f + 0.5f;
     *(f32 *)(state + 0x34C) = wave;
     ((TintedObject *)moby)->colour = FastTweenColor(color.a, color.b, wave);
     if (*(s32 *)(state + 0x350) != g_frame_l09_counter) {
@@ -390,7 +390,7 @@ void dobbo_update_item_indicator(char *moby) {
     }
 }
 
-extern s32 g_game_mode __attribute__((nosda));
+extern s32 g_hero_current_state __attribute__((nosda));
 extern u8 g_level_progress_flags[];
 extern u8 g_collection_progress_flags[] __attribute__((sda));
 extern void func_30C790(char *a0);
@@ -403,7 +403,7 @@ s32 dobbo_release_linked_if_ready(char *moby) {
     s32 linked_index;
     s32 item_id;
 
-    if (g_game_mode == 0x31)
+    if (g_hero_current_state == 0x31)
         return 0;
     if (*(s32 *)(vars + 0x2C) != -1) {
         char *linked = (char *)((*(s32 *)(vars + 0x2C) << 8) + (s32)g_moby_record_table);

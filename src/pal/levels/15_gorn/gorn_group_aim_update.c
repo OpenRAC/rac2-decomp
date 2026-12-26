@@ -2,10 +2,10 @@
 
 
 #include "common.h"
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float math_random_float_range(float, float);
 extern float FastAddRotations(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 extern f32 math_random_float_range(f32 a, f32 b);
 extern float math_random_signed_float_range(float, float);
@@ -18,12 +18,12 @@ extern unsigned char *g_gorn_aim_record_base[] __attribute__((sda));
 extern short g_gorn_group_class_table[];
 extern float vec_distance_xy(void *, void *);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
 extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, int, int);
 extern void level_set_record_payload_by_key(void *, int, int, void *);
 extern void moby_update_attached_transforms(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 
 /* State 0 looks for the group of the level's id lists that holds the 64-byte record closest to
@@ -78,14 +78,14 @@ void gorn_group_aim_update_pal(unsigned char *moby)
         *(float *)(state + 0x28) = 12.0f;
         *(float *)(state + 0x2C) = math_random_float_range(30.0f, 37.0f);
         *(float *)(state + 0x1C) = math_random_angle();
-        *(float *)(state + 0xC) = math_fast_sin_or_cos_b(*(float *)(state + 0x1C)) * *(float *)(state + 0x28);
+        *(float *)(state + 0xC) = FastSin(*(float *)(state + 0x1C)) * *(float *)(state + 0x28);
         math_update_wrapped_angle_offset(moby, state + 0x1C, state + 0xC, *(float *)(state + 0x28),
                       *(float *)(state + 0x2C) * 0.0003490659f, -1.0f);
         moby[0x30] = 0xFF;
         BuildObjectAttachmentTransforms(moby, state + 0x40, 20, *(int *)(state + 4), *(int *)state,
                           *(int *)(state + 8), 7, 0);
         if (state[0x8A] == 0) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         for (record_ptr = g_gorn_group_paths[0][*(int *)state];

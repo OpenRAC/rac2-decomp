@@ -31,7 +31,7 @@ extern char g_effect_vector[] __attribute__((sda));
 extern void moby_set_byte_on_group(int, int);
 extern void snd_stop_voice(int);
 extern int math_random_int_range(int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float vec_distance_xy(void *, void *);
 extern void part_emit_facing(char *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int,
@@ -57,7 +57,7 @@ extern int cam_moby_update(char *);
 
 extern void moby_set_state(char *, int, int);
 
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 extern void SpawnExplosionEffects(void *, void *, int, int, int, int, int, int, int, int, int, int,
                           float, float, float, float, float, float, float);
@@ -90,11 +90,11 @@ extern float vec_length_xy(char *);
 
 extern float FastDiffRots(float, float);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 
 extern void part_spawn_debris_mask(char *, int, void *, int, float, float, float, float);
 
@@ -328,7 +328,7 @@ void actor_start_size_anim(unsigned char *moby)
 extern int point_in_path_xy(void *, void *, int);
 extern int CollLine(void *, void *, int, void *, int);
 extern int coll_test_point(void *, int, void *, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 /* Sweeps for a free heading when a sweep is pending, else (or when none is free) faces the
    target. The found block before the sweep is what puts the flag test's fallback on its own
@@ -348,8 +348,8 @@ found:
     *(float *)(vars + 0x12C) = heading;
     return;
 search:
-    probe_point[0] = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8)) * 5.2f;
-    probe_point[1] = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8)) * 5.2f;
+    probe_point[0] = FastCos(*(float *)(moby + 0xF8)) * 5.2f;
+    probe_point[1] = FastSin(*(float *)(moby + 0xF8)) * 5.2f;
     probe_point[2] = 0.0f;
     FastVecAdd(probe_point, probe_point, moby + 0x10);
     path = *(char **)(vars + 0x118);
@@ -362,8 +362,8 @@ search:
     swept_angle = 0.0f;
     do {
         heading = FastAddRotations(heading, *(float *)(vars + 0x130));
-        probe_point[0] = math_fast_sin_or_cos_a(heading) * 5.2f;
-        probe_point[1] = math_fast_sin_or_cos_b(heading) * 5.2f;
+        probe_point[0] = FastCos(heading) * 5.2f;
+        probe_point[1] = FastSin(heading) * 5.2f;
         probe_point[2] = 0.0f;
         FastVecAdd(probe_point, probe_point, moby + 0x10);
         path = *(char **)(vars + 0x118);
@@ -376,7 +376,7 @@ search:
         goto found;
     } while (swept_angle < 6.283186f);
 fallback:
-    *(float *)(vars + 0x12C) = mat_fast_helper_a(*(float *)(vars + 0xE0) - *(float *)(moby + 0x10),
+    *(float *)(vars + 0x12C) = fast_arc_tan(*(float *)(vars + 0xE0) - *(float *)(moby + 0x10),
                                          *(float *)(vars + 0xE4) - *(float *)(moby + 0x14));
 }
 
@@ -419,8 +419,8 @@ int actor_adjust_speed_facing(char *moby, char *vars, float target_heading, floa
     } else if (speed < min_speed) {
         speed = min_speed;
     }
-    *(float *)(vars + 0xC0) = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8)) * speed;
-    *(float *)(vars + 0xC4) = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8)) * speed;
+    *(float *)(vars + 0xC0) = FastCos(*(float *)(moby + 0xF8)) * speed;
+    *(float *)(vars + 0xC4) = FastSin(*(float *)(moby + 0xF8)) * speed;
     return speeding_up;
 }
 
@@ -541,7 +541,7 @@ void fragment_burst_update(unsigned char *moby)
         moby_set_state((char *)moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot((char *)moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
             if (*(int *)vars == 0) {
                 moby_set_state((char *)moby, 2, -1);
             }
@@ -555,7 +555,7 @@ void fragment_burst_update(unsigned char *moby)
         part_spawn_debris_mask((char *)moby, 3, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         part_spawn_scaled_bolts((char *)moby, 1, 0.0f);
-        moby_mark_spawned((char *)moby);
+        DeleteMoby((char *)moby);
         break;
     }
     }
@@ -571,7 +571,7 @@ void debris_burst_on_hit(char *moby)
     float velocity[3];
     int i;
 
-    hit = (char *)part_find_owned_effect_slot(moby, 0x4010001, 0);
+    hit = (char *)moby_get_hit(moby, 0x4010001, 0);
     if (hit != 0 && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5 /* moby class 4069 */) {
         PlayMobySound(0, 0, moby);
         SpawnExplosionEffects(moby, moby + 0x10, 0, 10, 3, 9, -1, 1, 1, -1, 0, 0x810001,
@@ -592,7 +592,7 @@ void debris_burst_on_hit(char *moby)
         }
         PlayMobySound(1, 0, moby);
         part_spawn_scaled_bolts(moby, 1, 0.0f);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
     *(unsigned char *)(moby + 0xA8) = 0xFF;
 }
@@ -610,7 +610,7 @@ void flying_fragment_update(unsigned char *moby)
     case 1:
         cam_moby_update((char *)moby);
         if (moby[0x23] < 2) {
-            moby_mark_spawned((char *)moby);
+            DeleteMoby((char *)moby);
         } else {
             moby[0x23] -= 2;
         }
@@ -653,7 +653,7 @@ void particle_l06_emitter_update(char *moby)
         if (vec_distance_xy(moby + 0x10, g_hero_position) < 32.0f) {
             part_emit_facing(moby);
         }
-        if (math_fast_float_d(vars + 4)) {
+        if (fast_dec_word_timer(vars + 4)) {
             *(int *)vars = math_random_int_range(200, 250);
             if (*(int *)(vars + 8) != -1) {
                 char *sound = g_sound_state + *(int *)(vars + 8) * 0x70;
@@ -667,7 +667,7 @@ void particle_l06_emitter_update(char *moby)
         }
         break;
     case 2:
-        if (math_fast_float_d(vars) && *(unsigned char *)(moby + 0xBC) == 0) {
+        if (fast_dec_word_timer(vars) && *(unsigned char *)(moby + 0xBC) == 0) {
             char *sound;
             *(int *)(vars + 4) = math_random_int_range(200, 250);
             sound = g_sound_state + *(int *)(vars + 8) * 0x70;

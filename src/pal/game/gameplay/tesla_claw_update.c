@@ -30,12 +30,12 @@ extern u32 g_frame_counter, g_current_map_index;
 extern Statistics g_statistics_table[], g_progress_statistics[];
 extern int stub_empty_6(int);
 extern int stub_empty_5(int, int);
-extern int math_fast_float_d(int *), FastDecTimer(short *);
+extern int fast_dec_word_timer(int *), FastDecTimer(short *);
 extern void hud_add_moby_marker(void *, u32, void *, int, int, int, float, float, float);
 extern s16 gfx_add_point_light(void *, int, float, float);
 extern int PlayMobySound(int, int, char *), snd_is_voice_playing_for_owner(void *, int);
-extern float mat_fast_helper_a(float, float), FastDiffRots(float, float), fast_vec_dist(void *, void *), IntToFloat(int);
-extern void cam_compute_view_direction(void *, void *, int), FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
+extern float fast_arc_tan(float, float), FastDiffRots(float, float), fast_vec_dist(void *, void *), IntToFloat(int);
+extern void gravity_get_up_direction(void *, void *, int), FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
 extern char *moby_get_private_value_0(char *);
 extern void matrix_mul_vec3(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern void moby_transform_joint_to_world(void *, int, void *);
@@ -61,7 +61,7 @@ void tesla_claw_update_pal(char *actor) {
     permitted = 1;
     ammo = stub_empty_6(-1);
     if (g_hero_state.i[0x2294 / 4] == 1) {
-        if (!math_fast_float_d(&g_hero_state.i[0x2534 / 4])) permitted = 0;
+        if (!fast_dec_word_timer(&g_hero_state.i[0x2534 / 4])) permitted = 0;
         else hud_add_moby_marker(actor, !stub_empty_6(-1) ? 0x600000FF : 0x600FFF0F, 0, 31, -1, 4, 1, 0, 90);
     } else g_hero_state.i[0x2534 / 4] = 33;
     if ((g_pad_state[0x1A0 / 4] & g_hero_state.u[0x1230 / 4]) && (u8)actor[0x20] != 4 && (u8)actor[0x20] &&
@@ -79,7 +79,7 @@ void tesla_claw_update_pal(char *actor) {
             active = 1;
             if (beam->target) {
                 if (FastDiffRots(g_hero_state.f[0x98 / 4],
-                                  mat_fast_helper_a(*(float *)(beam->target + 0x10) - g_hero_state.f[0x80 / 4],
+                                  fast_arc_tan(*(float *)(beam->target + 0x10) - g_hero_state.f[0x80 / 4],
                                                 *(float *)(beam->target + 0x14) - g_hero_state.f[0x84 / 4])) > 2.0943f ||
                     !((u8 *)beam->target)[0x31] || fast_vec_dist(beam->target + 0x10, &g_hero_state.f[0x80 / 4]) > 20) {
                     beam->target = 0;
@@ -88,14 +88,14 @@ void tesla_claw_update_pal(char *actor) {
             }
             if (beam->secondary) {
                 if (FastDiffRots(g_hero_state.f[0x98 / 4],
-                                  mat_fast_helper_a(*(float *)(beam->secondary + 0x10) - g_hero_state.f[0x80 / 4],
+                                  fast_arc_tan(*(float *)(beam->secondary + 0x10) - g_hero_state.f[0x80 / 4],
                                                 *(float *)(beam->secondary + 0x14) - g_hero_state.f[0x84 / 4])) > 2.0943f ||
                     !((u8 *)beam->secondary)[0x31] || fast_vec_dist(beam->secondary + 0x10, &g_hero_state.f[0x80 / 4]) > 20) {
                     beam->secondary = 0;
                     beam->secondary_ready = 0;
                 }
             }
-            cam_compute_view_direction(beam, &direction, 1);
+            gravity_get_up_direction(beam, &direction, 1);
             qcopy(&beam->start, actor + 0x10);
             FastVecScale(&offset, &direction, 0.7f);
             FastVecAdd(&beam->start, &beam->start, &offset);
@@ -185,7 +185,7 @@ void tesla_claw_update_pal(char *actor) {
         g_tether_timer = 8;
         break;
     case 1:
-        math_fast_float_d(&beam->timer);
+        fast_dec_word_timer(&beam->timer);
         if (active) {
             stub_empty_10();
             actor[0x20] = 3;

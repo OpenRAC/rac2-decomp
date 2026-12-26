@@ -96,7 +96,7 @@ extern char g_hero_state_spawn_base[];
 
 extern float func_002A7878_6(float a0, float a1);
 
-extern void *part_spawn_drifting(float *a0, float *a1, int a2, float a3, float a4);
+extern void *part_spawn_ripple(float *a0, float *a1, int a2, float a3, float a4);
 
 extern int func_002A77E0_2(char *a0);
 
@@ -396,7 +396,7 @@ void part_spawn_jittered_after_delay(char *owner, int threshold)
         position[1] = *(float *)(hero + 132) + func_002A7878_6(-0.05f, 0.05f);
         position[2] = *(float *)(hero + 816);
         speed = func_002A7878_6(0.4f, 0.6f);
-        part_spawn_drifting(position, (float *)(hero + 816), -1, speed, 5250.0f);
+        part_spawn_ripple(position, (float *)(hero + 816), -1, speed, 5250.0f);
         *(unsigned short *)(hero + 2628) = func_002A77E0_2(owner);
     }
 }

@@ -4,7 +4,7 @@ extern s32 g_lightning_beam_countdown __attribute__((sda));
 extern s32 g_lightning_beam_machine_flag __attribute__((sda));
 extern s32 g_streak_fade_end __attribute__((sda));
 extern s32 g_lightning_beam_machine_blocked __attribute__((sda));
-extern s32 math_fast_helper_a(void *a0, f32 f12);
+extern s32 fast_bsphere_check(void *a0, f32 f12);
 extern s32 FastDecTimer(void *a0);
 extern void lightning_beam_build(u8 *a0);
 extern void streak_effect_update(u8 *a0);
@@ -26,7 +26,7 @@ void lightning_beam_machine_update(u8 *moby)
     if (moby[0x20] != 0) {
         qcopy(&check_pos, moby + 0x10);
         check_pos.f[3] = *(f32 *)(vars + 0x624);
-        if (math_fast_helper_a(&check_pos, 52.0f) < 0)
+        if (fast_bsphere_check(&check_pos, 52.0f) < 0)
             return;
     }
     if (*(s32 *)(vars + 0x628) == 0)

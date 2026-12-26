@@ -6,12 +6,12 @@ typedef union { BarlowEffectQuad q; float f[4]; } BarlowEffectVector;
 extern void FastVecScale(void *, void *, float);
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, int, float, float);
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, unsigned char, void *);
 extern void part_spawn_particle_burst_l03_pal(void *, void *, void *, void *, void *, int, unsigned char);
 extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float g_barlow_emitter_pieces_a[] SDATA(D_L04_001B1830);
 extern float g_barlow_emitter_pieces_b[] SDATA(D_L04_001B1828);
 extern float g_barlow_emitter_pieces_c[] SDATA(D_L04_001B1820);
@@ -32,7 +32,7 @@ void barlow_effect_emitter_update_pal(unsigned char *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) && !*(int *)vars) moby_set_state(moby, 2, -1);
+        if (moby_get_hit(moby, 0x4010000, 0) && !*(int *)vars) moby_set_state(moby, 2, -1);
         moby[0xa8] = 255;
         break;
     case 2:
@@ -51,7 +51,7 @@ void barlow_effect_emitter_update_pal(unsigned char *moby)
         vec_local_offset_to_world(moby, &velocity, -21.5f, 0.0f, 0.0f);
         SpawnExplosion_pal(moby + 0x10, 0, 25, 20, 20, 20, 45, 1,
                      *(float *)(moby + 0x2c) * 5.0f, 20.0f, 1, 1, 0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }
@@ -63,7 +63,7 @@ typedef int Quad __attribute__((mode(TI)));
 extern u8 *g_moby_l04_pool __attribute__((sda));
 extern float g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_barlow_enemy_data_block[8] __attribute__((sda));
-extern u8 g_tether_zero_vec[];
+extern u8 g_camera_l04_position[];
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int FloatToInt(float);
 extern void MoveCtl_Init(void *);
@@ -223,11 +223,11 @@ void barlow_enemy_update_common_pal(u8 *moby)
         if (moby[0x43])
             anim_start_blended_pal(moby, 0, 0, 0);
     }
-    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_tether_zero_vec) < 24.0f) {
+    if (moby[0x31] && fast_vec_dist(moby + 0x10, g_camera_l04_position) < 24.0f) {
         moby_update_ground_check(moby);
         moby[0x6F] = 22;
     }
-    hit = (u8 *)part_find_owned_effect_slot(moby, 0x230000, 0);
+    hit = (u8 *)moby_get_hit(moby, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
         moby[0x20] = 8;
         moby[0xBC] = 4;

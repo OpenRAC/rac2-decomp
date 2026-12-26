@@ -6,7 +6,7 @@ extern int FastDecTimer(void *);
 extern void part_kill(void *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern int moby_forward_two_values_and_amount(int,int,float);
+extern int color_tween(int,int,float);
 extern void FastVecAdd(void *,void *,void *);
 extern void FastVecScale(void *,void *,float);
 extern void vec_scale_to_length(void *,void *,float);
@@ -16,7 +16,7 @@ extern int math_random_int_range(int,int);
 extern int g_game_time SDATA(D_001B1688);
 extern void *part_spawn_spark_pal(void *,void *,int,int,float,int,int,int,int,int);
 extern int g_ground_check_inhibit;
-extern void cam_compute_view_direction(void *,void *,int);
+extern void gravity_get_up_direction(void *,void *,int);
 extern void vec_transform_or_copy(void *,void *);
 
 /* Updates a spark particle: it falls, fades, and now and then spawns a smaller trailing spark (PAL: 50 Hz timings). */
@@ -33,11 +33,11 @@ void part_update_spark_pal(char *p) {
  denom=IntToFloat(*(short *)(q+24));
  f=f* *(float *)(q+28); f=f/denom;
  *(float *)(p+12)=f;
- *(int *)(p+4)=moby_forward_two_values_and_amount(*(int *)(q+20),*(int *)(q+16),IntToFloat(*(short *)(p+10))/IntToFloat(*(short *)(q+24)));
+ *(int *)(p+4)=color_tween(*(int *)(q+20),*(int *)(q+16),IntToFloat(*(short *)(p+10))/IntToFloat(*(short *)(q+24)));
  FastVecAdd(p+16,p+16,q);
  pos=p+16;
  if (g_ground_check_inhibit) {
-  cam_compute_view_direction(pos,accel,0);
+  gravity_get_up_direction(pos,accel,0);
   FastVecScale(accel,accel,*(float *)(q+12));
   FastVecAdd(q,q,accel);
  } else *(float *)(q+8)-=*(float *)(q+12);

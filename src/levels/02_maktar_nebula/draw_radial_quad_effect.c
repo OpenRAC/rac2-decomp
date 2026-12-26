@@ -2,7 +2,7 @@
 
 typedef int TI128 __attribute__((mode(TI)));
 
-extern float IntToFloat(int), math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float), FastAddRotations(float, float);
+extern float IntToFloat(int), FastCos(float), FastSin(float), FastAddRotations(float, float);
 extern float math_random_float_range(float, float), math_random_angle(void);
 extern int math_random_int_range(int, int);
 extern void *arena_get_camera_point(char *);
@@ -48,11 +48,11 @@ void DrawRadialQuadEffect(char *actor) {
     center[2]-=g_spark_center_drop;
     for (i = 0; i < g_spark_segment_count; i++) {
         qcopy(inner, center);
-        inner[0]+=g_spark_inner_radius*math_fast_sin_or_cos_a(angle);
-        inner[1]+=g_spark_inner_radius*math_fast_sin_or_cos_b(angle);
+        inner[0]+=g_spark_inner_radius*FastCos(angle);
+        inner[1]+=g_spark_inner_radius*FastSin(angle);
         qcopy(outer, center);
-        outer[0]+=g_spark_outer_radius*math_fast_sin_or_cos_a(angle);
-        outer[1]+=g_spark_outer_radius*math_fast_sin_or_cos_b(angle);
+        outer[0]+=g_spark_outer_radius*FastCos(angle);
+        outer[1]+=g_spark_outer_radius*FastSin(angle);
         FastVecSub(axis, inner, outer);
         FastVecSub(ni, inner, g_camera_l02_position);
         FastVecSub(no, outer, g_camera_l02_position);

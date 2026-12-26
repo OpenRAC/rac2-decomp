@@ -88,15 +88,15 @@ extern void STUB_printf(const char *, ...);
 extern void moby_set_state(void *, int, int);
 extern int PlacePathFollowerChainAtStart(void *);
 extern int UpdatePathFollowerChain(void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int flag_set_first_pending(void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int,
                           int, int, int, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern Moby *cam_moby_create(void *, int, int, int, void *, void *, void *, int, float, float);
 extern void part_spawn_scaled_bolts(void *, int, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Updates a path-linked hazard, its movement sound and its destruction effects. */
 void UpdatePathHazard(Moby *moby)
@@ -137,7 +137,7 @@ void UpdatePathHazard(Moby *moby)
         if (vars->path == -1 || g_path_l17_table[vars->path]->count < 2) {
             STUB_printf(g_str_hazard_debug_a, moby->oClass, moby->uid);
             STUB_printf(g_str_hazard_debug_b);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
         moby->x32 = 0x180;
@@ -181,7 +181,7 @@ void UpdatePathHazard(Moby *moby)
     case 2:
         if (g_hazard_linked_flag)
             UpdatePathFollowerChain(moby);
-        if (part_find_owned_effect_slot(moby, 0x4010000, 1))
+        if (moby_get_hit(moby, 0x4010000, 1))
             moby_set_state(moby, 5, -1);
         moby->impactSlot = 0xFF;
         break;
@@ -191,14 +191,14 @@ void UpdatePathHazard(Moby *moby)
             if (!other || other->state == 0xFE || other->state == 0xFD)
                 moby_set_state(moby, 4, -1);
         }
-        if (part_find_owned_effect_slot(moby, 0x4010000, 1))
+        if (moby_get_hit(moby, 0x4010000, 1))
             moby_set_state(moby, 5, -1);
         moby->impactSlot = 0xFF;
         break;
     case 4:
         if (flag_set_first_pending(moby))
             vars->timer = 5;
-        if (math_fast_float_d(&vars->timer))
+        if (fast_dec_word_timer(&vars->timer))
             moby_set_state(moby, 5, -1);
         break;
     case 5:
@@ -217,13 +217,13 @@ void UpdatePathHazard(Moby *moby)
             if (created)
                 created->vars->sound = 0;
             part_spawn_scaled_bolts(moby, 1, 0.0f);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             moby->updateDist = 1000000.0f;
             SpawnExplosion(moby->position, 3.0f, 0, 10, 10, 10, 10, 20, 0, 1, 0, 0, 0, 20.0f);
             part_spawn_masked_debris(moby, 31, g_effect_color_params, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             part_spawn_scaled_bolts(moby, 1, 0.0f);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         break;
     }

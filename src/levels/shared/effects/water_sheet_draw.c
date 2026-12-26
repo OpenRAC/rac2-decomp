@@ -13,7 +13,7 @@ extern void FastVecScale(void *,void *,float);
 extern int FastTweenColor(int,int,float);
 extern u64 GetEffectTextureDescriptor(int);
 extern float vec_length_xy(void *);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 typedef struct { float u, v; } UV;
 typedef struct { float x, y, z; } Pos;
 typedef struct {
@@ -49,7 +49,7 @@ extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float IntToFloat(int);
 extern void part_draw_glint_effect(int, void *, void *, void *, int);
-extern int g_game_mode __attribute__((nosda));
+extern int g_hero_current_state __attribute__((nosda));
 extern int g_current_map_index MACRO_ADDR;
 extern char g_fog_state[];
 extern int g_water_sheet_disable MACRO_ADDR;
@@ -88,7 +88,7 @@ void water_sheet_draw(char *moby) {
     float x;
     float y;
 
-    if (g_game_mode != 0x1C && g_water_sheet_disable == 0) {
+    if (g_hero_current_state != 0x1C && g_water_sheet_disable == 0) {
         ((Fog *)g_fog_state)->f228 = 255.0f;
         ((Fog *)g_fog_state)->f22C = 249.9f;
     }
@@ -217,7 +217,7 @@ void water_sheet_draw(char *moby) {
                     }
                     vertex_count += 4;
                     if (vertex_count >= 0x40) {
-                        math_trap_always();
+                        raise_kernel_trap();
                     }
                 }
                 part_draw_glint_effect(vertex_count, g_water_sheet_fade_positions, g_water_sheet_fade_colors, g_water_sheet_fade_uvs, 1);

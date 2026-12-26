@@ -31,7 +31,7 @@ typedef union {
 
 extern void * cam_moby_create(void *, int, int, int, void *, void *, void *, int, float, float);
 extern void FadeToBlack(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(int);
 extern float math_fabs(float);
 extern void FastVecAdd(void *, void *, void *);
@@ -45,7 +45,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void level_store_value_pair_us2(int, int);
 extern void level_set_dependent_value(void);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void moby_transform_joint_to_world(int, int, int);
 extern void func_002A05A8(void *);
@@ -62,7 +62,7 @@ extern void make_hit_descriptor(int, int, int, float, int);
 extern int coll_sweep_from_object(int, int, int, float, float, float, int, int, int);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
 extern void QueueMobyImpact(void *, void *);
-extern void * part_find_owned_effect_slot(void *, int, int);
+extern void * moby_get_hit(void *, int, int);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void mat_get_euler_angles(void *, void *);
 extern void part_spawn_explosion_with_sparks(void *, void *, float, float, int);
@@ -171,7 +171,7 @@ extern s32 g_space_ship_max_health MACRO_ADDR;
 extern f32 g_space_ship_speed_param MACRO_ADDR;
 extern s32 g_space_ship_boost_timer MACRO_ADDR;
 extern void * g_space_ship_pickup_slots MACRO_ADDR;
-extern unsigned char g_tether_origin[];
+extern unsigned char g_camera_l22_position[];
 extern unsigned char g_space_ship_scratch_vectors[];
 extern s128 g_spawn_point __attribute__((nosda));
 extern s8 *g_ship_path_table[];
@@ -355,11 +355,11 @@ void space_ship_update_us2(s8 *moby) {
     }
     {
         vars = M2C_FIELD(moby, void **, 0x68);
-        math_fast_float_d(&g_space_ship_boost_timer);
+        fast_dec_word_timer(&g_space_ship_boost_timer);
         if (g_space_ship_boost_timer != 0) {
             M2C_FIELD(moby, u8 *, 0xA8) = 0xFF;
         }
-        ptr_26 = part_find_owned_effect_slot(moby, 0x30000, 1);
+        ptr_26 = moby_get_hit(moby, 0x30000, 1);
         space_ship_init_and_update_us2(moby);
         if (g_space_ship_timer >= 0xC9) {
             space_ship_align_parts_at_end(moby);
@@ -639,18 +639,18 @@ void space_ship_update_us2(s8 *moby) {
                     }
                     value_48 = M2C_FIELD(moby, u16 *, 0x96);
                     if (value_48 >= 0x169U) {
-                        moby_mark_spawned(M2C_FIELD(vars, void **, 0x388));
+                        DeleteMoby(M2C_FIELD(vars, void **, 0x388));
                         M2C_FIELD(vars, void **, 0x388) = NULL;
-                        moby_mark_spawned((void *) M2C_FIELD(vars, s32 *, 0x440));
+                        DeleteMoby((void *) M2C_FIELD(vars, s32 *, 0x440));
                         M2C_FIELD(vars, s32 *, 0x440) = 0;
-                        moby_mark_spawned(M2C_FIELD(vars, void **, 0x444));
+                        DeleteMoby(M2C_FIELD(vars, void **, 0x444));
                         M2C_FIELD(vars, void **, 0x444) = NULL;
-                        moby_mark_spawned(((VarsD708 *) vars)->p448);
+                        DeleteMoby(((VarsD708 *) vars)->p448);
                         ((VarsD708 *) vars)->p448 = NULL;
                         level_store_value_pair_us2(0, 0);
                         g_space_ship_flag = 1;
                         level_set_dependent_value();
-                        moby_mark_spawned(moby);
+                        DeleteMoby(moby);
                         return;
                     } else {
                         if ((value_48 >= 0x105U) && (M2C_FIELD(moby, u16 *, 0x34) & 1) && (ptr_18 = ((VarsD708 *) vars)->p448, (((M2C_FIELD(ptr_18, u16 *, 0x34) ^ 1) & 1) != 0))) {
@@ -698,7 +698,7 @@ void space_ship_update_us2(s8 *moby) {
                         qzero_nc(&scratch[7].q);
                         mat_get_euler_angles(&workspace.pair.second, &scratch[0].q);
                         ptr_11 = (moby + 0x10);
-                        SetCamera5Pose(g_tether_origin, &scratch[0].q, 1, 0, 0);
+                        SetCamera5Pose(g_camera_l22_position, &scratch[0].q, 1, 0, 0);
                         orbit_update(moby, 0xE, 0, 4, 3, 0.6f);
                         M2C_FIELD(vars, f32 *, 0x138) = 0.01f;
                         FastVecSub(&scratch[7].q, vars + 0x3F0, ptr_11);
@@ -726,8 +726,8 @@ void space_ship_update_us2(s8 *moby) {
                         scratch[3].q = M2C_FIELD(g_space_ship_scratch_vectors, s128 *, 0x20);
                         qzero_nc(&scratch[4].q);
                         mat_get_euler_angles(&workspace.shifted.basis, &workspace.shifted.rotation);
-                        SetCamera5Pose(g_tether_origin, &scratch[0].q, 1, 0, 0);
-                        FastVecSub(&scratch[0].q, (moby + 0x10), g_tether_origin);
+                        SetCamera5Pose(g_camera_l22_position, &scratch[0].q, 1, 0, 0);
+                        FastVecSub(&scratch[0].q, (moby + 0x10), g_camera_l22_position);
                         vec_scale_to_length(&scratch[0].q, &scratch[0].q, 1.0f);
                         scratch[2].q = M2C_FIELD(moby, s128 *, 0xE0);
                         qzero_nc(&scratch[3].q);
@@ -744,26 +744,26 @@ void space_ship_update_us2(s8 *moby) {
                         scratch[6].b[9] = 1;
 
                         scratch[6].h[5] = M2C_FIELD(M2C_FIELD(ptr_27, s32 *, 0x2290), u16 *, 0xAA);
-                        coll_sweep_from_object((s32) moby, (s32) g_tether_origin, 0x90000, 10.0f, 100.0f, 0.0f, 0, 1, 0);
-                        ptr_28 = g_tether_origin + 0x240;
-                        CollLine(g_tether_origin, M2C_FIELD(vars, s32 *, 0x440) + 0x10, 0x10, 0, &workspace.collision.query);
-                        ptr_29 = g_tether_origin + 0x250;
+                        coll_sweep_from_object((s32) moby, (s32) g_camera_l22_position, 0x90000, 10.0f, 100.0f, 0.0f, 0, 1, 0);
+                        ptr_28 = g_camera_l22_position + 0x240;
+                        CollLine(g_camera_l22_position, M2C_FIELD(vars, s32 *, 0x440) + 0x10, 0x10, 0, &workspace.collision.query);
+                        ptr_29 = g_camera_l22_position + 0x250;
                         FastVecScale(&work_vec_a, M2C_FIELD(ptr_27, s32 *, 0x2290) + 0xE0, 4.0f);
                         FastVecAdd(&work_vec_a, &work_vec_a, ptr_27 + 0x80);
                         CollLine(&work_vec_a, M2C_FIELD(vars, s32 *, 0x440) + 0x10, 0x10, 0, &workspace.collision.query);
                         float_13 = g_space_ship_scale * 6.875f;
                         float_14 = -float_13;
                         FastVecScale(&work_vec_b, ptr_28, float_13);
-                        FastVecAdd(&work_vec_b, &work_vec_b, g_tether_origin);
+                        FastVecAdd(&work_vec_b, &work_vec_b, g_camera_l22_position);
                         CollLine(&work_vec_b, M2C_FIELD(vars, s32 *, 0x440) + 0x10, 0x10, 0, &workspace.collision.query);
                         FastVecScale(&work_vec_b, ptr_28, float_14);
-                        FastVecAdd(&work_vec_b, &work_vec_b, g_tether_origin);
+                        FastVecAdd(&work_vec_b, &work_vec_b, g_camera_l22_position);
                         CollLine(&work_vec_b, M2C_FIELD(vars, s32 *, 0x440) + 0x10, 0x10, 0, &workspace.collision.query);
                         FastVecScale(&work_vec_b, ptr_29, float_13);
-                        FastVecAdd(&work_vec_b, &work_vec_b, g_tether_origin);
+                        FastVecAdd(&work_vec_b, &work_vec_b, g_camera_l22_position);
                         CollLine(&work_vec_b, M2C_FIELD(vars, s32 *, 0x440) + 0x10, 0x10, 0, &workspace.collision.query);
                         FastVecScale(&work_vec_b, ptr_29, float_14);
-                        FastVecAdd(&work_vec_b, &work_vec_b, g_tether_origin);
+                        FastVecAdd(&work_vec_b, &work_vec_b, g_camera_l22_position);
                         CollLine(&work_vec_b, M2C_FIELD(vars, s32 *, 0x440) + 0x10, 0x10, 0, &workspace.collision.query);
                     } else {
                         FadeToBlack(1);
@@ -1554,7 +1554,7 @@ block_184:
                                 part_spawn_scatter(M2C_FIELD(vars, s32 *, 0x440), math_random_int_below(6), 0, g_space_ship_scatter_param);
                             }
                         } else {
-                            math_fast_float_d(&g_space_ship_blended_value);
+                            fast_dec_word_timer(&g_space_ship_blended_value);
                         }
                     }
                 }

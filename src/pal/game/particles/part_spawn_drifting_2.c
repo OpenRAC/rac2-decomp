@@ -10,7 +10,7 @@ extern int math_random_int_range(int, int);
 extern unsigned char *g_part_tex_drifting_table[];
 extern float g_drift_speed_range_low __attribute__((sda));
 extern float g_drift_speed_range_high __attribute__((sda));
-extern float g_drift_spawn_min __attribute__((sda));
+extern float g_drift_gravity_min __attribute__((sda));
 /* Spawns a drifting particle at pos with velocity that lasts life frames (PAL: scaled to
    50 Hz). */
 char *part_spawn_drifting_2_pal(char *pos, char *velocity, int life)
@@ -40,7 +40,7 @@ char *part_spawn_drifting_2_pal(char *pos, char *velocity, int life)
             float max;
             *(int *)(state + 20) = random;
             timer = ((s32)(life / 2) * 5 + 2) / 6;
-            min = g_drift_spawn_min;
+            min = g_drift_gravity_min;
             max = min + scale;
             *(int *)(state + 16) = timer;
             *(float *)(state + 28) = math_random_float_range(min, max) * 0.00040000002f;

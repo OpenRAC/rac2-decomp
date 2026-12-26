@@ -10,7 +10,7 @@ extern f32 g_sight_arc_mid __attribute__((sda));
 extern f32 g_sight_range_far __attribute__((sda));
 extern f32 g_sight_arc_far __attribute__((sda));
 extern f32 vec_distance_xy(char *, char *);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastDiffRots(f32, f32);
 
 /* Tests whether the target is close enough and inside this object's sight angle. */
@@ -32,7 +32,7 @@ alternate_range:
     arc = g_sight_arc_far;
 test_target:
     distance = vec_distance_xy(self + 0x10, target + 0x10);
-    angle = mat_fast_helper_a(*(f32 *)(target + 0x10) - *(f32 *)(self + 0x10),
+    angle = fast_arc_tan(*(f32 *)(target + 0x10) - *(f32 *)(self + 0x10),
                          *(f32 *)(target + 0x14) - *(f32 *)(self + 0x14));
     angle = FastDiffRots(*(f32 *)(self + 0xF8), angle);
     return distance < range && angle < arc;

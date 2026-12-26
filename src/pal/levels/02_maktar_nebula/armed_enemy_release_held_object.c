@@ -6,7 +6,7 @@ extern void armed_enemy_release_held_object(char *, TI128 *);
 extern void vec_random_direction(char *, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern char *part_spawn_flying_fragment_pal(char *, int, char *, char *, int, int, float *, void *, void *, float);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern char g_zero_l02_vector[] __attribute__((sda));
 
 /* When the actor is drawn and still holds its sub-object, builds a vector from 0.1 and 1/6,
@@ -25,7 +25,7 @@ void armed_enemy_release_held_object_pal(char *self, TI128 *pos) {
         part_spawn_flying_fragment_pal(self, 0x9D8, *(char **)(state + 0x2E4) + 0x10, *(char **)(state + 0x2E4) + 0xF0,
                     0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.004f);
     }
-    moby_mark_spawned(*(char **)(state + 0x2E4));
+    DeleteMoby(*(char **)(state + 0x2E4));
     *(char **)(state + 0x2E4) = 0;
 }
 

@@ -36,7 +36,7 @@ typedef struct {
 #define H(p,o) (*(short *)((char *)(p)+(o)))
 
 extern int g_race_bike_mode __attribute__((sda));
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float FastAddRotations(float,float);
 extern void FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
@@ -55,7 +55,7 @@ extern Object1006 *g_race_bike_child_moby __attribute__((sda));
 extern void func_002A05A8(void *);
 extern void func_002A0F48(void *);
 extern void anim_start_blended(void *,int,int,int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecSub(void *,void *,void *);
 extern float func_L00_002EE290(void *);
 extern void moby_update_eased_node(void *,void *,int,float,float);
@@ -109,7 +109,7 @@ void racer_update_bike_animation(char *moby,char *vars) {
     if(H(vars,0x276)>=16) anim_start_blended(obj,2,0,3);
     else anim_start_blended(obj,0,0,6);
    }
-  } else math_fast_float_d(vars+0x36c);
+  } else fast_dec_word_timer(vars+0x36c);
   if(obj->anim<2) {
    obj->animSpeed=F(vars,0x30c)*3.0f/period;
    if(F(vars,0x30c)>0.33333334f) obj->animSpeed*=3.0f;
@@ -121,7 +121,7 @@ void racer_update_bike_animation(char *moby,char *vars) {
   if(P(vars,0x3b0) && g_race_time_ticks>=121) {
    FastVecSub(v,(char *)P(vars,0x3b0)+0x10,moby+0x10);
    if(func_L00_002EE290(v)<9.0f) {
-    angle=mat_fast_helper_a(v[0],v[1]);
+    angle=fast_arc_tan(v[0],v[1]);
     angle=fast_subtract_rotations(F(moby,0xf8),angle);
     if(math_fabs(angle)<1.5707964f) {
      if(I(vars,0x3b4)<180) { I(vars,0x424)=0; F(vars,0x428)=-angle; }

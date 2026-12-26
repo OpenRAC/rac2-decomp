@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern float ApproachValue(float *, float, float);
 extern void SetDeathBits_pal(void *, int, int);
@@ -16,7 +16,7 @@ void fuse_tick_explode_pal(u8 *moby)
     u8 *vars = *(u8 **)(moby + 0x68);
     float position[4] __attribute__((aligned(16)));
     float zero = 0.0f;
-    float step = moby_update_aim_target_strength_pal(moby, part_find_owned_effect_slot(moby, 0x10000, 0));
+    float step = moby_update_aim_target_strength_pal(moby, moby_get_hit(moby, 0x10000, 0));
     u16 flags;
     ApproachValue((float *)(vars + 0x20), zero, step);
     if (*(float *)(vars + 0x20) <= zero) {

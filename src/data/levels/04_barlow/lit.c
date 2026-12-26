@@ -347,9 +347,9 @@ s32 g_spark_particle_count DATA_SECTION(D_L04_001AF3BC) = {
 #include "data_inc/D_L04_001AF3BC.inc"
 };
 
-s32 g_spark_kind_min DATA_SECTION(D_L04_001AF3C0) = 0;
+s32 g_spark_spin_speed_min DATA_SECTION(D_L04_001AF3C0) = 0;
 
-s32 g_spark_kind_max DATA_SECTION(D_L04_001AF3C4) = {
+s32 g_spark_spin_speed_max DATA_SECTION(D_L04_001AF3C4) = {
 #include "data_inc/D_L04_001AF3C4.inc"
 };
 

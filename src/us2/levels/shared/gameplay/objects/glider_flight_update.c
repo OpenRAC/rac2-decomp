@@ -85,7 +85,7 @@ extern void *g_platform_actor_ref[];
 extern int func_001163B0(void);
 extern void STUB_printf(void *, ...);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -94,8 +94,8 @@ extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void transform_vector(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void matrix_from_basis_rows(void *, void *);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
@@ -252,7 +252,7 @@ void glider_flight_update_us2(u8 *obj)
                 script_queue_keyed_request(DI(0xBC), DI(0xB8));
             }
             DI(0xB0) = 0x1E;
-        } else if (math_fast_float_d(d + 0xB0) != 0) {
+        } else if (fast_dec_word_timer(d + 0xB0) != 0) {
             snd_play_from_class_bank(6, 0, obj, 0x988);
             DI(0xB0) = 0xD2;
         }
@@ -268,7 +268,7 @@ void glider_flight_update_us2(u8 *obj)
                 DI(0x9C) = DI(0x9C) | 2;
                 set_hero_animation(0x81, 0, 15.0f);
             }
-            if (math_fast_float_d(d + 0x50) != 0) {
+            if (fast_dec_word_timer(d + 0x50) != 0) {
                 if (DI(0x9C) == 7) {
                     if (OH(0x34) & 1) {
                         OH(0x34) = OH(0x34) & 0xFFFE;
@@ -318,11 +318,11 @@ void glider_flight_update_us2(u8 *obj)
                 DI(0xAC) = snd_play_from_class_bank(1, 4, obj, 0x988);
         }
         cam_update_aim_values(d + 0xA8, obj);
-        DF(0x28) = -math_fast_sin_or_cos_b(DF(0x14)) * DF(0x54);
+        DF(0x28) = -FastSin(DF(0x14)) * DF(0x54);
         {
-            float c = DF(0x54) * math_fast_sin_or_cos_a(DF(0x14));
-            DF(0x20) = c * math_fast_sin_or_cos_a(DF(0x18));
-            DF(0x24) = c * math_fast_sin_or_cos_b(DF(0x18));
+            float c = DF(0x54) * FastCos(DF(0x14));
+            DF(0x20) = c * FastCos(DF(0x18));
+            DF(0x24) = c * FastSin(DF(0x18));
         }
         if (g_vehicle_timer_length >= DI(0x50)) {
             if (OH(0x34) & 1) {
@@ -359,7 +359,7 @@ void glider_flight_update_us2(u8 *obj)
                 DF(0x14) = fast_subtract_rotations(DF(0x14), rate);
             if (DF(0x14) < 0.0f)
                 DF(0x14) = 0.0f;
-            if (math_fast_float_d(d + 0x50) != 0) {
+            if (fast_dec_word_timer(d + 0x50) != 0) {
                 if (OB(0x43) != 2)
                     anim_start_blended(obj, 2, 0, 0xA);
                 set_hero_animation(0x82, 0, 15.0f);
@@ -476,7 +476,7 @@ void glider_flight_update_us2(u8 *obj)
     }
     case 7: {
         cam_update_aim_values(d + 0xA8, obj);
-        if (math_fast_float_d(d + 0x50) != 0) {
+        if (fast_dec_word_timer(d + 0x50) != 0) {
             DI(0x50) = g_vehicle_df50_reset;
             moby_set_state(obj, 8, -1);
         }
@@ -504,7 +504,7 @@ void glider_flight_update_us2(u8 *obj)
             DF(0x64) = 0.0f;
             moby_set_state(obj, 6, -1);
         } else {
-            math_fast_float_d(d + 0x50);
+            fast_dec_word_timer(d + 0x50);
         }
         DF(0x28) = DF(0x28) + (-g_vehicle_decel_a * 0.00027777778f);
         if (g_vehicle_active_flag != 0)
@@ -657,7 +657,7 @@ void glider_flight_update_us2(u8 *obj)
                 }
             }
         }
-        math_fast_float_d(d + 0x98);
-        math_fast_float_d(d + 0xB0);
+        fast_dec_word_timer(d + 0x98);
+        fast_dec_word_timer(d + 0xB0);
     }
 }

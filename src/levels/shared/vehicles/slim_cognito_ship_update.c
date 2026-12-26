@@ -3,7 +3,7 @@
 extern void moby_set_state(u8 *, s32, s32);
 extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
 extern f32 ApproachValue(f32 *, f32, f32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern f32 g_slim_ship_speed __attribute__((sda));
 extern f32 g_slim_ship_turn_rate __attribute__((sda));
 extern f32 g_slim_ship_accel __attribute__((sda));
@@ -25,7 +25,7 @@ void slim_cognito_ship_update(u8 *object)
                      g_slim_ship_accel * 0.01666666753590107f);
         if (*(f32 *)(object + 0x18) <= *(f32 *)(vars + 8)) {
             *(f32 *)(vars + 0x10) = 0.0f;
-            if (math_fast_float_d(vars + 0x14) != 0)
+            if (fast_dec_word_timer(vars + 0x14) != 0)
                 moby_set_state(object, 3, -1);
         }
         break;

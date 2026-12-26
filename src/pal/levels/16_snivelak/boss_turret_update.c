@@ -2,7 +2,7 @@
 
 #include "common.h"
 typedef int TI128 __attribute__((mode(TI)));
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void snivelak_sync_child(u8 *);
 extern void AttachManipulator(u8 *, s32, void *);
 extern void build_axis_rotation_quaternion(void *, s32, float);
@@ -24,7 +24,7 @@ void boss_turret_update_pal(u8 *moby)
     u8 *state;
     u8 *hero;
     state = *(u8 **)(moby + 0x68);
-    math_fast_float_d(state + 0x258);
+    fast_dec_word_timer(state + 0x258);
     if (*(u16 *)(moby + 0x96) < 0xFFFF) ++*(u16 *)(moby + 0x96);
     snivelak_sync_child(moby);
     if (!state[0x211]) AttachManipulator(moby, 7, state + 0x210);

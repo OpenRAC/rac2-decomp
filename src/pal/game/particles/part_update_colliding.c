@@ -12,7 +12,7 @@ extern void vec_transform_or_copy(void *, void *);
 extern void FastVecAdd(Vec4_BE400 *, Vec4_BE400 *, Vec4_BE400 *);
 extern int CollLine(Vec4_BE400 *, Vec4_BE400 *, int, int, int);
 extern void vec_clear_128(Vec4_BE400 *);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecScale(Vec4_BE400 *, Vec4_BE400 *, float);
 extern int FastDecTimer(short *);
 extern void part_kill(void *);
@@ -56,7 +56,7 @@ void part_update_colliding_pal(Particle_BE400 *particle)
             if (g_ground_check_inhibit) {
                 float scale;
                 direction = &correction;
-                cam_compute_view_direction((char *)collisionPosition, (char *)direction, 0);
+                gravity_get_up_direction((char *)collisionPosition, (char *)direction, 0);
                 scale = state->motion.w;
                 if (scale != 0.0f) scale = -scale;
                 else scale = 0.009072f;

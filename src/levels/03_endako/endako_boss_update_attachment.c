@@ -9,7 +9,7 @@ typedef union { u8 b[0x2600]; short h[0x1300]; int i[0x980]; float f[0x980]; voi
 extern char g_hero_state[];
 extern char *CreateMoby(int);
 extern void moby_init_child_from_parent(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void moby_update_eased_node(void *, void *, int, float, float);
 extern void value_set_and_smooth(void *, void *, int, int, float);
@@ -39,7 +39,7 @@ void endako_boss_update_attachment(char *entity) {
         (*(char **)(state + 0x2C4))[0x31] = 1;
         cur = *(char **)(state + 0x2C4);
         *(float *)(state + 0x278) = fast_subtract_rotations(
-            mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(float *)(cur + 0x10),
+            fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(float *)(cur + 0x10),
                           ((Hero *)g_hero_state)->f[0x84 / 4] - *(float *)(cur + 0x14)),
             *(float *)(entity + 0xF8));
         moby_update_eased_node(*(char **)(state + 0x2C4), state + 0x210, 0, 0.03f, 0.3f);

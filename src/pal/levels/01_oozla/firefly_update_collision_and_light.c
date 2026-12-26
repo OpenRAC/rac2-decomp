@@ -8,11 +8,11 @@ extern int weapon_select_aim_target(void *, int, void *, int, float, float);
 extern void moby_update_floor_and_ceiling_heights(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void moby_release_attack_slot(void *), moby_trigger_linked_groups(void *), moby_free_glow_light(void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 extern u8 g_dynamic_light_table[];
 extern u8 *CreateAttachedType57Effect(float, void *, unsigned int, int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float math_random_float_range(float, float);
 extern int math_random_int_range(int, int);
 
@@ -42,7 +42,7 @@ void firefly_update_collision_and_light_pal(u8 *moby)
     qcopy(sphere, moby_position);
     active = moby[0x31];
     sphere[3] = 4.0f;
-    if ((active || math_fast_helper_a(sphere, (float)S16(moby, 0x32)) != -1)
+    if ((active || fast_bsphere_check(sphere, (float)S16(moby, 0x32)) != -1)
         && (unsigned int)(moby[0x20] - 2) < 7) {
         if (S16(state, 0x202) == -1) {
             qcopy(effect_position, moby_position);
@@ -70,13 +70,13 @@ void firefly_update_collision_and_light_pal(u8 *moby)
         }
         if (S16(state, 0x202) != -1) moby_free_glow_light(moby);
     }
-    if (moby[0x20] >= 6 && math_fast_float_d((int *)(state + 0x258))) {
+    if (moby[0x20] >= 6 && fast_dec_word_timer((int *)(state + 0x258))) {
         if (F32(state, 0x24c) > 0.5f) F32(state, 0x24c) = math_random_float_range(0.0f, 0.4f);
         else F32(state, 0x24c) = math_random_float_range(0.6f, 1.0f);
         I32(state, 0x258) = ((s32)(math_random_int_range(45, 150)) * 5 + 2) / 6;
     }
     if (moby[0x20] == 8) F32(state, 0x28c) = 1.0f;
-    else if (moby[0x20] >= 6 && math_fast_float_d((int *)(state + 0x25c))) {
+    else if (moby[0x20] >= 6 && fast_dec_word_timer((int *)(state + 0x25c))) {
         if (F32(state, 0x28c) > -1.75f) F32(state, 0x28c) = math_random_float_range(0.5f, 1.1f);
         else F32(state, 0x28c) = math_random_float_range(1.6500000953674316f, 5.0f);
         I32(state, 0x25c) = ((s32)(math_random_int_range(110, 60)) * 5 + 2) / 6;

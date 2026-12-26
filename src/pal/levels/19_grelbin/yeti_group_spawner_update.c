@@ -6,7 +6,7 @@ extern u8 *g_moby_l19_array[] __attribute__((sda));
 extern s32 g_max_l19_group_index[] __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
 extern char g_moby_nibble_table[];
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern struct { u8 header[0x464]; u8 entries[0]; } g_trigger_active_table;
 extern s32 g_active_yeti_count __attribute__((sda));
 extern s32 g_max_active_yetis __attribute__((sda));
@@ -17,7 +17,7 @@ extern s32 weapon_select_aim_target(u8 *, s32, f32, f32, s32, s32);
 extern void part_spawn_masked_debris_pal(u8 *, s32, void *, s32, f32, f32, f32, f32);
 extern s32 PlayMobySound(s32, s32, u8 *);
 extern void moby_set_state(u8 *, s32, s32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 #define GROUP(off) (*(s32 *)(state + (off)))
 #define FOR_EACH_ID(p, off) \
     for (p = D_L19_001FB5A0[GROUP(off)]; \
@@ -39,7 +39,7 @@ void yeti_group_spawner_update_pal(u8 *moby)
          (g_trigger_active_table.entries[(s16)*(u16 *)(moby + 0xB2)] != 0 ||
           ((nibble = *(u8 *)(g_moby_nibble_table + (((s16) * (u16 *)(moby + 0xB2) >> 1) + (g_current_map_index << 10)))),
            (*(u16 *)(moby + 0xB2) & 1) ? ((nibble >> 4) & 7) != 0 : (nibble & 7) != 0)))) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     switch (moby[0x20]) {
@@ -148,7 +148,7 @@ void yeti_group_spawner_update_pal(u8 *moby)
             }
             if (g_active_yeti_count < g_max_active_yetis) {
                 if (count < 3) {
-                    if (math_fast_float_d(state + 0x13C))
+                    if (fast_dec_word_timer(state + 0x13C))
                         moby_set_state(moby, 3, -1);
                 }
             }

@@ -6,7 +6,7 @@ extern char *g_path_l17_table[];
 extern float g_platform_move_speed __attribute__((sda));
 extern int IsPointInCuboid(void *, int);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 typedef struct {
     char pad[0x90];
     float cooldown;
@@ -49,12 +49,12 @@ void ride_platform_select_entry_pal(char *self) {
             if (data->targets[i] != -1) {
                 target = g_path_l17_table[data->targets[i]];
                 qcopy(self + 0x10, target + 0x10);
-                *(float *)(self + 0xF8) = mat_fast_helper_a(*(float *)(target + 0x20) - *(float *)(self + 0x10), *(float *)(target + 0x24) - *(float *)(self + 0x14));
+                *(float *)(self + 0xF8) = fast_arc_tan(*(float *)(target + 0x20) - *(float *)(self + 0x10), *(float *)(target + 0x24) - *(float *)(self + 0x14));
             } else if (data->fallback[i] != -1) {
                 if (vec_distance_xy(self + 0x10, g_path_l17_table[data->fallback[i]] + 0x10) > 2.0f) {
                     target = g_path_l17_table[data->fallback[i]];
                     qcopy(self + 0x10, target + 0x10);
-                    *(float *)(self + 0xF8) = mat_fast_helper_a(*(float *)(target + 0x20) - *(float *)(self + 0x10), *(float *)(target + 0x24) - *(float *)(self + 0x14));
+                    *(float *)(self + 0xF8) = fast_arc_tan(*(float *)(target + 0x20) - *(float *)(self + 0x10), *(float *)(target + 0x24) - *(float *)(self + 0x14));
                 }
             }
             moby->choice = i;

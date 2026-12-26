@@ -18,7 +18,7 @@ extern float g_ring_blue_min __attribute__((sda)), g_ring_blue_max __attribute__
 extern float g_ring_speed_min_divisor __attribute__((sda)), g_ring_rise_min_divisor __attribute__((sda));
 extern float g_ring_boost_scale __attribute__((sda)), g_ring_height_offset __attribute__((sda));
 extern int GetCollHitMaterial(void), func_001163B0(void);
-extern float math_random_float_range(float, float), math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float math_random_float_range(float, float), FastCos(float), FastSin(float);
 extern float FastVecLength(void *);
 extern void matrix_mul_vec3(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -48,9 +48,9 @@ void part_spawn_ring_pal(char *object, void *position, int count,
     if (count > 0) {
         n = count;
         do {
-        frame.offset.f[0] = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f))
+        frame.offset.f[0] = FastCos(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f))
             * math_random_float_range(inner_radius, outer_radius);
-        component = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+        component = FastSin(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
         component *= math_random_float_range(inner_radius, outer_radius);
         frame.offset.f[1] = component;
         frame.offset.f[2] = 0.0f;

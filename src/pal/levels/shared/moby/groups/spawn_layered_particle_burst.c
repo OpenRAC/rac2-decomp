@@ -30,7 +30,7 @@ extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern char *part_spawn_spinning_spark_pal(void *, float, float, float, int, void *, float, unsigned int, int);
 extern void FastVecSub(void *, void *, void *);
-extern char *part_spawn_burst_pal(void *, void *, unsigned int, int, int, int, float, float, float, float, float);
+extern char *part_spawn_cloud_pal(void *, void *, unsigned int, int, int, int, float, float, float, float, float);
 extern float math_fabs(float);
 extern void math_build_axis_angle_quat(void *, int, float);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
@@ -88,7 +88,7 @@ void SpawnLayeredParticleBurst_pal(void *owner, void *position)
         jitter[2] = origin[2] + math_random_signed_float_range(0.0f, 0.6f);
         size = math_random_float_range(0.2f, 1.75f) * 210000.0f;
         FastVecSub(jitter, jitter, velocity);
-        part_spawn_burst_pal(jitter, velocity, 5, 0x7F, 0x404040, spin,
+        part_spawn_cloud_pal(jitter, velocity, 5, 0x7F, 0x404040, spin,
                       size, 500.0f, 0.95f, 0.0f, 0.0f);
         if (math_fabs(angle) > 0.00001f) {
             math_build_axis_angle_quat(rotation, (int)g_hero_state.axis, angle);

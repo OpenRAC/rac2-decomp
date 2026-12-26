@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/floating_dust.h"
 #include "vector_math.h"
 
@@ -50,7 +51,7 @@ void part_update_floating_dust(Particle *particle)
 
     if (g_game_time % 10 == 0) {
         dust->sway_angle = FastAddRotations(dust->sway_angle, 1.0f);
-        amount = math_fast_sin_or_cos_b(dust->sway_angle);
+        amount = FastSin(dust->sway_angle);
         vec_scale_to_length(push, g_active_camera, amount * 0.0075f);
         FastVecAdd(dust->velocity, dust->velocity, push);
     }

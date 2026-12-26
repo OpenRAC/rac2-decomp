@@ -70,7 +70,7 @@ extern float g_ground_l01_height;
 extern void lerp_vector(void *, void *, void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern void euler_rotation_basis(void *, void *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern void vec_clamp_length(void *, float);
@@ -188,7 +188,7 @@ extern int GetCollHitMaterial(void);
 
 extern float cam_get_view_space_angle(void *);
 
-extern char g_level_origin_vec[];
+extern char g_camera_l01_position[];
 
 extern char g_hero_position[];
 
@@ -216,7 +216,7 @@ extern void func_002E3470(void *a0, void *a1, void *a2);
 
 extern float FastAddRotations(float f12, float f13);
 
-extern float math_fast_sin_or_cos_b(float f12);
+extern float FastSin(float f12);
 
 extern int FastTweenColor(int a0, int a1, float f12);
 
@@ -1008,7 +1008,7 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
         if (state->gain != 0) {
             gain = state->gain;
         }
-        vec_fast_normalize_helper(&delta, &delta, gain);
+        vec_set_length_xy(&delta, &delta, gain);
         FastVecAdd(&delta, &delta, &motionHero.position);
         vec_scale_to_length(&turn, &motionHero.motion, gain);
         FastVecAdd(&turn, &turn, &motionHero.position);
@@ -1076,7 +1076,7 @@ void pushable_moby_update(char *moby, MotionState *state, int path, float height
         qcopy(&delta, moby + 0x10);
         delta.v[2] += 0.25f;
         euler_rotation_basis(matrix, &turn);
-        vec_fast_normalize_helper(&start, state, radius);
+        vec_set_length_xy(&start, state, radius);
         for (i = 0; i < 8; i++) {
             matrix_mul_vec3(&start, &start, matrix);
             FastVecAdd(&samples[i], moby + 0x10, &start);
@@ -1174,7 +1174,7 @@ fail:
 
 /* Returns the color a sine wave at the given phase picks between the two colors. */
 int PulseColor(int color_a, int color_b, float phase) {
-    float wave = math_fast_sin_or_cos_b(phase);
+    float wave = FastSin(phase);
     return FastTweenColor(color_a, color_b, wave * 0.5f + 0.5f);
 }
 
@@ -1192,7 +1192,7 @@ void glow_flicker_update(void *moby, float *phase, int active) {
 
     wave = FastAddRotations(*phase, 0.14544412f);
     *phase = wave;
-    wave = math_fast_sin_or_cos_b(wave);
+    wave = FastSin(wave);
     color = FastTweenColor(0x8000C020, 0x80008000, (wave + 0.5f) * 0.5f);
     if (math_random_float_range(0.0f, 1.0f) < 0.05f)
         color = FastTweenColor(color, 0x8080FFFF, 0.3f);
@@ -1722,7 +1722,7 @@ void UpdateSpatialTrigger(char *moby)
     settings = *(SpatialTriggerSettings **)(moby + 0x68);
     *(unsigned char *)(moby + 0x30) = 0xFF;
     if (settings->switches[2])
-        qcopy(&test_point, g_level_origin_vec);
+        qcopy(&test_point, g_camera_l01_position);
     else
         qcopy(&test_point, g_hero_position);
     /* 0 tests the area, 1 forces inside, anything else forces outside. */

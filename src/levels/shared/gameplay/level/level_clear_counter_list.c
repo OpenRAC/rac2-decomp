@@ -100,7 +100,7 @@ typedef struct {
     short index;
     unsigned char end, joint, type, copy_matrix, period, phase;
 } AttachedTransformEntry;
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_copy_helper_b(void *, void *, void *);
@@ -124,7 +124,7 @@ void moby_update_attached_transforms(char *parent, AttachedTransformEntry *entri
     float width_scale, height_scale;
     int packed_width, packed_height, active;
     if (!entries->end) return;
-    if (entries->copy_matrix) mem_fast_helper_c(matrix, parent + 0xC0, 48);
+    if (entries->copy_matrix) FastMemCopy(matrix, parent + 0xC0, 48);
     else euler_rotation_basis(matrix, parent + 0xF0);
     qcopy_nc(matrix + 48, parent + 0x10);
     *(int *)(matrix + 60) = 0;

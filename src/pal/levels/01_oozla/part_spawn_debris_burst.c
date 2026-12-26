@@ -26,7 +26,7 @@ extern f32 g_debris_second_accel_w __attribute__((sda));
 extern f32 g_debris_second_angle_spread_a __attribute__((sda));
 extern f32 g_debris_second_angle_spread_b __attribute__((sda));
 extern s32 g_debris_count_b __attribute__((sda));
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 vec_length_xy(void *);
 extern f32 math_random_float_range(f32, f32);
 extern f32 FastAddRotations(f32, f32);
@@ -47,8 +47,8 @@ void part_spawn_debris_burst_pal(u8 *moby) {
     f32 *dest;
     vel[3]=g_debris_vel_w;
     accel[3]=g_debris_accel_w;
-    yaw=mat_fast_helper_a(*(f32 *)state,*(f32 *)(state+4));
-    pitch=-mat_fast_helper_a(vec_length_xy(state),*(f32 *)(state+8));
+    yaw=fast_arc_tan(*(f32 *)state,*(f32 *)(state+4));
+    pitch=-fast_arc_tan(vec_length_xy(state),*(f32 *)(state+8));
     for(i=0;i<g_debris_count_a;i++) {
         dest=pos;
         position=moby+0x10;

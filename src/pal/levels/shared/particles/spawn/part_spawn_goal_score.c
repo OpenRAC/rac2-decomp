@@ -9,9 +9,9 @@ extern void FastVecAdd(void *, void *, void *);
 extern void *part_spawn_hero_relative(void *, void *, unsigned int, int, int, int, float);
 extern int g_goal_score_particle_count SDATA(D_L00_001AEE68);
 extern float g_goal_score_speed_min SDATA(D_L00_001AEE70);
-extern unsigned int g_goal_score_particle_type SDATA(D_L00_001AEE6C);
+extern unsigned int g_goal_score_particle_color SDATA(D_L00_001AEE6C);
 extern float g_goal_score_speed_max;
-extern float g_goal_score_spawn_float;
+extern float g_goal_score_particle_size;
 extern int g_goal_score_state_min;
 extern int g_goal_score_state_max;
 
@@ -29,7 +29,7 @@ void part_spawn_goal_score_pal(void *unused, void *source)
         vec_random_direction(second, g_goal_score_speed_min * scale, g_goal_score_speed_max * scale);
         state = (unsigned char)(((int)(math_random_int_range(g_goal_score_state_min, g_goal_score_state_max)) * 5 + 2) / 6);
         random = (unsigned char)math_random_int_below(255);
-        part_spawn_hero_relative(buffer, second, g_goal_score_particle_type, state, random, 0, g_goal_score_spawn_float);
+        part_spawn_hero_relative(buffer, second, g_goal_score_particle_color, state, random, 0, g_goal_score_particle_size);
     }
 }
 

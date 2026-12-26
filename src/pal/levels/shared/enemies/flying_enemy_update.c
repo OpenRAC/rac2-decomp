@@ -20,7 +20,7 @@ extern void moby_check_player_in_view_and_range(u8 *, int, float);
 extern void lightning_object_update_state_pal(void *);
 extern int moby_can_take_next_step(char *);
 extern void follower_start_wander_pal(char *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void part_l10_spawn_tail_trail_marks_pal(u8 *);
 extern int coll_process_hit(void *, int, void *, int, float);
 extern int snd_play_from_class_bank(int, int, char *, int);
@@ -61,7 +61,7 @@ void flying_l10_enemy_update_pal(u8 *self) {
             }
             if (motion->f108 && motion->f104) lightning_object_update_state_pal(self);
             if (moby_can_take_next_step((char *)self)) follower_start_wander_pal((char *)self);
-            math_fast_float_d(state + 0x268);
+            fast_dec_word_timer(state + 0x268);
             part_l10_spawn_tail_trail_marks_pal(self);
         }
         break;
@@ -92,7 +92,7 @@ void flying_l10_enemy_update_pal(u8 *self) {
         }
         if (motion->f104) lightning_object_update_state_pal(self);
         if (moby_can_take_next_step((char *)self)) follower_start_wander_pal((char *)self);
-        math_fast_float_d(state + 0x268);
+        fast_dec_word_timer(state + 0x268);
         part_l10_spawn_tail_trail_marks_pal(self);
         break;
     }

@@ -20,7 +20,7 @@ extern void moby_set_state(unsigned char *, unsigned char, int);
 extern void math_store_angle_update_result(char *, float *, int, int, float);
 extern float vec_distance_xy(void *, void *);
 extern float math_fabs(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern int TryClaimNotice(int, int, int);
 extern int request_begin_slot(int, int, int, int, unsigned char *);
@@ -46,7 +46,7 @@ void interact_prompt_update(unsigned char *moby)
             math_fabs(((PlayerView *)g_hero_state)->position.z - *(float *)(moby + 0x18)) > 0.7f)
             permitted = 0;
         if (FastDiffRots(((PlayerView *)g_hero_state)->heading,
-              mat_fast_helper_a(*(float *)(moby + 0x10) - ((PlayerView *)g_hero_state)->position.x,
+              fast_arc_tan(*(float *)(moby + 0x10) - ((PlayerView *)g_hero_state)->position.x,
                             *(float *)(moby + 0x14) - ((PlayerView *)g_hero_state)->position.y)) > 1.5707965f)
             permitted = 0;
         if (((PlayerView *)g_hero_state)->mode == 0x1c || ((PlayerView *)g_hero_state)->mode == 0x31) permitted = 0;

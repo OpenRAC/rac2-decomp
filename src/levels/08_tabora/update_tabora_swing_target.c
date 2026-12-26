@@ -3,8 +3,8 @@
 extern s32 coll_test_point_against_shapes(void *, s32, s32, s32, s32);
 extern s32 func_001163B0(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern char *g_moby_array[] MACRO_ADDR;
 extern char g_hero_position[];
@@ -29,8 +29,8 @@ void UpdateTaboraSwingTarget(char *obj)
             lo = -3.1415927f;
             hi = 3.1415927f;
             r = 3.0f;
-            *(float *)(vars + 0x180) = math_fast_sin_or_cos_a(math_random_float_range(lo, hi)) * r;
-            c = math_fast_sin_or_cos_b(math_random_float_range(lo, hi));
+            *(float *)(vars + 0x180) = FastCos(math_random_float_range(lo, hi)) * r;
+            c = FastSin(math_random_float_range(lo, hi));
             anchor = g_moby_array[0] + (*(s32 *)(vars + 0x1E8) << 8) + 0x10;
             *(float *)(vars + 0x184) = c * r;
             *(float *)(vars + 0x188) = 0.0f;

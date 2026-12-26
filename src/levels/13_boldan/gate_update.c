@@ -1,5 +1,5 @@
 #include "common.h"
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int hero_is_current_selected_id(void *);
 extern int IsPointInCuboid(void *,int);
 extern int hero_l13_set_move_state(int,int);
@@ -10,7 +10,7 @@ extern char g_hero_position[];
 /* Gate that swings open when the player triggers it, stays open while the player is near, and closes again when the player leaves. */
 void gate_l13_update(char *moby) {
     char *vars=*(char **)(moby+0x68);
-    if (!vars) { moby_mark_spawned(moby); return; }
+    if (!vars) { DeleteMoby(moby); return; }
     switch (*(u8 *)(moby+0x20)) {
     case 0:
         *(int *)(vars+0xC)=0;

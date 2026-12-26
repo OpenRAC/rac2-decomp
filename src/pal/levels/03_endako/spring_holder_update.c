@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern void moby_set_state(char *, s32, s32);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern s32 PlayMobySound(s32, s32, char *);
 extern void FastVecSub(char *, char *, char *);
 extern f32 FastVecLength(char *);
@@ -62,7 +62,7 @@ void spring_holder_update_pal(char *moby)
         qcopy(buf + 0x10, moby + 0x10);
         *(f32 *)(buf + 0x18) += 1.0f;
         if (!CollLine(buf + 0x10, buf, 0, moby, 0)) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         *(f32 *)(vars + 0xF4) = g_collision_hit_height[0];

@@ -8,7 +8,7 @@ typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern void moby_set_state(void *,int,int);
 extern int PlayMobySound(int,int,void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void matrix_mul_vec3(void *,void *,void *);
 extern float g_sweeper_bot_speed_fast __attribute__((sda));
 extern float g_sweeper_bot_speed_slow __attribute__((sda));
@@ -52,7 +52,7 @@ void sweeper_bot_update_core(u8 *moby) {
         vars[0x48]=FloatToInt(20);
         vars[0x4a]=FloatToInt(6);
         if(*(int *)(vars+0x290)==-1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         { s32 initial_mode = 3;
@@ -113,7 +113,7 @@ void sweeper_bot_update_core(u8 *moby) {
         PlayMobySound(2,0,moby);
         sweeper_bot_mark_stream(moby);
         SetDeathBits(moby,0,3);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if(moby[0x31] && fast_vec_dist(moby+0x10,g_camera_pose_buffer)<24) {

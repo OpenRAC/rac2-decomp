@@ -5,7 +5,7 @@ extern int g_boss_part_age_counter __attribute__((sda));
 extern unsigned char g_game_flag_table[];
 extern void level_store_value_pair(int, int);
 extern void level_set_dependent_value(void);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Releases the five slot objects and the level object, then raises three flags. The flags are
  * written through a pointer set after the calls, as retail's `lui`/`addiu` base with the 0x88 and
@@ -18,7 +18,7 @@ void mothership_destroy_parts_pal(void) {
 
     for (i = 4; i >= 0; i--) {
         if (*part_slot != 0) {
-            moby_mark_spawned(*part_slot);
+            DeleteMoby(*part_slot);
             *part_slot = 0;
         }
         part_slot++;
@@ -26,7 +26,7 @@ void mothership_destroy_parts_pal(void) {
     if (g_mothership_boss_moby != 0) {
         level_store_value_pair(0, 0);
         level_set_dependent_value();
-        moby_mark_spawned(g_mothership_boss_moby);
+        DeleteMoby(g_mothership_boss_moby);
         g_mothership_boss_moby = 0;
     }
     flags = g_game_flag_table;

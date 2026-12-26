@@ -9,10 +9,10 @@ extern float g_breakable_alpha_check_a __attribute__((sda));
 extern float g_breakable_alpha_check_b __attribute__((sda));
 extern s32 g_breakable_active_limit __attribute__((sda));
 extern char g_zero_l01_vector[] NOT_SDA;
-extern s32 math_fast_float_d(char *);
-extern void moby_mark_spawned(char *);
+extern s32 fast_dec_word_timer(char *);
+extern void DeleteMoby(char *);
 extern void moby_set_state(char *, s32, s32);
-extern void *part_find_owned_effect_slot(char *, s32, s32);
+extern void *moby_get_hit(char *, s32, s32);
 extern void part_spawn_masked_debris_pal(char *, s32, char *, float, float, float, float, s32);
 extern s32 flag_set_first_pending(char *);
 extern int PlayMobySound(s32, s32, char *);
@@ -31,7 +31,7 @@ void breakable_object_update_basic_pal(char *moby)
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
+        if (moby_get_hit(moby, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
             g_oozla_intro_timer = D_L01_001AEC38_1 - 1;
             moby_set_state(moby, 2, -1);
         }
@@ -58,9 +58,9 @@ void breakable_object_update_basic_pal(char *moby)
             *(int *)(vars + 4) = 0x64;
             D_L01_001B3468_1 = count + 1;
         }
-        if (math_fast_float_d(vars + 4) != 0) {
+        if (fast_dec_word_timer(vars + 4) != 0) {
             g_breakable_count = g_breakable_count - 1;
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         return;
     }

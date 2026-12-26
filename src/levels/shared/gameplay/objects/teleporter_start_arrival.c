@@ -1,5 +1,5 @@
 #include "common.h"
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 extern void FadeToBlack(int), hero_reset_for_area_start(int), hero_reset_position_and_direction(void *, void *, int, int);
@@ -23,8 +23,8 @@ extern TransitionPlayerState g_hero_state;
 void teleporter_start_arrival(unsigned char *moby) {
     float arrive_pos[4], arrive_rot[4], cam_pos[4], cam_rot[4];
     char *vars = *(char **)(moby + 0x68);
-    arrive_pos[0] = math_fast_sin_or_cos_a(*(float *)(vars + 0x1C))*2.5f;
-    arrive_pos[1] = math_fast_sin_or_cos_b(*(float *)(vars + 0x1C))*2.5f;
+    arrive_pos[0] = FastCos(*(float *)(vars + 0x1C))*2.5f;
+    arrive_pos[1] = FastSin(*(float *)(vars + 0x1C))*2.5f;
     arrive_pos[2] = 0;
     FastVecAdd(arrive_pos, arrive_pos, vars + 0x10);
     vec_clear_128(arrive_rot);
@@ -33,11 +33,11 @@ void teleporter_start_arrival(unsigned char *moby) {
     if (g_hero_state.state == 3) hero_reset_for_area_start(0);
     hero_reset_position_and_direction(arrive_pos, arrive_rot, 0x6F, 0);
     PlayMobySound(0, 0, moby);
-    cam_pos[0] = math_fast_sin_or_cos_a(*(float *)(vars + 0x1C))*1.25f;
-    cam_pos[1] = math_fast_sin_or_cos_b(*(float *)(vars + 0x1C))*1.25f;
+    cam_pos[0] = FastCos(*(float *)(vars + 0x1C))*1.25f;
+    cam_pos[1] = FastSin(*(float *)(vars + 0x1C))*1.25f;
     cam_pos[2] = 0;
-    cam_pos[0] += math_fast_sin_or_cos_a(FastAddRotations(*(float *)(vars + 0x1C), 1.5707964897155762f))*4.0f;
-    cam_pos[1] += math_fast_sin_or_cos_b(FastAddRotations(*(float *)(vars + 0x1C), 1.5707964897155762f))*4.0f;
+    cam_pos[0] += FastCos(FastAddRotations(*(float *)(vars + 0x1C), 1.5707964897155762f))*4.0f;
+    cam_pos[1] += FastSin(FastAddRotations(*(float *)(vars + 0x1C), 1.5707964897155762f))*4.0f;
     FastVecAdd(cam_pos, cam_pos, vars + 0x10);
     cam_pos[2] += 1;
     vec_clear_128(cam_rot);

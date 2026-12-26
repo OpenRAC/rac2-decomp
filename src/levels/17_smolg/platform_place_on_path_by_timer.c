@@ -8,7 +8,7 @@ extern void FastVecAdd(float *, float *, float *);
 
 extern void FastVecScale(float *, float *, float);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
 extern float IntToFloat(s32);
 
@@ -34,7 +34,7 @@ void platform_place_on_path_by_timer(char *object_in, char *path_in, char *old_p
     value = *(f32 *)(vars + 0xA8);
     value = value * 3.1415929f;
     value = value / (g_anchor_move_seconds * 60.0f);
-    wave = math_fast_sin_or_cos_a(value);
+    wave = FastCos(value);
     ease = 1.0f - wave;
     ease = ease * 0.5f;
     wave = IntToFloat(*(s32 *)path - 1);

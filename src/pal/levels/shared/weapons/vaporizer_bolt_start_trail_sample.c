@@ -29,13 +29,13 @@ typedef struct {
     Source *source;     /* 0x68 */
 } Actor;
 
-extern int g_game_mode __attribute__((nosda));
+extern int g_hero_current_state __attribute__((nosda));
 extern int g_hero_locked_flag MACRO_ADDR;
 extern int g_vaporizer_trail_sample_count __attribute__((sda));
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
 extern void vec_scale_to_length(void *, void *, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecCross(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 
@@ -47,14 +47,14 @@ void vaporizer_bolt_start_trail_sample_pal(Actor *self)
     char *base;
 
     source = self->source;
-    if (g_game_mode == 0x1D) return;
+    if (g_hero_current_state == 0x1D) return;
     base = level_get_slot_body(0xC04, source->id);
     slots = (Slot *)(base + *level_get_slot_header(0xC04, source->id));
     vec_scale_to_length(&m, source, 1.0f);
     dir.q = 0;
     dir.f[2] = 1.0f;
     dir.f[3] = 1.0f;
-    if (g_hero_locked_flag) cam_compute_view_direction(&self->pos, &dir, 1);
+    if (g_hero_locked_flag) gravity_get_up_direction(&self->pos, &dir, 1);
     FastVecCross(&tmp, &m, &dir);
     vec_scale_to_length(&tmp, &tmp, 1.0f);
     FastVecCross(&slots[source->index].d, &tmp, &m);

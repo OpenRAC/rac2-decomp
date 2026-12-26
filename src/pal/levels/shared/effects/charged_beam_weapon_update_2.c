@@ -37,7 +37,7 @@ typedef struct {
 extern BeamOscillator g_beam_oscillator_table[4];
 typedef struct { char prefix[0x54]; float rate; char tail[0x88]; } WeaponEntry;
 extern WeaponEntry g_weapon_l00_table[];
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void AttachManipulator(u8 *, u32, u8 *);
 extern int AcquireEntitySlot(void *, int, void *);
@@ -47,7 +47,7 @@ extern void vec_clear_128(VectorBits *);
 extern s32 SetHeroMoveState_pal(int, int);
 extern int get_ammo(int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_float_timer(void *);
 extern int effect_is_count_two(void);
 extern int weapon_spend_ammo(int, int);
 extern int PlayMobySound(int, int, char *);
@@ -57,7 +57,7 @@ extern void vec_compute_object_to_target(char *, char *, char *, float);
 extern void *effect_spawn_moby_pal(char *, char *, char *, char *);
 extern void weapon_draw_beam_network_pal(void *);
 extern void ref_L00_003A0F30_00(void (*)(void *), void *);
-extern float FastAddRotations(float, float), math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float);
+extern float FastAddRotations(float, float), FastSin(float), FastCos(float);
 
 /* Initialize the beam oscillators and update the weapon's charge cycle. */
 void charged_l01_beam_weapon_update_pal(char *moby)
@@ -66,7 +66,7 @@ void charged_l01_beam_weapon_update_pal(char *moby)
     char *state = *(char **)(moby + 0x68);
     int ready = 1;
     if (g_hero_state.mode == 29) {
-        if (math_fast_float_d(&g_hero_state.input_timer) == 0)
+        if (fast_dec_word_timer(&g_hero_state.input_timer) == 0)
             ready = 0;
     }
     else
@@ -126,7 +126,7 @@ void charged_l01_beam_weapon_update_pal(char *moby)
             color = 0x600FFF0F;
         hud_add_moby_marker(moby, color, 0, 0x26, -1, 4, 1.0f, 0.0f, 90.0f);
     }
-    if (vec_fast_helper_b(state) && ready && !g_hero_state.blocked && (g_pad_state[0x68] & g_hero_state.buttons) &&
+    if (fast_dec_float_timer(state) && ready && !g_hero_state.blocked && (g_pad_state[0x68] & g_hero_state.buttons) &&
         !effect_is_count_two() && g_hero_state.input_ticks > 18) {
         if (weapon_spend_ammo(-1, 1)) {
             g_charged_beam_state.mode = 1;
@@ -210,8 +210,8 @@ update_charge:
     if (*(unsigned char *)(moby + 0x31))
         ref_L00_003A0F30_00(weapon_draw_beam_network_pal, moby);
     *(float *)(state + 0x10) = FastAddRotations(*(float *)(state + 0x10), *(float *)(state + 0xC) * 0.37699118f);
-    *(float *)(state + 0x30) = math_fast_sin_or_cos_b(*(float *)(state + 0x10) * 0.5f);
-    *(float *)(state + 0x3C) = math_fast_sin_or_cos_a(*(float *)(state + 0x10) * 0.5f);
+    *(float *)(state + 0x30) = FastSin(*(float *)(state + 0x10) * 0.5f);
+    *(float *)(state + 0x3C) = FastCos(*(float *)(state + 0x10) * 0.5f);
     }
     }
 }

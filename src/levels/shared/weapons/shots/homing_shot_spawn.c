@@ -17,7 +17,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern char *moby_get_private_value_0(void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_add_transformed_or_copy(void *, void *, void *);
 extern void moby_pulse_axis_scale(void *);
 extern int FloatToInt(float);
@@ -63,7 +63,7 @@ char *homing_l00_shot_spawn(char *position, char *source, char *target)
                     qcopy(&scratch_a,target+0x10);
                     info=moby_get_private_value_0(target);
                     if(info) {
-                        cam_compute_view_direction(target+0x10,&scratch_b,1);
+                        gravity_get_up_direction(target+0x10,&scratch_b,1);
                         FastVecScale((char *)&scratch_b,(char *)&scratch_b,*(float *)(info+0x10));
                         FastVecAdd(&scratch_a,&scratch_a,&scratch_b);
                     }

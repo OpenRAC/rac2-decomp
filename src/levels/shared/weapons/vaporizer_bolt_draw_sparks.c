@@ -14,7 +14,7 @@ extern float g_vaporizer_spark_blend_scale __attribute__((sda));
 extern int g_vaporizer_spark_color_end __attribute__((sda));
 extern int g_vaporizer_spark_color_start __attribute__((sda));
 extern int g_hero_locked_flag;
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 extern Vector g_camera_l00_position;
 extern Vector g_billboard_corner_table[4];
 extern char *level_get_slot_body(int, int);
@@ -22,8 +22,8 @@ extern char *level_get_slot_header(int, int);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float math_fabs(float);
 extern int FastTweenColor(int, int, float);
 extern float FastAddRotations(float, float);
@@ -31,7 +31,7 @@ extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void transform_vector(void *, void *, void *);
 extern void draw_world_quad(void *, void *, int);
 
@@ -55,7 +55,7 @@ void vaporizer_bolt_draw_sparks(char *object)
     up.f.z = 1.0f;
     up.f.w = 1.0f;
     alpha = IntToFloat(g_vaporizer_spark_alpha);
-    if (g_game_mode == 29)
+    if (g_hero_current_state == 29)
         alpha *= 0.5f;
     gfx_init_quad_packet_state(&packet, 0x36, 0, 0x80);
     packet.uv[0] = 0.0f;
@@ -73,7 +73,7 @@ void vaporizer_bolt_draw_sparks(char *object)
             t = (float)particle->age * particle->rate;
             alphaByte = FloatToInt(alpha * t) << 24;
             blend = math_wrap_angle_to_pi(t * 3.1415927f * g_vaporizer_spark_blend_scale);
-            blend = math_fabs(math_fast_sin_or_cos_b(blend));
+            blend = math_fabs(FastSin(blend));
             color = alphaByte | FastTweenColor(g_vaporizer_spark_color_start, g_vaporizer_spark_color_end, blend);
             packet.colors[3] = color;
             packet.colors[2] = color;
@@ -82,15 +82,15 @@ void vaporizer_bolt_draw_sparks(char *object)
             width = particle->widthStart + (particle->widthEnd - particle->widthStart) * t;
             height = particle->heightStart + (particle->heightEnd - particle->heightStart) * t;
             particle->phase = FastAddRotations(particle->phase, particle->step);
-            phaseCos = math_fast_sin_or_cos_a(particle->phase);
+            phaseCos = FastCos(particle->phase);
             pulseX = particle->widthModulation * width * phaseCos;
-            phaseSin = math_fast_sin_or_cos_b(particle->phase);
+            phaseSin = FastSin(particle->phase);
             pulseY = particle->heightModulation * height * phaseSin;
             matrix[3].q = particle->position.q;
             FastVecSub(&matrix[0], &g_camera_l00_position, &matrix[3]);
             vec_scale_to_length(&matrix[0], &matrix[0], 1.0f);
             if (g_hero_locked_flag != 0)
-                cam_compute_view_direction((char *)&matrix[3], (char *)&up, 1);
+                gravity_get_up_direction((char *)&matrix[3], (char *)&up, 1);
             sizeX = width + pulseX;
             height = height + pulseY;
             FastVecCross(&matrix[1], &matrix[0], &up);
@@ -100,8 +100,8 @@ void vaporizer_bolt_draw_sparks(char *object)
             matrix[2].f.w = zero;
             matrix[1].f.w = zero;
             matrix[0].f.w = zero;
-            rotationCos = math_fast_sin_or_cos_a(particle->angle);
-            rotationSin = math_fast_sin_or_cos_b(particle->angle);
+            rotationCos = FastCos(particle->angle);
+            rotationSin = FastSin(particle->angle);
             for (j = 0; j < 4; j++) {
                 point.f.y = g_billboard_corner_table[j].f.y * sizeX;
                 point.f.x = g_billboard_corner_table[j].f.x;

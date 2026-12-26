@@ -21,7 +21,7 @@ extern u8 g_hero_position[];
 extern u8 g_hero_state[];
 extern float math_random_angle(void);
 extern void moby_init_randomized_vars_pal(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern void gold_bolt_glow_rings_update_pal(void *);
 extern int math_random_int_below(int);
@@ -30,12 +30,12 @@ extern float fast_vec_dist(void *, void *);
 extern void value_set_entry_by_index_pal(int, int);
 extern int MemcardSave(int, int);
 extern int PlayMobySound(int, int, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void cam_blend_moby_update(void *);
 extern void gold_bolt_update_pal(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void set_hero_animation_pal(int, int, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
 extern void cam_set_mode_state(int);
 typedef union { float f[0x40]; int i[0x40]; s16 h[0x80]; u16 uh[0x80]; } Fields;
@@ -49,7 +49,7 @@ void spinning_collectible_update_pal(u8 *actor)
     switch (actor[0x20]) {
     case 0:
         if (((Fields *)state)->i[0] == -1 || g_level_progress_flags[((Fields *)state)->i[0] + (D_001A79F0_gp << 2)] != 0) {
-            moby_mark_spawned(actor);
+            DeleteMoby(actor);
             return;
         }
         qcopy(state + 0x10, actor + 0x10);
@@ -69,7 +69,7 @@ void spinning_collectible_update_pal(u8 *actor)
     case 1:
         ((Fields *)actor)->f[0x2C / 4] = *(float *)(*(char **)(actor + 0x24) + 0x24) * g_collectible_speed_scale;
         ((Fields *)actor)->f[0x18 / 4] = ((Fields *)state)->f[0x18 / 4] + g_collectible_bob_base +
-                                  g_collectible_bob_amplitude * math_fast_sin_or_cos_b(((Fields *)actor)->f[0xFC / 4]);
+                                  g_collectible_bob_amplitude * FastSin(((Fields *)actor)->f[0xFC / 4]);
         ((Fields *)actor)->f[0xF0 / 4] = FastAddRotations(((Fields *)actor)->f[0xF0 / 4], g_collectible_spin_x * 0.0003490659f);
         ((Fields *)actor)->f[0xF4 / 4] = FastAddRotations(((Fields *)actor)->f[0xF4 / 4], g_collectible_spin_y * 0.0003490659f);
         ((Fields *)actor)->f[0xF8 / 4] = FastAddRotations(((Fields *)actor)->f[0xF8 / 4], g_collectible_spin_z * 0.0003490659f);
@@ -84,7 +84,7 @@ void spinning_collectible_update_pal(u8 *actor)
             g_collectible_update_count++;
             MemcardSave(0, -1);
             PlayMobySound(1, 0, actor);
-            moby_mark_spawned(actor);
+            DeleteMoby(actor);
         }
         return;
     case 2:
@@ -108,7 +108,7 @@ void spinning_collectible_update_pal(u8 *actor)
         hero = g_hero_state;
         if (*(int *)(hero + 0xC28) & 2)
             set_hero_animation_pal(0, 0, 25.0f);
-        if (actor[0x42] == 0 && math_fast_float_d(state + 0x6C) != 0) {
+        if (actor[0x42] == 0 && fast_dec_word_timer(state + 0x6C) != 0) {
             g_collectible_spin_timer = 150;
             value_set_entry_by_index_pal(0x1234, -1);
             g_level_progress_flags[((Fields *)state)->i[0] + (g_current_map_index << 2)] = 1;
@@ -117,7 +117,7 @@ void spinning_collectible_update_pal(u8 *actor)
             hero_reset_position_and_direction_pal(hero + 0x80, hero + 0x90, 0, 0);
             cam_set_mode_state(0);
             MemcardSave(0, -1);
-            moby_mark_spawned(actor);
+            DeleteMoby(actor);
         }
         break;
     }

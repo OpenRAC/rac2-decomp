@@ -72,8 +72,8 @@ typedef struct {
 extern Player g_hero_state;
 extern unsigned char g_sound_state[];
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float math_fabs(float);
 extern float math_random_angle(void);
 extern float vec_distance_xy(void *, void *);
@@ -85,7 +85,7 @@ extern int PlayMobySound(int, int, void *);
 extern int IsPointInCuboid(void *, int);
 extern void moby_set_state(void *, int, int);
 extern void snd_stop_voice(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern LiftMoby *CreateMoby(int);
 extern void FastVecAdd(void *, void *, void *);
@@ -147,7 +147,7 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
         made = CreateMoby(0xC16 /* moby class 3094 */);
         ctx->child = made;
         if (!made) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         made->f30 = obj->f30;
@@ -157,8 +157,8 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
         child = ctx->child;
         qcopy(&child->position, &obj->position);
         child->position.f[2] += 0.25f;
-        frame.delta.f[0] = math_fast_sin_or_cos_a(obj->rotation.f[2]);
-        frame.delta.f[1] = math_fast_sin_or_cos_b(obj->rotation.f[2]);
+        frame.delta.f[0] = FastCos(obj->rotation.f[2]);
+        frame.delta.f[1] = FastSin(obj->rotation.f[2]);
         frame.delta.f[2] = 0;
         FastVecAdd(&ctx->child->position, &ctx->child->position, &frame.delta);
         func_002A0F48(ctx->child);
@@ -166,7 +166,7 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
         break;
     case 1:
         ctx->blinkPhase = FastAddRotations(ctx->blinkPhase, 0.10471977f);
-        value = FloatToInt((math_fast_sin_or_cos_b(ctx->blinkPhase) * 4.0f - 3.0f) * 208.0f);
+        value = FloatToInt((FastSin(ctx->blinkPhase) * 4.0f - 3.0f) * 208.0f);
         if (value > 208)
             value = 208;
         else if (value < 80)
@@ -251,8 +251,8 @@ void UpdateAranosButtonLift(LiftMoby *obj) {
     FastVecSub(&frame.delta, &obj->position, &frame.old);
     mat_combine_and_store(ctx->mover, &frame.delta, &frame.rotation, &obj->rotation);
     qcopy(&ctx->child->position, &obj->position);
-    frame.offset.f[0] = math_fast_sin_or_cos_a(obj->rotation.f[2]);
-    frame.offset.f[1] = math_fast_sin_or_cos_b(obj->rotation.f[2]);
+    frame.offset.f[0] = FastCos(obj->rotation.f[2]);
+    frame.offset.f[1] = FastSin(obj->rotation.f[2]);
     frame.offset.f[2] = 0;
     FastVecAdd(&ctx->child->position, &ctx->child->position, &frame.offset);
     ctx->child->position.f[2] += 0.25f;

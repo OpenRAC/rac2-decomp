@@ -6,7 +6,7 @@ extern s32 g_charged_l23_blast_timer __attribute__((sda));
 extern s32 g_hero_moby __attribute__((nosda));
 extern float g_mothership_max_health;
 extern char g_hero_l23_state_block[];
-extern u8 *part_find_owned_effect_slot(u8 *, s32, s32);
+extern u8 *moby_get_hit(u8 *, s32, s32);
 extern int FastDecTimer(u8 *);
 extern s32 mothership_is_attack_state(void);
 extern s32 mothership_is_held(void);
@@ -17,8 +17,8 @@ extern void part_l23_spawn_hit_sparks_pal(u8 *);
 extern float math_random_signed_float_range(float, float);
 extern float FastAddRotations(float, float);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern u8 *cam_moby_create_pal(u8 *, s32, s32, s32, u8 *, u8 *, float *, float, float, s32);
 extern void moby_fade_out_update_pal(void);
 
@@ -32,7 +32,7 @@ void boss_part_handle_hit_pal(u8 *moby) {
     s32 i;
     float spark_vel[3];
 
-    hit = part_find_owned_effect_slot(moby, 0x30000, 1);
+    hit = moby_get_hit(moby, 0x30000, 1);
     moby[0xA8] = 0xFF;
     FastDecTimer(vars + 0x26);
     if (hit != 0) {
@@ -72,8 +72,8 @@ void boss_part_handle_hit_pal(u8 *moby) {
                         angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,
                                               *(float *)(hero_block + 0x158));
                         speed = math_random_float_range(2.0f, 4.0f) * per_tick;
-                        spark_vel[0] = math_fast_sin_or_cos_a(angle) * speed;
-                        spark_vel[1] = math_fast_sin_or_cos_b(angle) * speed;
+                        spark_vel[0] = FastCos(angle) * speed;
+                        spark_vel[1] = FastSin(angle) * speed;
                         spark_vel[2] = 0.0f;
                         spark_vel[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
                         spark = cam_moby_create_pal(moby, 1, *(s16 *)(moby + 0xAA), i, moby + 0x10, moby + 0xF0,

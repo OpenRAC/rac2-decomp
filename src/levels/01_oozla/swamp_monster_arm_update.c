@@ -44,7 +44,7 @@ extern s32 g_swamp_arm_anim_frame_limit __attribute__((sda));
 extern s32 g_swamp_arm_frame_limit_table[4] __attribute__((sda));
 extern u8 *g_path_l01_table[];
 typedef struct { u8 pad[0x160]; f32 f160; s32 pad164; s32 i168; s32 i16C; } L01Fx;
-extern L01Fx g_drive_settings;
+extern L01Fx g_camera_l01_state;
 extern u8 g_moby_group_flags[];
 
 extern s32 func_001163B0(void);
@@ -385,9 +385,9 @@ void swamp_monster_arm_update(u8 *moby)
         }
         if (anim_frame > 55.0f && anim_frame < 58.0f) {
             if (anim_frame <= 56.0f) {
-                g_drive_settings.f160 = 0.2f;
-                g_drive_settings.i168 = 0x14;
-                g_drive_settings.i16C = 0;
+                g_camera_l01_state.f160 = 0.2f;
+                g_camera_l01_state.i168 = 0x14;
+                g_camera_l01_state.i16C = 0;
             }
             ground_height = *(f32 *)(moby + 0x18);
             for (ground_joint = 1; ground_joint < 8; ground_joint++) {

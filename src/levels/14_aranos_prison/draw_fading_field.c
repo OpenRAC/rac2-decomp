@@ -47,7 +47,7 @@ extern void get_moby_color(void *, int *, int *, int *);
 extern void set_moby_color(void *, int, int, int);
 extern void moby_set_state(void *, int, int);
 extern int flag_set_first_pending(void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FastTweenColor(int, int, float);
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern int hero_is_current_selected_id(void *);

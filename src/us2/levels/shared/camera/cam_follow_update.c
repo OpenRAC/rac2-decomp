@@ -104,7 +104,7 @@ typedef struct FollowCameraGlobal {
     char pad3b4[0x404-0x3b4];
     int state;
 } FollowCameraGlobal;
-extern FollowCameraGlobal g_scalar_transition_state;
+extern FollowCameraGlobal g_camera_l00_state;
 typedef struct CameraInputSamples {
     char pad0[0xac];
     float samples[5];
@@ -122,9 +122,9 @@ extern float g_cam_follow_timer_threshold __attribute__((sda)), g_cam_follow_spe
 extern int g_cam_follow_mode_flag __attribute__((sda));
 extern float g_follow_cam_lerp_factor;
 extern int cam_update_overrides(void);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(short *);
-extern float math_fabs(float), math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float math_fabs(float), FastCos(float), FastSin(float);
 extern float FastAddRotations(float,float), FastDiffRots(float,float), IntToFloat(int);
 extern void FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
@@ -156,7 +156,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
         float value=cam_offsets->fF0;
         if (value>2.0f) value=2.0f;
         cam_offsets->weight=(g_camera_default_view_y-0.002f)*(value*0.5f)+0.002f;
-        if (g_hero_state.i340) math_fast_float_d(&cam_offsets->ticks);
+        if (g_hero_state.i340) fast_dec_word_timer(&cam_offsets->ticks);
         else cam_offsets->ticks=15;
     }
     if (g_hero_state.move_state==30) {
@@ -169,8 +169,8 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
     }
     if (g_hero_state.i24a0==13 && g_hero_state.h21a) {
         value=FastAddRotations(g_hero_state.f574,3.1415929794311523f);
-        temp[0]=math_fast_sin_or_cos_a(value);
-        temp[1]=math_fast_sin_or_cos_b(value);
+        temp[0]=FastCos(value);
+        temp[1]=FastSin(value);
         temp[2]=0;
         cam_set_strength_and_steer((char *)temp,0.20943953f,temp[2]);
         cam_set_lock_flag();
@@ -250,7 +250,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
         }
     }
     {
-    CameraHooks *hooks=&g_scalar_transition_state.hooks;
+    CameraHooks *hooks=&g_camera_l00_state.hooks;
     FollowCameraGlobal *camera;
     if (hooks->update) hooks->update();
     camera=(FollowCameraGlobal *)((char *)hooks-0x3a0);
@@ -261,27 +261,27 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
         else if (target_state==253) camera->target=0;
         else {
             if (math_fabs(g_pad_state.stick_x)>=0.3f || math_fabs(g_pad_state.stick_y)>=0.3f) camera->target_ticks=640;
-            if (g_scalar_transition_state.target_ticks>400) {
-                math_fast_float_d(&g_scalar_transition_state.target_ticks);
-                if (g_scalar_transition_state.target_ticks<401) g_scalar_transition_state.target_ticks=0;
+            if (g_camera_l00_state.target_ticks>400) {
+                fast_dec_word_timer(&g_camera_l00_state.target_ticks);
+                if (g_camera_l00_state.target_ticks<401) g_camera_l00_state.target_ticks=0;
             } else {
-                g_scalar_transition_state.target_ticks++;
-                if (g_scalar_transition_state.target_ticks>400) g_scalar_transition_state.target_ticks=400;
-                value=IntToFloat(g_scalar_transition_state.target_ticks);value/=IntToFloat(400);
-                cam_set_strength_and_steer_target(g_scalar_transition_state.target+0x10,value*1.5707964897155762f,0.0f);
+                g_camera_l00_state.target_ticks++;
+                if (g_camera_l00_state.target_ticks>400) g_camera_l00_state.target_ticks=400;
+                value=IntToFloat(g_camera_l00_state.target_ticks);value/=IntToFloat(400);
+                cam_set_strength_and_steer_target(g_camera_l00_state.target+0x10,value*1.5707964897155762f,0.0f);
                 cam_set_lock_flag();cam_set_speeds_if_nonzero(0.03f,0.2f);
             }
         }
     }
     }
     if (g_hero_state.p1450 && *(signed char *)(g_hero_state.p1450+0x20)>=0) {
-        g_scalar_transition_state.target_ticks++;
-        if (g_scalar_transition_state.target_ticks>400) g_scalar_transition_state.target_ticks=400;
-        value=IntToFloat(g_scalar_transition_state.target_ticks);value/=IntToFloat(400);
+        g_camera_l00_state.target_ticks++;
+        if (g_camera_l00_state.target_ticks>400) g_camera_l00_state.target_ticks=400;
+        value=IntToFloat(g_camera_l00_state.target_ticks);value/=IntToFloat(400);
         cam_set_strength_and_steer_target(g_hero_state.p1450+0x10,value*1.5707964897155762f,0.0f);
         cam_set_lock_flag();cam_set_speeds_if_nonzero(0.03f,0.2f);
     }
-    if (!g_scalar_transition_state.target && !g_hero_state.p1450) g_scalar_transition_state.target_ticks=0;
+    if (!g_camera_l00_state.target && !g_hero_state.p1450) g_camera_l00_state.target_ticks=0;
     if (g_hero_state.state==129) {
         cam_set_lock_flag();cam_set_speeds_if_nonzero(1,1);
         ref_L00_004224D0_00(0.06f,0.2f);cam_set_snap_flag();

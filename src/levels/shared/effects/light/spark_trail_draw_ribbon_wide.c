@@ -23,7 +23,7 @@ typedef union {
 #define UV(p) ((p).fields.uv)
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -77,7 +77,7 @@ void spark_trail_draw_ribbon_wide(char *object) {
     life = IntToFloat(state->timer) * state->rate;
     /* Turns the remaining-life fraction into a pulse that rises and then falls (probably a
        sine). */
-    life = math_fast_sin_or_cos_b(life * 3.1415927f);
+    life = FastSin(life * 3.1415927f);
     gfx_init_quad_packet_state(&packet.header, 23, 0, 0x80);
     alpha = life * 128.0f;
     COLORS(packet)[0] = COLORS(packet)[1] = COLORS(packet)[2] = COLORS(packet)[3] =

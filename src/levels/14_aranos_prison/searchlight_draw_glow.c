@@ -99,14 +99,14 @@ extern float g_searchlight_approach_rate SDATA(D_L14_001B17D0);
 extern float g_searchlight_decay_rate MACRO_ADDR;
 
 extern void moby_set_state(void *self, int state, int mode);
-extern void *part_find_owned_effect_slot(void *a0, int a1, int a2);
+extern void *moby_get_hit(void *a0, int a1, int a2);
 extern int flag_is_third_pending_set(void *);
 extern int PlayMobySound(int a, int b, void *self);
 extern void snd_stop_voice(int);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float ApproachValue(float *, float, float);
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 extern void level_l00_call_module_handler_with_arg_9(int, int);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void part_spawn_spark_side(void *);
@@ -131,7 +131,7 @@ void searchlight_update(PrisonLight *object)
             break;
         if (object->update)
             part_spawn_spark_side(object);
-        if (part_find_owned_effect_slot(object, 0x10000, 0) || flag_is_third_pending_set(object)) {
+        if (moby_get_hit(object, 0x10000, 0) || flag_is_third_pending_set(object)) {
             level_l00_call_module_handler_with_arg_9((int)g_searchlight_handler_data_a, 240);
             moby_set_state(object, 2, -1);
         }
@@ -145,7 +145,7 @@ void searchlight_update(PrisonLight *object)
         denominator = IntToFloat(period);
         angle *= 6.2831855f;
         angle /= denominator;
-        angle = math_fast_sin_or_cos_b(angle - 3.1415927f);
+        angle = FastSin(angle - 3.1415927f);
         ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * 0.016666668f);
         gfx_add_draw_callback_first((void *)searchlight_draw_glow, object);
         counter = object->frames;
@@ -170,7 +170,7 @@ void searchlight_update(PrisonLight *object)
         gfx_add_draw_callback_first((void *)searchlight_draw_glow, object);
         ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * 0.016666668f);
         if (state->level == 0.0f)
-            moby_mark_spawned(object);
+            DeleteMoby(object);
         break;
     }
 }
@@ -190,7 +190,7 @@ void protopet_holder_update(char *moby)
     char *child;
 
     vars = *(char **)(self + 0x68);
-    child = (char *)part_find_owned_effect_slot(moby, 0x10000, 1);
+    child = (char *)moby_get_hit(moby, 0x10000, 1);
     if (child != 0) {
         child_model = *(char **)(child + 0x20);
         if (child_model != 0 && *(short *)(child_model + 0xAA) == MOBY_CLASS_PROTOPET) {
@@ -204,10 +204,10 @@ void protopet_holder_update(char *moby)
     if (*(float *)(vars + 0x20) <= 0.0f) {
         part_spawn_explosion_with_sparks(self, self + 0x10, 1.0f, 13.0f, -1);
         SetDeathBits(self, 0, 3);
-        moby_mark_spawned(self);
+        DeleteMoby(self);
     } else if (*(float *)(self + 0x18) < g_protopet_distance_threshold) {
         SetDeathBits(self, 0, 3);
-        moby_mark_spawned(self);
+        DeleteMoby(self);
     }
 }
 
@@ -245,7 +245,7 @@ extern int hero_is_current_selected_id(char *self);
 extern void moby_set_flag_bit(int table, int mode);
 extern int flag_set_first_pending(char *self);
 extern float FastAddRotations(float a, float b);
-extern float math_fast_sin_or_cos_b(float a);
+extern float FastSin(float a);
 extern int FastTweenColor(int a, int b, float c);
 
 /* Pulses the moby's tint, gray while idle and amber once triggered. When the hero is on it in
@@ -280,7 +280,7 @@ void pulsing_tint_update(char *self)
     }
     phase = FastAddRotations(*(float *)(vars + 4), 0.10762865f);
     *(float *)(vars + 4) = phase;
-    target_color = FastTweenColor(color_a, color_b, math_fast_sin_or_cos_b(phase) * 0.5f + 0.5f);
+    target_color = FastTweenColor(color_a, color_b, FastSin(phase) * 0.5f + 0.5f);
     *(int *)(self + 0x78) = FastTweenColor(*(int *)(self + 0x78), target_color, 0.15f);
 }
 
@@ -368,7 +368,7 @@ void group_marker_update_pulse(L14Obj *self)
 
     angle = FastAddRotations(vars->angle, 0.20943954f);
     vars->angle = angle;
-    blend = math_fast_sin_or_cos_b(angle) * 0.5f + 0.5f;
+    blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
     self->tint = FastTweenColor(colors.a, colors.b, blend);
     if (vars->joint_frame != g_frame_tick_counter) {

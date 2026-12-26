@@ -23,7 +23,7 @@ extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern void vec_clear_128(void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void part_spawn_two_flare_effects(void *);
@@ -84,7 +84,7 @@ void UpdateSpinningBlastProjectile(char *object)
             break;
         case 1:
             SpawnExplosion(object + 0x10, 0, 25, 20, 20, 20, 0, 0, 1, 0, 0, 0, 0.25f, 20.0f);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     }

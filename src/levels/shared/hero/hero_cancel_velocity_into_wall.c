@@ -1,7 +1,7 @@
 #include "common.h"
 /* Projects the horizontal velocity onto a copied direction before reducing its Z component. */
 extern float vec_length_xy(char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern void func_001290E0(int *, int *);
@@ -27,7 +27,7 @@ void hero_cancel_velocity_into_wall(void)
     if (!(0.0f < *(float *)(hero + 0x238)))
         return;
     distance = vec_length_xy(hero + 0x230);
-    angle = mat_fast_helper_a(*(float *)(hero + 0x238), distance);
+    angle = fast_arc_tan(*(float *)(hero + 0x238), distance);
     if (!(angle >= 0.8726646900177002f))
         return;
     qcopy(vector, hero + 0x230);

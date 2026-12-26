@@ -137,7 +137,7 @@ extern void ResetSoundState(void);
 extern void InitFileLoadSystem(void);
 extern void load_clear_class_cache_table(void);
 extern int func_00131628(void);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern int func_00126288(void *, int, int, int, int, int, int, int);
 extern int sceGsExecLoadImage(void *, void *);
 extern int gfx_wait_paths_idle(int, int);
@@ -270,7 +270,7 @@ void InitOnce(void)
         g_language_settings[1] = 0;
         break;
     }
-    mem_clear(g_gs_transfer_buffer, 0x80808080, 0x100);
+    FastMemSet(g_gs_transfer_buffer, 0x80808080, 0x100);
     func_00126288(buffer, 0x3FFB, 1, 0, 0, 0, 8, 8);
     FlushCache(0);
     sceGsExecLoadImage(buffer, g_gs_transfer_buffer);
@@ -331,7 +331,7 @@ extern float IntToFloat(int);
 extern char g_light_buffers[];
 extern char g_dynamic_lights[];
 extern char g_dynamic_light_states[];
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 
 /* Adds a point light with the given position, range, radius and color. Returns its slot number, or -1 if all 8 slots are used. */
 int gfx_add_point_light(float *position, float range, float radius, int color)
@@ -356,7 +356,7 @@ int gfx_add_point_light(float *position, float range, float radius, int color)
     def->color[1] = IntToFloat((color >> 8) & 0xFF) * 0.0078125f;
     def->color[2] = IntToFloat((color >> 16) & 0xFF) * 0.0078125f;
     def->radius = radius;
-    mem_fast_helper_b(slot, 0x30);
+    FastMemZero16(slot, 0x30);
     slot->active = 1;
     slot->buffer = g_light_buffers + (i << 10);
     return i;
@@ -364,7 +364,7 @@ int gfx_add_point_light(float *position, float range, float radius, int color)
 
 
 extern void gfx_flush_light_part_indices(int index);
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern char g_dynamic_lights[];
 extern char g_dynamic_light_states[];
 
@@ -373,8 +373,8 @@ void gfx_free_point_light(int index) {
     if ((unsigned int)index >= 8)
         return;
     gfx_flush_light_part_indices(index);
-    mem_fast_helper_b((void *)(g_dynamic_lights + (index << 5)), 0x20);
-    mem_fast_helper_b((void *)(g_dynamic_light_states + index * 0x30), 0x30);
+    FastMemZero16((void *)(g_dynamic_lights + (index << 5)), 0x20);
+    FastMemZero16((void *)(g_dynamic_light_states + index * 0x30), 0x30);
 }
 
 /* func_002914B8 is in 00290A40-g16.c. */

@@ -343,7 +343,7 @@ f32 g_explosion_l16_outer_scale DATA_SECTION(D_L16_001B150C) = {
 #include "data_inc/D_L16_001B150C.inc"
 };
 
-s32 g_explosion_texture DATA_SECTION(D_L16_001B1510) = {
+s32 g_explosion_l16_flash_life DATA_SECTION(D_L16_001B1510) = {
 #include "data_inc/D_L16_001B1510.inc"
 };
 
@@ -365,7 +365,7 @@ Words128 g_effect_quad_pad DATA_SECTION(D_L16_001B15D0) = {
 #include "data_inc/D_L16_001B15D0.inc"
 };
 
-s32 g_sparkle_field_a DATA_SECTION(D_L16_001B15E0) = {
+s32 g_sparkle_l16_color DATA_SECTION(D_L16_001B15E0) = {
 #include "data_inc/D_L16_001B15E0.inc"
 };
 

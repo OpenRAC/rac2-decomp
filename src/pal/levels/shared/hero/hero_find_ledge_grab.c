@@ -28,8 +28,8 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastCos(float);
+extern float fast_arc_tan(float, float);
 extern float cam_get_view_space_height(void *);
 extern void cam_set_view_space_height(void *, void *, float);
 extern float cam_get_view_space_angle(void *);
@@ -141,7 +141,7 @@ int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
     }
     if(!edge) return 0;
     length=FastVecDot((char *)&g_hero_state,v12);
-    if(!(length<math_fast_sin_or_cos_a(1.134464144706726f))) return 0;
+    if(!(length<FastCos(1.134464144706726f))) return 0;
     step=0.03f;
     max=2.4f;
     qcopy(v18,v6);
@@ -159,7 +159,7 @@ int hero_find_ledge_grab_pal(void *position, void *unused, char *out)
                 vec_scale_to_length(out,(char *)&g_hero_state+0x2c0,-drop);
                 FastVecAdd(out,v19,out);
                 FastVecAdd(out,out+0x10,out);
-                FL(out,0x24)=mat_fast_helper_a(FL(v12,0),FL(v12,4));
+                FL(out,0x24)=fast_arc_tan(FL(v12,0),FL(v12,4));
                 IN(out,0x28)=1;
             }
             return 1;

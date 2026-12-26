@@ -76,10 +76,10 @@ extern void FastVecSub(void *, void *, void *);
 extern float vec_length_xy(void *);
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void euler_rotation_basis(void *, void *);
 extern float FastDiffRots(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float moby_get_anim_value(Object *);
 extern void anim_start_blended_pal(Object *, int, int, int);
 extern void moby_set_state(Object *, int, int);
@@ -167,10 +167,10 @@ void three_part_turret_update_pal(Object *self)
     case 5:
         result = moby_dispatch_action_by_kind_pal(self, vars->dispatch);
         if (result & 1) {
-            moby_mark_spawned(vars->parts[0]);
-            moby_mark_spawned(vars->parts[1]);
-            moby_mark_spawned(vars->parts[2]);
-            moby_mark_spawned(self);
+            DeleteMoby(vars->parts[0]);
+            DeleteMoby(vars->parts[1]);
+            DeleteMoby(vars->parts[2]);
+            DeleteMoby(self);
             return;
         }
         if (result & 2) {
@@ -257,8 +257,8 @@ void three_part_turret_update_pal(Object *self)
         target.q = vars->home.q;
         target.v[2] -= 3.0f;
         FastVecSub(&delta, &target, self->pos);
-        self->rot[2] = mat_fast_helper_a(delta.v[0], delta.v[1]);
-        self->rot[1] = mat_fast_helper_a(vec_length_xy(&delta), delta.v[2]);
+        self->rot[2] = fast_arc_tan(delta.v[0], delta.v[1]);
+        self->rot[1] = fast_arc_tan(vec_length_xy(&delta), delta.v[2]);
         euler_rotation_basis(self->basis, self->rot);
         vec_spring_to_target((s32)self->pos, (s32)&target, (s32)vars->height, 0.020000001f, 0.0f, 0.40000004f);
         if (fast_vec_dist(self->pos, &target) < 0.4f) {
@@ -275,14 +275,14 @@ void three_part_turret_update_pal(Object *self)
         break;
     case 12:
         if (vec_distance_xy(self->pos, g_hero_state.pos) < 2.8f
-            && FastDiffRots(self->rot[2], mat_fast_helper_a(g_hero_state.pos[0] - self->pos[0], g_hero_state.pos[1] - self->pos[1])) < 0.38397247f) {
+            && FastDiffRots(self->rot[2], fast_arc_tan(g_hero_state.pos[0] - self->pos[0], g_hero_state.pos[1] - self->pos[1])) < 0.38397247f) {
             moby_set_state(self, 13, -1);
             if (self->animNext != 16) anim_start_blended_pal(self, 16, 4, 2);
             vars->hold = 0;
         } else if (vec_distance_xy(self->pos, g_hero_state.pos) > 2.8f) {
             moby_turn_toward_target_and_step_pal(self, g_hero_state.pos, vars->range);
         } else {
-            moby_step_controller_pal(self, self->pos, mat_fast_helper_a(g_hero_state.pos[0] - self->pos[0], g_hero_state.pos[1] - self->pos[1]));
+            moby_step_controller_pal(self, self->pos, fast_arc_tan(g_hero_state.pos[0] - self->pos[0], g_hero_state.pos[1] - self->pos[1]));
         }
         if (vec_distance_xy(self->pos, g_hero_state.pos) > 5.0f && self->anim == 8) {
             if (self->animNext != 11) anim_start_blended_pal(self, 11, 0, 3);
@@ -316,7 +316,7 @@ void three_part_turret_update_pal(Object *self)
                 gfx_record_trail_point(self);
             }
         }
-        moby_step_controller_pal(self, self->pos, mat_fast_helper_a(g_hero_state.pos[0] - self->pos[0], g_hero_state.pos[1] - self->pos[1]));
+        moby_step_controller_pal(self, self->pos, fast_arc_tan(g_hero_state.pos[0] - self->pos[0], g_hero_state.pos[1] - self->pos[1]));
         break;
     case 14:
         if (self->flags & 2) {

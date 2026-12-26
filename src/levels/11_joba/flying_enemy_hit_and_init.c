@@ -1,11 +1,11 @@
 #include "common.h"
 extern int g_hero_l11_input_blocked __attribute__((sda));
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern int FloatToInt(float);
 extern float math_random_float_range(float,float);
 extern int math_random_int_below(int);
 extern void enemy_reset_to_idle(char *);
-extern char *part_find_owned_effect_slot(char *,int,int);
+extern char *moby_get_hit(char *,int,int);
 extern char *arena_get_center_point(int);
 extern void FastVecSub(float *,const float *,const float *);
 extern void vec_scale_to_length(char *,char *,float);
@@ -14,7 +14,7 @@ extern float FastVecLength(void *);
 extern int moby_apply_damage_to_object(char *,char *,int);
 extern void enemy_update_target_lock(char *);
 extern void matrix_from_basis_rows(void *,void *);
-extern void cam_compute_view_direction(void *,void *,int);
+extern void gravity_get_up_direction(void *,void *,int);
 extern int arena_is_point_in_inner_zone(int,void *);
 extern void moby_set_state(void *,int,int);
 extern float func_L00_002EE290(void *);
@@ -53,7 +53,7 @@ void flying_enemy_hit_and_init(char *moby) {
         enemy_reset_to_idle(moby);
     }
     if(F(moby,unsigned char,0x95)>=2) {
-        hit=part_find_owned_effect_slot(moby,0x10000,1);
+        hit=moby_get_hit(moby,0x10000,1);
         if(hit) {
             char *other=F(hit,char *,0x20);
             if(other && !F(moby,unsigned char,0x31) &&
@@ -76,7 +76,7 @@ void flying_enemy_hit_and_init(char *moby) {
         enemy_update_target_lock(moby);
         if(F(vars,short,0x286)) {
             matrix_from_basis_rows(vars+0x210,moby+0xC0);
-            cam_compute_view_direction(moby+0x10,vars+0x240,0);
+            gravity_get_up_direction(moby+0x10,vars+0x240,0);
             if(!arena_is_point_in_inner_zone(F(moby,int,0xB8),moby+0x10)) {
                 F(vars,int,0x20)=0;
                 moby_set_state(moby,11,4);
@@ -95,7 +95,7 @@ void flying_enemy_hit_and_init(char *moby) {
     }
     if(!F(vars,short,0x286) && F(moby,unsigned char,0x20)!=11 && !g_hero_l11_input_blocked) {
         F(moby,unsigned short,0x34)|=0x400;
-        if(F(moby,unsigned char,0x31) && fast_vec_dist(moby+0x10,g_hero_l11_position)<24.0f) {
+        if(F(moby,unsigned char,0x31) && fast_vec_dist(moby+0x10,g_camera_l11_position)<24.0f) {
             moby_update_ground_check(moby);
             F(moby,unsigned char,0x6F)=22;
         }

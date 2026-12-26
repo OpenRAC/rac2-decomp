@@ -6,7 +6,7 @@ extern int FastDecTimer(void *);
 extern void part_kill(void *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern int moby_forward_two_values_and_amount(int,int,float);
+extern int color_tween(int,int,float);
 extern void FastVecAdd(void *,void *,void *);
 extern float math_random_float_range(float,float);
 extern int math_random_int_range(int,int);
@@ -29,7 +29,7 @@ void part_update_falling_drop_pal(char *p)
  if(FastDecTimer(p+10)) {part_kill(p);return;}
  pos=p+16;
  f=IntToFloat(*(short *)(p+10));
- *(int *)(p+4)=moby_forward_two_values_and_amount(*(int *)(q+20),*(int *)(q+16),f/IntToFloat(*(short *)(q+24)));
+ *(int *)(p+4)=color_tween(*(int *)(q+20),*(int *)(q+16),f/IntToFloat(*(short *)(q+24)));
  alpha=*(int *)(p+4)>>24;
  d=fast_vec_dist(pos,g_camera_eye_state);
  if(*(short *)(p+10)<5) alpha=alpha* *(short *)(p+10)/5;
@@ -43,9 +43,9 @@ void part_update_falling_drop_pal(char *p)
  if(*(float *)(p+24)<*(float *)(q+12)) {
   if(kind==1) {
    f=math_random_float_range(0.25f,1.0f);
-   color=moby_forward_two_values_and_amount(0x7f000000,0x7f182030,f);
+   color=color_tween(0x7f000000,0x7f182030,f);
    f=math_random_float_range(0.5f,1.0f);
-   other=moby_forward_two_values_and_amount(0,0x5f5f5f,f);
+   other=color_tween(0,0x5f5f5f,f);
    *(float *)(q+8)=0.0f;
    size=math_random_float_range(200000.0f,300000.0f);
    part_spawn_falling_drop(pos,q,color,other,size,math_random_int_range(75,125),3);

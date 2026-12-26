@@ -24,9 +24,9 @@ extern s32 moby_enter_hit_state_pal(u8 *, int);
 extern int moby_dispatch_action_by_kind(u8 *, u8 *);
 extern void SetDeathBits_pal(u8 *, int, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern void protopet_reset_to_start_anim(u8 *);
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 extern u8 g_hero_position[];
 extern u8 g_particle_effect_template[] __attribute__((sda));
 extern u16 *g_group_ptr_table[];
@@ -87,7 +87,7 @@ void flying_enemy_update_state_pal(u8 *moby)
         break;
     case 5:
         if (flag_set_first_pending(moby)) {
-            if (WORD(vars, 0x714) == -1 || g_game_mode == 0x6F) {
+            if (WORD(vars, 0x714) == -1 || g_hero_current_state == 0x6F) {
                 goto enter_pause;
             }
             moby[0xBC] = 0;
@@ -97,7 +97,7 @@ void flying_enemy_update_state_pal(u8 *moby)
             HALF(vars, 0x760) = path_measure_moby_against_entry(moby+0x10, WORD(vars, 0x714), 0.0f);
         } else if (moby[0xBC] == 0) {
             path_advance_waypoint_index(moby, vars+0x700, WORD(vars, 0x714), 4.0f, (s16 *)(vars+0x760), HALF(vars, 0x76C));
-            if (g_game_mode == 0x6F || (UHALF(moby, 0x96) % 180 == 0 && math_random_int_below(4) == 0)) {
+            if (g_hero_current_state == 0x6F || (UHALF(moby, 0x96) % 180 == 0 && math_random_int_below(4) == 0)) {
 enter_pause:
                 moby[0xBC] = 1;
                 if (moby[0x43] != math_random_int_below(2) + 4)
@@ -170,7 +170,7 @@ enter_pause:
         }
         HALF(vars, 0x76A)=1;
         if (vec_distance_squared_xy(moby+0x10, vars+0x700)<0.25f) {
-            if (HALF(vars, 0x76E)>=5) moby_mark_spawned(moby);
+            if (HALF(vars, 0x76E)>=5) DeleteMoby(moby);
             else { HALF(vars, 0x76E)++; protopet_reset_to_start_anim(moby); }
         } else if (!moby_is_state_two(PTR(vars, 0x750))) {
             moby_copy_saved_point_below(PTR(vars, 0x750), temp_vec);
@@ -195,7 +195,7 @@ enter_pause:
                 SetDeathBits_pal(moby, 0, 3);
                 SpawnExplosionEffects_pal(moby, g_particle_effect_template, moby+0x10, 0.0f, 0.0f, 20, 0, 10,
                              0.0f, 0.0f, 9.0f, 1.0f, -1, 3.0f, 1, 5, -1, 0, 0x810001);
-                if (HALF(vars, 0x76E)>=4) moby_mark_spawned(moby);
+                if (HALF(vars, 0x76E)>=4) DeleteMoby(moby);
                 else { HALF(vars, 0x76E)++; protopet_reset_to_start_anim(moby); }
         } else if (hit&2) moby_set_state(moby, moby[0x94], 2);
         break;

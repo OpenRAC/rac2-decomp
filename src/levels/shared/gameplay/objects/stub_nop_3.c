@@ -16,13 +16,13 @@ extern V1306Packet g_particle_packet_template;
 extern V1306Table g_big_explosion_table_a, g_big_explosion_table_b;
 extern char g_camera_l00_position[], g_area_hit_targets[];
 typedef struct { char pad[0x160]; float amount; int unused, duration, state; } ScalarTransitionPulseView;
-extern ScalarTransitionPulseView g_scalar_transition_state;
+extern ScalarTransitionPulseView g_camera_l00_state;
 extern float IntToFloat(int);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecSub(char *, char *, char *);
 extern void FastVecAdd(char *, char *, char *);
 extern float FastVecDot(char *, char *);
-extern void vec_fast_divide_helper(char *, char *, float);
+extern void clamp_vector_length(char *, char *, float);
 extern int coll_process_hit(char *, int, char *, int, float);
 extern void moby_queue_knockback_for_nodes(char *, char *, char *, int, int, int, int, int, float, float, float);
 extern int math_random_int_range(int, int);
@@ -250,7 +250,7 @@ extern Pool g_moby_pool_entries;
 
 extern char g_hero_position[];
 
-extern float vec_fast_helper_c(char *origin, char *point);
+extern float vec_dist_squared(char *origin, char *point);
 
 /* Keep the pool entry nearest to the fixed origin: the count is re-read every
  * pass, so the loop bound stays live in memory. */
@@ -263,7 +263,7 @@ void moby_find_nearest_pool_entry(void)
     if (g_moby_pool_entries.count != 0) {
         best = 100000000.0f;
         for (i = 0; i < g_moby_pool_entries.count; i++) {
-            float distance = vec_fast_helper_c(g_hero_position, g_moby_pool_entries.entry[i][0] + 0x10);
+            float distance = vec_dist_squared(g_hero_position, g_moby_pool_entries.entry[i][0] + 0x10);
 
             if (distance < best) {
                 g_moby_pool_entries.best = i;
@@ -734,7 +734,7 @@ next:
 
 extern float g_player_yaw;
 
-extern float mat_fast_helper_a(float first, float second);
+extern float fast_arc_tan(float first, float second);
 
 extern float FastDiffRots(float value, float angle);
 
@@ -748,7 +748,7 @@ extern void vec_scale_to_length(char *object, char *other, float value);
 void vec_scale_by_angle_limit(char *object)
 {
     float limit = 1.83259594440460205078125f;
-    float base = mat_fast_helper_a(*(float *)object, *(float *)(object + 4));
+    float base = fast_arc_tan(*(float *)object, *(float *)(object + 4));
     float scaled = FastDiffRots(g_player_yaw, base);
     float angle;
 
@@ -850,7 +850,7 @@ void part_spawn_big_explosion(char *object, char *direction, char *axis)
     vec_scale_to_length((char *)&vector, (char *)&vector, length * 0.0033333336468786f);
     vec_scale_to_length((char *)&delta, (char *)&delta, twice * (1.0f/60.0f));
     FastVecAdd((char *)&vector, (char *)&vector, (char *)&delta);
-    vec_fast_divide_helper((char *)&vector, (char *)&vector, 1.0f/6.0f);
+    clamp_vector_length((char *)&vector, (char *)&vector, 1.0f/6.0f);
     life1 = math_random_int_range(60,90);
     part_spawn_spinning_debris(object+0x10, (char *)&vector, life1, 1, V1306_FLAG);
     if (length < 6.0f) i = FloatToInt(length) + 1;
@@ -893,12 +893,12 @@ void part_spawn_big_explosion(char *object, char *direction, char *axis)
     object[0xBC] = 0;
     if (V1306_FLAG) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
-    { ScalarTransitionPulseView *camera = &g_scalar_transition_state;
+    { ScalarTransitionPulseView *camera = &g_camera_l00_state;
     if (length < 20.0f) camera->amount = 0.4f - length * 0.0175f;
     else camera->amount = 0.050000011920928955f;
     }
-    g_scalar_transition_state.duration=25;
-    g_scalar_transition_state.state=0;
+    g_camera_l00_state.duration=25;
+    g_camera_l00_state.state=0;
     moby_spawn_template_effect(&packet,object+0x10,0,0);
 }
 

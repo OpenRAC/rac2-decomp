@@ -3,7 +3,7 @@
 #include "common.h"
 typedef int L13_TI128 __attribute__((mode(TI)));
 extern char *CreateMoby(int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float vec_length_xy(char *);
 extern float math_random_angle(void);
@@ -13,8 +13,8 @@ extern float math_random_float_range(float, float);
 extern void *part_spawn_ground_effect(void *, int, int, float, int, int, int, float, float, int);
 extern int PlayMobySound(int, int, char *);
 extern float g_effect_object_scale __attribute__((sda));
-extern int g_sparkle_effect_type_a __attribute__((sda));
-extern int g_sparkle_effect_type_b __attribute__((sda));
+extern int g_sign_sparkle_color_a __attribute__((sda));
+extern int g_sign_sparkle_color_b __attribute__((sda));
 extern char g_default_l13_effect_vector[] __attribute__((sda));
 typedef struct {
     unsigned char pad00[0x20];
@@ -51,8 +51,8 @@ char *SpawnEA7Moby_pal(char *owner, char *direction, char *position, int unused,
         ((DCObject *)entity)->flags |= 0x208;
 
         *(float *)(entity + 0xF8) =
-            FastAddRotations(mat_fast_helper_a(*(float *)(direction + 0), *(float *)(direction + 4)), 1.5707964906692505f);
-        *(float *)(entity + 0xF0) = -mat_fast_helper_a(vec_length_xy(direction), *(float *)(direction + 8));
+            FastAddRotations(fast_arc_tan(*(float *)(direction + 0), *(float *)(direction + 4)), 1.5707964906692505f);
+        *(float *)(entity + 0xF0) = -fast_arc_tan(vec_length_xy(direction), *(float *)(direction + 8));
         angle = math_random_angle();
 
         q = entity + 0xC0;
@@ -65,9 +65,9 @@ char *SpawnEA7Moby_pal(char *owner, char *direction, char *position, int unused,
         ((DCObject *)entity)->scale = g_effect_object_scale;
         *(int *)(p + 0x24) = 0;
         scale = math_random_float_range(8.0f, 10.0f);
-        part_spawn_ground_effect(entity + 0x10, 0xC, g_sparkle_effect_type_a, scale * 0.30000001192092896f, 0, 0xA,
+        part_spawn_ground_effect(entity + 0x10, 0xC, g_sign_sparkle_color_a, scale * 0.30000001192092896f, 0, 0xA,
                     (int)g_default_l13_effect_vector, scale, 0.0f, 0);
-        part_spawn_ground_effect(entity + 0x10, 0xC, g_sparkle_effect_type_b, scale * 0.03999999910593033f, 1, -0xA,
+        part_spawn_ground_effect(entity + 0x10, 0xC, g_sign_sparkle_color_b, scale * 0.03999999910593033f, 1, -0xA,
                     (int)g_default_l13_effect_vector, scale * 0.4000000059604645f, 0.0f, 0);
         PlayMobySound(0, 0, entity);
     }

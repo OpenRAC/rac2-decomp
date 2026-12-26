@@ -20,7 +20,7 @@ extern Vec g_collision_l08_hit_point;
 extern void script_queue_keyed_request(void *, void *);
 extern int level_set_game_state_pair(int, int, unsigned int);
 extern void ref_L08_0041EA88_00(void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern int CollLine(void *, void *, int, void *, int);
@@ -44,7 +44,7 @@ void vehicle_end_ride(u8 *vehicle)
     *(s16 *)(hero + 0x1834) = -1;
     *(s32 *)(hero + 0x1830) = 0;
     if (*(u32 *)(vars + 0x74) != 0)
-        moby_mark_spawned((void *)*(u32 *)(vars + 0x74));
+        DeleteMoby((void *)*(u32 *)(vars + 0x74));
     *(u32 *)(vars + 0x74) = 0;
     *(s16 *)(vars + 0x88) = 0;
     *(u8 *)(vars + 0x8A) = 0;

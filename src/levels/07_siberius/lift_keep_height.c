@@ -14,7 +14,7 @@ extern u8 g_hero_position_block[];
 extern f32 g_platform_height_tolerance __attribute__((sda));
 extern f32 g_lift_height_offset __attribute__((sda));
 extern f32 math_fabs(f32);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern u8 *moby_get_private_value_2(void *);
 extern s32 IsPointInCuboid(void *, s32);
 extern void hero_reset_position_and_direction(void *, void *, s32, s32);
@@ -55,7 +55,7 @@ void lift_keep_height(u8 *moby)
         lift_parent = moby_get_private_value_2(lift);
         if (lift_parent != 0 && *(f32 *)(lift_parent + 0x18) > 0.0f && !IsPointInCuboid(g_hero_position_block, *(s32 *)(state + 0xEC))) {
             saved_yaw = g_lift_state.rotation[2];
-            g_lift_state.rotation[2] = mat_fast_helper_a(g_lift_state.position[0] - *(f32 *)(lift + 0x10), g_lift_state.position[1] - *(f32 *)(lift + 0x14));
+            g_lift_state.rotation[2] = fast_arc_tan(g_lift_state.position[0] - *(f32 *)(lift + 0x10), g_lift_state.position[1] - *(f32 *)(lift + 0x14));
             hero_reset_position_and_direction(g_lift_state.position, g_lift_state.rotation, 0x6F, 1);
             g_lift_state.rotation[2] = saved_yaw;
             hero_reset_position_and_direction(g_lift_state.position, g_lift_state.rotation, 0, 0);

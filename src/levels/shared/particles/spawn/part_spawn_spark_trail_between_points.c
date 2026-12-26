@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "structs/particles/spark.h"
 #include "vector_math.h"
@@ -14,13 +15,13 @@ typedef union {
 #define BRIGHT 96
 
 extern int func_001163B0(void); /* rand */
-extern Particle *part_spawn_burst(void *position, void *velocity, int life, int alpha, unsigned int rgb,
+extern Particle *part_spawn_cloud(void *position, void *velocity, int life, int alpha, unsigned int rgb,
                                   int spin_speed, float size, float size_step, float velocity_scale, float up_speed,
                                   float carry);
 extern Particle *part_spawn_spark(void *position, void *velocity, unsigned int color, int end_color, int life,
                                   int has_trail, int texture, int blend, int position_w, float size);
 extern Vec g_hero_state_block; /* the hero's up direction */
-extern u8 *g_effect_definitions[]; /* the pictures of each particle type */
+extern u8 *g_part_tex_l00_by_type[]; /* the pictures of each particle type */
 
 /* KEPT: through a pointer: only then does retail's conditional move come out, with 64 loaded inside the loop. */
 static inline void pick_alpha(int *alpha)
@@ -52,7 +53,7 @@ void part_spawn_spark_trail_between_points(Moby *moby, Vec *from, Vec *to)
     FastVecSub(&step, start_pointer, end_pointer);
     count_float = IntToFloat(count);
     vec_scale_to_length(&step, &step, length / count_float);
-    textures = g_effect_definitions;
+    textures = g_part_tex_l00_by_type;
     if (count > 0) {
         do {
             spin_speed = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
@@ -61,7 +62,7 @@ void part_spawn_spark_trail_between_points(Moby *moby, Vec *from, Vec *to)
             life = math_random_int_range(30, 45);
             size_step = -math_random_float_range(500.0f, 1000.0f);
             pick_alpha(&alpha);
-            particle = part_spawn_burst(&point, &velocity, life, alpha, ORANGE, spin_speed, 0.2f * PARTICLE_SIZE_ONE,
+            particle = part_spawn_cloud(&point, &velocity, life, alpha, ORANGE, spin_speed, 0.2f * PARTICLE_SIZE_ONE,
                                         size_step, 1.0f, 0.0f, 0.0f);
             FastVecAdd(&point, &point, &step);
             if (particle) {
@@ -85,7 +86,7 @@ void part_spawn_spark_trail_between_points(Moby *moby, Vec *from, Vec *to)
                                  31500.002f);
         if (spark) {
             ((SparkMotion *)spark->data)->gravity = 0.0016666667f;
-            spark->texture = **(g_effect_definitions + PARTICLE_SIZE_ALPHA_TWEEN);
+            spark->texture = **(g_part_tex_l00_by_type + PARTICLE_SIZE_ALPHA_TWEEN);
         }
     }
 }

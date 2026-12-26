@@ -3,10 +3,10 @@
 #include "common.h"
 extern void gfx_add_draw_callback_first(void *,void *);
 extern void moby_set_state(void *,int,int);
-extern int math_fast_float_d(int *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(int *);
+extern void DeleteMoby(void *);
 extern float math_fabs(float);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern int flag_set_first_pending(void *);
 extern int math_random_int_range(int,int);
 extern void add_vectors(void *,void *,void *);
@@ -15,7 +15,7 @@ extern void FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern float coll_probe_ground_height_below(void *,int,float);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float square_root(float);
 extern float math_random_float_range(float,float);
 extern void gfx_draw_double_layer_quad(char *);
@@ -31,7 +31,7 @@ void swaying_effect_update_pal(unsigned char *moby) {
     switch ((unsigned char)moby[0x20]) {
     case 0:
         *(u16 *)(moby+0x34) |= 0x800;
-        F38(moby,0xf8)=mat_fast_helper_a(F38(vars,0x20),F38(vars,0x24));
+        F38(moby,0xf8)=fast_arc_tan(F38(vars,0x20),F38(vars,0x24));
         F38(moby,0xf4)=3.1415927f;
         moby_set_state(moby,1,-1);
         break;
@@ -39,7 +39,7 @@ void swaying_effect_update_pal(unsigned char *moby) {
         if(flag_set_first_pending(moby)) I38(vars,0x30)=(((int)(math_random_int_range(20,40)) * 5 + 2) / 6);
         add_vectors(tmp,moby+0x10,vars+0x20);
         scale_vector_xyz_in_place(tmp,vars+0x20,0.90400004f);
-        if(math_fast_float_d((int *)(vars+0x30))) {
+        if(fast_dec_word_timer((int *)(vars+0x30))) {
             FastVecScale(tmp,vars+0x10,-F38(vars,0x38));
             FastVecAdd(vars,tmp,moby+0x10);
             F38(vars,8)-=F38(vars,0x38)*0.5f;
@@ -55,7 +55,7 @@ void swaying_effect_update_pal(unsigned char *moby) {
         }
         F38(vars,8)-=F38(vars,0x44);
         phase=math_wrap_angle_to_pi(F38(vars,0x3c)*F38(vars,0x34));
-        wave=math_fast_sin_or_cos_b(phase);
+        wave=FastSin(phase);
         height=F38(vars,0x38);
         {
             float offset;
@@ -69,13 +69,13 @@ void swaying_effect_update_pal(unsigned char *moby) {
         FastVecScale(tmp,vars+0x10,bend);
         FastVecAdd(moby+0x10,tmp,moby+0x10);
         if(math_fabs(phase)<0.1f) F38(vars,0x40)=math_random_float_range(30.0f,60.0f)*0.017453294f;
-        if(F38(moby,0x18)<F38(vars,0x48) || math_fast_float_d((int *)(vars+0x30))) moby_set_state(moby,3,-1);
+        if(F38(moby,0x18)<F38(vars,0x48) || fast_dec_word_timer((int *)(vars+0x30))) moby_set_state(moby,3,-1);
         break;
     case 3:
         if(flag_set_first_pending(moby)) I38(vars,0x30)=50;
         F38(moby,0xf4)=(F38(moby,0xf4)+1.5707964f)*0.94f-1.5707964f;
         moby[0x23]=(int)((float)I38(vars,0x30)*1.5999999f);
-        if(math_fast_float_d((int *)(vars+0x30))) {moby_mark_spawned(moby);return;}
+        if(fast_dec_word_timer((int *)(vars+0x30))) {DeleteMoby(moby);return;}
         break;
     }
     F38(vars,0x3c)+=1.0f;

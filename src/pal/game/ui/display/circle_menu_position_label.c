@@ -20,8 +20,8 @@ extern int *object_get_fourth_field(void *);
 extern char *GetLocalizedString(int);
 extern void hud_set_widget_field_b(void *, int);
 extern void object_set_flag_value(char *, int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void object_set_second_float4(char *, float, float, float, float);
 extern int *object_get_fourth_field(void *);
 extern void hud_draw_colored_quad_widget(char *);
@@ -71,8 +71,8 @@ void circle_menu_draw_pal(char *self)
             int one = 1;
             float cs, sn;
 
-            cs = *(float *)(self + 0x214) * math_fast_sin_or_cos_a(ENTRY_0033A6D8.angle);
-            sn = *(float *)(self + 0x214) * math_fast_sin_or_cos_b(ENTRY_0033A6D8.angle);
+            cs = *(float *)(self + 0x214) * FastCos(ENTRY_0033A6D8.angle);
+            sn = *(float *)(self + 0x214) * FastSin(ENTRY_0033A6D8.angle);
             hud_set_widget_value_pair(rec, ENTRY_0033A6D8.first, ENTRY_0033A6D8.second);
             position = *(float **)(self + 0x20C);
             object_set_first_float4(rec, position[0] + (float)g_circle_menu_icon_offset_x + cs,

@@ -7,7 +7,7 @@ extern f32 math_approach_target_with_direction_mode(void *,void *,int,float,floa
 extern void guard_spray_flame_sprites(u8 *);
 extern void FastVecSub(void *,void *,void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float fast_subtract_rotations(float,float);
 extern float math_random_float_range(float,float);
 
@@ -107,12 +107,12 @@ extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9(void *,int);
 extern void text_print_localized_formatted(int,int);
 extern int game_is_either_mode_two(void);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern void moby_set_byte_on_group(int,int);
 extern void help_unlock_entry(int);
 extern void value_set_entry_by_index(int,int);
 extern int MemcardSave(int,int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FloatToInt(float);
 extern float vec_distance_xy(void *,void *);
 extern float FastDiffRots(float,float);
@@ -188,7 +188,7 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
             }
             moby_reset_vars_defaults(self);
         } else {
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         break;
@@ -261,7 +261,7 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
             g_glow_resize_flags[1] = 0;
             self[0x31] = 1;
             *(u16 *)(self+0x34) &= ~1;
-            moby_mark_spawned(vars->partner);
+            DeleteMoby(vars->partner);
             vars->partner = 0;
             if (self[0x21] != 0xFF) moby_set_byte_on_group(self[0x21],1);
             if (!g_item_owned_flags[7]) {
@@ -270,14 +270,14 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
                 help_unlock_entry(7);
                 value_set_entry_by_index(0x1245,-1);
                 MemcardSave(0,-1);
-                moby_mark_spawned(self);
+                DeleteMoby(self);
                 return;
             }
         }
         break;
     }
     if (self[0x20] != 0) {
-        if (self[0x43] < 2 && math_fast_float_d(&vars->timer11C)) {
+        if (self[0x43] < 2 && fast_dec_word_timer(&vars->timer11C)) {
             vars->timer11C = FloatToInt(math_random_float_range(1200.0f,2400.0f));
             if (self[0x43] != 2) anim_start_blended(self,2,0,10);
         }
@@ -289,14 +289,14 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
     if (self[0x43] == 0 || self[0x43] == 2) {
         active = 1;
         if (vec_distance_xy(self+0x10,g_hero_state.pos) < 8.0f &&
-            FastDiffRots(*(float *)(self+0xF8),mat_fast_helper_a(g_hero_state.target[0]-*(float *)(self+0x10),g_hero_state.target[1]-*(float *)(self+0x14))) < 1.5707964897155762f) {
+            FastDiffRots(*(float *)(self+0xF8),fast_arc_tan(g_hero_state.target[0]-*(float *)(self+0x10),g_hero_state.target[1]-*(float *)(self+0x14))) < 1.5707964897155762f) {
                 if (FastVecLength(g_hero_state.velocity) > 0.01f) vars->timer114 = 120;
-                else math_fast_float_d(&vars->timer114);
+                else fast_dec_word_timer(&vars->timer114);
         } else if (vars->timer114) {
             vars->timer114 = 0;
             qcopy(vars->direction,g_hero_state.target);
         }
-        if (math_fast_float_d(&vars->timer118)) {
+        if (fast_dec_word_timer(&vars->timer118)) {
             float randomTurn;
             vars->timer118 = FloatToInt(math_random_float_range(180.0f,300.0f));
             randomTurn = FastAddRotations(*(float *)(self+0xF8),math_random_float_range(-90.0f,90.0f)*0.01745329424738884f);
@@ -313,8 +313,8 @@ void UpdateTodanoItemTradeNpc(u8 *self) {
         qcopy(position,self+0x10);
         position[2] += 2.0f;
         FastVecSub(delta,target,position);
-        turn = fast_subtract_rotations(mat_fast_helper_a(delta[0],delta[1]),*(float *)(self+0xF8));
-        pitch = -mat_fast_helper_a(vec_length_xy(delta),delta[2]);
+        turn = fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),*(float *)(self+0xF8));
+        pitch = -fast_arc_tan(vec_length_xy(delta),delta[2]);
         if (turn > 1.5707964897155762f) turn = 1.5707964897155762f;
         else if (turn < -1.5707964897155762f) turn = -1.5707964897155762f;
         if (pitch > 0.523598849773407f) pitch = 0.523598849773407f;
@@ -543,8 +543,8 @@ void guard_aim_partner_hands(u8 *moby) {
         if(*(int *)(vars+0x204)==1 && !vars[0x30F]) {
             moby_transform_joint_to_world(*(u8 **)(vars+0x2F8),4,offset);
             FastVecSub(offset,vars+0x1F0,offset);
-            *(float *)(vars+0x274)=fast_subtract_rotations(-mat_fast_helper_a(vec_length_xy(offset),offset[2]),*(float *)(*(u8 **)(vars+0x2F8)+0xF4));
-            *(float *)(vars+0x278)=fast_subtract_rotations(mat_fast_helper_a(offset[0],offset[1]),*(float *)(*(u8 **)(vars+0x2F8)+0xF8));
+            *(float *)(vars+0x274)=fast_subtract_rotations(-fast_arc_tan(vec_length_xy(offset),offset[2]),*(float *)(*(u8 **)(vars+0x2F8)+0xF4));
+            *(float *)(vars+0x278)=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),*(float *)(*(u8 **)(vars+0x2F8)+0xF8));
         }
         moby_update_eased_node(*(u8 **)(vars+0x2F8),vars+0x210,3,0.02f,0.3f);
         if(!vars[0x30F] && (*(u8 **)(vars+0x2F8))[0x42]>=8 && (*(u8 **)(vars+0x2F8))[0x42]<11) {
@@ -553,8 +553,8 @@ void guard_aim_partner_hands(u8 *moby) {
                     if((*(u16 *)(*(u8 **)(vars+0x2F8)+0x7C)>>(i+4))&1) {
                         moby_transform_joint_to_world(*(u8 **)(vars+0x2F8),i,offset);
                         FastVecSub(offset,vars+0x1F0,offset);
-                        *(float *)(joint_vars+0x384)=-mat_fast_helper_a(vec_length_xy(offset),offset[2]);
-                        *(float *)(joint_vars+0x388)=fast_subtract_rotations(mat_fast_helper_a(offset[0],offset[1]),*(float *)(*(u8 **)(vars+0x2F8)+0xF8));
+                        *(float *)(joint_vars+0x384)=-fast_arc_tan(vec_length_xy(offset),offset[2]);
+                        *(float *)(joint_vars+0x388)=fast_subtract_rotations(fast_arc_tan(offset[0],offset[1]),*(float *)(*(u8 **)(vars+0x2F8)+0xF8));
                         if(i) { if(*(float *)(joint_vars+0x388)>0.087266475f) *(float *)(joint_vars+0x388)=0.087266475f; }
                         else { if(*(float *)(vars+0x388)<-0.087266475f) *(float *)(vars+0x388)=-0.087266475f; }
                     }

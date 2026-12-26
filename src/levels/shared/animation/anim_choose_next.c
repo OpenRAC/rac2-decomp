@@ -6,8 +6,8 @@ extern Animation g_music_stream_state;
 extern int g_anim_choose_next_disabled __attribute__((sda));
 extern int g_frame_l22_counter;
 extern void anim_start_free_slot_in_range(void *,int,int), anim_start_slot(void *,int);
-extern int math_fast_float_d(void *),math_random_int_below(int);
-extern float vec_fast_helper_c(void *,void *);
+extern int fast_dec_word_timer(void *),math_random_int_below(int);
+extern float vec_dist_squared(void *,void *);
 extern s32 snd_resume_music_stream(void);
 /* Chooses which animation the object should play next, based on its health, the player's state and a few level flags. */
 void anim_choose_next(u8 *obj) {
@@ -26,8 +26,8 @@ void anim_choose_next(u8 *obj) {
     if (health_ratio < 0.25f && !(*(int *)(ctl + 0x4E0) & 0x80))
         anim_start_slot(obj,7);
     if (health_ratio > 0.02f && seconds > 0.04f) {
-        if (math_fast_float_d(ctl + 0x4E4) && obj[0x31] &&
-            vec_fast_helper_c(obj + 0x10, (u8 *)&g_hero_state + 0x80) < 1600.0f)
+        if (fast_dec_word_timer(ctl + 0x4E4) && obj[0x31] &&
+            vec_dist_squared(obj + 0x10, (u8 *)&g_hero_state + 0x80) < 1600.0f)
             anim_start_free_slot_in_range(obj,3,6);
         if (g_hero_state.mode == 7 &&
             !*(int *)((u8 *)&g_hero_state + 0x1B8) && math_random_int_below(2) == 0)

@@ -5,7 +5,7 @@ extern char g_hero_state[];
  * cannot move into a branch delay slot. */
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void moby_set_state(char *, int, int);
 extern int IsPointInCuboid(void *, int);
 extern int flag_set_first_pending(char *);
@@ -59,7 +59,7 @@ void levitator_l11_pad_update(char *obj)
     if (*(unsigned char *)(obj + 0x31) != 0) {
         pulse = FastAddRotations(*(float *)(rig + 4), 0.10471977f);
         *(float *)(rig + 4) = pulse;
-        glow = FloatToInt(math_fast_sin_or_cos_b(pulse) * 128.0f);
+        glow = FloatToInt(FastSin(pulse) * 128.0f);
         if (glow > 0x80)
             glow = 0x80;
         else if (glow < 0x20)

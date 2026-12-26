@@ -27,7 +27,7 @@
 #define NULL 0
 #endif
 
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern s32 g_oozla_platform_sink_duration __attribute__((sda));
 
@@ -41,7 +41,7 @@ void platform_sink_when_hit_pal(void *moby) {
     void *attached;
 
     vars = (*(void **)((s8 *)(moby) + (0x68)));
-    effect_slot = part_find_owned_effect_slot(moby, 1, 0);
+    effect_slot = moby_get_hit(moby, 1, 0);
     if ((effect_slot != NULL) && (hit_moby = (*(void **)((s8 *)(effect_slot) + (0x20))), (hit_moby != NULL))) {
         hit_class = (*(s16 *)((s8 *)(hit_moby) + (0xAA)));
         if ((hit_class == 0xB24) || (hit_class == 0xA54)) {

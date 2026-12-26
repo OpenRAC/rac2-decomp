@@ -9,7 +9,7 @@ extern void vec_scale_to_length(void *, void *, f32);
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 coll_cast_object_line(void *, void *, void *, f32, s32, f32, s32, s32, s32);
 extern f32 math_random_float_range(f32, f32);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 extern void moby_transform_joint_to_world(void *, s32, void *);
@@ -31,7 +31,7 @@ void muckdweller_fire_spit_shot_pal(u8 *moby, s32 skip) {
 
     distance = vec_distance_xy(moby + 0x10, *(u8 **)(state + 0x2F0) + 0x10);
     height = *(f32 *)(*(u8 **)(state + 0x2F0) + 0x18) - *(f32 *)(moby + 0x18);
-    angle = fast_subtract_rotations(mat_fast_helper_a(distance, height), *(f32 *)(moby + 0xF4));
+    angle = fast_subtract_rotations(fast_arc_tan(distance, height), *(f32 *)(moby + 0xF4));
     if (angle > 0.3490659f) angle = 0.3490659f;
     else if (angle < -0.3490659f) angle = -0.3490659f;
     angle = FastAddRotations(angle, *(f32 *)(moby + 0xF4));

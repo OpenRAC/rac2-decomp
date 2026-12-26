@@ -6,8 +6,8 @@ typedef int Quadword __attribute__((mode(TI)));
 typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void *moby_get_hit(void *, int, int);
+extern void DeleteMoby(void *);
 extern void *part_spawn_object_following_effect(float *, u8 *, int, int, int, int, int, int, float, float);
 extern void part_l00_spawn_spark_burst(u8 *, float *, float *, int, int, float, float, float, float, float);
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, int, int);
@@ -32,7 +32,7 @@ void three_state_effect_update(u8 *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0)) {
+        if (moby_get_hit(moby, 0x4010000, 0)) {
             if (*(int *)state == 0)
                 moby_set_state(moby, 2, -1);
         }
@@ -46,7 +46,7 @@ void three_state_effect_update(u8 *moby)
         part_explode_object_into_pieces(moby, &g_effect_explode_params_a, &g_effect_explode_params_b, &g_effect_explode_params_c,
                           0xFFFF, 0, -1, 0, 0xFFFF, 0xFF, 0);
         moby_l00_spawn_child(moby, 0x1299, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

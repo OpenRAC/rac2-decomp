@@ -274,9 +274,9 @@ void hero_clear_pair_flag_bit(void) {
 /* The matrix the level state keeps 0x90 bytes in; the state itself is 0x90 below it. */
 extern char g_hero_turn_rotation[];
 
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern void vec_clear_128(void *);
 extern void transform_vector(void *, void *, void *);
 extern void euler_to_matrix(void *, void *);
@@ -295,8 +295,8 @@ float hero_compute_aim_angle(void)
     float angle;
     char *heroState;
 
-    aimVec[0] = math_fast_sin_or_cos_a(0.0f);
-    aimVec[1] = math_fast_sin_or_cos_b(0.0f);
+    aimVec[0] = FastCos(0.0f);
+    aimVec[1] = FastSin(0.0f);
     aimVec[2] = 0.0f;
     euler_to_matrix(matrix, g_hero_turn_rotation);
     transform_vector(aimVec, aimVec, matrix);
@@ -306,12 +306,12 @@ float hero_compute_aim_angle(void)
         *(Quadword *)aimCopy = *(Quadword *)(heroState + 0x2A0);
         vec_clear_128(rollRot);
         vec_clear_128(yawRot);
-        angle = mat_fast_helper_a(*(float *)(heroState + 0x2A0), *(float *)(heroState + 0x2A4));
+        angle = fast_arc_tan(*(float *)(heroState + 0x2A0), *(float *)(heroState + 0x2A4));
         rollRot[2] = -angle;
         euler_to_matrix(matrix, rollRot);
         transform_vector(aimVec, aimVec, matrix);
         transform_vector(aimCopy, aimCopy, matrix);
-        yawRot[1] = -mat_fast_helper_a(aimCopy[2], aimCopy[0]);
+        yawRot[1] = -fast_arc_tan(aimCopy[2], aimCopy[0]);
         euler_to_matrix(matrix, yawRot);
         transform_vector(aimVec, aimVec, matrix);
         rollRot[2] = -rollRot[2];
@@ -319,5 +319,5 @@ float hero_compute_aim_angle(void)
         transform_vector(aimVec, aimVec, matrix);
     }
 
-    return mat_fast_helper_a(aimVec[0], aimVec[1]);
+    return fast_arc_tan(aimVec[0], aimVec[1]);
 }

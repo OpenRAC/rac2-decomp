@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/spark.h"
 #include "vector_math.h"
 
@@ -7,10 +8,10 @@ typedef int Quad __attribute__((mode(TI)));
 extern int g_game_time SDATA(D_001B1688);
 extern int g_ground_check_inhibit;
 
-extern int moby_forward_two_values_and_amount(int, int, float);
+extern int color_tween(int, int, float);
 extern void *part_spawn_spark(void *position, void *velocity, int color, int color_end, float size, int life,
                               int has_trail, int texture, int blend, int unk_weight);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_transform_or_copy(void *out, void *vector);
 
 /* Updates a spark: it falls, shrinks and changes its colour. A spark with a trail throws off smaller ones in every
@@ -36,12 +37,12 @@ void part_update_spark(Particle *particle)
     size = IntToFloat(particle->timer);
     life = IntToFloat(motion->life);
     particle->size = size * motion->start_size / life;
-    particle->color = moby_forward_two_values_and_amount(motion->color_end, motion->color_start,
+    particle->color = color_tween(motion->color_end, motion->color_start,
                                                          IntToFloat(particle->timer) / IntToFloat(motion->life));
     FastVecAdd(particle->position, particle->position, motion->velocity);
     position = particle->position;
     if (g_ground_check_inhibit) {
-        cam_compute_view_direction(position, gravity, 0);
+        gravity_get_up_direction(position, gravity, 0);
         FastVecScale(gravity, gravity, motion->gravity);
         FastVecAdd(motion->velocity, motion->velocity, gravity);
     } else {

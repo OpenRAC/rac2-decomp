@@ -11,7 +11,7 @@ extern u8 g_hero_position_block[];
 extern u8 *g_boss_move_object_slots[] __attribute__((sda));
 extern u8 g_boss_hit_counters[];
 extern void moby_set_state(void *, s32, s32);
-extern void mem_clear(void *, s32, s32);
+extern void FastMemSet(void *, s32, s32);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void func_002A0F48(void *);
@@ -56,7 +56,7 @@ void boss_start_move_tier(u8 *obj, void *target, s32 tier)
     }
     if (!g_boss_move_object_slots[0]) {
         g_boss_move_object_slots[0] = obj;
-        mem_clear(g_boss_hit_counters, 0, 0xE0);
+        FastMemSet(g_boss_hit_counters, 0, 0xE0);
     }
     start = (tier + 1) * 0.166944921f;
     duration = *(s16 *)(state + 0x24);

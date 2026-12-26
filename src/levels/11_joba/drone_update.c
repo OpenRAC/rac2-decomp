@@ -31,7 +31,7 @@ extern void FastVecScale(void *, void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void euler_rotation_basis(void *, void *);
 extern float FastAddRotations(float, float);
 extern void func_002A677C(void *);
@@ -95,11 +95,11 @@ void drone_update(u8 *moby)
     drone_launcher_update_state(moby);
     if (*(u8 **)(pvars + 0x1C4) != 0) {
         *(TI128 *)target_position = *(TI128 *)(*(u8 **)(pvars + 0x1C4) + 0x10);
-        mat_fast_helper_a(*(f32 *)(*(u8 **)(pvars + 0x1C4) + 0x10) - *(f32 *)(moby + 0x10),
+        fast_arc_tan(*(f32 *)(*(u8 **)(pvars + 0x1C4) + 0x10) - *(f32 *)(moby + 0x10),
                       *(f32 *)(*(u8 **)(pvars + 0x1C4) + 0x14) - *(f32 *)(moby + 0x14));
     } else {
         *(Vec *)target_position = *(Vec *)(g_hero_state + 0x80);
-        mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+        fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                       ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14));
     }
     target_distance = fast_vec_dist((moby + 0x10), target_position);

@@ -1,6 +1,7 @@
 /* KEPT: the hero's moby is read as a field of g_hero_state, not as a symbol of its own: that gives retail's order in
    TURRET_STRIKES. */
 #include "structs/three_part_turret.h"
+#include "names.h"
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float v[4]; } Vector;
@@ -46,10 +47,10 @@ extern void FastVecSub(void *out, void *a, void *b);
 extern float vec_length_xy(void *vector);
 extern float fast_vec_dist(void *a, void *b);
 extern float vec_distance_xy(void *a, void *b);
-extern float mat_fast_helper_a(float x, float y); /* atan2 (assumed) */
+extern float fast_arc_tan(float x, float y); /* atan2 (assumed) */
 extern void euler_rotation_basis(void *out, void *angles);
 extern float FastDiffRots(float a, float b);
-extern void moby_mark_spawned(void *moby);
+extern void DeleteMoby(void *moby);
 extern float moby_get_anim_value(Moby *moby); /* the frame it is at (assumed) */
 extern void anim_start_blended(Moby *moby, int seq, int frame, int blend_frames);
 extern void moby_set_state(Moby *moby, int state, int behavior);
@@ -158,10 +159,10 @@ void three_part_turret_update(Moby *moby)
     case TURRET_BEHAVIOR_HURT:
         result = moby_dispatch_action_by_kind(moby, &vars->reaction);
         if (result & 1) {
-            moby_mark_spawned(vars->rotors[0]);
-            moby_mark_spawned(vars->rotors[1]);
-            moby_mark_spawned(vars->rotors[2]);
-            moby_mark_spawned(moby);
+            DeleteMoby(vars->rotors[0]);
+            DeleteMoby(vars->rotors[1]);
+            DeleteMoby(vars->rotors[2]);
+            DeleteMoby(moby);
             return;
         }
         if (result & 2) {
@@ -268,8 +269,8 @@ void three_part_turret_update(Moby *moby)
         target.q = *(Quadword *)vars->landing;
         target.v[2] -= 3.0f;
         FastVecSub(&delta, &target, moby->position);
-        moby->rot[2] = mat_fast_helper_a(delta.v[0], delta.v[1]);
-        moby->rot[1] = mat_fast_helper_a(vec_length_xy(&delta), delta.v[2]);
+        moby->rot[2] = fast_arc_tan(delta.v[0], delta.v[1]);
+        moby->rot[1] = fast_arc_tan(vec_length_xy(&delta), delta.v[2]);
         euler_rotation_basis(moby->rot_rows, moby->rot);
         vec_spring_to_target((s32)moby->position, (s32)&target, (s32)&vars->height_speed, 0.016666668f, 0.0f, 0.33333334f);
         if (fast_vec_dist(moby->position, &target) < 0.4f) {
@@ -290,7 +291,7 @@ void three_part_turret_update(Moby *moby)
         break;
     case TURRET_WALKS:
         if (vec_distance_xy(moby->position, g_hero_state.position) < 2.8f
-            && FastDiffRots(moby->rot[2], mat_fast_helper_a(g_hero_state.position[0] - moby->position[0], g_hero_state.position[1] - moby->position[1])) < 0.38397247f /* 22 degrees */) {
+            && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero_state.position[0] - moby->position[0], g_hero_state.position[1] - moby->position[1])) < 0.38397247f /* 22 degrees */) {
             moby_set_state(moby, TURRET_STRIKES, KEEP_BEHAVIOR);
             if (moby->next_seq != ANIM_STRIKE) {
                 anim_start_blended(moby, ANIM_STRIKE, 4, 3);
@@ -299,7 +300,7 @@ void three_part_turret_update(Moby *moby)
         } else if (vec_distance_xy(moby->position, g_hero_state.position) > 2.8f) {
             moby_turn_toward_target_and_step(moby, g_hero_state.position, vars->walk_angle);
         } else {
-            moby_step_controller(moby, moby->position, mat_fast_helper_a(g_hero_state.position[0] - moby->position[0], g_hero_state.position[1] - moby->position[1]));
+            moby_step_controller(moby, moby->position, fast_arc_tan(g_hero_state.position[0] - moby->position[0], g_hero_state.position[1] - moby->position[1]));
         }
         if (vec_distance_xy(moby->position, g_hero_state.position) > 5.0f && moby->seq == ANIM_WALK) {
             if (moby->next_seq != ANIM_RUN) {
@@ -341,7 +342,7 @@ void three_part_turret_update(Moby *moby)
                 gfx_record_trail_point(moby);
             }
         }
-        moby_step_controller(moby, moby->position, mat_fast_helper_a(g_hero_state.position[0] - moby->position[0], g_hero_state.position[1] - moby->position[1]));
+        moby_step_controller(moby, moby->position, fast_arc_tan(g_hero_state.position[0] - moby->position[0], g_hero_state.position[1] - moby->position[1]));
         break;
     case TURRET_AFTER_HIT:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {

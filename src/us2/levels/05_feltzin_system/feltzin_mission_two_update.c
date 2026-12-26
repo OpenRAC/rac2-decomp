@@ -6,7 +6,7 @@ typedef signed short s16;
 typedef unsigned char u8;
 typedef unsigned int u32;
 typedef float f32;
-extern s32 math_fast_float_d(u8 *a0);
+extern s32 fast_dec_word_timer(u8 *a0);
 extern void music_Unpause(void);
 extern void entry_init_all_registered(void);
 extern void hero_set_state_value_a(s32 a0);
@@ -34,7 +34,7 @@ void feltzin_mission_two_update_us2(u8 *actor)
     s32 index;
     s32 found;
 
-    math_fast_float_d(g_feltzin_timer);
+    fast_dec_word_timer(g_feltzin_timer);
     if (g_feltzin_challenge_active == 0) {
         ((FeltzinState *)g_feltzin_challenge_state)->reset = 0;
         *(s32 *)g_feltzin_timer = 0x1C20;
@@ -68,6 +68,6 @@ void feltzin_mission_two_update_us2(u8 *actor)
         UpdateFeltzinMissionReward_us2(actor, 1);
         return;
     }
-    if (math_fast_float_d(owner + 0x44) != 0)
+    if (fast_dec_word_timer(owner + 0x44) != 0)
         feltzin_mission_handle_failure_us2(actor, 1);
 }

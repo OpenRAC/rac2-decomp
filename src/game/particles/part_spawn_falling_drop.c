@@ -31,7 +31,7 @@ Particle *part_spawn_falling_drop(float *position, void *velocity, int color, in
     }
     particle = part_alloc(PARTICLE_FALLING_DROP);
     if (particle != 0) {
-        FallingDrop *drop;
+        WaterDrop *drop;
         u8 *textures;
         int draw_range;
 
@@ -43,7 +43,7 @@ Particle *part_spawn_falling_drop(float *position, void *velocity, int color, in
         particle->blend = PARTICLE_BLENDS;
         particle->draw_range = draw_range;
         particle->spin = func_001163B0();
-        drop = (FallingDrop *)particle->data;
+        drop = (WaterDrop *)particle->data;
         textures = g_part_tex_falling_drop_table[0];
         /* Kind 3 looks like kind 0. */
         particle->texture = *((kind != 3) ? textures + kind : textures);

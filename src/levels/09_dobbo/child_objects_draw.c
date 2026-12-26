@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern int g_track_entry_ids[];
 extern float IntToFloat(int);
 extern void gfx_draw_spinning_layered_quads(void *);
@@ -42,7 +42,7 @@ void child_objects_draw(unsigned char *moby)
             table_slot++;
             qcopy(&sphere, child + 0x10);
             sphere.f[3] = 4.0f;
-            if (math_fast_helper_a(&sphere, IntToFloat(*(short *)(child + 0x32))) != none_id) {
+            if (fast_bsphere_check(&sphere, IntToFloat(*(short *)(child + 0x32))) != none_id) {
                 child_vars = *(unsigned char **)(child + 0x68);
                 if (*(int *)(child_vars + 0x42C) & 8)
                     gfx_draw_spinning_layered_quads(child);

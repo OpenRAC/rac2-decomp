@@ -22,7 +22,7 @@ extern int g_pad_held_flags;
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, int, int, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int weapon_spend_ammo(int, int);
 extern void start_equipped_item_animation(void);
 extern int PlayMobySound(int, int, void *);
@@ -49,7 +49,7 @@ void megaturret_glove_update(char *owner)
         context + 0x10, owner, 0, 0, 0.0030555557f);
 
     if (g_hero_state.state == 29) {
-        if (!math_fast_float_d(&g_hero_state.timer))
+        if (!fast_dec_word_timer(&g_hero_state.timer))
             allowed = 0;
     } else {
         g_hero_state.timer = 40;
@@ -72,7 +72,7 @@ void megaturret_glove_update(char *owner)
         }
         break;
     case 2:
-        if (math_fast_float_d(context + 0x20)) {
+        if (fast_dec_word_timer(context + 0x20)) {
             PlayMobySound(0, 0, owner);
             megaturret_spawn_shot(owner, &origin, targetVector);
             cancel_hero_item_animation();
@@ -81,7 +81,7 @@ void megaturret_glove_update(char *owner)
         }
         break;
     case 3:
-        if (math_fast_float_d(context + 0x20))
+        if (fast_dec_word_timer(context + 0x20))
             FIELD(owner, unsigned char, 0x20) = 1;
         break;
     }

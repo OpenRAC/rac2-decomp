@@ -9,13 +9,13 @@ extern float g_breakable_alpha_check_a __attribute__((sda));
 extern int g_breakable_active_limit __attribute__((nosda));
 extern int g_breakable_count SDATA(D_L01_001B3468);
 extern void moby_set_state(char *, int, int);
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 extern void FastVecScale(char *, char *, float);
 extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, float, float, int);
 extern void part_spawn_scaled_bolts_pal(char *, float, int);
 extern int PlayMobySound(int, int, char *);
 extern int flag_set_first_pending(char *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 typedef struct { char pad0[0x31]; u8 active; u16 pad32; u16 flags; char pad36[0x62]; int target; } RetiringObject;
 
 /* Breakable object that bursts into debris and one bolt when hit, then hides and deletes itself after a short count (PAL copy). */
@@ -32,7 +32,7 @@ void breakable_object_update_burst_pal(char *arg)
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) != 0 && *(int *)vars == 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *(int *)vars == 0) {
             g_oozla_intro_timer = counter_abs - 1;
             moby_set_state(moby, 2, -1);
         }
@@ -62,9 +62,9 @@ void breakable_object_update_burst_pal(char *arg)
             *(int *)(vars + 4) = 0x64;
             active_abs = count + 1;
         }
-        if (math_fast_float_d(vars + 4) != 0) {
+        if (fast_dec_word_timer(vars + 4) != 0) {
             g_breakable_count = g_breakable_count - 1;
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         return;
     }

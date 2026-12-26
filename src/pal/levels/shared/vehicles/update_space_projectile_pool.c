@@ -19,7 +19,7 @@ extern int g_marker_sound_handle __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_sound_state[];
 typedef struct { u8 pad[0x160]; float slow; int pad164,frames,flags; } L05ImpactState;
-extern L05ImpactState g_hero_l05_state;
+extern L05ImpactState g_camera_l05_state;
 typedef struct { int on; int pad; float pos[4]; } L05Hit;
 extern L05Hit g_hit_l05_result;
 extern u8 g_effect_direction_vec[] MACRO_ADDR;
@@ -32,10 +32,10 @@ extern float fast_vec_dist(void *,void *);
 extern int math_random_int_below(int);
 extern int snd_play_from_class_bank(int,int,char *,int);
 extern void hero_apply_damage_pal(float);
-extern int math_fast_helper_a(void *,float);
+extern int fast_bsphere_check(void *,float);
 extern int CollLine(void *,void *,int,void *,void *);
 extern void emit_particle_pair_burst_pal(void *,int,int,int);
-extern void part_queue_impact_effect(void *,void *,int,void *,void *,float);
+extern void moby_queue_hit(void *,void *,int,void *,void *,float);
 extern float math_random_angle(void);
 extern void gfx_draw_billboard_quad(void *,int,int,int,float,float,float);
 extern void gfx_draw_glowing_strip(void *,void *,u32,int,float);
@@ -70,9 +70,9 @@ void UpdateSpaceProjectilePool_pal(void *unused)
         FastVecAdd(record->previous,record->previous,step);
         record->distance += scale*speed;
         if (record->flags == 0 && record->mode && fast_vec_dist(record->position,*(u8 **)(state+0x120)+0x10) < record->rate) {
-            g_hero_l05_state.frames = 25;
-            g_hero_l05_state.slow = 0.05f;
-            g_hero_l05_state.flags = 0;
+            g_camera_l05_state.frames = 25;
+            g_camera_l05_state.slow = 0.05f;
+            g_camera_l05_state.flags = 0;
             if (math_random_int_below(6) && (target=*(u8 **)(state+0x120)) && *(s16 *)(target+0xAA) == 0xFBF) {
                 sound = g_sound_state+g_marker_sound_handle*0x70;
                 if ((*(u8 **)(sound+0x88) != target || !sound[0x74]) && g_current_map_index != 10)
@@ -85,10 +85,10 @@ void UpdateSpaceProjectilePool_pal(void *unused)
         if (record->effect && *(u8 **)(state+0x120) && fast_vec_dist(record->position,*(u8 **)(state+0x120)+0x10) < 32.0f) {
             qcopy(check, pos);
             check[3] = 1.0f;
-            if (math_fast_helper_a(check,256.0f) != -1 && CollLine(record->previous,record->position,0,0,0)) {
+            if (fast_bsphere_check(check,256.0f) != -1 && CollLine(record->previous,record->position,0,0,0)) {
                 emit_particle_pair_burst_pal(g_hit_l05_result.pos,20,record->color,60);
                 if (g_hit_l05_result.on)
-                    part_queue_impact_effect(*(u8 **)(state+0x120),record->object,0x10000,g_hit_l05_result.pos,g_effect_direction_vec,0.25f);
+                    moby_queue_hit(*(u8 **)(state+0x120),record->object,0x10000,g_hit_l05_result.pos,g_effect_direction_vec,0.25f);
                 record->object = 0;
             }
         }

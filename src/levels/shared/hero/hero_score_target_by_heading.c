@@ -4,10 +4,10 @@
 typedef struct { char pad0[0x40]; float matrix[16]; float position[4]; char pad1[0x318-0x90]; float height; char pad2[0x2294-0x31c]; int mode; } ScorerState;
 extern ScorerState g_hero_state_target_view;
 typedef struct { char pad[0x140]; float position[4]; float pad1; float pitch; float heading; } ScorerCamera;
-extern ScorerCamera g_scalar_transition_state;
+extern ScorerCamera g_camera_l00_state;
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern int moby_is_in_special_class_range(void *);
 extern void FastVecSub(void *, void *, void *);
@@ -25,12 +25,12 @@ float hero_score_target_by_heading(char *object, float heading, float range, int
         position[2] = g_hero_state_target_view.height;
     distance = fast_vec_dist(position, object + 0x10);
     if (range < distance) *blocked = 1;
-    sum = FastDiffRots(mat_fast_helper_a(F(object,0x10)-position[0], F(object,0x14)-position[1]),heading);
+    sum = FastDiffRots(fast_arc_tan(F(object,0x10)-position[0], F(object,0x14)-position[1]),heading);
     horizontal = sum;
-    vertical = FastDiffRots(mat_fast_helper_a(vec_distance_xy(position,object+0x10),F(object,0x18)-position[2]),0.0f);
+    vertical = FastDiffRots(fast_arc_tan(vec_distance_xy(position,object+0x10),F(object,0x18)-position[2]),0.0f);
     if (g_hero_state_target_view.mode==1 || g_hero_state_target_view.mode==29) {
-        horizontal = FastDiffRots(mat_fast_helper_a(F(object,0x10)-g_scalar_transition_state.position[0],F(object,0x14)-g_scalar_transition_state.position[1]),g_scalar_transition_state.heading);
-        vertical = FastDiffRots(mat_fast_helper_a(vec_distance_xy(g_scalar_transition_state.position,object+0x10),F(object,0x18)-g_scalar_transition_state.position[2]),-g_scalar_transition_state.pitch);
+        horizontal = FastDiffRots(fast_arc_tan(F(object,0x10)-g_camera_l00_state.position[0],F(object,0x14)-g_camera_l00_state.position[1]),g_camera_l00_state.heading);
+        vertical = FastDiffRots(fast_arc_tan(vec_distance_xy(g_camera_l00_state.position,object+0x10),F(object,0x18)-g_camera_l00_state.position[2]),-g_camera_l00_state.pitch);
         sum = horizontal + vertical;
         horizontal = (horizontal > vertical ? horizontal : vertical);
     }

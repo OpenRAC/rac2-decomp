@@ -12,7 +12,7 @@ extern void vec_transform_and_scale(char *, char *, char *, float, char *);
 extern float gravity_get_center_distance(char *);
 extern void vec_add_transformed_point(char *, char *, float, float, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* Moves an object by its velocity and pushes it out of any walls it touched, trying up to 8 times. It slows the object, keeps it above the ground and counts how long it has been touching. */
 void coll_move_resolve_collisions(char *object, char *data, void *originalPosition, void *scratch, char *transform) {
@@ -47,9 +47,9 @@ void coll_move_resolve_collisions(char *object, char *data, void *originalPositi
             if (*(float *)(data + 0xB0) < *(float *)(data + 0x28) * 0.5f)
                 *(int *)(data + 0x80) += 1;
             else
-                math_fast_float_d(data + 0x80);
+                fast_dec_word_timer(data + 0x80);
         } else {
-            math_fast_float_d(data + 0x80);
+            fast_dec_word_timer(data + 0x80);
         }
         FastVecSub(data + 0x70, object + 0x10, &before);
     }

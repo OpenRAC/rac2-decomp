@@ -8,7 +8,7 @@ extern TI16 g_boss_effect_position;
 extern void FastVecAdd(char *, char *, char *);
 extern void FastVecScale(char *, char *, float);
 extern float math_random_float_range(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float g_boss_gun_vec_scale_a __attribute__((sda));
 extern float g_boss_gun_vec_scale_b __attribute__((sda));
 extern float g_mothership_hit_damage_floor MACRO_ADDR;
@@ -29,15 +29,15 @@ typedef struct {
 } Player;
 extern Player g_hero_state;
 extern void boss_pick_strongest_generator(void);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
-extern char *part_find_owned_effect_slot(void *, int, int);
+extern char *moby_get_hit(void *, int, int);
 extern void boss_start_fight_once_pal(void);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern float math_random_signed_float_range(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, float, float, unsigned char);
 extern void moby_fade_out_update_pal(unsigned char *);
 extern void part_l23_spawn_hit_sparks_pal(char *);
@@ -61,12 +61,12 @@ void UpdateShieldHitsAndStrength_pal(unsigned char *moby) {
     int i;
 
     boss_pick_strongest_generator();
-    math_fast_float_d(&g_boss_fight_timer);
+    fast_dec_word_timer(&g_boss_fight_timer);
     if (*(int *)(boss_state + 0x60C) == -1 && *(char **)(boss_state + 0x610) == 0) {
         FastVecScale(effect_pos, moby + 0xE0, g_boss_gun_vec_scale_a);
         FastVecAdd(effect_pos, effect_pos, moby + 0x10);
         qcopy(&g_boss_effect_position, effect_pos);
-        shot = part_find_owned_effect_slot(moby, 0x30000, 0);
+        shot = moby_get_hit(moby, 0x30000, 0);
         moby[0xA8] = 0xFF;
         FastDecTimer(boss_state + 0x26);
         if (shot != 0) {
@@ -88,8 +88,8 @@ void UpdateShieldHitsAndStrength_pal(unsigned char *moby) {
                         angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * 0.017453294f,
                                               g_hero_l23_state_block.f158);
                         speed = math_random_float_range(2.0f, 4.0f) * 0.020000001f;
-                        spawn_vel[0] = math_fast_sin_or_cos_a(angle) * speed;
-                        spawn_vel[1] = math_fast_sin_or_cos_b(angle) * speed;
+                        spawn_vel[0] = FastCos(angle) * speed;
+                        spawn_vel[1] = FastSin(angle) * speed;
                         spawn_vel[2] = 0.0f;
                         spawn_vel[2] = math_random_float_range(5.0f, 8.0f) * 0.020000001f;
                         child = cam_moby_create_pal(moby, 1, *(short *)(moby + 0xAA), i, moby + 0x10,
@@ -148,7 +148,7 @@ void UpdateShieldHitsAndStrength_pal(unsigned char *moby) {
             if (held_hp >= 0.0f) {
                 total += held_hp;
             } else {
-                moby_mark_spawned(held_part);
+                DeleteMoby(held_part);
                 *(char **)(boss_state + 0x610) = 0;
                 *(short *)(boss_state + 0x26) = 25;
             }

@@ -23,17 +23,17 @@ extern Particle *part_spawn_spinning_spark_pal(void *,float,float,float,float,in
 extern int CollLine(void *,void *,int,void *,int);
 extern int coll_test_point(void *,int,void *,float);
 extern void vec_scale_to_length(char *,char *,float);
-extern void vec_fast_normalize(void *,void *,void *);
+extern void reflect_vector(void *,void *,void *);
 extern void FastVecScale(void *,void *,float);
 extern float vec_length_xy(void *);
-extern void vec_fast_normalize_helper(void *,void *,float);
+extern void vec_set_length_xy(void *,void *,float);
 extern int FloatToInt(float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void part_l18_spawn_ring_of_sparks_pal(void *,int);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int coll_process_hit(void *,int,void *,int,float);
-extern void part_queue_impact_effect(void *,void *,int,void *,void *,float);
+extern void moby_queue_hit(void *,void *,int,void *,void *,float);
 extern float FastAddRotations(float,float);
 typedef int TI128 __attribute__((mode(TI)));
 extern TI128 g_default_quad MACRO_ADDR;
@@ -111,17 +111,17 @@ void fireball_update_pal(u8 *obj) {
             if(!same_group(st)) {
                 vec_scale_to_length((char *)pos,(char *)(u8 *)&((CollisionView *)g_hero_ground_hit)->q[4],g_fireball_collision_radius);
                 FastVecAdd((char *)obj+0x10,(char *)(u8 *)&((CollisionView *)g_hero_ground_hit)->q[2],(char *)pos);
-                vec_fast_normalize(st+0x10,st+0x10,(u8 *)&((CollisionView *)g_hero_ground_hit)->q[4]);
+                reflect_vector(st+0x10,st+0x10,(u8 *)&((CollisionView *)g_hero_ground_hit)->q[4]);
                 PlayMobySound(1,0,obj);
                 if(obj[0x20]!=0) goto bounce_done;
                 moby_set_state(obj,1,-1);
                 if(++STATE->h[0x15]==1) {
-                    vec_fast_normalize_helper(st+0x10,st+0x10,g_fireball_normalize_speed*0.020000001f);
+                    vec_set_length_xy(st+0x10,st+0x10,g_fireball_normalize_speed*0.020000001f);
                     STATE->f[0x6]*=g_fireball_damping;
                 } else {
                     FastVecScale(temp,st+0x10,g_fireball_damping);
                     if(vec_length_xy(temp)<g_fireball_min_speed*0.020000001f) {
-                        vec_fast_normalize_helper(st+0x10,st+0x10,g_fireball_min_speed*0.020000001f);
+                        vec_set_length_xy(st+0x10,st+0x10,g_fireball_min_speed*0.020000001f);
                         STATE->f[0x6]*=g_fireball_damping;
                     } else qcopy(st+0x10,temp);
                 }
@@ -150,7 +150,7 @@ bounce_done:
         if(speed<minimum) STATE->f[0x7]=minimum;}
         vec_scale_to_length((char *)st+0x10,(char *)st+0x10,STATE->f[0x7]);
         FastVecAdd((char *)obj+0x10,(char *)obj+0x10,(char *)st+0x10);
-        if(math_fast_float_d(st+0x20)) moby_set_state(obj,3,-1);
+        if(fast_dec_word_timer(st+0x20)) moby_set_state(obj,3,-1);
         break;
     case 3:
         if(flag_set_first_pending(obj)) {
@@ -159,7 +159,7 @@ bounce_done:
             PlayMobySound(0,0,obj);
         }
         else {
-        if(((g_fireball_grow_frames+g_fireball_fade_frames)*5+2)/6<OBJ->u[0x4b]) {moby_mark_spawned(obj);return;}
+        if(((g_fireball_grow_frames+g_fireball_fade_frames)*5+2)/6<OBJ->u[0x4b]) {DeleteMoby(obj);return;}
         radius=g_fireball_radius;
         if(OBJ->u[0x4b]<(g_fireball_grow_frames*5+2)/6) radius=radius*(float)OBJ->u[0x4b]/(float)((g_fireball_grow_frames*5+2)/6);
         hit_count=coll_process_hit(obj+0x10,0,obj,0,radius);
@@ -173,7 +173,7 @@ bounce_done:
             int valid=0;
             if(other==((HeroView *)g_hero_state)->p[0x2290/4]) {qcopy(delta,&((HeroView *)g_hero_state)->q[8]); if(((HeroView *)g_hero_state)->i[0x340/4]) valid=1;}
             else {qcopy(delta,other+0x10); if(U(other,0x34)&0x20) {u8 *owner=P(P(other,0x68),0x18);if(owner) {if(H(owner,0xc0)) valid=1;}}}
-            if(valid) part_queue_impact_effect(other,obj,0x10001,other+0x10,&g_default_quad,STATE->f[0xc]);
+            if(valid) moby_queue_hit(other,obj,0x10001,other+0x10,&g_default_quad,STATE->f[0xc]);
             targets++;
         } while(--remaining);
         }
@@ -195,5 +195,5 @@ bounce_done:
         angle*=0.017453294f;
         OBJ->f[0x3d]=FastAddRotations(angle,OBJ->f[0x3d]);
     }
-    if(OBJ->f[0x4]<2 || OBJ->f[0x4]>1021 || OBJ->f[0x5]<2 || OBJ->f[0x5]>1021 || OBJ->f[0x6]<2 || OBJ->f[0x6]>1021)moby_mark_spawned(obj);
+    if(OBJ->f[0x4]<2 || OBJ->f[0x4]>1021 || OBJ->f[0x5]<2 || OBJ->f[0x5]>1021 || OBJ->f[0x6]<2 || OBJ->f[0x6]>1021)DeleteMoby(obj);
 }

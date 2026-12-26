@@ -4,9 +4,9 @@ extern void vec_clear_128(void *a0);
 
 extern void vec_scale_to_length(f32 *dst, f32 *a, f32 len);
 
-extern f32 math_fast_sin_or_cos_a(f32 a0);
+extern f32 FastCos(f32 a0);
 
-extern f32 math_fast_sin_or_cos_b(f32 a0);
+extern f32 FastSin(f32 a0);
 
 extern f32 FastAddRotations(f32 a0, f32 a1);
 
@@ -41,9 +41,9 @@ void UpdateTwinRecordAnglesAndPositions(u8 *moby_arg) {
             *(f32 *)(joint + 0x40) = FastAddRotations(*(f32 *)(joint + 0x40), *(f32 *)(joint + 0x60));
             *(f32 *)(joint + 0x44) = FastAddRotations(*(f32 *)(joint + 0x44), *(f32 *)(joint + 0x64));
             *(f32 *)(joint + 0x48) = FastAddRotations(*(f32 *)(joint + 0x48), *(f32 *)(joint + 0x68));
-            *(f32 *)(joint + 0x20) = center[0] + math_fast_sin_or_cos_a(*(f32 *)(joint + 0x40)) * *(f32 *)(joint + 0x80);
-            *(f32 *)(joint + 0x24) = center[1] + math_fast_sin_or_cos_b(*(f32 *)(joint + 0x44)) * *(f32 *)(joint + 0x84);
-            *(f32 *)(joint + 0x28) = center[2] - math_fast_sin_or_cos_b(*(f32 *)(joint + 0x48)) * *(f32 *)(joint + 0x88);
+            *(f32 *)(joint + 0x20) = center[0] + FastCos(*(f32 *)(joint + 0x40)) * *(f32 *)(joint + 0x80);
+            *(f32 *)(joint + 0x24) = center[1] + FastSin(*(f32 *)(joint + 0x44)) * *(f32 *)(joint + 0x84);
+            *(f32 *)(joint + 0x28) = center[2] - FastSin(*(f32 *)(joint + 0x48)) * *(f32 *)(joint + 0x88);
             joint += 0x10;
         }
     }

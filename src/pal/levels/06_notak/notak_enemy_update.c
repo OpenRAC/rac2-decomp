@@ -20,7 +20,7 @@ extern float g_creature_wander_time_a __attribute__((sda));
 extern char g_str_notak_debug_a[];
 extern char g_str_notak_debug_b[];
 extern void STUB_printf(const char *, ...);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern int FloatToInt(float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_angle(void);
@@ -30,7 +30,7 @@ extern void actor_alert_group_and_markers(u8 *);
 extern void moby_l06_explode_and_remove_pal(char *);
 extern void SetDeathBits_pal(void *, int, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 
 /* A Notak enemy's update (spawn-time setup, then the shared distance, target and ground
@@ -53,7 +53,7 @@ void notak_enemy_update_pal(u8 *moby)
         if (g_moby_l06_group_count < moby[0x21]) {
             STUB_printf(g_str_notak_debug_a);
             STUB_printf(g_str_notak_debug_b);
-            math_trap_always();
+            raise_kernel_trap();
         }
         moby[0x30] = 0x40;
         qcopy(v + 0x2E0, moby + 0x10);
@@ -112,7 +112,7 @@ void notak_enemy_update_pal(u8 *moby)
     if (*(float *)(moby + 0x18) < 48.0f) {
         SetDeathBits_pal(moby, 0, 3);
         part_spawn_explosion_with_sparks_pal(moby, moby + 0x10, -1, 1.0f, 13.0f);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     } else if (moby[0x95] != 3 && moby[0x95] != 4) {
         H(0x314) = weapon_select_aim_target(moby, I(0x210), 16.0f, 0.0f, 0, 0);
     }

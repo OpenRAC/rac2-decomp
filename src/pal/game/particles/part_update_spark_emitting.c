@@ -8,8 +8,8 @@ extern float g_spark_pull_base __attribute__((sda));
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern float IntToFloat(int);
-extern void *part_spawn_drifting(char *, int, int, float, float);
-extern void *part_spawn_spark_2_pal(char *, char *, int, int);
+extern void *part_spawn_ripple(char *, int, int, float, float);
+extern void *part_spawn_water_drop_pal(char *, char *, int, int);
 
 #ifndef RAC2_T_V4_G8
 #define RAC2_T_V4_G8
@@ -49,11 +49,11 @@ void part_update_spark_emitting_pal(char *self)
     FastVecAdd(position, position, (char *)&velocity);
     if (*(float *)(part + 0x18) <= *(float *)(state + 0x1C)) {
         if (math_random_int_below(6) == 1)
-            part_spawn_drifting(position, 0, -1, 0.4f, 210000.0f * 0.15f);
+            part_spawn_ripple(position, 0, -1, 0.4f, 210000.0f * 0.15f);
     }
     if (math_random_int_below(6) == 1) {
         if (*(short *)(state + 0x18) >= 0x32)
-            part_spawn_spark_2_pal(part + 0x10, (char *)&velocity, 1, 0x11);
+            part_spawn_water_drop_pal(part + 0x10, (char *)&velocity, 1, 0x11);
     }
     *(unsigned short *)(state + 0x18) = *(unsigned short *)(state + 0x18) + 1;
     if (FastDecTimer((short *)(part + 0xA)) != 0)

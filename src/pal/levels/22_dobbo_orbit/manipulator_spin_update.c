@@ -12,7 +12,7 @@ extern s32 g_trigger_event_list_head __attribute__((sda));
 extern u8 g_unused_level_byte __attribute__((sda));
 extern s32 g_trigger_event_flag __attribute__((sda));
 extern s32 g_unused_l22_level_word __attribute__((sda));
-extern s32 math_fast_float_d(s32);
+extern s32 fast_dec_word_timer(s32);
 extern int FastDecTimer();
 extern void build_axis_rotation_quaternion(s32, s32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
@@ -30,7 +30,7 @@ void l22_manipulator_spin_update_pal(s32 moby_arg) {
     s32 moby = moby_arg;
     s32 vars = *(u32 *)(moby + 0x68);
 
-    math_fast_float_d(vars + 0x258);
+    fast_dec_word_timer(vars + 0x258);
     FastDecTimer(vars + 0x25C);
     if (*(u16 *)(moby + 0x96) <= 0xFFFE)
         *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;

@@ -5,11 +5,11 @@
 /* Quadword copies and clears, the spelling that reaches lq/sq. */
 typedef int TI128 __attribute__((mode(TI)));
 
-extern int math_fast_float_d(void *a0);
+extern int fast_dec_word_timer(void *a0);
 
 extern int FastDecTimer(void *a0);
 
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 
 extern u32 g_hit_l01_result[];
 
@@ -66,7 +66,7 @@ void swamp_monster_release_attack_slot(u8 *moby)
     u8 *vars = *(u8 **)(moby + 0x68);
 
     if (moby[0x21] != 0xFF && *(u8 *)(vars + 0xDC) != 0)
-        math_fast_float_d(*(void **)(vars + 0xD8));
+        fast_dec_word_timer(*(void **)(vars + 0xD8));
     *(u8 *)(vars + 0xDC) = 0;
 }
 
@@ -80,11 +80,11 @@ void swamp_monster_release_arm_timers(u8 *moby)
     u8 *vars = *(u8 **)(moby_alias + 0x68);
 
     if (*(s32 *)(vars + 0x74) == 0)
-        math_fast_float_d(vars + 0xC0);
+        fast_dec_word_timer(vars + 0xC0);
     if (*(u16 *)(moby_alias + 0x96) < 0xFFFE)
         *(u16 *)(moby_alias + 0x96) = *(u16 *)(moby_alias + 0x96) + 1;
-    math_fast_float_d(vars + 0xBC);
-    math_fast_float_d(vars + 0xC4);
+    fast_dec_word_timer(vars + 0xBC);
+    fast_dec_word_timer(vars + 0xC4);
     FastDecTimer(vars + 0x26);
 }
 
@@ -212,8 +212,8 @@ void swamp_monster_release_timers(u8 *moby)
 
     if (*(u16 *)(moby + 0x96) < 0xFFFE)
         *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
-    math_fast_float_d(vars + 0xBC);
-    math_fast_float_d(vars + 0xB4);
+    fast_dec_word_timer(vars + 0xBC);
+    fast_dec_word_timer(vars + 0xB4);
     FastDecTimer(vars + 0x26);
 }
 
@@ -224,7 +224,7 @@ extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
 extern u16 *g_group_list_table[];
 extern u8 g_hero_position[];
 
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern f32 moby_update_aim_target_strength(void *, void *);
 extern u8 *moby_get_private_value_0(u8 *);
 extern void FastVecSub(void *, void *, void *);
@@ -257,7 +257,7 @@ void swamp_monster_apply_damage(u8 *moby)
     u16 class_id;
 
     if (moby[0x95] >= 5 && moby[0x95] <= 6 && 0.0f < *(f32 *)(state + 0x20)) {
-        attacker = part_find_owned_effect_slot(moby, 0x10000, 0);
+        attacker = moby_get_hit(moby, 0x10000, 0);
         hit_source = attacker;
         if (*(short *)(state + 0x26) >= 1)
             hit_source = 0;
@@ -290,7 +290,7 @@ void swamp_monster_apply_damage(u8 *moby)
         moby[0xA8] = 0xFF;
         if (*(f32 *)(state + 0x20) < 0.0f) {
             if (*(s32 *)(state + 0xCC) != -1)
-                moby_mark_spawned(D_L01_001B255C_sda[0] + (*(s32 *)(state + 0xCC) << 8));
+                DeleteMoby(D_L01_001B255C_sda[0] + (*(s32 *)(state + 0xCC) << 8));
             *(s32 *)(state + 0xCC) = -1;
             if (moby[0x43] != 5)
                 anim_start_blended(moby, 5, 0, 10);
@@ -341,7 +341,7 @@ void cutscene_trigger_update(u8 *moby)
     switch (moby[0x20]) {
     case 0:
         if (g_swamp_cutscene_flag) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
         *(float *)(moby + 0x18) += 0.75f;
@@ -402,7 +402,7 @@ void cutscene_trigger_update(u8 *moby)
                 }
             }
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

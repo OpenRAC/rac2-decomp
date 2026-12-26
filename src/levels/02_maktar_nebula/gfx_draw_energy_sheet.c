@@ -26,7 +26,7 @@ extern unsigned int g_energy_sheet_colors __attribute__((sda));
 extern unsigned int g_energy_sheet_tints[] __attribute__((sda));
 extern char *g_matrix_l02_record_table;
 extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern float FastVecLength(void *);
 extern int FloatToInt(float);
@@ -54,8 +54,8 @@ void gfx_draw_energy_sheet(char *actor) {
         int layer;
         for (layer = 0; layer < 2; layer++) gfx_init_quad_packet_state(packet + layer, g_energy_sheet_textures[layer], 0, 0x80);
     }
-    calculated.weights[0] = math_fast_sin_or_cos_b(*(float *)(state + 0x14)) * 0.5f + 0.5f;
-    calculated.weights[1] = math_fast_sin_or_cos_b(FastAddRotations(*(float *)(state + 0x14), 3.1415927f)) * 0.5f + 0.5f;
+    calculated.weights[0] = FastSin(*(float *)(state + 0x14)) * 0.5f + 0.5f;
+    calculated.weights[1] = FastSin(FastAddRotations(*(float *)(state + 0x14), 3.1415927f)) * 0.5f + 0.5f;
     blend = calculated;
     count = FloatToInt(FastVecLength(g_matrix_l02_record_table + *(int *)(state + 8) * 0x80 + 0x10));
     *(Quad *)normal = 0;

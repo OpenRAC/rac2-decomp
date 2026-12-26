@@ -1,6 +1,6 @@
 /* KEPT: a unit of its own, built with the grouped lq/sq copies. */
 #include "structs/particle.h"
-#include "structs/particles/smoke_wisp.h"
+#include "structs/particles/bubble.h"
 #include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -25,7 +25,7 @@ extern HeroState g_hero_state;
    a place a little above the hero. */
 Particle *part_spawn_bubble(void *position, f32 *velocity, float size, float surface_z)
 {
-    Particle *particle = part_alloc(PARTICLE_SMOKE_WISP);
+    Particle *particle = part_alloc(PARTICLE_BUBBLE);
     Bubble *bubble = (Bubble *)particle->data;
 
     if (particle != 0) {

@@ -80,13 +80,13 @@ extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
 extern void transform_vector(void *, void *, void *);
 extern float FastVecDot(void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void vec_transform_or_copy(void *, void *);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *moby_get_private_value_0(char *);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern int CollLine(void *, void *, int, void *, void *);
 
 /* Per-frame update of the lightning beam weapon. It finds where the beam ends, bends a chain of 12 points toward it, builds the glowing ribbon around each point, spawns sparks, and moves three travelling light pulses along the chain. */
@@ -193,8 +193,8 @@ void lightning_l00_beam_update(char *moby)
         FastVecCross(ribbon_matrix[2], ribbon_matrix[1], ribbon_matrix[0]);
         radius = g_lightning_spark_radius_start + (g_lightning_spark_radius_end - g_lightning_spark_radius_start) * fraction;
         angle = math_wrap_angle_to_pi(g_lightning_spin_angle + g_lightning_beam_segment_angle * IntToFloat(i));
-        spin[1] = radius * math_fast_sin_or_cos_b(angle);
-        spin[2] = radius * math_fast_sin_or_cos_a(angle);
+        spin[1] = radius * FastSin(angle);
+        spin[2] = radius * FastCos(angle);
         transform_vector(&g_lightning_ribbon_inner_points[i], spin, ribbon_matrix);
         spin[2] = -spin[2];
         transform_vector(&g_lightning_ribbon_outer_points[i], spin, ribbon_matrix);
@@ -245,7 +245,7 @@ void lightning_l00_beam_update(char *moby)
         if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
         }
     }
-    if (math_fast_float_d(&g_lightning_spark_cooldown)) {
+    if (fast_dec_word_timer(&g_lightning_spark_cooldown)) {
         g_lightning_spark_cooldown = g_lightning_beam_flag_value;
         for (spark_slot = 0; spark_slot < 3; spark_slot++) {
             if (g_lightning_spark_active[spark_slot] == 0) {
@@ -264,7 +264,7 @@ void lightning_l00_beam_update(char *moby)
     {
     for (spark_index = 0; spark_index < 3; spark_index++) {
         if (g_lightning_spark_active[spark_index] != 0) {
-            if (math_fast_float_d(&g_lightning_spark_timers[spark_index]) != 0) {
+            if (fast_dec_word_timer(&g_lightning_spark_timers[spark_index]) != 0) {
                 g_lightning_spark_active[spark_index] = 0;
             } else {
                 float step, travel_fraction, segment_remainder, inv_length;

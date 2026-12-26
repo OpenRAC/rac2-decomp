@@ -2,7 +2,7 @@
 
 extern char g_path_zone_table[];
 
-extern f32 mat_fast_helper_a(f32 a, f32 b);
+extern f32 fast_arc_tan(f32 a, f32 b);
 extern int moby_step_controller(char *a, char *b, f32 c);
 
 /* Aim pass over the slot the 0x110 record names: measure the two position differences,
@@ -30,7 +30,7 @@ s32 AimAtPathCursorAndAdvance(char *obj)
     point = (char *)path + point_offset;
     dx = *(f32 *)(point + 0x10) - *(f32 *)(moby + 0x10);
     dy = *(f32 *)(point + 0x14) - *(f32 *)(moby + 0x14);
-    angle = mat_fast_helper_a(dx, dy);
+    angle = fast_arc_tan(dx, dy);
     if ((moby_step_controller(moby, (char *)path + ((*(s32 *)(vars + 0x224) << 4) + 0x10), angle) & 0x8F) != 0) {
         cursor = *(s32 *)(vars + 0x224);
         if (cursor == *(s32 *)(vars + 0x220))

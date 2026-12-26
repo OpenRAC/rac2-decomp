@@ -10,7 +10,7 @@ extern float g_charge_minimum __attribute__((sda));
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void beam_update_wobble_points(int, float *, int);
 extern void get_moby_joint_matrices(void *, int, int *, void *);
-extern float math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float), FastAddRotations(float, float);
+extern float FastSin(float), FastCos(float), FastAddRotations(float, float);
 extern void transform_vector(void *, void *, void *);
 extern void weapon_get_attachment_world_pos(char *, int, char *, char *);
 extern void beam_spawn_flare(int, int, int, int, float);
@@ -43,9 +43,9 @@ void weapon_draw_beam_network_pal(void *object)
     matrix[3][1] = 0.0f;
     matrix[3][2] = 0.0f;
     matrix[3][3] = 1.0f;
-    g_beam_network_attachment_points[1][0] = math_fast_sin_or_cos_b(g_beam_network_phase_a) * 0.015f + 0.4f;
-    g_beam_network_attachment_points[1][2] = math_fast_sin_or_cos_a(g_beam_network_phase_a) * 0.0149f;
-    g_beam_network_attachment_points[1][1] = -math_fast_sin_or_cos_a(g_beam_network_phase_b) * 0.0151f;
+    g_beam_network_attachment_points[1][0] = FastSin(g_beam_network_phase_a) * 0.015f + 0.4f;
+    g_beam_network_attachment_points[1][2] = FastCos(g_beam_network_phase_a) * 0.0149f;
+    g_beam_network_attachment_points[1][1] = -FastCos(g_beam_network_phase_b) * 0.0151f;
     g_beam_network_phase_a = FastAddRotations(g_beam_network_phase_a, 0.5026549f);
     g_beam_network_phase_b = FastAddRotations(g_beam_network_phase_b, 0.4956736f);
     for (i = 0; i < attachment_count; i++)

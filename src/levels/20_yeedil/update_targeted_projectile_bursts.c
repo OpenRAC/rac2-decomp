@@ -13,12 +13,12 @@ extern u32 g_frame_l20_counter;
 extern float g_turret_l20_shot_speed __attribute__((sda));
 extern float g_turret_l20_muzzle_offset[4] SDATA(D_L20_001B2430);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float vec_length_xy(void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float ApproachValue(float *, float, float);
@@ -32,8 +32,8 @@ extern void anim_start_blended(u8 *, int, int, int);
 extern u8 *FindLastGroupMemberInRange(u8 *, u8 *);
 extern int math_random_int_below(int);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern char *projectile_l20_spawn(u8 *, void *, void *, float);
 extern void turret_update_bob_aim(char *);
@@ -49,7 +49,7 @@ void UpdateTargetedProjectileBursts(u8 *moby)
     float *aim;
     float angle, radius, savedHeight, distance;
     turret_update_health_aim((char *)moby);
-    if (g_hero_vehicle_mode == 2) { moby_mark_spawned(moby); return; }
+    if (g_hero_vehicle_mode == 2) { DeleteMoby(moby); return; }
     switch (moby[0x20]) {
     case 2:
         if (flag_set_first_pending(moby)) *(int *)(state + 0x1b8) = PlayMobySound(0, 4, (char *)moby);
@@ -75,8 +75,8 @@ void UpdateTargetedProjectileBursts(u8 *moby)
             angle = FastAddRotations(g_hero_l20_extra_state.yaw, math_random_signed_float_range(20.0f, 70.0f) * 0.017453294f);
             radius = math_random_float_range(5.0f, 15.0f);
             savedHeight = *(float *)(state + 0x198);
-            *(float *)(state + 0x190) = math_fast_sin_or_cos_a(angle) * radius;
-            *(float *)(state + 0x194) = math_fast_sin_or_cos_b(angle) * radius;
+            *(float *)(state + 0x190) = FastCos(angle) * radius;
+            *(float *)(state + 0x194) = FastSin(angle) * radius;
             *(float *)(state + 0x198) = 0.0f;
             FastVecAdd(state + 0x190, state + 0x190, aim);
             if (g_hero_state.height != 0.0f) {
@@ -98,7 +98,7 @@ void UpdateTargetedProjectileBursts(u8 *moby)
             target[2] = 0.0f;
             distance = vec_length_xy(target) + *(float *)(state + 0x1b4);
             if (distance < 1.0f) distance = 1.0f;
-            vec_fast_normalize_helper(target, target, distance);
+            vec_set_length_xy(target, target, distance);
             FastVecAdd(target, target, moby + 0x10);
             target[2] = coll_probe_ground_height_below(target, 0, 0.5f);
             if (target[2] == 0.0f) target[2] = *(float *)(state + 0x148);

@@ -9,7 +9,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 extern void DrawQuadWithRotatedUVs(void *, int, int, int, int);
 
@@ -54,7 +54,7 @@ void gfx_draw_state_nine_pulsing_quad(char *moby)
         float denom = IntToFloat(120);
         float angle = (float)phase * 6.283186f;
         angle /= denom;
-        color = FloatToInt((math_fast_sin_or_cos_b(angle) * 0.5f + 0.5f) * 48.0f);
+        color = FloatToInt((FastSin(angle) * 0.5f + 0.5f) * 48.0f);
     }
     color = ((color + 80) << 24) | 0x808080;
     DrawQuadWithRotatedUVs(first, id, 0, color, 0);

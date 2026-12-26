@@ -11,7 +11,7 @@ extern u32 g_hero_state[] __attribute__((nosda));
 
 extern void moby_set_state(char *, int, int);
 
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 
 extern float moby_update_aim_target_strength(char *, char *);
 
@@ -41,7 +41,7 @@ void turret_update_health_aim(char *moby) {
     if (*(u8 *)(moby + 0x20) == 1) {
         return;
     }
-    hit = part_find_owned_effect_slot(moby, 0x10000, 0);
+    hit = moby_get_hit(moby, 0x10000, 0);
     if (hit != 0) {
         hitter = *(u32 **)(hit + 0x20);
         if (hitter != 0) {

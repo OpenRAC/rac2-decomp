@@ -106,7 +106,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern float IntToFloat(int);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float math_ease_out_quad(float);
 extern float math_complement_power(float, int);
 extern int FloatToInt(float);
@@ -245,7 +245,7 @@ void target_tether_draw_beam_pal(MobyView *moby)
                     t = 0.0f;
                 }
                 phase = x * g_tether_beam_phase_scale;
-                u = (math_fast_sin_or_cos_b(math_wrap_angle_to_pi(phase + IntToFloat(g_frame_l00_counter) * g_tether_beam_pulse_speed)) + 1.0f) * 0.5f;
+                u = (FastSin(math_wrap_angle_to_pi(phase + IntToFloat(g_frame_l00_counter) * g_tether_beam_pulse_speed)) + 1.0f) * 0.5f;
                 if (u > 0.99999f) {
                     u = 0.99999f;
                 } else if (u < 0.01f) {
@@ -259,20 +259,20 @@ void target_tether_draw_beam_pal(MobyView *moby)
                 } else if (t < 0.0f) {
                     t = 0.0f;
                 }
-                w = g_tether_beam_max_width * math_fast_sin_or_cos_b(t * 3.1415927f);
+                w = g_tether_beam_max_width * FastSin(t * 3.1415927f);
                 if (t > g_tether_beam_max_width) {
                     t = g_tether_beam_max_width;
                 } else if (t < 0.01f) {
                     t = 0.01f;
                 }
             }
-            s = math_complement_power(math_fast_sin_or_cos_b(t * 3.1415927f), 2);
+            s = math_complement_power(FastSin(t * 3.1415927f), 2);
             alpha = FloatToInt((flag ? g_tether_alpha_b : g_tether_alpha_a) * s);
-            red = FloatToInt(g_tether_beam_red_amp * (math_fast_sin_or_cos_b(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_frame_l00_counter) + x * g_tether_color_phase_r), g_tether_beam_red_freq_b * 0.017453294f)) + 1.0f));
-            green = FloatToInt(g_tether_beam_green_amp * (math_fast_sin_or_cos_b(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_green_freq), g_tether_beam_green_freq_b * 0.017453294f)) + 1.0f));
-            blue = FloatToInt(g_tether_beam_blue_amp * (math_fast_sin_or_cos_b(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * 0.017453294f)) + 1.0f));
+            red = FloatToInt(g_tether_beam_red_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_r * IntToFloat(g_frame_l00_counter) + x * g_tether_color_phase_r), g_tether_beam_red_freq_b * 0.017453294f)) + 1.0f));
+            green = FloatToInt(g_tether_beam_green_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_g * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_green_freq), g_tether_beam_green_freq_b * 0.017453294f)) + 1.0f));
+            blue = FloatToInt(g_tether_beam_blue_amp * (FastSin(FastAddRotations(math_wrap_angle_to_pi(g_tether_color_rate_b * IntToFloat(g_frame_l00_counter) + x * g_tether_beam_blue_freq_b), g_tether_beam_blue_freq_c * 0.017453294f)) + 1.0f));
             if ((g_pad_state[0x1A0 / 4] & 8) || g_hero_state.f2294 == 0x1D) {
-                alpha = FloatToInt((flag ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(math_fast_sin_or_cos_b(t * 3.1415927f), 2));
+                alpha = FloatToInt((flag ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a) * math_complement_power(FastSin(t * 3.1415927f), 2));
                 if (x < control->f44 * 0.5f) {
                     alpha = FloatToInt(flag ? g_tether_pulse_alpha_b : g_tether_pulse_alpha_a);
                 }

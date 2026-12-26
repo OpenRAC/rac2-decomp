@@ -12,7 +12,7 @@ extern unsigned int g_pad_pressed_flags;
 extern unsigned char g_pad_state[];
 extern unsigned int g_frame_counter __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
-extern unsigned char g_scalar_transition_state[];
+extern unsigned char g_camera_l00_state[];
 
 typedef struct {
     unsigned short count;
@@ -61,7 +61,7 @@ void UpdateHeroHeldTarget(void)
         unsigned char *pad = g_pad_state;
         if ((*(unsigned int *)(pad + 0x1A0) & 3) == 3 && (*(unsigned int *)(pad + 0x1A4) & 3) != 0) {
             float radius = 25.0f;
-            unsigned char *camera = g_scalar_transition_state;
+            unsigned char *camera = g_camera_l00_state;
             float nearAngle = 0.6108652949333191f;
             float farAngle = 1.2217305898666382f;
             char *found = SelectBestEligibleTarget(camera + 0x370, radius, *(float *)(camera + 0x158), nearAngle, farAngle, 5, 1);

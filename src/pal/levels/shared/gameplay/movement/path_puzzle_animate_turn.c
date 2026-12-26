@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern f32 math_step_value_toward_target(void *, void *, f32, f32, f32, f32);
-extern void vec_fast_normalize3(void *, void *, void *, f32);
+extern void quaternion_nlerp(void *, void *, void *, f32);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern f32 g_path_puzzle_turn_rate_a __attribute__((sda));
 extern f32 g_path_puzzle_turn_rate_b __attribute__((sda));
@@ -19,7 +19,7 @@ void path_puzzle_animate_turn_pal(u8 *moby)
                  g_path_puzzle_turn_rate_a * 0.00040000002f,
                  g_path_puzzle_turn_rate_b * 0.00040000002f,
                  g_path_puzzle_turn_speed * 0.020000001f);
-    vec_fast_normalize3(quaternion, g_puzzle_rotation_quat, g_puzzle_target_quat,
+    quaternion_nlerp(quaternion, g_puzzle_rotation_quat, g_puzzle_target_quat,
                  *(f32 *)(vars + 0x4C));
     quaternion_to_rotation_basis(quaternion, moby + 0xC0);
     if (1.0f <= *(f32 *)(vars + 0x4C)) {

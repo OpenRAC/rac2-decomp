@@ -30,7 +30,7 @@ extern int GetCollHitMaterial(void);
 extern int weapon_get_group(int);
 extern int subtract_integer_with_clamp(int);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float);
+extern float FastSin(float), FastCos(float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 
@@ -113,8 +113,8 @@ void AlignObjectToGroundProbes(char *object)
             vec_scale_to_length(scratch_b, scratch_a, 1.0f);
             FastVecCross(axis, scratch_c, scratch_b);
             angle = FastVecDot(scratch_c, scratch_b) * (g_angle_scale * 0.5f);
-            FastVecScale(scratch_b, axis, math_fast_sin_or_cos_b(angle));
-            scratch_b[3] = math_fast_sin_or_cos_a(angle);
+            FastVecScale(scratch_b, axis, FastSin(angle));
+            scratch_b[3] = FastCos(angle);
             quaternion_to_rotation_basis(scratch_b, matrix);
             multiply_matrix3x3(moby + 0xC0, matrix, moby + 0xC0);
             FastVecScale(center, center, inv);

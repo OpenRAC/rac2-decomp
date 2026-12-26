@@ -4,7 +4,7 @@
 typedef short s16;
 typedef int s32;
 extern s32 func_002F3220(char *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern s32 func_003D77F8(char *);
 extern s32 moby_is_state_two_no_children(char *);
 extern s32 arena_start_announcer_message(char *, s32);
@@ -40,7 +40,7 @@ void sway_update_pieces_pal(char *moby) {
 
     if (g_frame_l02_counter & 1)
         sway_update_piece_mask(moby);
-    if (math_fast_float_d(state + 0x90) != 0) {
+    if (fast_dec_word_timer(state + 0x90) != 0) {
         ApproachValue((float *)(state + 0x88), *(float *)(state + 0x8C), 0.0012566373f);
         if ((*(float *)(state + 0x88) >= *(float *)(state + 0x8C) && *(float *)(state + 0x8C) >= 0.0f) ||
             (*(float *)(state + 0x88) <= *(float *)(state + 0x8C) && *(float *)(state + 0x8C) <= 0.0f)) {

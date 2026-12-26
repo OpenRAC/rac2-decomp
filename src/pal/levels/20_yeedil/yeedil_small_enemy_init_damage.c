@@ -14,18 +14,18 @@ extern Hero g_hero_state;
 extern float g_yeedil_small_speed_b __attribute__((sda));
 extern float g_yeedil_small_accel_a __attribute__((sda));
 extern Vector g_yeedil_small_local_vec SDATA(D_L20_001B2010);
-extern void yeedil_small_enemy_init_damage(char *), moby_mark_spawned(char *);
+extern void yeedil_small_enemy_init_damage(char *), DeleteMoby(char *);
 extern void moby_enter_state_six(char *), moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
 extern void euler_rotation_basis(void *, void *);
 extern s32 cam_moby_update(char *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern f32 ApproachValue(void *, float, float);
 extern float g_level_shared_float;
 extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength_pal(char *, char *);
 extern void FastVecSub(void *, void *, void *);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
@@ -90,7 +90,7 @@ void yeedil_small_enemy_init_damage_pal(char *moby) {
     *(unsigned char *)(st + 0x2E) = 1;
 
     if (*(unsigned char *)(moby + 0x20) == 7 && *(float *)(st + 0x20) > 0.0f) {
-        char *hit = part_find_owned_effect_slot(moby, 0x10000, 0);
+        char *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength_pal(moby, hit);
 
         ApproachValue(st + 0x20, 0.0f, damage);

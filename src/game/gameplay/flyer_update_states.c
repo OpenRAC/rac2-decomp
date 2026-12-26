@@ -23,13 +23,13 @@ extern char g_default_effect_vector[16] MACRO_ADDR;
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
 extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecCross(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void euler_rotation_basis(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void SetDeathBits(void *, int, int);
 extern int math_random_int_below(int);
@@ -92,10 +92,10 @@ typedef struct {
 extern unsigned char g_item_slot_to_record[];
 extern Class g_weapon_table[];
 extern float FastAddRotations(float angle, float step);
-extern float math_fast_sin_or_cos_a(float angle);
-extern float math_fast_sin_or_cos_b(float angle);
+extern float FastCos(float angle);
+extern float FastSin(float angle);
 extern float IntToFloat(int ticks);
-extern int math_fast_float_d(void *timer);
+extern int fast_dec_word_timer(void *timer);
 extern void lerp_vector(void *out, void *from, void *to, float t);
 extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
 extern void QueueMobyImpact(char *target, void *packet);
@@ -220,7 +220,7 @@ extern void snd_stop_voice(int);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern int PlayMobySound(int, int, void *);
 extern void SetDeathBits(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float vec_distance_xy(void *, void *);
@@ -255,14 +255,14 @@ void flyer_update_states(char *self)
        merges the two after sched1, which has to see func_0029F338 in the same block as the
        explosion's calls for it to set a3..t3 up before a0..a2. */
     if (flyer_init_check_death(self)) {
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
     switch (FB(self,0x95)) {
     case 0:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.006666667f,0.06666667f,0.8377582f,0.8377582f);
-        if (FI(vars,0x258)==1 && math_fast_float_d(vars+0x2A4) && FI(vars,0x2AC)) {
+        if (FI(vars,0x258)==1 && fast_dec_word_timer(vars+0x2A4) && FI(vars,0x2AC)) {
             if (FI(vars,0x294)==-1) {
                 moby_set_state(self,6,2);
                 FF(self,0x18)=FF(vars,0x28C);
@@ -309,7 +309,7 @@ void flyer_update_states(char *self)
             SpawnExplosion(self+0x10,0,0,0,0,20,45,1,0.3f,20.0f,1,0,0,0);
             PlayMobySound(0,0,self);
             SetDeathBits(self,0,3);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         if (flags&2) {
@@ -331,7 +331,7 @@ void flyer_update_states(char *self)
             moby_set_state(self,2,-1);
             FF(self,0x18)=FF(vars,0x28C);
         } else {
-            f=math_fast_sin_or_cos_b((float)FU(self,0x96)*0.12566361f)*0.02f;
+            f=FastSin((float)FU(self,0x96)*0.12566361f)*0.02f;
             if (FF(self,0x18)>FF(vars,0x28C)) FF(self,0x18)-=f;
             else FF(self,0x18)+=f;
         }
@@ -547,7 +547,7 @@ void hover_enemy_draw_effects(char *object)
 
 extern void gfx_fill_quad_from_template(void *record);
 extern long long func_0027C878_1(int id);
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 extern float vec_distance_xy(void *a, void *b);
 extern float math_random_angle(void);
 extern void euler_to_matrix(void *dst, void *src);
@@ -572,9 +572,9 @@ void gfx_draw_facing_glow_quad(char *unused, char *p1, float scale, int col0, in
     local.k0 = col0 + col1;
     local.v136 = 0x0000008000000048LL;
     local.v220 = 0.0f;
-    local.f216 = mat_fast_helper_a(g_active_camera.pos[0] - *(float *)p1,
+    local.f216 = fast_arc_tan(g_active_camera.pos[0] - *(float *)p1,
                                 g_active_camera.pos[1] - *(float *)(p1 + 4));
-    x = mat_fast_helper_a(vec_distance_xy(p1, &g_active_camera.pos),
+    x = fast_arc_tan(vec_distance_xy(p1, &g_active_camera.pos),
                       g_active_camera.pos[2] - *(float *)(p1 + 8));
     local.f212 = -x;
     local.v208 = math_random_angle();
@@ -868,12 +868,12 @@ void spark_update_targeted(char *owner)
             slot->ang1[1] = FastAddRotations(slot->ang1[1], slot->rate1[1]);
             slot->ang1[2] = FastAddRotations(slot->ang1[2], slot->rate1[2]);
         }
-        slot->out0[0] = math_fast_sin_or_cos_a(slot->ang0[0]) * slot->amp0[0];
-        slot->out0[1] = math_fast_sin_or_cos_b(slot->ang0[1]) * slot->amp0[1];
-        slot->out0[2] = -math_fast_sin_or_cos_b(slot->ang0[2]) * slot->amp0[2];
-        slot->out1[0] = math_fast_sin_or_cos_a(slot->ang1[0]) * slot->amp1[0];
-        slot->out1[1] = math_fast_sin_or_cos_b(slot->ang1[1]) * slot->amp1[1];
-        slot->out1[2] = -math_fast_sin_or_cos_b(slot->ang1[2]) * slot->amp1[2];
+        slot->out0[0] = FastCos(slot->ang0[0]) * slot->amp0[0];
+        slot->out0[1] = FastSin(slot->ang0[1]) * slot->amp0[1];
+        slot->out0[2] = -FastSin(slot->ang0[2]) * slot->amp0[2];
+        slot->out1[0] = FastCos(slot->ang1[0]) * slot->amp1[0];
+        slot->out1[1] = FastSin(slot->ang1[1]) * slot->amp1[1];
+        slot->out1[2] = -FastSin(slot->ang1[2]) * slot->amp1[2];
         if (slot->target) {
             other = moby_get_private_value_0(slot->target);
             if (other) {
@@ -887,7 +887,7 @@ void spark_update_targeted(char *owner)
             ratio /= IntToFloat(slot->duration);
             lerp_vector(slot->pos, slot->start, slot->pos, 1.0f - ratio);
         }
-        if (!math_fast_float_d(&slot->time))
+        if (!fast_dec_word_timer(&slot->time))
             continue;
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
             FastVecSub(v, slot->pos, slot->start);
@@ -902,7 +902,7 @@ void spark_update_targeted(char *owner)
             part_spawn_hit_sparks(slot->pos, 10, 1);
             StartAttachedEffect(slot->target, 28, *(int *)(owner + 0xB8));
         }
-        if (math_fast_float_d(&slot->life)) {
+        if (fast_dec_word_timer(&slot->life)) {
             slot->owner = 0;
             --*(int *)(ctx + 0x1C);
         }
@@ -1018,7 +1018,7 @@ void part_spawn_spark_burst(char *moby)
 
 extern float D_FLT_001B5200[];
 extern long long GetEffectTextureDescriptor(int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern void euler_to_matrix(void *, void *);
 extern void draw_world_quad(void *, void *, int);
@@ -1048,12 +1048,12 @@ void gfx_draw_glow_sprite(char *position, int color, float scale, char *opacity,
     *(long long *)(work + 0x70) = 0;
 
     *(int *)(work + 0xDC) = 0;
-    first_angle = mat_fast_helper_a(D_FLT_001B5200[0x140 / 4] - *(float *)(position + 0),
+    first_angle = fast_arc_tan(D_FLT_001B5200[0x140 / 4] - *(float *)(position + 0),
                                 D_FLT_001B5200[0x144 / 4] - *(float *)(position + 4));
     *(float *)(work + 0xD8) = first_angle;
 
     distance = vec_distance_xy(position, &D_FLT_001B5200[0x140 / 4]);
-    second_angle = mat_fast_helper_a(distance, D_FLT_001B5200[0x148 / 4] - *(float *)(position + 8));
+    second_angle = fast_arc_tan(distance, D_FLT_001B5200[0x148 / 4] - *(float *)(position + 8));
     *(float *)(work + 0xD0) = roll;
     *(float *)(work + 0xD4) = -second_angle;
 

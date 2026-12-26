@@ -30,12 +30,12 @@ extern int moby_count_group_side_from_object(void *, int, int);
 extern int math_is_value_within_step_us2(void *, float);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastVecDot(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void moby_set_state(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
@@ -150,8 +150,8 @@ void chickenbot_state_machine_update_us2(char *moby)
                 anim_start_blended(moby, 6, 0, 20);
             angle = math_random_angle();
             speed = math_random_float_range(2, 5);
-            F(vars, 0x2F0) = math_fast_sin_or_cos_a(angle) * speed;
-            F(vars, 0x2F4) = math_fast_sin_or_cos_b(angle) * speed;
+            F(vars, 0x2F0) = FastCos(angle) * speed;
+            F(vars, 0x2F4) = FastSin(angle) * speed;
             F(vars, 0x2F8) = 0;
             FastVecAdd(vars + 0x2F0, vars + 0x2F0, vars + 0x2E0);
             if (I(vars, 0x218) != -1) {
@@ -219,8 +219,8 @@ void chickenbot_state_machine_update_us2(char *moby)
                 anim_start_blended(moby, 6, 0, 20);
             angle = math_random_angle();
             speed = math_random_float_range(2, 5);
-            F(vars, 0x2F0) = math_fast_sin_or_cos_a(angle) * speed;
-            F(vars, 0x2F4) = math_fast_sin_or_cos_b(angle) * speed;
+            F(vars, 0x2F0) = FastCos(angle) * speed;
+            F(vars, 0x2F4) = FastSin(angle) * speed;
             F(vars, 0x2F8) = 0;
             FastVecAdd(vars + 0x2F0, vars + 0x2F0, vars + 0x2E0);
             if (I(vars, 0x218) != -1) {
@@ -250,7 +250,7 @@ void chickenbot_state_machine_update_us2(char *moby)
         break;
     case 10:
         if (flag_set_first_pending(moby)) {
-            F(vars, 0x320) = mat_fast_helper_a(F(vars, 0x1F0) - F(moby, 0x10),
+            F(vars, 0x320) = fast_arc_tan(F(vars, 0x1F0) - F(moby, 0x10),
                                        F(vars, 0x1F4) - F(moby, 0x14));
             if (U8(moby, 0x43) != 8)
                 anim_start_blended(moby, 8, 2, 10);

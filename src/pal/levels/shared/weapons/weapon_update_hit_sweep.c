@@ -9,7 +9,7 @@ extern float IntToFloat(int);
 extern float math_lerp_float(float,float,float);
 extern int coll_process_hit(float, void *, int, void *, int);
 extern void moby_queue_knockback_for_nodes(void *,void *,void *,int,int,int,int,int,float,float,float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Each frame, tests a growing area in front of the weapon for a hit and applies damage, then removes the object after 12 frames (PAL). */
 void weapon_update_hit_sweep_pal(unsigned char *object)
@@ -27,5 +27,5 @@ void weapon_update_hit_sweep_pal(unsigned char *object)
     local=*(Quad *)(object+0x10);
     moby_queue_knockback_for_nodes(object,&local,g_area_hit_targets,effect,0,0x830000,2,1,*(float *)(table+globals[12]*0xE0+0x70),1.0f,1.0f);
     object[0xBC]++;
-    if(object[0xBC]>12) moby_mark_spawned(object);
+    if(object[0xBC]>12) DeleteMoby(object);
 }

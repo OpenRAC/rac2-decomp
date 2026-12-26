@@ -17,7 +17,7 @@ typedef struct {
     int f314;
 } Ctl;
 extern Hero g_hero_state;
-extern Ctl g_scalar_transition_state;
+extern Ctl g_camera_l00_state;
 extern void cam_swingshot_init_pal(char *);
 extern void ref_L00_00428F00_00(char *);
 extern void ResolveCameraMovementCollisions(char *, float);
@@ -42,13 +42,13 @@ void cam_swingshot_update_node_switch_pal(char *moby)
         hero_node = g_hero_state.fAA4;
     }
     if (cur_node != hero_node) {
-        char *dst = g_scalar_transition_state.dst;
+        char *dst = g_camera_l00_state.dst;
         *(Q128 *)(dst + 0x30) = *(Q128 *)pos;
         *(Q128 *)dst = *(Q128 *)moby;
         *(Q128 *)(dst + 0x10) = *(Q128 *)(moby + 0x10);
         *(Q128 *)(dst + 0x20) = *(Q128 *)(moby + 0x20);
         cam_swingshot_init_pal(moby);
-        g_scalar_transition_state.f314 = 0x25;
+        g_camera_l00_state.f314 = 0x25;
     }
 done:
     ref_L00_00428F00_00(moby);

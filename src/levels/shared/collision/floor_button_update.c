@@ -59,7 +59,7 @@ extern Hero g_hero_state;
 
 extern float math_random_angle(void);
 extern float FastAddRotations(float angle, float delta);
-extern float math_fast_sin_or_cos_b(float angle);
+extern float FastSin(float angle);
 extern int FloatToInt(float value);
 extern int PlayMobySound(int sound, int, void *moby);
 
@@ -127,7 +127,7 @@ waiting:
     case 1:
         /* Pulse the glow between 32 and 128. */
         vars->phase = FastAddRotations(vars->phase, 0.10471977f);    /* 6 degrees a frame */
-        intensity = FloatToInt((math_fast_sin_or_cos_b(vars->phase) * 4.0f - 3.0f) * 128.0f);
+        intensity = FloatToInt((FastSin(vars->phase) * 4.0f - 3.0f) * 128.0f);
         if (intensity > 128)
             intensity = 128;
         else if (intensity < 32)

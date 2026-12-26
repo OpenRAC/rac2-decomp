@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 extern u32 g_hit_l01_result[];
 extern u32 g_pHeroMoby[];
 extern s32 func_3120A8(void *a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5,
@@ -23,7 +23,7 @@ extern s32 FloatToInt(f32 a0);
 extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
 extern u16 *g_group_list_table[];
 extern u8 g_hero_position[];
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern f32 moby_update_aim_target_strength_pal(void *, void *);
 extern u8 *moby_get_private_value_0(u8 *);
 extern void FastVecSub(void *, void *, void *);
@@ -55,7 +55,7 @@ void swamp_monster_apply_damage_pal(u8 *moby)
     u16 cls;
 
     if (moby[0x95] >= 5 && moby[0x95] <= 6 && 0.0f < *(f32 *)(vars + 0x20)) {
-        owned_effect = part_find_owned_effect_slot(moby, 0x10000, 0);
+        owned_effect = moby_get_hit(moby, 0x10000, 0);
         target_effect = owned_effect;
         if (*(short *)(vars + 0x26) >= 1)
             target_effect = 0;
@@ -88,7 +88,7 @@ void swamp_monster_apply_damage_pal(u8 *moby)
         moby[0xA8] = 0xFF;
         if (*(f32 *)(vars + 0x20) < 0.0f) {
             if (*(s32 *)(vars + 0xCC) != -1)
-                moby_mark_spawned(D_L01_001B255C_sda[0] + (*(s32 *)(vars + 0xCC) << 8));
+                DeleteMoby(D_L01_001B255C_sda[0] + (*(s32 *)(vars + 0xCC) << 8));
             *(s32 *)(vars + 0xCC) = -1;
             if (moby[0x43] != 5)
                 anim_start_blended_pal(moby, 5, 0, 10);

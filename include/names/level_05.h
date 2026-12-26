@@ -159,7 +159,7 @@
 #define g_sprite_burst_speed_max             D_L05_001B1060
 #define g_sprite_burst_lift_min              D_L05_001B1064
 #define g_sprite_burst_lift_max              D_L05_001B1068
-#define g_sprite_burst_ground_param          D_L05_001B106C
+#define g_sprite_burst_gravity               D_L05_001B106C
 #define g_sprite_burst_size_min              D_L05_001B1070
 #define g_sprite_burst_size_max              D_L05_001B1074
 #define g_energy_blast_glint_count           D_L05_001B1078
@@ -253,7 +253,7 @@
 #define g_str_feltzin_map_label              D_L05_001B14B0
 #define g_large_explosion_inner_scale        D_L05_001B14F0
 #define g_large_explosion_outer_scale        D_L05_001B14F4
-#define g_large_explosion_fade_param         D_L05_001B14F8
+#define g_large_explosion_flash_life         D_L05_001B14F8
 #define g_glow_effect_target_moby            D_L05_001B14FC
 #define g_glow_ring_follow_moby              D_L05_001B1500
 #define g_glow_ring_draw_target_moby         D_L05_001B1504
@@ -276,7 +276,7 @@
 #define g_pickup_vertex_scale                D_L05_001B1580
 #define g_fire_explosion_inner_scale         D_L05_001B1584
 #define g_fire_explosion_outer_scale         D_L05_001B1588
-#define g_fire_explosion_fade_param          D_L05_001B158C
+#define g_blue_explosion_flash_life          D_L05_001B158C
 #define g_stream_ring_radius_a               D_L05_001B1680
 #define g_stream_ring_radius_b               D_L05_001B1684
 #define g_stream_speed_scale                 D_L05_001B1688
@@ -547,8 +547,8 @@
 #define g_ship_saved_float_b                 D_L05_001B3640
 #define g_ship_saved_word                    D_L05_001B3644
 #define g_level_l05_byte_flag                D_L05_001B4568
-#define g_hero_l05_state                     D_L05_001B9580
-#define g_origin_vec                         D_L05_001B96C0
+#define g_camera_l05_state                   D_L05_001B9580
+#define g_camera_l05_position                D_L05_001B96C0
 #define g_hero_l05_moby                      D_L05_001B9710
 #define g_unit_dir_vec                       D_L05_001B98F0
 #define g_scene_objects                      D_L05_001BD3C0
@@ -564,7 +564,7 @@
 #define g_spawn_list_table                   D_L05_001FB220
 #define g_target_l05_list                    D_L05_001FB5E0
 #define g_gate_l05_path_table                D_L05_001FE380
-#define g_particle_params_table              D_L05_001FF240
+#define g_part_tex_l05_by_type               D_L05_001FF240
 #define g_fading_particle_params             D_L05_001FF3E4
 #define g_level_byte_ptr_table               D_L05_0020B220
 #define g_menu_l05_item_list_2               D_L05_0021D7F0
@@ -848,7 +848,7 @@
 #define part_spawn_limited_blast             func_L05_00427FC8
 #define expanding_effect_update              func_L05_00428350
 #define DrawExpandingBillboardEffect         func_L05_00428518
-#define part_spawn_fire_explosion            func_L05_00428AC8
+#define part_spawn_blue_explosion            func_L05_00428AC8
 #define scrolling_stream_update              func_L05_0042AC30
 #define gfx_draw_scrolling_stream_layers     func_L05_0042AFE0
 #define gfx_build_textured_ring_strip        func_L05_0042B2C0

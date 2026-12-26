@@ -45,17 +45,17 @@ extern int route_check_points(u32, void *, void *);
 extern float math_step_int_toward_target(int *, int, int);
 extern int bot_move_toward_waypoint(u8 *, int, int);
 extern int moby_count_teammates_by_side(u8 *, float *);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float), mat_fast_helper_a(float, float);
+extern float FastCos(float), FastSin(float), fast_arc_tan(float, float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float), matrix_mul_vec3(void *, void *, void *);
 extern int moby_start_effect_from_entry(int, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int group_is_nearest_to_target(u8 *, u8 *);
 extern u32 moby_get_count_in_state_two(u8 *);
 extern void moby_decrement_count_and_finish(u8 *, u32);
 extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern u8 *moby_find_nearest_tilt_target(u8 *);
 extern void entity_stun_in_front(u8 *, float);
 extern int CollLine(void *, void *, int, void *, void *);
@@ -135,7 +135,7 @@ void bot_update(u8 *object)
         break;
     case 8:
         dispatch = moby_dispatch_action_by_kind(object, (DispatchContext *)(state + 0x60));
-        if (dispatch & 1) { moby_mark_spawned(object); return; }
+        if (dispatch & 1) { DeleteMoby(object); return; }
         if (dispatch & 2) moby_set_state(object, 2, 0);
         break;
     }
@@ -209,7 +209,7 @@ void bot_update(u8 *object)
                 if (object[0x43] != 2) anim_start_blended(object, 2, math_random_int_below(ANIM_FRAMES(0x50)), 20);
                 SF(0x144) = 0.1f;
             }
-            point.f[0] = math_fast_sin_or_cos_a(SF(0x374)); point.f[1] = math_fast_sin_or_cos_b(SF(0x374)); point.f[2] = 0;
+            point.f[0] = FastCos(SF(0x374)); point.f[1] = FastSin(SF(0x374)); point.f[2] = 0;
             FastVecAdd(&point, &point, object + 0x10);
             bot_move_toward_waypoint(object, (int)&point, 1);
             if (*(u16 *)(object + 0x96) >= 61) {
@@ -224,7 +224,7 @@ void bot_update(u8 *object)
                 if (object[0x20] == 8) { if (object[0x43] != 7) anim_start_blended(object, 7, 0, 20); }
                 else if (object[0x43] != 3) anim_start_blended(object, 3, 0, 20);
             }
-            moby_start_effect_from_entry((int)object, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - OF(0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - OF(0x14)));
+            moby_start_effect_from_entry((int)object, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - OF(0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - OF(0x14)));
             if (object[0x60] & 2) moby_set_state(object, 4, -1);
             break;
 
@@ -234,7 +234,7 @@ void bot_update(u8 *object)
                 bot_move_toward_waypoint(object, (int)(state + 0x340), 0);
                 if (object[0x43] != 2) anim_start_blended(object, 2, math_random_int_below(ANIM_FRAMES(0x50)), 20);
             } else if (object[0x43]) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 20);
-            if (math_fast_float_d(state + 0x37C)) moby_set_state(object, 4, -1);
+            if (fast_dec_word_timer(state + 0x37C)) moby_set_state(object, 4, -1);
             break;
         case 12:
             bot_move_toward_waypoint(object, (int)(state + 0x340), 0);
@@ -253,7 +253,7 @@ void bot_update(u8 *object)
                 matrix_mul_vec3(state + 0x1B0, state + 0x1B0, SP(0x358) + 0xC0); SF(0x110) = 0;
             }
             bot_move_toward_waypoint(object, (int)(SP(0x358) + 0x10), 0);
-            if (vec_distance_xy(object + 0x10, SP(0x358) + 0x10) < 0.1f) { moby_mark_spawned(object); return; }
+            if (vec_distance_xy(object + 0x10, SP(0x358) + 0x10) < 0.1f) { DeleteMoby(object); return; }
             break;
         case 9:
             if ((g_frame_l03_counter & 7) == (((int)object >> 8) & 7)) SP(0x358) = moby_find_nearest_tilt_target(object);
@@ -261,7 +261,7 @@ void bot_update(u8 *object)
             if (parent) {
                 if (SP(0x198) && *(s16 *)(SP(0x198) + 0xAA) == 0x97A /* moby class 2426 */) heading = OF(0xF8);
                 else {
-                    heading = mat_fast_helper_a(*(float *)(parent + 0x10) - OF(0x10), *(float *)(parent + 0x14) - OF(0x14));
+                    heading = fast_arc_tan(*(float *)(parent + 0x10) - OF(0x10), *(float *)(parent + 0x14) - OF(0x14));
                     turn = fast_subtract_rotations(heading, OF(0xF8));
                     heading = FastAddRotations(turn < 0.0f ? -1.5707963705062866f : 1.5707963705062866f, OF(0xF8));
                 }
@@ -327,7 +327,7 @@ void bot_update(u8 *object)
                 matrix_mul_vec3(state + 0x340, state + 0x340, SP(0x358) + 0xC0);
                 FastVecAdd(state + 0x340, state + 0x340, SP(0x358) + 0x10);
             }
-            heading = mat_fast_helper_a(*(float *)(SP(0x358) + 0x10) - OF(0x10), *(float *)(SP(0x358) + 0x14) - OF(0x14));
+            heading = fast_arc_tan(*(float *)(SP(0x358) + 0x10) - OF(0x10), *(float *)(SP(0x358) + 0x14) - OF(0x14));
             moby_start_effect_from_entry((int)object, heading);
             if (moby_get_anim_value((char *)object) > 11.0f) vec_step_toward_target_limited(object + 0x10, state + 0x340, 0.13333334f);
             if (object[0x60] & 2) {
@@ -362,7 +362,7 @@ void bot_update(u8 *object)
             break;
         case 19:
             if (flag_set_first_pending(object) && object[0x43] != 4) anim_start_blended(object, 4, 0, 10);
-            moby_start_effect_from_entry((int)object, mat_fast_helper_a(*(float *)(SP(0x358) + 0x10) - OF(0x10), *(float *)(SP(0x358) + 0x14) - OF(0x14)));
+            moby_start_effect_from_entry((int)object, fast_arc_tan(*(float *)(SP(0x358) + 0x10) - OF(0x10), *(float *)(SP(0x358) + 0x14) - OF(0x14)));
             if (object[0x42] == object[0x43]) {
                 if (moby_get_anim_value((char *)object) >= 10.0f) {
                     moby_transform_joint_to_world((char *)object, 3, (char *)&point);
@@ -384,7 +384,7 @@ void bot_update(u8 *object)
                 if (object[0x43] != 5) anim_start_blended(object, 5, 0, 10);
                 g_timed_effect_id[0] = -1;
             }
-            moby_start_effect_from_entry((int)object, mat_fast_helper_a(*(float *)(SP(0x358) + 0x10) - OF(0x10), *(float *)(SP(0x358) + 0x14) - OF(0x14)));
+            moby_start_effect_from_entry((int)object, fast_arc_tan(*(float *)(SP(0x358) + 0x10) - OF(0x10), *(float *)(SP(0x358) + 0x14) - OF(0x14)));
             if (object[0x60] & 2) moby_set_state(object, 6, 1);
             else if (math_is_value_within_step((char *)object, 20.0f)) moby_set_flag_bit(SP(0x358), 1);
             break;

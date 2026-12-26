@@ -9,7 +9,7 @@ typedef int s32;
 typedef signed char s8;
 typedef unsigned char u8;
 
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern char g_font_queue_buffer[];
 extern int g_font_queue_count;
 extern f32 IntToFloat(s32);
@@ -17,7 +17,7 @@ extern s32 FloatToInt(f32);
 
 /* Clears a data buffer and resets a related counter. */
 void text_clear_font_queue_buffer(void) {
-    mem_clear(g_font_queue_buffer, 0, 0x600);
+    FastMemSet(g_font_queue_buffer, 0, 0x600);
     g_font_queue_count = 0;
 }
 

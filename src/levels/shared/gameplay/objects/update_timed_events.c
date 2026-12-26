@@ -14,7 +14,7 @@ extern float g_ring_growth_rate;
 
 extern int FloatToInt(float);
 extern float IntToFloat(int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(void *);
 
 /* Runs the ten timed ring events. A pending burst request clears all slots and works out the
@@ -30,7 +30,7 @@ void UpdateTimedEvents(void)
         g_ring_growth_frames=FloatToInt(g_orb_speed_param/(g_orb_rate_scale*(1.0f/60.0f)));
         g_ring_growth_rate=1.0f/IntToFloat(g_ring_growth_frames);
     }
-    if(!g_ring_blocked && math_fast_float_d(&g_ring_timer)) {
+    if(!g_ring_blocked && fast_dec_word_timer(&g_ring_timer)) {
         int spawn_interval=g_orb_delay_time;
         unsigned short lifetime=*(unsigned short *)&g_ring_growth_frames;
         unsigned short start_alpha=g_ring_start_alpha;

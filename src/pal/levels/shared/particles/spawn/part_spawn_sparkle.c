@@ -23,7 +23,7 @@ extern float FastVecDot(void *, void *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
-extern unsigned char g_hero_l04_state[];
+extern unsigned char g_camera_l04_state[];
 typedef union {
     int q __attribute__((mode(TI)));
     float f[4];

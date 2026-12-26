@@ -29,7 +29,7 @@ extern void script_queue_keyed_request(s32,s32);
 extern s32 game_is_either_mode_two(void);
 extern void vec_scale_to_length(void *,void *,f32);
 extern void FastVecAdd(void *,void *,void *);
-extern f32 mat_fast_helper_a(f32,f32);
+extern f32 fast_arc_tan(f32,f32);
 extern void hero_reset_position_and_direction(void *,void *,s32,s32);
 extern void boss_move_toward_target(u8 *,f32);
 extern s32 flag_set_first_pending(u8 *);
@@ -45,7 +45,7 @@ extern void boss_fire_beam_attack(u8 *);
 extern void joint_query_pose_effect(u8 *);
 extern void group_spawn_member_effect(u8 *);
 extern void group_launch_members(u8 *);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern void anim_start_blended(u8 *,s32,s32,s32);
 extern f32 ApproachValue(f32 *,f32,f32);
 extern void boss_reset_with_children(u8 *);
@@ -100,7 +100,7 @@ start_path:
             vec_scale_to_length(pos,(u8 *)&g_shooter_mount_table[0][W(state,0x174)]+0x10,8.0f);
             FastVecAdd(pos,pos,g_shooter_mount_table[0][W(state,0x174)].pos);
             qzero_nc(rot);
-            rot[2]=mat_fast_helper_a(g_shooter_mount_table[0][W(state,0x174)].pos[0]-pos[0],g_shooter_mount_table[0][W(state,0x174)].pos[1]-pos[1]);
+            rot[2]=fast_arc_tan(g_shooter_mount_table[0][W(state,0x174)].pos[0]-pos[0],g_shooter_mount_table[0][W(state,0x174)].pos[1]-pos[1]);
             hero_reset_position_and_direction(pos,rot,0,1);
             boss_start_move_tier(boss,0,2);
             qcopy_nc(state+0x3e0,g_shooter_mount_table[0][W(state,0x174)].pos);
@@ -148,7 +148,7 @@ start_path:
                 case 8: group_launch_members(boss); break;
                 }
             } else if (boss[0x60]&2) {
-                if (math_fast_float_d(state+0x438)) moby_set_state(boss,4,-1);
+                if (fast_dec_word_timer(state+0x438)) moby_set_state(boss,4,-1);
                 else moby_set_state(boss,5,-1);
             }
         }

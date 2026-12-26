@@ -5,7 +5,7 @@
    1.44f at run time. They stay in locals so that the product is not folded. */
 
 extern int FastDecTimer(char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void value_set_and_smooth(char *, char *, float, int, int);
 extern void gfx_update_color_fade(char *, char *);
 extern float coll_probe_ground_height_below(char *, int, float);
@@ -33,11 +33,11 @@ void actor_aim_body_at_target_pal(char *obj)
             *(float *)(obj + 0x18) = height;
     }
     if (FastDiffRots(*(float *)(obj + 0xF8),
-                      mat_fast_helper_a(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
+                      fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
                                     *(float *)(state + 0x204) - *(float *)(obj + 0x14)))
             <= 2.6179940700531006f && (unsigned char)obj[0x95] == 2) {
         angle = fast_subtract_rotations(
-            mat_fast_helper_a(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
+            fast_arc_tan(*(float *)(state + 0x200) - *(float *)(obj + 0x10),
                           *(float *)(state + 0x204) - *(float *)(obj + 0x14)),
             *(float *)(obj + 0xF8));
         speed = 0.02f;

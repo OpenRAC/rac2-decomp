@@ -29,7 +29,7 @@ extern void grulch_activate_group_members_pal(char *);
 extern void grulch_turn_and_fall_pal(char *);
 extern void grulch_update_animation(char *);
 extern int grulch_update_pulled_in_pal(char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(short *);
 extern void moby_set_state(char *,int,int);
 extern void anim_start_blended_pal(char *,int,int,int);
@@ -42,10 +42,10 @@ extern int flag_set_second_pending(char *);
 extern int moby_dispatch_action_by_kind(char *,void *);
 extern void SetDeathBits_pal(char *,int,int);
 extern void part_queue_moby_for_glow(char *,int,int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern f32 ApproachValue(float *,float,float);
 extern void moby_wander_around_home_point_pal(char *,void *,float,float);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern void StepAngleTowardTarget(float *,int,float,float);
 extern int flag_set_first_pending(char *);
 extern float vec_distance_xy(void *,void *);
@@ -57,7 +57,7 @@ extern void FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern int moby_move_to_target_temp_limits_pal(char *,void *,int,float,float,float);
-extern float math_fast_sin_or_cos_a(float),math_fast_sin_or_cos_b(float);
+extern float FastCos(float),FastSin(float);
 extern void add_vectors(void *,void *,void *);
 extern float FastAddRotations(float,float);
 extern float MobySpringTurn(char *,float,float *,float,float,float);
@@ -84,7 +84,7 @@ void grulch_update_pal(char *object)
         I(vars,0x454)=0;
     }
     grulch_init_state_check_hits_pal(object);
-    math_fast_float_d((int *)(vars+0x440));
+    fast_dec_word_timer((int *)(vars+0x440));
     if (I(vars,0x450)!=-1) {
         other=(char *)((I(vars,0x450)<<8)+(u32)g_moby_l17_pool[0]);
         if (H(other,0xAA)==0x929) platform_set_path_index(other,object);
@@ -97,7 +97,7 @@ void grulch_update_pal(char *object)
             B(g_moby_l17_pool[0]+(I(vars,0x42C)<<8),0x20)==0xFE ||
             B(g_moby_l17_pool[0]+(I(vars,0x42C)<<8),0x20)==0xFD ||
             !ride_platform_can_start(g_moby_l17_pool[0]+(I(vars,0x428)<<8))) {
-            math_fast_float_d((int *)(vars+0x41C));
+            fast_dec_word_timer((int *)(vars+0x41C));
             if(H(vars,0x404)==1 && I(vars,0x440)==0) {
                 grulch_activate_group_members_pal(object);
                 if(I(vars,0x428)!=-1) {
@@ -178,14 +178,14 @@ restore_collision:
         H(vars,0x98)=0;
         qzero(object+0xF0);
         SetDeathBits_pal(object,0,3);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     if(F(object,0x18)<75.0f && g_current_map_index==11) {
         H(vars,0x98)=0;
         qzero(object+0xF0);
         SetDeathBits_pal(object,0,3);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     switch(B(object,0x20)) {
@@ -230,7 +230,7 @@ restore_collision:
             moby_set_state(object,4,-1);
             if(B(object,0x43)!=9) anim_start_blended_pal(object,9,0,12);
         }
-        StepAngleTowardTarget((float *)(object+0xF8),0,mat_fast_helper_a(g_hero_state.x-F(object,0x10),g_hero_state.y-F(object,0x14)),0.12566373f);
+        StepAngleTowardTarget((float *)(object+0xF8),0,fast_arc_tan(g_hero_state.x-F(object,0x10),g_hero_state.y-F(object,0x14)),0.12566373f);
         break;
     case 4:
         if(flag_set_first_pending(object)) I(vars,0x418)=math_random_int_range(67,83);
@@ -239,7 +239,7 @@ restore_collision:
             moby_set_state(object,5,2);
             if(B(object,0x43)!=6) anim_start_blended_pal(object,6,2,5);
             F(vars,0x414)=0;
-        } else if(math_fast_float_d((int *)(vars+0x418))) {
+        } else if(fast_dec_word_timer((int *)(vars+0x418))) {
             /* The separate magnitude lets angle avoid crossing the side call, so its store
                schedules after the arguments of the timer call below. */
             {
@@ -292,7 +292,7 @@ restore_collision:
             FastVecAdd(vars+0x3E0,vars+0x3E0,object+0x10);
             F(object,0x48)=-1.0f;
         }
-        moby_move_to_target_temp_limits_pal(object,vars+0x3E0,16,mat_fast_helper_a(F(vars,0x3E0)-F(object,0x10),F(vars,0x3E4)-F(object,0x14)),-1.0f,-1.0f);
+        moby_move_to_target_temp_limits_pal(object,vars+0x3E0,16,fast_arc_tan(F(vars,0x3E0)-F(object,0x10),F(vars,0x3E4)-F(object,0x14)),-1.0f,-1.0f);
         if(B(object,0x42)==2 && (B(object,0x60)&2)) {
             if(B(object,0x43)!=9) anim_start_blended_pal(object,9,0,8);
             F(object,0x48)=1.0f;
@@ -311,14 +311,14 @@ restore_animation_speed:
         }
         break;
     case 8:
-        movement[0]=math_fast_sin_or_cos_a(F(object,0xF8))*0.020000001f*(F(vars,0x40C)+F(vars,0x40C));
-        movement[1]=math_fast_sin_or_cos_b(F(object,0xF8))*0.020000001f*(F(vars,0x40C)+F(vars,0x40C));
+        movement[0]=FastCos(F(object,0xF8))*0.020000001f*(F(vars,0x40C)+F(vars,0x40C));
+        movement[1]=FastSin(F(object,0xF8))*0.020000001f*(F(vars,0x40C)+F(vars,0x40C));
         movement[2]=0;
         add_vectors(position,object+0x10,movement);
         if(vec_distance_xy(object+0x10,vars+0x3D0)>6.0f) moby_set_state(object,4,2);
         break;
     case 3:
-        angle=FastAddRotations(mat_fast_helper_a(F(P(vars,0x408),0x10)-F(object,0x10),F(P(vars,0x408),0x14)-F(object,0x14)),F(vars,0x414));
+        angle=FastAddRotations(fast_arc_tan(F(P(vars,0x408),0x10)-F(object,0x10),F(P(vars,0x408),0x14)-F(object,0x14)),F(vars,0x414));
         MobySpringTurn(object,angle,(float *)(vars+0x410),0.05f,0.3f,0.12566373f);
         if(B(object,0x60)&2) {
             moby_set_state(object,4,-1);
@@ -328,7 +328,7 @@ restore_animation_speed:
     case 9:
         if(grulch_update_pulled_in_pal(object)) {
             SetDeathBits_pal(object,0,3);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         break;

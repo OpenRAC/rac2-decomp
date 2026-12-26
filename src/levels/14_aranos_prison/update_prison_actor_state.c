@@ -13,7 +13,7 @@ extern float vec_distance_xy(void *, void *);
 extern int ComputeRegionRouteHeading(void *, void *, void *, void *, int, void *, void *, float, float);
 extern unsigned long moby_dispatch_action_by_kind(void *, void *);
 extern void SetDeathBits(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 extern char *g_moby_l14_pool;
 extern char *g_platform_projection_table;
@@ -168,7 +168,7 @@ void UpdatePrisonActorState(char *self)
         flags = moby_dispatch_action_by_kind(self, state + 0x60);
         if ((*(unsigned char *)(self + 0x42) == 0x12 && math_random_int_below(30) == 0) || ((flags & 1UL) == 1UL)) {
             SetDeathBits(self, 0, 3);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
         } else if ((flags & 2UL) == 2UL) {
             moby_set_state(self, *(unsigned char *)(self + 0x94), 2);
         }

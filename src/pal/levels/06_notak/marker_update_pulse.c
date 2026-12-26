@@ -34,7 +34,7 @@ typedef struct {
 extern void marker_draw_group(L06Obj *);
 extern L06ColorPair g_marker_color_pairs[];
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
 extern void moby_transform_joint_point(void *moby, int joint, void *out);
 extern void gfx_add_draw_callback_first(void *, void *);
@@ -55,7 +55,7 @@ void marker_update_pulse_pal(L06Obj *self)
 
     angle = FastAddRotations(state->angle, 0.25132746f);
     state->angle = angle;
-    blend = math_fast_sin_or_cos_b(angle) * 0.5f + 0.5f;
+    blend = FastSin(angle) * 0.5f + 0.5f;
     state->blend = blend;
     self->tint = FastTweenColor(colors.a, colors.b, blend);
     if (state->stamp != g_game_l06_frame_counter) {

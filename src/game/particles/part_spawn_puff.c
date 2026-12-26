@@ -1,5 +1,6 @@
 /* KEPT: a unit of its own, built with the grouped lq/sq copies. */
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/growing_step_fade.h"
 #include "vector_math.h"
 
@@ -33,8 +34,8 @@ Particle *part_spawn_puff(void *position, int color, float size, float size_step
         splat = (GrowingSplat *)particle->data;
         angle = math_random_angle();
         speed = math_random_float_range(0.0015f, 0.0025f);
-        splat->velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
-        splat->velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
+        splat->velocity[0] = FastCos(angle) * speed;
+        splat->velocity[1] = FastSin(angle) * speed;
         splat->size_step = size_step;
         splat->velocity[2] = 0.0f;
     }

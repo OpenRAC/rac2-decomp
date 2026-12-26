@@ -541,7 +541,7 @@ f32 g_ring_scale_factor DATA_SECTION(D_L22_001B0D00) = {
 #include "data_inc/D_L22_001B0D00.inc"
 };
 
-f32 g_spray_burst_arg DATA_SECTION(D_L22_001B0D08) = {
+f32 g_spray_burst_gravity DATA_SECTION(D_L22_001B0D08) = {
 #include "data_inc/D_L22_001B0D08.inc"
 };
 
@@ -569,7 +569,7 @@ s32 g_spray_ground_effect_right DATA_SECTION(D_L22_001B0D30) = {
 #include "data_inc/D_L22_001B0D30.inc"
 };
 
-s32 g_spray_ground_effect_type DATA_SECTION(D_L22_001B0D34) = {
+s32 g_spray_ground_effect_life DATA_SECTION(D_L22_001B0D34) = {
 #include "data_inc/D_L22_001B0D34.inc"
 };
 

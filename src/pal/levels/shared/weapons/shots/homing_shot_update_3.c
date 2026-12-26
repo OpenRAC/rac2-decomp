@@ -1,12 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void cam_compute_view_direction(char *, void *, int);
+extern void gravity_get_up_direction(char *, void *, int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern float g_camera_l00_position[4];
 typedef struct SoundSlotA4A8 { char pad[0x74]; unsigned char active; char pad75[0x13]; void *object; } SoundSlotA4A8;
 typedef struct PlayerLinkA4A8 { char pad[0x2290]; void *object; } PlayerLinkA4A8;
@@ -26,7 +26,7 @@ extern void snd_stop_voice(int);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern float FastVecLength(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float math_fabs(float);
 extern void math_build_axis_angle_quat(void *, void *, float);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
@@ -44,7 +44,7 @@ extern int math_random_int_below(int);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void *parented_explosion_spawn_pal(void *, float, int, int, int, int, int, int, int, int, int, int, void *);
 extern void shot_draw_impact_beam(void *, void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int FastDecTimer(void *);
 extern float vec_distance_xy(void *, void *);
 typedef struct ProjectileCollisionA4A8 {
@@ -106,7 +106,7 @@ void homing_l00_shot_update_3_pal(ProjectileObjectA4A8 *object)
     int i, explode;
 
     qcopy(old, object->position);
-    cam_compute_view_direction((char *)object->position, up, 1);
+    gravity_get_up_direction((char *)object->position, up, 1);
     {
         SoundSlotA4A8 *sound = (SoundSlotA4A8 *)(g_sound_state + state->sound * 0x70);
         if (sound->object != object || sound->active == 0)
@@ -140,16 +140,16 @@ void homing_l00_shot_update_3_pal(ProjectileObjectA4A8 *object)
             distance = FastVecLength(direction);
             if (distance != 0.0f) {
                 angle = FastVecDot(direction, delta) / distance;
-                angle = 1.5707963705f - math_fast_angle_helper(angle);
+                angle = 1.5707963705f - FastArcSin(angle);
                 FastVecCross(scratch.v[0], delta, direction);
                 FastVecCross(scratch.v[1], delta, scratch.v[0]);
                 if (FastVecDot(direction, scratch.v[1]) < 0.0f)
                     angle = -angle;
                 turn = length / state->speed;
-                turn *= math_fast_sin_or_cos_b(angle);
+                turn *= FastSin(angle);
                 while (turn > 1.0f) turn -= 1.0f;
                 while (turn < -1.0f) turn += 1.0f;
-                angle = math_fast_angle_helper(turn);
+                angle = FastArcSin(turn);
                 FastVecScale(direction, direction, -1.0f);
                 vec_scale_to_length(direction, direction, 1.0f);
                 if (math_fabs(angle) > 0.00001f) {
@@ -196,7 +196,7 @@ void homing_l00_shot_update_3_pal(ProjectileObjectA4A8 *object)
             object->position[1] < 2.0f || object->position[1] > 1021.0f ||
             object->position[2] < 2.0f || object->position[2] > 1021.0f) {
             RemoveMobyFromIndexList(object, g_homing_moby_index_list);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
         } else {
             moby_get_offset_point(object, delta);
             history = g_shot_history_points + state->history_index * 0x40;
@@ -250,7 +250,7 @@ void homing_l00_shot_update_3_pal(ProjectileObjectA4A8 *object)
                 state->sound = -1;
                 PlayMobySound(0, 0, object);
                 qcopy(object->position, g_collision_result.position);
-                cam_compute_view_direction((char *)object->position, axis, 1);
+                gravity_get_up_direction((char *)object->position, axis, 1);
                 explode = 1;
                 if (g_collision_result.object != 0 && g_collision_result.surface <= 0) {
                     FastVecSub(normal, g_camera_l00_position, object->position);
@@ -267,7 +267,7 @@ void homing_l00_shot_update_3_pal(ProjectileObjectA4A8 *object)
                 shot_draw_impact_beam(object, axis, hit_object);
                 RemoveMobyFromIndexList(object, g_homing_moby_index_list);
                 table_clear_entry_flag(state->handle);
-                moby_mark_spawned(object);
+                DeleteMoby(object);
             } else if (FastDecTimer(&state->life) || vec_distance_xy(object->position, g_hero_position) > 60.0f) {
                 {
                     int sound_index = state->sound;
@@ -279,7 +279,7 @@ void homing_l00_shot_update_3_pal(ProjectileObjectA4A8 *object)
                 state->sound = -1;
                 RemoveMobyFromIndexList(object, g_homing_moby_index_list);
                 table_clear_entry_flag(state->handle);
-                moby_mark_spawned(object);
+                DeleteMoby(object);
             }
         }
     }

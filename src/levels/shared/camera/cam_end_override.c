@@ -18,16 +18,16 @@ void cam_end_override(u8 *object) {
 }
 
 
-extern char g_scalar_transition_state[];
+extern char g_camera_l00_state[];
 extern float g_fast_math_ratio;
-extern float math_fast_sin_or_cos_b(f32);
-extern float math_fast_sin_or_cos_a(f32);
+extern float FastSin(f32);
+extern float FastCos(f32);
 extern void UpdateViewContext(void);
 
 /* Initialize the shared blend fields and the quotient of the two helper results. */
 /* Sets up the starting camera blend values when a level begins. */
 void cam_l00_init_blend_values(void) {
-    u8 *camState = (u8 *)g_scalar_transition_state;
+    u8 *camState = (u8 *)g_camera_l00_state;
     float blendValue = 1.1243411f;
     float angle = 0.56217057f;
     float first, second;
@@ -35,8 +35,8 @@ void cam_l00_init_blend_values(void) {
     camState[0x3E9] = 0;
     *(float *)(camState + 0x3D4) = blendValue;
     *(float *)(camState + 0x3D8) = blendValue;
-    first = math_fast_sin_or_cos_b(angle);
-    second = math_fast_sin_or_cos_a(angle);
+    first = FastSin(angle);
+    second = FastCos(angle);
     g_fast_math_ratio = first / second;
     UpdateViewContext();
     *(float *)(camState + 0x3DC) = 0.005f;

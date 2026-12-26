@@ -14,7 +14,7 @@ extern float g_ring_growth_rate;
 
 extern int FloatToInt(float);
 extern float IntToFloat(int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(void *);
 
 /* func_PAL_L00_003B7A10, the PAL copy of func_L00_003B4018: the same C, with the frame time 1/50 and the next time scaled to 50 Hz. */
@@ -30,7 +30,7 @@ void update_timed_events_pal(void)
         g_ring_growth_frames=FloatToInt(g_orb_speed_param/(g_orb_rate_scale*0.020000001f));
         g_ring_growth_rate=1.0f/IntToFloat(g_ring_growth_frames);
     }
-    if(!g_ring_blocked && math_fast_float_d(&g_ring_timer)) {
+    if(!g_ring_blocked && fast_dec_word_timer(&g_ring_timer)) {
         int time=g_orb_delay_time;
         short on;
         unsigned short counter=*(unsigned short *)&g_ring_growth_frames;

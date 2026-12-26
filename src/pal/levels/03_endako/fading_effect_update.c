@@ -8,7 +8,7 @@ extern void moby_update_transform_history_followers(char *, s32);
 extern void level_release_slot_list(char *);
 extern void moby_set_state(u8 *, s32, s32);
 extern s32 cam_moby_update(u8 *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Fading effect: sets up its entry group, lets it linger, then fades it out in steps of two and removes it (PAL). */
 void fading_effect_update_pal(u8 *moby)
@@ -45,7 +45,7 @@ void fading_effect_update_pal(u8 *moby)
         group_table = &g_barrel_entry_groups[*(s16 *)(state + 0x36) * 0x150];
         level_release_slot_list(group_table);
         if (moby[0x23] < 2) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             moby[0x23] -= 2;
         }

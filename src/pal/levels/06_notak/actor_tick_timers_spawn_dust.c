@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern int math_random_int_below(int);
 extern int FloatToInt(float);
 extern void gfx_update_color_fade_pal(char *, char *);
@@ -23,11 +23,11 @@ void actor_tick_timers_spawn_dust_pal(unsigned char *obj)
         if (*(int *)(data + 0x248) < 250)
             *(int *)(data + 0x248) = ((s32)(math_random_int_range(480, 600)) * 5 + 2) / 6;
     }
-    if (math_fast_float_d(data + 0x24C) && *(int *)(data + 0x204) != 2)
-        math_fast_float_d(data + 0x248);
-    math_fast_float_d(data + 0x240);
+    if (fast_dec_word_timer(data + 0x24C) && *(int *)(data + 0x204) != 2)
+        fast_dec_word_timer(data + 0x248);
+    fast_dec_word_timer(data + 0x240);
     if (*(unsigned short *)(obj + 0x96) < 65534) ++*(unsigned short *)(obj + 0x96);
-    if (math_fast_float_d(data + 0x250)) *(float *)(data + 0x290) = *(float *)(data + 0x298);
+    if (fast_dec_word_timer(data + 0x250)) *(float *)(data + 0x290) = *(float *)(data + 0x298);
     velocity[0] = 0;
     velocity[2] = -0.05f;
     velocity[3] = 1;

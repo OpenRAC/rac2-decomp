@@ -64,9 +64,9 @@ extern void vec_build_spherical_offset(float *, float, float, float);
 extern void FastVecSub(Vector *, const Vector *, const Vector *);
 extern void vec_scale_to_length(Vector *, const Vector *, float);
 extern int CollLine(Vector *, Vector *, int, char *, int);
-extern void part_claim_ring_piece_pal(char *, Vector *, int);
+extern void part_claim_lightning_bolt_pal(char *, Vector *, int);
 extern void part_claim_debris_piece_pal(char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int coll_process_hit(Vector *, int, char *, DamageRequest *, float);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
 extern void QueueMobyImpact(char *, DamageRequest *);
@@ -74,16 +74,16 @@ extern void QueueMobyImpact(char *, DamageRequest *);
    takes no parameters, so this caller declares it without a prototype. */
 extern void math_init_random_direction_table();
 extern void part_init_trail_sparkle_pairs_pal(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void gfx_free_point_light(int);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern int FloatToInt(float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void euler_rotation_basis(Vector *, const Vector *);
 extern void part_update_debris_pieces(int);
 extern void part_update_trail_nodes(s8 *);
-extern void part_update_ring_pieces(char *);
+extern void part_update_lightning_bolts(char *);
 /* The binder: func_L00_002E6EF8 in most programs, a per-level variant in levels 08, 09, 19 and 30. */
 extern void ref_L00_003F0CC8_00(void (*)(void *), void *);
 extern void gfx_update_screen_fade(void *);
@@ -124,11 +124,11 @@ void hero_lightning_burst_update_pal(char *object)
             FastVecAdd(&point, &point, (Vector *)&((Hero *)g_hero_state)->b[0xE0]);
             if (CollLine((Vector *)&((Hero *)g_hero_state)->b[0xE0], &point, 0, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0) != 0)
                 qcopy(&point, &g_hero_l00_position);
-            part_claim_ring_piece_pal(object, &point, 8);
+            part_claim_lightning_bolt_pal(object, &point, 8);
         }
         if (state->timer < 8 && (state->timer & 7) == 0)
             part_claim_debris_piece_pal(object);
-        if (math_fast_float_d(&state->timer) != 0) {
+        if (fast_dec_word_timer(&state->timer) != 0) {
             state->timer = 100;
             *(unsigned char *)(object + 0x20) = 3;
             count = coll_process_hit((Vector *)&((Hero *)g_hero_state)->b[0xE0], 0, object, 0, 15.0f);
@@ -161,17 +161,17 @@ void hero_lightning_burst_update_pal(char *object)
         break;
     case 3:
         if ((state->timer & 7) == 0) part_claim_debris_piece_pal(object);
-        math_fast_float_d(&state->timer);
+        fast_dec_word_timer(&state->timer);
         part_init_trail_sparkle_pairs_pal(object);
         if (state->timer == 33) *(unsigned char *)(object + 0x20) = 4;
         break;
     case 4:
-        if (math_fast_float_d(&state->timer) != 0 && state->pending == 0) {
-            if (state->first != 0) moby_mark_spawned(state->first);
-            if (state->second != 0) moby_mark_spawned(state->second);
+        if (fast_dec_word_timer(&state->timer) != 0 && state->pending == 0) {
+            if (state->first != 0) DeleteMoby(state->first);
+            if (state->second != 0) DeleteMoby(state->second);
             if (state->light != -1) gfx_free_point_light(state->light);
             g_lightning_burst_object = 0;
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         break;
@@ -180,7 +180,7 @@ void hero_lightning_burst_update_pal(char *object)
     progress = 1.0f - progress;
     progress *= 6.2831855f;
     progress -= 3.1415927f;
-    progress = math_fast_sin_or_cos_a(progress);
+    progress = FastCos(progress);
     progress = (progress + 1.0f) * 0.5f;
     if (state->first != 0) {
         **(int **)(state->first + 0x68) = FloatToInt(progress * 32.0f);
@@ -213,6 +213,6 @@ void hero_lightning_burst_update_pal(char *object)
     }
     part_update_debris_pieces((int)object);
     part_update_trail_nodes((s8 *)object);
-    part_update_ring_pieces(object);
+    part_update_lightning_bolts(object);
     ref_L00_003F0CC8_00(gfx_update_screen_fade, object);
 }

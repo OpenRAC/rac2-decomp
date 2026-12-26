@@ -59,7 +59,7 @@ extern int g_packet_buffer_size;
 extern float g_screen_fade;
 extern int g_screen_flash_alpha __attribute__((sda));
 extern TransitionMoby *g_moby_pool_end;
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void gfx_select_packet_buffer_setup(void);
 extern unsigned int stub_empty_8(int, int);
 extern void stub_empty_3(void);
@@ -83,11 +83,11 @@ void level_transition_scene_start_us2(int mode)
     g_hero_moby_default.mode = mode;
     g_hero_moby_default.field8 = 0;
     g_hero_moby_default.slot = -1;
-    mem_clear(&g_scene_playback_state, 0, 0x1D0);
-    mem_clear(&g_cutscene_scratch_a, 0, 0x40);
-    mem_clear(g_cutscene_scratch_state, 0, 0x40);
-    mem_clear(g_cutscene_scratch_state + 0x40, 0, 0x40);
-    mem_clear(&g_cutscene_scratch_b, 0, 0x40);
+    FastMemSet(&g_scene_playback_state, 0, 0x1D0);
+    FastMemSet(&g_cutscene_scratch_a, 0, 0x40);
+    FastMemSet(g_cutscene_scratch_state, 0, 0x40);
+    FastMemSet(g_cutscene_scratch_state + 0x40, 0, 0x40);
+    FastMemSet(&g_cutscene_scratch_b, 0, 0x40);
     gfx_select_packet_buffer_setup();
 
     offset = g_packet_buffer_size - 0x60000;

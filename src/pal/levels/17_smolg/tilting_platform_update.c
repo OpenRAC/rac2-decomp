@@ -18,10 +18,10 @@ extern float g_tilt_platform_return_seconds __attribute__((sda));
 extern float g_tilt_platform_scale_a __attribute__((sda));
 extern float g_tilt_platform_drop_height __attribute__((sda));
 extern void math_update_wrapped_angle_offset(void *,void *,void *,float,float,float),moby_scale_owner_words_by_angles(void *,void *,void *,float,float,float);
-extern int hero_is_current_selected_id(void *),flag_set_first_pending(void *),math_fast_float_d(void *),FloatToInt(float);
+extern int hero_is_current_selected_id(void *),flag_set_first_pending(void *),fast_dec_word_timer(void *),FloatToInt(float);
 extern void moby_set_state(void *,int,int);
 extern int PlayMobySound(int,int,void *);
-extern float IntToFloat(int),math_wrap_angle_to_pi(float),math_fast_sin_or_cos_b(float),math_fast_sin_or_cos_a(float),FastAddRotations(float,float),math_fast_float_g(float);
+extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float),FastCos(float),FastAddRotations(float,float),FastNormalizeAngle(float);
 extern void FastVecSub(void *,void *,void *),mat_combine_and_store(void *,void *,void *,void *);
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } UpdateVector;
@@ -80,12 +80,12 @@ void tilting_platform_update_pal(UpdateObject *obj)
         float t;
         if(flag_set_first_pending(obj))PlayMobySound(0,0,obj);
         if(state->b0==50)PlayMobySound(0,0,obj);
-        if(math_fast_float_d(&state->b0)) {
+        if(fast_dec_word_timer(&state->b0)) {
             state->b4=FloatToInt((g_tilt_platform_tilt_seconds*300.0f+2.0f)*0.16666667f);
             obj->mode=3;
         } else {
-            rot[0]=math_fast_sin_or_cos_b(math_wrap_angle_to_pi(IntToFloat(state->b0)*0.75f))*0.017453294f;
-            rot[1]=math_fast_sin_or_cos_a(math_wrap_angle_to_pi(IntToFloat(state->b0)*0.89f))*0.017453294f;
+            rot[0]=FastSin(math_wrap_angle_to_pi(IntToFloat(state->b0)*0.75f))*0.017453294f;
+            rot[1]=FastCos(math_wrap_angle_to_pi(IntToFloat(state->b0)*0.89f))*0.017453294f;
             if((float)state->b4>(g_tilt_platform_hold_seconds*300.0f+2.0f)*0.16666667f-25.0f) {
                 t=IntToFloat(state->b0)/((g_tilt_platform_hold_seconds*300.0f+2.0f)*0.16666667f-25.333334f);
                 obj->rotation.f[0]=obj->rotation.f[0]*t+rot[0]*(1.0f-t);
@@ -103,25 +103,25 @@ void tilting_platform_update_pal(UpdateObject *obj)
         f=(1.0f-t)*g_tilt_platform_scale_a;
         obj->rotation.f[1]=0;
         obj->rotation.f[0]=(1.0f-t)*1.57079649f;
-        ax=math_fast_sin_or_cos_a(FastAddRotations(1.57079649f,obj->rotation.f[2]));
-        b=math_fast_sin_or_cos_b(obj->rotation.f[0]);
+        ax=FastCos(FastAddRotations(1.57079649f,obj->rotation.f[2]));
+        b=FastSin(obj->rotation.f[0]);
         ax*=f*b;
         obj->position.f[0]=ax;
-        ay=math_fast_sin_or_cos_b(FastAddRotations(1.57079649f,obj->rotation.f[2]));
-        b=math_fast_sin_or_cos_b(obj->rotation.f[0]);
+        ay=FastSin(FastAddRotations(1.57079649f,obj->rotation.f[2]));
+        b=FastSin(obj->rotation.f[0]);
         ay*=f*b;
         obj->position.f[1]=ay;
         obj->position.f[2]=0;
         obj->position.f[0]+=state->origin.f[0];
         ay+=state->origin.f[1];
         obj->position.f[1]=ay;
-        f*=math_fast_sin_or_cos_a(obj->rotation.f[0]);
+        f*=FastCos(obj->rotation.f[0]);
         obj->position.f[2]=state->origin.f[2]-f;
-        obj->position.f[2]-=math_fast_sin_or_cos_a(t*1.57079649f)*g_tilt_platform_drop_height;
+        obj->position.f[2]-=FastCos(t*1.57079649f)*g_tilt_platform_drop_height;
         state->flags8c&=~1;
         state->flags3e&=~8;
         obj->flags34&=~0x20;
-        if(math_fast_float_d(&state->b4)) {
+        if(fast_dec_word_timer(&state->b4)) {
             obj->mode=4;
             state->b8=FloatToInt((g_tilt_platform_return_seconds*300.0f+2.0f)*0.16666667f);
         }
@@ -133,27 +133,27 @@ void tilting_platform_update_pal(UpdateObject *obj)
         *(Quad *)rot=obj->rotation.q;
         c=1.0f-t;
         f=(1.0f-c)*g_tilt_platform_scale_a;
-        obj->rotation.f[0]=math_fast_float_g((rot[0]*c+c*4.71238947f)+1.57079649f);
+        obj->rotation.f[0]=FastNormalizeAngle((rot[0]*c+c*4.71238947f)+1.57079649f);
         obj->rotation.f[1]=rot[1]*c;
-        ax=math_fast_sin_or_cos_a(FastAddRotations(1.57079649f,obj->rotation.f[2]));
-        b=math_fast_sin_or_cos_b(obj->rotation.f[0]);
+        ax=FastCos(FastAddRotations(1.57079649f,obj->rotation.f[2]));
+        b=FastSin(obj->rotation.f[0]);
         ax*=f*b;
         obj->position.f[0]=ax;
-        ay=math_fast_sin_or_cos_b(FastAddRotations(1.57079649f,obj->rotation.f[2]));
-        b=math_fast_sin_or_cos_b(obj->rotation.f[0]);
+        ay=FastSin(FastAddRotations(1.57079649f,obj->rotation.f[2]));
+        b=FastSin(obj->rotation.f[0]);
         ay*=f*b;
         obj->position.f[1]=ay;
         obj->position.f[2]=0;
         obj->position.f[0]+=state->origin.f[0];
         ay+=state->origin.f[1];
         obj->position.f[1]=ay;
-        f*=math_fast_sin_or_cos_a(obj->rotation.f[0]);
+        f*=FastCos(obj->rotation.f[0]);
         obj->position.f[2]=state->origin.f[2]-f;
-        obj->position.f[2]-=math_fast_sin_or_cos_a(c*1.57079649f)*g_tilt_platform_drop_height;
+        obj->position.f[2]-=FastCos(c*1.57079649f)*g_tilt_platform_drop_height;
         state->flags8c&=~1;
         state->flags3e&=~8;
         obj->flags34&=~0x20;
-        if(math_fast_float_d(&state->b8)) {
+        if(fast_dec_word_timer(&state->b8)) {
             obj->mode=1;
             {
                 Quad home = state->origin.q;

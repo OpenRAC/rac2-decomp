@@ -124,7 +124,7 @@ extern float g_companion_attach_offset[] SDATA(D_001AC1C0);
 extern void game_reset_frame_counters(void), moby_update_visible_objects(void), snd_run_callbacks(void);
 extern void stub_empty_2(void), part_update_all(void), gfx_select_packet_buffer_setup(void);
 extern void load_select_segment_update_world(int), FadeToBlack(int), UpdateViewContext(void);
-extern void moby_mark_spawned(void *), update_moby_animation_state(void *), func_002A0F48(void *);
+extern void DeleteMoby(void *), update_moby_animation_state(void *), func_002A0F48(void *);
 extern int request_begin_slot(int,int,int,int,int);
 extern int request_end_slot(int,int);
 extern void mat_get_euler_angles(void *,void *), euler_to_matrix(void *,void *);
@@ -137,7 +137,7 @@ extern void FastVecScale(void *,void *,float), moby_run_ground_check(void *);
 extern void stub_empty_17(void *), stub_empty_16(void *,int), UpdateEquipmentPieces(void *);
 extern void gfx_register_overlay_draw_callback(void *,void *), gfx_register_world_draw_callback(void *,void *);
 extern void render_environment_mapped_object(void), gfx_draw_ground_shadow(void), part_draw_glow_quads(void);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void music_Pause(int);
 extern s32 UpdateSoundVoices(void);
 extern short snd_pump_music_and_disc_read(int);
@@ -145,7 +145,7 @@ extern int sceGsSyncV(int);
 extern s32 snd_resume_music_stream(void);
 extern PlaybackMoby *CreateMoby(int);
 extern void SetCamera5Pose(void *,void *,int,int,int);
-extern float mat_fast_helper_a(float,float), math_fabs(float);
+extern float fast_arc_tan(float,float), math_fabs(float);
 extern float fast_vec_dist(void *,void *), vec_distance_xy(void *,void *);
 extern float math_step_value_toward_target(void *,void *,float,float,float,float);
 extern void lerp_vector(void *,void *,void *,float), vec_clear_128(void *);
@@ -242,9 +242,9 @@ int UpdatePlaybackScene(void)
                     if (object) {
                         object->classData->count--;
                         object->classData->slots[object->classData->count]=0;
-                        moby_mark_spawned(object);
+                        DeleteMoby(object);
                     }
-                    if (state->extra) moby_mark_spawned(state->extra);
+                    if (state->extra) DeleteMoby(state->extra);
                 }
             }
             state->object->flags&=0xFFFE;
@@ -370,7 +370,7 @@ int UpdatePlaybackScene(void)
                                     int color=((150-scene->frame)*255)/150;
                                     cast_moby->color=color|(color<<8)|(color<<16);
                                 } else {
-                                    int color=(int)(math_fast_sin_or_cos_a(IntToFloat((scene->frame&63)-32)*0.09817477f)*80.0f)+120;
+                                    int color=(int)(FastCos(IntToFloat((scene->frame&63)-32)*0.09817477f)*80.0f)+120;
                                     cast_moby->color=color|(color<<8)|(color<<16);
                                 }
                             }
@@ -435,11 +435,11 @@ int UpdatePlaybackScene(void)
                         char *point=curve+pathIndex*16;
                         {
                             char *previous=curve+(pathIndex-1)*16;
-                            angle=mat_fast_helper_a(F(point,0x10)-F(previous,0x10),F(point,0x14)-F(previous,0x14));
+                            angle=fast_arc_tan(F(point,0x10)-F(previous,0x10),F(point,0x14)-F(previous,0x14));
                         }
                         {
                             char *next=curve+(pathIndex+1)*16;
-                            factor=mat_fast_helper_a(F(next,0x10)-F(point,0x10),F(next,0x14)-F(point,0x14));
+                            factor=fast_arc_tan(F(next,0x10)-F(point,0x10),F(next,0x14)-F(point,0x14));
                         }
                         F(point,0x1C)=fast_subtract_rotations(angle,factor);
                         if(maximum<math_fabs(F(point,0x1C))) maximum=math_fabs(F(point,0x1C));
@@ -449,11 +449,11 @@ int UpdatePlaybackScene(void)
                 {
                     char *last=curve+(W(curve,0)-1)*16;
                     char *previous=curve+(W(curve,0)-2)*16;
-                    angle=mat_fast_helper_a(F(last,0x10)-F(previous,0x10),F(last,0x14)-F(previous,0x14));
+                    angle=fast_arc_tan(F(last,0x10)-F(previous,0x10),F(last,0x14)-F(previous,0x14));
                 }
                 {
                     char *last=curve+(W(curve,0)-1)*16;
-                    factor=mat_fast_helper_a(F(curve,0x10)-F(last,0x10),F(curve,0x14)-F(last,0x14));
+                    factor=fast_arc_tan(F(curve,0x10)-F(last,0x10),F(curve,0x14)-F(last,0x14));
                 }
                 angle=fast_subtract_rotations(factor,angle);
                 factor=0.22689283f/maximum;
@@ -478,8 +478,8 @@ int UpdatePlaybackScene(void)
                 qcopy_nc(state->startRotation,state->object->rotation);
                 state->endRotation[0]=F(curve,0x1C);
                 angle=vec_distance_xy(curve+0x20,curve+0x10);
-                state->endRotation[1]=mat_fast_helper_a(angle,F(curve,0x18)-F(curve,0x28));
-                state->endRotation[2]=mat_fast_helper_a(F(curve,0x20)-F(curve,0x10),F(curve,0x24)-F(curve,0x14));
+                state->endRotation[1]=fast_arc_tan(angle,F(curve,0x18)-F(curve,0x28));
+                state->endRotation[2]=fast_arc_tan(F(curve,0x20)-F(curve,0x10),F(curve,0x24)-F(curve,0x14));
             }
         }
         if (state->cameraStart>=0 && state->cameraEnd>=0) {
@@ -504,7 +504,7 @@ int UpdatePlaybackScene(void)
                 float angle, factor, blend;
                 angle=IntToFloat(state->frame);
                 factor=IntToFloat(90);
-                blend=(1.0f-math_fast_sin_or_cos_a(angle*(3.1415927f/factor)))*0.5f;
+                blend=(1.0f-FastCos(angle*(3.1415927f/factor)))*0.5f;
                 if(state->frame>=90) blend=1.0f;
                 lerp_vector(state->object->position,state->startPosition,state->endPosition,blend);
                 state->object->rotation[0]=state->endRotation[0]*blend;

@@ -5,7 +5,7 @@
 
 
 
-extern float g_hero_l11_position[];
+extern float g_camera_l11_position[];
 
 extern float math_random_float_range(float, float);
 
@@ -89,7 +89,7 @@ void part_spawn_beam_hit_sparks(char *pos, int count) {
 
     *(TI128 *)axis = 0;
     axis[2] = 1.0f;
-    FastVecSub(direction, g_hero_l11_position, (float *)pos);
+    FastVecSub(direction, g_camera_l11_position, (float *)pos);
     direction[2] = 0.0f;
     for (i = 0; i < count; i++) {
         size = math_random_float_range(g_joba_spark_size_min, g_joba_spark_size_max);
@@ -112,7 +112,7 @@ void part_spawn_beam_hit_sparks(char *pos, int count) {
                 particle[9] = FloatToInt(4.0f) + 0x70;
             particle = part_spawn_ground_effect(point, 60, size * 0.245f, size * 0.7f, 0x7F7F7F7F, 1, -sign, velocity, 0, g_joba_spark_ground_effect_param);
         } else {
-            FastVecSub(extra, g_hero_l11_position, point);
+            FastVecSub(extra, g_camera_l11_position, point);
             vec_scale_to_length((char *)extra, (char *)extra, speed);
             FastVecAdd((char *)velocity, (char *)velocity, (char *)extra);
             particle = part_spawn_ground_effect(point, 40, size * 2.05f, size, 0x7F800000, 0, sign, velocity, 0, g_joba_spark_ground_effect_param);

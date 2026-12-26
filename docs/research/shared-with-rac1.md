@@ -12,6 +12,8 @@ over) and [rac1-to-rac2.md](rac1-to-rac2.md) (the disc and the first build decis
 Each fact carries a tag: (measured) was counted or read from both repositories, (assumed) is not
 confirmed yet.
 
+The same comparison with the third game is in [shared-with-rac3.md](shared-with-rac3.md).
+
 ## How much is the same
 
 Both catalogues give each level function a fingerprint: a hash of its code without the addresses.
@@ -30,6 +32,18 @@ and is not in the count.
 Most of the untouched code is low in the engine: vector and matrix math, clipping, text drawing,
 shadows, shrubs, the water ripple, texture upload, decompression, DMA and movie playback. The
 largest are `ScisAndRender` (1,532 bytes), `shadow_draw_pass` (852) and `fast_decompress` (720).
+
+### The math library
+
+The helpers from `func_00282890` to `func_00284000` are RAC1's `func_001F9850` to `func_001FAB40`:
+the same functions in the same order, most of them the same size (measured from the two function
+lists). RAC2 adds some, such as `spheres_intersect`'s neighbour `vec_dist_squared`. This is how
+`FastSin`, `FastCos`, `FastArcSin`, `FastMemSet`, `FastMemCopy`, `FastMemZero16` and
+`FastNormalizeAngle` got their original names here. `DeleteMoby` was found in the same way, next to
+`CreateMoby`.
+
+Size alone is not enough: the helper opposite RAC1's `min3_int` is a float clamp here. Check how a
+function is used before you take a name over.
 
 ## The moby
 

@@ -60,7 +60,7 @@ extern WeaponEntry g_weapon_table_2[];
 extern u8 g_minirocket_rumble_waves[];
 
 extern void EmitLayeredSparks(void *);
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_float_timer(void *);
 extern int hero_l00_set_move_state(int, int);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern void anim_start_blended(void *, int, int, int);
@@ -75,7 +75,7 @@ extern int moby_is_in_special_class_range(Moby *);
 extern float fast_vec_dist(void *, void *);
 extern float math_fabs(float);
 extern float IntToFloat(int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(short *);
 extern int PlayMobySound(int, int, void *);
 extern int coll_process_hit(float, void *, int, void *, void *);
@@ -111,7 +111,7 @@ void minirocket_tube_update(Moby *moby)
         vars->aiming = 0;
     }
     EmitLayeredSparks(moby);
-    vec_fast_helper_b(vars);
+    fast_dec_float_timer(vars);
     if (((Hero *)g_hero_state)->i[0x2294 / 4] == 1)
         hero_l00_set_move_state(0x1D, 1);
     if (moby->animation == moby->nextAnimation && (moby->flags & 2))
@@ -155,7 +155,7 @@ void minirocket_tube_update(Moby *moby)
             vars->target = 0;
             vars->candidateTimer = 5;
         } else if (candidate != vars->target) {
-            if (math_fast_float_d(&vars->lockTimer)) {
+            if (fast_dec_word_timer(&vars->lockTimer)) {
                 vars->target = 0;
                 vars->candidateTimer = 5;
             }
@@ -172,7 +172,7 @@ void minirocket_tube_update(Moby *moby)
             ((Hero *)g_hero_state)->ptr[0xBF8 / 4] = (char *)candidate;
         }
     } else if (candidate == vars->candidate) {
-        if (math_fast_float_d(&vars->candidateTimer)) {
+        if (fast_dec_word_timer(&vars->candidateTimer)) {
             float *health;
             vars->target = candidate;
             vars->lockTimer = 5;
@@ -190,7 +190,7 @@ void minirocket_tube_update(Moby *moby)
 
     ready = 1;
     if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x1D) {
-        if (!math_fast_float_d(&((Hero *)g_hero_state)->i[0x2534 / 4]))
+        if (!fast_dec_word_timer(&((Hero *)g_hero_state)->i[0x2534 / 4]))
             ready = 0;
     }
     else

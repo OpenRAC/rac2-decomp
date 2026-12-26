@@ -3,7 +3,7 @@ typedef union { int q __attribute__((mode(TI))); float f[4]; } Vec4;
 extern void part_spawn_sparks_around_moby(void *, void *, void *);
 extern float vec_length_xy(void *);
 extern f32 ApproachValue(float *, float, float);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int GetCollHitMaterial(void);
 extern void *moby_spawn_scaled_effect(void *, float);
@@ -17,7 +17,7 @@ extern float MobySpringTurn(void *, void *, float, float, float, float);
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern float IntToFloat(int);
 extern int moby_is_in_special_class_range(void *);
-extern void part_queue_impact_effect(void *, float, int, int, void *, void *);
+extern void moby_queue_hit(void *, float, int, int, void *, void *);
 extern float FastVecLength(void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern int coll_test_point(void *, float, int, void *);
@@ -55,7 +55,7 @@ int mine_fall(char *moby, char *st) {
     speed = vec_length_xy(st);
     tmp = (*(short *)(st + 0x3E) == 2) ? 0.0f : *(float *)(st + 0x4C);
     ApproachValue(&speed, tmp, *(float *)(st + 0x14));
-    vec_fast_normalize_helper((float *)st, (float *)st, speed);
+    vec_set_length_xy((float *)st, (float *)st, speed);
     if (*(float *)(st + 0x1C) < *(float *)(st + 0x8)) {
         *(float *)(st + 0x8) = *(float *)(st + 0x1C);
     }
@@ -74,7 +74,7 @@ int mine_fall(char *moby, char *st) {
         if ((*(int *)(st + 0x24) & 0x10) || *(short *)(st + 0x3E) == 2) {
             FastVecAdd(end_pos, (moby + 0x10), st);
             if (coll_get_ground_height_under_object(end_pos) < ground_height - 0.25f) {
-                vec_fast_normalize_helper((float *)st, (float *)st, 0.0f);
+                vec_set_length_xy((float *)st, (float *)st, 0.0f);
             }
         }
     }
@@ -162,7 +162,7 @@ int mine_fall(char *moby, char *st) {
         int remaining = count;
         do {
             if (moby_is_in_special_class_range(*list_ptr) != 0) {
-                part_queue_impact_effect((char *)*list_ptr, 1.0f, (int)moby, 0x10000, (moby + 0x10), st);
+                moby_queue_hit((char *)*list_ptr, 1.0f, (int)moby, 0x10000, (moby + 0x10), st);
             }
             list_ptr++;
         } while (--remaining != 0);

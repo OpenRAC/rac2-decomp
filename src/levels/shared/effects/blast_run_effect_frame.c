@@ -11,9 +11,9 @@ extern int save_is_record_value(int, int);
 
 extern void effect_clear_records_and_flag(void);
 
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
-extern int math_fast_helper_a(char *, float);
+extern int fast_bsphere_check(char *, float);
 
 extern void gfx_draw_quad_sphere_large(char *);
 
@@ -33,12 +33,12 @@ void blast_run_effect_frame(char *obj)
     r = save_is_record_value(*(short *)(obj + 0xAA), *(int *)(*(int *)(obj + 0x68) + 0x28));
     if (r == 0) {
         effect_clear_records_and_flag();
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
     *(TI128 *)local = *(TI128 *)(obj + 0x10);
     *(float *)(local + 0xC) = 2.0f;
-    r = math_fast_helper_a(local, 100.0f);
+    r = fast_bsphere_check(local, 100.0f);
     if (r == -1)
         return;
     gfx_draw_quad_sphere_large(obj);

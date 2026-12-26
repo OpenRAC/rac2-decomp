@@ -22,7 +22,7 @@ extern void script_queue_keyed_request(void *, void *);
 extern int level_set_game_state_pair_us2(int, int, unsigned int);
 extern s32 ref_US2_L08_00420068_00(s32, s32);
 extern void pad_clear_port_state(void);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern int CollLine(void *, void *, int, void *, int);
@@ -51,7 +51,7 @@ void vehicle_end_ride_us2(u8 *moby)
     *(f32 *)(hero + 0x108) = 0.16666667f;
     *(s16 *)(hero + 0x1834) = -1;
     if (*(u32 *)(vars + 0x74) != 0)
-        moby_mark_spawned((void *)*(u32 *)(vars + 0x74));
+        DeleteMoby((void *)*(u32 *)(vars + 0x74));
     *(u32 *)(vars + 0x74) = 0;
     *(s16 *)(vars + 0x88) = 0;
     *(u8 *)(vars + 0x8A) = 0;

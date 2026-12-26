@@ -24,8 +24,8 @@ extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float vec_distance_xy(void *, void *);
-extern int math_fast_float_d(void *);
-extern float mat_fast_helper_a(float, float);
+extern int fast_dec_word_timer(void *);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern void SetDeathBits(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
@@ -49,7 +49,7 @@ extern void guard_alt_update_hit_timer(void *);
 extern u8 *blast_projectile_spawn(void *, void *, void *, int, float);
 extern int moby_step_at_own_position(void *);
 extern int flag_set_second_pending(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int creature_move_along_ground(char *, char *);
 extern int AdvancePathWaypoint(void *, void *);
 extern void moby_turn_toward_hero(void *);
@@ -71,7 +71,7 @@ void guard_alt_update(u8 *guard)
     case 0: {
         s32 r;
         r = *(s32 *)(pvars + 0x250);
-        if (r == 1 && math_fast_float_d(pvars + 0x248) != 0) {
+        if (r == 1 && fast_dec_word_timer(pvars + 0x248) != 0) {
             if (*(s32 *)(pvars + 0x2A8) == 0 || ((Hero *)g_hero_state)->h[0x348 / 2] == r) {
                 *(s32 *)(pvars + 0x288) = r;
                 moby_set_state(guard, 0x17, 2);
@@ -101,7 +101,7 @@ void guard_alt_update(u8 *guard)
                     *(u8 **)(*(u8 **)(other_moby + 0x68) + 0xC) = guard;
                 }
             }
-        } else if (*(s64 *)(pvars + 0x280) == 1 && math_fast_float_d(pvars + 0x248) != 0) {
+        } else if (*(s64 *)(pvars + 0x280) == 1 && fast_dec_word_timer(pvars + 0x248) != 0) {
             if (*(s32 *)(pvars + 0x278) != -1) {
                 moby_set_state(guard, 0xE, -1);
                 if (guard[0x43] != 3) {
@@ -174,7 +174,7 @@ void guard_alt_update(u8 *guard)
             }
         } else {
             r = *(s32 *)(pvars + 0x250);
-            if (r == 1 && math_fast_float_d(pvars + 0x248) != 0) {
+            if (r == 1 && fast_dec_word_timer(pvars + 0x248) != 0) {
                 *(s32 *)(pvars + 0x288) = r;
                 if (guard[0x43] != 5) {
                     anim_start_blended(guard, 5, 0, 0xA);
@@ -308,7 +308,7 @@ void guard_alt_update(u8 *guard)
         if (r & 1) {
             u8 *attached_moby = *(u8 **)(pvars + 0x25C);
             if (attached_moby != 0 && *(s16 *)(attached_moby + 0xAA) == 0xEA9) {
-                moby_mark_spawned(attached_moby);
+                DeleteMoby(attached_moby);
             }
             SetDeathBits(guard, 0, 3);
             part_queue_moby_for_glow(guard, 0, 0);
@@ -503,7 +503,7 @@ void guard_alt_update(u8 *guard)
         break;
     case 6: {
         u8 *other_moby = g_object_table_base + (*(s32 *)(pvars + 0x264) << 8);
-        moby_start_effect_from_entry(guard, mat_fast_helper_a(*(float *)(other_moby + 0x10) - *(float *)(guard + 0x10),
+        moby_start_effect_from_entry(guard, fast_arc_tan(*(float *)(other_moby + 0x10) - *(float *)(guard + 0x10),
                                              *(float *)(other_moby + 0x14) - *(float *)(guard + 0x14)));
         break;
     }
@@ -664,7 +664,7 @@ void guard_alt_update(u8 *guard)
     case 25: {
         u8 *hit_moby;
         if (FastDiffRots(*(float *)(guard + 0xF8),
-                          mat_fast_helper_a(*(float *)(pvars + 0x1F0) - *(float *)(guard + 0x10),
+                          fast_arc_tan(*(float *)(pvars + 0x1F0) - *(float *)(guard + 0x10),
                                         *(float *)(pvars + 0x1F4) - *(float *)(guard + 0x14))) < 0.78539824f) {
             moby_transform_joint_to_world(guard, 2, scratch_mtx);
             FastVecSub(shot_dir, pvars + 0x1F0, scratch_mtx);
@@ -718,14 +718,14 @@ void guard_alt_update(u8 *guard)
     }
     case 21: {
         u8 *hit_moby;
-        moby_start_effect_from_entry(guard, mat_fast_helper_a(*(float *)(*(u8 **)(pvars + 0x200) + 0x10) - *(float *)(guard + 0x10),
+        moby_start_effect_from_entry(guard, fast_arc_tan(*(float *)(*(u8 **)(pvars + 0x200) + 0x10) - *(float *)(guard + 0x10),
                                              *(float *)(*(u8 **)(pvars + 0x200) + 0x14) - *(float *)(guard + 0x14)));
         if (*(s32 *)(pvars + 0x2A4) != 0) {
             moby_turn_toward_hero(guard);
         }
         if (math_is_value_within_step(guard, 1.0f) != 0) {
             if (FastDiffRots(*(float *)(guard + 0xF8),
-                              mat_fast_helper_a(*(float *)(pvars + 0x1F0) - *(float *)(guard + 0x10),
+                              fast_arc_tan(*(float *)(pvars + 0x1F0) - *(float *)(guard + 0x10),
                                             *(float *)(pvars + 0x1F4) - *(float *)(guard + 0x14))) < 0.78539824f) {
                 moby_transform_joint_to_world(*(u8 **)(pvars + 0x25C), 0, scratch_mtx);
                 FastVecSub(shot_dir, pvars + 0x1F0, scratch_mtx);
@@ -770,14 +770,14 @@ void guard_alt_update(u8 *guard)
         break;
     }
     case 24:
-        moby_start_effect_from_entry(guard, mat_fast_helper_a(*(float *)(*(u8 **)(pvars + 0x200) + 0x10) - *(float *)(guard + 0x10),
+        moby_start_effect_from_entry(guard, fast_arc_tan(*(float *)(*(u8 **)(pvars + 0x200) + 0x10) - *(float *)(guard + 0x10),
                                              *(float *)(*(u8 **)(pvars + 0x200) + 0x14) - *(float *)(guard + 0x14)));
         if (*(s32 *)(pvars + 0x2A4) != 0) {
             moby_turn_toward_hero(guard);
         }
         if (math_is_value_within_step(guard, 1.0f) != 0) {
             if (FastDiffRots(*(float *)(guard + 0xF8),
-                              mat_fast_helper_a(*(float *)(pvars + 0x1F0) - *(float *)(guard + 0x10),
+                              fast_arc_tan(*(float *)(pvars + 0x1F0) - *(float *)(guard + 0x10),
                                             *(float *)(pvars + 0x1F4) - *(float *)(guard + 0x14))) < 0.78539824f) {
                 (*(s32 *)(pvars + 0x26C))++;
                 moby_transform_joint_to_world(*(u8 **)(pvars + 0x25C), 0, scratch_mtx);
@@ -804,7 +804,7 @@ void guard_alt_update(u8 *guard)
         break;
     case 22: {
         u8 *hit_moby;
-        moby_start_effect_from_entry(guard, mat_fast_helper_a(*(float *)(*(u8 **)(pvars + 0x200) + 0x10) - *(float *)(guard + 0x10),
+        moby_start_effect_from_entry(guard, fast_arc_tan(*(float *)(*(u8 **)(pvars + 0x200) + 0x10) - *(float *)(guard + 0x10),
                                              *(float *)(*(u8 **)(pvars + 0x200) + 0x14) - *(float *)(guard + 0x14)));
         if (*(s32 *)(pvars + 0x2A4) != 0) {
             moby_turn_toward_hero(guard);
@@ -830,7 +830,7 @@ void guard_alt_update(u8 *guard)
         break;
     }
     case 23:
-        moby_start_effect_from_entry(guard, mat_fast_helper_a(*(float *)(*(u8 **)(pvars + 0x200) + 0x10) - *(float *)(guard + 0x10),
+        moby_start_effect_from_entry(guard, fast_arc_tan(*(float *)(*(u8 **)(pvars + 0x200) + 0x10) - *(float *)(guard + 0x10),
                                              *(float *)(*(u8 **)(pvars + 0x200) + 0x14) - *(float *)(guard + 0x14)));
         if (g_current_map_index[0] != 0x10) {
             if (guard[0x60] & 2) {

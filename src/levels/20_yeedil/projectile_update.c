@@ -10,7 +10,7 @@ extern void make_hit_descriptor(char *, int, int, void *, float);
 
 extern int CollLine(void *, void *, int, int, void *);
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern int snd_play_from_class_bank(int, int, void *, int);
 
@@ -22,7 +22,7 @@ extern void part_l20_spawn_spark_burst(char *, int, int);
 
 extern void gfx_draw_projectile_trail(void);
 
-extern void moby_mark_spawned(int);
+extern void DeleteMoby(int);
 
 extern char g_spark_position[];
 
@@ -38,10 +38,10 @@ void projectile_l20_update(char *moby) {
     FastVecAdd(position, position, velocity);
     make_hit_descriptor(hit_info, (int)moby, 0x10001, velocity, *(float *)(vars + 0x2C));
     if (CollLine(vars, position, 0, *(int *)(moby + 0xB8), hit_info) != 0
-        || math_fast_float_d(vars + 0x20) != 0) {
+        || fast_dec_word_timer(vars + 0x20) != 0) {
         part_l20_spawn_spark_burst(g_spark_position, 0x14, 1);
         snd_play_from_class_bank(2, 0, moby, 0x12EF);
-        moby_mark_spawned((int)moby);
+        DeleteMoby((int)moby);
     } else {
         EmitJitteredParticleTrail(moby);
         gfx_add_draw_callback_third(gfx_draw_projectile_trail, (int)moby);

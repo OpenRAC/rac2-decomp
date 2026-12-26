@@ -68,7 +68,7 @@ void part_spawn_spark_burst_2_pal(TI128 *position, void *direction)
 
 extern s32 FastTweenColor(s32, s32, f32);
 extern s32 FloatToInt(f32 value);
-extern u8 *part_spawn_burst_pal(f32 *pos, f32 *sym, s32 a2, s32 a3, u32 color, s32 alpha, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16);
+extern u8 *part_spawn_cloud_pal(f32 *pos, f32 *sym, s32 a2, s32 a3, u32 color, s32 alpha, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16);
 extern u8 *g_part_tex_flash_puffs_table;
 
 /* Spawns two flash puffs and one coloured puff near pos, sized by scale. */
@@ -82,9 +82,9 @@ void part_spawn_flash_puffs_pal(f32 *pos, f32 scale)
     v[0] = pos[0] + math_random_signed_float_range(0.0f, 0.04f);
     v[1] = pos[1] + math_random_signed_float_range(0.0f, 0.04f);
     v[2] = pos[2] + math_random_signed_float_range(0.0f, 0.04f);
-    part_spawn_burst_pal(v, g_default_effect_vector, 12, 0x5F, 0x7F7F7F, FloatToInt(math_random_signed_float_range(1.0f, 3.0f)), size, 500.0f, 1.0f, 0.0f, 0.0f);
+    part_spawn_cloud_pal(v, g_default_effect_vector, 12, 0x5F, 0x7F7F7F, FloatToInt(math_random_signed_float_range(1.0f, 3.0f)), size, 500.0f, 1.0f, 0.0f, 0.0f);
     }
-    effect = part_spawn_burst_pal(v, g_default_effect_vector, 12, 0x7F, 0x407FFF, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), size * 0.8f, 500.0f, 1.0f, 0.0f, 0.0f);
+    effect = part_spawn_cloud_pal(v, g_default_effect_vector, 12, 0x7F, 0x407FFF, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), size * 0.8f, 500.0f, 1.0f, 0.0f, 0.0f);
     if (effect != 0) {
         effect[2] = g_part_tex_flash_puffs_table[5];
     }

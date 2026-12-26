@@ -54,7 +54,7 @@ extern void FastVecSub(f32 *output, const f32 *left, const f32 *right);
 
 extern void vec_transform_by_object_or_given(NativeAngleOwner *owner, f32 *output, const f32 *input, s32 mode);
 
-extern f32 mat_fast_helper_a(f32 x, f32 y);
+extern f32 fast_arc_tan(f32 x, f32 y);
 
 extern f32 vec_length_xy(const f32 *vector);
 
@@ -119,12 +119,12 @@ void moby_turn_toward_target_limited(NativeAngleOwner *owner) {
     f32 angle, xy_length;
     FastVecSub(direction, state->field1F0, owner->field10);
     vec_transform_by_object_or_given(owner, direction, direction, 0);
-    angle = mat_fast_helper_a(direction[0], direction[1]);
+    angle = fast_arc_tan(direction[0], direction[1]);
     state->field2E0 = angle;
     if (0.78539824f < angle) state->field2E0 = 0.78539824f;
     else if (angle < -0.78539824f) state->field2E0 = -0.78539824f;
     xy_length = vec_length_xy(direction);
-    angle = -mat_fast_helper_a(xy_length, direction[2]);
+    angle = -fast_arc_tan(xy_length, direction[2]);
     state->field2E8 = angle;
     if (0.52359885f < angle) state->field2E8 = 0.52359885f;
     else if (angle < -0.52359885f) state->field2E8 = -0.52359885f;

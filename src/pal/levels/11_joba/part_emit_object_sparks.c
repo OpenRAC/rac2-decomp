@@ -144,13 +144,13 @@ struct JobObject {
 extern s32 FloatToInt(float);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
 extern void matrix_from_basis_rows(void *, void *);
-extern void cam_compute_view_direction(void *, void *, s32);
+extern void gravity_get_up_direction(void *, void *, s32);
 extern s32 arena_is_point_in_inner_zone(s32, void *);
 extern void moby_set_state(void *, s32, s32);
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern s32 g_enemy_ai_frozen;
 extern void security_robot_deactivate(void *);
 extern void security_robot_update_pairing(void *);
@@ -203,7 +203,7 @@ void turret_enemy_update_pal(JobObject *object)
     }
     if (state->f36E == 0 && object->stage != 18 && !g_enemy_ai_frozen) {
         object->flags |= 0x400;
-        if (object->f31 && fast_vec_dist(object->position, g_hero_l11_position) < 24.0f) {
+        if (object->f31 && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
             object->f6F = 22;
         }
@@ -212,7 +212,7 @@ void turret_enemy_update_pal(JobObject *object)
     }
     if (object->stage >= 3) {
         state->fFC = 1.0f;
-        hit = part_find_owned_effect_slot(object, 0x10000, 1);
+        hit = moby_get_hit(object, 0x10000, 1);
         if (hit) {
             state->fFC = 1.0f;
             if (security_robot_is_holding_item_attacking(object, hit)) {
@@ -233,7 +233,7 @@ void turret_enemy_update_pal(JobObject *object)
             security_robot_kill_pal(object, 1, 0);
         if (state->f36E) {
             matrix_from_basis_rows(state->basis, object->rotation);
-            cam_compute_view_direction(object->position, state->anchor, 0);
+            gravity_get_up_direction(object->position, state->anchor, 0);
             if (!arena_is_point_in_inner_zone(object->fB8, object->position) && object->f95 != 8) {
                 state->health = 0;
                 moby_set_state(object, 18, 8);

@@ -53,12 +53,12 @@ typedef struct {
 typedef struct { int count; u8 pad[0xC]; float point[1][4]; } EntityPath;
 extern int FloatToInt(float);
 extern void moby_set_flag_bit(void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int level_get_difficulty_scaled(int);
 extern void moby_set_state(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
 extern void endako_boss_process_group(void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength(void *, void *);
 extern int PlayMobySound(int, int, void *);
 extern void gfx_start_color_fade(void *, void *);
@@ -91,7 +91,7 @@ void endako_boss_update_damage(u8 *entity) {
         state->hitMode = 1;
         moby_set_flag_bit(g_moby_record_base[0] + (state->startRecord << 8), 1);
         if (g_moby_group_flags[(entity[0xB0] & 0x7F) + (g_current_map_index[0] << 4)] & 0x80) {
-            moby_mark_spawned(entity);
+            DeleteMoby(entity);
             return;
         }
         state->difficulty = level_get_difficulty_scaled(entity[0xB0]);
@@ -135,7 +135,7 @@ void endako_boss_update_damage(u8 *entity) {
     }
     *(float *)(entity + 0x2C) = *(float *)(*(u8 **)(entity + 0x24) + 0x24) * g_endako_boss_damage_scale;
 
-    hit = part_find_owned_effect_slot(entity, 0x10000, 0);
+    hit = moby_get_hit(entity, 0x10000, 0);
     if (hit && *(u8 **)(hit + 0x20) && *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == 0x9DF /* moby class 2527 */) {
         hit = 0;
     }

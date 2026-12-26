@@ -3,14 +3,14 @@
 
 typedef int Quad __attribute__((mode(TI)));
 extern Quad g_projectile_pos_scratch;
-extern unsigned char g_particle_params_table[];
+extern unsigned char g_part_tex_l05_by_type[];
 extern void FastVecAdd(char *, char *, char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int GetCollHitMaterial(void);
 extern int coll_test_point(char *, int, float, char *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void moby_explode_damage_nearby_pal(char *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void FastVecSub(char *, char *, char *);
 extern void FastVecScale(char *, char *, float);
 extern float math_random_angle(void);
@@ -31,11 +31,11 @@ void projectile_l05_update_red_pal(char *object) {
     *(float *)(object + 0x2C) = size;
     limit = *(float *)(*(char **)(object + 0x24) + 0x24);
     if (limit < size) *(float *)(object + 0x2C) = limit;
-    if (!math_fast_float_d((int *)(state + 0x18)) &&
+    if (!fast_dec_word_timer((int *)(state + 0x18)) &&
         !(*(float *)(object + 16) < 2.0f) && !(1021.0f < *(float *)(object + 16)) &&
         !(*(float *)(object + 20) < 2.0f) && !(1021.0f < *(float *)(object + 20)) &&
         !(*(float *)(object + 24) < 2.0f) && !(1021.0f < *(float *)(object + 24))) {
-        if (!math_fast_float_d((int *)(state + 0x28))) {
+        if (!fast_dec_word_timer((int *)(state + 0x28))) {
             if (GetCollHitMaterial() == 6) goto trail;
             contact = 0;
             if (coll_test_point(object + 16, 16, 1.0f, *(char **)(state + 0x20))) {
@@ -47,13 +47,13 @@ void projectile_l05_update_red_pal(char *object) {
         }
         moby_explode_damage_nearby_pal(object);
     }
-    moby_mark_spawned(object);
+    DeleteMoby(object);
     return;
 trail:
     local.point = local.previous;
     FastVecSub((char *)&local.step, object + 16, (char *)&local.previous);
     FastVecScale((char *)&local.step, (char *)&local.step, 0.333f);
-    textures = g_particle_params_table;
+    textures = g_part_tex_l05_by_type;
     i = 3;
     do {
         FastVecAdd((char *)&local.point, (char *)&local.point, (char *)&local.step);

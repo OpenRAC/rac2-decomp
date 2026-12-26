@@ -14,8 +14,8 @@ typedef struct {
     float distance;
     int enabled;
 } CollisionQuery;
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecScale(void *, void *, float);
 extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -34,8 +34,8 @@ int coll_sweep_from_object(void *owner, void *start, s32 queryMode, s32 first, s
         vec_scale_to_length(&direction, object + 0xE0, 0.25f);
         FastVecAdd(&direction, &direction, object + 0xC0);
     } else {
-        direction.f[0] = math_fast_sin_or_cos_a(*(float *)(object + 0xF8));
-        direction.f[1] = math_fast_sin_or_cos_b(*(float *)(object + 0xF8));
+        direction.f[0] = FastCos(*(float *)(object + 0xF8));
+        direction.f[1] = FastSin(*(float *)(object + 0xF8));
         direction.f[2] = 1.0f;
     }
     FastVecScale(&direction, &direction, scale);

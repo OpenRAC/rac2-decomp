@@ -3,7 +3,7 @@
 
 extern int FastTweenColor(int a, int b, float c);
 extern float FastAddRotations(float a, float b);
-extern float math_fast_sin_or_cos_b(float a);
+extern float FastSin(float a);
 extern int FastTweenColor(int a, int b, float c);
 extern unsigned short *g_group_entity_lists[];
 extern int g_group_link_limit;
@@ -56,7 +56,7 @@ void group_marker_update_pulse_pal(L14Obj *moby)
 
     angle = FastAddRotations(vars->angle, 0.25132746f);
     vars->angle = angle;
-    blend = math_fast_sin_or_cos_b(angle) * 0.5f + 0.5f;
+    blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
     moby->tint = FastTweenColor(colors.a, colors.b, blend);
     if (vars->stamp != g_frame_tick_counter) {

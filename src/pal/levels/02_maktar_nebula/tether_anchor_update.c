@@ -3,7 +3,7 @@
 #include "common.h"
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 extern void moby_set_state(char *, int, int);
 extern void *part_spawn_object_following_effect(void *, char *, int, float, int, int, float, int, int, int);
@@ -40,7 +40,7 @@ void tether_anchor_update_pal(char *moby) {
         ((float *)&vector)[1] = -1.25f;
         ((float *)&vector)[2] = -2.0f;
         anchor->angle = FastAddRotations(anchor->angle, 0.062831864f);
-        color = FloatToInt((math_fast_sin_or_cos_b(anchor->angle) * 4.0f - 3.0f) * 208.0f);
+        color = FloatToInt((FastSin(anchor->angle) * 4.0f - 3.0f) * 208.0f);
         if (color > 208) color = 208;
         else if (color < 80) color = 80;
         if (g_platform_actor_ref[0] != 0 && *(short *)(g_platform_actor_ref[0] + 0xAA) == 0xA61 && color >= 101) {

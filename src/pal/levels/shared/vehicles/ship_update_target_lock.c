@@ -6,13 +6,13 @@ extern float *moby_get_private_value_0(void *);
 extern void *ship_find_lock_target(void *,void *,void *);
 extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *),FastVecDot(void *,void *);
-extern float math_fast_angle_helper(float),math_fabs(float);
+extern float FastArcSin(float),math_fabs(float);
 extern int CollLine(void *,void *,int,void *,int);
 extern char g_spawn_entry_table[];
 extern int g_ship_lock_duration_alt __attribute__((sda)),g_ship_lock_duration_normal __attribute__((sda));
 extern float g_ship_lock_angle_limit __attribute__((sda));
 extern int g_feltzin_mission_index;
-extern char g_origin_vec[];
+extern char g_camera_l05_position[];
 /* Updates the ship's missile lock-on: keeps or drops the current target and counts how long it has been locked, up to a limit (PAL: 50 Hz). */
 void ship_update_target_lock_pal(char *object)
 {
@@ -56,8 +56,8 @@ void ship_update_target_lock_pal(char *object)
         if(length==0.0f) goto zero_length;
         {
             *(int *)(object+0x98)=0;
-            if(math_fabs(1.5707964f-math_fast_angle_helper(dot/length))>g_ship_lock_angle_limit*0.017453294f ||
-               (g_feltzin_mission_index%5==0 && CollLine(g_origin_vec,*(char **)(state+0x18)+0x10,16,*(void **)(state+0x18),0))) {
+            if(math_fabs(1.5707964f-FastArcSin(dot/length))>g_ship_lock_angle_limit*0.017453294f ||
+               (g_feltzin_mission_index%5==0 && CollLine(g_camera_l05_position,*(char **)(state+0x18)+0x10,16,*(void **)(state+0x18),0))) {
                 *(int *)(state+0x18)=0; *(int *)(state+0x14)=0; *(int *)(state+0x1c)=0;
             } else { if(++*(int *)(state+0x1c)>limit) *(int *)(state+0x1c)=limit; }
             *(int *)(object+0x98)=*(int *)(*(char **)(object+0x24)+0x10);

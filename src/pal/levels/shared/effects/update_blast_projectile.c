@@ -10,7 +10,7 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void ref_L12_00407DE8_00(void *, void *);
 extern void blast_projectile_draw_glow(void *);
 extern char g_hit_l12_result[];
@@ -69,7 +69,7 @@ void UpdateBlastProjectile_pal(u8 *obj) {
         break;
     case 1:
         SpawnExplosion_pal(obj+0x10,0,3,3,3,3,3,0,0,0,0,0,0.75f,20.0f);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
     ref_L12_00407DE8_00(blast_projectile_draw_glow,obj);

@@ -3,15 +3,15 @@
 typedef int Vector128 __attribute__((mode(TI)));
 typedef struct { Vector128 vertices[4]; unsigned int colors[4]; float uv[4][2]; unsigned long long header[4]; } BeamPacket;
 typedef struct { BeamPacket packet; Vector128 firstSide,secondSide,direction,end,scratch; } BeamWorkspace;
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *,void *,void *);
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecCross(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern unsigned long long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *,void *,int);
-extern char g_scene_origin_transform[];
+extern char g_camera_l16_position[];
 extern float g_quad_uv_x_table[] __attribute__((sda));
 extern float g_quad_uv_y_table[] __attribute__((sda));
 
@@ -20,12 +20,12 @@ void DrawBeamQuads(char *object)
 {
     BeamWorkspace local;
     int i, j;
-    ((float *)&local.direction)[0]=math_fast_sin_or_cos_a(*(float *)(object+0xf8))*25.0f;
-    ((float *)&local.direction)[1]=math_fast_sin_or_cos_b(*(float *)(object+0xf8))*25.0f;
+    ((float *)&local.direction)[0]=FastCos(*(float *)(object+0xf8))*25.0f;
+    ((float *)&local.direction)[1]=FastSin(*(float *)(object+0xf8))*25.0f;
     ((float *)&local.direction)[2]=0.0f;
     FastVecAdd(&local.end,object+0x10,&local.direction);
-    FastVecSub(&local.firstSide,object+0x10,g_scene_origin_transform);
-    FastVecSub(&local.secondSide,&local.end,g_scene_origin_transform);
+    FastVecSub(&local.firstSide,object+0x10,g_camera_l16_position);
+    FastVecSub(&local.secondSide,&local.end,g_camera_l16_position);
     FastVecCross(&local.firstSide,&local.firstSide,&local.direction);
     vec_scale_to_length(&local.firstSide,&local.firstSide,0.15f);
     FastVecCross(&local.secondSide,&local.secondSide,&local.direction);
@@ -48,8 +48,8 @@ void DrawBeamQuads(char *object)
     FastVecAdd(&local.scratch,&local.end,&local.secondSide);
     local.packet.vertices[3]=local.scratch;
     draw_world_quad(&local.packet,0,0);
-    FastVecSub(&local.firstSide,object+0x10,g_scene_origin_transform);
-    FastVecSub(&local.secondSide,&local.end,g_scene_origin_transform);
+    FastVecSub(&local.firstSide,object+0x10,g_camera_l16_position);
+    FastVecSub(&local.secondSide,&local.end,g_camera_l16_position);
     FastVecCross(&local.firstSide,&local.firstSide,&local.direction);
     vec_scale_to_length(&local.firstSide,&local.firstSide,0.05f);
     FastVecCross(&local.secondSide,&local.secondSide,&local.direction);

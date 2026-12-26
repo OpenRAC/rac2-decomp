@@ -18,7 +18,7 @@ extern void wave_line_reset_effect(char *object);
 
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_angle(void);
@@ -71,7 +71,7 @@ void part_emit_spark_burst_at_moby(char *moby)
     int i;
     float angle, random, life, speed, spread, frame;
 
-    cam_compute_view_direction(moby + 0x10, &up, 1);
+    gravity_get_up_direction(moby + 0x10, &up, 1);
     if (*(int *)(vars + 4) != 0)
         return;
     frame = 0.016666668f;
@@ -89,7 +89,7 @@ void part_emit_spark_burst_at_moby(char *moby)
         pos.f[2] = *(float *)(moby + 0x18) + math_random_signed_float_range(0.0f, spread);
         part_spawn_spinning_particle(life, &pos, &velocity, 0x4F808080, 0x08101010, math_random_int_range(35, 50), 1, 0.5f, 1, -1, 1);
     }
-    cam_compute_view_direction(moby + 0x10, &velocity, 1);
+    gravity_get_up_direction(moby + 0x10, &velocity, 1);
     vec_scale_to_length(&velocity, &velocity, 0.2f);
     qcopy_nc(&pos, moby + 0x10);
     pos.f[2] += math_random_float_range(0.1f, 0.4f);

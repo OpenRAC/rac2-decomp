@@ -39,15 +39,15 @@ extern void lerp_vector(void *, void *, void *, float);
 extern float FastAddRotations(float, float);
 extern void vec_clear_128(void *);
 extern void euler_rotation_basis(void *, void *);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern int math_random_int_range(int, int);
 extern void FastVecScale(void *, void *, float);
 extern int func_001163B0(void);
 extern float math_random_float_range(float, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_test_point(void *, int, void *, float);
 extern void FastVecSub(void *, void *, void *);
@@ -68,7 +68,7 @@ extern void effect_clear_finished_entry(char *);
 extern int save_is_record_value(int, int);
 extern void ref_L00_003DB118_00(void *, void *);
 extern void part_l00_update_burst_effect();
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Flies a glowing projectile with a trail, hurts what it touches, then bursts into sparks (PAL: 50 Hz timings). */
 void UpdateCollidingTrailProjectile_pal(char *self)
@@ -117,9 +117,9 @@ void UpdateCollidingTrailProjectile_pal(char *self)
         scale3.f[0] = *(float *)(vars + 0x64) * 0.25f;
         scale3.f[2] = *(float *)(vars + 0x64) * 0.375f;
         euler_rotation_basis(self + 0xC0, &scale3);
-        *(float *)(self + 0xC0) = *(float *)(self + 0xC0) * 0.4f * (math_fast_sin_or_cos_b(*(float *)(vars + 0x64)) + 2.0f);
-        *(float *)(self + 0xD4) = *(float *)(self + 0xD4) * 0.5f * (math_fast_sin_or_cos_a(*(float *)(vars + 0x64)) + 2.0f);
-        *(float *)(self + 0xE8) = *(float *)(self + 0xE8) * 0.75f * (math_fast_sin_or_cos_b(*(float *)(vars + 0x64)) + 2.0f);
+        *(float *)(self + 0xC0) = *(float *)(self + 0xC0) * 0.4f * (FastSin(*(float *)(vars + 0x64)) + 2.0f);
+        *(float *)(self + 0xD4) = *(float *)(self + 0xD4) * 0.5f * (FastCos(*(float *)(vars + 0x64)) + 2.0f);
+        *(float *)(self + 0xE8) = *(float *)(self + 0xE8) * 0.75f * (FastSin(*(float *)(vars + 0x64)) + 2.0f);
         {
             int c = math_random_int_range(0x7F, 0xFF);
             *(int *)(self + 0x78) = ((c << 16) + (c << 8) + c) | 0x7F000000;
@@ -136,7 +136,7 @@ void UpdateCollidingTrailProjectile_pal(char *self)
             vec_scale_to_length(a40, a40, 0.05f);
             part_spawn_white_flash_pal(a30, a40, 0, -1.0f);
         }
-        if (math_fast_float_d(timer) != 0) goto kill;
+        if (fast_dec_word_timer(timer) != 0) goto kill;
         {
         int collision;
         if (CollLine(&ray, self + 0x10, 0, self, 0) != 0)
@@ -232,7 +232,7 @@ void UpdateCollidingTrailProjectile_pal(char *self)
             gfx_draw_directional_sprite(self + 0x10, 0x103080, math_random_float_range(0.75f, 1.2f), math_random_int_range(0x3F, 0x5F), 0xB, 2, vars, math_random_angle());
             gfx_draw_directional_sprite(self + 0x10, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.75f, math_random_int_range(0x4F, 0x6F), 0xB, 2, vars, math_random_angle());
             gfx_draw_directional_sprite(self + 0x10, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.5f, math_random_int_range(0x5F, 0x7F), 0xB, 2, vars, math_random_angle());
-            if (math_fast_float_d(vars + 0x60) != 0) goto kill;
+            if (fast_dec_word_timer(vars + 0x60) != 0) goto kill;
             if (*(int *)(vars + 0x7C) == 0) {
                 for (i = 3; i > 0; i--) {
                     lerp_vector(vars + 0x10 + i * 0x10, vars + 0x10 + i * 0x10, vars + i * 0x10, 0.2f);
@@ -289,7 +289,7 @@ void UpdateCollidingTrailProjectile_pal(char *self)
     if (save_is_record_value(*(int *)(vars + 0x74), *(int *)(vars + 0x70)) == 0) {
 kill:
         table_clear_entry_flag(*(int *)(vars + 0x78));
-        moby_mark_spawned(self);
+        DeleteMoby(self);
     } else {
         ref_L00_003DB118_00(part_l00_update_burst_effect, self);
     }

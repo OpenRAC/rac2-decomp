@@ -2,7 +2,7 @@
 
 #include "common.h"
 typedef int MotionQuad __attribute__((mode(TI)));
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void mat_align_to_down_dir(void *, void *, int);
 extern float coll_get_ground_distance_below(void *, int, int);
 extern float FastVecDot(void *, void *);
@@ -19,8 +19,8 @@ extern int math_solve_quadratic(void *, void *, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern int GetCollHitMaterial(void);
 extern char *moby_get_private_value_0(void *);
-extern void part_start_effect_default_table(void *, int, int, void *, float);
-extern void vec_decode_byte_color(void *, void *);
+extern void moby_queue_hit_default_push(void *, int, int, void *, float);
+extern void vec_unpack_from_word(void *, void *);
 extern float vec_get_heading_angle(void *, void *, int);
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
 extern void euler_rotation_basis(void *, void *);
@@ -54,7 +54,7 @@ int moby_update_positional_gravity_motion_pal(char *object, char *state)
     char *hit;
     int fallback, ray_hit;
     MotionQuad *hit_point=&g_collision_hit.point;
-    cam_compute_view_direction(object+0x10, direction, 0);
+    gravity_get_up_direction(object+0x10, direction, 0);
     mat_align_to_down_dir(object+0xC0, direction, 0);
     length = coll_get_ground_distance_below(object+0x10, 0, 0);
     approach = -FastVecDot(state+0x80, direction);
@@ -117,13 +117,13 @@ int moby_update_positional_gravity_motion_pal(char *object, char *state)
                 hit=moby_get_private_value_0(object);
                 if (hit) {
                     FastVecAdd(temp,object+0xC0,object+0x10);
-                    part_start_effect_default_table(object,0,0x110000,temp,(float)*(short *)(hit+4));
+                    moby_queue_hit_default_push(object,0,0x110000,temp,(float)*(short *)(hit+4));
                 }
             }
             break;
         }
     }
-    vec_decode_byte_color(start,state+0x64);
+    vec_unpack_from_word(start,state+0x64);
     angle=vec_get_heading_angle(object,start,0);
     damped=0.0f;
     math_approach_target_with_direction_mode(&damped,state+0x68,0,angle,0.020106196f,0.005026549f,3.14159274f);

@@ -18,9 +18,9 @@ extern float g_breakable_debris_param_d __attribute__((sda));
 extern u8 g_effect_descriptor_default[16] __attribute__((sda));
 extern void DrawGadgebotSpawnContainer(void);
 extern void gfx_add_draw_callback_first(void *, void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_glow_fade_effects_pal(void *, void *, float, float, float, float, int, int, void *, int, int);
 extern void part_spawn_masked_debris_pal(void *, int, void *, int, float, float, float, float);
@@ -44,9 +44,9 @@ void breakable_moby_update_pal(u8 *moby) {
         if (moby[0x31]) {
             gfx_add_draw_callback_first(DrawGadgebotSpawnContainer, moby);
             *(int *)(moby+0x78) = FastTweenColor(g_breakable_tween_color_start, g_breakable_tween_colors[0],
-                (math_fast_sin_or_cos_b((g_frame_l03_counter[0] % 150) * 0.04188786819577217f - 3.14159f) + 1.0f) * 0.5f);
+                (FastSin((g_frame_l03_counter[0] % 150) * 0.04188786819577217f - 3.14159f) + 1.0f) * 0.5f);
         }
-        if (part_find_owned_effect_slot(moby, 0x10000, 0)) {
+        if (moby_get_hit(moby, 0x10000, 0)) {
             *(quadword *)position = 0; *(quadword *)velocity = 0;
             velocity[2] = 0.060000002f;
             position[2] = 0.5f;

@@ -11,7 +11,7 @@ extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(void *, float, int, void *, void *);
 extern void vec_clear_128(void *);
 extern char *part_create_flash(void *, int, int, int, int, int, int, int, int, float, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void gfx_queue_draw_callback(void *, void *);
 extern void func_L30_00416FB0(void);
@@ -73,7 +73,7 @@ move:
         }
         case 1:
             part_create_flash(moby + 0x10, 0, 25, 20, 20, 20, 0, 0, 1, 0.25f, 0);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }

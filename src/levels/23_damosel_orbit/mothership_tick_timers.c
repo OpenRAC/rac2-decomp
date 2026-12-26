@@ -13,7 +13,7 @@ typedef unsigned long long u64;
 
 /* func_L23_004177F8 is matched in L23_004177F8-g8.c. */
 
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 
 extern int FastDecTimer(char *);
 
@@ -21,7 +21,7 @@ extern int FastDecTimer(char *);
 void mothership_tick_timers(char *moby) {
     char *state = *(char **)(moby + 0x68);
 
-    math_fast_float_d(state + 0x348);
+    fast_dec_word_timer(state + 0x348);
     FastDecTimer(state + 0x34C);
     if (*(u16 *)(moby + 0x96) <= 0xFFFE)
         *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;

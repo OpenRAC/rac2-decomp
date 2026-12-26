@@ -14,7 +14,7 @@ typedef struct {
     u8 piece_life;
     u8 alpha; /* of a piece, at the start */
     u8 unk_17;
-    s32 hit_kind; /* passed to part_queue_impact_effect */
+    s32 hit_kind; /* passed to moby_queue_hit */
     f32 hit_strength;
 } BurstEffect;
 

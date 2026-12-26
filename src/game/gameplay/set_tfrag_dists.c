@@ -7,7 +7,7 @@ extern int g_lod_range_fixed[3];
 extern float g_range_scale[];
 extern float g_projection_matrix[4][4];
 extern int FloatToInt(float);
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 
 /* Sets up the distances at which terrain detail changes, and the blending numbers used to fade between the three detail levels. */
 void SetTfragDists(void)
@@ -22,7 +22,7 @@ void SetTfragDists(void)
     scaled_near_range = g_lod_range_scales[2] * g_range_scale[0];
     ab = 1.0f / (scaled_far_range - scaled_middle_range);
     bc = 1.0f / (scaled_middle_range - scaled_near_range);
-    mem_fast_helper_b(g_projection_matrix, 0x40);
+    FastMemZero16(g_projection_matrix, 0x40);
     g_projection_matrix[0][0] = ab * 0.5f;
     g_projection_matrix[0][1] = -ab;
     g_projection_matrix[1][0] = bc * 0.5f;

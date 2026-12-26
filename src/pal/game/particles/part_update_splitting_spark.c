@@ -28,7 +28,7 @@ typedef struct SplitParticle {
 typedef struct { SplitVector v; void *f10; s32 f14; s32 f18; f32 f1C; s32 f20; char pad[0xC]; } SplitCollision;
 extern char *part_spawn_scaled_smoke_pal(void *, void *, int, void *, int, int);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void vec_clear_128(void *);
 extern float g_coll_hit_normal[];
 extern void FastVecSub(void *, void *, void *);
@@ -134,7 +134,7 @@ void part_update_splitting_spark_pal(SplitParticle *p) {
     }
     if (hit) {
         vec_scale_to_length(v2, g_coll_hit_normal, 1.0f);
-        vec_fast_normalize(pv, pv, g_coll_hit_normal);
+        reflect_vector(pv, pv, g_coll_hit_normal);
         FastVecScale((char *)pv, (char *)pv, 0.02f);
         vec_scale_to_length(v2, g_coll_hit_normal, 0.055f);
         FastVecAdd((char *)p->posv.f, (char *)(g_coll_hit_normal - 8), (char *)v2);

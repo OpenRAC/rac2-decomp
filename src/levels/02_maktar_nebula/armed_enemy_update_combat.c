@@ -19,14 +19,14 @@ extern void armed_enemy_update(char *), armed_enemy_return_to_idle(char *), moby
 extern void armed_enemy_pick_point_near_target(char *, float *), armed_enemy_release_held_object(char *, Quad *), enemy_release_effect_record(char *), moby_set_anim_type_three(void *, int, int);
 extern int AimAtGroupEntityInConeL02(char *), armed_enemy_try_close_attack(char *), flag_set_first_pending(u8 *), flag_set_second_pending(u8 *), math_random_int_below(int), arena_get_state_word(char *), coll_point_inside_record_volume(void *, int), cam_hook_return_minus_one(char *);
 extern char *arena_get_camera_point(char *);
-extern float mat_fast_helper_a(float, float), vec_distance_xy(void *, void *), FastDiffRots(float, float), moby_get_anim_value(char *);
+extern float fast_arc_tan(float, float), vec_distance_xy(void *, void *), FastDiffRots(float, float), moby_get_anim_value(char *);
 /* Retail forwards the final dot product in F0. */
 extern float vec_normalized_direction_dot(char *, char *);
 extern void moby_set_state(u8 *, int, int), anim_start_blended(char *, int, int, int);
 extern int moby_l01_turn_toward_target(char *, char *);
 extern int moby_step_controller(void *, void *, float);
 extern int moby_turn_toward_target_and_step(char *, float *, float);
-extern void AttachManipulator(u8 *, u32, u8 *), mem_clear(char *, int, int), vec_random_direction(float *, float, float);
+extern void AttachManipulator(u8 *, u32, u8 *), FastMemSet(char *, int, int), vec_random_direction(float *, float, float);
 extern int moby_step_at_own_position_factor(u8 *, float);
 extern int moby_step_at_own_position(char *);
 extern unsigned long moby_dispatch_action_by_kind(void *, void *);
@@ -63,7 +63,7 @@ void armed_enemy_update_combat(char *self) {
         targetY = ((ActorPosition *)*(char **)(state + 0x2E0))->position.y;
         targetX -= selfX;
         targetY -= selfY;
-        heading = mat_fast_helper_a(targetX, targetY);
+        heading = fast_arc_tan(targetX, targetY);
     } else {
         target.quad = *(Quad *)(g_hero_state + 0x80);
         selfX = ((ActorPosition *)self)->position.x;
@@ -72,7 +72,7 @@ void armed_enemy_update_combat(char *self) {
         targetY = ((PlayerPosition *)g_hero_state)->position.f[1];
         targetX -= selfX;
         targetY -= selfY;
-        heading = mat_fast_helper_a(targetX, targetY);
+        heading = fast_arc_tan(targetX, targetY);
     }
     distance = vec_distance_xy(self + 0x10, &target);
     switch ((u8)self[0x95]) {
@@ -124,7 +124,7 @@ void armed_enemy_update_combat(char *self) {
             scratch.quad = *(Quad *)(*(char **)(state + 0x2E4) + 0x10); armed_enemy_release_held_object(self, &scratch.quad);
         }
         if (*(float *)(state + 0x20) <= 0 && !*(u8 *)(state + 0x291)) {
-            mem_clear(state + 0x290, 0, 64); AttachManipulator((u8 *)self, 3, (u8 *)(state + 0x290));
+            FastMemSet(state + 0x290, 0, 64); AttachManipulator((u8 *)self, 3, (u8 *)(state + 0x290));
             *(float *)(state + 0x2B8) = 0.0001f; *(float *)(state + 0x2B4) = 0.0001f; *(float *)(state + 0x2B0) = 0.0001f; state[0x292] = 1;
             vec_random_direction(scratch.f, 0.016666668f, 0.050000004f);
             part_spawn_masked_debris(self, 0x20, scratch.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);

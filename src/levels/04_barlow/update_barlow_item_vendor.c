@@ -29,7 +29,7 @@ typedef struct { u8 pad[0x464]; u8 active[0]; } SlotFlagView;
 typedef struct { u8 pad[0x9c]; int x9c; } OtherVars;
 extern SlotFlagView g_slot_flag_view_a, g_slot_flag_view_b;
 extern void moby_reset_matching_effects_alt(char *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void anim_start_blended(void *,int,int,int);
 extern void moby_set_state(void *,int,int);
 extern void moby_reset_vars_defaults(char *);
@@ -52,10 +52,10 @@ extern int MemcardSave(int,int);
 extern void text_print_localized_formatted(int,int,int);
 extern void moby_update_eased_node(void *,void *,int,float,float);
 extern float vec_distance_xy(void *,void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float FastDiffRots(float,float);
 extern float vec_length_xy(void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float math_random_float_range(float,float);
 extern int FloatToInt(float);
 extern void moby_copy_joint_transform_to_object(void *,void *,int,int);
@@ -101,8 +101,8 @@ void UpdateBarlowItemVendor(char *object)
                 if (index&1) value = flags & 0x8f;
                 *entry = value;
             }
-            if (INT(vars,0x12c) != -1) moby_mark_spawned(g_moby_l04_pool[0] + INT(vars,0x12c)*256);
-            moby_mark_spawned(object);
+            if (INT(vars,0x12c) != -1) DeleteMoby(g_moby_l04_pool[0] + INT(vars,0x12c)*256);
+            DeleteMoby(object);
             return;
         }
         if (g_request_flag_table[0x38 / sizeof(u32)] & 0x8000000) {
@@ -124,7 +124,7 @@ void UpdateBarlowItemVendor(char *object)
             if (((u8 *)object)[0x43] != 1) anim_start_blended(object,1,0,10);
             moby_set_state(object,4,-1);
             if (INT(vars,0x12c) != -1)
-                moby_mark_spawned(g_moby_l04_pool[0] + INT(vars,0x12c)*256);
+                DeleteMoby(g_moby_l04_pool[0] + INT(vars,0x12c)*256);
         }
         break;
     }
@@ -229,7 +229,7 @@ void UpdateBarlowItemVendor(char *object)
             }
             subtitle_request_voice_line(0x9dc,0x33);
             MemcardSave(0,-1);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         break;
@@ -244,10 +244,10 @@ void UpdateBarlowItemVendor(char *object)
             facing = 1;
             distance = vec_distance_xy(object+0x10,g_hero_state.position);
             if (distance < 8.0f) {
-                angle = mat_fast_helper_a(g_hero_state.target[0]-FLOAT(object,0x10),g_hero_state.target[1]-FLOAT(object,0x14));
+                angle = fast_arc_tan(g_hero_state.target[0]-FLOAT(object,0x10),g_hero_state.target[1]-FLOAT(object,0x14));
                 if (FastDiffRots(FLOAT(object,0xf8),angle) < 1.5707964897155762f) {
                     if (FastVecLength(g_hero_state.velocity) > 0.01f) INT(vars,0x114) = 120;
-                    else math_fast_float_d((int *)(vars+0x114));
+                    else fast_dec_word_timer((int *)(vars+0x114));
                 } else goto stopTracking;
             } else {
 stopTracking:
@@ -256,7 +256,7 @@ stopTracking:
                     qcopy((vars+0x100), (g_hero_state.target));
                 }
             }
-            if (math_fast_float_d((int *)(vars+0x118))) {
+            if (fast_dec_word_timer((int *)(vars+0x118))) {
                 float turn = 0.01745329424738884f;
                 INT(vars,0x118) = FloatToInt(math_random_float_range(180.0f,300.0f));
                 angle = FastAddRotations(FLOAT(object,0xf8),math_random_float_range(-90.0f,90.0f)*turn);
@@ -277,8 +277,8 @@ stopTracking:
         qcopy(&rotation, (object+0x10));
         rotation.f[2] += 2.0f;
         FastVecSub(&difference,&target,&rotation);
-        yaw = fast_subtract_rotations(mat_fast_helper_a(difference.f[0],difference.f[1]),FLOAT(object,0xf8));
-        pitch = -mat_fast_helper_a(vec_length_xy(&difference),difference.f[2]);
+        yaw = fast_subtract_rotations(fast_arc_tan(difference.f[0],difference.f[1]),FLOAT(object,0xf8));
+        pitch = -fast_arc_tan(vec_length_xy(&difference),difference.f[2]);
         if (yaw > 1.5707964897155762f) yaw = 1.5707964897155762f;
         else if (yaw < -1.5707964897155762f) yaw = -1.5707964897155762f;
         if (pitch > 0.523598849773407f) pitch = 0.523598849773407f;

@@ -37,7 +37,7 @@ extern TrailCamera g_trail_camera;
 extern void anim_start_startup_animations(void);
 extern void UpdateEquipmentPieces(char *);
 extern void math_store_angle_update_result(char *, float *, int, int, float);
-extern void mem_clear(void *, unsigned int, int);
+extern void FastMemSet(void *, unsigned int, int);
 extern void euler_rotation_basis(void *, void *);
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -77,7 +77,7 @@ void oozla_intro_scene_update(void)
             g_hero_state.camera = g_ship_trail_state.entries[2];
             trail = g_ship_trail_state.entries[3];
             if (g_ship_trail_state.frame == g_oozla_intro_frame_start) {
-                mem_clear(camera, 0, sizeof(TrailCamera));
+                FastMemSet(camera, 0, sizeof(TrailCamera));
                 g_oozla_intro_started = 1;
                 camera->distance = 0.8f;
             }

@@ -37,7 +37,7 @@ extern s32 g_feltzin_countdown_timer __attribute__((sda));
 extern s32 g_feltzin_failure_flag __attribute__((sda));
 extern u8 g_feltzin_timer[] MACRO_ADDR;
 extern FeltzinState g_feltzin_challenge_state;
-extern u8 g_origin_vec[];
+extern u8 g_camera_l05_position[];
 extern GatePath *g_gate_l05_path_table[];
 extern u8 *g_feltzin_target_mobys;
 extern s32 g_current_map_index;
@@ -166,7 +166,7 @@ void UpdateFeltzinGateCourse(u8 *actor)
         return;
     }
     player = g_feltzin_target_mobys + (*(s32 *)(state + 0x24) << 8);
-    qcopy(&v.pos, g_origin_vec);
+    qcopy(&v.pos, g_camera_l05_position);
     func_00306660(&v.away, &v.pos, &g_feltzin_record_a->position);
     func_003068F8(&v.away, &v.away, 1.0f);
     func_00306660(&v.toward, player + 0x10, &g_feltzin_record_a->position);

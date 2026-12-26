@@ -24,8 +24,8 @@ extern int SampleSurfaceHeightMap(void *, void *, float, float, float);
 extern void part_emit_spark_burst(void *);
 extern int PlayMobySound(int, int, void *);
 extern void *part_spawn_bubble(void *, void *, float, float);
-extern int math_fast_float_d(void *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(void *);
+extern void DeleteMoby(void *);
 extern void gfx_register_overlay_draw_callback(void *, void *);
 extern void moby_do_nothing(void);
 
@@ -130,12 +130,12 @@ void falling_chunk_update(char *moby)
         velocity[3]=0;
         vec_scale_to_length(velocity, velocity, math_random_float_range(0.06666667f, 0.13333334f)*scale);
         part_spawn_bubble(moby + 0x10, velocity, math_random_float_range(0.05f, 0.1f)*210000.0f, height);
-        if (math_fast_float_d(state + 0x34)) moby[0x20]=4;
+        if (fast_dec_word_timer(state + 0x34)) moby[0x20]=4;
         break;
     }
     case 4:
         if (!*(int *)(state + 0x40)) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;

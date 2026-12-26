@@ -118,7 +118,7 @@ void trigger_list_check_hero(TriggerListMoby *moby)
  * cannot move into a branch delay slot. */
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void moby_set_state(char *, int, int);
 extern int flag_set_first_pending(char *);
 extern void cam_lock_entry(int);
@@ -171,7 +171,7 @@ void levitator_l13_pad_update(char *moby)
     if (*(unsigned char *)(moby + 0x31) != 0) {
         pulse = FastAddRotations(*(float *)(pvars + 4), 0.10471977f);
         *(float *)(pvars + 4) = pulse;
-        glow = FloatToInt(math_fast_sin_or_cos_b(pulse) * 128.0f);
+        glow = FloatToInt(FastSin(pulse) * 128.0f);
         if (glow > 0x80)
             glow = 0x80;
         else if (glow < 0x20)
@@ -193,7 +193,7 @@ extern int PlayMobySound(int, int, char *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 typedef struct {
     unsigned char pad0[0x20];
@@ -234,7 +234,7 @@ void enemy_update_explode(unsigned char *moby)
         vec_scale_to_length(offset_axis_c0, moby + 0xC0, 1.5f);
         FastVecAdd(explosion_pos, offset_axis_c0, explosion_pos);
         SpawnExplosion(explosion_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 0, 0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }
 

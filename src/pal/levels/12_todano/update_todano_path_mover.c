@@ -16,7 +16,7 @@ extern s32 D_L12_001B1E00_gp SDATA(D_L12_001B1E00);
 extern s32 D_L12_001B1E08_gp SDATA(D_L12_001B1E08);
 extern s32 D_L12_001B1E10_gp SDATA(D_L12_001B1E10);
 extern s32 g_pulse_color_a0, g_pulse_color_a1, g_pulse_color_b0, g_pulse_color_b1, g_pulse_color_c0, g_pulse_color_c1;
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void pushable_moby_update_pal(void *, void *, f32, f32, f32, s32);
 extern f32 vec_distance_xy(void *, void *), FastVecLength(void *), IntToFloat(s32);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *), vec_scale_to_length(void *, void *, f32);
@@ -35,7 +35,7 @@ void UpdateTodanoPathMover_pal(u8 *self) {
     if (g_object_flags.flags[(s16)flag] ||
         ((packed = g_moby_nibble_table[((s16)flag >> 1) + (g_current_map_index << 10)]),
          (flag & 1) ? ((packed >> 4) & 7) : (packed & 7))) {
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
     qcopy(oldpos, self + 0x10);

@@ -8,12 +8,12 @@ extern void snd_stop_voice(int);
 extern char g_sound_state[];
 extern void gfx_draw_scrolling_surface_quad(void *);
 extern char g_tether_l14_origin_vec[];
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern char g_hero_position[];
 /* The same entity-base pointer is read both absolutely and through $gp. */
 extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
 extern int IsPointInCuboid(void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 typedef int PrisonQword __attribute__((mode(TI)));
 typedef struct { PrisonQword v[4]; } PrisonMatrix;
@@ -22,7 +22,7 @@ extern PrisonMatrix g_billboard_matrix;
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
 extern float math_wrap_angle_full_turn(float);
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 /* Help-message (subtitle) history: how often each message was shown, when, and in which levels. */
 typedef struct {
     unsigned short count, pad;
@@ -89,10 +89,10 @@ extern int g_current_map_index __attribute__((sda));
 extern int IsPointInCuboid(void *, int);
 extern int flag_set_first_pending(void *);
  /* the parameter is unused */
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, int, int);
-extern int math_fast_float_d(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern int fast_dec_word_timer(void *);
+extern float FastSin(float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void snd_queue_level_jingle(char *);
 

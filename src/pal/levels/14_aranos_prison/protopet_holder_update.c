@@ -2,11 +2,11 @@
 #include "common.h"
 
 extern float g_protopet_distance_threshold __attribute__((sda));
-extern void *part_find_owned_effect_slot(char *a0, int a1, int a2);
+extern void *moby_get_hit(char *a0, int a1, int a2);
 extern int moby_apply_damage_to_object(char *a0, char *a1, int a2);
 extern void part_spawn_explosion_with_sparks(char *a0, char *a1, float f12, float f13, int a2);
 extern void SetDeathBits(char *a0, int a1, int a2);
-extern void moby_mark_spawned(char *a0);
+extern void DeleteMoby(char *a0);
 
 /* Resets the moby's scale when its model says so, then lets it fall or die. */
 void protopet_holder_update_pal(char *moby)
@@ -17,7 +17,7 @@ void protopet_holder_update_pal(char *moby)
     char *slot;
 
     vars = *(char **)(self + 0x68);
-    slot = (char *)part_find_owned_effect_slot(moby, 0x10000, 1);
+    slot = (char *)moby_get_hit(moby, 0x10000, 1);
     if (slot != 0) {
         target_moby = *(char **)(slot + 0x20);
         if (target_moby != 0 && *(short *)(target_moby + 0xAA) == 0xB69) {
@@ -31,10 +31,10 @@ void protopet_holder_update_pal(char *moby)
     if (*(float *)(vars + 0x20) <= 0.0f) {
         part_spawn_explosion_with_sparks(self, self + 0x10, 1.0f, 13.0f, -1);
         SetDeathBits(self, 0, 3);
-        moby_mark_spawned(self);
+        DeleteMoby(self);
     } else if (*(float *)(self + 0x18) < g_protopet_distance_threshold) {
         SetDeathBits(self, 0, 3);
-        moby_mark_spawned(self);
+        DeleteMoby(self);
     }
 }
 
@@ -209,7 +209,7 @@ void prison_actor_state_update_pal(char *moby)
         flags = moby_dispatch_action_by_kind(moby, vars + 0x60);
         if ((*(unsigned char *)(moby + 0x42) == 0x12 && math_random_int_below(30) == 0) || ((flags & 1UL) == 1UL)) {
             SetDeathBits(moby, 0, 3);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else if ((flags & 2UL) == 2UL) {
             moby_set_state(moby, *(unsigned char *)(moby + 0x94), 2);
         }

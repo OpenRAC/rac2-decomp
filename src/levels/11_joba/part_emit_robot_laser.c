@@ -2,8 +2,8 @@
 extern u8 *g_moby_l11_table[] __attribute__((sda));
 extern float math_random_float_range(float, float);
 extern s32 math_random_int_below(s32);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern float g_l11_laser_speed_range[] __attribute__((sda));
 extern float g_arena_spawn_delay_range[] __attribute__((sda));
@@ -50,8 +50,8 @@ void part_emit_robot_laser(char *object)
         matrix_mul_vec3(velocity, velocity, g_moby_l11_table[0] + (*(int *)(state + 0x1D0) << 8) + 0xC0);
         angle = math_random_angle();
         radius = math_random_float_range(g_robot_laser_radius_min, g_robot_laser_radius_max[0]);
-        position[0] = math_fast_sin_or_cos_a(angle) * radius;
-        position[1] = math_fast_sin_or_cos_b(angle) * radius;
+        position[0] = FastCos(angle) * radius;
+        position[1] = FastSin(angle) * radius;
         position[2] = 0;
         matrix_mul_vec3(position, position, g_moby_l11_table[0] + (*(int *)(state + 0x1D0) << 8) + 0xC0);
         FastVecAdd(position, position, g_moby_l11_table[0] + (*(int *)(state + 0x1D0) << 8) + 0x10);

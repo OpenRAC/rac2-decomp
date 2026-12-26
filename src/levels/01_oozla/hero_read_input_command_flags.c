@@ -5,7 +5,7 @@
 typedef unsigned char u8;
 extern int g_current_map_index __attribute__((sda));
 extern u8 g_hero_input_enabled __attribute__((sda));
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern float math_fabs(float);
 extern int SetHeroMoveState(int, int);
 typedef int Quadword __attribute__((mode(TI)));
@@ -60,7 +60,7 @@ void hero_read_input_command_flags(void)
     u8 saved = g_hero_state.saved;
     int active;
 
-    mem_fast_helper_b(&g_hero_state.command, 16);
+    FastMemZero16(&g_hero_state.command, 16);
     g_hero_state.command = command;
     g_hero_state.saved = saved;
     g_hero_state.request = 0;

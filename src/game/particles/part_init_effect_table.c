@@ -1,3 +1,4 @@
+#include "names.h"
 /* The effect records: a table of small sprites that belong to an owner. */
 #include "structs/effect_record.h"
 #include "vector_math.h"
@@ -21,7 +22,7 @@ void part_init_effect_table(u32 table)
     vec_clear_128(g_part_effect_table);
 }
 
-extern int math_fast_float_d(void *timer); /* counts a frame off a 32-bit timer; true when it has run out */
+extern int fast_dec_word_timer(void *timer); /* counts a frame off a 32-bit timer; true when it has run out */
 
 /* Updates the effect records of an owner: they fade, turn and drift more and more slowly, and some grow. */
 void part_update_effect_records(u32 owner)
@@ -53,7 +54,7 @@ void part_update_effect_records(u32 owner)
             }
             FastVecAdd(record->position, record->position, record->velocity);
             FastVecScale(record->velocity, record->velocity, 0.99f);
-            if (math_fast_float_d(&record->timer) != 0) {
+            if (fast_dec_word_timer(&record->timer) != 0) {
                 record->owner = 0;
             }
         }

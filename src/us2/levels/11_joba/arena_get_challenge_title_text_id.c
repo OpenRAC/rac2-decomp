@@ -52,7 +52,7 @@ extern u8 *g_moby_l11_table;
 /* arms the one-shot flag block when it is idle and the state agrees */
 typedef struct { u8 pad[0x284]; s32 field284; s32 field288; } JobaFlagBlockView;
 
-extern JobaFlagBlockView g_hero_l11_state_block;
+extern JobaFlagBlockView g_camera_l11_state;
 
 /* returns the 128-byte entry selected by the state index, at its 0x30-byte payload */
 /* returns zero for a missing state polygon index or dispatches its point query to the integrated crossing-parity helper */

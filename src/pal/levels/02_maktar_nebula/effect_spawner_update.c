@@ -10,7 +10,7 @@ extern float g_piece_explode_param_c __attribute__((sda));
 extern float g_piece_explode_param_b __attribute__((sda));
 extern float g_piece_explode_param_a __attribute__((sda));
 extern void moby_set_state();
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void DrawRotatingObjectGroupEffects();
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, int, int);
@@ -40,7 +40,7 @@ void effect_l02_spawner_update_pal(unsigned char *moby) {
                 g_effect_spawner_last_frame = g_frame_l02_counter;
                 gfx_add_draw_callback_first(DrawRotatingObjectGroupEffects, moby);
             }
-            if (part_find_owned_effect_slot(moby, 0x4010000, 0) != 0 && *vars == 0) {
+            if (moby_get_hit(moby, 0x4010000, 0) != 0 && *vars == 0) {
                 g_hovering_object_count--;
                 moby_set_state(moby, 2, -1);
             }

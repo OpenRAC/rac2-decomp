@@ -3,7 +3,7 @@ typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern unsigned char *g_space_ship_owner_moby[] __attribute__((sda));
 extern unsigned char *g_collision_l22_hit NOT_SDA;
-extern unsigned char g_hero_target_point[], g_tether_origin[];
+extern unsigned char g_hero_target_point[], g_camera_l22_position[];
 extern int g_space_ship_timer[] __attribute__((sda));
 extern float g_enemy_random_scale __attribute__((sda));
 extern float g_space_ship_param_w;
@@ -25,7 +25,7 @@ extern int WalkPathIsClear(void *, void *, void *), flag_set_second_pending(void
 extern void arena_push_point_out(void *, float);
 extern int coll_test_point(void *, int, void *, float);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int math_random_int_below(int), math_random_int_range(int, int);
 extern void part_spawn_joint_trails(void *, void *, float), moby_l22_steer_toward_target(void *, void *, int, float);
 extern int moby_check_target_point_from_offset(void *, void *);
@@ -68,7 +68,7 @@ void flying_l22_enemy_update(unsigned char *obj) {
             arena_push_point_out(&temp, 2.0f);
             if (coll_test_point(&temp, 0, obj, 5.0f) && (hit = g_collision_l22_hit) && *(short *)(hit + 0xAA) == 0xDCE /* moby class 3534 */) {
                 SpawnExplosion(hit + 0x10, 0, 0x19, 0x14, 0x14, 0xA, 0xF, 1, 1, 0, 0, 0, 1.5f, 20.0f);
-                moby_mark_spawned(hit);
+                DeleteMoby(hit);
             }
         }
     }
@@ -116,7 +116,7 @@ void flying_l22_enemy_update(unsigned char *obj) {
                     part = cam_moby_create(obj, 1, *(short *)(obj + 0xAA), i, obj + 0x10, obj + 0xF0, &delta, 255, 30.0f, 15.0f);
                     *(void **)(part + 0x64) = moby_fade_out_update;
                 }
-                FastVecSub(&temp, g_tether_origin, &delta);
+                FastVecSub(&temp, g_camera_l22_position, &delta);
                 vec_scale_to_length(&temp, &temp, 1.0f);
                 SpawnExplosion(obj + 0x10, 0, 25, 20, 20, 10, 15, 1, 1, 0, 0, 0, 1.5f, 20.0f);
                 *(short *)(ctx + 0x178) = 0;

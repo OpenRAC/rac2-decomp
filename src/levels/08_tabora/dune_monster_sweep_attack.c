@@ -1,8 +1,8 @@
 #include "common.h"
 extern float coll_probe_ground_height_below(void *, float, int);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -25,8 +25,8 @@ void dune_monster_sweep_attack(char *actor) {
     float distance;
     qcopy(origin, vars + 0x120);
     origin[2] = coll_probe_ground_height_below(origin, 6.0f, 0) + 0.6f;
-    desired[0] = math_fast_sin_or_cos_a(FastAddRotations(*(float *)(vars + 0x208), *(float *)(vars + 0x1F4))) * 8.0f;
-    desired[1] = math_fast_sin_or_cos_b(FastAddRotations(*(float *)(vars + 0x208), *(float *)(vars + 0x1F4))) * 8.0f;
+    desired[0] = FastCos(FastAddRotations(*(float *)(vars + 0x208), *(float *)(vars + 0x1F4))) * 8.0f;
+    desired[1] = FastSin(FastAddRotations(*(float *)(vars + 0x208), *(float *)(vars + 0x1F4))) * 8.0f;
     desired[2] = 0.0f;
     FastVecAdd(desired, desired, actor + 0x10);
     desired[2] = coll_probe_ground_height_below(desired, 0.5f, 0) + 0.6f;
@@ -55,8 +55,8 @@ void dune_monster_sweep_attack(char *actor) {
         *(int *)(hit + 20) = 1;
         *(float *)(hit + 28) = (float)*(u8 *)(vars + 0x34);
         *(int *)(hit + 32) = 1;
-        *(float *)(hit + 0) = math_fast_sin_or_cos_a(*(float *)(actor + 0xF8));
-        *(float *)(hit + 4) = math_fast_sin_or_cos_b(*(float *)(actor + 0xF8));
+        *(float *)(hit + 0) = FastCos(*(float *)(actor + 0xF8));
+        *(float *)(hit + 4) = FastSin(*(float *)(actor + 0xF8));
         *(u8 *)(hit + 25) = 1;
         *(u16 *)(hit + 26) = *(u16 *)(actor + 0xAA);
         *(float *)(hit + 12) = 5627.9248046875f;

@@ -21,22 +21,22 @@ extern int tribesman_update_common(u8 *);
 extern int flag_set_second_pending(u8 *);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern float math_fabs(float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void anim_start_blended(u8 *, int, int, int);
 extern int math_random_int_range(int, int), math_random_int_below(int);
 extern void moby_set_state(u8 *, u8, int);
-extern float vec_distance_xy(void *, void *), mat_fast_helper_a(float, float);
+extern float vec_distance_xy(void *, void *), fast_arc_tan(float, float);
 extern int path_set_follower_nodes(void *, void *, int, int);
 extern int moby_step_controller(void *, void *, float);
 extern u32 moby_dispatch_action_by_kind(void *, DispatchContext *);
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int linked_part_consume_timer(char *);
 extern u8 *CreateMoby(int);
 extern void func_002A0F48(void *), euler_rotation_basis(void *, void *);
 extern float moby_get_anim_value(char *), coll_probe_ground_height_below(void *, int, float);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void SetDeathBits(void *, int, int);
 extern void part_queue_moby_for_glow(void *, unsigned int, void (*)(void *));
@@ -75,14 +75,14 @@ void tribesman_l04_update(u8 *object)
     int i, selected, random, animation;
     u32 dispatch;
     state = *(u8 **)(object + 0x68);
-    if (tribesman_update_common(object)) { moby_mark_spawned(object); return; }
+    if (tribesman_update_common(object)) { DeleteMoby(object); return; }
     switch (object[0x95]) {
     case 0:
         if (flag_set_second_pending(object))
             moby_set_controller_speed_limits(object, 0.0016666667f, 0.05000000447034836f, 0.0011635529808700085f, 0.10471977f);
         if ((I(0x258) == 1 || (I(0x560) != 0 && S(0x274) == 2)) &&
             math_fabs(*(float *)(P(0x240) + 0x18) - OF(0x18)) < 2.0f) {
-            if (math_fast_float_d(state + 0x2B0)) {
+            if (fast_dec_word_timer(state + 0x2B0)) {
                 g_tribesman_flag[0] = 1;
                 if (I(0x29C) != -1) {
                     if (object[0x43] != 12) anim_start_blended(object, 12, 0, 10);
@@ -173,7 +173,7 @@ void tribesman_l04_update(u8 *object)
     case 4:
         if (F(0x20) > 0.0f) {
             u8 *position = object + 0x10;
-            angle = mat_fast_helper_a(*(float *)(P(0x240) + 0x10) - OF(0x10), *(float *)(P(0x240) + 0x14) - OF(0x14));
+            angle = fast_arc_tan(*(float *)(P(0x240) + 0x10) - OF(0x10), *(float *)(P(0x240) + 0x14) - OF(0x14));
             moby_step_controller(object, position, angle);
         }
         dispatch = moby_dispatch_action_by_kind(object, (DispatchContext *)(state + 0x60));
@@ -230,14 +230,14 @@ void tribesman_l04_update(u8 *object)
         }
         if (I(0x27C) == 0) {
             part_spawn_explosion_with_sparks(object, P(0x288) + 0x10, -1, 0.5f, 3.0f);
-            if (P(0x288)) { moby_mark_spawned(P(0x288)); P(0x288) = 0; }
-            moby_mark_spawned(P(0x290));
+            if (P(0x288)) { DeleteMoby(P(0x288)); P(0x288) = 0; }
+            DeleteMoby(P(0x290));
             *(u8 **)(*(u8 **)(P(0x284) + 0x68) + 0x2AC) = 0;
             moby_set_state(object, 2, 6);
         } else if (linked_part_consume_timer((char *)object)) {
             part_spawn_explosion_with_sparks(object, P(0x288) + 0x10, -1, 0.5f, 3.0f);
-            if (P(0x288)) { moby_mark_spawned(P(0x288)); P(0x288) = 0; }
-            moby_mark_spawned(P(0x290));
+            if (P(0x288)) { DeleteMoby(P(0x288)); P(0x288) = 0; }
+            DeleteMoby(P(0x290));
             *(u8 **)(*(u8 **)(P(0x284) + 0x68) + 0x2AC) = 0;
             if (object[0x43] != 9) anim_start_blended(object, 9, 0, 0);
             moby_set_state(object, 3, 6);
@@ -246,7 +246,7 @@ void tribesman_l04_update(u8 *object)
     case 6:
         if (flag_set_second_pending(object)) {
             P(0x2AC) = CreateMoby(0x9AC /* moby class 2476 */);
-            if (!P(0x2AC)) { moby_mark_spawned(object); return; }
+            if (!P(0x2AC)) { DeleteMoby(object); return; }
             P(0x2AC)[0x30] = object[0x30]; *(u16 *)(P(0x2AC) + 0x32) = *(u16 *)(object + 0x32);
             P(0x2AC)[0x31] = 1; *(unsigned long *)(P(0x2AC) + 0x38) = *(unsigned long *)(object + 0x38);
             func_002A0F48(P(0x2AC)); *(int *)(P(0x2AC) + 0x98) = 0;
@@ -278,12 +278,12 @@ void tribesman_l04_update(u8 *object)
             if (dist >= 1.5f && dist <= 17.0f) {
                 u8 *pos = object + 0x10;
                 U(0x178) |= 0x10;
-                offset.f[0] = math_fast_sin_or_cos_a(OF(0xF8) + 3.1415929794311523f) * 0.15f;
-                offset.f[1] = math_fast_sin_or_cos_b(OF(0xF8) + 3.1415929794311523f) * 0.15f;
+                offset.f[0] = FastCos(OF(0xF8) + 3.1415929794311523f) * 0.15f;
+                offset.f[1] = FastSin(OF(0xF8) + 3.1415929794311523f) * 0.15f;
                 offset.f[2] = 0;
                 FastVecAdd(&target, pos, &offset);
-                lateral.f[0] = math_fast_sin_or_cos_a(OF(0xF8) + 1.5707964897155762f) * 0.05f;
-                lateral.f[1] = math_fast_sin_or_cos_b(OF(0xF8) + 1.5707964897155762f) * 0.05f;
+                lateral.f[0] = FastCos(OF(0xF8) + 1.5707964897155762f) * 0.05f;
+                lateral.f[1] = FastSin(OF(0xF8) + 1.5707964897155762f) * 0.05f;
                 lateral.f[2] = 0;
                 FastVecAdd(&target, pos, &lateral);
                 moby_move_over_ground(object, pos, &target, 0.5f, 0.55f, 0.5f, 0.523598849773407f, 0);
@@ -308,11 +308,11 @@ void tribesman_l04_update(u8 *object)
             if (dist >= 1.5f && dist <= 17.0f) {
                 u8 *pos = object + 0x10;
                 U(0x178) |= 0x10;
-                offset.f[0] = math_fast_sin_or_cos_a(OF(0xF8) + 3.1415929794311523f) * 0.15f;
-                offset.f[1] = math_fast_sin_or_cos_b(OF(0xF8) + 3.1415929794311523f) * 0.15f;
+                offset.f[0] = FastCos(OF(0xF8) + 3.1415929794311523f) * 0.15f;
+                offset.f[1] = FastSin(OF(0xF8) + 3.1415929794311523f) * 0.15f;
                 offset.f[2] = 0;
-                target.f[0] = math_fast_sin_or_cos_a(OF(0xF8) + 1.5707964897155762f) * 0.05f;
-                target.f[1] = math_fast_sin_or_cos_b(OF(0xF8) + 1.5707964897155762f) * 0.05f;
+                target.f[0] = FastCos(OF(0xF8) + 1.5707964897155762f) * 0.05f;
+                target.f[1] = FastSin(OF(0xF8) + 1.5707964897155762f) * 0.05f;
                 target.f[2] = 0; lateral.q = *(Quad *)(pos);
                 FastVecAdd(&lateral, pos, &target);
                 FastVecAdd(&lateral, pos, &offset);
@@ -322,7 +322,7 @@ void tribesman_l04_update(u8 *object)
         break;
     case 4:
         if (F(0x298) > 0.2f) {
-            math_fast_float_d(state + 0x294);
+            fast_dec_word_timer(state + 0x294);
             animation = object[0x43];
             if ((animation != 13 && animation != 10) || (animation == 10 && I(0x294) != 0)) {
                 if (object[0x43] != 13) anim_start_blended(object, 13, 0, 14);
@@ -343,7 +343,7 @@ void tribesman_l04_update(u8 *object)
     case 5:
         if (I(0x564) == 3) {
             float limit = 1.5707964897155762f;
-            angle = mat_fast_helper_a(*(float *)(P(0x56C) + 0x10) - OF(0x10), *(float *)(P(0x56C) + 0x14) - OF(0x14));
+            angle = fast_arc_tan(*(float *)(P(0x56C) + 0x10) - OF(0x10), *(float *)(P(0x56C) + 0x14) - OF(0x14));
             turn = fast_subtract_rotations(angle, OF(0xF8));
             if (flag_is_third_pending_set(object)) turn = -turn;
             if (turn > limit) turn = limit;
@@ -410,9 +410,9 @@ void tribesman_l04_update(u8 *object)
         break;
     case 11: {
         u8 *position = object + 0x10;
-        angle = mat_fast_helper_a(*(float *)(P(0x56C) + 0x10) - OF(0x10), *(float *)(P(0x56C) + 0x14) - OF(0x14));
+        angle = fast_arc_tan(*(float *)(P(0x56C) + 0x10) - OF(0x10), *(float *)(P(0x56C) + 0x14) - OF(0x14));
         moby_step_controller(object, position, angle);
-        angle = mat_fast_helper_a(*(float *)(P(0x56C) + 0x10) - OF(0x10), *(float *)(P(0x56C) + 0x14) - OF(0x14));
+        angle = fast_arc_tan(*(float *)(P(0x56C) + 0x10) - OF(0x10), *(float *)(P(0x56C) + 0x14) - OF(0x14));
         if (FastDiffRots(OF(0xF8), angle) < 0.087266475f) moby_set_state(object, 5, -1);
         break;
     }
@@ -463,7 +463,7 @@ void tribesman_l04_update(u8 *object)
             break;
         }
         if (vec_distance_xy(object + 0x10, P(0x240) + 0x10) < 2.5f) {
-            angle = mat_fast_helper_a(F(0x230) - OF(0x10), F(0x234) - OF(0x14));
+            angle = fast_arc_tan(F(0x230) - OF(0x10), F(0x234) - OF(0x14));
             if (FastDiffRots(OF(0xF8), angle) < 0.3490659f) {
                 if (object[0x43] != 14) anim_start_blended(object, 14, 0, 10);
                 moby_set_controller_speed_limits(object, 0.003888888983055949f, 0.11666667461395264f, 0.0011635529808700085f, 0.10471977f);
@@ -472,7 +472,7 @@ void tribesman_l04_update(u8 *object)
             }
         }
         if (vec_distance_xy(object + 0x10, P(0x240) + 0x10) < 2.5f) {
-            angle = mat_fast_helper_a(*(float *)(P(0x240) + 0x10) - OF(0x10), *(float *)(P(0x240) + 0x14) - OF(0x14));
+            angle = fast_arc_tan(*(float *)(P(0x240) + 0x10) - OF(0x10), *(float *)(P(0x240) + 0x14) - OF(0x14));
             moby_step_controller(object, object + 0x10, angle);
             break;
         }
@@ -498,7 +498,7 @@ void tribesman_l04_update(u8 *object)
         break;
     case 17:
         I(0x2A0) = 0;
-        angle = mat_fast_helper_a(*(float *)(P(0x240) + 0x10) - OF(0x10), *(float *)(P(0x240) + 0x14) - OF(0x14));
+        angle = fast_arc_tan(*(float *)(P(0x240) + 0x10) - OF(0x10), *(float *)(P(0x240) + 0x14) - OF(0x14));
         moby_step_controller(object, object + 0x10, angle);
         if (object[0x60] & 2) {
             distance = vec_distance_xy(object + 0x10, P(0x240) + 0x10);
@@ -550,7 +550,7 @@ void tribesman_l04_update(u8 *object)
     case 20:
         distance = vec_distance_xy(object + 0x10, P(0x240) + 0x10);
         if (distance < 2.5f) {
-            angle = mat_fast_helper_a(F(0x230) - OF(0x10), F(0x234) - OF(0x14));
+            angle = fast_arc_tan(F(0x230) - OF(0x10), F(0x234) - OF(0x14));
             if (FastDiffRots(OF(0xF8), angle) < 0.3490659f) {
                 if (object[0x43] != 14) anim_start_blended(object, 14, 0, 6);
                 moby_set_controller_speed_limits(object, 0.003888888983055949f, 0.11666667461395264f, 0.0011635529808700085f, 0.10471977f);
@@ -559,7 +559,7 @@ void tribesman_l04_update(u8 *object)
             }
         }
         if (vec_distance_xy(object + 0x10, P(0x240) + 0x10) < 2.5f) {
-            angle = mat_fast_helper_a(*(float *)(P(0x240) + 0x10) - OF(0x10), *(float *)(P(0x240) + 0x14) - OF(0x14));
+            angle = fast_arc_tan(*(float *)(P(0x240) + 0x10) - OF(0x10), *(float *)(P(0x240) + 0x14) - OF(0x14));
             moby_step_controller(object, object + 0x10, angle);
             break;
         }
@@ -602,11 +602,11 @@ void tribesman_l04_update(u8 *object)
         if (object[0x42] == 14) {
             if (distance >= 10.0f && distance <= 15.0f) {
                 moby_transform_joint_to_world((char *)object, 2, (char *)&offset);
-                target.f[0] = math_fast_sin_or_cos_a(OF(0xF8)) * 0.5f;
-                target.f[1] = math_fast_sin_or_cos_b(OF(0xF8)) * 0.5f; target.f[2] = 0;
+                target.f[0] = FastCos(OF(0xF8)) * 0.5f;
+                target.f[1] = FastSin(OF(0xF8)) * 0.5f; target.f[2] = 0;
                 FastVecAdd(&offset, &offset, &target);
                 coll_sweep_from_object(object, &offset, 0x04000001, 0.4f, F(0x2BC), 1.0f, 0, 1, 0);
-                target.f[0] = math_fast_sin_or_cos_a(OF(0xF8)); target.f[1] = math_fast_sin_or_cos_b(OF(0xF8)); target.f[2] = 0;
+                target.f[0] = FastCos(OF(0xF8)); target.f[1] = FastSin(OF(0xF8)); target.f[2] = 0;
                 FastVecAdd(&offset, &offset, &target);
                 coll_sweep_from_object(object, &offset, 0x04000001, 0.4f, F(0x2BC), 1.0f, 0, 1, 0);
             }

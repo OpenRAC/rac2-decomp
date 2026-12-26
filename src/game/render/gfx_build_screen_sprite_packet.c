@@ -15,7 +15,7 @@ typedef struct { u8 p0[0x160]; s16 h160; s16 h162; s16 h164; s16 h166; u8 p168[4
 extern DrawState g_screen_adjust_offsets[];
 extern s32 g_dma_packet_cursor[] MACRO_ADDR;
 extern long g_quad_texture;
-extern void mem_fast_helper_b();
+extern void FastMemZero16();
 extern int sceGsSetDefDrawEnv(void *, short, short, short, short, short);
 
 /* Builds the drawing packet for a picture used as a screen-sized sprite. It records the picture size and where it lives in video memory. */
@@ -38,7 +38,7 @@ void gfx_build_screen_sprite_packet(s32 width_log2, s32 height_log2, s32 vram_ad
     tex |= (long)height_log2 << 30;
     tex |= 0x8000UL << 19;
     g_quad_texture = tex;
-    mem_fast_helper_b(g_dma_packet_cursor[0], 0xF0);
+    FastMemZero16(g_dma_packet_cursor[0], 0xF0);
     *(u32 *)(g_dma_packet_cursor[0] + 0) = 0x1000000E;
     *(u32 *)(g_dma_packet_cursor[0] + 4) = 0;
     *(u32 *)(g_dma_packet_cursor[0] + 8) = 0;

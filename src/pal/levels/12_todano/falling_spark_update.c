@@ -20,7 +20,7 @@ extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
 extern void vec_add_object_direction_scaled(void *, void *, float);
 extern void part_emit_sparkle_pal(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
@@ -28,14 +28,14 @@ extern void vec_clear_128(void *);
 extern char *moby_spawn_scaled_effect(void *, float);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int math_random_int_range(int, int);
 extern int math_random_int_below(int);
-extern void *part_spawn_spark_2_pal(void *, void *, int, int);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void *part_spawn_water_drop_pal(void *, void *, int, int);
+extern void reflect_vector(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -79,7 +79,7 @@ void falling_l12_spark_update_pal(unsigned char *moby) {
     frame.packet.material =
         ((Material *)((u32)g_weapon_l00_table + g_item_slot_to_record[12] * sizeof(Material)))->material;
     qcopy(&frame.packet.vector, vars);
-    vec_fast_normalize_helper(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.kind = 2;
@@ -106,11 +106,11 @@ void falling_l12_spark_update_pal(unsigned char *moby) {
                 --i;
                 angle = math_random_angle();
                 speed = math_random_float_range(0.0f, 0.060000002f);
-                frame.spread.f[0] = math_fast_sin_or_cos_a(angle) * speed;
-                frame.spread.f[1] = math_fast_sin_or_cos_b(angle) * speed;
+                frame.spread.f[0] = FastCos(angle) * speed;
+                frame.spread.f[1] = FastSin(angle) * speed;
                 frame.spread.f[2] = math_random_float_range(0.060000002f, 0.13000001f);
                 lifetime = math_random_int_range(90, 120);
-                part_spawn_spark_2_pal(&frame.position, spread, math_random_int_below(2), lifetime);
+                part_spawn_water_drop_pal(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (i >= 0);
         } else {
             /* The hit branch re-reads the collision record through its own pointer and has its
@@ -129,7 +129,7 @@ void falling_l12_spark_update_pal(unsigned char *moby) {
                     goto finish;
                 moby[0xBC] = 1;
                 qcopy(moby + 0x10, &reread->point);
-                vec_fast_normalize(&frame.velocity, vars, &reread->normal);
+                reflect_vector(&frame.velocity, vars, &reread->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
                 vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
             } else {
@@ -137,12 +137,12 @@ void falling_l12_spark_update_pal(unsigned char *moby) {
                     goto finish;
                 moby[0xBC] = 1;
                 qcopy(moby + 0x10, &collision->point);
-                vec_fast_normalize(&frame.velocity, vars, &collision->normal);
+                reflect_vector(&frame.velocity, vars, &collision->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (math_fast_float_d(vars + 0x18)) {
+    } else if (fast_dec_word_timer(vars + 0x18)) {
         moby[0xBC] = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
@@ -156,9 +156,9 @@ finish:
 
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_impact_burst_pal(void *, void *, void *);
-extern void part_spawn_spark_puff_pal(void *);
+extern void part_spawn_random_bubble_pal(void *);
 
 /* Updates a bouncing projectile (a variant of the one above): moves it along its direction, tests the path for a hit, and hands the bounce to the matching hit routine. */
 void thrown_l12_shard_update_pal(char *moby) {
@@ -185,9 +185,9 @@ void thrown_l12_shard_update_pal(char *moby) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, position, vars);
-    cam_compute_view_direction(position, &frame.surface, 0);
+    gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.00044f);
-    part_spawn_spark_puff_pal(moby);
+    part_spawn_random_bubble_pal(moby);
     frame.packet.moby = moby;
     frame.packet.flags = 0x830000;
     if (*(int *)(vars + 0x18) < 0xF2)
@@ -195,7 +195,7 @@ void thrown_l12_shard_update_pal(char *moby) {
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_weapon_l00_table)->material;
     qcopy(&frame.packet.vector, vars);
-    vec_fast_normalize_helper(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.class_id = *(unsigned short *)(moby + 0xAA);
@@ -220,7 +220,7 @@ void thrown_l12_shard_update_pal(char *moby) {
                 void *dest = moby + 0x10;
                 qcopy(dest, source);
             }
-            vec_fast_normalize(&frame.velocity, vars, &reread->normal);
+            reflect_vector(&frame.velocity, vars, &reread->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
             vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
@@ -229,11 +229,11 @@ void thrown_l12_shard_update_pal(char *moby) {
                 goto finish;
             moby[0xBC] = 1;
             qcopy(position, &collision->point);
-            vec_fast_normalize(&frame.velocity, vars, &collision->normal);
+            reflect_vector(&frame.velocity, vars, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (math_fast_float_d(vars + 0x18)) {
+    } else if (fast_dec_word_timer(vars + 0x18)) {
         moby[0xBC] = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
@@ -362,7 +362,7 @@ extern int g_hero_mode;
 
 
 extern void UpdateCrateStackMotion_pal(CrateMoby *);
-extern CrateHit *part_find_owned_effect_slot(CrateMoby *, int, int);
+extern CrateHit *moby_get_hit(CrateMoby *, int, int);
 extern int moby_is_in_special_class_range(CrateMoby *);
 extern void vec_clear_128(void *);
 extern void GroundAttachedUpdate(CrateMoby *);
@@ -378,9 +378,9 @@ extern float IntToFloat(int);
 extern int coll_process_hit(void *, int, CrateMoby *, void *, float);
 extern void moby_queue_knockback_for_nodes(CrateMoby *, void *, void *, int, CrateMoby *, int, int, int, float, float, float);
 extern int math_random_int_range(int, int);
-extern void moby_mark_spawned(CrateMoby *);
-extern int math_fast_helper_a(void *, float);
-extern int vec_fast_helper_a(unsigned char *);
+extern void DeleteMoby(CrateMoby *);
+extern int fast_bsphere_check(void *, float);
+extern int fast_dec_byte_timer(unsigned char *);
 extern void moby_set_state(CrateMoby *, int, int);
 extern int GetFirstMobyInGroup(CrateMoby **, int, int, int);
 extern int GetNextMobyInGroup(CrateMoby **, CrateMoby *, int, int);
@@ -407,7 +407,7 @@ void todano_crate_update_pal(CrateMoby *moby)
     if (vars->above == 0) {
         coll->flags |= 1;
     }
-    hit = part_find_owned_effect_slot(moby, 0x5830001, 0);
+    hit = moby_get_hit(moby, 0x5830001, 0);
     touched = 0;
     if (hit != 0 && hit->flags == 0x1000000) {
         hit = 0;
@@ -519,7 +519,7 @@ void todano_crate_update_pal(CrateMoby *moby)
                 vars->respawn_timer = math_random_int_range(30, 60);
             }
         } else {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
         moby->hit_slot = 255;
@@ -532,7 +532,7 @@ void todano_crate_update_pal(CrateMoby *moby)
         qcopy(&burst, moby->position);
         burst.position[2] += 0.5f;
         burst.position[3] = 1.0f;
-        if (math_fast_helper_a(&burst, (float)moby->draw_distance) != -1 || !vec_fast_helper_a(&vars->respawn_timer)) {
+        if (fast_bsphere_check(&burst, (float)moby->draw_distance) != -1 || !fast_dec_byte_timer(&vars->respawn_timer)) {
             goto done;
         }
         if (moby->group == 255) {
@@ -596,7 +596,7 @@ void todano_crate_update_pal(CrateMoby *moby)
         moby->command--;
         break;
     case 4:
-        if (vec_fast_helper_a(&moby->command)) {
+        if (fast_dec_byte_timer(&moby->command)) {
             moby->state = 1;
             moby->flags &= 0xFFFE;
         }

@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern char g_hero_state[];
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, char **, int *, float);
@@ -84,7 +84,7 @@ timer:
 
         ready = 1;
         if (*(int *)(hero + 0x2294) == 29) {
-            if (!math_fast_float_d(hero + 0x2534))
+            if (!fast_dec_word_timer(hero + 0x2534))
                 ready = 0;
         } else
             *(int *)(hero + 0x2534) = 40;
@@ -115,7 +115,7 @@ timer:
         break;
     }
     case 2:
-        if (math_fast_float_d(vars + 0x20)) {
+        if (fast_dec_word_timer(vars + 0x20)) {
             char *bot = spider_bot_spawn(pos, launch_velocity);
 
             if (bot)
@@ -127,7 +127,7 @@ timer:
         }
         break;
     case 3:
-        if (math_fast_float_d(vars + 0x20))
+        if (fast_dec_word_timer(vars + 0x20))
             *(unsigned char *)(moby + 0x20) = 1;
         break;
     }

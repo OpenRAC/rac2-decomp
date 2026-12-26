@@ -20,7 +20,7 @@ extern int g_area_start_mode;
 
 extern void attachment_reset_all(void);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 extern int hud_set_slot_contents(int, int, void (*)(char *), void (*)(char *), int (*)(char *), int, int);
 
@@ -45,11 +45,11 @@ void hero_reset_carried_objects(void) {
         *(int *)(hero + 0x24D0) = *(int *)(hero + 0x24CC);
         *(int *)(hero + 0x24CC) = *(short *)(hero + 0x24D4);
         if (*(char **)(hero + 0x1860) != 0) {
-            moby_mark_spawned(*(char **)(hero + 0x1860));
+            DeleteMoby(*(char **)(hero + 0x1860));
             *(char **)(hero + 0x1860) = 0;
         }
         if (*(char **)(hero + 0x1864) != 0) {
-            moby_mark_spawned(*(char **)(hero + 0x1864));
+            DeleteMoby(*(char **)(hero + 0x1864));
             *(char **)(hero + 0x1864) = 0;
         }
     }

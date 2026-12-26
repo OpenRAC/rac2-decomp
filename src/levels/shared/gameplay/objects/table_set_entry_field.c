@@ -30,8 +30,8 @@ extern void moby_mark_flag_and_append_to_list(int);
 extern float ApproachValue(float *, float, float);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void hud_show_pickup_notice(void);
-extern int math_fast_float_d(int *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(int *);
+extern void DeleteMoby(void *);
 extern void vec_scale_to_length(void *, void *, float);
 
 
@@ -123,7 +123,7 @@ void collectable_pickup_update(u8 *moby)
     case 0:
         moby[0x30] = 0xFF;
         if (!g_map_visited_flags[*(int *)vars]) moby_set_state(moby, 1, -1);
-        else moby_mark_spawned(moby);
+        else DeleteMoby(moby);
         break;
     case 1:
         if (vec_distance_xy(moby + 0x10, g_hero_position) < 2.0f &&
@@ -155,9 +155,9 @@ void collectable_pickup_update(u8 *moby)
         }
         gfx_add_draw_callback_first(hud_show_pickup_notice, moby);
         if ((g_game_l06_frame_counter ^ 1) & 1) (*(int *)(vars + 4))++;
-        if (math_fast_float_d((int *)(vars + 8))) {
+        if (fast_dec_word_timer((int *)(vars + 8))) {
             ApproachValue((float *)(vars + 12), 0, 0.05000000447034836f);
-            if (*(float *)(vars + 12) <= 0) moby_mark_spawned(moby);
+            if (*(float *)(vars + 12) <= 0) DeleteMoby(moby);
         } else {
             ApproachValue((float *)(vars + 12), 1, 0.05000000447034836f);
         }

@@ -24,10 +24,10 @@ extern s32 g_hero_l16_animation_table[2] __attribute__((sda));
 extern char g_hero_record_table[];
 extern char g_hero_l16_state_alias[];
 extern char g_item_l16_record_table[];
-extern char g_snivelak_hero_state[];
+extern char g_camera_l16_state[];
 s32 CollLine(void *, void *, s32, void *, s32);
 s32 coll_test_point(void *, s32, void *, f32);
-s32 math_fast_float_d(void *);
+s32 fast_dec_word_timer(void *);
 s32 FastDecTimer(s16 *);
 f32 math_fabs(f32);
 void FastVecAdd(void *, void *, void *);
@@ -37,8 +37,8 @@ f32 vec_length_xy(void *);
 f32 fast_vec_dist(void *, void *);
 f32 vec_distance_xy(void *, void *);
 void vec_scale_to_length(void *, void *, f32);
-f32 math_fast_sin_or_cos_a(f32);
-f32 math_fast_sin_or_cos_b(f32);
+f32 FastCos(f32);
+f32 FastSin(f32);
 f32 FastAddRotations(f32 a0, f32 a1);
 f32 FastDiffRots(f32 a0, f32 a1);
 s32 FloatToInt(f32);
@@ -252,7 +252,7 @@ void hero_decide_state_snivelak_pal(void) {
         }
         if (FLD(g_hero_state, s32, 0x1B8) >= 0x9) {
             u8 *o2 = FLD(g_hero_state, u8 *, 0x1314);
-            if ((o2 != NULL) && (FLD(o2, u8, 0x43) == 1) && (math_fast_float_d(g_hero_state + 0x24E8) != 0) && (FLD(g_hero_l16_state_alias, f32, 0x258) < 0.5585054f) && (FLD(g_hero_l16_state_alias, f32, 0x254) < 0.3490659f) && (FLD(g_hero_state, s32, 0x1334) == 2)) {
+            if ((o2 != NULL) && (FLD(o2, u8, 0x43) == 1) && (fast_dec_word_timer(g_hero_state + 0x24E8) != 0) && (FLD(g_hero_l16_state_alias, f32, 0x258) < 0.5585054f) && (FLD(g_hero_l16_state_alias, f32, 0x254) < 0.3490659f) && (FLD(g_hero_state, s32, 0x1334) == 2)) {
                 FLD(g_hero_state, s32, 0x24E8) = math_random_int_range(0x5C, 0xE1);
                 hero_set_linked_objects_anim_pal();
             }
@@ -318,7 +318,7 @@ void hero_decide_state_snivelak_pal(void) {
             s32 turned;
             if (((FLD(g_hero_state, s32, 0x22A0) == 1) || (FLD(g_hero_state, s32, 0x22A0) == 0x1D)) && (FLD(g_hero_state, s32, 0x1B8) < 0x14) && (FLD(g_hero_state, s16, 0x348) != 1)) {
                 hero_resolve_stick_direction(0, 1.0f);
-                if ((FastDiffRots(FLD(g_hero_state, f32, 0x1A0), FLD(g_snivelak_hero_state, f32, 0x158)) > 1.2217306f) && (fast_vec_dist(g_hero_state + 0x80, g_snivelak_hero_state + 0x140) < 2.5f)) {
+                if ((FastDiffRots(FLD(g_hero_state, f32, 0x1A0), FLD(g_camera_l16_state, f32, 0x158)) > 1.2217306f) && (fast_vec_dist(g_hero_state + 0x80, g_camera_l16_state + 0x140) < 2.5f)) {
                     go = 0;
                 }
             }
@@ -975,8 +975,8 @@ void hero_decide_state_snivelak_pal(void) {
                     } else {
                         vec_a[2] += 1.5f;
                     }
-                    vec_b[0] = math_fast_sin_or_cos_a(FLD(g_hero_state, f32, 0x64C)) * 5.0f;
-                    vec_b[1] = math_fast_sin_or_cos_b(FLD(g_hero_state, f32, 0x64C)) * 5.0f;
+                    vec_b[0] = FastCos(FLD(g_hero_state, f32, 0x64C)) * 5.0f;
+                    vec_b[1] = FastSin(FLD(g_hero_state, f32, 0x64C)) * 5.0f;
                     vec_b[2] = 0.0f;
                     FastVecAdd(vec_b, vec_b, vec_a);
                     if (CollLine(vec_a, vec_b, 2, NULL, 0) != 0) {
@@ -1116,8 +1116,8 @@ void hero_decide_state_snivelak_pal(void) {
                             FastVecScale(vec_b, g_hero_state + 0x110, 4e+01f);
                             FastVecAdd(vec_a, pos, vec_b);
                         }
-                        vec_a[0] += math_fast_sin_or_cos_a(ang) * d;
-                        vec_a[1] += math_fast_sin_or_cos_b(ang) * d;
+                        vec_a[0] += FastCos(ang) * d;
+                        vec_a[1] += FastSin(ang) * d;
                         if (nearest_rail_point((s8 *)vec_a, &sp50, (s128 *)vec_b, &sp54, &sp58, &sp5C, FLD(g_hero_state, void *, 0x630), 0, 1) != 0) {
                             FLD(g_hero_state, void *, 0x664) = FLD(g_hero_state, void *, 0x630);
                             FLD(g_hero_state, s32, 0x668) = FLD(g_hero_state, s32, 0x634);
@@ -1249,8 +1249,8 @@ void hero_decide_state_snivelak_pal(void) {
         if (FLD(g_hero_state, f32, 0x24B8) > 0.5f) {
             if (FastDiffRots(FLD(g_hero_state, f32, 0x1A0), FastAddRotations(FLD(g_hero_state, f32, 0x97), 1.5707965f)) < 0.78539824f) {
                 qcopy(vec_a, g_hero_state + 0x80);
-                vec_a[0] += math_fast_sin_or_cos_a(FastAddRotations(FLD(g_hero_state, f32, 0x97), 1.5707965f)) * 0.3f;
-                vec_a[1] += math_fast_sin_or_cos_b(FastAddRotations(FLD(g_hero_state, f32, 0x97), 1.5707965f)) * 0.3f;
+                vec_a[0] += FastCos(FastAddRotations(FLD(g_hero_state, f32, 0x97), 1.5707965f)) * 0.3f;
+                vec_a[1] += FastSin(FastAddRotations(FLD(g_hero_state, f32, 0x97), 1.5707965f)) * 0.3f;
                 if (ProbeLedgeGrab_pal((s8 *)vec_a, (s8 *)(g_hero_state + 0x90), NULL) != 0) {
                     hero_l16_set_move_state_pal(0x19, 1);
                 }
@@ -1260,8 +1260,8 @@ void hero_decide_state_snivelak_pal(void) {
         if (FLD(g_hero_state, f32, 0x24B8) > 0.5f) {
             if (FastDiffRots(FLD(g_hero_state, f32, 0x1A0), FastAddRotations(FLD(g_hero_state, f32, 0x97), -1.5707965f)) < 0.78539824f) {
                 qcopy(vec_a, g_hero_state + 0x80);
-                vec_a[0] += math_fast_sin_or_cos_a(FastAddRotations(FLD(g_hero_state, f32, 0x98), -1.5707965f)) * 0.3f;
-                vec_a[1] += math_fast_sin_or_cos_b(FastAddRotations(FLD(g_hero_state, f32, 0x98), -1.5707965f)) * 0.3f;
+                vec_a[0] += FastCos(FastAddRotations(FLD(g_hero_state, f32, 0x98), -1.5707965f)) * 0.3f;
+                vec_a[1] += FastSin(FastAddRotations(FLD(g_hero_state, f32, 0x98), -1.5707965f)) * 0.3f;
                 if (ProbeLedgeGrab_pal((s8 *)vec_a, (s8 *)(g_hero_state + 0x90), NULL) != 0) {
                     hero_l16_set_move_state_pal(0x1A, 1);
                 }
@@ -1277,8 +1277,8 @@ void hero_decide_state_snivelak_pal(void) {
         if (FLD(g_hero_state, u32, 0x2294) == 0x1A) {
             side = -1.5707965f;
         }
-        vec_a[0] += math_fast_sin_or_cos_a(FastAddRotations(FLD(g_hero_state, f32, 0x98), side)) * 0.3f;
-        vec_a[1] += math_fast_sin_or_cos_b(FastAddRotations(FLD(g_hero_state, f32, 0x98), side)) * 0.3f;
+        vec_a[0] += FastCos(FastAddRotations(FLD(g_hero_state, f32, 0x98), side)) * 0.3f;
+        vec_a[1] += FastSin(FastAddRotations(FLD(g_hero_state, f32, 0x98), side)) * 0.3f;
         hero_resolve_stick_direction(0, 1.0f);
         if ((FLD(g_hero_state, f32, 0x24B8) < 0.5f) || (FastDiffRots(FLD(g_hero_state, f32, 0x1A0), FastAddRotations(FLD(g_hero_state, f32, 0x98), side)) > 0.78539824f) || (ProbeLedgeGrab_pal((s8 *)vec_a, (s8 *)(g_hero_state + 0x90), NULL) == 0)) {
             if (FLD(g_hero_state, s32, 0xC28) & 2) {

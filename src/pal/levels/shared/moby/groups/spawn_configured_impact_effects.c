@@ -7,7 +7,7 @@ extern Selection g_item_slot_to_record;
 typedef struct { char pad[4]; unsigned char enabled; char body[111]; float scale; char tail[104]; } EffectConfig;
 extern EffectConfig g_weapon_l00_table[];
 extern void *g_hero_moby;
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern int coll_process_hit(void *, int, float, void *, void *);
@@ -26,7 +26,7 @@ void SpawnConfiguredImpactEffects_pal(char *object, void *point)
     int i, effect, sign;
     *(Quadword *)position = *(Quadword *)point;
     if (g_weapon_l00_table[g_item_slot_to_record.selected].enabled) {
-        cam_compute_view_direction(position, normal, 1);
+        gravity_get_up_direction(position, normal, 1);
         SpawnExplosionEffects_pal(object, normal, position, 0.0f, 0.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         *(int *)(query + 20) = 0x810000;
         *(int *)(query + 32) = 1;

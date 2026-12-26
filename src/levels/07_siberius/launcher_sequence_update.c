@@ -7,7 +7,7 @@
 
 typedef int TI128 __attribute__((mode(TI)));
 
-extern void moby_mark_spawned(int);
+extern void DeleteMoby(int);
 extern float math_random_angle();
 extern void moby_set_state(char *, int, int);
 extern int IsPointInCuboid(char *, int);
@@ -15,7 +15,7 @@ extern void path_reset_follower_to_point(char *);
 extern int flag_set_first_pending(char *);
 extern float SteerTowardTarget(char *);
 extern int moby_count_group_not_in_state(int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int flag_is_third_pending_set(char *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -23,7 +23,7 @@ extern int PlayMobySound(int, int, char *);
 extern void entity_launch_member_a(char *, void *, void *, char *, int);
 extern void entity_launch_member_b(char *, void *, void *, char *, int);
 extern float ApproachValue(void *, float, float);
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength(char *, int);
 extern void part_spawn_masked_debris(char *, int, void *, int, float, float, float, float);
 extern void FastVecSub(void *, void *, void *);
@@ -105,7 +105,7 @@ c4: {
         moby_set_state(moby, 5, -1);
     } else {
         if (moby_count_group_not_in_state(pvars->group_ids[i], -1) == 0) {
-            if (math_fast_float_d(&pvars->next_group_timer)) {
+            if (fast_dec_word_timer(&pvars->next_group_timer)) {
                 pvars->group_index = pvars->group_index + 1;
                 moby_set_state(moby, 3, -1);
             }
@@ -163,7 +163,7 @@ c5: {
     pvars->exit_progress += pvars->exit_speed;
     if (30.0f < pvars->exit_progress) {
         if (*(unsigned char *)(moby + 0x31) == 0) {
-            moby_mark_spawned((int)moby);
+            DeleteMoby((int)moby);
             return;
         }
     }
@@ -178,7 +178,7 @@ tail:
         int hit_slot;
         float damage;
 
-        hit_slot = part_find_owned_effect_slot(moby, 0x10000, 0);
+        hit_slot = moby_get_hit(moby, 0x10000, 0);
         damage = moby_update_aim_target_strength(moby, hit_slot);
         ApproachValue(&pvars->health, 0.0f, damage);
         *(unsigned char *)(moby + 0xA8) = 0xFF;
@@ -188,7 +188,7 @@ tail:
             vec_scale_to_length(blast_dir, blast_dir, 1.0f);
             part_spawn_blast_effect_moby(moby, moby + 0x10, blast_dir, 0.0f);
             PlayMobySound(2, 0, moby);
-            moby_mark_spawned((int)moby);
+            DeleteMoby((int)moby);
         }
     }
 }

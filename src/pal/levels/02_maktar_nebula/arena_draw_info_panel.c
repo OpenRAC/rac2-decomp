@@ -116,7 +116,7 @@ extern s32 g_frame_l02_counter;
 extern s32 math_random_int_range(s32, s32);
 extern s32 g_request_enabled_flag __attribute__((nosda));
 extern s32 arena_start_announcer_message(char *, s32);
-extern s32 g_game_mode __attribute__((nosda));
+extern s32 g_hero_current_state __attribute__((nosda));
 extern u8 g_game_flag_table[];
 extern u8 g_item_slot_to_record[];
 typedef struct {
@@ -135,7 +135,7 @@ extern void gfx_add_draw_callback_first(void *, void *);
 extern const s32 g_actor_idle_message_count_limit __attribute__((sda));
 extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 
 /* Calls func_PAL_L00_002C4480(0x6F, 1) unless D_0018C0B4 already is 0x6F.  When the input test
    func_L00_0032EF10(0x40, 0x3C, 0) holds, the object changes state to 7 and its selection (state
@@ -150,7 +150,7 @@ void menu_select_next_usable_pal(char *moby) {
     s32 i;
     Record *r;
 
-    if (g_game_mode != 0x6F)
+    if (g_hero_current_state != 0x6F)
         hero_l00_set_move_state_pal(0x6F, 1);
     if (PadPressedWithin(0x40, 0x32, 0) != 0) {
         moby_set_state(moby, 7, -1);

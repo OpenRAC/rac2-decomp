@@ -8,7 +8,7 @@ extern float g_cam_eye_turn_spring_stiffness __attribute__((sda)), g_cam_eye_tur
 extern void FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
 extern void FastVecScale(void *,void *,float),FastVecCross(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern float FastVecLength(void *),FastVecDot(void *,void *),math_fabs(float),math_fast_angle_helper(float);
+extern float FastVecLength(void *),FastVecDot(void *,void *),math_fabs(float),FastArcSin(float);
 extern float math_step_spring_damper_clamped(void *,float,float,float,float,float),math_step_spring_damper_stored(void *,float,float,float,float,float);
 extern int coll_test_point(void *,int,int,float);
 extern void cam_follow_get_ease_speeds(char *,float *,float *);
@@ -35,7 +35,7 @@ void cam_follow_move_eye(char *camera_moby)
         ratio=wanted_up/wanted_length;
         if(ratio>1.0f) ratio=1.0f;
         else if(ratio< -1.0f) ratio= -1.0f;
-        wanted_elevation=math_fast_angle_helper(ratio);
+        wanted_elevation=FastArcSin(ratio);
     }
     /* From here this holds the current offset's component along the up axis. */
     wanted_length=FastVecDot(rates+16,view+32);
@@ -44,7 +44,7 @@ void cam_follow_move_eye(char *camera_moby)
         ratio=wanted_length/length;
         if(ratio>1.0f) ratio=1.0f;
         else if(ratio< -1.0f) ratio= -1.0f;
-        elevation=math_fast_angle_helper(ratio);
+        elevation=FastArcSin(ratio);
     }
     eased_elevation=math_step_spring_damper_stored(rates+36,elevation,wanted_elevation,g_cam_eye_turn_spring_stiffness,g_cam_eye_turn_spring_damping,0.0f);
     FastVecScale(wanted_vertical,view+32,wanted_up);
@@ -58,7 +58,7 @@ void cam_follow_move_eye(char *camera_moby)
     {
         float yaw_difference;
         if(len<0.0001f) yaw_difference=0.0f;
-        else yaw_difference=1.5707963705062866f-math_fast_angle_helper(wanted_up/len);
+        else yaw_difference=1.5707963705062866f-FastArcSin(wanted_up/len);
         yaw_step=math_step_spring_damper_stored(rates+32,0.0f,yaw_difference,g_cam_eye_spring_stiffness,g_cam_eye_spring_damping,0.0f);
     }
     FastVecCross(side,current_flat,view+32);

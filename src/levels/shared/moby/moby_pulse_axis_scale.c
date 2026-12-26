@@ -227,7 +227,7 @@ void effect_clear_records_and_flag(void)
 }
 
 
-extern int math_fast_helper_a(char *local, float value);
+extern int fast_bsphere_check(char *local, float value);
 
 /* func_L00_003EFA00 is in L00_003EFA00-qcopy.c (its own file: the quadword-copy profile). */
 
@@ -292,7 +292,7 @@ void part_spawn_trail_record(char *owner, int value, char *direction, char *posi
     }
 }
 
-extern int math_fast_float_d(char *p);
+extern int fast_dec_word_timer(char *p);
 
 extern void blast_update_pool_records(char *rec);
 
@@ -309,7 +309,7 @@ void effect_update_owner_records(char *owner_moby)
         i--;
         rec = (char *)(offset + (int)D_L00_001B2BB4_1);
         if (*(int *)(rec + 0x30) == (int)owner_moby) {
-            if (math_fast_float_d(rec + 0x34) != 0 && *(int *)(rec + 0x38) == 0)
+            if (fast_dec_word_timer(rec + 0x34) != 0 && *(int *)(rec + 0x38) == 0)
                 *(int *)(rec + 0x30) = 0;
             blast_update_pool_records(rec);
         }
@@ -407,7 +407,7 @@ extern void ref_L00_003F0B10_01(char *, float);
 
 extern long long GetEffectTextureDescriptor(char *p);
 
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 
 extern float vec_distance_xy(char *p, float *v);
 
@@ -430,7 +430,7 @@ typedef struct {
 } Aimvec_F0b10;
 #endif
 
-extern Aimvec_F0b10 g_scalar_transition_state;
+extern Aimvec_F0b10 g_camera_l00_state;
 
 /* Builds a 144-byte packet, aims a quaternion at the shared 0x001B8C80 vector from pos through three float helpers, derives an offset basis by a fourth, writes the last matrix row from pos plus that offset, then dispatches the packet. */
 /* Draws a flat sprite at a position that turns to face the camera. */
@@ -456,14 +456,14 @@ void gfx_draw_camera_facing_sprite_d(char *pos, int color_base, int alpha, char 
     *(long long *)(packet + 120) = texture_key;
 
     quat[3] = 0.0f;
-    quat[2] = mat_fast_helper_a(g_scalar_transition_state.x_140 - *(float *)(pos + 0),
-                            g_scalar_transition_state.y_144 - *(float *)(pos + 4));
-    quat[1] = -mat_fast_helper_a(vec_distance_xy(pos, &g_scalar_transition_state.x_140),
-                             g_scalar_transition_state.z_148 - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l00_state.x_140 - *(float *)(pos + 0),
+                            g_camera_l00_state.y_144 - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.x_140),
+                             g_camera_l00_state.z_148 - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(matrix, quat);
-    FastVecSub(offset, &g_scalar_transition_state.x_140, pos);
+    FastVecSub(offset, &g_camera_l00_state.x_140, pos);
     vec_scale_to_length(offset, offset, pull);
 
     matrix[12] = *(float *)(pos + 0) + offset[0];
@@ -528,7 +528,7 @@ void vec_scale_four_copy(char *vectors, float scale)
     func_00282D30_2(vectors + 48, vectors + 48, scale);
 }
 
-extern Aimvec_F0b10 g_scalar_transition_state;
+extern Aimvec_F0b10 g_camera_l00_state;
 
 extern void ref_L00_003F1EB8_00(char *pkt);
 
@@ -558,14 +558,14 @@ void gfx_draw_camera_facing_sprite_copy(char *pos, int color_base, int alpha, ch
     *(long long *)(packet + 120) = texture_key;
 
     quat[3] = 0.0f;
-    quat[2] = mat_fast_helper_a(g_scalar_transition_state.x_140 - *(float *)(pos + 0),
-                            g_scalar_transition_state.y_144 - *(float *)(pos + 4));
-    quat[1] = -mat_fast_helper_a(vec_distance_xy(pos, &g_scalar_transition_state.x_140),
-                             g_scalar_transition_state.z_148 - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l00_state.x_140 - *(float *)(pos + 0),
+                            g_camera_l00_state.y_144 - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.x_140),
+                             g_camera_l00_state.z_148 - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(matrix, quat);
-    FastVecSub(offset, &g_scalar_transition_state.x_140, pos);
+    FastVecSub(offset, &g_camera_l00_state.x_140, pos);
     vec_scale_to_length(offset, offset, pull);
 
     matrix[12] = *(float *)(pos + 0) + offset[0];
@@ -589,9 +589,9 @@ void vec_compute_next_chain_point(Vec16 *object, int index)
     func_00282CC0_15((char *)&object[index - 1], (char *)&object[index - 2], local);
 }
 
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern int IsPointInCuboid(void *, int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
 extern void func_L00_0036EF68(char *, int, int, int);
 
@@ -636,7 +636,7 @@ void color_l00_fade_update(char *moby)
     case 0:
         group = *(int *)vars;
         if (group >= g_tie_group_count || g_level_reloc_record[group] == 0 || group == -1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         *(float *)(vars + 8) = *(float *)(vars + 8) * 0.017453294f;
@@ -670,7 +670,7 @@ void color_l00_fade_update(char *moby)
         return;
     case 1:
         if (*(int *)(vars + 0x64) != -1) {
-            if (IsPointInCuboid(&g_scalar_transition_state.x_140, *(int *)(vars + 0x64)) == 0)
+            if (IsPointInCuboid(&g_camera_l00_state.x_140, *(int *)(vars + 0x64)) == 0)
                 return;
         }
         angle = FastAddRotations(*(float *)(vars + 0xC), *(float *)(vars + 4));
@@ -683,7 +683,7 @@ void color_l00_fade_update(char *moby)
             *(int *)(vars + 0x10) = FastTweenColor(prev, target, 0.1f);
         } else {
             *(int *)(vars + 0x10) = FastTweenColor(*(int *)(vars + 0x14), *(int *)(vars + 0x18),
-                                                math_fast_sin_or_cos_b(angle) * 0.5f + 0.5f);
+                                                FastSin(angle) * 0.5f + 0.5f);
         }
         if (*(int *)(vars + 0x10) == prev)
             return;
@@ -698,7 +698,7 @@ void color_l00_fade_update(char *moby)
         return;
     case 2:
         if (*(int *)(vars + 0x64) == -1 ||
-            IsPointInCuboid(&g_scalar_transition_state.x_140, *(int *)(vars + 0x64)) != 0)
+            IsPointInCuboid(&g_camera_l00_state.x_140, *(int *)(vars + 0x64)) != 0)
             ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, moby);
         return;
     }
@@ -782,7 +782,7 @@ void shape_a_draw_fifty_quads(char *object)
         FastVecScale(&scratch.transformed, &g_shape_a_face_vectors[face], 1.0f);
         transform_vector(&scratch.transformed, &scratch.transformed, &scratch.frame);
         FastVecSub((char *)&scratch.facing, (char *)&scratch.transformed,
-                      (char *)&g_scalar_transition_state.x_140);
+                      (char *)&g_camera_l00_state.x_140);
         vec_scale_to_length((char *)&scratch.facing, (char *)&scratch.facing, 1.0f);
         matrix_mul_vec3(&scratch.transformed, &g_shape_a_face_normals[face], matrix);
         FastVecDot(&scratch.facing, &scratch.transformed);
@@ -865,7 +865,7 @@ void shape_b_draw_fifty_quads(char *object)
         FastVecScale(&scratch.transformed, &g_shape_b_face_vectors[face], 1.0f);
         transform_vector(&scratch.transformed, &scratch.transformed, &scratch.frame);
         FastVecSub((char *)&scratch.facing, (char *)&scratch.transformed,
-                      (char *)&g_scalar_transition_state.x_140);
+                      (char *)&g_camera_l00_state.x_140);
         vec_scale_to_length((char *)&scratch.facing, (char *)&scratch.facing, 1.0f);
         matrix_mul_vec3(&scratch.transformed, &g_shape_b_face_normals[face], matrix);
         FastVecDot(&scratch.facing, &scratch.transformed);
@@ -998,7 +998,7 @@ int vaporizer_update_timed_records(int *moby)
 
 extern int moby_transform_point_and_rotation_by_parent(char *a0, char *a1, char *a2, char *a3, char *a4, char *a5);
 
-extern void moby_mark_spawned(char *a0);
+extern void DeleteMoby(char *a0);
 
 extern int FastDecTimer(char *a0);
 
@@ -1018,7 +1018,7 @@ void follow_target_update(char *moby)
         FastDecTimer(vars + 4);
         ref_L00_003F71E8_01((void *)ref_L00_003F71E8_00, moby);
     } else {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }
 
@@ -1058,7 +1058,7 @@ void gfx_draw_flash_quad(Vector *position, float size, float offset, float roll,
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)&frame.row[0], (char *)&g_scalar_transition_state.x_140, (char *)&frame.position);
+    FastVecSub((char *)&frame.row[0], (char *)&g_camera_l00_state.x_140, (char *)&frame.position);
     vec_scale_to_length((char *)&frame.row[0], (char *)&frame.row[0], 1.0f);
     FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], (char *)&g_hero_state_block);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);

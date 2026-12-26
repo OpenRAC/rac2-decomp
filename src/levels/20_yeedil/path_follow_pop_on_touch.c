@@ -14,7 +14,7 @@ extern void moby_vanish_with_effect(char *);
 extern void moby_local_to_world_point(char *, char *);
 extern void FastVecSub(void *, void *, void *);
 extern float vec_length_xy(void *vec);
-extern void vec_fast_normalize_helper(void *out, void *in, float magnitude);
+extern void vec_set_length_xy(void *out, void *in, float magnitude);
 extern void FastVecAdd(void *, void *, void *);
 extern int path_push_point_away(int index, void *point, void *out, float radius);
 
@@ -43,7 +43,7 @@ void path_follow_pop_on_touch(char *moby) {
         moby_local_to_world_point(*(char **)(state + 0xA4), (char *)&path_point);
         FastVecSub(&offset, pos, (char *)&path_point);
         if (vec_length_xy(&offset) < g_pop_touch_radius) {
-            vec_fast_normalize_helper(&offset, &offset, g_pop_touch_radius);
+            vec_set_length_xy(&offset, &offset, g_pop_touch_radius);
             FastVecAdd(pos, &offset, &path_point);
             qcopy(state + 0x60, pos);
             path_push_point_away(*(int *)(state + 0xA0), pos, pos, 0.5f);

@@ -27,7 +27,7 @@ extern unsigned char *mem_align_up_sixteen_alt(int);
 extern void snd_stop_voice(int);
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern void anim_start_blended_with_flags(char *, int, int, int, int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int get_ammo(int);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 extern int weapon_spend_ammo(int, int);
@@ -90,7 +90,7 @@ void lava_l24_gun_update_pal(char *moby)
     moby_transform_joint_to_world(moby,0,vars);
     if (((unsigned char *)moby)[0x42]==((unsigned char *)moby)[0x43] && (((unsigned char *)moby)[0x60]&2)) anim_start_blended_with_flags(moby,1,0,2,0);
     enabled=1;
-    if (g_hero_state.i[0x2294/4]==29) { if (!math_fast_float_d(&g_hero_state.i[0x2534/4])) enabled=0; }
+    if (g_hero_state.i[0x2294/4]==29) { if (!fast_dec_word_timer(&g_hero_state.i[0x2534/4])) enabled=0; }
     else g_hero_state.i[0x2534/4]=((s32)(40) * 5 + 2) / 6;
     if ((g_pad_state[0x1a0/4]&g_hero_state.i[0x1230/4]) && enabled && get_ammo(-1) && !g_hero_state.b[0x22bc]) {
         math_spring_float_to_goal((float *)(vars+0x50),(float *)(vars+0x54),10.0f,0.009000001f,0.0024f,12.0f);

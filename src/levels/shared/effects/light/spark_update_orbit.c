@@ -37,11 +37,11 @@ typedef struct {
 
 extern Orbit g_orbit_spark_records[16];
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 
 /* Spins each orbiting spark owned by this moby around it and frees the ones that finish. */
@@ -62,16 +62,16 @@ void spark_update_orbit(MobyView *self) {
             entry->b[0] = FastAddRotations(entry->b[0], entry->db[0]);
             entry->b[1] = FastAddRotations(entry->b[1], entry->db[1]);
             entry->b[2] = FastAddRotations(entry->b[2], entry->db[2]);
-            entry->v0[0] = math_fast_sin_or_cos_a(entry->a[0]) * entry->ra[0];
-            entry->v0[1] = math_fast_sin_or_cos_b(entry->a[1]) * entry->ra[1];
-            entry->v0[2] = -math_fast_sin_or_cos_b(entry->a[2]) * entry->ra[2];
-            entry->v1[0] = math_fast_sin_or_cos_a(entry->b[0]) * entry->rb[0];
-            entry->v1[1] = math_fast_sin_or_cos_b(entry->b[1]) * entry->rb[1];
-            entry->v1[2] = -math_fast_sin_or_cos_b(entry->b[2]) * entry->rb[2];
+            entry->v0[0] = FastCos(entry->a[0]) * entry->ra[0];
+            entry->v0[1] = FastSin(entry->a[1]) * entry->ra[1];
+            entry->v0[2] = -FastSin(entry->a[2]) * entry->ra[2];
+            entry->v1[0] = FastCos(entry->b[0]) * entry->rb[0];
+            entry->v1[1] = FastSin(entry->b[1]) * entry->rb[1];
+            entry->v1[2] = -FastSin(entry->b[2]) * entry->rb[2];
             matrix_mul_vec3(tmp, entry->off, self->mtx);
             qcopy(entry->at, pos);
             FastVecAdd(entry->out, tmp, pos);
-            if (math_fast_float_d(&entry->timer)) {
+            if (fast_dec_word_timer(&entry->timer)) {
                 entry->owner = 0;
                 vars->count--;
             }

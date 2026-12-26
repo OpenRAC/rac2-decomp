@@ -4,7 +4,7 @@ typedef int TI128 __attribute__((mode(TI)));
 
 extern char *moby_get_private_value_0(char *);
 extern int moby_is_in_special_class_range(char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
@@ -13,10 +13,10 @@ extern float FastVecDot(void *, void *);
 extern float cubic_hermite_scalar(float, float, float, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float vec_length_xy(void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern int CollLine(void *, void *, int, void *, int);
 extern int game_is_id_in_list(int);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 
 struct SelectionState {
     char pad[0x18];
@@ -96,22 +96,22 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
         elevation = horizontal;
         if (angle < 3.141593f || vertical < 3.141593f) {
             if (!g_ground_check_inhibit) {
-                temp = mat_fast_helper_a(delta[0], delta[1]);
-                horizontal = FastDiffRots(temp, mat_fast_helper_a(direction[0], direction[1]));
+                temp = fast_arc_tan(delta[0], delta[1]);
+                horizontal = FastDiffRots(temp, fast_arc_tan(direction[0], direction[1]));
                 limit = angle;
                 if (zero < angleMin)
                     limit = angleMin + (angle - angleMin) * fraction;
                 if (limit <= horizontal)
                     goto next;
-                temp = mat_fast_helper_a(vec_length_xy(delta), delta[2]);
-                elevation = FastDiffRots(temp, mat_fast_helper_a(vec_length_xy(direction), direction[2]));
+                temp = fast_arc_tan(vec_length_xy(delta), delta[2]);
+                elevation = FastDiffRots(temp, fast_arc_tan(vec_length_xy(direction), direction[2]));
                 limit = vertical;
                 if (zero < verticalMin)
                     limit = verticalMin + (vertical - verticalMin) * fraction;
                 if (limit <= elevation)
                     goto next;
             } else {
-                cam_compute_view_direction(origin, axis, 1);
+                gravity_get_up_direction(origin, axis, 1);
                 FastVecScale(projection, axis, FastVecDot(axis, delta));
                 FastVecSub(side, delta, projection);
                 temp = FastVecDot(axis, direction);
@@ -126,7 +126,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 lenOther = FastVecLength(other);
                 if (lenOther == zero)
                     goto next;
-                horizontal = 1.57079637f - math_fast_angle_helper(dot / (lenSide * lenOther));
+                horizontal = 1.57079637f - FastArcSin(dot / (lenSide * lenOther));
                 limit = angle;
                 if (zero < angleMin)
                     limit = angleMin + (angle - angleMin) * fraction;
@@ -136,7 +136,7 @@ char *SelectBestTargetInCone(float *origin, float *direction, float angle, float
                 FastVecAdd(combined, combined, component);
                 lenCombined = FastVecLength(combined);
                 dot2 = FastVecDot(combined, delta);
-                elevation = 1.57079637f - math_fast_angle_helper(dot2 / (lenCombined * dist));
+                elevation = 1.57079637f - FastArcSin(dot2 / (lenCombined * dist));
                 limit = vertical;
                 if (zero < verticalMin)
                     limit = verticalMin + (vertical - verticalMin) * fraction;

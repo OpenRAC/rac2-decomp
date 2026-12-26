@@ -22,7 +22,7 @@ extern float FastVecLength(void *);
 extern float vec_length_xy(void *);
 extern float fast_vec_dist(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
 extern int snd_is_voice_playing_for_owner(void *, int);
@@ -60,14 +60,14 @@ int moby_move_along_path_pal(char *moby, int path, int *sound)
         g_path_wait_seconds * (0.020000001f));
     vec_scale_to_length(&delta, &delta, *(float *)(vars + 0x60));
     FastVecAdd(moby + 0x10, &delta, moby + 0x10);
-    angle = -mat_fast_helper_a(vec_length_xy(&delta), delta.f[2]);
+    angle = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
     if (angle > 0.2617994248867035f) angle = 0.2617994248867035f;
     else if (angle < -0.2617994248867035f) angle = -0.2617994248867035f;
     yaw = (float *)(moby + 0xF8);
     math_approach_target_with_direction_mode(moby + 0xF4, vars + 0x6C, 0, angle,
         g_path_turn_rate * 6.981318e-06f,
         g_path_turn_rate * 6.981318e-06f, 0.25132746f);
-    angle = mat_fast_helper_a(target.f[0] - *(float *)(moby + 0x10), target.f[1] - *(float *)(moby + 0x14));
+    angle = fast_arc_tan(target.f[0] - *(float *)(moby + 0x10), target.f[1] - *(float *)(moby + 0x14));
     math_approach_target_with_direction_mode(yaw, vars + 0x68, 0, angle,
         g_path_pitch_rate * 6.981318e-06f,
         g_path_pitch_rate * 6.981318e-06f,

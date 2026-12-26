@@ -15,7 +15,7 @@ typedef struct {
 extern int part_alloc_effect_slot(void *obj, f32 x, f32 y, f32 z, void *src);
 extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, f32);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern char *CreateMoby(int);
 extern void vec_scale_to_length(void *, void *, float);
 typedef int L_34730TI __attribute__((mode(TI)));
@@ -33,7 +33,7 @@ char *moby_spawn_directed_pal(void *owner, void *position, void *direction)
     State *state;
     int effect_slot;
 
-    cam_compute_view_direction(position, &view_dir, 1);
+    gravity_get_up_direction(position, &view_dir, 1);
     object = CreateMoby(0xEAA);
     if (object != 0) {
         state = *(State **)(object + 0x68);

@@ -3,11 +3,11 @@
 #include "common.h"
 extern float math_random_angle(void);
 extern float math_random_float_range(float angle, float speed);
-extern float math_fast_sin_or_cos_a(float angle);
-extern float math_fast_sin_or_cos_b(float angle);
+extern float FastCos(float angle);
+extern float FastSin(float angle);
 extern int math_random_int_range(int angle, int speed);
 extern int math_random_int_below(int angle);
-extern void *part_spawn_spark_2_pal(char *p, float *q, int angle, int speed);
+extern void *part_spawn_water_drop_pal(char *p, float *q, int angle, int speed);
 
 /* func_00329768 uses small data in 00329768-g8.c. */
 
@@ -26,12 +26,12 @@ void part_emit_spark_burst_pal(char *self)
     for (i = 47; i >= 0; i--) {
         angle = math_random_angle();
         speed = math_random_float_range(0.0f, 0.060000002f);
-        velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
-        velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
+        velocity[0] = FastCos(angle) * speed;
+        velocity[1] = FastSin(angle) * speed;
         velocity[2] = math_random_float_range(0.060000002f, 0.13000001f);
         life = math_random_int_range(90, 120);
         kind = math_random_int_below(2);
-        part_spawn_spark_2_pal(self + 16, velocity, kind, life);
+        part_spawn_water_drop_pal(self + 16, velocity, kind, life);
     }
 }
 

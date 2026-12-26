@@ -23,7 +23,7 @@ extern void FastVecScale(void *, void *, float);
 extern float FastVecDot(void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern int FastTweenColor(int, int, float);
 extern float math_random_float_range(float, float);
@@ -191,8 +191,8 @@ void hoverbike_update_rail_grind_trick(u8 *self, u8 *s)
         }
         matrix_mul_vec3(point, rest.f, self + 0xC0);
         FastVecAdd(point, point, self + 0x10);
-        yaw = mat_fast_helper_a(*(float *)(self + 0x10) - point[0], *(float *)(self + 0x14) - point[1]);
-        pitch = -mat_fast_helper_a(vec_distance_xy(point, self + 0x10), *(float *)(self + 0x18) - point[2]);
+        yaw = fast_arc_tan(*(float *)(self + 0x10) - point[0], *(float *)(self + 0x14) - point[1]);
+        pitch = -fast_arc_tan(vec_distance_xy(point, self + 0x10), *(float *)(self + 0x18) - point[2]);
         homing_rocket_spawn(P(0x730), point, self, yaw, pitch, 0.0f, yaw, pitch);
         I(0x724) = 2;
     }

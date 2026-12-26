@@ -19,7 +19,7 @@ extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
 extern void vec_add_object_direction_scaled(void *, void *, float);
 extern void ref_L08_0039DBE8_06(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
@@ -27,14 +27,14 @@ extern void vec_clear_128(void *);
 extern char *moby_spawn_scaled_effect(void *, float);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int math_random_int_range(int, int);
 extern int math_random_int_below(int);
-extern void *part_spawn_spark_2(void *, void *, int, int);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void *part_spawn_water_drop(void *, void *, int, int);
+extern void reflect_vector(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern void table_clear_entry_flag(int);
 extern void ref_L08_0039DBE8_05(void *, void *, void *);
 extern void FastVecAdd(char *, char *, char *);
@@ -242,7 +242,7 @@ void moby_set_group_flags(s32 group_index, s32 hide_mode, s32 active_mode, s32 c
     }
 }
 
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 vec_length_xy(void *);
 
 /* Splits a four-float vector: two components give an angle, 0x45AFDF66 marks an
@@ -252,17 +252,17 @@ void vec_resolve_direction(u8 *input, f32 *out_angle, f32 *out_scale_a, f32 *out
 
     *(TI128 *)vec = *(TI128 *)input;
     if (vec[3] != 5627.9248046875f) {
-        *out_angle = mat_fast_helper_a(vec[0], vec[1]);
+        *out_angle = fast_arc_tan(vec[0], vec[1]);
         return;
     }
-    *out_angle = mat_fast_helper_a(vec[0], vec[1]);
+    *out_angle = fast_arc_tan(vec[0], vec[1]);
     *out_scale_a = *out_scale_a * vec_length_xy(vec);
     vec[3] = 0;
     *out_scale_b = *out_scale_b * vec[2];
 }
 
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern char *moby_get_private_value_0(void *);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
@@ -288,8 +288,8 @@ void moby_init_launched_object(unsigned char *moby, struct LaunchState *launch, 
 {
     int effect;
     int active;
-    launch->direction[0] = math_fast_sin_or_cos_a(angle) * launch->radius;
-    launch->direction[1] = math_fast_sin_or_cos_b(angle) * launch->radius;
+    launch->direction[0] = FastCos(angle) * launch->radius;
+    launch->direction[1] = FastSin(angle) * launch->radius;
     launch->direction[2] = launch->height;
     launch->direction[3] = 1.0f;
     {
@@ -389,7 +389,7 @@ void thrown_l08_projectile_update(unsigned char *moby) {
     frame.packet.material =
         ((Material *)((u32)g_thrown_l08_weapon_table + g_item_slot_to_record[12] * sizeof(Material)))->material;
     qcopy(&frame.packet.vector, vars);
-    vec_fast_normalize_helper(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.vector.f[2] = 1.0f;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.kind = 2;
@@ -416,11 +416,11 @@ void thrown_l08_projectile_update(unsigned char *moby) {
                 --sparks_left;
                 angle = math_random_angle();
                 speed = math_random_float_range(0.0f, 0.050000004f);
-                frame.spread.f[0] = math_fast_sin_or_cos_a(angle) * speed;
-                frame.spread.f[1] = math_fast_sin_or_cos_b(angle) * speed;
+                frame.spread.f[0] = FastCos(angle) * speed;
+                frame.spread.f[1] = FastSin(angle) * speed;
                 frame.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
                 lifetime = math_random_int_range(90, 120);
-                part_spawn_spark_2(&frame.position, spread, math_random_int_below(2), lifetime);
+                part_spawn_water_drop(&frame.position, spread, math_random_int_below(2), lifetime);
             } while (sparks_left >= 0);
         } else {
             /* The hit branch re-reads the collision record through its own pointer and has its
@@ -439,7 +439,7 @@ void thrown_l08_projectile_update(unsigned char *moby) {
                     goto finish;
                 moby[0xBC] = 1;
                 qcopy(moby + 0x10, &reread->point);
-                vec_fast_normalize(&frame.velocity, vars, &reread->normal);
+                reflect_vector(&frame.velocity, vars, &reread->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
             } else {
@@ -447,12 +447,12 @@ void thrown_l08_projectile_update(unsigned char *moby) {
                     goto finish;
                 moby[0xBC] = 1;
                 qcopy(moby + 0x10, &collision->point);
-                vec_fast_normalize(&frame.velocity, vars, &collision->normal);
+                reflect_vector(&frame.velocity, vars, &collision->normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
                 vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (math_fast_float_d(vars + 0x18)) {
+    } else if (fast_dec_word_timer(vars + 0x18)) {
         moby[0xBC] = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
@@ -471,7 +471,7 @@ extern int g_bouncing_l08_ignored_update_func __attribute__((sda));
 extern void ref_L08_0039E000_03(void *);
 extern void ref_L08_0039E000_04(void *, void *, void *);
 extern void ref_L08_0039E000_05(void *, void *, void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecScale(void *, void *, float);
 
 /* Moves a thrown projectile each frame like the one above, but counts its bounces and changes its result after 20. */
@@ -499,7 +499,7 @@ void bouncing_l08_projectile_update(char *moby) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, position, vars);
-    cam_compute_view_direction(position, &frame.surface, 0);
+    gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
     ref_L08_0039E000_03(moby);
     frame.packet.moby = moby;
@@ -509,7 +509,7 @@ void bouncing_l08_projectile_update(char *moby) {
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_bouncing_l08_weapon_table)->material;
     qcopy(&frame.packet.vector, vars);
-    vec_fast_normalize_helper(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.class_id = *(unsigned short *)(moby + 0xAA);
@@ -534,7 +534,7 @@ void bouncing_l08_projectile_update(char *moby) {
                 void *dest = moby + 0x10;
                 qcopy(dest, source);
             }
-            vec_fast_normalize(&frame.velocity, vars, &reread->normal);
+            reflect_vector(&frame.velocity, vars, &reread->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
@@ -543,11 +543,11 @@ void bouncing_l08_projectile_update(char *moby) {
                 goto finish;
             moby[0xBC] = 1;
             qcopy(position, &collision->point);
-            vec_fast_normalize(&frame.velocity, vars, &collision->normal);
+            reflect_vector(&frame.velocity, vars, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (math_fast_float_d(vars + 0x18)) {
+    } else if (fast_dec_word_timer(vars + 0x18)) {
         moby[0xBC] = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, vars);
     }
@@ -587,8 +587,8 @@ MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifet
         moby->b30 = 0xFF;
         moby->h32 = 0xFF;
         moby->b31 = 1;
-        moby->rot_y = -mat_fast_helper_a(vec_length_xy(dir_ptr), dir_ptr[2]);
-        moby->rot_z = mat_fast_helper_a(dir_copy[0], dir_ptr[1]);
+        moby->rot_y = -fast_arc_tan(vec_length_xy(dir_ptr), dir_ptr[2]);
+        moby->rot_z = fast_arc_tan(dir_copy[0], dir_ptr[1]);
         qcopy(moby->pos, pos_ptr);
         qcopy(pvars->velocity, dir_ptr);
         pvars->f10 = math_random_float_range(-0.02617994323372841f, 0.02617994323372841f);
@@ -622,7 +622,7 @@ extern int PlayMobySound(int, int, void *);
 extern float vec_distance_xy(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern int FastDecTimer(short *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float FastVecLength(void *);
 extern u8 *part_spawn_velocity_particle(void *, void *, int, int, float);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
@@ -653,7 +653,7 @@ void bolt_effect_update(char *moby) {
         frame.collision.active = 1;
         qcopy(&frame.collision.vector, state);
         FastVecSub(&frame.collision.vector, moby + 0x10, g_hero_position);
-        vec_fast_normalize_helper(&frame.collision.vector, &frame.collision.vector, 1.0f);
+        vec_set_length_xy(&frame.collision.vector, &frame.collision.vector, 1.0f);
         input = &frame.collision;
         frame.collision.vector.f[2] = 1.0f;
         frame.collision.vector.f[3] = 5627.9248046875f;
@@ -666,7 +666,7 @@ void bolt_effect_update(char *moby) {
         state->frames_left = state->lifetime_frames / 4;
     } else if (state->frames_left <= 0 && *(u8 *)(moby + 0xBC)) {
 destroy:
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (!CollLine(&frame.old, moby + 0x10, 0, (void *)state->owner, input)) return;
@@ -679,7 +679,7 @@ destroy:
             frame.random.f[1] = math_random_float_range(-1.0f, 1.0f);
             frame.random.f[2] = math_random_float_range(-1.0f, 1.0f);
             frame.velocity.q = frame.random.q;
-            vec_fast_normalize(&frame.random, state, &g_bolt_effect_hit_normal);
+            reflect_vector(&frame.random, state, &g_bolt_effect_hit_normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, FastVecLength(&frame.random) * 0.5f);
             FastVecAdd((char *)&frame.velocity, (char *)&frame.random, (char *)&frame.velocity);
             vec_scale_to_length(&frame.velocity, &frame.velocity, math_random_float_range(0.05000000447034836f, 0.10000000894069672f));
@@ -689,7 +689,7 @@ destroy:
     SpawnExplosionEffects(moby, state, 0, 0.0f, 0.0f, 4, 3, 6, 1.1f, 0.6f, 1.0f, 0.9f, -1, 0.0f,
         0, 1, -1, 0, 0x810001);
     coll_process_hit(moby + 0x10, 1.1f, 16, moby, input);
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }
 
 /* Defined in L08_003C5940-g8.c. */

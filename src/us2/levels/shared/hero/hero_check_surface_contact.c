@@ -12,7 +12,7 @@ extern void hero_clear_tracked_slots(void);
 extern void FastVecSub(f32 *,f32 *,f32 *);
 extern void hero_build_relative_point(void *,int,float,float,float);
 extern s32 hero_l04_set_move_state_us2(int,int);
-extern char *part_find_owned_effect_slot(void *,int,int);
+extern char *moby_get_hit(void *,int,int);
 extern void AdjustPlayerHealth_us2(int);
 extern int hero_play_sound(int,int);
 extern void hero_flatten_push_vector(void *,int,float,float);
@@ -64,7 +64,7 @@ extern s32 GetFirstMobyInGroup(u32 *out, s32 kind, s32 arg2, s32 arg3);
 extern s32 GetNextMobyInGroup(u32 *out, u32 value, s32 arg2, s32 arg3);
 extern f32 FastVecDot(void *a, void *b);
 extern f32 square_root(f32 x);
-extern f32 mat_fast_helper_a(f32 a, f32 b);
+extern f32 fast_arc_tan(f32 a, f32 b);
 extern s32 func_001163B0(void);
 extern u8 *g_part_tex_joint_follow[];
 extern s32 FloatToInt(f32);
@@ -153,7 +153,7 @@ int hero_check_surface_contact_us2(int update) {
         if ((GROUND_HERO.i[0x2294 / 4] == 1 ||
              GROUND_HERO.i[0x2294 / 4] == 0x1D || GROUND_HERO.i[0x1500 / 4]) &&
             !(AI(entry, 0x24) & 8)) {
-            char *surface_moby = part_find_owned_effect_slot(GROUND_HERO.p[0x2290 / 4], 1, 0);
+            char *surface_moby = moby_get_hit(GROUND_HERO.p[0x2290 / 4], 1, 0);
             if (surface_moby) AdjustPlayerHealth_us2(FloatToInt(AF(surface_moby, 0x2C)));
             if (!GROUND_HERO.i[0x24CC / 4]) hero_l04_set_move_state_us2(0x16, 1);
             GROUND_HERO.h[0x1DC / 2] = 0x4D;

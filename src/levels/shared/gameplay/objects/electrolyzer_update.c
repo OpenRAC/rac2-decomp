@@ -18,8 +18,8 @@ extern void level_start_timed_object_once(void);
 extern s32 hero_l00_set_move_state(int,int);
 extern int ForceClaimNotice(int,int,int);
 extern void euler_rotation_basis(float *,float *),vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
-extern float ApproachValue(float *,float,float),fast_vec_dist(void *,void *),FastVecDot(void *,void *),math_fabs(float),mat_fast_helper_a(float,float);
-extern void cam_compute_view_direction(void *,void *,int),FastVecCross(void *,void *,void *),vec_set_direction_with_complement(void *,void *,float);
+extern float ApproachValue(float *,float,float),fast_vec_dist(void *,void *),FastVecDot(void *,void *),math_fabs(float),fast_arc_tan(float,float);
+extern void gravity_get_up_direction(void *,void *,int),FastVecCross(void *,void *,void *),vec_set_direction_with_complement(void *,void *,float);
 extern void quaternion_to_rotation_basis(void *,void *),multiply_matrix3x3(void *,void *,void *);
 extern void object_copy_vector_to_selected(void *),mat_get_euler_angles(float *,float *),cam_set_state_rotation(void *);
 #define F(p,o) (*(float *)((char *)(p)+(o)))
@@ -55,13 +55,13 @@ void electrolyzer_update(unsigned char *object)
         if(g_hero_state.delta>0.1f)step*=g_hero_state.delta;
         ApproachValue(state+1,-g_hero_state.pitch*0.052359886f,step);
         ApproachValue(state+2,-g_hero_state.yaw*0.052359886f,step);
-        cam_compute_view_direction(&position,&forward,1);
+        gravity_get_up_direction(&position,&forward,1);
         FastVecCross(&cross,matrix,&forward);
         pitch=state[2];
         if(g_hero_locked_flag) {
             distance=fast_vec_dist(&position,&g_camera_offset_vector);
             projection=math_fabs(FastVecDot(&forward,&movement));
-            pitch=state[2]+mat_fast_helper_a(distance,state[0]-projection);
+            pitch=state[2]+fast_arc_tan(distance,state[0]-projection);
         }
         vec_set_direction_with_complement(&turn,&forward,state[1]*0.5f);
         vec_set_direction_with_complement(&cross,&cross,pitch*0.5f);

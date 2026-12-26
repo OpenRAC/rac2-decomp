@@ -37,9 +37,9 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastSin(float);
+extern float FastCos(float);
+extern float fast_arc_tan(float, float);
 
 
 /* Updates the four rope strands: it copies or builds their points, then adds wobble and sway for drawing. */
@@ -123,15 +123,15 @@ void rope_update_strand_points(u8 *object)
             FastVecScale(&jitter, &g_random_vector_table[column], state->jitterScale * segmentLength);
         if (!(state->flags & 0x80)) {
             float firstPhase = math_wrap_angle_to_pi(state->phaseA + (float)column * -1.780236005783081f);
-            float first = state->amplitude * math_fast_sin_or_cos_b(firstPhase);
+            float first = state->amplitude * FastSin(firstPhase);
             phase = math_wrap_angle_to_pi(state->phaseB + (float)column * -1.5184365510940552f);
-            vertical = segmentLength * (first * math_fast_sin_or_cos_b(phase));
+            vertical = segmentLength * (first * FastSin(phase));
         }
         if (!(state->flags & 0x100)) {
-            angle = FastAddRotations(mat_fast_helper_a(tangent.f[0], tangent.f[1]), 1.5707964897155762f);
-            magnitude = segmentLength * state->swayScale * math_fast_sin_or_cos_a(phase);
-            radial.f[0] = math_fast_sin_or_cos_a(angle) * magnitude;
-            radial.f[1] = math_fast_sin_or_cos_b(angle) * magnitude;
+            angle = FastAddRotations(fast_arc_tan(tangent.f[0], tangent.f[1]), 1.5707964897155762f);
+            magnitude = segmentLength * state->swayScale * FastCos(phase);
+            radial.f[0] = FastCos(angle) * magnitude;
+            radial.f[1] = FastSin(angle) * magnitude;
             radial.f[2] = 0.0f;
         }
         for (row = 0; row < 4; row++) {

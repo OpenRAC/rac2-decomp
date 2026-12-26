@@ -11,8 +11,8 @@ extern float g_ring_vertex_z __attribute__((sda));
 extern unsigned char g_grab_flag[];
 extern void copy_matrix_rotation(void *, void *);
 extern unsigned long long GetEffectTextureDescriptor(int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void draw_world_quad(void *, void *, int);
 
 /* Draws the growing glowing ring effect of the warp ring as a circle of flat strips. */
@@ -69,8 +69,8 @@ void DrawMobyRadiusRing(void *opaque) {
         vertex = packet.vertex;
         for (; j < 4; j++, vertex++) {
             angle = (float)(i + j / 2) * 0.19637252f - 3.14159f;
-            vertex->x = math_fast_sin_or_cos_a(angle) * *(float *)(private + 0x34);
-            vertex->y = math_fast_sin_or_cos_b(angle) * *(float *)(private + 0x34);
+            vertex->x = FastCos(angle) * *(float *)(private + 0x34);
+            vertex->y = FastSin(angle) * *(float *)(private + 0x34);
             vertex->z = 0.0f;
             vertex->z = (j & 1) ? g_ring_vertex_z + thickness : g_ring_vertex_z - thickness;
             vertex->w = 1.0f;

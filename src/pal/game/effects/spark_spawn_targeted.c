@@ -78,7 +78,7 @@ void spark_spawn_targeted_pal(char *self, char *target, int count)
 }
 
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 typedef struct {
@@ -107,10 +107,10 @@ typedef struct {
 extern unsigned char g_item_slot_to_record[];
 extern Class g_weapon_table[];
 extern float FastAddRotations(float angle, float step);
-extern float math_fast_sin_or_cos_a(float angle);
-extern float math_fast_sin_or_cos_b(float angle);
+extern float FastCos(float angle);
+extern float FastSin(float angle);
 extern float IntToFloat(int ticks);
-extern int math_fast_float_d(void *timer);
+extern int fast_dec_word_timer(void *timer);
 extern void lerp_vector(void *out, void *from, void *to, float t);
 extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
 extern void QueueMobyImpact(char *target, void *packet);
@@ -169,12 +169,12 @@ void spark_update_targeted_pal(char *owner)
             slot->ang1[1] = FastAddRotations(slot->ang1[1], slot->rate1[1]);
             slot->ang1[2] = FastAddRotations(slot->ang1[2], slot->rate1[2]);
         }
-        slot->out0[0] = math_fast_sin_or_cos_a(slot->ang0[0]) * slot->amp0[0];
-        slot->out0[1] = math_fast_sin_or_cos_b(slot->ang0[1]) * slot->amp0[1];
-        slot->out0[2] = -math_fast_sin_or_cos_b(slot->ang0[2]) * slot->amp0[2];
-        slot->out1[0] = math_fast_sin_or_cos_a(slot->ang1[0]) * slot->amp1[0];
-        slot->out1[1] = math_fast_sin_or_cos_b(slot->ang1[1]) * slot->amp1[1];
-        slot->out1[2] = -math_fast_sin_or_cos_b(slot->ang1[2]) * slot->amp1[2];
+        slot->out0[0] = FastCos(slot->ang0[0]) * slot->amp0[0];
+        slot->out0[1] = FastSin(slot->ang0[1]) * slot->amp0[1];
+        slot->out0[2] = -FastSin(slot->ang0[2]) * slot->amp0[2];
+        slot->out1[0] = FastCos(slot->ang1[0]) * slot->amp1[0];
+        slot->out1[1] = FastSin(slot->ang1[1]) * slot->amp1[1];
+        slot->out1[2] = -FastSin(slot->ang1[2]) * slot->amp1[2];
         if (slot->target) {
             other = moby_get_private_value_0(slot->target);
             if (other) {
@@ -188,7 +188,7 @@ void spark_update_targeted_pal(char *owner)
             ratio /= IntToFloat(slot->duration);
             lerp_vector(slot->pos, slot->start, slot->pos, 1.0f - ratio);
         }
-        if (!math_fast_float_d(&slot->time))
+        if (!fast_dec_word_timer(&slot->time))
             continue;
         if (*(int *)(slot->target + 0x98) && !slot->hit) {
             FastVecSub(offset, slot->pos, slot->start);
@@ -203,7 +203,7 @@ void spark_update_targeted_pal(char *owner)
             part_spawn_hit_sparks_pal(slot->pos, 10, 1);
             StartAttachedEffect_pal(slot->target, 28, *(int *)(owner + 0xB8));
         }
-        if (math_fast_float_d(&slot->life)) {
+        if (fast_dec_word_timer(&slot->life)) {
             slot->owner = 0;
             --*(int *)(data + 0x1C);
         }

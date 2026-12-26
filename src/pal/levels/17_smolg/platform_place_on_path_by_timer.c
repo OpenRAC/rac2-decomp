@@ -11,7 +11,7 @@ extern void FastVecAdd(float *, float *, float *);
 
 extern void FastVecScale(float *, float *, float);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
 extern float IntToFloat(s32);
 
@@ -37,7 +37,7 @@ void platform_place_on_path_by_timer_pal(char *moby, char *path, char *old_pos)
     angle = *(f32 *)(vars + 0xA8);
     angle = angle * 3.1415929f;
     angle = angle / ((g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f);
-    value = math_fast_sin_or_cos_a(angle);
+    value = FastCos(angle);
     progress = 1.0f - value;
     progress = progress * 0.5f;
     value = IntToFloat(*(s32 *)path_ref - 1);

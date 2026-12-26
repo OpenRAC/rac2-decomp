@@ -481,7 +481,7 @@ extern volatile int g_screen_offset_x __attribute__((sda));
 extern volatile int g_screen_offset_y __attribute__((sda));
 extern char g_shadowed_sprite_packet[];
 extern char *g_render_list_tail[] __attribute__((sda));
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 extern void tex_upload_object_textures(void *, int);
 /* Draws a menu sprite twice, first shifted for a shadow, then in place. */
 void gfx_draw_shadowed_sprite(void *unused, char *sprite)
@@ -489,12 +489,12 @@ void gfx_draw_shadowed_sprite(void *unused, char *sprite)
     char *packet = g_shadowed_sprite_packet;
     *(int *)(packet + 0x20) = g_screen_offset_x + *(short *)(sprite + 0xB4);
     *(int *)(packet + 0x24) = g_screen_offset_y + *(short *)(sprite + 0xB6);
-    mem_fast_helper_c(g_render_list_tail[0], packet, 48);
+    FastMemCopy(g_render_list_tail[0], packet, 48);
     g_render_list_tail[0] += 48;
     tex_upload_object_textures(sprite, 1);
     *(int *)(packet + 0x20) = g_screen_offset_x;
     *(int *)(packet + 0x24) = g_screen_offset_y;
-    mem_fast_helper_c(g_render_list_tail[0], packet, 48);
+    FastMemCopy(g_render_list_tail[0], packet, 48);
     g_render_list_tail[0] += 48;
 }
 

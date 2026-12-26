@@ -33,7 +33,7 @@ static __inline__ int hud_coord(float value, float scale, float half, int active
     return result;
 }
 extern int FastTweenColor(int,int,float);
-extern float math_fast_sin_or_cos_b(float),math_fast_sin_or_cos_a(float);
+extern float FastSin(float),FastCos(float);
 extern void UpdateViewContext(void);
 extern void *table_find_by_id(char *,int);
 /* Typed interleaving (docs/build/compiler-notes.md, "Source methods shared with RAC1"): the same two
@@ -75,8 +75,8 @@ void hud_draw_race_banner_pal(unsigned char *moby)
     i=0;
     off=0x8710;
     angle=0.56217057f;
-    sine=math_fast_sin_or_cos_b(angle);
-    sine=sine/math_fast_sin_or_cos_a(angle);
+    sine=FastSin(angle);
+    sine=sine/FastCos(angle);
     g_water_camera.tan_half=sine;
     UpdateViewContext();
 
@@ -102,8 +102,8 @@ void hud_draw_race_banner_pal(unsigned char *moby)
         float turn, ratio;
         turn=*(float *)(vars+0x28c);
         turn*=0.008726647f;
-        ratio=math_fast_sin_or_cos_b(turn);
-        ratio=ratio/math_fast_sin_or_cos_a(turn);
+        ratio=FastSin(turn);
+        ratio=ratio/FastCos(turn);
         g_water_camera.tan_half=ratio;
         UpdateViewContext();
     }

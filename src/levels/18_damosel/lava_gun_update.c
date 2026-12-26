@@ -52,7 +52,7 @@ extern unsigned char *mem_align_up_sixteen_alt(void *);
 extern void snd_stop_voice(int);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int get_ammo(int);
 extern float math_spring_float_to_goal(void *, void *, float, float, float, float);
 extern int weapon_spend_ammo(int, int);
@@ -135,7 +135,7 @@ void lava_l18_gun_update(u8 *obj)
     if (obj[0x42] == obj[0x43] && (obj[0x60] & 2)) anim_start_blended_with_flags(obj, 1, 0, 2, 0);
     active = 1;
     if (g_hero_state.action == 29) {
-        if (!math_fast_float_d(&g_hero_state.timer)) active = 0;
+        if (!fast_dec_word_timer(&g_hero_state.timer)) active = 0;
     } else g_hero_state.timer = 40;
     if ((g_pad_state.held & g_hero_state.mask) && active && get_ammo(-1) && !g_hero_state.blocked) {
         math_spring_float_to_goal(state + 0x50, state + 0x54, 10.0f, 0.0075f, 0.002f, 10.0f);

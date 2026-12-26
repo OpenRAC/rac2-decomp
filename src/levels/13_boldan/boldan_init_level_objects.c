@@ -305,13 +305,13 @@ extern u8 g_str_linked_door_msg_b[];
 extern u16 *g_door_list_table[];
 extern s32 g_level_l13_progress_stage __attribute__((sda));
 extern void STUB_printf(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(u8 *, s32, s32);
 extern s32 IsPointInCuboid(u8 *, s32);
 extern s32 flag_set_first_pending(u8 *);
 extern void snd_stop_voice(s32);
 extern s32 snd_start_in_slot(s32, s32, u8 *);
-extern s32 math_fast_float_d(u8 *);
+extern s32 fast_dec_word_timer(u8 *);
 
 /* Controls a door-like object: moves between its open and closed states and switches other objects on or off as it goes. */
 void linked_l13_door_update(u8 *moby) {
@@ -332,12 +332,12 @@ state_setup:
     *(s32 *)(vars + 0x2C) = -1;
     if (g_door_list_table[*(s32 *)vars] == 0) {
         STUB_printf(g_str_linked_door_msg_a);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (*(s32 *)(vars + 4) == -1) {
         STUB_printf(g_str_linked_door_msg_b);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     *(s32 *)(vars + 0x18) = 0;
@@ -362,7 +362,7 @@ state_switch_on:
     soundId = *(s32 *)(vars + 0x2C);
     if (soundId == -1 || *(u8 **)((soundSlot = g_sound_state + soundId * 0x70) + 0x88) != moby || soundSlot[0x74] == 0)
         *(s32 *)(vars + 0x2C) = snd_start_in_slot(0x13, 4, moby);
-    if (math_fast_float_d(vars + 0x24) != 0 && *(s32 *)(vars + 0x14) == 0) {
+    if (fast_dec_word_timer(vars + 0x24) != 0 && *(s32 *)(vars + 0x14) == 0) {
         for (listEntry = g_door_list_table[*(s32 *)vars];
              (*(s32 *)vars & 0xFF) != 0xFF && *(s32 *)vars <= g_level_l13_progress_stage && listEntry != 0 &&
              ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[*(s32 *)vars]);
@@ -375,7 +375,7 @@ state_switch_on:
         }
         *(s32 *)(vars + 0x14) = 1;
     }
-    if (math_fast_float_d(vars + 0x28) != 0 && *(s32 *)(vars + 0x18) == 0) {
+    if (fast_dec_word_timer(vars + 0x28) != 0 && *(s32 *)(vars + 0x18) == 0) {
         *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (*(s32 *)(vars + 4) << 8) + 0x68) + 0x3C) = 1;
         *(s32 *)(vars + 0x18) = 1;
     }
@@ -386,7 +386,7 @@ state_switch_on:
     }
     goto done;
 state_switch_off:
-    if (math_fast_float_d(vars + 0x24) != 0 && *(s32 *)(vars + 0x14) != 0) {
+    if (fast_dec_word_timer(vars + 0x24) != 0 && *(s32 *)(vars + 0x14) != 0) {
         for (listEntry = g_door_list_table[*(s32 *)vars];
              (*(s32 *)vars & 0xFF) != 0xFF && *(s32 *)vars <= g_level_l13_progress_stage && listEntry != 0 &&
              ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_door_list_table[*(s32 *)vars]);
@@ -399,7 +399,7 @@ state_switch_off:
         }
         *(s32 *)(vars + 0x14) = 0;
     }
-    if (math_fast_float_d(vars + 0x28) != 0 && *(s32 *)(vars + 0x18) != 0) {
+    if (fast_dec_word_timer(vars + 0x28) != 0 && *(s32 *)(vars + 0x18) != 0) {
         *(s32 *)(*(u8 **)((u8 *)g_object_table_base[0] + (*(s32 *)(vars + 4) << 8) + 0x68) + 0x3C) = 0;
         *(s32 *)(vars + 0x18) = 0;
     }

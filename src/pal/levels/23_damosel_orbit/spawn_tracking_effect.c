@@ -136,7 +136,7 @@ u8 *SpawnTrackingEffect_pal(u8 *src, TI16 *pos, u8 *target, s32 track_flag, s32 
 }
 
 extern int PlayMobySound(int, int, u8 *);
-extern void moby_mark_spawned(u8 *object);
+extern void DeleteMoby(u8 *object);
 extern float g_homing_shot_param_a __attribute__((sda));
 extern float g_homing_shot_param_b __attribute__((sda));
 extern float g_homing_shot_param_c __attribute__((sda));
@@ -162,7 +162,7 @@ typedef struct {
     float f1C;
     s32 f20;
 } L23Rec;
-extern void cam_compute_view_direction(void *, void *, s32);
+extern void gravity_get_up_direction(void *, void *, s32);
 extern float ApproachValue(float *, float, float);
 extern void FastVecCross(void *, void *, void *);
 extern float FastVecLength(void *);
@@ -174,7 +174,7 @@ extern float math_random_float_range(float, float);
 extern s32 math_random_int_below(s32);
 extern void vec_random_direction(void *, float, float);
 extern s32 CollLine(void *, void *, s32, s32, void *);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern void SpawnExplosionEffects_pal(u8 *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           float, float, float, float, float, float, float);
 extern int coll_process_hit(void *, s32, s32, void *, float);
@@ -202,7 +202,7 @@ void homing_l23_shot_update_pal(u8 *shot) {
 
     *(u16 *)(shot + 0x34) &= 0xFFBE;
     vars = *(u8 **)(shot + 0x68);
-    cam_compute_view_direction(shot + 0x10, up, 0);
+    gravity_get_up_direction(shot + 0x10, up, 0);
     ApproachValue((float *)(vars + 0x1C), 2.8000002f, 0.080000006f);
     vec_scale_to_length(vel, shot + 0xC0, *(float *)(vars + 0x1C));
     vec_scale_to_length(axis, up, 1.0f);
@@ -247,7 +247,7 @@ void homing_l23_shot_update_pal(u8 *shot) {
     qcopy(vec_a, shot + 0x10);
     FastVecAdd(shot + 0x10, shot + 0x10, vel);
     if (*(float *)(shot + 0x10) < 0.0f || *(float *)(shot + 0x14) < 0.0f || *(float *)(shot + 0x18) < 0.0f) {
-        moby_mark_spawned(shot);
+        DeleteMoby(shot);
         return;
     }
     rec.obj = shot;
@@ -280,14 +280,14 @@ void homing_l23_shot_update_pal(u8 *shot) {
         if (hit_special == 0) {
             PlayMobySound(0, 0, shot);
         }
-    } else if (math_fast_float_d(vars + 0x14) != 0) {
-        moby_mark_spawned(shot);
+    } else if (fast_dec_word_timer(vars + 0x14) != 0) {
+        DeleteMoby(shot);
         return;
     }
     if (shot[0xBC] != 0) {
         SpawnExplosionEffects_pal(shot, g_zero_l23_vec, 0, 2, 1, 4, -1, 0, 0, -1, 0, 0x810001,
                       0.0f, 0.0f, 1.5f, 1.0f, 9.0f, 1.0f, 15.0f);
         coll_process_hit(shot + 0x10, 0, *(s32 *)(vars + 0x10), &rec, 2.0f);
-        moby_mark_spawned(shot);
+        DeleteMoby(shot);
     }
 }

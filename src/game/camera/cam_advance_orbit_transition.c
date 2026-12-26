@@ -12,9 +12,9 @@ extern void vec_scale_to_length(void*,void*,float);
 extern float fast_subtract_rotations(float,float), FastAddRotations(float,float);
 extern void math_apply_axis_rotation_to_quat(void*,void*,void*,float);
 extern void FastVecScale(void*,void*,float), FastVecSub(void*,void*,void*);
-extern float FastVecDot(void*,void*), FastVecLength(void*), math_fast_angle_helper(float), math_fabs(float);
+extern float FastVecDot(void*,void*), FastVecLength(void*), FastArcSin(float), math_fabs(float);
 extern void math_build_axis_angle_quat(void*,void*,float), vec_rotate_by_quaternion(void*,void*,void*);
-extern int math_fast_float_d(void*);
+extern int fast_dec_word_timer(void*);
 extern void quaternion_to_rotation_basis(void*,void*), mat_transform_via_copy(void*,void*), FastVecAdd(void*,void*,void*);
 /* Adapted from RAC1 advance_alternate_camera_transition, GPL-3.0. */
 /* Moves the camera around an orbit toward its goal each frame; returns 1 when the move is finished. */
@@ -77,7 +77,7 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
     dot = FastVecDot(&axes[2], goal);
     FastVecScale(&proj, &axes[2], dot);
     FastVecSub(&diff, goal, &proj);
-    yaw = 1.57079637f - math_fast_angle_helper(FastVecDot(&axes[0], &diff) / FastVecLength(&diff));
+    yaw = 1.57079637f - FastArcSin(FastVecDot(&axes[0], &diff) / FastVecLength(&diff));
     sign = -1.0f;
     if (FastVecDot(&diff, &axes[1]) >= 0.0f) {
         sign = 1.0f;
@@ -106,7 +106,7 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
         math_build_axis_angle_quat(&temp_rot, &axes[2], yaw);
         vec_rotate_by_quaternion(&tmp_quat, &axes[0], &temp_rot);
     }
-    yaw = 1.57079637f - math_fast_angle_helper(FastVecDot(&tmp_quat, goal));
+    yaw = 1.57079637f - FastArcSin(FastVecDot(&tmp_quat, goal));
     dot = FastVecDot(&tmp_quat, &goal->basis[2]);
     pitch_sign = -1.0f;
     if (dot >= 0.0f) {
@@ -120,6 +120,6 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
     FastVecCross(&g_camera_basis_vectors[2], &g_camera_basis_vectors[1], &g_camera_basis_vectors[0]);
     mat_transform_via_copy(&orbit->saved_rot, g_camera_basis_vectors);
     mat_transform_via_copy(&orbit->rot, g_camera_basis_vectors);
-    math_fast_float_d(&orbit->frames_left);
+    fast_dec_word_timer(&orbit->frames_left);
     return 0;
 }

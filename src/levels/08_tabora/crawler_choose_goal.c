@@ -4,8 +4,8 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char g_hero_position[];
 extern char *g_moby_array[] __attribute__((sda));
 extern int math_random_int_below(int);
@@ -25,17 +25,17 @@ void crawler_choose_goal(char *object) {
         vec_scale_to_length(delta, delta, 8.0f);
         FastVecAdd(state + 0x3F0, object + 0x10, delta);
     } else if (*(int *)(state + 0x254) != 2 && !math_random_int_below(2)) {
-        *(float *)(state + 0x3F0) = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+        *(float *)(state + 0x3F0) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
         {
-            float y = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
+            float y = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 3.0f;
             *(float *)(state + 0x3F8) = 0;
             *(float *)(state + 0x3F4) = y;
             FastVecAdd(state + 0x3F0, state + 0x3F0, g_hero_position);
         }
     } else {
-        *(float *)(state + 0x3F0) = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927f, 3.1415927f)) * 8.0f;
+        *(float *)(state + 0x3F0) = FastCos(math_random_float_range(-3.1415927f, 3.1415927f)) * 8.0f;
         {
-            float y = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927f, 3.1415927f)) * 8.0f;
+            float y = FastSin(math_random_float_range(-3.1415927f, 3.1415927f)) * 8.0f;
             *(float *)(state + 0x3F8) = 0;
             *(float *)(state + 0x3F4) = y;
             FastVecAdd(state + 0x3F0, state + 0x3F0, object + 0x10);

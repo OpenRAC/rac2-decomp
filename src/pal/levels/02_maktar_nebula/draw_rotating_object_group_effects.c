@@ -19,7 +19,7 @@ extern float D_L02_001B0B48_gp[][2] SDATA(D_L02_001B0B48);
 extern char g_camera_l02_position[];
 extern float IntToFloat(int);
 extern void euler_to_matrix(void *, void *), moby_transform_joint_point(void *, int, void *), transform_vector(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern void multiply_matrix(void *, void *, void *);
 extern void FillQuadPacket(void *, int, int, void *, void *, int);
 extern void vec_clear_128(void *), euler_rotation_basis(void *, void *), matrix_mul_vec3(void *, void *, void *);
@@ -70,7 +70,7 @@ void DrawRotatingObjectGroupEffects_pal(char *moby) {
         moby_transform_joint_point(object, 0, matrices[count]);
         transform_vector(point, probe, matrices[count]);
         point[3] = 30.0f;
-        if (math_fast_helper_a(point, 512.0f) != -1) {
+        if (fast_bsphere_check(point, 512.0f) != -1) {
             multiply_matrix(matrices[count], matrices[count], rotation);
             count++;
         }

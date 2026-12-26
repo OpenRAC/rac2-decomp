@@ -11,7 +11,7 @@ extern void moby_set_state(char *, s32, s32);
 extern int flag_is_third_pending_set(u8 *);
 extern int flag_set_first_pending(u8 *);
 extern int PlayMobySound(s32, s32, char *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -23,7 +23,7 @@ void swinging_l16_arm_update_pal(char *object)
     union { Quadword q; float f[4]; } offset;
     if (vars == 0) {
         moby_init_child_from_parent(CreateMoby(0xe7f), object);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     switch (*(u8 *)(object + 0x20)) {

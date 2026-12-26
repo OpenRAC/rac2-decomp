@@ -5,7 +5,7 @@ typedef int InitQuad __attribute__((mode(TI)));
 typedef struct { u8 pad[0xB0]; float scale; } PathView;
 extern PathView g_hud_float_params;
 typedef struct { u8 pad[0x194]; InitQuad *transform; } PathCamera;
-extern PathCamera g_scalar_transition_state;
+extern PathCamera g_camera_l00_state;
 /* Partial records follow only the fields used by the two path walks.
  * Retail reserves eight weight/index slots and assumes at most eight accepted
  * entries; it does not add a bounds check to the path scan. */

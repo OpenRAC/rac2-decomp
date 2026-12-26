@@ -273,7 +273,7 @@ extern float g_piece_explode_param_a __attribute__((sda));
 
 extern void moby_set_state();
 
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 
 extern void gfx_add_draw_callback_first(void *, void *);
 
@@ -308,7 +308,7 @@ void effect_l02_spawner_update(unsigned char *moby) {
                 g_effect_spawner_last_frame = g_frame_l02_counter;
                 gfx_add_draw_callback_first(DrawRotatingObjectGroupEffects, moby);
             }
-            if (part_find_owned_effect_slot(moby, 0x4010000, 0) != 0 && *vars == 0) {
+            if (moby_get_hit(moby, 0x4010000, 0) != 0 && *vars == 0) {
                 g_hovering_object_count--;
                 moby_set_state(moby, 2, -1);
             }
@@ -330,9 +330,9 @@ void effect_l02_spawner_update(unsigned char *moby) {
 
 extern int math_is_below_plane_within_depth(float);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern float coll_probe_ground_height_below(void *, int, float);
 
@@ -397,8 +397,8 @@ void hero_trigger_spawn_effect(void) {
     if (found) {
         hero_for_effect = g_hero_state;
         moby_transform_joint_to_world(*(char **)(hero_for_effect + 0x2290), selector + 0x16, (char *)puff_pos);
-        puff_pos[0] += math_fast_sin_or_cos_a(*(float *)(hero_for_effect + 0x98)) * 0.15f;
-        puff_pos[1] += math_fast_sin_or_cos_b(*(float *)(hero_for_effect + 0x98)) * 0.15f;
+        puff_pos[0] += FastCos(*(float *)(hero_for_effect + 0x98)) * 0.15f;
+        puff_pos[1] += FastSin(*(float *)(hero_for_effect + 0x98)) * 0.15f;
         puff_pos[2] = coll_probe_ground_height_below(puff_pos, 0, 0.5f) + 0.04f;
         part_spawn_puff(puff_pos, -1, math_random_float_range(g_hero_puff_scale_min, g_hero_puff_scale_max), 5250.0f);
     }

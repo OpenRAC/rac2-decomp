@@ -6,7 +6,7 @@ extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, floa
 extern f32 ApproachValue(void *, float, float);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -75,7 +75,7 @@ void leader_steer_pal(u8 *moby, int turn, int tilt)
                   g_leader_exhaust_speed * 0.020000001f);
     if (vec_distance_xy(moby + 0x10, state + 0x70) > 1.0f) {
         u8 *heading = moby + 0xF8;
-        float angle = mat_fast_helper_a(F(state, 0x70) - F(moby, 0x10),
+        float angle = fast_arc_tan(F(state, 0x70) - F(moby, 0x10),
                                     F(state, 0x74) - F(moby, 0x14));
         math_approach_target_with_direction_mode(heading, state + 0xD8, angle,
                       g_leader_roll_limit * 6.981318e-06f,

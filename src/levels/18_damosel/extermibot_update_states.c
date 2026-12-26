@@ -7,12 +7,12 @@
 
 extern u8 *g_waypoint_table MACRO_ADDR;
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void SetDeathBits(void *, int, int);
@@ -104,7 +104,7 @@ void extermibot_update_states(u8 *self)
                 *(int *)(vars + 0x7AC) = math_random_int_range(0, 30);
         } else if (self[0x60] & 2) {
             moby_set_state(self, 4, -1);
-        } else if (*(s16 *)(vars + 0x7FA) == 0 && *(int *)(vars + 0x79C) == 1 && math_fast_float_d(vars + 0x7AC) != 0) {
+        } else if (*(s16 *)(vars + 0x7FA) == 0 && *(int *)(vars + 0x79C) == 1 && fast_dec_word_timer(vars + 0x7AC) != 0) {
             moby_set_state(self, 6, -1);
             moby_set_state(self, 5, -1);
         }
@@ -127,7 +127,7 @@ void extermibot_update_states(u8 *self)
         } else if (*(int *)(vars + 0x7A8) <= 0) {
             moby_set_state(self, 4, -1);
         }
-        math_fast_float_d(vars + 0x7A8);
+        fast_dec_word_timer(vars + 0x7A8);
         break;
     case 9: {
         float frame;
@@ -420,15 +420,15 @@ void extermibot_update_states(u8 *self)
             if (*(u8 **)(vars + 0x7C0) != 0) {
                 moby_transform_joint_to_world(self, 0, vec);
                 SpawnExplosion(vec, 1, 10, 30, 0, 10, 45, 1, 0.5f, 20.0f, 0, 0, 0, 0);
-                moby_mark_spawned(*(u8 **)(vars + 0x7C0));
+                DeleteMoby(*(u8 **)(vars + 0x7C0));
                 *(u8 **)(vars + 0x7C0) = 0;
             }
             if (*(u8 **)(vars + 0x7C4) != 0) {
-                moby_mark_spawned(*(u8 **)(vars + 0x7C4));
+                DeleteMoby(*(u8 **)(vars + 0x7C4));
                 *(u8 **)(vars + 0x7C4) = 0;
             }
             if (*(u8 **)(vars + 0x7C8) != 0) {
-                moby_mark_spawned(*(u8 **)(vars + 0x7C8));
+                DeleteMoby(*(u8 **)(vars + 0x7C8));
                 *(u8 **)(vars + 0x7C8) = 0;
             }
             if (self[0x43] != 8)

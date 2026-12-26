@@ -19,7 +19,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern float math_random_float_range(float, float);
 extern void *part_spawn_gravity_fade(void *, void *, int, u32, int, int, int, float, float, float, int);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, void *, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void part_draw_shot_glow_sprites(u8 *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
@@ -65,7 +65,7 @@ void shot_l11_update_pal(u8 *object) {
         break;
     case 1:
         SpawnExplosion_pal(object + 0x10, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0.25f, 20.0f);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     gfx_add_draw_callback_third((void (*)(void *))part_draw_shot_glow_sprites, object);

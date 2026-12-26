@@ -6,13 +6,13 @@ extern float moby_get_anim_value(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float IntToFloat(int);
 extern float math_fabs(float);
 extern int FastTweenColor(int, int, float);
 extern int FloatToInt(float);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
-extern char g_level_origin_vec[];
+extern char g_camera_l01_position[];
 extern int g_oozla_glow_ring_color_from __attribute__((sda));
 extern int g_oozla_glow_ring_color_to __attribute__((sda));
 extern int g_oozla_glow_ring_blend_flag __attribute__((sda));
@@ -33,7 +33,7 @@ void gfx_draw_glow_rings(char *moby) {
         scale = (160.0f - moby_get_anim_value(moby)) * 0.1f;
         if (scale > 1.0f) scale = 1.0f;
     }
-    FastVecSub(ring_pos, g_level_origin_vec, center);
+    FastVecSub(ring_pos, g_camera_l01_position, center);
     vec_scale_to_length(ring_pos, ring_pos, -0.3f);
     vec_scale_to_length(ring_step, ring_pos, 0.1f);
     FastVecAdd(ring_pos, ring_pos, center);
@@ -48,7 +48,7 @@ void gfx_draw_glow_rings(char *moby) {
         phase[i] = new_phase;
         if (255.0f <= new_phase) phase[i] = new_phase - 255.0f;
         else if (new_phase <= 0.0f) phase[i] = new_phase + 255.0f;
-        if (math_fast_float_d((int *)(vars + 0x40) + i)) timer[i] = 255;
+        if (fast_dec_word_timer((int *)(vars + 0x40) + i)) timer[i] = 255;
         timer_fraction = IntToFloat(255 - timer[i]) * 0.003921568859368563f;
         color = FastTweenColor(g_oozla_glow_ring_color_from, g_oozla_glow_ring_color_to,
             math_fabs(0.5f - timer_fraction));

@@ -4,9 +4,9 @@
 typedef struct { char pad0[0x40]; float matrix[16]; float position[4]; char pad1[0x318-0x90]; float height; char pad2[0x2294-0x31c]; int mode; } ScorerState;
 extern ScorerState g_hero_state_target_view;
 typedef struct { char pad[0x140]; float position[4]; float pad1; float pitch; float heading; } ScorerCamera;
-extern ScorerCamera g_scalar_transition_state;
+extern ScorerCamera g_camera_l00_state;
 extern float fast_vec_dist(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern int moby_is_in_special_class_range(void *);
 extern void FastVecSub(void *, void *, void *);
@@ -27,15 +27,15 @@ float hero_score_target_by_aim_axis(char *object, void *axis, float range, float
     transform_vector(delta,delta,g_hero_state_target_view.matrix);
     qcopy_nc(direction,axis);
     transform_vector(direction,direction,g_hero_state_target_view.matrix);
-    angle=mat_fast_helper_a(delta[0],delta[1]);
-    sum=FastDiffRots(angle,mat_fast_helper_a(direction[0],direction[1]));
+    angle=fast_arc_tan(delta[0],delta[1]);
+    sum=FastDiffRots(angle,fast_arc_tan(direction[0],direction[1]));
     horizontal=sum;
-    vertical=mat_fast_helper_a(vec_length_xy(delta),delta[2]);
+    vertical=fast_arc_tan(vec_length_xy(delta),delta[2]);
     if(g_hero_state_target_view.mode==1 || g_hero_state_target_view.mode==29) {
-        FastVecSub(cameraDelta,object+0x10,g_scalar_transition_state.position);
+        FastVecSub(cameraDelta,object+0x10,g_camera_l00_state.position);
         transform_vector(cameraDelta,cameraDelta,matrix);
-        horizontal=mat_fast_helper_a(cameraDelta[0],cameraDelta[1]);
-        vertical=mat_fast_helper_a(vec_length_xy(cameraDelta),cameraDelta[2]);
+        horizontal=fast_arc_tan(cameraDelta[0],cameraDelta[1]);
+        vertical=fast_arc_tan(vec_length_xy(cameraDelta),cameraDelta[2]);
         sum=horizontal+vertical;
         horizontal=(horizontal > vertical ? horizontal : vertical);
     }

@@ -31,9 +31,9 @@ extern int coll_process_hit(void *, int, void *, void *, float);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern char *moby_find_group_in_state_13(int);
 extern void moby_teleport_to_new_pose(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
-extern void moby_mark_spawned(void *);
-extern char *part_find_owned_effect_slot(void *, int, int);
+extern float fast_arc_tan(float, float);
+extern void DeleteMoby(void *);
+extern char *moby_get_hit(void *, int, int);
 extern void slot_machine_roll_result(void *);
 typedef struct { char pad[0x18]; u8 kind; u8 flags; short source_class; char tail[0x14]; } Hit;
 typedef struct { char pad[0xAA]; short class_id; } SlotActor;
@@ -144,17 +144,17 @@ void UpdateSlotMachine_pal(char *moby) {
                 if (prize) {
                     moby_compute_local_point(moby, prize_point, 0.5f, (float)i * 0.9f - 0.45f, 0.0f);
                     moby_teleport_to_new_pose(prize, prize_point, g_zero_l02_vector);
-                    *(float *)(prize + 0xF8) = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(float *)(prize + 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - *(float *)(prize + 0x14));
+                    *(float *)(prize + 0xF8) = fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(float *)(prize + 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - *(float *)(prize + 0x14));
                 }
             }
         }
     }
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
     return;
     case 1:
         break;
     }
-    contact = part_find_owned_effect_slot(moby, 0x10000, 0);
+    contact = moby_get_hit(moby, 0x10000, 0);
     if (!contact) return;
     other = *(char **)(contact + 0x20);
     if (other && *(short *)(other + 0xAA) != 0 && *(short *)(other + 0xAA) != 0x47 && *(float *)(contact + 0x2C) > 2.0f) {

@@ -35,7 +35,7 @@ extern void hero_set_state_value_c(int);
 extern int LockedEntryMenuInput_pal(void);
 extern void ship_save_transform_state_pal(void);
 extern int subtitle_request_voice_line_pal(int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void feltzin_mission_one_update_pal(void *), feltzin_mission_two_update_pal(void *);
 extern void feltzin_mission_three_update_pal(void *), UpdateFeltzinGateCourse_pal(void *);
 extern void level_store_value_pair_pal(int, void *);
@@ -157,7 +157,7 @@ void feltzin_challenge_controller_update_pal(char *object)
             subtitle_request_voice_line_pal(0xA17,110);
             g_feltzin_init_flag_b = one;
         }
-        if (math_fast_float_d((char *)state+0x54)) g_feltzin_challenge_state.pending = 0;
+        if (fast_dec_word_timer((char *)state+0x54)) g_feltzin_challenge_state.pending = 0;
         else g_feltzin_challenge_state.pending = one;
         hero_set_state_value_c(0);
         if (g_feltzin_menu_mode != -2 && g_feltzin_mission_index >= 3) {

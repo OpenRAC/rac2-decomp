@@ -3,7 +3,7 @@
 #include "common.h"
 extern void vec_add_random_offset(void *, float);
 extern float vec_distance_xy(void *, void *);
-extern void part_queue_impact_effect(void *, int, int, void *, void *, float);
+extern void moby_queue_hit(void *, int, int, void *, void *, float);
 extern char *part_spawn_debris_pal(void *, int, int, int, int, int, int, float, float);
 extern unsigned char *g_part_tex_burst_ember_table;
 extern char *g_particle_pool_base[] __attribute__((sda));
@@ -66,7 +66,7 @@ void part_update_burst_effect_pal(char *p) {
    if(hero->height<*(float *)(p+24)+1.2f) {
    FastVecSub(&v,pos,p+16);
    vec_scale_to_length(&v,&v,1.0f);v.f[2]=1.0f;
-   part_queue_impact_effect(hero->owner,*(int *)(q+24),1,p+16,&v,*(float *)(q+28));
+   moby_queue_hit(hero->owner,*(int *)(q+24),1,p+16,&v,*(float *)(q+28));
   }}
   }
   break;

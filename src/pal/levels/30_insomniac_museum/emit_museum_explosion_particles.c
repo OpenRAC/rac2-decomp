@@ -17,15 +17,15 @@ extern unsigned char *g_particle_l30_texture_table[];
 extern unsigned char *g_particle_sprite_table[];
 extern struct { char pad[0x140]; float position[4]; } g_camera_l30_state;
 extern char *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
 extern int math_random_int_range(int, int);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
 extern void FastVecScale(void *, void *, float);
 extern void math_build_axis_angle_quat(void *, void *, float);
@@ -69,7 +69,7 @@ void EmitMuseumExplosionParticles_pal(char *obj) {
             float angle_to_camera, direction, size, speed;
             int puff_count, life;
             char *particle;
-            angle_to_camera = mat_fast_helper_a(g_camera_l30_state.position[0] - *(float *)(obj+0x10), g_camera_l30_state.position[1] - *(float *)(obj+0x14));
+            angle_to_camera = fast_arc_tan(g_camera_l30_state.position[0] - *(float *)(obj+0x10), g_camera_l30_state.position[1] - *(float *)(obj+0x14));
             puff_count = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position[0] = *(float *)(obj+0x10) + math_random_signed_float_range(0.0f, 0.1f)*state->scale;
@@ -78,8 +78,8 @@ void EmitMuseumExplosionParticles_pal(char *obj) {
             size = math_random_float_range(0.6f, 1.0f)*state->scale;
             speed = math_random_float_range(9.0f, 12.0f)*state->scale;
             direction = FastAddRotations(angle_to_camera, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity[0] = math_fast_sin_or_cos_a(direction)*0.020000001f*speed;
-            velocity[1] = math_fast_sin_or_cos_b(direction)*0.020000001f*speed;
+            velocity[0] = FastCos(direction)*0.020000001f*speed;
+            velocity[1] = FastSin(direction)*0.020000001f*speed;
             velocity[2] = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f)*state->scale;
             velocity[2] = speed*0.020000001f;
@@ -95,7 +95,7 @@ void EmitMuseumExplosionParticles_pal(char *obj) {
             float angle_to_camera, direction, size, speed;
             int puff_count, life;
             char *particle;
-            angle_to_camera = mat_fast_helper_a(g_camera_l30_state.position[0] - *(float *)(obj+0x10), g_camera_l30_state.position[1] - *(float *)(obj+0x14));
+            angle_to_camera = fast_arc_tan(g_camera_l30_state.position[0] - *(float *)(obj+0x10), g_camera_l30_state.position[1] - *(float *)(obj+0x14));
             puff_count = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position[0] = *(float *)(obj+0x10) + math_random_signed_float_range(0.0f, 0.1f)*state->scale;
@@ -104,8 +104,8 @@ void EmitMuseumExplosionParticles_pal(char *obj) {
             size = math_random_float_range(0.75f, 1.5f)*state->scale;
             speed = math_random_float_range(9.0f, 12.0f)*state->scale;
             direction = FastAddRotations(angle_to_camera, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity[0] = math_fast_sin_or_cos_a(direction)*0.020000001f*speed;
-            velocity[1] = math_fast_sin_or_cos_b(direction)*0.020000001f*speed;
+            velocity[0] = FastCos(direction)*0.020000001f*speed;
+            velocity[1] = FastSin(direction)*0.020000001f*speed;
             velocity[2] = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f)*state->scale;
             velocity[2] = speed*0.020000001f;
@@ -118,7 +118,7 @@ void EmitMuseumExplosionParticles_pal(char *obj) {
             float angle_to_camera, direction, size, speed;
             int puff_count, life;
             char *particle;
-            angle_to_camera = mat_fast_helper_a(g_camera_l30_state.position[0] - *(float *)(obj+0x10), g_camera_l30_state.position[1] - *(float *)(obj+0x14));
+            angle_to_camera = fast_arc_tan(g_camera_l30_state.position[0] - *(float *)(obj+0x10), g_camera_l30_state.position[1] - *(float *)(obj+0x14));
             puff_count = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             position[0] = *(float *)(obj+0x10) + math_random_signed_float_range(0.0f, 0.1f)*state->scale;
@@ -127,8 +127,8 @@ void EmitMuseumExplosionParticles_pal(char *obj) {
             size = math_random_float_range(0.6f, 1.0f)*state->scale;
             speed = math_random_float_range(9.0f, 12.0f)*state->scale;
             direction = FastAddRotations(angle_to_camera, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity[0] = math_fast_sin_or_cos_a(direction)*0.020000001f*speed;
-            velocity[1] = math_fast_sin_or_cos_b(direction)*0.020000001f*speed;
+            velocity[0] = FastCos(direction)*0.020000001f*speed;
+            velocity[1] = FastSin(direction)*0.020000001f*speed;
             velocity[2] = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f)*state->scale;
             velocity[2] = speed*0.020000001f;
@@ -162,7 +162,7 @@ void EmitMuseumExplosionParticles_pal(char *obj) {
     }
     SpawnExplosionEffects(obj,g_particle_spawn_template,obj+0x10,0.0f,0.0f,0,0,0,0.0f,0.0f,9.0f,0.0f,-1,state->scale*20.0f,0,0,-1,0,0x810001);
     sign = 1;
-    angle_to_camera = mat_fast_helper_a(g_camera_l30_state.position[0] - *(float *)(obj+0x10), g_camera_l30_state.position[1] - *(float *)(obj+0x14));
+    angle_to_camera = fast_arc_tan(g_camera_l30_state.position[0] - *(float *)(obj+0x10), g_camera_l30_state.position[1] - *(float *)(obj+0x14));
     for (i = 0; i < state->count3; i++) {
         float size, x, y;
         char *particle;

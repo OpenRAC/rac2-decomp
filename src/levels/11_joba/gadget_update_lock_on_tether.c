@@ -78,8 +78,8 @@ extern short g_tether_label_y[] MACRO_ADDR;
 extern short g_tether_label_fade[] MACRO_ADDR;
 extern short g_tether_label_y_reset[] MACRO_ADDR;
 extern short g_tether_label_x[] MACRO_ADDR;
-extern float g_hero_l11_state_block[];
-extern char g_hero_l11_position[];
+extern float g_camera_l11_state[];
+extern char g_camera_l11_position[];
 /* The collision query's result: what the segment hit, and where. */
 typedef struct HitResult {
     Tgt *hit;                           /* 0x0 */
@@ -123,7 +123,7 @@ extern int g_tether_l11_effect_color __attribute__((sda));
 
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_process_hit(void *, int, char *, void *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
 extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -136,10 +136,10 @@ extern float FastVecLength(void *);
 extern float vec_length_xy(void *);
 extern float fast_vec_dist(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_angle_helper(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float FastArcSin(float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float FastDiffRots(float, float);
@@ -244,7 +244,7 @@ void gadget_l11_update_lock_on_tether(Moby *self)
                                     flat_distance = vec_length_xy(lock_point_a);
                                 }
                                 if (!(g_tether_l11_reach < flat_distance)) {
-                                    bearing_diff = FastDiffRots(g_hero_l11_state_block[0x158 / 4], mat_fast_helper_a(candidate->pos[0] - g_hero_l11_state_block[0x140 / 4], candidate->pos[1] - g_hero_l11_state_block[0x144 / 4]));
+                                    bearing_diff = FastDiffRots(g_camera_l11_state[0x158 / 4], fast_arc_tan(candidate->pos[0] - g_camera_l11_state[0x140 / 4], candidate->pos[1] - g_camera_l11_state[0x144 / 4]));
                                     if (!(g_tether_l11_angle_limit < bearing_diff)) {
                                         /* Dead on every path, but retail keeps it: the zero is reused by the
                                            `offset_length` test below ($f21, c.eq.s). */
@@ -258,9 +258,9 @@ void gadget_l11_update_lock_on_tether(Moby *self)
                                             offset_length = FastVecLength(va);
                                             if (offset_length == 0.0f)
                                                 continue;
-                                            facing_diff = 1.5707964f - math_fast_angle_helper(forward_dot / offset_length);
+                                            facing_diff = 1.5707964f - FastArcSin(forward_dot / offset_length);
                                         } else {
-                                            facing_diff = FastDiffRots(mat_fast_helper_a(candidate->pos[0] - g_hero_state.x, candidate->pos[1] - g_hero_state.y), g_hero_state.f98);
+                                            facing_diff = FastDiffRots(fast_arc_tan(candidate->pos[0] - g_hero_state.x, candidate->pos[1] - g_hero_state.y), g_hero_state.f98);
                                         }
                                             if (!(g_tether_l11_side_limit < facing_diff)) {
                                                 bearing_score = (g_tether_l11_angle_limit - bearing_diff) / g_tether_l11_angle_limit;
@@ -293,7 +293,7 @@ void gadget_l11_update_lock_on_tether(Moby *self)
         } else {
             rope->lockA = best;
             rope->u.s.h40 = 0;
-            if (math_fast_float_d(&g_lock_l11_on_tether_timer) != 0)
+            if (fast_dec_word_timer(&g_lock_l11_on_tether_timer) != 0)
                 g_lock_l11_on_tether_timer = 0xA;
         }
     }
@@ -360,7 +360,7 @@ void gadget_l11_update_lock_on_tether(Moby *self)
        targets, and is offset by traveling waves. A collision on the way cuts the chain short. */
     for (i = 1; i < 20; i++) {
         amp = g_tether_wave_a_amp_start + (g_tether_wave_a_amp_end - g_tether_wave_a_amp_start) * (IntToFloat(i) * 0.05f);
-        height = amp * math_fast_sin_or_cos_b(math_wrap_angle_to_pi(g_tether_l11_wave_a_phase + (float)i * g_tether_l11_wave_a_step));
+        height = amp * FastSin(math_wrap_angle_to_pi(g_tether_l11_wave_a_phase + (float)i * g_tether_l11_wave_a_step));
         height += math_random_signed_float_range(g_tether_l11_noise_min, g_tether_l11_noise_max);
         previous_wave_height = g_tether_height_history[i];
         g_tether_height_history[i] = height;
@@ -427,17 +427,17 @@ void gadget_l11_update_lock_on_tether(Moby *self)
         }
         if (i < 10) {
             angle = math_wrap_angle_to_pi(g_tether_l11_wave_b_phase + (float)i * g_tether_l11_wave_b_step);
-            amp = g_tether_l11_wave_c_amp * math_fast_sin_or_cos_b(math_wrap_angle_to_pi(g_tether_l11_wave_c_phase + (float)i * g_tether_l11_wave_c_step));
+            amp = g_tether_l11_wave_c_amp * FastSin(math_wrap_angle_to_pi(g_tether_l11_wave_c_phase + (float)i * g_tether_l11_wave_c_step));
             qcopy(&g_tether_l11_points[1][i], &g_tether_l11_points[0][i]);
-            height = amp * math_fast_sin_or_cos_b(angle) + math_random_signed_float_range(0.0f, 0.1f);
+            height = amp * FastSin(angle) + math_random_signed_float_range(0.0f, 0.1f);
             g_tether_l11_height_offsets[i] = height;
             g_tether_l11_points[1][i].f[2] = g_tether_l11_points[1][i].f[2] + height;
             {
-                float bearing = FastAddRotations(mat_fast_helper_a(segment_delta[0], segment_delta[1]), 1.5707965f);
+                float bearing = FastAddRotations(fast_arc_tan(segment_delta[0], segment_delta[1]), 1.5707965f);
                 {
-                    float radial = g_tether_l11_radial_scale * math_fast_sin_or_cos_a(angle);
-                    spark_offset[0] = math_fast_sin_or_cos_a(bearing) * radial;
-                    spark_offset[1] = math_fast_sin_or_cos_b(bearing) * radial;
+                    float radial = g_tether_l11_radial_scale * FastCos(angle);
+                    spark_offset[0] = FastCos(bearing) * radial;
+                    spark_offset[1] = FastSin(bearing) * radial;
                     spark_offset[2] = 0.0f;
                     qcopy_nc(&g_tether_l11_spark_offsets[i], spark_offset);
                 }
@@ -451,7 +451,7 @@ void gadget_l11_update_lock_on_tether(Moby *self)
             qcopy(spark_offset, &g_tether_l11_spark_offsets[i]);
         }
         if (i >= 2 && (i == 0x13 || !(i & 1))) {
-            FastVecSub(vb, &g_tether_l11_points[0][i], g_hero_l11_position);
+            FastVecSub(vb, &g_tether_l11_points[0][i], g_camera_l11_position);
             if (g_hero_control_locked != 0) {
                 float point_up_dot = FastVecDot(vb, g_hero_state.ent + 0xE0);
                 {
@@ -507,7 +507,7 @@ void gadget_l11_update_lock_on_tether(Moby *self)
         qcopy(rope->b, &g_tether_l11_anchor_vec);
     if (rope->lockA != 0 && (rope->u.q & 0x0000FFFF0000FFFFUL) == 0) {
         tv = hb.q;
-        FastVecSub(temp_vector, rope->lockA->pos, g_hero_l11_position);
+        FastVecSub(temp_vector, rope->lockA->pos, g_camera_l11_position);
         if (g_hero_control_locked != 0) {
             up_dot_a = FastVecDot(temp_vector, g_hero_state.ent + 0xE0);
             FastVecScale(tv, g_hero_state.ent + 0xE0, up_dot_a);
@@ -534,7 +534,7 @@ void gadget_l11_update_lock_on_tether(Moby *self)
         }
     }
     if (rope->lockB != 0 && (rope->u.q & 0xFFFF0000FFFF0000UL) == 0) {
-        FastVecSub(temp_vector, rope->lockB->pos, g_hero_l11_position);
+        FastVecSub(temp_vector, rope->lockB->pos, g_camera_l11_position);
         if (g_hero_control_locked != 0) {
             up_dot_b = FastVecDot(temp_vector, g_hero_state.ent + 0xE0);
             FastVecScale(hb.q, g_hero_state.ent + 0xE0, up_dot_b);
@@ -585,7 +585,7 @@ void gadget_l11_update_lock_on_tether(Moby *self)
             bend_sign = 1.0f;
             FastVecAdd(&g_tether_l11_rope_nodes[k].v[1], hb.q, temp_vector);
             for (j1 = 2; j1 < 5; j1++) {
-                FastVecSub(hb.q + 4, &g_tether_l11_rope_points[k].p[j1 - 1], g_hero_l11_position);
+                FastVecSub(hb.q + 4, &g_tether_l11_rope_points[k].p[j1 - 1], g_camera_l11_position);
                 kf = math_random_float_range(0.17453295f, 0.9599312f) * bend_sign;
                 bend_sign = -bend_sign;
                 math_apply_axis_rotation_to_quat(temp_vector, temp_vector, hb.q + 4, kf);

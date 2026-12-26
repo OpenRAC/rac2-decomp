@@ -7,15 +7,15 @@ typedef union {
     float f[4];
 } L20_0039BB18_V4;
 extern float g_glow_trail_drift __attribute__((sda));
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float vec_distance_xy(void *, void *);
 extern float ApproachValue(float *, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float math_random_float_range(float, float);
 extern int math_random_int_range(int, int);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, u8, u8, int, float);
@@ -42,7 +42,7 @@ void UpdateYeedilParticleEmitter_pal(void *moby)
     float alt_height;
 
     vars = *(u32 *)((u32)moby + 0x68);
-    if (math_fast_float_d((int *)(vars + 4)) != 0)
+    if (fast_dec_word_timer((int *)(vars + 4)) != 0)
         goto pathA;
     timer = *(u16 *)((u32)moby + 0x96);
     age = timer++;
@@ -58,7 +58,7 @@ pathA:
         zero_arg = 0.0f;
         ApproachValue((float *)vars, zero_arg, 0.020000001f);
         if (*(float *)vars == 0.0f) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             goto end;
         }
     } else {
@@ -86,8 +86,8 @@ skip:
     pos.q = vel.q;
     radius = math_random_float_range(0.0f, 1.0f);
     angle = math_random_angle();
-    vel.f[0] = math_fast_sin_or_cos_a(angle) * radius;
-    vel.f[1] = math_fast_sin_or_cos_b(angle) * radius;
+    vel.f[0] = FastCos(angle) * radius;
+    vel.f[1] = FastSin(angle) * radius;
     vel.f[2] = 0.0f;
     height = math_random_float_range(1.0f, 10.0f);
     vel.f[2] = height;

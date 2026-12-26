@@ -30,7 +30,7 @@ extern void FastVecAdd(Vec4 *out, Vec4 *a, Vec4 *b);
 extern int CollLine(Vec4 *from, Vec4 *to, int flags, int skip, int hit);
 extern void vec_clear_128(Vec4 *out);
 /* The direction of gravity at a position (assumed). */
-extern void cam_compute_view_direction(char *position, char *out, int mode);
+extern void gravity_get_up_direction(char *position, char *out, int mode);
 extern void FastVecScale(Vec4 *out, Vec4 *vector, float scale);
 extern int FastDecTimer(short *timer);
 extern void part_kill(void *particle);
@@ -79,7 +79,7 @@ void UpdateCollidingParticle(CollidingParticle *particle)
                 float gravity;
 
                 pull_out = &pull;
-                cam_compute_view_direction((char *)collision_position, (char *)pull_out, 0);
+                gravity_get_up_direction((char *)collision_position, (char *)pull_out, 0);
                 gravity = data->velocity.w;
                 /* Its own gravity is negative, as it is made for z. The direction here points down (assumed). */
                 if (gravity != 0.0f) {

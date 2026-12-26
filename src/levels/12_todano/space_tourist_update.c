@@ -20,7 +20,7 @@ extern void matrix_mul_vec3(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
 extern int ComputeRegionRouteHeading(void *,void *,void *,void *,s32,f32,f32,void *,void *);
 extern u8 *squirrel_alert_for_object(s32,void *);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern f32 FastAddRotations(f32,f32);
 extern f32 math_random_signed_float_range(f32,f32);
 extern s32 moby_move_to_target_temp_limits(void *,void *,s32,f32,f32,f32);
@@ -32,9 +32,9 @@ extern int gate_compute_sight_points(void *,void *,void *);
 extern f32 math_random_float_range(f32,f32);
 extern s32 math_random_int_below(s32);
 extern f32 math_random_angle(void);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
-extern f32 mat_fast_helper_a(f32,f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
+extern f32 fast_arc_tan(f32,f32);
 extern f32 vec_length_xy(void *);
 extern int moby_step_at_own_position_factor(void *,f32);
 extern void vec_scale_to_length(void *,void *,f32);
@@ -99,7 +99,7 @@ states:
                 if (I(vars,0x7B8)) { moby_set_state(creature,7,2); ANIM(creature,5,10); }
             }
         } else speed=F(vars,0x7AC);
-        if (!math_fast_float_d(vars+0x7B0)) angle=FastAddRotations(angle,F(vars,0x7B4));
+        if (!fast_dec_word_timer(vars+0x7B0)) angle=FastAddRotations(angle,F(vars,0x7B4));
         if (!I(vars,0x7B0) && I(vars,0x5D0)>60) {
             I(vars,0x7B0)=60;
             F(vars,0x7B4)=math_random_signed_float_range(90.0f,135.0f)*0.01745329424738884f;
@@ -124,7 +124,7 @@ states:
     }
     case 5:
         ComputeRegionRouteHeading(creature+0x10,vars+0x740,&angle2,vars+0x110,I(vars,0x790),0.0f,F(vars,0x7A4),vars+0x79C,vars+0x7A0);
-        if (!math_fast_float_d(vars+0x7B0)) angle2=FastAddRotations(angle2,F(vars,0x7B4));
+        if (!fast_dec_word_timer(vars+0x7B0)) angle2=FastAddRotations(angle2,F(vars,0x7B4));
         moby_move_to_target_temp_limits(creature,vars+0x740,1,angle2,F(vars,0x7AC),-1.0f);
         if (F(creature,0x18)<50.0f) moby_set_state(creature,1,0);
         if (!I(vars,0x7B0) && I(vars,0x5D0)>60) {
@@ -134,7 +134,7 @@ states:
         if (IsPointInCuboid(creature+0x10,I(vars,0x54C))) { moby_set_state(creature,6,-1); ANIM(creature,3,20); }
         break;
     case 4: {
-        if (I(vars,0x794)!=I(vars,0x798) && math_fast_float_d(vars+0x7A8)) {
+        if (I(vars,0x794)!=I(vars,0x798) && fast_dec_word_timer(vars+0x7A8)) {
             if (I(vars,0x798)>=6) {
                 if (!g_tourist_wait_counter && !g_item_enabled_flags[10]) {
                     g_item_enabled_flags[10]=1;
@@ -153,7 +153,7 @@ states:
             }
             break;
         }
-        if (U(creature,0x96)<2 || math_fast_float_d(vars+0x7BC)) {
+        if (U(creature,0x96)<2 || fast_dec_word_timer(vars+0x7BC)) {
             if ((u32)(I(vars,0x794)-1)<4 && (U(creature,0x96)<2 || math_random_int_below(2))) {
                 qcopy(vars+0x780,g_path_waypoint_table[I(vars+((u32)(I(vars,0x794)-1)<<2),0x530)].position);
             } else {
@@ -161,8 +161,8 @@ states:
                 if ((target->flags^1)&1) { qcopy(vars+0x780,target->position); F(vars,0x788)+=0.5f; }
                 else {
                     f32 randomYaw=math_random_angle();
-                    F(vars,0x780)=math_fast_sin_or_cos_a(randomYaw);
-                    F(vars,0x784)=math_fast_sin_or_cos_b(randomYaw);
+                    F(vars,0x780)=FastCos(randomYaw);
+                    F(vars,0x784)=FastSin(randomYaw);
                     I(vars,0x788)=0;
                     F(vars,0x788)+=math_random_float_range(F(vars,0x788),0.5f);
                     FastVecAdd(vars+0x780,vars+0x780,creature+0x10);
@@ -171,8 +171,8 @@ states:
             I(vars,0x7BC)=math_random_int_range(60,120);
         }
         FastVecSub(step,vars+0x780,creature+0x10);
-        yaw=mat_fast_helper_a(step[0],step[1]);
-        pitch=-mat_fast_helper_a(vec_length_xy(step),step[2]);
+        yaw=fast_arc_tan(step[0],step[1]);
+        pitch=-fast_arc_tan(vec_length_xy(step),step[2]);
         moby_step_at_own_position_factor(creature,yaw);
         F(vars,0x6A4)=F(vars,0x724)=pitch*0.5f;
         break;

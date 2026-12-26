@@ -17,14 +17,14 @@ extern int moby_count_group_not_in_state(int,int);
 extern float vec_distance_xy(void *,void *);
 extern int IsPointInCuboid(void *,int);
 extern void anim_start_blended(void *,int,int,int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *,void *,void *);
 extern int coll_test_point(void *,float,int,void *);
 extern int PlayMobySound(int,int,void *);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 /* Sliding gate: opens when the hero is near, slides and animates, and blows up when its linked child objects are destroyed or it hits something. */
 void gate_l00_update_pal(GateObject *moby)
 {
@@ -71,12 +71,12 @@ void gate_l00_update_pal(GateObject *moby)
     moby->state=12;
     qcopy(offset,moby->position);offset[2]+=1.0f;
     PlayMobySound(2,0,moby);
-    probe_a[0]=math_fast_sin_or_cos_a(moby->angle-1.5707964897155762f)*0.36f;
-    probe_a[1]=math_fast_sin_or_cos_b(moby->angle-1.5707964897155762f)*0.36f;probe_a[2]=0;
+    probe_a[0]=FastCos(moby->angle-1.5707964897155762f)*0.36f;
+    probe_a[1]=FastSin(moby->angle-1.5707964897155762f)*0.36f;probe_a[2]=0;
     SpawnExplosionEffects(moby,g_default_vector,offset,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris(moby,255,probe_a,3,6,3,6,255);
 
-    moby_mark_spawned(moby);return;
+    DeleteMoby(moby);return;
 }
                     }
                     moby->state=1;
@@ -91,21 +91,21 @@ void gate_l00_update_pal(GateObject *moby)
         if(moby->animation!=2)anim_start_blended(moby,2,0,0);
     }
     if(moby->state==2) {
-        offset[0]=math_fast_sin_or_cos_a(moby->angle-1.5707964897155762f)*0.36f;
-        offset[1]=math_fast_sin_or_cos_b(moby->angle-1.5707964897155762f)*0.36f;offset[2]=0;
+        offset[0]=FastCos(moby->angle-1.5707964897155762f)*0.36f;
+        offset[1]=FastSin(moby->angle-1.5707964897155762f)*0.36f;offset[2]=0;
         FastVecAdd(moby->position,moby->position,offset);
         qcopy(probe_a,moby->position);qcopy(probe_b,moby->position);qcopy(probe_c,moby->position);
         probe_a[2]+=0.75f;probe_b[2]+=0.75f;probe_c[2]+=0.75f;
-        offset[0]=math_fast_sin_or_cos_a(moby->angle)*0.8f;
-        offset[1]=math_fast_sin_or_cos_b(moby->angle)*0.8f;offset[2]=0;
-        offset[0]=math_fast_sin_or_cos_a(moby->angle+3.1415929794311523f)*0.8f;
-        offset[1]=math_fast_sin_or_cos_b(moby->angle+3.1415929794311523f)*0.8f;offset[2]=0;
+        offset[0]=FastCos(moby->angle)*0.8f;
+        offset[1]=FastSin(moby->angle)*0.8f;offset[2]=0;
+        offset[0]=FastCos(moby->angle+3.1415929794311523f)*0.8f;
+        offset[1]=FastSin(moby->angle+3.1415929794311523f)*0.8f;offset[2]=0;
         FastVecAdd(probe_b,probe_b,step_b);FastVecAdd(probe_c,probe_c,step_c);
         if(coll_test_point(probe_a,0.6f,0,moby) || coll_test_point(probe_b,0.68f,0,moby) || coll_test_point(probe_c,0.68f,0,moby)) {
             PlayMobySound(2,0,moby);
             SpawnExplosionEffects(moby,g_default_vector,probe_a,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
             {
-    moby_mark_spawned(moby);return;
+    DeleteMoby(moby);return;
 }
         }
     }
@@ -113,11 +113,11 @@ void gate_l00_update_pal(GateObject *moby)
     moby->state=12;
     qcopy(offset,moby->position);offset[2]+=1.0f;
     PlayMobySound(2,0,moby);
-    probe_a[0]=math_fast_sin_or_cos_a(moby->angle-1.5707964897155762f)*0.36f;
-    probe_a[1]=math_fast_sin_or_cos_b(moby->angle-1.5707964897155762f)*0.36f;probe_a[2]=0;
+    probe_a[0]=FastCos(moby->angle-1.5707964897155762f)*0.36f;
+    probe_a[1]=FastSin(moby->angle-1.5707964897155762f)*0.36f;probe_a[2]=0;
     SpawnExplosionEffects(moby,g_default_vector,offset,0,0,10,3,16,4,2,9,1,-1,15,0,9,-1,0,0x810001);
     part_spawn_masked_debris(moby,255,probe_a,3,6,3,6,255);
-    moby_mark_spawned(moby);return;
+    DeleteMoby(moby);return;
 closing:
     if(moby->state==3 && IsPointInCuboid(g_hero_position,ctx->close_volume)) {
         moby->state=4;

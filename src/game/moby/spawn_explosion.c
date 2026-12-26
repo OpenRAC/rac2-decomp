@@ -6,12 +6,12 @@ extern char *CreateMoby(int);
 extern void FastVecSub(void *, const void *, const void *);
 extern void vec_scale_to_length(void *, const void *, float);
 extern void FastVecCross(void *, const void *, const void *);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern int moby_transform_point_by_attachment(char *, char *, char *, char *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern void EmitExplosionParticles(char *, void *, void *, float);
 /* The camera: its position at 0x140 and the shake fields func_0032DD40 also sets. */
 typedef struct {
@@ -61,7 +61,7 @@ char *SpawnExplosion(EffectVector *position, int shake_camera, int puff_count, i
         FLOAT_AT(moby,0x1C)=1.0f;
         FastVecSub(&delta,&g_active_camera.position,moby+0x10);
         vec_scale_to_length(&delta,&delta,1.0f);
-        cam_compute_view_direction(moby+0x10,(char *)&radial,1);
+        gravity_get_up_direction(moby+0x10,(char *)&radial,1);
         qcopy(moby+0xC0,&delta);
         FastVecCross(moby+0xD0,moby+0xC0,&radial);
         vec_scale_to_length(moby+0xD0,moby+0xD0,1.0f);
@@ -85,7 +85,7 @@ char *SpawnExplosion(EffectVector *position, int shake_camera, int puff_count, i
         if (owner) moby_transform_point_by_attachment(moby,owner,moby+0x10,(char *)&attachment);
         qcopy(&sphere,moby+0x10);
         sphere.w=size*3.0f;
-        if (math_fast_helper_a(&sphere,128.0f)==1) {
+        if (fast_bsphere_check(&sphere,128.0f)==1) {
             pvars->visible=10;
             pvars->fade=0.1f;
             if (fast_vec_dist(position,&g_active_camera.position)<48.0f && shake_camera) {
@@ -97,7 +97,7 @@ char *SpawnExplosion(EffectVector *position, int shake_camera, int puff_count, i
             if (pvars->orient) {
                 FastVecSub(&direction,moby+0x10,&g_active_camera.position);
                 vec_scale_to_length(&direction,&direction,1.0f);
-                angle=1.5707963705062866f-math_fast_angle_helper(FastVecDot(&direction,&g_active_camera.forward));
+                angle=1.5707963705062866f-FastArcSin(FastVecDot(&direction,&g_active_camera.forward));
                 if (angle<0.45378565788269043f) pvars->orient=1;
                 else pvars->orient=0;
             }

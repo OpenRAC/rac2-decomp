@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -8,8 +9,8 @@ extern Particle *part_spawn_hero_relative(void *position, void *velocity, int co
                                           int follows_hero, float size);
 extern float g_explosion_l00_speed_min __attribute__((sda)); /* units per second */
 extern float g_explosion_l00_speed_max;
-extern float g_sparkle_hero_param_a __attribute__((sda)); /* the size of the first one */
-extern float g_sparkle_hero_param_b; /* and of the others */
+extern float g_sparkle_size_a __attribute__((sda)); /* the size of the first one */
+extern float g_sparkle_size_b; /* and of the others */
 extern int g_sparkle_color_a __attribute__((sda));
 extern int g_sparkle_color_b;
 /* How long they live, in frames: the least for the first one, then its most, and the least and most of the others. */
@@ -31,7 +32,7 @@ void part_spawn_camera_sparkles(void)
     FastVecAdd(center, center, (float *)g_camera_l00_position);
     life = math_random_int_range(g_sparkle_kind_min, g_sparkle_kind_ranges[0]);
     spin = math_random_int_below(255);
-    part_spawn_hero_relative(center, g_default_vector, g_sparkle_color_a, life, spin, 0, g_sparkle_hero_param_a);
+    part_spawn_hero_relative(center, g_default_vector, g_sparkle_color_a, life, spin, 0, g_sparkle_size_a);
     vec_random_direction(velocity, g_explosion_l00_speed_min * (1.0f / 60.0f),
                          g_explosion_l00_speed_max * (1.0f / 60.0f));
     while (i < g_sparkle_count) {
@@ -40,7 +41,7 @@ void part_spawn_camera_sparkles(void)
         FastVecAdd(position, position, center);
         life = math_random_int_range(g_sparkle_kind_ranges[1], g_sparkle_kind_ranges[2]);
         spin = math_random_int_below(255);
-        part_spawn_hero_relative(position, velocity, g_sparkle_color_b, life, spin, 0, g_sparkle_hero_param_b);
+        part_spawn_hero_relative(position, velocity, g_sparkle_color_b, life, spin, 0, g_sparkle_size_b);
     }
 }
 

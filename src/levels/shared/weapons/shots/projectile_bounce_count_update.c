@@ -3,14 +3,14 @@
 
 typedef int Quad __attribute__((mode(TI)));
 extern void FastVecAdd(void *, void *, void *);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecScale(void *, void *, float);
-extern void part_spawn_spark_puff(char *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void part_spawn_random_bubble(char *);
+extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern int math_fast_float_d(s32 *);
+extern int fast_dec_word_timer(s32 *);
 extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion(void *, void *, void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
@@ -43,9 +43,9 @@ void projectile_bounce_count_update(unsigned char *object)
     normal[2] = 1.0f;
     qcopy(previous, position);
     FastVecAdd(position, position, state);
-    cam_compute_view_direction(position, temporary, 0);
+    gravity_get_up_direction(position, temporary, 0);
     FastVecScale(temporary, temporary, 0.0003055555862374604f);
-    part_spawn_spark_puff((char *)object);
+    part_spawn_random_bubble((char *)object);
     *(void **)(collision + 0x10) = object;
     *(int *)(collision + 0x14) = 0x830000;
     if (*(int *)(state + 0x18) < 0x122)
@@ -53,7 +53,7 @@ void projectile_bounce_count_update(unsigned char *object)
     *(float *)(collision + 0x1c) = ((Camera *)((char *)g_item_l15_slot_table + g_bouncing_weapon_index * 0xe0))->radius;
     *(int *)(collision + 0x20) = 1;
     qcopy(collision, state);
-    vec_fast_normalize_helper(collision, collision, 1.0f);
+    vec_set_length_xy(collision, collision, 1.0f);
     collision[0x18] = 2;
     *(float *)(collision + 0xc) = 5627.9248046875f;
     *(short *)(collision + 0x1a) = *(unsigned short *)(object + 0xaa);
@@ -69,17 +69,17 @@ void projectile_bounce_count_update(unsigned char *object)
                 goto finished;
             *(unsigned char *)(object + 0xbc) = 1;
             qcopy(object + 0x10, &g_hit_l15_result.position);
-            vec_fast_normalize(delta, state, g_hit_l15_result.normal);
+            reflect_vector(delta, state, g_hit_l15_result.normal);
             vec_scale_to_length(delta, delta, 0.03333333507180214f);
             vec_scale_to_length(normal, g_hit_l15_result.normal, 1.0f);
         } else if (g_hit_l15_result.count > 0) {
             *(unsigned char *)(object + 0xbc) = 1;
             qcopy(position, &g_hit_l15_result.position);
-            vec_fast_normalize(delta, state, g_hit_l15_result.normal);
+            reflect_vector(delta, state, g_hit_l15_result.normal);
             vec_scale_to_length(delta, delta, 0.03333333507180214f);
             vec_scale_to_length(normal, g_hit_l15_result.normal, 1.0f);
         }
-    } else if (math_fast_float_d((s32 *)(state + 0x18))) {
+    } else if (fast_dec_word_timer((s32 *)(state + 0x18))) {
         *(unsigned char *)(object + 0xbc) = 1;
         FastVecAdd(delta, delta, state);
     }

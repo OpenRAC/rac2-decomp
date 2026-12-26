@@ -15,7 +15,7 @@ extern float ApproachValue(float *, float, float);
 extern void StepAngleTowardTarget(char *, int, float, float);
 extern float vec_distance_xy(char *, char *);
 extern float coll_probe_ground_height_below(void *, int, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_start_effect_from_entry(char *, float);
 extern int PlayMobySound(int, int, char *);
 
@@ -55,11 +55,11 @@ int UpdateBouncingMoby_pal(char *moby) {
         }
         link_index = *(int *)(vars + 0x230);
         linked = (Rec_42550 *)((link_index << 7) + (unsigned int)g_linked_moby_table);
-        value = mat_fast_helper_a(linked->f30 - *(float *)(self + 0x10), linked->f34 - *(float *)(self + 0x14));
+        value = fast_arc_tan(linked->f30 - *(float *)(self + 0x10), linked->f34 - *(float *)(self + 0x14));
         moby_start_effect_from_entry(self, value);
 
     } else {
-        moby_start_effect_from_entry(self, mat_fast_helper_a(
+        moby_start_effect_from_entry(self, fast_arc_tan(
             *(float *)(hero + 0x80) - *(float *)(self + 0x10),
             *(float *)(hero + 0x84) - *(float *)(self + 0x14)));
     }

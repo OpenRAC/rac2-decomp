@@ -4,7 +4,7 @@ typedef int TI128 __attribute__((mode(TI)));
 
 extern void *CreateMoby(int id);
 
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 
 extern float vec_length_xy(char *a);
 
@@ -32,10 +32,10 @@ char *moby_spawn_aimed_effect(char *object, char *direction, char *position, flo
         *(char **)(vars + 0x3C) = object;
         *(u32 *)(vars + 0x38) = 0xF0;
         *(float *)(vars + 0x40) = speed;
-        *(float *)(spawned + 0xF8) = mat_fast_helper_a(*(float *)direction, *(float *)(direction + 4));
+        *(float *)(spawned + 0xF8) = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
         length = vec_length_xy(direction);
         *(float *)(spawned + 0xF4) =
-            -mat_fast_helper_a(length, *(float *)(direction + 8));
+            -fast_arc_tan(length, *(float *)(direction + 8));
         *(char **)(vars + 0x48) =
             part_spawn_sized(spawned, -1, 0xF0208080, 0x60, 0.1f, 0.01f);
         func_002A0F48(spawned);

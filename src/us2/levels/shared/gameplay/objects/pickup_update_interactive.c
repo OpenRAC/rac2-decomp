@@ -62,7 +62,7 @@ extern void gfx_draw_ground_shadow(void *);
 extern float vec_distance_xy(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern int TryClaimNotice(int, int, int);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -97,7 +97,7 @@ void pickup_update_interactive_us2(unsigned char *object) {
         for (i = 0; g_launch_moby_list[i]; i++) {
             slot = g_launch_moby_list + i;
             if (*(short *)(g_launch_moby_list[i] + 0xAA) == key) {
-                shade = (int)(math_fast_sin_or_cos_a(IntToFloat((unsigned char)private[0xE] - 128) * 0.024543693f) * 50.0f) + 140;
+                shade = (int)(FastCos(IntToFloat((unsigned char)private[0xE] - 128) * 0.024543693f) * 50.0f) + 140;
                 *(unsigned int *)(*slot + 0x78) = shade | (shade << 8) | (shade << 16);
                 *(unsigned short *)(*slot + 0x34) |= 0x10;
                 break;

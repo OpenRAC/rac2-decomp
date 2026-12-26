@@ -4,21 +4,21 @@ typedef struct { float v[4][4]; int color[4]; float uv[4][2]; unsigned long gs[4
 typedef struct { int index; float scale; int mode; } EmitterGlowState;
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void VU1_addGSregister(u32, u64);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern void euler_to_matrix(void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void add_vectors(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern void draw_world_quad(void *, void *, int);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float math_fabs(float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int g_quad_init_arg __attribute__((sda));
 extern int g_blend_mode_c __attribute__((sda));
 extern int g_blend_mode_d __attribute__((sda));
@@ -27,7 +27,7 @@ extern int g_blend_mode_b __attribute__((sda));
 extern float g_quad_scale __attribute__((sda));
 extern float g_effect_slot_state __attribute__((sda));
 extern int g_quad_l05_color __attribute__((sda));
-extern struct { char pad[0x140]; float pos[4]; } g_hero_l05_state;
+extern struct { char pad[0x140]; float pos[4]; } g_camera_l05_state;
 extern int g_emitter_group_timers[][4], g_emitter_group_alphas[][4], g_emitter_group_fade_rates[][4];
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) VectorD2618;
 extern VectorD2618 g_emitter_group_positions[][4];
@@ -70,15 +70,15 @@ static inline float PositionAxisD2618(char *object, int axis)
 static inline void FaceCameraD2618(float *rotation, char *object)
 {
     float x, y;
-    x = g_hero_l05_state.pos[0] - *(float *)(object + 0x10);
-    y = g_hero_l05_state.pos[1] - PositionAxisD2618(object, 1);
+    x = g_camera_l05_state.pos[0] - *(float *)(object + 0x10);
+    y = g_camera_l05_state.pos[1] - PositionAxisD2618(object, 1);
     rotation[0] = RotationAxisD2618(object, 0);
     rotation[1] = RotationAxisD2618(object, 1);
     rotation[2] = RotationAxisD2618(object, 2);
     rotation[3] = 0;
-    rotation[2] = mat_fast_helper_a(x, y);
-    x = vec_distance_xy(object + 0x10, g_hero_l05_state.pos);
-    rotation[1] = -mat_fast_helper_a(x, g_hero_l05_state.pos[2] - PositionAxisD2618(object, 2));
+    rotation[2] = fast_arc_tan(x, y);
+    x = vec_distance_xy(object + 0x10, g_camera_l05_state.pos);
+    rotation[1] = -fast_arc_tan(x, g_camera_l05_state.pos[2] - PositionAxisD2618(object, 2));
 }
 
 /* Faces the camera, then draws four layers of a 128-quad mesh, a growing flash quad and, in mode 0,
@@ -103,7 +103,7 @@ void DrawAnimatedMeshAndGlowEffect(char *object)
         int group;
         for (group = 0; group < 4; group++) {
             inactive = 0;
-            if (math_fast_float_d(&g_emitter_group_timers[state->index][group]) ||
+            if (fast_dec_word_timer(&g_emitter_group_timers[state->index][group]) ||
                 !g_emitter_group_timers[state->index][group]) {
                 inactive = 1;
                 g_emitter_group_timers[state->index][group] = 0;
@@ -154,7 +154,7 @@ void DrawAnimatedMeshAndGlowEffect(char *object)
                     if (g_glow_l05_quad_uvs[ti][0] > 8.0f)
                         g_glow_l05_quad_uvs[ti][0] -= 8.0f;
                 }
-                if (fast_vec_dist(object + 0x10, g_hero_l05_state.pos) > 10.0f)
+                if (fast_vec_dist(object + 0x10, g_camera_l05_state.pos) > 10.0f)
                     draw_world_quad(&q, matrix, 0);
             }
         }
@@ -214,9 +214,9 @@ void DrawAnimatedMeshAndGlowEffect(char *object)
         FastVecScale(q.v[1], q.v[1], size[state->index] * state->scale);
         FastVecScale(q.v[2], q.v[2], size[state->index] * state->scale);
         FastVecScale(q.v[3], q.v[3], size[state->index] * state->scale);
-        matrix[12 + 2] = math_fast_sin_or_cos_b(-rotation[1]);
-        matrix[12 + 0] = math_fast_sin_or_cos_a(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
-        matrix[12 + 1] = -math_fast_sin_or_cos_b(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
+        matrix[12 + 2] = FastSin(-rotation[1]);
+        matrix[12 + 0] = FastCos(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
+        matrix[12 + 1] = -FastSin(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
         matrix[12 + 2] *= state->scale;
         matrix[12 + 0] *= state->scale;
         matrix[12 + 1] *= state->scale;
@@ -237,9 +237,9 @@ void DrawAnimatedMeshAndGlowEffect(char *object)
         FastVecScale(q.v[1], q.v[1], size[state->index] * state->scale);
         FastVecScale(q.v[2], q.v[2], size[state->index] * state->scale);
         FastVecScale(q.v[3], q.v[3], size[state->index] * state->scale);
-        matrix[12 + 2] = math_fast_sin_or_cos_b(-rotation[1]);
-        matrix[12 + 0] = math_fast_sin_or_cos_a(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
-        matrix[12 + 1] = -math_fast_sin_or_cos_b(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
+        matrix[12 + 2] = FastSin(-rotation[1]);
+        matrix[12 + 0] = FastCos(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
+        matrix[12 + 1] = -FastSin(-rotation[2]) * (1.0f - math_fabs(matrix[12 + 2]));
         matrix[12 + 2] *= state->scale * 2;
         matrix[12 + 0] *= state->scale * 2;
         matrix[12 + 1] *= state->scale * 2;
@@ -252,13 +252,13 @@ void DrawAnimatedMeshAndGlowEffect(char *object)
         angle_b[state->index] = fast_subtract_rotations(angle_b[state->index], 0.04654212296009064f);
         size[state->index] += 0.02f;
     }
-    if (math_fast_float_d(g_glow_effect_timers + state->index)) {
+    if (fast_dec_word_timer(g_glow_effect_timers + state->index)) {
         g_glow_effect_blends[state->index] -= 2;
         if (g_glow_effect_blends[state->index] < 0) {
             g_glow_effect_blends[state->index] = 0;
             g_spawned_effect_mobys[state->index] = 0;
             g_effect_slot_state -= 1.0f;
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     }

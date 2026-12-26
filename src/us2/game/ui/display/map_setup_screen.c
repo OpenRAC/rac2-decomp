@@ -31,7 +31,7 @@ extern int load_read_disc_with_pause(void *, int, int);
 extern int gfx_alloc_buffer_slot(void *, int, int, char *);
 extern int fast_decompress_us2(void *, void *);
 extern void *hud_alloc_mem(int, int, char *, int);
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 extern void map_decode_occlusion(char *, unsigned char *, int);
 extern void map_build_mask_bitmap(u8 *, u8 *, short *);
 
@@ -108,14 +108,14 @@ void map_setup_screen_us2(void)
         {
             int size = ((int *)scratch)[1] - ((int *)scratch)[0];
             g_map_overlay_state[0] = (int)hud_alloc_mem(size, 0, g_str_map_hud_alloc_name, 0x2F3);
-            mem_fast_helper_c((void *)g_map_overlay_state[0], scratch + ((int *)scratch)[0], size);
+            FastMemCopy((void *)g_map_overlay_state[0], scratch + ((int *)scratch)[0], size);
         }
         g_map_overlay_state[0] += 8;
         g_map_overlay_state[1] = g_map_overlay_state[0];
         {
             int size = ((int *)scratch)[2] - ((int *)scratch)[1];
             g_map_overlay_state[5] = (int)hud_alloc_mem(size, 0, g_str_map_hud_alloc_name, 0x304);
-            mem_fast_helper_c((void *)g_map_overlay_state[5], scratch + ((int *)scratch)[1], size);
+            FastMemCopy((void *)g_map_overlay_state[5], scratch + ((int *)scratch)[1], size);
         }
         g_map_overlay_state[2] = (int)hud_alloc_mem(0x1000, 0, g_str_map_hud_alloc_name, 0x30B);
         for (i = 0; i < 8; i++) {

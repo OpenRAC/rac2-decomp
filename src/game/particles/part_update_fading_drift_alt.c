@@ -3,6 +3,7 @@
  * of its screens. The functions stay together because they are one compiled object.
  */
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "structs/particles/color_changing.h"
 #include "structs/particles/growing_fading.h"
@@ -30,7 +31,7 @@ extern void Fbdd4a4aa_FUN_00282F20(void *out, void *vector, float length); /* ve
 extern float Fbdd4a4aa_FUN_00283CE0(int value); /* IntToFloat */
 extern int Fbdd4a4aa_FUN_00283CF0(float value); /* FloatToInt */
 extern float Fbdd4a4aa_FUN_00283B98(float a, float b); /* FastAddRotations */
-extern float Fbdd4a4aa_FUN_00283198(float angle); /* math_fast_sin_or_cos_b */
+extern float Fbdd4a4aa_FUN_00283198(float angle); /* FastSin */
 extern int Fbdd4a4aa_FUN_00283D38(u32 from, int to, float amount); /* FastTweenColor */
 extern float Fbdd4a4aa_FUN_002A89A8(void *position, int arg, float height); /* coll_probe_ground_height_below */
 extern void Fbdd4a4aa_FUN_002FE8D8(void *position, void *out); /* moby_get_facing_direction */
@@ -118,8 +119,8 @@ void part_update_orbiting(Particle *particle)
     particle->spin += orbit->spin_speed;
     orbit->angle = FastAddRotations(orbit->angle, orbit->angle_speed);
     particle->size += orbit->size_rate;
-    particle->position[0] = orbit->center->position[0] + orbit->radius * math_fast_sin_or_cos_a(orbit->angle);
-    particle->position[2] = orbit->center->position[2] + orbit->radius * math_fast_sin_or_cos_b(orbit->angle);
+    particle->position[0] = orbit->center->position[0] + orbit->radius * FastCos(orbit->angle);
+    particle->position[2] = orbit->center->position[2] + orbit->radius * FastSin(orbit->angle);
     angle_left = FastDiffRots(orbit->angle, orbit->center->end_angle);
     if (angle_left < math_fabs(orbit->angle_speed + orbit->angle_speed)) {
         part_kill(particle);
@@ -393,8 +394,8 @@ void path_sample_position(LevelPath *path, int loop, float *out, float *angles, 
         FastVecSub(dir12, point2, point1);
         lerp_vector(direction, dir01, dir12, t);
     }
-    angles[1] = -mat_fast_helper_a(vec_length_xy(direction), direction[2]);
-    angles[2] = mat_fast_helper_a(direction[0], direction[1]);
+    angles[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
+    angles[2] = fast_arc_tan(direction[0], direction[1]);
     angles[3] = point0[3] * (1.0f - t) + point1[3] * t;
 }
 

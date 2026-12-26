@@ -74,7 +74,7 @@ struct Actor {
 };
 typedef struct { u8 prefix[0x160]; float amount; int reserved164; int kind; int detail; } EffectTuning;
 extern u8 g_camera_l02_position[];
-extern u8 g_hero_effect_state[];
+extern u8 g_camera_l02_state[];
 extern int g_one_shot_flag;
 typedef struct { u8 prefix[0x229C]; int motion; u8 reserved22A0[0x1FC]; Actor *damage; } ResidentView;
 extern u8 g_hero_state[];
@@ -86,7 +86,7 @@ extern float g_zero_l02_vector[4] MACRO_ADDR;
 extern u8 g_sound_state[];
 extern float vec_distance_xy(void *, void *);
 extern float fast_vec_dist(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float moby_get_anim_value(Actor *);
 extern int flag_set_first_pending(Actor *);
 extern void anim_start_blended_pal(Actor *, int, int, int);
@@ -120,7 +120,7 @@ extern void boss_spawn_joint_sparks_pal(Actor *);
 extern float IntToFloat(int);
 extern char *part_spawn_flying_fragment_pal(Actor *, int, void *, void *, int, int, void *, void *, void *, float);
 extern void part_spawn_green_glitter_pal(Actor *, void *);
-extern void moby_mark_spawned(Actor *);
+extern void DeleteMoby(Actor *);
 extern int snd_play_from_class_bank(int, int, Actor *, int);
 extern void *SpawnExplosion_pal(void *, int, int, float, int, int, int, int, int, float, int, int, int, void *);
 extern void moby_transform_joint_to_world(Actor *, int, void *);
@@ -149,7 +149,7 @@ void brawler_legs_update_pal(Actor *self)
         qcopy(target, state->target->position);
     }
     distance = vec_distance_xy(self->position, target);
-    yaw = mat_fast_helper_a(target[0] - self->position[0], target[1] - self->position[1]);
+    yaw = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     frame = moby_get_anim_value(self);
     damage_kind = 0;
     if (((ResidentView *)g_hero_state)->damage) {
@@ -222,9 +222,9 @@ void brawler_legs_update_pal(Actor *self)
                 PlayMobySound(0, 0, self);
             }
             if (self->x60 & 2) {
-                ((EffectTuning *)g_hero_effect_state)->amount = 0.35f;
-                ((EffectTuning *)g_hero_effect_state)->kind = 21;
-                ((EffectTuning *)g_hero_effect_state)->detail = 0;
+                ((EffectTuning *)g_camera_l02_state)->amount = 0.35f;
+                ((EffectTuning *)g_camera_l02_state)->kind = 21;
+                ((EffectTuning *)g_camera_l02_state)->detail = 0;
                 vec_clear_128(&state->xF0);
                 if (self->anim) {
                     anim_start_blended_pal(self, 0, 0, 0);
@@ -524,7 +524,7 @@ void brawler_legs_update_pal(Actor *self)
                 part_spawn_flying_fragment_pal(self->state->launcher, 0xA4C, self->state->launcher->position, self->state->launcher->rot, 250, 0, direction,
                         g_zero_l02_vector, g_zero_l02_vector, 0.002f);
                 part_spawn_green_glitter_pal(self, g_zero_l02_vector);
-                moby_mark_spawned(self->state->launcher);
+                DeleteMoby(self->state->launcher);
                 self->state->launcher = 0;
                 snd_play_from_class_bank(5, 0, self, 0xA44);
             }

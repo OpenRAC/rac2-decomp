@@ -6,7 +6,7 @@
 
 extern int FloatToInt(float);
 extern void moby_store_ground_height(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float coll_point_depth_in_volumes(void *, int, int, int, int);
 extern float path_l01_compute_segment_lengths(void *);
 extern void anim_start_blended(void *, int, int, int);
@@ -175,7 +175,7 @@ void herd_animal_init_pal(InitObject *object)
                 unsigned short object_flag = object->unk_B2;
                 bits = (u8)g_moby_nibble_table[((short)object_flag >> 1) + (g_current_map_index << 10)];
                 if ((object_flag & 1) ? (bits >> 4) & 7 : bits & 7) {
-                    moby_mark_spawned(object);
+                    DeleteMoby(object);
                     return;
                 }
             }

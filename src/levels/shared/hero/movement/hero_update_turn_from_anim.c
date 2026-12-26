@@ -3,7 +3,7 @@ extern u8 g_hero_state_byte_view[];
 extern int FastDecTimer(char *);
 typedef int AnimQuad __attribute__((mode(TI)));
 typedef struct { u8 pad[0x158]; float value; u8 gap[0x370-0x15c]; AnimQuad vector; } AnimBase;
-extern AnimBase g_scalar_transition_state;
+extern AnimBase g_camera_l00_state;
 extern void hero_steer_heading(int, float, float, float);
 /* Copies the hero turning values from the animation data and slows the turn depending on which way the hero is leaning. */
 void hero_update_turn_from_anim(void)
@@ -27,7 +27,7 @@ void hero_update_turn_from_anim(void)
     }
     {
         u8 *hero_block=g_hero_state_byte_view;
-        AnimBase *anim=&g_scalar_transition_state;
+        AnimBase *anim=&g_camera_l00_state;
         *(float *)(hero_block+0x1a0)=anim->value;
         *(float *)(hero_block+0x1b4)*=factor;
         qcopy_nc(hero_block+0x190,&anim->vector);

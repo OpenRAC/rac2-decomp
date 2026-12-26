@@ -3,7 +3,7 @@
 #include "common.h"
 
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern int func_001163B0(void);
 
 extern int g_current_map_index __attribute__((sda));
@@ -12,7 +12,7 @@ extern void moby_set_state(char *, int, int);
 
 /* revives the round a moby belongs to and drops what it was carrying */
 extern void STUB_printf(void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int coll_point_inside_region(void *, int);
 extern void FadeToBlack(int);
 extern void hero_reset_position_and_direction_pal(void *, void *, int, int);
@@ -59,7 +59,7 @@ void activation_trigger_update_pal(char *moby)
             STUB_printf(g_str_activation_trigger_no_scene_chunk, *(short *)(moby + 0xB2));
         if (*(unsigned char *)(moby + 0xB0) != 255) {
             if (g_moby_group_flags[*(unsigned char *)(moby + 0xB0) + (g_current_map_index << 4)] & 128) {
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 break;
             }
         } else
@@ -123,14 +123,14 @@ void activation_trigger_update_pal(char *moby)
         SetHeroMoveState_pal(0, 1);
         script_queue_keyed_request(*(int *)(vars + 0x14), *(int *)(vars + 0x10));
         MemcardSave(0, -1);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }
 
 extern void moby_set_state(char *, int, int);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
 typedef struct {

@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 #define PART_COUNT 15
@@ -71,8 +72,8 @@ int part_spawn_damage_debris(Moby *moby, DamageThresholds *damage, DamageHealth 
                                                * 0.017453294f /* to radians */,
                                                g_active_camera.angle);
                 throw_speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f /* 1 / 60 */;
-                velocity[0] = math_fast_sin_or_cos_a(throw_angle) * throw_speed;
-                velocity[1] = math_fast_sin_or_cos_b(throw_angle) * throw_speed;
+                velocity[0] = FastCos(throw_angle) * throw_speed;
+                velocity[1] = FastSin(throw_angle) * throw_speed;
                 velocity[2] = 0;
                 velocity[2] = math_random_float_range(5.0f, 8.0f) * 0.016666668f;
                 debris = cam_moby_create(moby, 1, moby->oclass, i, moby->position, moby->rot, velocity, 255,

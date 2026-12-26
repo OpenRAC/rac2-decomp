@@ -7,7 +7,7 @@ extern u8 g_spark_piece_params_b[8] __attribute__((sda));
 extern u8 g_spark_piece_params_c[8] __attribute__((sda));
 extern void *part_spawn_object_following_effect(void *,void *,s32,s32,s32,s32,s32,s32,f32,f32);
 extern void moby_set_state(void *,s32,s32);
-extern void *part_find_owned_effect_slot(void *,s32,s32);
+extern void *moby_get_hit(void *,s32,s32);
 extern void part_explode_object_into_pieces(void *,void *,void *,void *,s32,s32,s32,s32,s32,s32,s32);
 extern void part_spawn_scaled_bolts(void *,s32,f32);
 extern void moby_compute_local_point(void *,void *,f32,f32,f32);
@@ -15,7 +15,7 @@ extern char *SpawnExplosion(void *,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,f
 extern void SpawnExplosionEffects(void *,void *,void *,f32,f32,s32,s32,s32,f32,f32,f32,f32,s32,f32,s32,s32,s32,s32,s32);
 extern void matrix_mul_vec3(void *,void *,void *);
 extern void SpawnTintedEffects(void *,void *,f32,s32,s32,void *,f32,u32,s32,f32,f32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 /* Waits for a hit, then bursts into sparks and sound and removes itself or stays in a final state. */
 void spark_l01_burst_update(void *moby_arg) {
     BurstVec offset, tmp, up;
@@ -33,7 +33,7 @@ void spark_l01_burst_update(void *moby_arg) {
         moby_set_state(obj,1,-1);
         break;
     case 1:
-        if(part_find_owned_effect_slot(obj,0x4010000,0) && !*(s32 *)state) moby_set_state(obj,2,-1);
+        if(moby_get_hit(obj,0x4010000,0) && !*(s32 *)state) moby_set_state(obj,2,-1);
         obj[0xA8]=255;
         break;
     case 2:
@@ -53,7 +53,7 @@ void spark_l01_burst_update(void *moby_arg) {
         if(g_spark_burst_flag_bit>=0) {
             *(u16 *)(obj+0x7C)=(1<<g_spark_burst_flag_bit)|0x8000;
             moby_set_state(obj,3,-1);
-        } else moby_mark_spawned(obj);
+        } else DeleteMoby(obj);
         break;
     }
 }

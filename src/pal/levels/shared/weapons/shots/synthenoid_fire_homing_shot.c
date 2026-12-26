@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_float_timer(void *);
 extern int g_frame_l00_counter __attribute__((sda));
 extern float g_homing_param __attribute__((sda));
 extern float g_homing_yaw_degrees __attribute__((sda));
@@ -49,7 +49,7 @@ void synthenoid_fire_homing_shot_pal(char *self, State *state)
     float dot;
     char *entry;
 
-    if (!vec_fast_helper_b(&state->cooldown) || g_frame_l00_counter % 4 != state->slot)
+    if (!fast_dec_float_timer(&state->cooldown) || g_frame_l00_counter % 4 != state->slot)
         return;
     moby_transform_joint_to_world(self, 1, pos);
     state->phase ^= 1;

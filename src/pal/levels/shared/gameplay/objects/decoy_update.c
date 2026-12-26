@@ -17,7 +17,7 @@ extern Vector g_hero_l00_velocity;
 extern u16 g_decoy_moby_index_list[] MACRO_ADDR;
 extern void anim_start_blended_pal(char *, int, int, int), moby_get_facing_direction(void *, float *);
 extern void vec_scale_to_length(void *, void *, float), FastVecCross(void *, void *, void *);
-extern float FastVecDot(void *, void *), math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float);
+extern float FastVecDot(void *, void *), FastSin(float), FastCos(float);
 extern void FastVecScale(void *, void *, float), quaternion_to_rotation_basis(void *, void *), multiply_matrix3x3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *), part_steer_effect_direction(int, void *, void *), vec_add_object_direction_scaled(void *, float *, float);
 extern void vec_transform_or_copy(void *, void *), shop_trigger_current_state_effect(int, int);
@@ -26,7 +26,7 @@ extern void vec_add_random_offset(float *, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern float math_random_float_range(float, float);
-extern void moby_spring_away_from_player(char *), moby_apply_hit_damage_pal(char *), table_clear_entry_flag(int), RemoveMobyFromIndexList(int, u16 *), moby_mark_spawned(void *);
+extern void moby_spring_away_from_player(char *), moby_apply_hit_damage_pal(char *), table_clear_entry_flag(int), RemoveMobyFromIndexList(int, u16 *), DeleteMoby(void *);
 extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(float *, float *), euler_rotation_basis(void *, void *);
 extern int moby_transform_point_and_rotation_by_parent(int, int, void *, void *, void *, void *);
 
@@ -61,8 +61,8 @@ void decoy_update_pal(char *actor) {
         vec_scale_to_length(&scratch.forward, actor + 0xE0, 1.0f);
         FastVecCross(&scratch.axis, &scratch.forward, &scratch.desired);
         half_angle = FastVecDot(&scratch.forward, &scratch.desired) * 0.5f;
-        FastVecScale(&scratch.quaternion, &scratch.axis, math_fast_sin_or_cos_b(half_angle));
-        scratch.quaternion.f[3] = math_fast_sin_or_cos_a(half_angle);
+        FastVecScale(&scratch.quaternion, &scratch.axis, FastSin(half_angle));
+        scratch.quaternion.f[3] = FastCos(half_angle);
         quaternion_to_rotation_basis(&scratch.quaternion, scratch.rotation);
         multiply_matrix3x3(actor + 0xC0, scratch.rotation, actor + 0xC0);
         qcopy(&scratch.oldPosition, (actor + 0x10));
@@ -100,8 +100,8 @@ void decoy_update_pal(char *actor) {
             vec_scale_to_length(&scratch.forward, actor + 0xE0, 1);
             FastVecCross(&scratch.axis, &scratch.forward, &scratch.desired);
             half_angle = FastVecDot(&scratch.forward, &scratch.desired) * 0.5f;
-            FastVecScale(&scratch.quaternion, &scratch.axis, math_fast_sin_or_cos_b(half_angle));
-            scratch.quaternion.f[3] = math_fast_sin_or_cos_a(half_angle);
+            FastVecScale(&scratch.quaternion, &scratch.axis, FastSin(half_angle));
+            scratch.quaternion.f[3] = FastCos(half_angle);
             quaternion_to_rotation_basis(&scratch.quaternion, scratch.rotation);
             multiply_matrix3x3(actor + 0xC0, scratch.rotation, actor + 0xC0);
             actor[0x20] = collision;
@@ -136,7 +136,7 @@ response_done:
     case 6:
         table_clear_entry_flag(*(int *)(state + 0x20));
         if (!*(int *)(state + 0x40)) RemoveMobyFromIndexList((int)actor, g_decoy_moby_index_list);
-        moby_mark_spawned(actor);
+        DeleteMoby(actor);
         return;
     }
     if ((u32)(((u8 *)actor)[0x20] - 2) < 3 && *(char **)(state + 0x38)) {

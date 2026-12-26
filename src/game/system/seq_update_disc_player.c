@@ -48,7 +48,7 @@ extern int g_level_sequence_state __attribute__((sda));
 extern int request_end_slot(int, int);
 extern void table_set_slot_values(int, int, int, int, int, int, int, int, int, int, unsigned);
 extern int load_start_disc_read(int, int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void load_relocate_data_table_offsets(void);
 extern int data_advance_to_next_item_group(void);
 extern int data_query_shared_block(void);
@@ -111,7 +111,7 @@ void seq_update_disc_player(void)
     case 1:
         if (g_sequence_active_flag)
             break;
-        if (math_fast_float_d(&g_disc_player_seq_state.timer)) {
+        if (fast_dec_word_timer(&g_disc_player_seq_state.timer)) {
             load_relocate_data_table_offsets();
             g_disc_player_seq_state.state = 2;
         }

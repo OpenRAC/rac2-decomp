@@ -315,12 +315,12 @@ float MobySpringTurn(struct family_27f9_object *moby,
     return heading;
 }
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 /* Turns an object toward a target position using the spring turning function. */
 float moby_turn_toward_position(struct family_27f9_object *object, float *target, float *value,
                    float speed, float damping, float limit)
 {
-    float angle = mat_fast_helper_a(target[4] - ((float *)object)[4],
+    float angle = fast_arc_tan(target[4] - ((float *)object)[4],
                                target[5] - ((float *)object)[5]);
     return MobySpringTurn(object, value, angle, speed, damping, limit);
 }
@@ -431,7 +431,7 @@ found:
 
 
 /* Subtracts from the top byte of a packed number, stopping at 0, and says whether it reached 0. */
-int moby_decrement_top_byte(int *packed, int amount) {
+int color_decrease_alpha(int *packed, int amount) {
     int word = *packed;
     int count = (word >> 24) - amount;
     if (count < 0) count = 0;
@@ -581,7 +581,7 @@ extern HeightPlane g_height_plane __attribute__((sda));
 extern int SampleSurfaceHeightMap(float *, float, float, float);
 extern float math_fabs(float);
 extern float vec_distance_xy(void *, void *);
-extern void vec_copy_helper_a(void *);
+extern void set_vector_unit_z(void *);
 
 /* Finds the ground height at a position, using the level floor or a special flat area. */
 float coll_get_ground_height_at_position(float *position, void *direction)
@@ -595,11 +595,11 @@ float coll_get_ground_height_at_position(float *position, void *direction)
     if (g_height_plane_active != 0 && math_fabs(position[2] - g_height_plane.height) < 0.5f &&
         vec_distance_xy(position, &g_height_plane) < g_height_plane.radius) {
         if (direction != 0)
-            vec_copy_helper_a(direction);
+            set_vector_unit_z(direction);
         return g_height_plane.height;
     }
     if (direction != 0)
-        vec_copy_helper_a(direction);
+        set_vector_unit_z(direction);
     return position[2];
 }
 
@@ -680,7 +680,7 @@ void moby_run_ground_check(void *object) {
 extern int FastTweenColor(int, int, float);
 
 /* Calls another function with two values and an amount and returns its result. */
-int moby_forward_two_values_and_amount(int first, int second, float amount) {
+int color_tween(int first, int second, float amount) {
     return FastTweenColor(first, second, amount);
 }
 

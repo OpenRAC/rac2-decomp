@@ -66,7 +66,7 @@ extern void FastVecCross(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern void math_compute_aim_direction(void *, void *, float, float, float);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float), math_random_angle(void);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern TargetState *moby_get_private_value_0(void *);
 extern int FloatToInt(float);
 extern int CollLine(void *, void *, int, void *, int);
@@ -164,7 +164,7 @@ SpawnObject *projectile_spawn_targeted(SpawnObject *owner, char *pos, SpawnObjec
 
         if (g_hero_locked_flag[0]) {
             float projection;
-            cam_compute_view_direction(projectile->position, w, 1);
+            gravity_get_up_direction(projectile->position, w, 1);
             projection = FastVecDot(w, data->basis);
             FastVecScale(tmp, w, projection);
             FastVecSub(data->basis, data->basis, tmp);

@@ -31,7 +31,7 @@ extern char g_str_hud_map_index_format[] MACRO_ADDR;
 extern void *table_find_by_id(void *, s32);
 /* (sprite, color, x, y, scale, alpha, angle) */
 extern void gfx_draw_scaled_object_two_axes(void *, u32, f32, f32, f32, f32, f32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern f32 IntToFloat(s32);
 extern int GetIconFrame(s32, s32);
 extern void hud_draw_sprite_gradient(void *, s32, s32, s32, s32, Block *);
@@ -97,7 +97,7 @@ void hud_draw_fading_icon_pairs(s32 first, s32 second, s32 third, s32 fourth)
         HUD_SPRITE(0xBE, 0x55F0C070, g_hud_icon_pair_x, g_hud_icon_pair_y, -1.0f, 1.0f, 0.0f);
     }
     if (second && g_mission_last_map_index < g_current_map_index[3]) {
-        if (math_fast_float_d(state + 0x30) == 0) {
+        if (fast_dec_word_timer(state + 0x30) == 0) {
             if (*(s32 *)(state + 0x30) >= 291) {
                 fade = IntToFloat(300 - *(s32 *)(state + 0x30)) * 0.1f;
                 if (fade > 1.0f)

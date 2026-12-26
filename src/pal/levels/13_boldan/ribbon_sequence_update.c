@@ -19,18 +19,18 @@ typedef struct {
 } Effect;
 extern u8 g_sound_state[];
 extern void STUB_printf(char *, ...);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern int math_random_int_below(int);
 extern float FastAddRotations(float, float);
 extern int FloatToInt(float);
 extern float square_root(float);
 extern float fast_vec_dist(void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern void gfx_add_draw_callback_third(void *, void *);
 extern void gfx_draw_ripple_grid_pal(void);
 extern int snd_is_voice_playing_for_owner(void *, int);
 extern int PlayMobySound(int, int, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void snd_stop_voice(int);
 typedef struct {
     float radius;
@@ -68,14 +68,14 @@ void ribbon_sequence_update_pal(char *obj) {
     if (data->valid == -1) {
         STUB_printf(g_str_ribbon_error_a);
         STUB_printf(g_str_ribbon_error_b, *(short *)(obj + 0xB2));
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
     }
     switch (moby->state) {
     case 0: {
         int i, j, k;
         float angle;
         if (g_current_map_index == 10 && g_screen_mode_flag == 1) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             break;
         }
         buffer.seq = g_ribbon_sequence;
@@ -106,7 +106,7 @@ void ribbon_sequence_update_pal(char *obj) {
         sphere[2] += half_height;
         sphere[3] = square_root(half_height * half_height + radius * radius);
         if (fast_vec_dist(obj + 0x10, g_hero_l06_position) < 80.0f) {
-            if ((float)math_fast_helper_a(sphere, 80.0f) >= 0.0f)
+            if ((float)fast_bsphere_check(sphere, 80.0f) >= 0.0f)
                 gfx_add_draw_callback_third(gfx_draw_ripple_grid_pal, obj);
         }
         if (!snd_is_voice_playing_for_owner(obj, data->effect))
@@ -116,7 +116,7 @@ void ribbon_sequence_update_pal(char *obj) {
     case 2: {
         int i;
         float radius, half_height;
-        math_fast_float_d(&data->timer);
+        fast_dec_word_timer(&data->timer);
         i = data->effect;
         if (i != -1) {
             Effect *voice = (Effect *)(g_sound_state + i * 0x70);
@@ -130,7 +130,7 @@ void ribbon_sequence_update_pal(char *obj) {
         buffer.f[2] += half_height;
         buffer.f[3] = square_root(half_height * half_height + radius * radius);
         if (fast_vec_dist(obj + 0x10, g_hero_l06_position) < 80.0f &&
-            (float)math_fast_helper_a(&buffer, 80.0f) >= 0.0f)
+            (float)fast_bsphere_check(&buffer, 80.0f) >= 0.0f)
             gfx_add_draw_callback_third(gfx_draw_ripple_grid_pal, obj);
         break;
     }

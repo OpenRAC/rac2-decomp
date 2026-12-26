@@ -92,13 +92,13 @@ struct JobObject {
 extern s32 FloatToInt(float);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
 extern void matrix_from_basis_rows(void *, void *);
-extern void cam_compute_view_direction(void *, void *, s32);
+extern void gravity_get_up_direction(void *, void *, s32);
 extern s32 arena_is_point_in_inner_zone(s32, void *);
 extern void moby_set_state(void *, s32, s32);
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern s32 g_enemy_ai_frozen;
 
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
@@ -149,7 +149,7 @@ void turret_enemy_update_b_pal(char *object)
     }
     if (*(s16 *)(state + 0x2D8) == 0 && *(u8 *)(object + 0x20) != 0xC && g_enemy_ai_frozen == 0) {
         *(u16 *)(object + 0x34) |= 0x400;
-        if (*(u8 *)(object + 0x31) != 0 && fast_vec_dist(object + 0x10, g_hero_l11_position) < 24.0f) {
+        if (*(u8 *)(object + 0x31) != 0 && fast_vec_dist(object + 0x10, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
             *(u8 *)(object + 0x6F) = 0x16;
         }
@@ -166,7 +166,7 @@ void turret_enemy_update_b_pal(char *object)
     transform_vector(aim, aim, matrix);
     FastVecAdd(aim, aim, matrix + 12);
     if (*(u8 *)(object + 0x20) >= 3) {
-        hit = (char *)part_find_owned_effect_slot(object, 0x10000, 1);
+        hit = (char *)moby_get_hit(object, 0x10000, 1);
         if (hit != 0) {
             source = *(char **)(hit + 0x20);
             if (source != 0 && *(u8 *)(object + 0x31) == 0) {
@@ -183,7 +183,7 @@ void turret_enemy_update_b_pal(char *object)
             char *pos;
             matrix_from_basis_rows(state + 0x230, object + 0xC0);
             pos = object + 0x10;
-            cam_compute_view_direction(pos, state + 0x260, 0);
+            gravity_get_up_direction(pos, state + 0x260, 0);
             if (arena_is_point_in_inner_zone(*(s32 *)(object + 0xB8), pos) == 0) {
                 *(s32 *)(state + 0x20) = 0;
                 moby_set_state(object, 0xC, 4);

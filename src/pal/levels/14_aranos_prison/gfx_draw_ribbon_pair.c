@@ -15,7 +15,7 @@ extern int g_searchlight_period SDATA(D_L14_001B17C0);
 extern float g_searchlight_level_scale SDATA(D_L14_001B17C4);
 extern float g_searchlight_level_offset SDATA(D_L14_001B17C8);
 extern float g_searchlight_approach_rate SDATA(D_L14_001B17D0);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 /* A prison searchlight: waits for the alarm, sweeps while it lasts, then fades out. */
 /* Resets the moby's scale when its model says so, then lets it fall or die. */
 extern float g_ribbon_l14_uv_scroll __attribute__((sda));
@@ -46,7 +46,7 @@ void gfx_draw_ribbon_pair_pal(char *moby) {
         g_ribbon_fade_start, g_ribbon_fade_end, g_ribbon_fade_rate);
 }
 
-extern float math_fast_sin_or_cos_b(float a);
+extern float FastSin(float a);
 extern int FastTweenColor(int a, int b, float c);
 
 /* Steps the owner's state block, then blends the two colours its state asks for. */

@@ -35,7 +35,7 @@ extern void func_488200(void *);
 
 extern u32 g_arena_script_flags[1];
 
-extern u8 g_hero_l11_position[];
+extern u8 g_camera_l11_position[];
 
 extern u8 *g_moby_l11_table[3] __attribute__((sda));
 
@@ -191,9 +191,9 @@ extern f32 g_arena_fighter_velocity_scale __attribute__((sda));
 
 extern float FastAddRotations(float, float);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern float math_random_float_range(float, float);
 
@@ -231,7 +231,7 @@ void arena_update_intro_script(u8 *obj) {
     s32 objState;
 
     g_arena_script_flags[0] = 1;
-    if (func_282E48(g_hero_l11_position, &g_arena_intro_script_handle_a) < 0.01f) {
+    if (func_282E48(g_camera_l11_position, &g_arena_intro_script_handle_a) < 0.01f) {
         objState = obj[0x20];
         if (objState == 4) {
             func_32C9E0(obj, 7, -1);
@@ -254,9 +254,9 @@ s32 arena_place_and_start_fighter(u8 *object, u8 *fighter) {
 
     value = FastAddRotations(*(f32 *)(state + 0x19C), turnStep);
     *(f32 *)(state + 0x19C) = value;
-    value = math_fast_sin_or_cos_a(value);
+    value = FastCos(value);
     *(f32 *)(fighter + 0x10) = g_arena_fighter_velocity_scale * value;
-    value = math_fast_sin_or_cos_b(*(f32 *)(state + 0x19C));
+    value = FastSin(*(f32 *)(state + 0x19C));
     *(f32 *)(fighter + 0x14) = g_arena_fighter_velocity_scale * value;
     FastVecAdd(fighter + 0x10, fighter + 0x10, arena_get_center_point(object));
     *(f32 *)(fighter + 0x18) = math_random_float_range(g_arena_fighter_param_min, g_arena_fighter_param_max);

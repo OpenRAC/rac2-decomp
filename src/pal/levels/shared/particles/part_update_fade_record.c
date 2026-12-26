@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern void part_kill(char *);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern void vec_transform_or_copy(char *, char *);
 
 /* Frees the particle record when it is finished, otherwise moves it and fades it (PAL: fade over 5 frames). */
@@ -11,7 +11,7 @@ void part_update_fade_record_pal(u8 *object)
     u8 *rec = object;
     u8 *extra = object + 0x20;
 
-    if (math_fast_float_d((char *)extra) != 0) {
+    if (fast_dec_word_timer((char *)extra) != 0) {
         part_kill((char *)rec);
         return;
     }

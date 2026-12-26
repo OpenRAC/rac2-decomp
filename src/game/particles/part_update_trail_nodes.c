@@ -1,3 +1,4 @@
+#include "names.h"
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -32,7 +33,7 @@ typedef struct {
 } HeroState;
 
 /* FastDecTimer for a 32-bit timer. */
-extern s32 math_fast_float_d(void *timer);
+extern s32 fast_dec_word_timer(void *timer);
 extern void moby_get_facing_direction(void *position, void *out);
 extern HeroState g_hero_state;
 
@@ -68,7 +69,7 @@ void part_update_trail_nodes(Moby *owner)
             FastVecScale(drift, drift, -0.0009f);
             FastVecAdd(velocity, velocity, drift);
             /* When its time is over the node is free again, but only once it cannot be seen. */
-            if (math_fast_float_d(timer)) {
+            if (fast_dec_word_timer(timer)) {
                 if (node->alpha > 0) {
                     node->alpha--;
                 } else {

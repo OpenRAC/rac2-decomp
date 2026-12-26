@@ -11,7 +11,7 @@ extern int IsPointInCuboid(void *, int);
 extern char g_hero_position[];
 extern char g_hero_prev_position[];
 extern float vec_distance_xy(void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void FastVecScale(float, void *, void *);
 
@@ -36,7 +36,7 @@ void secret_door_update_pal(u8 *moby)
                    (IsPointInCuboid(g_hero_prev_position, vars[1]) && vars[0xB] != 0)) {
             vars[8] = 0x32;
         }
-        if (math_fast_float_d((u8 *)vars + 0x20))
+        if (fast_dec_word_timer((u8 *)vars + 0x20))
             math_step_value_toward_target((u8 *)vars + 0x24, (u8 *)vars + 0x28, 0.0f, 0.00080000004f, 0.00080000004f, 0.080000006f);
         else
             math_step_value_toward_target((u8 *)vars + 0x24, (u8 *)vars + 0x28, 1.0f, 0.00080000004f, 0.00080000004f, 0.080000006f);

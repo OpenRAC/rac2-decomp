@@ -36,10 +36,10 @@ extern struct Table2 Fee2b87d1_D_00152CD0;
 /* Clears the whole chunk table and marks its slots as unused. */
 void level_clear_chunk_table_pal(void)
 {
-    extern void mem_clear(unsigned int *, unsigned int, int);
+    extern void FastMemSet(unsigned int *, unsigned int, int);
     struct Table2 *table = &Fee2b87d1_D_00152CD0;
     int i;
-    mem_clear((unsigned int *)table, 0, 0x35840);
+    FastMemSet((unsigned int *)table, 0, 0x35840);
     *(short *)((char *)table + 0x14) = -1;
     for (i = 2; i >= 0; --i)
         table->slots[i] = -1;

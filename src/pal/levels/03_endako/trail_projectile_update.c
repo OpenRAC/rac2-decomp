@@ -23,13 +23,13 @@ extern void *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, fl
 extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_spark_burst_3_pal(void *, int, int);
 extern void moby_set_state(void *, int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void StepAngleTowardTarget(void *, int, float, float);
 extern float ApproachValue(void *, float, float);
 extern float FastAddRotations(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Advances the trail, resolves a collision, then settles and fades the object. */
 void trail_l03_l03_projectile_update_pal(char *obj)
@@ -65,13 +65,13 @@ void trail_l03_l03_projectile_update_pal(char *obj)
             moby_set_state(obj, 1, -1);
         }
         *(TI128 *)(obj + 0x10) = *(TI128 *)(next_position);
-        if (math_fast_float_d(state + 0x30)) moby_mark_spawned(obj);
+        if (fast_dec_word_timer(state + 0x30)) DeleteMoby(obj);
         break;
     }
     case 1: {
         void *rotation = obj + 0xf4;
         float step;
-        step = mat_fast_helper_a(vec_length_xy(state + 0x10), *(float *)(state + 0x18));
+        step = fast_arc_tan(vec_length_xy(state + 0x10), *(float *)(state + 0x18));
         StepAngleTowardTarget(rotation, 0, step, 0.12566373f);
         *(TI128 *)(obj + 0x10) = *(TI128 *)(state + 0x20);
         vec_scale_to_length(next_position, obj + 0xc0, -*(float *)(state + 0x34));
@@ -87,11 +87,11 @@ void trail_l03_l03_projectile_update_pal(char *obj)
         break;
     }
     case 2:
-        if (math_fast_float_d(state + 0x30)) goto finish;
+        if (fast_dec_word_timer(state + 0x30)) goto finish;
         break;
     }
     return;
 finish:
-    if (*(u8 *)(obj + 0x23) < 4) moby_mark_spawned(obj);
+    if (*(u8 *)(obj + 0x23) < 4) DeleteMoby(obj);
     else *(u8 *)(obj + 0x23)-=4;
 }

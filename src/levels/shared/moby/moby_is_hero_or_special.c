@@ -87,7 +87,7 @@ extern long long GetEffectTextureDescriptor(int id);
 
 extern int math_random_int_range(int lo, int hi);
 
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 
 extern float func_00282E80_1(char *a, char *b);
 
@@ -143,13 +143,13 @@ extern int func_002B6228_1(char *object, unsigned int entry, int value, int flag
 
 extern int FastDecTimer(void *p);
 
-extern int vec_fast_helper_a(void *p);
+extern int fast_dec_byte_timer(void *p);
 
 extern int PlayMobySound(int a, int b, char *c);
 
 extern void SetDeathBits(char *a, int b, int c);
 
-extern void moby_mark_spawned(void *entry);
+extern void DeleteMoby(void *entry);
 
 extern char *SpawnExplosion(void *p, int a1, int a2, int a3, int a4, int a5, int a6, int a7,
                           float f1, float f2, int s1, int s2, int s3, int s4);
@@ -160,13 +160,13 @@ extern void moby_update_ground_check(void *object);
 
 extern char g_camera_l09_position[];
 
-extern int math_fast_float_d(void *a0);
+extern int fast_dec_word_timer(void *a0);
 
 extern void get_moby_color(char *object, int *out0, int *out1, int *out2);
 
 extern void set_moby_color(char *object, int a, int b, int c);
 
-extern void moby_mark_spawned(void *entry);
+extern void DeleteMoby(void *entry);
 
 extern float vec_distance_xy(char *a, int b);
 
@@ -332,10 +332,10 @@ void part_spawn_targeted_spark_quad(char *object)
     local.k0 = local.k1 = local.k2 = local.k3 = color;
     data = D_L09_001BF98C0;
     local.v220 = 0.0f;
-    local.f216 = mat_fast_helper_a(*(float *)(data + 0x140) - *(float *)(object + 0x10),
+    local.f216 = fast_arc_tan(*(float *)(data + 0x140) - *(float *)(object + 0x10),
                                *(float *)(data + 0x144) - *(float *)(object + 0x14));
     len = func_00282E80_1(object + 0x10, data + 0x140);
-    local.f212 = -mat_fast_helper_a(len, *(float *)(data + 0x148) - *(float *)(object + 0x18));
+    local.f212 = -fast_arc_tan(len, *(float *)(data + 0x148) - *(float *)(object + 0x18));
     local.v208 = math_random_angle();
     euler_to_matrix(&local.m00, &local.v208);
     local.v192 = *(float *)(object + 0x10);
@@ -374,10 +374,10 @@ void part_spawn_targeted_trail_sparks(char *object)
     local.v220 = 0.0f;
     local.k0 = local.k1 = local.k2 = local.k3 = color + 0x103080;
     data = g_hero_l09_aux_state;     /* the level's target point: three floats at +0x140 */
-    local.f216 = mat_fast_helper_a(*(float *)(data + 0x140) - pos[0],
+    local.f216 = fast_arc_tan(*(float *)(data + 0x140) - pos[0],
                                *(float *)(data + 0x144) - pos[1]);
     len = func_00282E80_1(pos, data + 0x140);
-    local.f212 = -mat_fast_helper_a(len, *(float *)(data + 0x148) - pos[2]);
+    local.f212 = -fast_arc_tan(len, *(float *)(data + 0x148) - pos[2]);
     local.v208 = math_random_angle();
     euler_to_matrix(&local.m00, &local.v208);
     local.v192 = pos[0];
@@ -458,7 +458,7 @@ void enemy_bump_frame_counter(char *object)
     if (count <= 0xFFFE)
         *(unsigned short *)(object + 0x96) = count + 1;
     FastDecTimer(vars + 0x36A);
-    vec_fast_helper_a(vars + 0x368);
+    fast_dec_byte_timer(vars + 0x368);
 }
 
 /* Plays a sound, spawns an explosion at the object and destroys it. */
@@ -468,7 +468,7 @@ void moby_destroy_with_explosion(char *object)
     SetDeathBits(object, 0, 3);
     SpawnExplosion(object + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1,
                   1.0f, 20.0f, 1, 1, 0, 0);
-    moby_mark_spawned(object);
+    DeleteMoby(object);
 }
 
 /* func_L09_003F65E0 is in L09_003F65E0-g8.c. */
@@ -499,7 +499,7 @@ void shared_counter_release(char *object)
     char *vars = *(char **)(object + 104);
 
     if (*(unsigned char *)(object + 33) != 0xFF && *(unsigned char *)(vars + 0x2EB) != 0) {
-        math_fast_float_d(*(void **)(vars + 0x304));
+        fast_dec_word_timer(*(void **)(vars + 0x304));
     }
     *(unsigned char *)(vars + 0x2EB) = 0;
 }
@@ -596,13 +596,13 @@ void moby_destroy_linked(char *object)
     int i;
 
     if (*(int *)(descriptor + 0x2F8) != 0) {
-        moby_mark_spawned(*(void **)(descriptor + 0x2F8));
+        DeleteMoby(*(void **)(descriptor + 0x2F8));
         *(int *)(descriptor + 0x2F8) = 0;
     }
     slots = descriptor + 0x2F0;
     for (i = 0; i < 2; ++i) {
         if (*(int *)(slots + i * 4) != 0) {
-            moby_mark_spawned(*(void **)(slots + i * 4));
+            DeleteMoby(*(void **)(slots + i * 4));
             *(int *)(slots + i * 4) = 0;
         }
     }

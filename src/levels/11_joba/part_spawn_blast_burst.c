@@ -29,7 +29,7 @@ extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
 extern char *part_spawn_shockwave_ring(char *, char *, char *, int, float, u8, u8, u8, u8);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern char *moby_spawn_template_effect(void *, void *, int, int);
 extern int snd_play_from_class_bank(int, int, char *, int);
 
@@ -77,7 +77,7 @@ void part_spawn_blast_burst(char *owner, char *pos)
     if (blast_radius != 0.0f) {
         qcopy(sphere, pos);
         sphere[3] = blast_radius;
-        if (math_fast_helper_a(sphere, 100.0f) != -1) {
+        if (fast_bsphere_check(sphere, 100.0f) != -1) {
             if (blast_radius > 0.0f)
                 g_blast_burst_template.scale[0] = g_blast_burst_template.scale[2] = g_blast_burst_template.scale[1] = blast_radius;
             else

@@ -3,7 +3,7 @@
    and the last particle argument is scaled by 1.44 (6/5 squared). */
 #include "common.h"
 extern float g_dust_pair_scale_min __attribute__((sda)), g_dust_pair_scale_max __attribute__((sda));
-extern float g_dust_pair_speed_min __attribute__((sda)), g_dust_pair_speed_max __attribute__((sda)), g_dust_pair_rise_min __attribute__((sda)), g_dust_pair_rise_max __attribute__((sda)), g_dust_pair_ground_param __attribute__((sda));
+extern float g_dust_pair_speed_min __attribute__((sda)), g_dust_pair_speed_max __attribute__((sda)), g_dust_pair_rise_min __attribute__((sda)), g_dust_pair_rise_max __attribute__((sda)), g_dust_pair_gravity __attribute__((sda));
 extern float g_camera_l02_position[];
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern int math_random_int_below(int), FloatToInt(float);
@@ -34,9 +34,9 @@ void part_spawn_dust_pairs_pal(float *pos, int count) {
         pos[0] += math_random_signed_float_range(0.0f, 0.15f);
         pos[1] += math_random_signed_float_range(0.0f, 0.15f);
         pos[2] += math_random_signed_float_range(0.0f, 0.15f);
-        particle = part_spawn_ground_effect(scale * 0.1f, out, 50, scale, 0x7F007F40, 0, sign, vel, 0, g_dust_pair_ground_param * 1.44f);
+        particle = part_spawn_ground_effect(scale * 0.1f, out, 50, scale, 0x7F007F40, 0, sign, vel, 0, g_dust_pair_gravity * 1.44f);
         if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
-        particle = part_spawn_ground_effect(scale * 0.07f, out, 50, scale * 0.7f, 0x047F047F, 1, -sign, vel, 0, g_dust_pair_ground_param * 1.44f);
+        particle = part_spawn_ground_effect(scale * 0.07f, out, 50, scale * 0.7f, 0x047F047F, 1, -sign, vel, 0, g_dust_pair_gravity * 1.44f);
         if (particle) particle[9] = FloatToInt(4.0f) + 0x70;
     }
 }

@@ -11,7 +11,7 @@ extern float g_breakable_piece_size_min __attribute__((sda));
 extern float D_L02_001B2040_1[4] __attribute__((sda));
 extern void moby_get_anim_entry_count(void *, void *, void *);
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void part_spawn_scaled_bolts_pal(void *, int, float);
 extern int PlayMobySound(int, int, void *);
 extern float math_random_float_range(float, float);
@@ -40,7 +40,7 @@ void breakable_piece_update_pal(u8 *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0) {
             g_hovering_object_count = g_hovering_object_count - 1;
             moby_set_state(moby, 2, -1);
         }

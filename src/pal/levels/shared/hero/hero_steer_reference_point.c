@@ -39,7 +39,7 @@ extern ResidentState g_hero_lean_state;
 
 extern void vec_clear_128(void *a);
 
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 
 extern float vec_length_xy(void *p);
 
@@ -83,8 +83,8 @@ extern void hero_resolve_stick_direction(int, float);
 extern void hero_steer_heading(int, float, float, float);
 extern void hero_build_move_impulse(float, float);
 extern void ref_L00_002B9598_0(int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastVecDot(void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -107,8 +107,8 @@ void hero_steer_reference_point_pal(void)
         if (g_hero_steer_state.f24b8 < 0.2f) g_hero_steer_state.f1a0 = g_hero_steer_state.f98;
         g_hero_steer_state.f1b0 = 0.4f;
     } else if (g_hero_steer_state.f2294 == 21) g_hero_steer_state.f1b0 = 0.0f;
-    desired[0] = math_fast_sin_or_cos_a(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.11800001f;
-    desired[1] = math_fast_sin_or_cos_b(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.11800001f;
+    desired[0] = FastCos(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.11800001f;
+    desired[1] = FastSin(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.11800001f;
     desired[2] = 0.0f;
     qcopy_nc(original, desired);
     if (g_hero_steer_state.fa70 > 0.0f) {
@@ -144,11 +144,11 @@ void hero_steer_reference_point_pal(void)
     if (FastVecLength(delta) > limit) vec_scale_to_length(delta, delta, limit);
     FastVecAdd(g_hero_steer_state.vf0, g_hero_steer_state.v140, delta);
     if (g_hero_steer_state.f320 > 0.087266475f) {
-        angle = mat_fast_helper_a(g_hero_steer_state.v2a0[0], g_hero_steer_state.v2a0[1]);
+        angle = fast_arc_tan(g_hero_steer_state.v2a0[0], g_hero_steer_state.v2a0[1]);
         scale = g_hero_steer_state.f320 * 0.20371832f;
         step = g_hero_steer_state.f320 * 0.004329014f;
-        delta[0] = math_fast_sin_or_cos_a(angle) * scale;
-        delta[1] = math_fast_sin_or_cos_b(angle) * scale;
+        delta[0] = FastCos(angle) * scale;
+        delta[1] = FastSin(angle) * scale;
         delta[2] = 0.0f;
         FastVecSub(correction, delta, g_hero_steer_state.vf0);
         correction[2] = 0.0f;
@@ -162,13 +162,13 @@ void hero_steer_reference_point_pal(void)
     if (t > 0.0f) g_hero_steer_state.f400 /= t * 0.11800001f;
     ref_L00_002B9598_0(0);
     if (g_hero_steer_state.f404 < 0.017453294f && g_hero_steer_state.f324 > 0.087266475f)
-        FastVecScale(g_hero_steer_state.vf0, g_hero_steer_state.vf0, math_fast_sin_or_cos_a(g_hero_steer_state.f324));
+        FastVecScale(g_hero_steer_state.vf0, g_hero_steer_state.vf0, FastCos(g_hero_steer_state.f324));
     g_hero_steer_state.f404 = g_hero_steer_state.f324;
     if (math_fabs(g_hero_steer_state.f88 - g_hero_steer_state.f318) < 0.15f) g_hero_steer_state.f88 = g_hero_steer_state.f318;
 }
 
 /* The resident block the slot table lives in, and the two vector helpers. */
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 
 /* Transform the direction into resident space and return its selected angle delta. */
 /* The resident id this forwards, and the helper it calls. */

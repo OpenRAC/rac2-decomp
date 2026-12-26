@@ -19,7 +19,7 @@ typedef struct L05Slot40 {
 } L05Slot40;
 extern L05Slot40 g_slot_value_table[];
 extern int snd_play_from_class_bank(int, int, char *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int g_active_effect_moby __attribute__((sda));
 extern void pickup_draw_glow_sprites_pal(char *);
 
@@ -67,7 +67,7 @@ void pickup_update_homing_pal(char *object)
             g_slot_value_table[slot].value += add;
             if (g_slot_value_table[slot].limit < g_slot_value_table[slot].value)
                 g_slot_value_table[slot].value = g_slot_value_table[slot].limit;
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     }

@@ -42,7 +42,7 @@ extern f32 math_fabs(f32);
 extern void math_approach_target_with_braking(void *, f32, f32, f32, f32);
 extern void vec_scale_to_length(void *, void *, f32);
 extern f32 fast_vec_dist(void *, void *);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern f32 IntToFloat(s32);
 extern s32 PulseColor(s32, s32, f32);
 extern void mat_combine_and_store(void *, void *, void *, void *);
@@ -140,7 +140,7 @@ void UpdateTodanoShuttlePlatform_pal(u8 *self)
         }
         break;
     case 3:
-        if (math_fast_float_d(vars + 0x138)) moby_set_state(self, 2,-1);
+        if (fast_dec_word_timer(vars + 0x138)) moby_set_state(self, 2,-1);
         break;
     }
     if (self[0x31]) {

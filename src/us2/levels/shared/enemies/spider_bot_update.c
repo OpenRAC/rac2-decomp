@@ -11,7 +11,7 @@ extern float g_thrown_object_speed __attribute__((sda)), g_vehicle_probe_lift __
 extern int g_hud_timer_a_state __attribute__((sda)), g_thrown_object_timer_init __attribute__((sda));
 extern int g_current_game_mode __attribute__((sda));
 extern int g_resident_data_base[] MACRO_ADDR;
-extern int g_game_mode[], g_pad_held_flags[];
+extern int g_hero_current_state[], g_pad_held_flags[];
 extern char *g_turret_target_moby[] MACRO_ADDR;
 extern char *g_camera_state_ptr[];
 extern char g_coll_hit_normal[], g_collision_hit[];
@@ -35,15 +35,15 @@ extern void vec_transform_or_copy(char *, char *), shop_trigger_current_state_ef
 extern void vec_add_object_direction_scaled(char *, char *, float);
 extern void vec_clear_128(char *);
 extern s32 hero_l00_set_move_state_us2(int, int);
-extern void part_setup_object_effect_entry(char *, char *, char *);
+extern void cam_switch_to_camera_27(char *, char *, char *);
 extern void anim_start_blended(char *, int, int, int);
 extern int PlayMobySound(int, int, char *);
 extern void pad_clamp_stick_to_vars_us2(char *), moby_steer_heading_to_target(char *), moby_move_with_friction(char *), moby_find_nearby_same_kind(char *);
 extern void snd_play_on_threshold_cross(void);
-extern int math_fast_float_d(char *), CollideSweptSphere(char *), weapon_get_group(int);
+extern int fast_dec_word_timer(char *), CollideSweptSphere(char *), weapon_get_group(int);
 extern float FastVecLength(char *);
 extern char *part_spawn_blast_effect_moby(char *, char *, char *, float);
-extern void DamageNearbyMobys(char *), table_clear_entry_flag(int), moby_mark_spawned(char *);
+extern void DamageNearbyMobys(char *), table_clear_entry_flag(int), DeleteMoby(char *);
 extern void gfx_register_final_draw_callback(void (*)(char *), char *), ring_update_if_below_threshold(char *);
 extern void copy_matrix_rotation(char *, char *);
 extern void mat_get_euler_angles(char *, char *);
@@ -132,7 +132,7 @@ void spider_bot_update_us2(char *spider_bot)
             vec_clear_128(vars);
             ForceClaimNotice(6, 0, 1);
             hero_l00_set_move_state_us2(28, 1);
-            part_setup_object_effect_entry(spider_bot + 0x10, spider_bot + 0xF0, spider_bot);
+            cam_switch_to_camera_27(spider_bot + 0x10, spider_bot + 0xF0, spider_bot);
             spider_bot[0x20] = 2;
             anim_start_blended(spider_bot, 1, 0, 10);
             *(int *)(spider_bot + 0x48) = 0;
@@ -143,7 +143,7 @@ void spider_bot_update_us2(char *spider_bot)
     case 2: {
         spider_bot[0x20] = 3;
         PlayMobySound(2, 0, spider_bot);
-        if (g_game_mode[0] != 28 || g_current_game_mode == 2) {
+        if (g_hero_current_state[0] != 28 || g_current_game_mode == 2) {
             ref_US2_L00_003DEAF8_00();
             spider_bot[0x20] = 9;
             *(int *)(vars + 0x20) = 0;
@@ -156,7 +156,7 @@ void spider_bot_update_us2(char *spider_bot)
         moby_move_with_friction(spider_bot);
         moby_find_nearby_same_kind(spider_bot);
         snd_play_on_threshold_cross();
-        if (math_fast_float_d((char *)&g_hud_timer_a)) {
+        if (fast_dec_word_timer((char *)&g_hud_timer_a)) {
             spider_bot[0x20] = 9;
             *(int *)(vars + 0x20) = 10;
         }
@@ -164,7 +164,7 @@ void spider_bot_update_us2(char *spider_bot)
             spider_bot[0x20] = 9;
             *(int *)(vars + 0x20) = 10;
         }
-        if (g_game_mode[0] != 28 || g_current_game_mode == 2) {
+        if (g_hero_current_state[0] != 28 || g_current_game_mode == 2) {
             ref_US2_L00_003DEAF8_00();
             spider_bot[0x20] = 9;
             *(int *)(vars + 0x20) = 0;
@@ -221,13 +221,13 @@ void spider_bot_update_us2(char *spider_bot)
         /* fall through */
     case 5: {
         char direction[16];
-        if (math_fast_float_d(vars + 0x20)) {
+        if (fast_dec_word_timer(vars + 0x20)) {
             vec_scale_to_length(direction, spider_bot + 0xC0, 1.0f);
             part_spawn_blast_effect_moby(spider_bot, spider_bot + 0x10, direction, *(float *)(spider_bot + 0x18));
             PlayMobySound(1, 0, spider_bot);
             spider_bot[0x20] = 6;
             *(unsigned short *)(spider_bot + 0x34) |= 0x41;
-            if (g_game_mode[0] != 28 || g_current_game_mode == 2) {
+            if (g_hero_current_state[0] != 28 || g_current_game_mode == 2) {
                 ref_US2_L00_003DEAF8_00();
                 *(int *)(vars + 0x20) = 0;
             } else *(int *)(vars + 0x20) = g_thrown_object_timer_init;
@@ -238,20 +238,20 @@ void spider_bot_update_us2(char *spider_bot)
     case 6: {
         DamageNearbyMobys(spider_bot);
         *(float *)(vars + 0x24) += g_thrown_object_speed * (1.0f / 60.0f);
-        if (math_fast_float_d(vars + 0x20) && !*(int *)(vars + 0x28)) spider_bot[0x20] = 8;
+        if (fast_dec_word_timer(vars + 0x20) && !*(int *)(vars + 0x28)) spider_bot[0x20] = 8;
         break;
     }
     case 7: {
-        if (math_fast_float_d(vars + 0x20)) spider_bot[0x20] = 8;
+        if (fast_dec_word_timer(vars + 0x20)) spider_bot[0x20] = 8;
         break;
     }
     case 8: {
-        if (g_game_mode[0] == 28) hero_l00_set_move_state_us2(0, 1);
+        if (g_hero_current_state[0] == 28) hero_l00_set_move_state_us2(0, 1);
         if (*(short *)(g_camera_state_ptr[0] + 0x86) == 27) ref_US2_L00_003DEAF8_00();
         g_hud_timer_a_state = 0;
         level_store_value_pair_us2(0, 0);
         table_clear_entry_flag((int)D_001B27CC_gp);
-        moby_mark_spawned(spider_bot);
+        DeleteMoby(spider_bot);
         return;
     }
     }

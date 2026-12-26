@@ -14,10 +14,10 @@ extern float g_expanding_effect_scales[] __attribute__((sda));
 extern int g_expanding_effect_alphas[] __attribute__((sda));
 extern int g_blast_slot_used[] __attribute__((sda));
 extern float g_limited_blast_count __attribute__((sda));
-extern char g_origin_vec[];
+extern char g_camera_l05_position[];
 extern float fast_vec_dist(void *, void *);
 extern int FastDecTimer(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void gfx_add_draw_callback_second(void *, void *);
 extern void DrawExpandingBillboardEffect(void *);
 
@@ -109,13 +109,13 @@ void expanding_effect_update(char *object)
         g_expanding_effect_scales[*(int *)(state + 0x3C)] = 0.01f;
         g_expanding_effect_alphas[*(int *)(state + 0x3C)] = 0x80;
         *(unsigned char *)(object + 0x20) = 1;
-        if (fast_vec_dist(object + 0x10, g_origin_vec) > 200.0f)
+        if (fast_vec_dist(object + 0x10, g_camera_l05_position) > 200.0f)
             *(float *)(state + 0x40) = 4.0f;
-        else if (fast_vec_dist(object + 0x10, g_origin_vec) > 100.0f)
+        else if (fast_vec_dist(object + 0x10, g_camera_l05_position) > 100.0f)
             *(float *)(state + 0x40) = 2.0f;
-        else if (fast_vec_dist(object + 0x10, g_origin_vec) > 25.0f)
+        else if (fast_vec_dist(object + 0x10, g_camera_l05_position) > 25.0f)
             *(float *)(state + 0x40) = 1.0f;
-        else if (fast_vec_dist(object + 0x10, g_origin_vec) > 0.0f)
+        else if (fast_vec_dist(object + 0x10, g_camera_l05_position) > 0.0f)
             *(float *)(state + 0x40) = 0.5f;
     }
     if (!FastDecTimer(state)) {
@@ -124,7 +124,7 @@ void expanding_effect_update(char *object)
     } else {
         g_blast_slot_used[*(int *)(state + 0x3C)] = 0;
         g_limited_blast_count -= 1.0f;
-        moby_mark_spawned(object);
+        DeleteMoby(object);
     }
 }
 
@@ -440,7 +440,7 @@ extern int g_stream_strip_texture_a __attribute__((sda));
 extern int g_stream_strip_texture_b __attribute__((sda));
 extern int g_stream_strip_texture_c __attribute__((sda));
 extern int g_stream_strip_texture_d __attribute__((sda));
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern void gfx_draw_tiled_ground_quad(void *);
 extern void gfx_build_textured_ring_strip(void *, void *, float, float, int, int,
                            float, float, float, float);
@@ -464,8 +464,8 @@ void gfx_draw_scrolling_stream_layers(u8 *actor)
     g_stream_scroll_y_a += g_stream_scroll_y_speed;
     if (g_stream_scroll_y_a > 7.0f) g_stream_scroll_y_a -= 7.0f;
     else if (g_stream_scroll_y_a < -7.0f) g_stream_scroll_y_a += 7.0f;
-    direction[0] = math_fast_sin_or_cos_a(*(float *)(actor + 0xF8));
-    direction[1] = math_fast_sin_or_cos_b(*(float *)(actor + 0xF8));
+    direction[0] = FastCos(*(float *)(actor + 0xF8));
+    direction[1] = FastSin(*(float *)(actor + 0xF8));
     direction[2] = 0.0f;
     gfx_draw_tiled_ground_quad(actor);
     gfx_build_textured_ring_strip(actor + 0x10, direction, g_stream_span_b, g_stream_ring_radius_b, g_stream_strip_texture_b, g_stream_layer_param_b,

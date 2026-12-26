@@ -4,7 +4,7 @@
 typedef int Quadword __attribute__((mode(TI)));
 typedef union EffectVector { Quadword bits; float value[4]; } EffectVector;
 extern float IntToFloat(int moby);
-extern int math_fast_helper_a(float *moby, float f12);
+extern int fast_bsphere_check(float *moby, float f12);
 extern float math_random_float_range(float lo, float hi);
 extern void moby_transform_joint_to_world(char *moby, int a1, float *a2);
 extern char *part_spawn_scaling(float *moby, float *a1, int a2, int a3, int t0, int t1, int t2, int t3);
@@ -26,7 +26,7 @@ void part_spawn_joint_sparkles_pal(char *moby) {
 
     qcopy(pos.value, moby + 0x10);
     pos.value[3] = 6.0f;
-    if (math_fast_helper_a(pos.value, IntToFloat(*(s16 *)(moby + 0x32))) == -1)
+    if (fast_bsphere_check(pos.value, IntToFloat(*(s16 *)(moby + 0x32))) == -1)
         return;
     for (i = 12; i < 14; i++) {
         spawn_vel.bits = 0;

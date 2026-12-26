@@ -8,15 +8,15 @@ typedef int Vector128 __attribute__((mode(TI)));
 extern char *CreateMoby(int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecCross(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern void part_spawn_explosion_burst_with_drift_pal(char *, char *, char *);
 extern int moby_transform_point_by_attachment(char *, char *, char *, char *);
-extern char g_scalar_transition_state[];
+extern char g_camera_l00_state[];
 typedef struct SpawnState {
     short life;
     short timer;
@@ -65,9 +65,9 @@ char *parented_explosion_spawn_pal(float size, char *position, int trigger, int 
         state = (ParentedSpawnState *)self->state;
         qcopy(object + 0x10, position);
         *(float *)(object + 0x1c) = 1.0f;
-        FastVecSub(direction, g_scalar_transition_state + 0x140, object + 0x10);
+        FastVecSub(direction, g_camera_l00_state + 0x140, object + 0x10);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(object + 0x10, (char *)up, 1);
+        gravity_get_up_direction(object + 0x10, (char *)up, 1);
         qcopy(object + 0xc0, direction);
         FastVecCross(object + 0xd0, object + 0xc0, up);
         vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
@@ -93,19 +93,19 @@ char *parented_explosion_spawn_pal(float size, char *position, int trigger, int 
             moby_transform_point_by_attachment(object, parent, object + 0x10, (char *)attachment);
         qcopy(sphere, object + 0x10);
         ((float *)sphere)[3] = size*3.0f;
-        if (math_fast_helper_a(sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 8;
             state->fade = 0.125f;
-            if (fast_vec_dist(position, g_scalar_transition_state + 0x140) < 48.0f && trigger != 0) {
-                char *manager = g_scalar_transition_state;
+            if (fast_vec_dist(position, g_camera_l00_state + 0x140) < 48.0f && trigger != 0) {
+                char *manager = g_camera_l00_state;
                 *(int *)(manager + 0x16c) = 0;
                 *(int *)(manager + 0x168) = 17;
                 *(float *)(manager + 0x160) = 0.075f;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_scalar_transition_state + 0x140);
+                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
-                if (1.5707964f - math_fast_angle_helper(FastVecDot(difference, g_scalar_transition_state + 0x370)) < 0.45378566f)
+                if (1.5707964f - FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370)) < 0.45378566f)
                     state->flags = 1;
                 else
                     state->flags = 0;

@@ -1,9 +1,10 @@
+#include "names.h"
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "structs/particle.h"
 #include "structs/particles/spinning_frame.h"
 #include "vector_math.h"
 
-extern u8 *g_random_effect_particle_color; /* the pictures */
+extern u8 *g_part_tex_l04_random_effect_table;
 
 /* Spawns a white particle of a random size that spins at a random speed, twice as big when mode is below 0. Its
    update only spins it and removes it at size 0. */
@@ -25,7 +26,7 @@ Particle *part_spawn_random_effect_record(void *position, void *velocity, int mo
         }
         data = (SpinningFrame *)particle->data;
         particle->spin = math_random_int_below(8) + 28;
-        particle->texture = g_random_effect_particle_color[0];
+        particle->texture = g_part_tex_l04_random_effect_table[0];
         data->mode = mode;
         qcopy(data->velocity, velocity);
         data->unk_14 = 0;

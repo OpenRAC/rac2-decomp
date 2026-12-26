@@ -22,7 +22,7 @@ extern int FloatToInt(float);
 extern int snd_set_voice_pitch_bend(int,int);
 extern int flag_set_first_pending(u8 *);
 extern int request_end_slot(int,int),FastDecTimer(short *);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern void DrawPathPuzzleHud(u8 *);
 extern void gfx_add_draw_callback_first(void (*)(u8 *),u8 *);
 
@@ -154,7 +154,7 @@ void UpdateTimedPathPuzzle(u8 *moby) {
             moby_set_flag_on(g_scene_switch_moby);
     exit:
         request_end_slot(0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (moby[0x20] != 5 && path->active)

@@ -4,9 +4,9 @@
 extern int g_moby_l02_pool;
 extern int g_brawler_target_position __attribute__((sda));
 typedef struct { char pad[0x160]; float amount; int pad2; int time; int phase; } Shake;
-extern Shake g_hero_effect_state;
+extern Shake g_camera_l02_state;
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float moby_get_anim_value(char *);
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
 extern int moby_step_at_own_position_factor(char *, float);
@@ -20,7 +20,7 @@ extern void euler_rotation_basis(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern int moby_start_effect_from_entry(char *, float);
-extern float math_fast_float_g(float);
+extern float FastNormalizeAngle(float);
 extern void turret_spawn_beam_hits(char *);
 extern float ApproachValue(float *, float, float);
 
@@ -32,7 +32,7 @@ void walker_boss_update_movement_shake(char *moby) {
     char *vars = *(char **)(moby + 0x68);
     float *targetPos = (float *)(vars + 0x230);
     float distance = vec_distance_xy(moby + 0x10, targetPos);
-    float heading = mat_fast_helper_a(targetPos[0] - *(float *)(moby + 0x10), targetPos[1] - *(float *)(moby + 0x14));
+    float heading = fast_arc_tan(targetPos[0] - *(float *)(moby + 0x10), targetPos[1] - *(float *)(moby + 0x14));
     float animFrame = moby_get_anim_value(moby);
     char *legsMoby = (char *)((*(int *)(*(char **)(moby + 0x68) + 0x244) << 8) + g_moby_l02_pool);
     int savedValue = *(int *)(legsMoby + 0x98);
@@ -55,9 +55,9 @@ void walker_boss_update_movement_shake(char *moby) {
         moby_l01_turn_toward_target(moby, arena_get_camera_point(*(void **)(moby + 0xB8)));
     if ((animFrame > 0.0f && animFrame < 2.0f) || (animFrame > 15.0f && animFrame < 17.0f) ||
         (animFrame > 30.0f && animFrame < 32.0f) || (animFrame > 45.0f && animFrame < 47.0f)) {
-        g_hero_effect_state.amount = 0.05f;
-        g_hero_effect_state.time = 15;
-        g_hero_effect_state.phase = 0;
+        g_camera_l02_state.amount = 0.05f;
+        g_camera_l02_state.time = 15;
+        g_camera_l02_state.phase = 0;
     }
     break;
     case 2:
@@ -77,37 +77,37 @@ void walker_boss_update_movement_shake(char *moby) {
         FastVecAdd(moby + 0x10, moby + 0x10, moveDelta);
     }
     if ((animFrame > 0.0f && animFrame < 2.0f) || (animFrame > 29.0f && animFrame < 31.0f)) {
-        g_hero_effect_state.amount = 0.1f;
-        g_hero_effect_state.time = 15;
-        g_hero_effect_state.phase = 0;
+        g_camera_l02_state.amount = 0.1f;
+        g_camera_l02_state.time = 15;
+        g_camera_l02_state.phase = 0;
     }
     break;
     case 3:
         if (animFrame < 23.0f)
             break;
     case 4:
-    moby_start_effect_from_entry(moby, mat_fast_helper_a(*(float *)(vars + 0xF0), *(float *)(vars + 0xF4)));
+    moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(vars + 0xF0), *(float *)(vars + 0xF4)));
     *(float *)(vars + 0xF8) -= *(float *)(vars + 0x7C);
     FastVecAdd(moby + 0x10, moby + 0x10, vars + 0xF0);
     break;
     case 5:
     if (animFrame > 3.0f && animFrame < 5.0f) {
-        g_hero_effect_state.amount = 0.4f;
-        g_hero_effect_state.time = 25;
-        g_hero_effect_state.phase = 0;
+        g_camera_l02_state.amount = 0.4f;
+        g_camera_l02_state.time = 25;
+        g_camera_l02_state.phase = 0;
     }
     break;
     case 6:
     if (animFrame > 20.0f && animFrame < 22.0f) {
-        g_hero_effect_state.amount = 0.2f;
-        g_hero_effect_state.time = 25;
-        g_hero_effect_state.phase = 0;
+        g_camera_l02_state.amount = 0.2f;
+        g_camera_l02_state.time = 25;
+        g_camera_l02_state.phase = 0;
     }
     break;
     case 7:
     if ((unsigned int)(*(unsigned char *)(moby + 0x20) - 10) >= 2) {
         *(float *)(moby + 0xF8) += ((*(float *)(vars + 0x20) / (float)*(short *)(vars + 0x24)) * -90.0f + 160.0f) * 0.00029088825f;
-        *(float *)(moby + 0xF8) = math_fast_float_g(*(float *)(moby + 0xF8));
+        *(float *)(moby + 0xF8) = FastNormalizeAngle(*(float *)(moby + 0xF8));
         euler_rotation_basis(moby + 0xC0, moby + 0xF0);
         turret_spawn_beam_hits(moby);
         if (distance > 12.0f && *(unsigned char *)(moby + 0x20) != 10) {
@@ -124,9 +124,9 @@ void walker_boss_update_movement_shake(char *moby) {
     break;
     case 8:
     if (animFrame > 30.0f && animFrame < 32.0f) {
-        g_hero_effect_state.amount = 0.2f;
-        g_hero_effect_state.time = 25;
-        g_hero_effect_state.phase = 0;
+        g_camera_l02_state.amount = 0.2f;
+        g_camera_l02_state.time = 25;
+        g_camera_l02_state.phase = 0;
     }
     case 9:
         break;

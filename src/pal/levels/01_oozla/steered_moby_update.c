@@ -49,7 +49,7 @@ extern float math_fabs(float);
 extern void FastVecScale(void *,void *,float);
 extern int CollLine(void *,void *,int,void *,void *);
 extern float FastVecDot(void *,void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern void copy_matrix_rotation(void *,void *);
 extern void copy_matrix3x4(void *,void *);
 extern void FastVecCross(void *,void *,void *);
@@ -64,10 +64,10 @@ extern void SpawnExplosionEffects_pal(char *owner, void *direction, float *posit
     int shake, int debris, int quality, unsigned char channels, int flags);
 extern int coll_process_hit(void *,int,void *,void *,float);
 extern void moby_queue_knockback_for_nodes(void *,void *,void *,int,int,int,int,int,float,float,float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void cam_set_mode_state(int);
 extern int SetHeroMoveState_pal(int,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void part_queue_ground_shadow(void *,float);
 /* Updates a moby the player steers with the stick: it moves, slides along walls, and explodes on Circle (PAL version). */
 void steered_moby_update_pal(u8 *moby)
@@ -148,7 +148,7 @@ void steered_moby_update_pal(u8 *moby)
                     qcopy(hit, (g_collision_l01_hit+0x20));
                     vec_scale_to_length(normal,moby+0xE0,1.0f);
                     vec_scale_to_length(force,g_collision_l01_hit+0x40,1.0f);
-                    angle = 1.5707964f-math_fast_angle_helper(FastVecDot(normal,force));
+                    angle = 1.5707964f-FastArcSin(FastVecDot(normal,force));
                     if (g_hover_max_angle_degrees*0.017453294f < angle) {
                         qcopy((moby+0x10), previous);
                     } else {
@@ -207,15 +207,15 @@ void steered_moby_update_pal(u8 *moby)
             }
         }
         if (F(moby,0x10)<2.0f || F(moby,0x10)>1021.0f || F(moby,0x14)<2.0f || F(moby,0x14)>1021.0f || F(moby,0x18)<2.0f || F(moby,0x18)>1021.0f) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;
     case 2:
-        if (math_fast_float_d(state+0x40)) {
+        if (fast_dec_word_timer(state+0x40)) {
             cam_set_mode_state(0);
             SetHeroMoveState_pal(0,1);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;

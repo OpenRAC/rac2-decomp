@@ -17,7 +17,7 @@ extern void transform_vector(void *, void *, void *);
 extern void draw_world_quad(void *, int, int);
 extern float IntToFloat(int);
 extern float g_joba_beam_uv_step __attribute__((sda));
-extern float g_hero_l11_position[];
+extern float g_camera_l11_position[];
 
 /* Draws a glowing beam as two overlapping textured strips that follow a list of points. */
 void DrawDualQuadStrip(float (*points)[4], int count, int blend, int color1, int color2, float width, float scale) {
@@ -74,7 +74,7 @@ void DrawDualQuadStrip(float (*points)[4], int count, int blend, int color1, int
     vertical[2] = horizontal[2]*scale;
     FastVecSub(direction, initialNext, points);
     vec_scale_to_length(direction, direction, 1.0f);
-    FastVecSub(facing, g_hero_l11_position, points);
+    FastVecSub(facing, g_camera_l11_position, points);
     FastVecCross(side, facing, direction);
     vec_scale_to_length(side, side, 1.0f);
     FastVecCross(facing, direction, side);
@@ -94,7 +94,7 @@ void DrawDualQuadStrip(float (*points)[4], int count, int blend, int color1, int
         FastVecScale(second.pos[3], second.pos[2], -1.0f);
         FastVecSub(direction, points[i+1], points[i]);
         vec_scale_to_length(direction, direction, 1.0f);
-        FastVecSub(facing, g_hero_l11_position, points[i]);
+        FastVecSub(facing, g_camera_l11_position, points[i]);
         FastVecCross(side, facing, direction);
         vec_scale_to_length(side, side, 1.0f);
         FastVecCross(facing, direction, side);

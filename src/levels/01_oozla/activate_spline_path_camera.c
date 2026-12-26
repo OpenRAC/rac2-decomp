@@ -17,10 +17,10 @@ typedef struct { PathVec transform[4]; u8 pad40[0x30]; PathState *state; u8 pad7
 typedef struct { u8 pad[0x1C]; PathSettings *settings; } PathConfig;
 extern PathConfig *g_camera_path_configs;
 extern PathGlobals g_render_scales;
-extern PathTransformGlobal g_drive_settings;
+extern PathTransformGlobal g_camera_l01_state;
 extern PathRecord *g_path_l01_table[];
 extern u8 *g_swamp_patrol_positions __attribute__((sda));
-extern f32 mat_fast_helper_a(f32,f32);
+extern f32 fast_arc_tan(f32,f32);
 extern f32 fast_vec_dist(void *,void *);
 extern f32 IntToFloat(s32);
 extern void vec_clear_128(void *);
@@ -54,7 +54,7 @@ void ActivateSplinePathCamera(void *arg) {
     }
     factor=g_render_scales.value;
     scale=&obj->transform[3]; pos=&obj->transform[1]; angles=&obj->transform[2];
-    marks->factor=mat_fast_helper_a(1.0f,factor)*2.0f;
+    marks->factor=fast_arc_tan(1.0f,factor)*2.0f;
     if(settings->positionPath>=0) {
         s32 i, marked=0; PathRecord *path;
         path=g_path_l01_table[settings->positionPath];
@@ -86,7 +86,7 @@ void ActivateSplinePathCamera(void *arg) {
     spring=&obj->state->rotation;
     spring->stiffness=0.03f; spring->damping=0.2f;
     vec_clear_128(&spring->value);
-    { u8 *template=g_drive_settings.transform;
+    { u8 *template=g_camera_l01_state.transform;
     qcopy(scale,template+0x30);
     qcopy(obj,template);
     qcopy(pos,template+0x10);

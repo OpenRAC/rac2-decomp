@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "structs/glow_rings.h"
 #include "structs/hit_descriptor.h"
@@ -33,7 +34,7 @@ typedef struct {
 
 #define ROUTE_STEP(route) ((route)->keys[0][3])
 
-extern void *part_find_owned_effect_slot(Moby *moby, int flag_mask, int keep_hit);
+extern void *moby_get_hit(Moby *moby, int flag_mask, int keep_hit);
 extern void gfx_start_color_fade(Moby *moby, void *fade);
 extern void gfx_update_color_fade(Moby *moby, void *fade);
 extern int moby_count_group_not_in_state(int group, int state);
@@ -47,7 +48,7 @@ extern void func_002A05A8(void *moby);
 #define SPARK_LIFE 60 /* frames */
 #define SPARK_GRAVITY 0.002f
 
-extern char g_tether_zero_vec[]; /* the camera's position, not a zero (assumed) */
+extern char g_camera_l04_position[];
 extern Particle *part_spawn_ground_effect(void *position, int life, float end_size, float start_size,
                                           unsigned int color, int turn, int spin_speed, void *velocity, int carry,
                                           float gravity);
@@ -62,7 +63,7 @@ void part_l04_spawn_paired_sparks(float *position, int count)
     int side;
     Particle *particle;
 
-    FastVecSub(to_camera, g_tether_zero_vec, position);
+    FastVecSub(to_camera, g_camera_l04_position, position);
     vec_scale_to_length(offset, to_camera, 0.3f);
     to_camera[2] = 0;
     axis[0] = 0;
@@ -249,7 +250,7 @@ typedef struct {
 /* Puts a moby in state 2 with a flash when a hit waits for it, and takes the flash one step further. */
 void moby_start_timed_effect(Moby *moby, HitFadeVars *vars)
 {
-    if (part_find_owned_effect_slot(moby, 0x10000, 0) != 0) {
+    if (moby_get_hit(moby, 0x10000, 0) != 0) {
         moby->state = 2;
         vars->fade_strength = 120;
         gfx_start_color_fade(moby, vars->fade);
@@ -392,11 +393,11 @@ enum ProjectileHit {
 #define COS_45 0.707f
 #define BOUNCE_SPEED 0.033333335f /* 2 units a second */
 
-extern void vec_fast_normalize_helper(void *out, void *vector, float length);
+extern void vec_set_length_xy(void *out, void *vector, float length);
 extern int CollLine(void *from, void *to, int flags, void *ignored, void *hit);
 /* Returns how many mobys it hit; they are in g_special_moby_list. */
 extern int coll_process_hit(float radius, void *position, int flags, void *ignored, void *hit);
-extern void vec_fast_normalize(void *out, void *direction, void *normal); /* the direction after a bounce (assumed) */
+extern void reflect_vector(void *out, void *direction, void *normal); /* the direction after a bounce (assumed) */
 extern void func_001290E0(void *out, void *vector); /* makes the length 1 (assumed) */
 /* Also writes the sum to a. */
 extern void add_vectors(void *out, void *a, void *b);
@@ -432,7 +433,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
     hit.source = projectile;
     hit.has_push = 1;
     qcopy(hit.push, direction);
-    vec_fast_normalize_helper(&hit, &hit, 1);
+    vec_set_length_xy(&hit, &hit, 1);
     hit.strength = 1;
     hit.push[3] = HIT_PUSH_W;
     hit.kind = 3;
@@ -483,7 +484,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
             FastVecSub(hit_edge, &g_spark_origin_quad.edge_end, &g_spark_origin_quad.edge_start);
             vec_scale_to_length(hit_edge, hit_edge, 1);
             result = projectile;
-            vec_fast_normalize(bounce, direction, &g_spark_origin_quad.normal);
+            reflect_vector(bounce, direction, &g_spark_origin_quad.normal);
             vec_scale_to_length(bounce, bounce, BOUNCE_SPEED);
             vec_scale_to_length(hit_normal, &g_spark_origin_quad.normal, 1);
         } else if (collision->count > 0) {
@@ -495,8 +496,8 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
                 FastVecScale(&collision->hit.normal, &collision->hit.normal, dot);
                 FastVecAdd(direction, direction, &collision->hit.normal);
                 add_vectors(target, current, direction);
-                projectile->rot[2] = mat_fast_helper_a(direction[0], direction[1]);
-                projectile->rot[1] = -mat_fast_helper_a(vec_length_xy(direction), direction[2]);
+                projectile->rot[2] = fast_arc_tan(direction[0], direction[1]);
+                projectile->rot[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
                 *(Quadword *)hit_point = collision->hit.point.q;
                 part_l04_spawn_burst(hit_point, direction, 4, 0);
             } else {
@@ -504,7 +505,7 @@ Moby *SweepProjectileCollision(Moby *projectile, ProjectileVars *vars, float *po
                 qcopy(current, &g_spark_origin_quad.point);
                 FastVecSub(hit_edge, &g_spark_origin_quad.edge_end, &g_spark_origin_quad.edge_start);
                 vec_scale_to_length(hit_edge, hit_edge, 1);
-                vec_fast_normalize(bounce, direction, &g_spark_origin_quad.normal);
+                reflect_vector(bounce, direction, &g_spark_origin_quad.normal);
                 vec_scale_to_length(bounce, bounce, BOUNCE_SPEED);
                 vec_scale_to_length(hit_normal, &g_spark_origin_quad.normal, 1);
             }
@@ -634,7 +635,7 @@ typedef struct {
 extern Moby *g_special_moby_list[]; /* what coll_process_hit found */
 extern int PlayMobySound(int sound, int flags, void *moby);
 extern float FastDiffRots(float a, float b);
-extern float math_fast_float_g(float angle); /* brings an angle into -pi to pi (assumed) */
+extern float FastNormalizeAngle(float angle); /* brings an angle into -pi to pi (assumed) */
 extern void QueueMobyImpact(void *moby, void *hit);
 
 /* Hits the mobys near the outer edge of a blast, in a cone ahead of it, and throws sparks where the edge of the cone
@@ -661,12 +662,12 @@ void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
             continue;
         }
         if (vars->age > 0) {
-            angle = mat_fast_helper_a(g_special_moby_list[index]->position[0] - moby->position[0],
+            angle = fast_arc_tan(g_special_moby_list[index]->position[0] - moby->position[0],
                                       g_special_moby_list[index]->position[1] - moby->position[1]);
             if (FastDiffRots(angle, moby->rot[2]) > ANGLE_42_5) {
                 continue;
             }
-            angle = mat_fast_helper_a(vec_distance_xy(moby->position, g_special_moby_list[index]->position),
+            angle = fast_arc_tan(vec_distance_xy(moby->position, g_special_moby_list[index]->position),
                                       g_special_moby_list[index]->position[2] - moby->position[2]);
             if (FastDiffRots(angle, -moby->rot[1]) > ANGLE_30) {
                 continue;
@@ -682,10 +683,10 @@ void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
             blast.hit.source_class = moby->oclass;
             blast.hit.damage = 1.0f;
             blast.hit.has_push = BLAST_HIT_FLAGS;
-            angle = mat_fast_helper_a(g_special_moby_list[index]->position[0] - moby->position[0],
+            angle = fast_arc_tan(g_special_moby_list[index]->position[0] - moby->position[0],
                                       g_special_moby_list[index]->position[1] - moby->position[1]);
-            blast.hit.push[0] = math_fast_sin_or_cos_a(angle);
-            blast.hit.push[1] = math_fast_sin_or_cos_b(angle);
+            blast.hit.push[0] = FastCos(angle);
+            blast.hit.push[1] = FastSin(angle);
             blast.hit.push[2] = 1.0f;
             blast.hit.push[3] = HIT_PUSH_W;
             QueueMobyImpact(g_special_moby_list[index], &blast);
@@ -699,8 +700,8 @@ void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
         for (side = 0; side < 2; side++) {
             sign = (side & 1) ? 1.0f : -1.0f;
             for (i = 0; i < RAY_COUNT; i++) {
-                angle_from = math_fast_float_g(IntToFloat(i) * sign * ANGLE_8);
-                angle_to = math_fast_float_g(IntToFloat(i + 1) * sign * ANGLE_8);
+                angle_from = FastNormalizeAngle(IntToFloat(i) * sign * ANGLE_8);
+                angle_to = FastNormalizeAngle(IntToFloat(i + 1) * sign * ANGLE_8);
                 vec_build_spherical_offset(ray[0], range, FastAddRotations(angle_from, moby->rot[2]), -moby->rot[1]);
                 vec_build_spherical_offset(ray[1], range, FastAddRotations(angle_to, moby->rot[2]), -moby->rot[1]);
                 add_vectors(ray[2], ray[0], moby->position);
@@ -724,8 +725,8 @@ typedef struct {
 
 #define SOUND_SLOT_SIZE 0x70 /* smaller than SoundSlot: what is read lies behind a head of the whole list (assumed) */
 
-extern int math_fast_float_d(void *timer); /* counts a timer down; not 0 when it is over (assumed) */
-extern void moby_mark_spawned(void *moby); /* deletes the moby */
+extern int fast_dec_word_timer(void *timer); /* counts a timer down; not 0 when it is over (assumed) */
+extern void DeleteMoby(void *moby);
 extern float StepAngleTowardTarget(void *angle, int a1, float target, float step);
 extern void snd_stop_voice(int slot);
 extern void gfx_add_draw_callback_second(void *draw, void *moby);
@@ -744,7 +745,7 @@ void blast_effect_update(Moby *moby)
     *(Quadword *)moby->position = *(Quadword *)vars->owner->position;
     StepAngleTowardTarget(&moby->rot[2], 0, vars->owner->rot[2], 0.026179943f /* 1.5 degrees */);
     vars->age = vars->age + 1.0f;
-    if ((vars->timer != 0) && (math_fast_float_d(&vars->timer) != 0)) {
+    if ((vars->timer != 0) && (fast_dec_word_timer(&vars->timer) != 0)) {
         slot = g_shield_dome_sound_handle;
         if (slot != -1) {
             sound = (SoundSlot *)(g_sound_state + slot * SOUND_SLOT_SIZE);
@@ -753,7 +754,7 @@ void blast_effect_update(Moby *moby)
             }
         }
         g_shield_dome_sound_handle = -1;
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if ((30.0f < vars->age) && (vars->timer == 0)) {

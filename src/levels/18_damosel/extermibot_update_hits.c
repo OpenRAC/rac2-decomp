@@ -18,7 +18,7 @@ extern u8 *g_moby_l18_table[] __attribute__((sda));
 extern s32 g_max_l18_group_index[] __attribute__((sda));
 
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
-extern u8 *part_find_owned_effect_slot(u8 *, s32, s32);
+extern u8 *moby_get_hit(u8 *, s32, s32);
 extern s32 moby_apply_damage_to_object(u8 *, u8 *, s32);
 extern void SetDeathBits(u8 *, s32, s32);
 extern s32 math_random_int_below(s32);
@@ -47,7 +47,7 @@ void extermibot_update_hits(u8 *object)
     s32 blue;
     float health;
 
-    hit = part_find_owned_effect_slot(object, 0x10000, 1);
+    hit = moby_get_hit(object, 0x10000, 1);
     if (hit != 0) {
         if (*(u8 **)(hit + 0x20) != 0) {
             if (*(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == MOBY_CLASS_EXTERMIBOT_LEGS || *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == 0xF9E /* moby class 3998 */)

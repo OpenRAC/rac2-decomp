@@ -7,7 +7,7 @@ extern u8 g_sound_state[];
 extern float g_tracking_head_value __attribute__((sda));
 extern float g_tracking_head_max_yaw __attribute__((sda));
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float FastAddRotations(float, float);
 extern float math_fabs(float);
@@ -15,9 +15,9 @@ extern void moby_set_state(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
 extern char *moby_l00_spawn_child(void *, int, int);
 extern void snd_stop_voice(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int PlayMobySound(int, int, void *);
 extern float math_approach_target_with_direction_mode(void *, float, void *, int, float, float, float);
 extern void moby_update_eased_node(void *, void *, int, float, float);
@@ -42,22 +42,22 @@ void hero_tracking_head_update(u8 *moby) {
             if (moby[0x43] != 1)
                 anim_start_blended(moby, 1, 0, 30);
         }
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) && !*(int *)(vars + 0x110))
+        if (moby_get_hit(moby, 0x4010000, 0) && !*(int *)(vars + 0x110))
             moby_set_state(moby, 3, -1);
         moby[0xA8] = 255;
         break;
     case 2: {
         float *target;
 
-        yaw = FastAddRotations(fast_subtract_rotations(mat_fast_helper_a(g_hero_state.x - *(float *)(moby + 0x10), g_hero_state.y - *(float *)(moby + 0x14)), *(float *)(moby + 0xF8)), 1.5707964897155762f);
+        yaw = FastAddRotations(fast_subtract_rotations(fast_arc_tan(g_hero_state.x - *(float *)(moby + 0x10), g_hero_state.y - *(float *)(moby + 0x14)), *(float *)(moby + 0xF8)), 1.5707964897155762f);
         target = &g_hero_state.x;
-        pitch = mat_fast_helper_a(vec_distance_xy(target, moby + 0x10), *(float *)(moby + 0x18) - g_hero_state.z);
+        pitch = fast_arc_tan(vec_distance_xy(target, moby + 0x10), *(float *)(moby + 0x18) - g_hero_state.z);
         if (vec_distance_xy(moby + 0x10, target) > 20.0f) {
             moby[0x20] = 1;
             if (moby[0x43] != 0)
                 anim_start_blended(moby, 0, 0, 30);
         }
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) && !*(int *)(vars + 0x110))
+        if (moby_get_hit(moby, 0x4010000, 0) && !*(int *)(vars + 0x110))
             moby_set_state(moby, 3, -1);
         moby[0xA8] = 255;
         break;
@@ -76,7 +76,7 @@ void hero_tracking_head_update(u8 *moby) {
             }
         }
         *(int *)(vars + 0x114) = -1;
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (math_fabs(fast_subtract_rotations(yaw, *(float *)(vars + 0x100))) > g_tracking_head_max_yaw * 0.017453294f) {

@@ -129,8 +129,8 @@ extern VehiclePlayerState g_hero_state_vector_view;
 extern s32 g_cutscene_l08_active_flag;
 extern float g_mining_vehicle_class_scale __attribute__((sda));
 extern u8 g_mining_hit_cooldown __attribute__((sda));
-extern s32 vec_fast_helper_a(u8 *);
-extern u8 *part_find_owned_effect_slot(u8 *, s32, s32);
+extern s32 fast_dec_byte_timer(u8 *);
+extern u8 *moby_get_hit(u8 *, s32, s32);
 extern void gfx_start_color_fade(u8 *, u8 *);
 extern void gfx_update_color_fade(u8 *, u8 *);
 extern void moby_set_group_flags(s32, s32, s32, s32);
@@ -253,8 +253,8 @@ extern void vehicle_read_controls(float *, float *, float *, float *, float *);
 extern float FastVecLength(void *);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float math_fabs(float);
 extern float IntegerPower(s32, float);
 extern void build_axis_rotation_quaternion(void *, s32, float);
@@ -284,12 +284,12 @@ extern float IntToFloat(s32);
 extern s32 FloatToInt(float);
 extern void *part_spawn_attached_effect(void *, void *);
 extern void moby_store_position_private(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
 extern s32 part_fill_effect_record(void *, s32, s32, void *, float, float);
 extern int snd_fade_looping_by_distance(void *, void *, s32, s32, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 /* An effect record (0x70 bytes) still owned by this moby and active. */
 #define EFFECT(i) ((EffectSlot *)(D_00188660 + (i) * 0x70))
 #define EFFECT_LIVE(i) (EFFECT(i)->owner == moby && EFFECT(i)->active)
@@ -312,12 +312,12 @@ void mining_vehicle_update_us2(VehicleMoby *moby)
     }
     moby->drawn = 1;
     moby->mode_bits &= 0xfffe;
-    if (vec_fast_helper_a(&vars->hit_cooldown))
+    if (fast_dec_byte_timer(&vars->hit_cooldown))
         vars->last_hit = 0;
     if (moby->state) {
         u8 *hit, *target;
         moby->pos[2] = vars->last_z;
-        hit = part_find_owned_effect_slot(moby, 1, 0);
+        hit = moby_get_hit(moby, 1, 0);
         if (hit && (target = *(u8 **)(hit + 0x20))) {
             s32 kind = *(s16 *)(target + 0xaa);
             if (kind != 0xeef && kind != 0x942 && kind != 0xfff &&
@@ -500,8 +500,8 @@ void mining_vehicle_update_us2(VehicleMoby *moby)
             bank -= moby->rot[0];
             bank *= g_mining_vehicle_bank_damping;
             vars->roll += bank;
-            forward[0] = math_fast_sin_or_cos_a(vars->yaw);
-            forward[1] = math_fast_sin_or_cos_b(vars->yaw);
+            forward[0] = FastCos(vars->yaw);
+            forward[1] = FastSin(vars->yaw);
             forward[2] = 0.0f;
             if (input_throttle < 0.0f)
                 input_throttle *= g_mining_vehicle_throttle_scale;
@@ -735,7 +735,7 @@ void mining_vehicle_update_us2(VehicleMoby *moby)
         float step = vars->power * 0.000290888244f;
         vars->bob_phase = FastAddRotations(vars->bob_phase, g_mining_vehicle_bob_speed * step);
     }
-    vars->bob_offset = math_fast_sin_or_cos_b(vars->bob_phase) * g_mining_vehicle_bob_amplitude * vars->power;
+    vars->bob_offset = FastSin(vars->bob_phase) * g_mining_vehicle_bob_amplitude * vars->power;
     moby->pos[2] += vars->bob_offset * vars->power;
     {
         float k = vars->power * 0.000290888244f;
@@ -789,7 +789,7 @@ void mining_vehicle_update_us2(VehicleMoby *moby)
                 else
                     moby_store_position_private(vars->f74, vars->f6c + 0x10);
             } else if (vars->f74) {
-                moby_mark_spawned(vars->f74);
+                DeleteMoby(vars->f74);
                 vars->f74 = 0;
             }
         }
@@ -826,5 +826,5 @@ void mining_vehicle_update_us2(VehicleMoby *moby)
             snd_stop_voice(vars->fx1a4);
         vars->fx1a4 = -1;
     }
-    math_fast_float_d(&vars->fx1ac);
+    fast_dec_word_timer(&vars->fx1ac);
 }

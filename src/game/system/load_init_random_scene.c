@@ -18,7 +18,7 @@ extern SceneArchive g_loader_memory;
 extern int func_001163B0(void);
 extern unsigned int ref_L00_003646F8_00 __attribute__((sda));
 extern unsigned int ref_L00_003646F8_01 __attribute__((sda));
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern char g_cutscene_scratch_a[] MACRO_ADDR;
 extern char g_cutscene_scratch_b[] MACRO_ADDR;
 
@@ -37,9 +37,9 @@ void load_init_random_scene(void) {
     g_hero_moby_default.variant = (func_001163B0() >> 16) & 3;
     g_hero_moby_default.counter = 0;
     qcopy(&ref_L00_003646F8_00, &ref_L00_003646F8_01);
-    mem_clear(&g_scene_playback_state, 0, 0x1D0);
-    mem_clear(g_cutscene_scratch_a, 0, 0x40);
-    mem_clear(g_cutscene_scratch_b, 0, 0x40);
+    FastMemSet(&g_scene_playback_state, 0, 0x1D0);
+    FastMemSet(g_cutscene_scratch_a, 0, 0x40);
+    FastMemSet(g_cutscene_scratch_b, 0, 0x40);
     workspace_offset = g_packet_buffer_size - 0x60000;
     g_scene_playback_state.unk6C = g_loader_memory.unkC + workspace_offset;
     g_scene_playback_state.unk70 = g_loader_memory.unk10 + workspace_offset;

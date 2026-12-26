@@ -1,12 +1,12 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int snd_is_voice_playing_for_owner(u8 *, int);
 extern int PlayMobySound(int, int, u8 *);
 extern void snd_stop_voice(int);
 extern u8 g_sound_state[];
-extern void *part_find_owned_effect_slot(u8 *, int, int);
+extern void *moby_get_hit(u8 *, int, int);
 extern float moby_update_aim_target_strength_pal(u8 *, int);
 extern int part_spawn_damage_debris_pal(void *, void *, void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, float, float, int, int, int, int, int, int, int, void *);
@@ -71,7 +71,7 @@ void leader_update_pal(u8 *moby) {
     } else if (snd_is_voice_playing_for_owner(moby, vars->voice)) {
         ReleaseVoice(moby, vars);
     }
-    hit = moby_update_aim_target_strength_pal(moby, part_find_owned_effect_slot(moby, 0x10000, 0));
+    hit = moby_update_aim_target_strength_pal(moby, moby_get_hit(moby, 0x10000, 0));
     if (moby[0x20] >= 2) {
         vars->health -= hit;
         part_spawn_damage_debris_pal(moby, vars->hit, &vars->health);
@@ -87,7 +87,7 @@ void leader_update_pal(u8 *moby) {
             vec_random_direction(vec, 0.120000005f, 0.3f);
             FastVecAdd(vec, vec, vars->velocity);
             part_spawn_masked_debris(moby, 63, vec, 255, 3.0f, 6.0f, 3.0f, 6.0f);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }
@@ -121,7 +121,7 @@ void leader_update_pal(u8 *moby) {
             break;
         }
         if (all) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;
@@ -195,7 +195,7 @@ void leader_update_pal(u8 *moby) {
         } else if (!path_step_along_point(moby, vars->movement, vars->escapePath, &vars->waypoint, 0, 2.0f)) {
             if (snd_is_voice_playing_for_owner(moby, vars->voice))
                 ReleaseVoice(moby, vars);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         leader_steer_pal(moby, 1, 1);

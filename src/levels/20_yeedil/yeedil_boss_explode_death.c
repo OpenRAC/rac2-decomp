@@ -1,7 +1,7 @@
 #include "names.h"
 /* func_L20_004441D8. Built with -frac2-sticky-volatile-refs: qzero_nc's volatile asm keeps the
  * delay-slot search of the func_002A7878 call in the i loop from taking the loop increment.
- * func_002A8F70 is declared with the definition's own types (src/game/particles/part_queue_impact_effect.c) and its
+ * func_002A8F70 is declared with the definition's own types (src/game/particles/moby_queue_hit.c) and its
  * float argument fourth: the bank-preserving typed interleaving AGENTS.md permits (integer bank
  * a0-t0 and $f12 unchanged). With the float last both calls schedule the $f12 move into the jal slot;
  * computing the arguments into locals first changes nothing (v3767). */
@@ -34,7 +34,7 @@ extern float D_L20_001B2250_gp SDATA(D_L20_001B2250);
 extern float g_level_shared_float __attribute__((sda));
 
 extern int PlayMobySound(int, int, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_store_helper(void *);
 extern void vec_clear_128(void *);
 extern void transform_vector(void *, void *, void *);
@@ -46,7 +46,7 @@ extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern int FastTweenColor(int, int, float);
 extern char *moby_get_private_value_0(void *);
-extern void part_queue_impact_effect(char *object, int kind, int bits, float strength, void *position, void *vector);
+extern void moby_queue_hit(char *object, int kind, int bits, float strength, void *position, void *vector);
 extern char *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern char *debris_l20_spawn_piece(char *, char *, char *, char *);
 
@@ -129,7 +129,7 @@ void yeedil_boss_explode_death(char *self) {
                 bound = g_moby_l20_list_end;
                 goto nextObject;
             }
-            moby_mark_spawned(other);
+            DeleteMoby(other);
             bound = g_moby_l20_list_end;
         nextObject:
             other += 256;
@@ -165,7 +165,7 @@ objectsDone:
                     }
                     damage = (float)*(short *)(info + 4) * 0.25f;
                 }
-                part_queue_impact_effect(member, (int)g_hero_moby, 0x10000, damage, member + 0x10, g_effect_color_table);
+                moby_queue_hit(member, (int)g_hero_moby, 0x10000, damage, member + 0x10, g_effect_color_table);
             }
         }
     }
@@ -191,7 +191,7 @@ objectsDone:
                     }
                     damage = (float)*(short *)(info + 4) * 0.25f;
                 }
-                part_queue_impact_effect(member, (int)g_hero_moby, 0x10000, damage, member + 0x10, g_effect_color_table);
+                moby_queue_hit(member, (int)g_hero_moby, 0x10000, damage, member + 0x10, g_effect_color_table);
             }
         }
     }

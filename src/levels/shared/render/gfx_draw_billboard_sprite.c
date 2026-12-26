@@ -14,11 +14,11 @@ extern void FastVecCross(void *,void *,void *), FastVecScale(void *,void *,float
 typedef struct { float u, v; } UVPair;
 typedef struct { float vertices[4][4]; int colors[4]; UVPair uv[4]; long state[4]; } B971Packet;
 extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern void transform_vector(void *, void *, void *);
 extern void VU1_addGSregister(int, unsigned long long);
 extern void draw_world_quad(void *, int, int);
-extern char g_tether_zero_vec[], g_hero_state_block[];
+extern char g_camera_l04_position[], g_hero_state_block[];
 /* Draws a flat glowing sprite that faces the camera at a position. It can be turned by an angle and squashed. */
 void gfx_l04_draw_billboard_sprite(B781AimQuad *position, int texture, int color, int flags, float scale, float size, float angle, float skew)
 {
@@ -37,8 +37,8 @@ void gfx_l04_draw_billboard_sprite(B781AimQuad *position, int texture, int color
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = color;
     packet.uv[0].u = 0; packet.uv[0].v = 0; packet.uv[1].u = 0; packet.uv[1].v = 1;
     packet.uv[2].u = 1; packet.uv[2].v = 0; packet.uv[3].u = 1; packet.uv[3].v = 1;
-    cos_angle = math_fast_sin_or_cos_a(angle);
-    sin_angle = math_fast_sin_or_cos_b(angle);
+    cos_angle = FastCos(angle);
+    sin_angle = FastSin(angle);
     {
         int k;
         u8 *v_ptr = (u8 *)&packet + 0x54;
@@ -52,7 +52,7 @@ void gfx_l04_draw_billboard_sprite(B781AimQuad *position, int texture, int color
         }
     }
     qcopy(transform[3], position);
-    FastVecSub(transform[0], g_tether_zero_vec, transform[3]);
+    FastVecSub(transform[0], g_camera_l04_position, transform[3]);
     vec_scale_to_length(transform[0], transform[0], 1.0f);
     FastVecCross(transform[1], transform[0], g_hero_state_block);
     vec_scale_to_length(transform[1], transform[1], 1.0f);

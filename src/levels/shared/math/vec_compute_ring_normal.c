@@ -2,8 +2,8 @@
 #include "names.h"
 extern float IntToFloat(int);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -26,8 +26,8 @@ void vec_compute_ring_normal(char *object, void *position, void *out, float radi
         angle = FastAddRotations(angle, step);
         p[3] = 0.0f;
         p[1] = 0.0f;
-        p[0] = math_fast_sin_or_cos_a(angle) * radius;
-        p[2] = -math_fast_sin_or_cos_b(angle) * radius;
+        p[0] = FastCos(angle) * radius;
+        p[2] = -FastSin(angle) * radius;
         matrix_mul_vec3(p, p, object + 0xC0);
         FastVecAdd(p, p, position);
         p += 4;

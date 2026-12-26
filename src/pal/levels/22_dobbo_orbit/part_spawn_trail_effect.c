@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern void vec_scale_to_length(void *, void *, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecCross(void *, void *, void *);
 extern u8 *g_hero_moby;
 extern u8 g_unused_level_byte __attribute__((sda));
@@ -29,7 +29,7 @@ typedef struct {
     float p1[4];
     float p2[4];
 } TrailMoby;
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern TrailMoby *CreateMoby(int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -47,7 +47,7 @@ TrailMoby *part_spawn_trail_effect_pal(float *pos, float *vel, float *scale)
     TrailMoby *moby;
     TrailVars *vars;
 
-    cam_compute_view_direction(pos, ref, 1);
+    gravity_get_up_direction(pos, ref, 1);
     moby = CreateMoby(0xF5D);
     if (moby != 0) {
         vars = moby->vars;

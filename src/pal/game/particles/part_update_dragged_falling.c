@@ -4,7 +4,7 @@
 extern void func_00282CC0_17(char *dst, char *src, char *vec);
 extern float vec_length_xy(void *);
 extern int FastDecTimer(short *);
-extern int moby_decrement_top_byte(void *, int);
+extern int color_decrease_alpha(void *, int);
 extern void part_kill(void *);
 
 /* func_PAL_002C5C18, the PAL copy of func_002C4F08: the same C, where the 0.003f
@@ -29,7 +29,7 @@ void part_update_dragged_falling_pal(char *self)
         if (f < 15000.0f)
             *(float *)(self + 0xC) = 15000.0f;
     } else {
-        if (moby_decrement_top_byte(self + 4, *(int *)(motion + 0x1C)) != 0) {
+        if (color_decrease_alpha(self + 4, *(int *)(motion + 0x1C)) != 0) {
             *(int *)(self + 0xC) = 0;
             part_kill(self);
         }

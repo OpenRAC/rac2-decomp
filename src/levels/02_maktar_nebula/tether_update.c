@@ -31,7 +31,7 @@ extern float vec_distance_xy(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern void moby_set_flag_bit(void *, int);
 extern void vec_clear_128(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float FastDiffRots(float, float);
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
@@ -86,7 +86,7 @@ void tether_update(char *actor) {
         {
             float separation;
             float turnStep, turnLimit;
-            float angle = FastAddRotations(mat_fast_helper_a(
+            float angle = FastAddRotations(fast_arc_tan(
                 *(float *)(target + 0x10) - *(float *)(actor + 0x10),
                 *(float *)(target + 0x14) - *(float *)(actor + 0x14)), 3.1415927f);
             if (FastDiffRots(angle, *(float *)(actor + 0xF8)) > 1.5707964f)

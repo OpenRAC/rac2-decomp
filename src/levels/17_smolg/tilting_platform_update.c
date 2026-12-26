@@ -18,10 +18,10 @@ extern float g_tilt_platform_return_seconds __attribute__((sda));
 extern float g_tilt_platform_scale_a __attribute__((sda));
 extern float g_tilt_platform_drop_height __attribute__((sda));
 extern void math_update_wrapped_angle_offset(void *,void *,void *,float,float,float),moby_scale_owner_words_by_angles(void *,void *,void *,float,float,float);
-extern int hero_is_current_selected_id(void *),flag_set_first_pending(void *),math_fast_float_d(void *),FloatToInt(float);
+extern int hero_is_current_selected_id(void *),flag_set_first_pending(void *),fast_dec_word_timer(void *),FloatToInt(float);
 extern void moby_set_state(void *,int,int);
 extern int PlayMobySound(int,int,void *);
-extern float IntToFloat(int),math_wrap_angle_to_pi(float),math_fast_sin_or_cos_b(float),math_fast_sin_or_cos_a(float),FastAddRotations(float,float),math_fast_float_g(float);
+extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float),FastCos(float),FastAddRotations(float,float),FastNormalizeAngle(float);
 extern void FastVecSub(void *,void *,void *),mat_combine_and_store(void *,void *,void *,void *);
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } UpdateVector;
@@ -82,12 +82,12 @@ void tilting_platform_update(UpdateObject *moby)
         float progress;
         if(flag_set_first_pending(moby))PlayMobySound(0,0,moby);
         if(pvars->b0==60)PlayMobySound(0,0,moby);
-        if(math_fast_float_d(&pvars->b0)) {
+        if(fast_dec_word_timer(&pvars->b0)) {
             pvars->b4=FloatToInt(g_tilt_platform_tilt_seconds*60.0f);
             moby->mode=3;
         } else {
-            saved_rotation[0]=math_fast_sin_or_cos_b(math_wrap_angle_to_pi(IntToFloat(pvars->b0)*0.75f))*0.017453294f;
-            saved_rotation[1]=math_fast_sin_or_cos_a(math_wrap_angle_to_pi(IntToFloat(pvars->b0)*0.89f))*0.017453294f;
+            saved_rotation[0]=FastSin(math_wrap_angle_to_pi(IntToFloat(pvars->b0)*0.75f))*0.017453294f;
+            saved_rotation[1]=FastCos(math_wrap_angle_to_pi(IntToFloat(pvars->b0)*0.89f))*0.017453294f;
             if((float)pvars->b4>g_tilt_platform_hold_seconds*60.0f-30.0f) {
                 progress=IntToFloat(pvars->b0)/(g_tilt_platform_hold_seconds*60.0f-30.0f);
                 moby->rotation.f[0]=moby->rotation.f[0]*progress+saved_rotation[0]*(1.0f-progress);
@@ -105,25 +105,25 @@ void tilting_platform_update(UpdateObject *moby)
         radius=(1.0f-progress)*g_tilt_platform_scale_a;
         moby->rotation.f[1]=0;
         moby->rotation.f[0]=(1.0f-progress)*1.57079649f;
-        offset_x=math_fast_sin_or_cos_a(FastAddRotations(1.57079649f,moby->rotation.f[2]));
-        b=math_fast_sin_or_cos_b(moby->rotation.f[0]);
+        offset_x=FastCos(FastAddRotations(1.57079649f,moby->rotation.f[2]));
+        b=FastSin(moby->rotation.f[0]);
         offset_x*=radius*b;
         moby->position.f[0]=offset_x;
-        offset_y=math_fast_sin_or_cos_b(FastAddRotations(1.57079649f,moby->rotation.f[2]));
-        b=math_fast_sin_or_cos_b(moby->rotation.f[0]);
+        offset_y=FastSin(FastAddRotations(1.57079649f,moby->rotation.f[2]));
+        b=FastSin(moby->rotation.f[0]);
         offset_y*=radius*b;
         moby->position.f[1]=offset_y;
         moby->position.f[2]=0;
         moby->position.f[0]+=pvars->origin.f[0];
         offset_y+=pvars->origin.f[1];
         moby->position.f[1]=offset_y;
-        radius*=math_fast_sin_or_cos_a(moby->rotation.f[0]);
+        radius*=FastCos(moby->rotation.f[0]);
         moby->position.f[2]=pvars->origin.f[2]-radius;
-        moby->position.f[2]-=math_fast_sin_or_cos_a(progress*1.57079649f)*g_tilt_platform_drop_height;
+        moby->position.f[2]-=FastCos(progress*1.57079649f)*g_tilt_platform_drop_height;
         pvars->flags8c&=~1;
         pvars->flags3e&=~8;
         moby->flags34&=~0x20;
-        if(math_fast_float_d(&pvars->b4)) {
+        if(fast_dec_word_timer(&pvars->b4)) {
             moby->mode=4;
             pvars->b8=FloatToInt(g_tilt_platform_return_seconds*60.0f);
         }
@@ -135,27 +135,27 @@ void tilting_platform_update(UpdateObject *moby)
         *(Quad *)saved_rotation=moby->rotation.q;
         c=1.0f-progress;
         radius=(1.0f-c)*g_tilt_platform_scale_a;
-        moby->rotation.f[0]=math_fast_float_g((saved_rotation[0]*c+c*4.71238947f)+1.57079649f);
+        moby->rotation.f[0]=FastNormalizeAngle((saved_rotation[0]*c+c*4.71238947f)+1.57079649f);
         moby->rotation.f[1]=saved_rotation[1]*c;
-        offset_x=math_fast_sin_or_cos_a(FastAddRotations(1.57079649f,moby->rotation.f[2]));
-        b=math_fast_sin_or_cos_b(moby->rotation.f[0]);
+        offset_x=FastCos(FastAddRotations(1.57079649f,moby->rotation.f[2]));
+        b=FastSin(moby->rotation.f[0]);
         offset_x*=radius*b;
         moby->position.f[0]=offset_x;
-        offset_y=math_fast_sin_or_cos_b(FastAddRotations(1.57079649f,moby->rotation.f[2]));
-        b=math_fast_sin_or_cos_b(moby->rotation.f[0]);
+        offset_y=FastSin(FastAddRotations(1.57079649f,moby->rotation.f[2]));
+        b=FastSin(moby->rotation.f[0]);
         offset_y*=radius*b;
         moby->position.f[1]=offset_y;
         moby->position.f[2]=0;
         moby->position.f[0]+=pvars->origin.f[0];
         offset_y+=pvars->origin.f[1];
         moby->position.f[1]=offset_y;
-        radius*=math_fast_sin_or_cos_a(moby->rotation.f[0]);
+        radius*=FastCos(moby->rotation.f[0]);
         moby->position.f[2]=pvars->origin.f[2]-radius;
-        moby->position.f[2]-=math_fast_sin_or_cos_a(c*1.57079649f)*g_tilt_platform_drop_height;
+        moby->position.f[2]-=FastCos(c*1.57079649f)*g_tilt_platform_drop_height;
         pvars->flags8c&=~1;
         pvars->flags3e&=~8;
         moby->flags34&=~0x20;
-        if(math_fast_float_d(&pvars->b8)) {
+        if(fast_dec_word_timer(&pvars->b8)) {
             moby->mode=1;
             {
                 Quad home = pvars->origin.q;

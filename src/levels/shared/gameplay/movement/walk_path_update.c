@@ -415,7 +415,7 @@ extern void pickup_reset_tables(char *);
 extern int math_random_int_below(int);
 extern void *memset(void *, int, unsigned int);
 extern void SpawnRandomKindAt(void *, int);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecScale(void *, void *, float);
 
 /* Picks seven different points at random from the 32 paths in ST->ids and spawns an object at
@@ -476,7 +476,7 @@ void pickup_spawn_initial(char *moby) {
     for (i = 0, spawn_count = 0; i < point_count && spawn_count < 27; i++) {
         unused = i % 3;
         path_point = &special_path->pts[i];
-        cam_compute_view_direction(path_point, &work.normal, 0);
+        gravity_get_up_direction(path_point, &work.normal, 0);
         FastVecScale(&work.point, &work.normal, 6.0f);
         FastVecScale(&work.low, &work.normal, -3.0f);
         FastVecAdd(&work.point, &work.point, path_point);

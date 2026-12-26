@@ -5,7 +5,7 @@ extern float g_snivelak_path_move_speed __attribute__((sda));
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void math_approach_target_with_braking(float *, float, float, float, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 /* The callee explicitly returns the updated rate (or angular difference) in f0. */
 extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
 extern void vec_scale_to_length(void *, void *, float);
@@ -43,7 +43,7 @@ void snivelak_move_along_path(u8 *moby, float dt)
     delta[2] = 0.0f;
     distance = FastVecLength(delta);
     math_approach_target_with_braking((float *)(state + 0x230), distance, g_snivelak_path_move_speed * 0.00027777778f, g_snivelak_path_move_speed * 0.00027777778f, dt);
-    heading = mat_fast_helper_a(delta[0], delta[1]);
+    heading = fast_arc_tan(delta[0], delta[1]);
     math_approach_target_with_direction_mode(orientation, (float *)(state + 0x234), 0, heading, 0.00174532947f, 0.00174532947f, 0.104719773f);
     vec_scale_to_length(step, delta, *(float *)(state + 0x230));
     FastVecAdd(moby + 0x10, moby + 0x10, step);

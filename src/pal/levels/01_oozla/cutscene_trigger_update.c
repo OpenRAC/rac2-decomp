@@ -3,7 +3,7 @@
 
 /* func_PAL_L01_003D2EF0, the PAL copy of func_L01_003CEDA0: the same C, where the turn rate takes
    6/5, the subtitle timer's 180 frames and each read of the frame counter take the 5/6 scale. */
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 extern void moby_set_state(void *a0, s32 a1, s32 a2);
 extern u8 *g_moby_l01_table __attribute__((sda));
 extern u8 g_swamp_cutscene_flag __attribute__((sda));
@@ -38,7 +38,7 @@ void cutscene_trigger_update_pal(u8 *moby)
     switch (moby[0x20]) {
     case 0:
         if (g_swamp_cutscene_flag) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
         *(float *)(moby + 0x18) += 0.75f;
@@ -99,7 +99,7 @@ void cutscene_trigger_update_pal(u8 *moby)
                 }
             }
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

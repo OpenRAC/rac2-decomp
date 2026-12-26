@@ -1,7 +1,7 @@
 #include "common.h"
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern int weapon_get_charge_grade(char *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -33,7 +33,7 @@ void charge_draw_glow_sprites(char *object)
     size = g_charge_glow_size_start + (g_charge_glow_size_end - g_charge_glow_size_start) * fraction;
     alpha = *(short *)(state + 0x1a) << 2;
     if (alpha >= 97) alpha = 96;
-    alpha = (unsigned int)(FloatToInt(math_fast_sin_or_cos_b(*(float *)(state + 0x20)) * 32.0f) + alpha) << 24;
+    alpha = (unsigned int)(FloatToInt(FastSin(*(float *)(state + 0x20)) * 32.0f) + alpha) << 24;
     *(float *)(state + 0x20) = FastAddRotations(*(float *)(state + 0x20), 0.139626354f);
     color = alpha | g_charge_glow_color;
     count = g_item_ammo_counts[g_weapon_slot];

@@ -291,7 +291,7 @@ extern int simple_page_update(int, int);
 
 extern int menu_handle_page_input_c(int, int);
 
-extern void mem_clear(char *, int, int);
+extern void FastMemSet(char *, int, int);
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
@@ -1612,13 +1612,13 @@ void release_moby_animation_slot(LvlSlotCtx *ctx, LvlSlotNode **handle)
         if (cur->next == *handle)
             cur->next = (*handle)->next;
     }
-    mem_clear((char *)*handle, 0, 0x40);
+    FastMemSet((char *)*handle, 0, 0x40);
     *handle = 0;
 }
 
 /* func_L00_00310D30 is defined in its own unit. */
 
-extern void mem_fast_helper_b(void *buf, int size);
+extern void FastMemZero16(void *buf, int size);
 
 extern void mem_copy_aligned(void *target, void *base, int len);
 
@@ -1679,7 +1679,7 @@ void level_build_data_block(L110E8Src *source, int list_index, int entry_index, 
     entry_list += entry_index;
     rec = ((L110E8Rec **)entry_list)[7];
     uf = (unsigned short *)rec;
-    mem_fast_helper_b(out, ((count_a + 3) * 8) & 0xFF0);
+    FastMemZero16(out, ((count_a + 3) * 8) & 0xFF0);
 
     destinationOffset = count_a * 8;
     {

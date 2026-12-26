@@ -12,7 +12,7 @@ extern float g_scrolling_ribbon_param_a __attribute__((sda)), g_scrolling_ribbon
 extern int g_effect_timer_limit_b __attribute__((sda)), g_effect_timer_limit_a __attribute__((sda));
 extern float g_effect_point_length __attribute__((sda)), g_effect_fade_alpha_scale __attribute__((sda));
 extern void DrawScrollingRibbonWithFadedEnds(void *, int, int, int, float, float, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecSub(void *, void *,void *);
 extern void FastVecAdd(void *, void *,void *);
 extern void FastVecCross(void *, void *,void *);
@@ -45,7 +45,7 @@ void RenderRadialRingAndQuad_pal(char *object)
     DrawScrollingRibbonWithFadedEnds(g_scrolling_ribbon_points, g_ribbon_l00_param_a, g_ribbon_l00_param_a, 5, g_scrolling_ribbon_param_c, g_scrolling_ribbon_param_d, 0.2f);
     DrawScrollingRibbonWithFadedEnds(g_scrolling_ribbon_points + 0x50, g_ribbon_l00_param_b, g_ribbon_l00_param_b, 5, g_scrolling_ribbon_param_c, g_scrolling_ribbon_param_d, 0.2f);
     qcopy(&position, context + 0x10);
-    cam_compute_view_direction(&position, &axis, 1);
+    gravity_get_up_direction(&position, &axis, 1);
     FastVecSub(&direction, g_camera_l00_position, &position);
     fade = 1.0f;
     vec_scale_to_length(&direction, &direction, fade);

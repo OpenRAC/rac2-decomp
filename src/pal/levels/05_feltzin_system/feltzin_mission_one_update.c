@@ -19,7 +19,7 @@ extern int level_get_saved_value(void);
 extern void entry_spawn_list_objects_with_flag_pal(char *, int);
 extern void moby_scatter_group_on_radius(char *, void *, float);
 extern void moby_set_group_random_push(char *, void *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void ship_start_transition_pal(void *, void *, int);
 extern void ship_point_camera_at_target(void *, void *);
 extern void feltzin_mission_clamp_save_counts(void);
@@ -72,7 +72,7 @@ void feltzin_mission_one_update_pal(char *actor)
     if (g_feltzin_challenge_state[4] != 0 || g_feltzin_mission_index < 6)
         return;
     if (g_feltzin_challenge_state[5] <= 0) {
-        if (math_fast_float_d(state + 0x58) == 0)
+        if (fast_dec_word_timer(state + 0x58) == 0)
             return;
         *(int *)(state + 0x58) = 100;
         ship_start_transition_pal(g_str_feltzin_transition_src, g_str_feltzin_transition_dest, 200);
@@ -108,7 +108,7 @@ void feltzin_mission_one_update_pal(char *actor)
             } while (--i != 0);
         }
     } else if (g_feltzin_no_challenge_flag != 0) {
-        if (math_fast_float_d(state + 0x58) != 0) {
+        if (fast_dec_word_timer(state + 0x58) != 0) {
             *(int *)(state + 0x58) = 21;
             moby_mark_flag_and_append_to_list(6);
             g_feltzin_challenge_data++;
@@ -121,7 +121,7 @@ void feltzin_mission_one_update_pal(char *actor)
             hero_set_state_value_c(1);
             moby_mark_flag_and_append_to_list(6);
         }
-    } else if (math_fast_float_d(state + 0x58) != 0) {
+    } else if (fast_dec_word_timer(state + 0x58) != 0) {
         feltzin_mission_reward_update_pal(actor, 0);
     }
 }

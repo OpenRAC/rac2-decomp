@@ -7,8 +7,8 @@ extern f32 g_joba_orbit_accel __attribute__((sda));
 extern f32 g_joba_orbit_speed_limit __attribute__((sda));
 extern f32 g_joba_orbit_radius __attribute__((sda));
 extern f32 FastAddRotations(f32,f32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern f32 *arena_get_center_point(s32);
 extern void euler_rotation_basis(void *,void *);
 
@@ -40,9 +40,9 @@ void joba_enemy_update_orbit_pal(u8 *moby) {
     }
     if (*(u8 *)(enemy + 0x20) == 5 || *(u8 *)(enemy + 0x20) == 9) return;
     if (*(s32 *)(enemy + 0xB8)) {
-        trig_value = math_fast_sin_or_cos_a(*(f32 *)(vars + 0x250));
+        trig_value = FastCos(*(f32 *)(vars + 0x250));
         *(f32 *)(enemy + 0x10) = g_joba_orbit_radius * trig_value + arena_get_center_point(*(s32 *)(enemy + 0xB8))[0];
-        trig_value = math_fast_sin_or_cos_b(*(f32 *)(vars + 0x250));
+        trig_value = FastSin(*(f32 *)(vars + 0x250));
         *(f32 *)(enemy + 0x14) = g_joba_orbit_radius * trig_value + arena_get_center_point(*(s32 *)(enemy + 0xB8))[1];
     }
     if (*(u8 *)(enemy + 0x95) == 2) {

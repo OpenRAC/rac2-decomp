@@ -93,8 +93,8 @@ extern void hero_steer_heading(float, float, float, int);
 extern void hero_approach_velocity_pal(float);
 extern float FastVecDot(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void cam_set_view_space_height(float, void *, void *);
 extern float FastDiffRots(float, float);
 extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
@@ -185,9 +185,9 @@ void hero_update_hop_velocity_pal(void) {
                 ApproachValue(&HOP_PLAYER.field_4DC, 0.084f, 0.0032000002f);
         }
         if (!HOP_PLAYER.field_22C3) {
-            HOP_PLAYER.vel_x = math_fast_sin_or_cos_a(HOP_PLAYER.field_4C0);
+            HOP_PLAYER.vel_x = FastCos(HOP_PLAYER.field_4C0);
             HOP_PLAYER.vel_x *= HOP_PLAYER.field_4DC;
-            HOP_PLAYER.vel_y = math_fast_sin_or_cos_b(HOP_PLAYER.field_4C0);
+            HOP_PLAYER.vel_y = FastSin(HOP_PLAYER.field_4C0);
             HOP_PLAYER.vel_y *= HOP_PLAYER.field_4DC;
         } else {
             cam_set_view_space_vector_length(HOP_PLAYER.field_4DC, &move_vec, &HOP_PLAYER.field_470);
@@ -196,9 +196,9 @@ void hero_update_hop_velocity_pal(void) {
             FastVecAdd(&HOP_PLAYER.vel_x, &HOP_PLAYER.vel_x, &move_vec);
         }
         if (!HOP_PLAYER.field_22C3 && !HOP_PLAYER.field_52D) {
-            scale = HOP_PLAYER.field_4D8 * math_fast_sin_or_cos_b(FastDiffRots(HOP_PLAYER.field_4C4, HOP_PLAYER.field_4C0));
-            HOP_PLAYER.vel_x += math_fast_sin_or_cos_a(HOP_PLAYER.field_4C4) * scale;
-            HOP_PLAYER.vel_y += math_fast_sin_or_cos_b(HOP_PLAYER.field_4C4) * scale;
+            scale = HOP_PLAYER.field_4D8 * FastSin(FastDiffRots(HOP_PLAYER.field_4C4, HOP_PLAYER.field_4C0));
+            HOP_PLAYER.vel_x += FastCos(HOP_PLAYER.field_4C4) * scale;
+            HOP_PLAYER.vel_y += FastSin(HOP_PLAYER.field_4C4) * scale;
         }
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy(&HOP_PLAYER.field_160, &HOP_PLAYER.field_A60);
@@ -212,8 +212,8 @@ void hero_update_hop_velocity_pal(void) {
             hero_steer_heading(0.060480002f, 0.28800002f, 0.23736483f, -1);
         if (HOP_PLAYER.state_time > 6) {
             if (!HOP_PLAYER.field_348) {
-                HOP_PLAYER.vel_x = math_fast_sin_or_cos_a(HOP_PLAYER.facing_angle) * 0.09800001f;
-                HOP_PLAYER.vel_y = math_fast_sin_or_cos_b(HOP_PLAYER.facing_angle) * 0.09800001f;
+                HOP_PLAYER.vel_x = FastCos(HOP_PLAYER.facing_angle) * 0.09800001f;
+                HOP_PLAYER.vel_y = FastSin(HOP_PLAYER.facing_angle) * 0.09800001f;
             } else {
                 cam_set_view_space_vector_length(0.0f, &HOP_PLAYER.vel_x, &HOP_PLAYER.vel_x);
                 vec_scale_to_length(&move_vec, &HOP_PLAYER.field_190, 0.09800001f);

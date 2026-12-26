@@ -9,7 +9,7 @@ extern void func_002F2270(float *, float *, float);
 extern float func_002F2078(float *, float *);
 extern float func_002F1E78(float);
 extern void matrix_mul_vec3(float *, float *, const void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 /* Works out the turning angle that points an object along a vector. It can use the vector as is, resolve it against the object, or transform it with a matrix first. */
 float math_facing_angle_from_vector(char *object, float *vec, const void *matrix) {
@@ -33,5 +33,5 @@ float math_facing_angle_from_vector(char *object, float *vec, const void *matrix
         radial = func_002F20E8(local);
         forward = local[2];
     }
-    return mat_fast_helper_a(forward, radial);
+    return fast_arc_tan(forward, radial);
 }

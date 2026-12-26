@@ -4,10 +4,10 @@
 typedef unsigned int Quad __attribute__((mode(TI)));
 extern void moby_set_state(char *, int, int);
 extern float math_random_float_range(float,float);
-extern char *part_find_owned_effect_slot(char *,int,int);
+extern char *moby_get_hit(char *,int,int);
 extern void FastVecAdd(void *,void *,void *);
 extern void matrix_mul_vec3(void *,void *,void *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void part_spawn_scaled_bolts_pal(char *,float,int);
 extern void moby_compute_local_point(char *,float,float,float,void *);
 extern void func_002A0F48(char *);
@@ -21,7 +21,7 @@ extern float FastAddRotations(float,float);
 extern int coll_sweep_from_object(char *,void *,float,float,float,int,int,int,int);
 extern void part_spawn_masked_debris_pal(char *,int,void *,int,float,float,float,float);
 extern void part_spawn_crash_debris_pal(char *);
-extern int g_game_mode __attribute__((nosda));
+extern int g_hero_current_state __attribute__((nosda));
 extern float g_breakable_local_point __attribute__((sda));
 extern float D_L06_001B1D70_4[] MACRO_ADDR;
 extern struct { char pad[0x160]; float f160; int pad164, n168, n16c; char pad170[16]; float f180; int pad184,n188; } g_camera_state __attribute__((nosda));
@@ -43,7 +43,7 @@ void breakable_machine_update_pal(char *moby) {
  matrix_mul_vec3(vars+0x70,pos,moby+0xC0);
  moby_set_state(moby,1,-1); break;
  case 1:
- damage=moby_update_aim_target_strength_pal(moby,part_find_owned_effect_slot(moby,0x230000,0));
+ damage=moby_update_aim_target_strength_pal(moby,moby_get_hit(moby,0x230000,0));
  if(damage>0) {
  ((unsigned char *)vars)[0x57]=255; ((unsigned char *)vars)[0x58]=128; ((unsigned char *)vars)[0x59]=128;
  gfx_start_color_fade_pal(moby,vars+0x50);
@@ -59,7 +59,7 @@ void breakable_machine_update_pal(char *moby) {
  gfx_update_color_fade_pal(moby,vars+0x50);
  *(float *)(vars+0x68)+=0.0004188791f;
  *(float *)(moby+0xF4)=FastAddRotations(*(float *)(moby+0xF4),*(float *)(vars+0x68));
- if(*(float *)(moby+0xF4)>0.628318548f && g_game_mode!=140) {
+ if(*(float *)(moby+0xF4)>0.628318548f && g_hero_current_state!=140) {
  *(int *)(moby+0x98)=0;
  for(i=0;i<6;i++) {
  step=i*0.2f;
@@ -93,7 +93,7 @@ void breakable_machine_update_pal(char *moby) {
      part_spawn_crash_debris_pal(moby);
      *(int *)(vars+0x80)=1;
  } else if (*(float *)(moby+0x18) < *(float *)(vars+0x6C)-4.0f)
-     moby_mark_spawned(moby);
+     DeleteMoby(moby);
  break;
  }
 }

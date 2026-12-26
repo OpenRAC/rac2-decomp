@@ -12,14 +12,14 @@ extern int FastTweenColor(int, int, float);
 extern unsigned char *part_spawn_fading(void *, int, int, int, int, int, int, float);
 typedef unsigned int Quadword __attribute__((mode(TI)));
 typedef union { Quadword whole; float f[4]; } Vector;
-extern Vector g_level_origin_vec;
+extern Vector g_camera_l01_position;
 extern int g_oozla_intro_stage;
 extern int ref_L01_003CEB00_0;
 extern float g_sparkle_l01_speed_min __attribute__((sda));
 extern float g_sparkle_l01_speed_max __attribute__((sda));
 extern float g_glow_ring_jitter_min __attribute__((sda));
 extern float g_sparkle_jitter_speed_max __attribute__((sda));
-extern unsigned char g_sparkle_l01_alpha __attribute__((sda));
+extern unsigned char g_sparkle_l01_life __attribute__((sda));
 extern int g_sparkle_particle_sprite __attribute__((sda));
 extern int g_sparkle_trail_particle_sprite __attribute__((sda));
 extern float g_sparkle_particle_size __attribute__((sda));
@@ -42,19 +42,19 @@ void part_spawn_sparkles_and_glow_rings_pal(char *moby)
     qcopy(pos, moby + 0x10);
     if (math_random_int_below(4) == 0) {
         vec_random_direction(velocity, g_sparkle_l01_speed_min * 0.020000001f, g_sparkle_l01_speed_max * 0.020000001f);
-        alpha = g_sparkle_l01_alpha;
+        alpha = g_sparkle_l01_life;
         random_value = math_random_int_below(255);
         part_spawn_hero_relative(pos, velocity, g_sparkle_particle_sprite, alpha, random_value & 255, 0, g_sparkle_particle_size);
         for (i = 2; i >= 0; i--) {
             int trail_alpha;
             vec_random_direction(jitter, g_glow_ring_jitter_min * 0.020000001f, g_sparkle_jitter_speed_max * 0.020000001f);
             FastVecAdd(velocity, velocity, jitter);
-            trail_alpha = g_sparkle_l01_alpha;
+            trail_alpha = g_sparkle_l01_life;
             random_value = math_random_int_below(255);
             part_spawn_hero_relative(pos, velocity, g_sparkle_trail_particle_sprite, trail_alpha, random_value & 255, 0, g_sparkle_trail_particle_size);
         }
     }
-    FastVecSub(dir, &g_level_origin_vec, pos);
+    FastVecSub(dir, &g_camera_l01_position, pos);
     vec_scale_to_length(dir, dir, -0.3f);
     vec_scale_to_length(step, dir, 0.1f);
     FastVecAdd(dir, dir, pos);

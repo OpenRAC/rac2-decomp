@@ -17,7 +17,7 @@ extern int FloatToInt(float);
 extern void moby_update_ground_check(char *);
 extern void moby_transform_joint_point(char *,int,void *);
 extern void copy_matrix3x4(char *,void *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern int moby_apply_damage_to_object_pal(char *,char *,int);
 extern int weapon_select_aim_target(char *,int,float,float,int,int);
 extern void SetDeathBits_pal(char *,int,int);
@@ -83,8 +83,8 @@ int guard_alt_init_check_pal(char *moby) {
         moby_transform_joint_point(moby,0,mat); copy_matrix3x4(P(vars,0x25c)+0xc0,mat); qcopy(P(vars,0x25c)+0x10,mat+0x30);
     }
     if (B(vars,0x2e)==2) {
-        if (P(vars,0x25c) && S(P(vars,0x25c),0xaa)==0xea9) moby_mark_spawned(P(vars,0x25c));
-        moby_mark_spawned(moby); return 1;
+        if (P(vars,0x25c) && S(P(vars,0x25c),0xaa)==0xea9) DeleteMoby(P(vars,0x25c));
+        DeleteMoby(moby); return 1;
     }
     if (moby_apply_damage_to_object_pal(moby,vars+0x140,0)) guard_alt_alert_nearby((u8 *)moby);
     I(vars,0x280)=weapon_select_aim_target(moby,I(vars,0x27c),0.0f,0.0f,0,0);
@@ -92,7 +92,7 @@ int guard_alt_init_check_pal(char *moby) {
     I(vars,0x250)=weapon_select_aim_target(moby,I(vars,0x230),F(vars,0x238),0.0f,0,0);
     I(vars,0x254)=weapon_select_aim_target(moby,I(vars,0x234),F(vars,0x23c),0.0f,0,0);
     if (F(moby,0x18)<89.0f || (I(vars,0x2a8) && F(moby,0x18)<98.0f)) {
-        if (P(vars,0x25c) && S(P(vars,0x25c),0xaa)==0xea9) moby_mark_spawned(P(vars,0x25c));
+        if (P(vars,0x25c) && S(P(vars,0x25c),0xaa)==0xea9) DeleteMoby(P(vars,0x25c));
         I(vars,0x20)=0; SetDeathBits_pal(moby,0,3); return 1;
     }
     return 0;

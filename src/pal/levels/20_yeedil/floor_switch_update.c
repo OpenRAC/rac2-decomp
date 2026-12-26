@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 extern void moby_set_state(unsigned char *, int, int);
 extern void moby_transform_joint_to_world(char *, int, char *);
@@ -41,7 +41,7 @@ void floor_l20_switch_update_pal(unsigned char *object)
     int color;
     if (!state) return;
     state->angle = FastAddRotations(state->angle, 0.12566373f);
-    color = FloatToInt((math_fast_sin_or_cos_b(state->angle) * 4.0f - 3.0f) * 128.0f);
+    color = FloatToInt((FastSin(state->angle) * 4.0f - 3.0f) * 128.0f);
     if (color > 128) color = 128;
     else if (color < 32) color = 32;
     if (object[0x20] == 0) {

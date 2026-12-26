@@ -19,7 +19,7 @@ extern void pad_clear_port_state(void);
 extern int PadPressedWithin(unsigned int, int, int *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void arena_draw_menu_panel(void *);
-extern int g_game_mode[3], g_challenge_pad_flags[3];
+extern int g_hero_current_state[3], g_challenge_pad_flags[3];
 
 typedef struct {
     u8 pad[0x1a0];
@@ -49,7 +49,7 @@ void arena_update_challenge_menu_pal(u8 *object)
     int i, found;
     InputView *input;
     if (mode_get_stack_top()==5) return;
-    if (g_game_mode[0]!=0x6f) hero_l00_set_move_state_pal(0x6f,1);
+    if (g_hero_current_state[0]!=0x6f) hero_l00_set_move_state_pal(0x6f,1);
     if (H(0x11a)==0) {
         if ((((InputView *)g_pad_state)->field1c4&0x2000) && H(0x118)<13) {
             for (i=H(0x118)+1;i<14;i++) {

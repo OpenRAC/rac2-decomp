@@ -1,10 +1,10 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern char *moby_get_private_value_0(void *);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
@@ -30,8 +30,8 @@ void moby_init_launched_object_pal(unsigned char *moby, struct LaunchState *laun
 {
     int effect;
     int active;
-    launch->direction[0] = math_fast_sin_or_cos_a(angle) * launch->radius;
-    launch->direction[1] = math_fast_sin_or_cos_b(angle) * launch->radius;
+    launch->direction[0] = FastCos(angle) * launch->radius;
+    launch->direction[1] = FastSin(angle) * launch->radius;
     launch->direction[2] = launch->height;
     launch->direction[3] = 1.0f;
     {

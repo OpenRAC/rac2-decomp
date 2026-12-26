@@ -24,7 +24,7 @@ extern void entity_spawn_death_effects_b(void *);
 extern void entity_tick_timers_ride_platform(void *);
 extern void moby_set_state(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void follow_camera_set_distance(int, float, float);
 extern void follow_camera_set_height(float, float);
 extern void moby_transform_joint_to_world(void *, int, void *);
@@ -49,8 +49,8 @@ extern int math_random_int_below(int);
 extern int moby_count_group_not_in_state(int, int);
 extern int IsPointInCuboid(void *, int);
 extern float FastVecDot(void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastCos(float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float FastAddRotations(float, float);
@@ -97,7 +97,7 @@ void shooter_entity_update_us2(unsigned char *object)
         hit_flags = moby_dispatch_action_by_kind(object, state + 0x140);
         if (hit_flags & 1) {
             entity_spawn_death_effects_b(object);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         if (hit_flags & 2) {
@@ -133,7 +133,7 @@ void shooter_entity_update_us2(unsigned char *object)
             FastVecSub(unit_direction, target_position, origin);
             vec_scale_to_length(unit_direction, unit_direction, 1.0f);
             angle = FastVecDot(object + 0xC0, unit_direction);
-            if (angle < math_fast_sin_or_cos_a(0.3490658700466156f)) {
+            if (angle < FastCos(0.3490658700466156f)) {
                 FastVecSub(delta, target_position, origin);
                 qcopy(direction, object + 0xC0);
                 FastVecCross(axis, object + 0xC0, delta);
@@ -144,7 +144,7 @@ void shooter_entity_update_us2(unsigned char *object)
         } else if (object[0x60] & 2) {
             if (math_random_int_below(2) ||
                 FastDiffRots(FLOAT_AT(object, 0xF8),
-                    mat_fast_helper_a(g_hero_state.position[0] - FLOAT_AT(object, 0x10),
+                    fast_arc_tan(g_hero_state.position[0] - FLOAT_AT(object, 0x10),
                                   g_hero_state.position[1] - FLOAT_AT(object, 0x14))) > 0.3490658700466156f)
                 moby_set_state(object, 5, -1);
             else moby_set_state(object, 4, -1);
@@ -157,14 +157,14 @@ void shooter_entity_update_us2(unsigned char *object)
     case 5:
         if (flag_set_first_pending(object)) {
             if (object[0x43] != 7) anim_start_blended(object, 7, 0, 15);
-            angle = mat_fast_helper_a(g_hero_state.position[0] - FLOAT_AT(object, 0x10),
+            angle = fast_arc_tan(g_hero_state.position[0] - FLOAT_AT(object, 0x10),
                                   g_hero_state.position[1] - FLOAT_AT(object, 0x14));
             FLOAT_AT(state, 0x324) = FastAddRotations(angle, math_random_signed_float_range(45.0f, 100.0f) * 0.01745329424738884f);
         }
         moby_move_to_target_temp_limits(object, g_default_hit_direction, INT_AT(state, 0x88) | 0x10,
                          FLOAT_AT(state, 0x324), -1.0f, -1.0f);
         moby_start_effect_from_entry(object,
-            mat_fast_helper_a(FLOAT_AT(state, 0x210) - FLOAT_AT(object, 0x10),
+            fast_arc_tan(FLOAT_AT(state, 0x210) - FLOAT_AT(object, 0x10),
                           FLOAT_AT(state, 0x214) - FLOAT_AT(object, 0x14)));
         if (INT_AT(state, 0xD0) >= 31 || *(unsigned short *)(object + 0x96) >= 121) moby_set_state(object, 3, -1);
         break;
@@ -208,7 +208,7 @@ void shooter_entity_update_us2(unsigned char *object)
         FLOAT_AT(state, 0x180) = FLOAT_AT(object, 0x18)-3.0f;
         if (object[0x60] & 2) {
             angle = FastDiffRots(FLOAT_AT(object, 0xF8),
-                mat_fast_helper_a(FLOAT_AT(state, 0x210) - FLOAT_AT(object, 0x10),
+                fast_arc_tan(FLOAT_AT(state, 0x210) - FLOAT_AT(object, 0x10),
                               FLOAT_AT(state, 0x214) - FLOAT_AT(object, 0x14)));
             if (angle < 0.1745329350233078f) moby_set_state(object, 3, 2);
             else moby_set_state(object, 5, 2);

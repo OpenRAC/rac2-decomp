@@ -44,9 +44,9 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastSin(float);
+extern float FastCos(float);
+extern float fast_arc_tan(float, float);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern int CollLine(void *, void *, int, void *, void *);
 
@@ -94,16 +94,16 @@ void lightning_rebuild_bolt_points(char *object)
         FastVecSub(&delta, &g_ribbon_row_table[state->row].core[i], &prev[i]);
         phase = math_wrap_angle_to_pi(g_lightning_l11_horizontal_phase + f * g_lightning_horizontal_phase_step);
         angle = math_wrap_angle_to_pi(g_lightning_vertical_angle + f * g_lightning_vertical_angle_step);
-        amplitude = g_lightning_vertical_amplitude * math_fast_sin_or_cos_b(angle);
+        amplitude = g_lightning_vertical_amplitude * FastSin(angle);
         /* Column i of the wave points, then this bolt's row. */
         qcopy_nc(&g_ribbon_row_table[0].wave[i] + state->row * 40,
                  &g_ribbon_row_table[state->row].core[i]);
-        nz = amplitude * math_fast_sin_or_cos_b(phase) + math_random_signed_float_range(0.0f, 0.1f);
+        nz = amplitude * FastSin(phase) + math_random_signed_float_range(0.0f, 0.1f);
         g_ribbon_row_table[state->row].wave[i].z += nz;
-        angle = FastAddRotations(mat_fast_helper_a(delta.x, delta.y), 1.5707964897155762f);
-        horizontalAmplitude = g_lightning_horizontal_amplitude * math_fast_sin_or_cos_a(phase);
-        perpendicular.x = math_fast_sin_or_cos_a(angle) * horizontalAmplitude;
-        perpendicular.y = math_fast_sin_or_cos_b(angle) * horizontalAmplitude;
+        angle = FastAddRotations(fast_arc_tan(delta.x, delta.y), 1.5707964897155762f);
+        horizontalAmplitude = g_lightning_horizontal_amplitude * FastCos(phase);
+        perpendicular.x = FastCos(angle) * horizontalAmplitude;
+        perpendicular.y = FastSin(angle) * horizontalAmplitude;
         perpendicular.z = 0.0f;
         wave = g_ribbon_row_table[state->row].wave;
         FastVecAdd(&wave[i], &wave[i], &perpendicular);

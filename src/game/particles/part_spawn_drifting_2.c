@@ -1,11 +1,12 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/slowing_fade_2.h"
 #include "vector_math.h"
 
 extern u8 *g_part_tex_drifting_table[];
-extern float g_drift_speed_range_low __attribute__((sda)); /* of its size, whatever the name says */
+extern float g_drift_speed_range_low __attribute__((sda)); /* of its size */
 extern float g_drift_speed_range_high __attribute__((sda));
-extern float g_drift_spawn_min __attribute__((sda)); /* the least gravity */
+extern float g_drift_gravity_min __attribute__((sda));
 
 /* Spawns a grey particle with a random size, weight and spin that slows down. It fades out in the second half of its
    life. */
@@ -34,7 +35,7 @@ Particle *part_spawn_drifting_2(void *position, void *velocity, int life)
         fade->full_size = particle->size * 2.0f;
         {
             int spin_speed = math_random_int_range(0, 3);
-            float gravity_min = g_drift_spawn_min;
+            float gravity_min = g_drift_gravity_min;
             float gravity_max = gravity_min + two;
 
             fade->spin_speed = spin_speed;

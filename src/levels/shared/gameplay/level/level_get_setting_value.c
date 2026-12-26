@@ -65,7 +65,7 @@ extern Quad g_camera_offset_vector[] __attribute__((sda));
 extern char g_hero_placement[];
 extern Record g_hero_item_attach_records[];
 
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void euler_rotation_basis(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -88,7 +88,7 @@ void InitializeHero(void)
 
     for (i = 0; i < 7; i++)
         saved[i] = ((HeroState *)g_hero_state)->i[0x1248 / 4 + i * 0x14];
-    mem_clear(g_hero_state, 0, 0x2540);
+    FastMemSet(g_hero_state, 0, 0x2540);
     for (i = 0; i < 7; i++)
         saved[i] = ((HeroState *)g_hero_state)->i[0x1248 / 4 + i * 0x14];
 
@@ -179,7 +179,7 @@ void hero_reset_start_aim_speed(void)
 
 extern void func_002A1130(void *a0, int a1, int a2, int a3);
 
-extern void mem_fast_helper_c(int a0, int a1, int a2);
+extern void FastMemCopy(int a0, int a1, int a2);
 
 extern void FlushCache(int a0);
 
@@ -197,7 +197,7 @@ int anim_copy_entry_data(char *source, int row_index, int entry_index, int dest)
     if (entry & 0xF0000000)
         func_002A1130(row + 0x1C + (*(unsigned char *)(row + 0x10) << 2) - -(*(unsigned char *)(row + 0x13) << 2), entry, dest, *(unsigned char *)(owner + 8));
     else
-        mem_fast_helper_c(dest, entry, (*(short *)(entry + 6) + 1) << 4);
+        FastMemCopy(dest, entry, (*(short *)(entry + 6) + 1) << 4);
     FlushCache(0);
     return dest;
 }

@@ -12,7 +12,7 @@ extern float moby_get_anim_value(char *);
 extern int hero_set_control_motion_and_step(char *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -22,7 +22,7 @@ extern int moby_step_at_own_position_pal(char *);
 extern int moby_turn_toward_target_and_step_pal(char *, float *, float);
 extern void moby_set_state(unsigned char *, int, int);
 extern float func_L00_002EE290(void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern Vector128 g_normalize_scratch_vec;
 
 /* Moves an enemy for one frame by what its current animation is doing: walking, turning, jumping or flying (PAL: 50 Hz timings). */
@@ -55,7 +55,7 @@ void enemy_update_move_by_type_pal(char *object)
             FastVecSub(local, state + 0x230, object + 0x10);
             rotation = (float *)(object + 0xf8);
             vec_scale_to_length(local, local, *(float *)(state + 0x274) * 0.020000001f);
-            heading = mat_fast_helper_a(*(float *)(state + 0x230) - *(float *)(object + 0x10),
+            heading = fast_arc_tan(*(float *)(state + 0x230) - *(float *)(object + 0x10),
                                     *(float *)(state + 0x234) - *(float *)(object + 0x14));
             math_approach_target_with_direction_mode(rotation, (float *)(state + 0x1b4), 0, heading, *(float *)(state + 0x114),
                           *(float *)(state + 0x118), *(float *)(state + 0x11c));
@@ -109,7 +109,7 @@ void enemy_update_move_by_type_pal(char *object)
             (*(short *)(state + 0x294))++;
             position = object + 0x10;
             FastVecAdd(position, position, state + 0x170);
-            vec_fast_normalize(velocity, local, &g_normalize_scratch_vec);
+            reflect_vector(velocity, local, &g_normalize_scratch_vec);
             FastVecScale(velocity, velocity, 0.8f);
             FastVecAdd(position, position, velocity);
         }

@@ -36,7 +36,7 @@ extern int g_vram_cursor;
 extern unsigned short g_water_vu_data_size[];
 extern unsigned char g_water_vu_program[];
 extern void UpdateViewContext(void), gfx_build_view_matrices(void);
-extern void mem_copy_aligned(void *, void *, int), mem_fast_helper_c(void *, void *, int);
+extern void mem_copy_aligned(void *, void *, int), FastMemCopy(void *, void *, int);
 extern void VU1_addDataRef(unsigned int, unsigned int);
 extern void set_identity_matrix(float *);
 extern void FastVecScale(float *, float *, float);
@@ -139,7 +139,7 @@ void gfx_draw_animated_water_background(void)
         *(unsigned char **)(header + 4) = g_water_bg_packet_ptr;
     }
     g_water_packet_headers[0] += 0x10;
-    mem_fast_helper_c(g_water_packet_headers[0], g_water_bg_packet_data, 0x30);
+    FastMemCopy(g_water_packet_headers[0], g_water_bg_packet_data, 0x30);
     g_water_packet_headers[0] += 0x30;
     if (g_water_draw_mode != 6) {
         VU1_addDataRef((unsigned int)g_water_vu_program, g_water_vu_data_size[0]);
@@ -149,21 +149,21 @@ void gfx_draw_animated_water_background(void)
     {
         unsigned char *tmpl = g_water_packet_template;
         *(unsigned char **)(tmpl + 4) = g_water_background_data;
-        mem_fast_helper_c(packet, tmpl, 0x50);
+        FastMemCopy(packet, tmpl, 0x50);
     }
     g_water_packet_headers[0] += 0x50;
     *(unsigned char **)(packet + 0x24) = g_water_packet_headers[0];
     *(unsigned char **)(packet + 0x34) = g_water_packet_headers[0];
     *(unsigned char **)(packet + 0x44) = g_water_packet_headers[0] + 0x60;
-    mem_fast_helper_c(g_water_packet_headers[0], context, 0x60);
+    FastMemCopy(g_water_packet_headers[0], context, 0x60);
     g_water_packet_headers[0] += 0x60;
     set_identity_matrix(matrix);
     FastVecScale(matrix + 12, g_camera_views[0].pos, -1024.0f);
     matrix[15] = 1.0f;
     multiply_matrix(matrix, g_camera_views[0].matrix, matrix);
-    mem_fast_helper_c(g_water_packet_headers[0], g_water_background_template, 0x20);
+    FastMemCopy(g_water_packet_headers[0], g_water_background_template, 0x20);
     *(unsigned char **)(g_water_packet_headers[0] + 4) = g_water_packet_headers[0] + 0x20;
-    mem_fast_helper_c(g_water_packet_headers[0] + 0x20, matrix, 0x40);
+    FastMemCopy(g_water_packet_headers[0] + 0x20, matrix, 0x40);
     g_water_packet_headers[0] += 0x60;
     mem_copy_aligned(g_water_packet_headers[0], g_water_bg_gif_tag_data_b, 0x20);
     g_water_packet_headers[0] += 0x20;

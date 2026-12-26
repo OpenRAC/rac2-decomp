@@ -91,7 +91,7 @@ extern int g_sound_fade_mode MACRO_ADDR;
 
 extern s32 FastCountChars(u8 *, s32);
 extern int snd_get_doppler_pitch_mod(int);
-extern void mem_clear(void *, s32, s32);
+extern void FastMemSet(void *, s32, s32);
 extern void snd_set_current_buffer_flag(void);
 extern s32 snd_Pump(void);
 extern void snd_send_cmd9(s32, s32);
@@ -261,9 +261,9 @@ s32 UpdateSoundVoices(void) {
     voice_flags = flags;
     volumes = voice_volumes;
     velocities = radial_velocities;
-    mem_clear(voice_flags, 0, 0xD0);
-    mem_clear(volumes, 0, 0xD0);
-    mem_clear(velocities, 0, 0xD0);
+    FastMemSet(voice_flags, 0, 0xD0);
+    FastMemSet(volumes, 0, 0xD0);
+    FastMemSet(velocities, 0, 0xD0);
 
     for (slot_index = 0; slot_index < 52; slot_index++) {
         {

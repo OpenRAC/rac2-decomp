@@ -73,12 +73,12 @@ extern void level_capture_checkpoint_state(void *, void *);
 extern void hero_reset_carried_objects(int); /* the parameter is unused */
 extern int lift_is_moving(void *);
 extern void lift_request_start(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void lift_set_moving_state(void *);
 extern void moby_set_state(void *, int, int);
 extern s32 hero_l00_set_move_state_pal(int, int);
-extern int math_fast_float_d(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern int fast_dec_word_timer(void *);
+extern float FastSin(float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void snd_queue_level_jingle(char *);
 
@@ -177,7 +177,7 @@ void lift_scene_update_pal(unsigned char *moby) {
             PrisonLiftEntity *beam;
             lift_request_start(panel);
             if (guard != 0 && guard[0x20] != 0xFE && guard[0x20] != 0xFD)
-                moby_mark_spawned(guard);
+                DeleteMoby(guard);
             beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
             beam->target = 0;
             beam->flags = (beam->flags | 0x41) & ~0x1000;
@@ -197,7 +197,7 @@ void lift_scene_update_pal(unsigned char *moby) {
     case 5:
         if (flag_set_first_pending(moby)) {
             PrisonLiftEntity *beam;
-            moby_mark_spawned(lift);
+            DeleteMoby(lift);
             beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
             beam->flags = (beam->flags & ~0x41) | 0x1000;
             beam->target = *(int *)(beam->info + 0x10);
@@ -228,7 +228,7 @@ void lift_scene_update_pal(unsigned char *moby) {
             state->waitTimer = ((s32)(state->fadeLength) * 5 + 2) / 6;
             hero_l00_set_move_state_pal(0x6F, 1);
         }
-        if (math_fast_float_d(&state->waitTimer))
+        if (fast_dec_word_timer(&state->waitTimer))
             moby_set_state(moby, state->nextState, -1);
         break;
     case 7:
@@ -242,8 +242,8 @@ void lift_scene_update_pal(unsigned char *moby) {
         break;
     }
     if (state->fadeTimer != 0) {
-        math_fast_float_d(&state->fadeTimer);
-        state->volume = math_fast_sin_or_cos_b((float)state->fadeTimer * 1.5707964f / (float)state->fadeLength);
+        fast_dec_word_timer(&state->fadeTimer);
+        state->volume = FastSin((float)state->fadeTimer * 1.5707964f / (float)state->fadeLength);
         gfx_add_draw_callback_third((void (*)(void *))snd_queue_level_jingle, moby);
     }
 }

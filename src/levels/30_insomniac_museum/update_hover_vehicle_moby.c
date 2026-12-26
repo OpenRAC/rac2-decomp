@@ -45,15 +45,15 @@ extern float g_vehicle_pickup_distance __attribute__((sda));
 extern float g_vehicle_reverse_scale __attribute__((sda));
 extern int g_vehicle_idle_anim __attribute__((sda));
 extern int g_vehicle_current_anim __attribute__((sda));
-extern char * part_find_owned_effect_slot(void *,int,int);
+extern char * moby_get_hit(void *,int,int);
 extern float func_002A0558(void *,void *);
 extern int TryClaimNotice(int,int,int);
 extern s32 hero_l00_set_move_state(int,int);
 extern void set_hero_animation(int,int,float);
 extern float FastVecLength(void *);
 extern float FastAddRotations(float,float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float math_fabs(float);
 extern float IntegerPower(int,float);
 extern void FastVecAdd(void *,void *,void *);
@@ -74,7 +74,7 @@ extern int coll_test_point(void *,int,void *,float);
 extern float FastVecDot(void *,void *);
 extern int coll_process_hit(void *,int,void *,void *,float);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_scale_owner_words_by_angles(void *,void *,void *,float,float,float);
 extern void gfx_add_draw_callback_first(void (*)(char *),void *);
 extern float fast_vec_dist(void *,void *);
@@ -126,7 +126,7 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
     char *hit_slot;
     if (moby->state) {
         moby->position.f[2]=hover->baseHeight;
-        hit_slot=part_find_owned_effect_slot(moby,0x30001,0);
+        hit_slot=moby_get_hit(moby,0x30001,0);
         if (hit_slot && P(hit_slot,0x20) && *(short *)(P(hit_slot,0x20)+0xAA)!=0x853 /* moby class 2131 */) {
             hover->health-=F(hit_slot,0x2c);
             if(hover->health<=0) moby->state=5;
@@ -186,8 +186,8 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
             target_lean*=g_vehicle_lean_blend*input.y+(1-g_vehicle_lean_blend);
             hover->lean+=(target_lean-moby->rotation.f[0])*g_vehicle_lean_rate;
         }
-        frame.dir.f[0]=math_fast_sin_or_cos_a(hover->heading);
-        frame.dir.f[1]=math_fast_sin_or_cos_b(hover->heading);
+        frame.dir.f[0]=FastCos(hover->heading);
+        frame.dir.f[1]=FastSin(hover->heading);
         frame.dir.f[2]=0;
         if(input.y<0)input.y*=g_vehicle_reverse_scale;
         steer_sign=1.0f;
@@ -274,7 +274,7 @@ physics:
         hero_l00_set_move_state(0,1);
         moby_transform_joint_to_world(moby,0,&frame.dir);
         SpawnExplosionEffects(moby,hover,&frame.dir,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     case 2:
     case 6:
@@ -282,7 +282,7 @@ physics:
     }
     hover->baseHeight=moby->position.f[2];
     hover->phase=FastAddRotations(hover->phase,g_vehicle_bob_speed*0.0002908882452175021f);
-    hover->bob=math_fast_sin_or_cos_b(hover->phase)*g_vehicle_l30_bob_amplitude;
+    hover->bob=FastSin(hover->phase)*g_vehicle_l30_bob_amplitude;
     moby->position.f[2]+=hover->bob;
     moby_scale_owner_words_by_angles(moby,&hover->tiltX,&hover->tiltY,g_vehicle_tilt_x_degrees*0.01745329424738884f,g_vehicle_tilt_y_rate*0.0002908882452175021f,g_vehicle_tilt_z_rate*0.0002908882452175021f);
     moby->rotation.f[2]=hover->heading;

@@ -34,7 +34,7 @@ extern u8 g_hero_position[];
 extern void func_2DFC18(void *a0, void *a1, s32 a2, s32 a3);
 extern s32 func_342228(void *a0, void *a1);
 
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 extern int flag_is_third_pending_set(u8 *a0);
 extern void moby_mark_table_entry_flagged(u32 a0);
 extern s32 req_push_queue(u8 *a0, s32 a1);
@@ -58,7 +58,7 @@ typedef struct {
     int left, top, right, bottom;
 } ScreenExtent;
 extern LensFlare g_lens_flare;
-extern u8 g_tether_zero_vec[];
+extern u8 g_camera_l04_position[];
 extern int g_lens_l04_flare_base_size;
 extern ScreenExtent g_screen_width __attribute__((sda));
 extern f32 fast_vec_dist(void *, void *);
@@ -89,7 +89,7 @@ void gfx_l04_draw_lens_flare(u8 *object) {
     }
     if (g_lens_flare.intensity <= 0.0f)
         return;
-    dist = fast_vec_dist(g_tether_zero_vec, vars + 0x30);
+    dist = fast_vec_dist(g_camera_l04_position, vars + 0x30);
     ctr[0] = IntToFloat(g_screen_width.half_width);
     ctr[1] = IntToFloat(g_screen_width.half_height);
     baseSize = &g_lens_l04_flare_base_size;
@@ -212,7 +212,7 @@ void linked_groups_toggle(u8 *object) {
             }
         }
         STUB_printf(g_str_linked_groups_debug_b);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
     }
 }
 
@@ -448,7 +448,7 @@ void barlow_encounter_trigger_update(u8 *object) {
 
     if (object[0x20] == 0) {
         if (g_moby_group_flags[object[0xB0] + g_current_map_index * 16] & 0x80) {
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         object[0x20] = 1;
@@ -459,7 +459,7 @@ void barlow_encounter_trigger_update(u8 *object) {
             req_push_queue(g_request_l04_queue, 0x38);
             req_launch_queued(g_request_l04_queue);
             game_set_slowdown_factor();
-            moby_mark_spawned(object);
+            DeleteMoby(object);
         }
     }
 }

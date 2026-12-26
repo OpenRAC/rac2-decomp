@@ -27,7 +27,7 @@ extern int g_explosion_particle_count __attribute__((sda));
 extern float g_explosion_l00_speed_min __attribute__((sda));
 extern float g_explosion_l00_speed_max;
 extern int g_sparkle_kind_ranges[] __attribute__((sda));
-extern float g_sparkle_hero_param_b;
+extern float g_sparkle_size_b;
 extern int g_explosion_particle_colors[2] __attribute__((sda));
 
 /* Throws out a burst of small coloured particles from a position, like an explosion. (PAL: 50 Hz
@@ -45,7 +45,7 @@ void part_l00_spawn_explosion_particles_pal(char *object, float *position)
         kind = (((int)(math_random_int_range(g_sparkle_kind_ranges[1], g_sparkle_kind_ranges[2])) * 5 + 2) / 6);
         color = &g_explosion_particle_colors[(unsigned char)object[0xbc]];
         random = math_random_int_below(255);
-        part_spawn_hero_relative(point, velocity, *color, kind, g_sparkle_hero_param_b, random, 0);
+        part_spawn_hero_relative(point, velocity, *color, kind, g_sparkle_size_b, random, 0);
     }
 }
 

@@ -8,7 +8,7 @@ extern s32 g_snivelak_attach_offset __attribute__((sda));
 extern s32 g_snivelak_voice_cue_count __attribute__((sda));
 extern char g_hero_l16_moby[] __attribute__((nosda));
 extern s32 FloatToInt(float);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern s32 FastDecTimer(void *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern char g_snivelak_voice_cues[] __attribute__((nosda));
@@ -16,7 +16,7 @@ extern char g_str_snivelak_voice_debug_a[] __attribute__((nosda));
 extern char g_str_snivelak_voice_debug_b[] __attribute__((nosda));
 extern void STUB_printf(void *);
 extern s32 snd_resume_music_stream(void);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void snd_play_unplayed_voice_line(void *, s32, s32);
 extern s32 math_random_int_range(s32, s32);
 
@@ -42,5 +42,5 @@ void snivelak_play_voice_cues_pal(u8 *moby)
         STUB_printf(g_str_snivelak_voice_debug_b);
         snd_resume_music_stream();
     }
-    math_fast_float_d(state + 0x350);
+    fast_dec_word_timer(state + 0x350);
 }

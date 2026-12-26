@@ -9,7 +9,7 @@ extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
 extern char *g_path_list[];
 extern float path_l01_compute_segment_lengths(char *);
-extern void mem_clear(char *, int, int);
+extern void FastMemSet(char *, int, int);
 extern int actor_choose_path_goal(char *);
 extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern void trigger_linked_object(char *);
@@ -47,7 +47,7 @@ int follower_init_and_check_hits_pal(unsigned char *obj)
         obj[0x30] = 0x80; *(short *)(obj + 0x32) = 0x80;
         path_l01_compute_segment_lengths(g_path_list[*(int *)(state + 0x274)]);
         path_l01_compute_segment_lengths(g_path_list[*(int *)(state + 0x270)]);
-        mem_clear(state + 0x2B0, 0, 0x80);
+        FastMemSet(state + 0x2B0, 0, 0x80);
     }
     *(int *)(state + 0x258) = actor_choose_path_goal((char *)obj);
     *(float *)(obj + 0x2C) = *(float *)(*(char **)(obj + 0x24) + 0x24);

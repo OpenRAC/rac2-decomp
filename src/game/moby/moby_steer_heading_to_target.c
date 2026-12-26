@@ -15,9 +15,9 @@ extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, char *);
 extern void FastVecCross(void *, void *, void *);
-extern float math_fast_angle_helper(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastArcSin(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 
@@ -58,10 +58,10 @@ void moby_steer_heading_to_target(char *moby)
         *(float *)(pvars + 0x38) = 1.0f - cosine;
         if (cosine > 0.75f)
             *(s32 *)(pvars + 0x34) = 1;
-        cosine = 1.5707964f - math_fast_angle_helper(cosine);
+        cosine = 1.5707964f - FastArcSin(cosine);
         cosine = cosine * 0.1f;
-        FastVecScale(turn_quat, turn_axis, math_fast_sin_or_cos_b(cosine));
-        turn_quat[3] = math_fast_sin_or_cos_a(cosine);
+        FastVecScale(turn_quat, turn_axis, FastSin(cosine));
+        turn_quat[3] = FastCos(cosine);
         quaternion_to_rotation_basis(turn_quat, rotation);
         multiply_matrix3x3(basis, rotation, basis);
     }

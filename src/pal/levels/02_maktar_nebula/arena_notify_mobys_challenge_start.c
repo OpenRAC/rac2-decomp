@@ -12,7 +12,7 @@ extern void moby_raise_state_to_eight(char *);
 extern void moby_raise_state_to_eight_copy(char *);
 extern void moby_release_slots_retire(char *);
 extern void moby_call_helper_10000(char *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 /* Walks the list of objects at D_L02_001B35A8 (linked through +0x28) and hands each one to the
    handler of its kind, the half-word at +0xAA. */
@@ -63,7 +63,7 @@ void arena_notify_mobys_challenge_start_pal(void) {
         case 0xCC8:
         case 0xCC9:
         case 0xCDB:
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
     }

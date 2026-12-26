@@ -75,10 +75,10 @@ extern f32 FastAddRotations(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 math_fabs(f32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern s32 math_random_int_below(s32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern void gold_bolt_glow_init(void *);
 extern void gfx_draw_glow_rings(void *);
 extern void part_spawn_sparkle_drift(void *);
@@ -87,7 +87,7 @@ extern void bobbing_l01_moby_update_2(void *);
 extern void value_set_entry_by_index_us2(s32, s32);
 extern void help_unlock_entry(s32);
 extern s32 PlayMobySound(s32, s32, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_clear_128(void *);
 extern void FadeToBlack(s32);
@@ -158,11 +158,11 @@ void GoldBoltUpdate_us2(GoldBoltMoby *moby) {
             help_unlock_entry(50);
             PlayMobySound(1, 0, moby);
         remove:
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
-        at.x = math_fast_sin_or_cos_a(vars->home.w) * 2.5f;
-        at.y = math_fast_sin_or_cos_b(vars->home.w) * 2.5f;
+        at.x = FastCos(vars->home.w) * 2.5f;
+        at.y = FastSin(vars->home.w) * 2.5f;
         at.z = 0.0f;
         FastVecAdd(&at, &at, &vars->home);
         vec_clear_128(&look);
@@ -173,11 +173,11 @@ void GoldBoltUpdate_us2(GoldBoltMoby *moby) {
         }
         hero_reset_position_and_direction(&at, &look, 0x6F, 0);
         PlayMobySound(0, 0, moby);
-        at2.x = math_fast_sin_or_cos_a(vars->home.w) * 1.25f;
-        at2.y = math_fast_sin_or_cos_b(vars->home.w) * 1.25f;
+        at2.x = FastCos(vars->home.w) * 1.25f;
+        at2.y = FastSin(vars->home.w) * 1.25f;
         at2.z = 0.0f;
-        at2.x += math_fast_sin_or_cos_a(FastAddRotations(vars->home.w, 1.5707965f)) * 4.0f;
-        at2.y += math_fast_sin_or_cos_b(FastAddRotations(vars->home.w, 1.5707965f)) * 4.0f;
+        at2.x += FastCos(FastAddRotations(vars->home.w, 1.5707965f)) * 4.0f;
+        at2.y += FastSin(FastAddRotations(vars->home.w, 1.5707965f)) * 4.0f;
         FastVecAdd(&at2, &at2, &vars->home);
         at2.z += 1.0f;
         vec_clear_128(&look2);
@@ -224,7 +224,7 @@ void GoldBoltUpdate_us2(GoldBoltMoby *moby) {
         if (h->anim_flags & 2) {
             set_hero_animation(0, 0, 30.0f);
         }
-        if (moby->seq != 0 || !math_fast_float_d(&vars->timer)) {
+        if (moby->seq != 0 || !fast_dec_word_timer(&vars->timer)) {
             break;
         }
         g_platinum_bolt_timer = 180;
@@ -234,7 +234,7 @@ void GoldBoltUpdate_us2(GoldBoltMoby *moby) {
         hero_reset_position_and_direction(&h->pos, &h->rot, 0, 0);
         cam_set_mode_state(0);
         MemcardSave(0, -1);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

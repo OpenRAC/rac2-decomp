@@ -86,7 +86,7 @@ extern short g_current_music_id NOT_SDA;
 extern unsigned char g_map_occlusion_data[];
 
 /* The callees' prototypes, as their definitions in src/ declare them. */
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern void STUB_printf(const char *, ...);
 extern void gfx_reset_buffer_slot_table(void), level_init_systems(void);
 extern void tex_load_pack_to_vram_us2(int), LoadPackSingleTexture(int), LoadDiscTableTexture(int), load_disc_table_entry_for_draw(int);
@@ -112,7 +112,7 @@ extern void menu_update_pause_us2(void), gfx_call_engine_routine_zero_us2(void),
 extern void shop_update_purchase_menu_and_preview_us2(void), shop_draw_purchase_menu_scene_us2(void), transition_draw_background_us2(void);
 extern int UpdatePlaybackScene_us2(void);
 extern int level_call_helper_d(void), level_call_helper_e(void);
-extern void math_trap_always(void), level_decrement_counter_clamped(void), actuator_update(void);
+extern void raise_kernel_trap(void), level_decrement_counter_clamped(void), actuator_update(void);
 extern void mc_update_state_us2(void), map_update_state_machine(void), SetupGifPaging(int);
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern int GetIconFrame(int, int);
@@ -134,7 +134,7 @@ void RunLevelLoop_us2(void)
     float spriteSize;
     float elapsed, angle;
     if (!(((unsigned int)g_level_bss_end_marker - (unsigned int)&D_L00_001B1680_1) & 15) && !((unsigned int)&D_L00_001B1680_1 & 15)) {
-        mem_fast_helper_b(&D_L00_001B1680_1, (unsigned int)g_level_bss_end_marker - (unsigned int)&D_L00_001B1680_1);
+        FastMemZero16(&D_L00_001B1680_1, (unsigned int)g_level_bss_end_marker - (unsigned int)&D_L00_001B1680_1);
     } else {
         STUB_printf(g_str_l00_debug_message);
         for (i = 0; i < (int)((unsigned int)g_level_bss_end_marker - (unsigned int)&D_L00_001B1680_1); i++) ((unsigned char *)&D_L00_001B1680_1)[i] = 0;
@@ -262,7 +262,7 @@ void RunLevelLoop_us2(void)
             level_call_helper_e();
             break;
         case -2: case 10: default:
-            math_trap_always();
+            raise_kernel_trap();
             break;
         }
         g_pad_hold_frame_count[0]++;

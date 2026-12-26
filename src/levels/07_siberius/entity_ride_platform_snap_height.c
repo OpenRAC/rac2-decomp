@@ -13,7 +13,7 @@ extern void euler_rotation_basis(void *, void *);
 extern void mat_align_to_dir(void *, void *, int);
 extern void mat_get_euler_angles(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void part_queue_impact_effect(void *, int, int, void *, void *, float);
+extern void moby_queue_hit(void *, int, int, void *, void *, float);
 
 /* The last collision probe's result; +0x18 is the object it hit. */
 typedef struct { char pad[24]; char *object; } Collision;
@@ -68,7 +68,7 @@ void entity_ride_platform_snap_height(char *moby)
             matrix_mul_vec3(probe_start, probe_start, *(char **)(vars + 0x314) + 0xC0);
             *(float *)(vars + 0x180) = probe_start[2] + *(float *)(*(char **)(vars + 0x314) + 0x18);
             if (*(float *)(moby + 0x18) < *(float *)(vars + 0x180))
-                part_queue_impact_effect(moby, g_hero_moby, 0x10000, moby + 0x10, g_default_hit_direction, 7.0f);
+                moby_queue_hit(moby, g_hero_moby, 0x10000, moby + 0x10, g_default_hit_direction, 7.0f);
         }
     }
 }

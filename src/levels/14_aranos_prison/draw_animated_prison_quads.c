@@ -3,7 +3,7 @@ typedef struct { char pad[0x20]; float rate[4]; unsigned int start[4]; unsigned 
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
 extern float math_wrap_angle_full_turn(float);
 extern void part_draw_spark_quads(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern float FastAddRotations(float, float);
 
@@ -37,7 +37,7 @@ void DrawAnimatedPrisonQuads(char *self)
     gfx_draw_rotated_billboard(self + 0x10, *(int *)(state+0xb8), *(int *)(state+0xc0), 1,
         *(float *)(state+0xbc) * *(float *)(state+0x80), *(float *)(state+0x80)*0.5f, 0.0f);
     for (i=0; i<2; i++) {
-        if (math_fast_float_d(state+0x50+i*4))
+        if (fast_dec_word_timer(state+0x50+i*4))
             ((PrisonVisualState *)state)->timer[i] = (int)((float)*(int *)(state+0x10) / ((PrisonVisualState *)state)->rate[i]);
         t = 1.0f - (float)((PrisonVisualState *)state)->timer[i] /
             (float)(int)((float)*(int *)(state+0x10) / ((PrisonVisualState *)state)->rate[i]);

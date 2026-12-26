@@ -24,7 +24,7 @@ extern unsigned int g_pad_pressed_flags;
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, void *);
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
-extern int math_fast_float_d(int *), weapon_spend_ammo(int, int);
+extern int fast_dec_word_timer(int *), weapon_spend_ammo(int, int);
 extern void cancel_hero_item_animation_pal(void), start_equipped_item_animation_pal(void);
 extern int PlayMobySound(int, int, char *);
 extern char *decoy_create_projectile(char *, char *);
@@ -45,7 +45,7 @@ void UpdateProjectileLauncher_pal(char *actor)
     ready = 1;
     *(int *)(state + 0x24) = coll_trace_projectile_to_impact_pal(position, direction, state, state + 0x10, actor, 0, 0, 0.0044f);
     if (g_hero_state.level == 29) {
-        if (!math_fast_float_d(&g_hero_state.cooldown)) ready = 0;
+        if (!fast_dec_word_timer(&g_hero_state.cooldown)) ready = 0;
     }
     else g_hero_state.cooldown = 33;
     switch (*(unsigned char *)(actor + 0x20)) {
@@ -63,14 +63,14 @@ void UpdateProjectileLauncher_pal(char *actor)
         PlayMobySound(2, 0, actor);
         break;
     case 2:
-        if (!math_fast_float_d((int *)(state + 0x20))) break;
+        if (!fast_dec_word_timer((int *)(state + 0x20))) break;
         *(char **)(decoy_create_projectile(position, direction) + 0xB8) = actor;
         cancel_hero_item_animation_pal();
         *(unsigned char *)(actor + 0x20) = 3;
         *(int *)(state + 0x20) = 8;
         break;
     case 3:
-        if (math_fast_float_d((int *)(state + 0x20))) *(unsigned char *)(actor + 0x20) = 1;
+        if (fast_dec_word_timer((int *)(state + 0x20))) *(unsigned char *)(actor + 0x20) = 1;
         break;
     }
     ref_L00_0039D110_00(decoy_glove_draw_projectile_pal, actor);

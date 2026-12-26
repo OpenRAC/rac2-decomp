@@ -1,5 +1,5 @@
 #include "common.h"
-extern void *part_find_owned_effect_slot(u8 *, s32, s32);
+extern void *moby_get_hit(u8 *, s32, s32);
 extern f32 moby_update_aim_target_strength(u8 *, s32);
 extern f32 ApproachValue(f32 *, f32, f32);
 extern void moby_set_state(u8 *, u8, s32);
@@ -21,7 +21,7 @@ void homing_bomb_tick_fuse(u8 *moby)
         return;
     }
     {
-        s32 id = part_find_owned_effect_slot(moby, 0x10000, 0);
+        s32 id = moby_get_hit(moby, 0x10000, 0);
         f32 angle = moby_update_aim_target_strength(moby, id);
         ApproachValue(&vars->angle, 0.0f, angle);
     }

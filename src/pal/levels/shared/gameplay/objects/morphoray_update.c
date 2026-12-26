@@ -30,7 +30,7 @@ typedef struct { unsigned char pad0[0x10]; unsigned char current; unsigned char 
 extern Inventory g_item_slot_to_record;
 extern char g_sound_state[];
 extern Upgrade g_weapon_l00_table[];
-extern char g_scalar_transition_state[];
+extern char g_camera_l00_state[];
 extern Light g_light_table[];
 extern int g_frame_counter MACRO_ADDR, g_current_map_index MACRO_ADDR;
 extern unsigned char g_item_enabled_flags[32] __attribute__((sda));
@@ -45,7 +45,7 @@ extern float g_sheepinator_gauge_fraction __attribute__((sda));
 extern int g_sheepinator_l00_beam_reset_2 __attribute__((sda));
 extern int g_collection_progress_flag;
 extern float moby_get_anim_value(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern void matrix_mul_vec3(void *,void *,void *);
@@ -55,7 +55,7 @@ extern void copy_matrix3x4(void *,void *);
 extern void matrix_from_basis_rows(void *,void *);
 extern void transform_vector(void *,void *,void *);
 extern void FastVecScale(void *,void *,float);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float vec_length_xy(void *);
 extern char *sheepinator_find_target(void *,void *,void *,void *);
 extern char *moby_get_private_value_0(void *);
@@ -100,7 +100,7 @@ void morphoray_update_pal(char *object)
     {
     Hero *player=&g_hero_state;
     int permitted=1;
-    if (player->current==29) { if (!math_fast_float_d(&player->timer)) permitted=0; }
+    if (player->current==29) { if (!fast_dec_word_timer(&player->timer)) permitted=0; }
     else g_hero_state.timer=33;
     FastDecTimer(&state->timer);
     if ((unsigned int)g_hero_state.control<2 && (g_pad_pressed_flags&g_hero_state.buttons) && permitted) {
@@ -119,7 +119,7 @@ void morphoray_update_pal(char *object)
         if (g_hero_state.current==1) hero_l00_set_move_state_pal(29,1);
         *(Quad *)&direction=0;
         if (g_hero_state.current==29 && (U(g_hero_state.object,0x34)&1)) {
-            copy_matrix3x4(matrix,g_scalar_transition_state);
+            copy_matrix3x4(matrix,g_camera_l00_state);
             matrix_from_basis_rows(basis,matrix);
             direction.z=1.0f;
             transform_vector(&direction,&direction,basis);
@@ -128,12 +128,12 @@ void morphoray_update_pal(char *object)
             direction.x=1.0f;
             matrix_mul_vec3(&direction,&direction,g_hero_state.basis);
         }
-        state->yaw=mat_fast_helper_a(direction.x,direction.y);
+        state->yaw=fast_arc_tan(direction.x,direction.y);
         value=vec_length_xy(&direction);
-        state->pitch=mat_fast_helper_a(value,direction.z);
+        state->pitch=fast_arc_tan(value,direction.z);
         *(Quad *)matrix=*(Quad *)state;
         target=sheepinator_find_target(object,matrix,&state->yaw,&state->pitch);
-        math_fast_float_d(&state->delay);
+        fast_dec_word_timer(&state->delay);
         if (state->target) {
             if (B(state->target,0x20)==254) goto clear_target;
             if (B(state->target,0x20)==253) {
@@ -195,7 +195,7 @@ clear_target:
             value=IntToFloat(g_sheepinator_l00_light_timer_2)*0.05f;
             entry=&g_light_table[g_sheepinator_l00_light_2];
             entry->color[0]=value; entry->color[1]=value; entry->color[2]=value*0.25f;
-            if (math_fast_float_d(&g_sheepinator_l00_light_timer_2)) { gfx_free_point_light(g_sheepinator_l00_light_2); g_sheepinator_l00_light_2=-1; }
+            if (fast_dec_word_timer(&g_sheepinator_l00_light_timer_2)) { gfx_free_point_light(g_sheepinator_l00_light_2); g_sheepinator_l00_light_2=-1; }
         }
     if (g_sheepinator_l00_light_2>=0 && !g_sheepinator_l00_light_timer_2) { gfx_free_point_light(g_sheepinator_l00_light_2); g_sheepinator_l00_light_2=-1; }
     index=g_sheepinator_l00_sound_2;

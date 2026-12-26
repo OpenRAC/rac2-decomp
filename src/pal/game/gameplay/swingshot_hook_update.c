@@ -5,9 +5,9 @@
 extern unsigned char g_swingshot_peer_flag;
 extern int D_L00_002A27F0[];
 extern void anim_start_blended(void *, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void func_002A10E8(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Updates the Swingshot hook. It copies the Swingshot's state into matching animations and removes itself when the Swingshot is gone (PAL build). */
 void swingshot_hook_update_pal(unsigned char *self)
@@ -59,7 +59,7 @@ c2:
     if (!(self[0x60] & 2))
         goto finish;
 destroy:
-    moby_mark_spawned(self);
+    DeleteMoby(self);
     return;
 c3:
     if (self[0x60] & 2) {
@@ -120,7 +120,7 @@ void moby_fade_out_update_pal(unsigned char *self)
     case 1:
         cam_moby_update(self);
         if (self[0x23] < 2)
-            moby_mark_spawned(self);
+            DeleteMoby(self);
         else
             self[0x23] -= 2;
         break;

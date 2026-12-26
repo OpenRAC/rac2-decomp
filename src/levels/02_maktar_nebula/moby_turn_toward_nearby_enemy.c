@@ -9,7 +9,7 @@ extern float g_moby_turn_angle_deg __attribute__((sda));
 
 extern void FastVecSub(float *, float *, float *);
 extern int moby_get_busy_flag(u8 *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void math_apply_axis_rotation_to_quat(float *, float *, char *, float);

@@ -9,11 +9,11 @@ extern void anim_start_blended(void *,int,int,int);
 extern float coll_get_ground_distance_below(void *,void *,void *);
 extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *);
-extern char *part_find_owned_effect_slot(void *,int,int);
+extern char *moby_get_hit(void *,int,int);
 extern int CollLine(void *,void *,int,void *,void *);
 extern int moby_apply_damage_to_object(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,float,float,int,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void entity_set_group_alert_c(void *);
 extern void entity_spawn_death_effects_b(void *);
 extern float g_shooter_alt_turn_rate __attribute__((sda));
@@ -88,7 +88,7 @@ void shooter_entity_base_update_b(unsigned char *moby)
         moby_update_ground_check(moby);
         moby[0x6F]=22;
     }
-    hit_record=part_find_owned_effect_slot(moby,0x10000,0);
+    hit_record=moby_get_hit(moby,0x10000,0);
     if (hit_record && *(char **)(hit_record+0x20)) {
         if (*(short *)(*(char **)(hit_record+0x20)+0xAA)==0xB7F /* moby class 2943 */) moby[0xA8]=255;
         else if (fast_vec_dist(*(char **)(hit_record+0x20)+0x10,moby+0x10)<32.0f) {
@@ -103,7 +103,7 @@ void shooter_entity_base_update_b(unsigned char *moby)
         entity_set_group_alert_c(moby);
         if (FLOAT_AT(vars,0x20)<=0) {
             entity_spawn_death_effects_b(moby);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }

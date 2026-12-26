@@ -84,7 +84,7 @@ extern float gravity_get_center_distance(void *);
 extern float fast_vec_dist(void *, void *);
 extern void func_001290E0(void *, void *);
 extern float cam_get_view_space_angle(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern void vec_compute_flat_direction_from_point(void *, void *, int);
@@ -185,7 +185,7 @@ void Hero_ProbeGround(void)
         g_hero_state.groundMoby = (int)hit->moby;
         func_001290E0(g_hero_state.groundNormal, hit->normal);
         g_hero_state.groundSlope = cam_get_view_space_angle(hit->normal);
-        g_hero_state.downhillYaw = mat_fast_helper_a(hit->normal[0], hit->normal[1]);
+        g_hero_state.downhillYaw = fast_arc_tan(hit->normal[0], hit->normal[1]);
         FastVecSub(geom, g_hero_state.groundPoint, g_hero_state.position);
         if (FastVecDot(geom, g_hero_state.groundNormal) > 0.0f) {
             g_hero_state.groundDistance = -g_hero_state.groundDistance;

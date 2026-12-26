@@ -186,7 +186,7 @@ typedef struct {
 extern HeroItemDefinition g_weapon_l00_table[];
 extern void SwitchCachedDiscAsset(int);
 extern HeroItemMoby *CreateMoby(int);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern char *tether_create_holder(int);
 
 /* calls three measured no-argument functions in sequence */
@@ -219,7 +219,7 @@ void SpawnHeroItemMobies(void)
         }
         SwitchCachedDiscAsset(ITEM_DEF(id)->object);
         for (i = 0; i < 3; i++) {
-            mem_clear(&g_hero_item_ease_table[i], 0, sizeof(HeroItemEase));
+            FastMemSet(&g_hero_item_ease_table[i], 0, sizeof(HeroItemEase));
             g_hero_item_ease_table[i].joint = -1;
         }
         HERO_ITEMS->slots[0].id = id;

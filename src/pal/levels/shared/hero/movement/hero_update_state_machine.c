@@ -40,7 +40,7 @@ extern u8 g_hero_l20_blend_table[];
 extern u8 g_item_l20_record_table[];
 extern s32 CollLine(s32, s32, s32, s32, s32);
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
-extern s32 math_fast_float_d(s32);
+extern s32 fast_dec_word_timer(s32);
 extern s32 FastDecTimer(s32);
 extern f32 square_root(f32);
 extern f32 math_fabs(f32);
@@ -55,12 +55,12 @@ extern f32 vec_length_xy(s32);
 extern f32 fast_vec_dist(s32, s32);
 extern f32 vec_distance_xy(s32, s32);
 extern void vec_scale_to_length(s32, s32, f32);
-extern void vec_fast_normalize_helper(s32, s32, f32);
+extern void vec_set_length_xy(s32, s32, f32);
 extern void matrix_mul_vec3(s32, s32, s32);
 extern void transform_vector(s32, s32, s32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
+extern f32 fast_arc_tan(f32, f32);
 extern void euler_to_matrix(s32, s32);
 extern void matrix_from_basis_rows(s32, s32);
 extern f32 FastAddRotations(f32, f32);
@@ -78,7 +78,7 @@ extern f32 math_random_signed_float_range(f32, f32);
 extern s32 math_solve_quadratic(s32, s32, f32, f32, f32);
 extern void make_hit_descriptor(s32, s32, s32, f32, s32);
 extern int coll_sweep_from_object(s32, s32, s32, f32, f32, f32, s32, s32, s32);
-extern void part_queue_impact_effect(s32, s32, s32, s32, s32, f32);
+extern void moby_queue_hit(s32, s32, s32, s32, s32, f32);
 extern f32 ApproachValue(s32, f32, f32);
 extern f32 math_spring_float_to_goal(s32, s32, f32, f32, f32, f32);
 extern f32 vec_spring_to_target(s32, s32, s32, f32, f32, f32);
@@ -871,7 +871,7 @@ void hero_l00_update_state_machine_pal(void) {
         hero_resolve_stick_direction(1.0f, 0);
         hero_steer_heading(0, 0.01008f, 0.115200005f, 0.10471977f);
         ((Hero *)g_hero_state)->f[0xA2C/4] = (f32) ((Hero *)g_hero_state)->f[0x1A4/4];
-        math_fast_float_d((s32) (((void*)g_hero_state) + 0xA34));
+        fast_dec_word_timer((s32) (((void*)g_hero_state) + 0xA34));
         if (((Hero *)g_hero_state)->i[0x2298/4] == 1) {
             ((Hero *)g_hero_state)->f[0x1B0/4] = 0.120000005f;
         } else if (((Hero *)g_hero_state)->u[0x2294/4] == 0x34) {
@@ -901,7 +901,7 @@ void hero_l00_update_state_machine_pal(void) {
         if ((((Hero *)g_hero_state)->u[0x2294/4] != 0x34) || !((s32) ((Hero *)g_pad_state)->d[0x1A0/8] & 0xA)) {
             ((Hero *)g_hero_state)->f[0x1B0/4] = (f32) (((Hero *)g_hero_state)->f[0x1B0/4] * var_f2);
         }
-        if (math_fast_float_d((s32)(g_hero_state + 0xA30)) != 0) {
+        if (fast_dec_word_timer((s32)(g_hero_state + 0xA30)) != 0) {
             heroA30 = (void*)g_hero_state;
             moby_transform_joint_to_world((s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 4, (s32)((TI128*)v0));
             (*(TI128*)v20) = 0;
@@ -974,7 +974,7 @@ block_198:
             qcopy(&((Hero *)g_hero_state)->q[0xF0/16], &((Hero *)g_hero_state)->q[0x160/16]);
         }
         DeflectHeroOffSteepSurface_pal(0);
-        temp_f21_2 = ((Hero *)g_hero_state)->f[0xA2C/4] * math_fast_sin_or_cos_a(temp_f21) * -7.0f;
+        temp_f21_2 = ((Hero *)g_hero_state)->f[0xA2C/4] * FastCos(temp_f21) * -7.0f;
         math_approach_with_velocity((s32) (((void*)g_hero_state) + 0x90), temp_f21_2, (s32) (((void*)g_hero_state) + 0xA24), 0.007f, 0.17f, 0.024434613f, 0);
         cam_set_limits_second(0.009f, 0.22f);
         cam_set_limits_third(0.04f, 0.2f);
@@ -1020,7 +1020,7 @@ block_198:
         ApproachValue((s32) &spE4, 0.0f, 0.0016000001f);
         vec_scale_to_length((s32)(g_hero_state + 0x160), (s32)(g_hero_state + 0x160), spE4);
         qcopy(&((Hero *)g_hero_state)->q[0xF0/16], &((Hero *)g_hero_state)->q[0x160/16]);
-        if (math_fast_float_d((s32) (((void*)(g_hero_state + 0x160)) + 0x8D0)) == 2) {
+        if (fast_dec_word_timer((s32) (((void*)(g_hero_state + 0x160)) + 0x8D0)) == 2) {
             temp_s2 = ((void*)(g_hero_state + 0x160)) - 0x160;
             moby_transform_joint_to_world(M2C_FIELD(temp_s2, s32* , 0x2290), 4, (s32)((TI128*)v0));
             (*(TI128*)v20) = 0;
@@ -1072,7 +1072,7 @@ block_224:
             ((Hero *)g_hero_state)->f[0x1B0/4] = 0.030000001f;
         }
         hero_steer_heading(0, 0.01008f, 0.115200005f, 0.10471977f);
-        math_fast_float_d((s32)(g_hero_state + 0x798));
+        fast_dec_word_timer((s32)(g_hero_state + 0x798));
         if (((Hero *)g_hero_state)->u[0x2294/4] == 0x35) {
             if ((((Hero *)g_pad_state)->i[0x1D4/4] != 0) && (((Hero *)g_hero_state)->i[0x798/4] != 0)) {
                 ((Hero *)g_hero_state)->f[0x1B0/4] = 0.060000002f;
@@ -1082,8 +1082,8 @@ block_224:
             }
             hero_approach_speed(0.0016000001f, 0.002f);
             temp_f20_2 = ((Hero *)g_hero_state)->f[0x1B4/4] * math_blend_table_entries_by_clock((s32)g_hero_l20_blend_table, 0x1E) * 5.5f;
-            ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (math_fast_sin_or_cos_a(((Hero *)g_hero_state)->f[0x98/4]) * temp_f20_2);
-            temp_f0_3 = math_fast_sin_or_cos_b(((Hero *)g_hero_state)->f[0x98/4]) * temp_f20_2;
+            ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (FastCos(((Hero *)g_hero_state)->f[0x98/4]) * temp_f20_2);
+            temp_f0_3 = FastSin(((Hero *)g_hero_state)->f[0x98/4]) * temp_f20_2;
             ((Hero *)g_hero_state)->f[0xF8/4] = 0.0f;
             ((Hero *)g_hero_state)->f[0xF4/4] = temp_f0_3;
         } else {
@@ -1167,7 +1167,7 @@ block_224:
         }
         var_v0_3 = ((Hero *)g_hero_state)->ptr[0xB10/4];
         if (var_v0_3 != 0) {
-            ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(M2C_FIELD(var_v0_3, f32* , 0x10) - M2C_FIELD(temp_fp, f32* , 0x10), M2C_FIELD(var_v0_3, f32* , 0x14) - M2C_FIELD(temp_fp, f32* , 0x14));
+            ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(M2C_FIELD(var_v0_3, f32* , 0x10) - M2C_FIELD(temp_fp, f32* , 0x10), M2C_FIELD(var_v0_3, f32* , 0x14) - M2C_FIELD(temp_fp, f32* , 0x14));
             hero_steer_heading(0, 0.028800001f, 0.21600002f, 0.12566373f);
         }
         break;
@@ -1185,7 +1185,7 @@ block_224:
         }
         var_v0_3_u2 = ((Hero *)g_hero_state)->ptr[0xAA4/4];
         if (var_v0_3_u2 != 0) {
-            ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(M2C_FIELD(var_v0_3_u2, f32* , 0x10) - M2C_FIELD(temp_fp, f32* , 0x10), M2C_FIELD(var_v0_3_u2, f32* , 0x14) - M2C_FIELD(temp_fp, f32* , 0x14));
+            ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(M2C_FIELD(var_v0_3_u2, f32* , 0x10) - M2C_FIELD(temp_fp, f32* , 0x10), M2C_FIELD(var_v0_3_u2, f32* , 0x14) - M2C_FIELD(temp_fp, f32* , 0x14));
             hero_steer_heading(0, 0.028800001f, 0.21600002f, 0.12566373f);
         }
         break;
@@ -1201,7 +1201,7 @@ block_224:
         if (temp_v1_16 == 0) {
             ApproachValue((s32) (((void*)g_hero_state) + 0xAA0), 0.54f, 0.032f);
             temp_v0_5 = ((Hero *)g_hero_state)->ptr[0xAA4/4];
-            var_f20_2 = mat_fast_helper_a(M2C_FIELD(temp_v0_5, f32* , 0x10) - M2C_FIELD(temp_fp, f32* , 0x10), M2C_FIELD(temp_v0_5, f32* , 0x14) - M2C_FIELD(temp_fp, f32* , 0x14));
+            var_f20_2 = fast_arc_tan(M2C_FIELD(temp_v0_5, f32* , 0x10) - M2C_FIELD(temp_fp, f32* , 0x10), M2C_FIELD(temp_v0_5, f32* , 0x14) - M2C_FIELD(temp_fp, f32* , 0x14));
             if (((Hero *)g_hero_state)->i[0x3A0/4] != 0) {
                 if (FastDiffRots(((Hero *)g_hero_state)->f[0x98/4], var_f20_2) > 1.5707964f) {
                     var_f20_2 = FastAddRotations(var_f20_2, 3.1415927f);
@@ -1223,11 +1223,11 @@ block_224:
         if (((Hero *)g_hero_state)->i[0xAB4/4] != 0) {
             StepAngleTowardTarget((s32) (((void*)g_hero_state) + 0x94), 0, 0.0f, 0.0767945f);
         } else {
-            turn24 = FastAddRotations(-mat_fast_helper_a(vec_distance_xy((s32) (((void*)g_hero_state) + 0x80), (s32)((TI128*)v0)), v0[2] - ((Hero *)g_hero_state)->f[0x88/4]), 1.5707965f);
+            turn24 = FastAddRotations(-fast_arc_tan(vec_distance_xy((s32) (((void*)g_hero_state) + 0x80), (s32)((TI128*)v0)), v0[2] - ((Hero *)g_hero_state)->f[0x88/4]), 1.5707965f);
             StepAngleTowardTarget((s32) (((void*)g_hero_state) + 0x94), 0, turn24, 0.12915438f);
         }
-        v20[0] = math_fast_sin_or_cos_a(FastAddRotations(((Hero *)g_hero_state)->f[0x98/4], -1.5707965f)) * -0.57f;
-        temp_f0_5 = math_fast_sin_or_cos_b(FastAddRotations(((Hero *)g_hero_state)->f[0x98/4], -1.5707965f)) * -0.57f;
+        v20[0] = FastCos(FastAddRotations(((Hero *)g_hero_state)->f[0x98/4], -1.5707965f)) * -0.57f;
+        temp_f0_5 = FastSin(FastAddRotations(((Hero *)g_hero_state)->f[0x98/4], -1.5707965f)) * -0.57f;
         v20[2] = 0;
         v20[1] = temp_f0_5;
         FastVecAdd((s32) ((TI128*)v20), (s32) ((TI128*)v20), (s32) (((void*)g_hero_state) + 0x80));
@@ -1280,8 +1280,8 @@ block_224:
         euler_to_matrix((s32) ((TI128*)v20), (s32) ((TI128*)v60));
         matrix_from_basis_rows((s32) ((TI128*)m70), (s32) ((TI128*)v20));
         transform_vector((s32)((TI128*)v0), (s32)((TI128*)v0), (s32) ((TI128*)m70));
-        v10[0] = -mat_fast_helper_a(square_root((v0[0] * v0[0]) + (v0[2] * v0[2])), v0[1]);
-        temp_f0_7 = mat_fast_helper_a(v0[2], v0[0]);
+        v10[0] = -fast_arc_tan(square_root((v0[0] * v0[0]) + (v0[2] * v0[2])), v0[1]);
+        temp_f0_7 = fast_arc_tan(v0[2], v0[0]);
         v10[1] = temp_f0_7;
         math_approach_with_velocity((s32) (((void*)g_hero_state) + 0x94), temp_f0_7, (s32) (((void*)g_hero_state) + 0xA4), 0.057600003f, 0.28800002f, 0.19198625f, 0);
         math_approach_with_velocity((s32) (((void*)g_hero_state) + 0x90), v10[0], (s32) (((void*)g_hero_state) + 0xA0), 0.057600003f, 0.28800002f, 0.19198625f, 0);
@@ -1293,8 +1293,8 @@ block_224:
                 if (var_f20_4 > 0.10000001f) {
                     var_f20_4 = 0.10000001f;
                 }
-                vB0[0] = math_fast_sin_or_cos_a(((Hero *)g_hero_state)->f[0x1A0/4]) * var_f20_4;
-                temp_f0_8 = math_fast_sin_or_cos_b(((Hero *)g_hero_state)->f[0x1A0/4]) * var_f20_4;
+                vB0[0] = FastCos(((Hero *)g_hero_state)->f[0x1A0/4]) * var_f20_4;
+                temp_f0_8 = FastSin(((Hero *)g_hero_state)->f[0x1A0/4]) * var_f20_4;
                 temp_a0_10 = ((void*)g_hero_state) + 0xF0;
                 (*(s32*)&vB0[2]) = 0;
                 vB0[1] = temp_f0_8;
@@ -1333,8 +1333,8 @@ block_224:
         temp_f0_10 = FastAddRotations(((Hero *)g_hero_state)->f[0x98/4], -1.5707965f);
         temp_s5 = ((void*)g_hero_state) + 0x80;
         temp_s4_2 = ((void*)g_hero_state) + 0xF0;
-        vD0[0] = math_fast_sin_or_cos_a(temp_f0_10) * 0.15f;
-        temp_f0_11 = math_fast_sin_or_cos_b(temp_f0_10) * 0.15f;
+        vD0[0] = FastCos(temp_f0_10) * 0.15f;
+        temp_f0_11 = FastSin(temp_f0_10) * 0.15f;
         (*(s32*)&vD0[2]) = 0;
         vD0[1] = temp_f0_11;
         FastVecAdd((s32) &vD0[0], (s32) &vD0[0], (s32) temp_s5);
@@ -1356,8 +1356,8 @@ block_224:
             spF4 = temp_f0_12;
             if (temp_f0_12 < min2B) {
                 math_spring_float_to_goal((s32) &spF4, (s32) (((void*)g_hero_state) + 0xAF4), min2B, 0.06768f, 0.43200004f, 0.0f);
-                vB0[0] = math_fast_sin_or_cos_a(((Hero *)g_hero_state)->f[0xAEC/4]) * ((Hero *)g_hero_state)->f[0xAF4/4];
-                temp_f0_13 = math_fast_sin_or_cos_b(((Hero *)g_hero_state)->f[0xAEC/4]);
+                vB0[0] = FastCos(((Hero *)g_hero_state)->f[0xAEC/4]) * ((Hero *)g_hero_state)->f[0xAF4/4];
+                temp_f0_13 = FastSin(((Hero *)g_hero_state)->f[0xAEC/4]);
                 vB0[2] = 0.0f;
                 vB0[1] = temp_f0_13 * ((Hero *)g_hero_state)->f[0xAF4/4];
                 FastVecAdd((s32) temp_s4_2, (s32) temp_s4_2, (s32) ((TI128*)vB0));
@@ -1413,8 +1413,8 @@ block_224:
                     ((Hero *)g_hero_state)->f[0x1B0/4] = 0.09f;
                 }
                 hero_approach_speed(0.0016000001f, 0.0016000001f);
-                ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (math_fast_sin_or_cos_a(((Hero *)g_hero_state)->f[0x98/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
-                ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (math_fast_sin_or_cos_b(((Hero *)g_hero_state)->f[0x98/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
+                ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (FastCos(((Hero *)g_hero_state)->f[0x98/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
+                ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (FastSin(((Hero *)g_hero_state)->f[0x98/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
             } else {
                 hero_approach_speed(0.00080000004f, 0.00080000004f);
                 temp_a0_11 = ((void*)g_hero_state) + 0xF0;
@@ -1551,8 +1551,8 @@ block_224:
         if ((((Hero *)g_hero_state)->i[0xC2C/4] == 0) && (M2C_FIELD(((Hero *)g_hero_state)->ptr[0x2290/4], u8* , 0x43) == 0x1A) && (math_is_below_plane_within_depth(33.0f) != 0)) {
             if ((((Hero *)g_hero_state)->b[0x1492] != 0) && (((Hero *)g_hero_state)->f[0x170/4] < 0.040000003f)) {
                 {
-                    ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (((Hero *)g_hero_state)->f[0xF0/4] + (math_fast_sin_or_cos_a(((Hero *)g_hero_state)->f[0x98/4]) * 0.026f));
-                    ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (((Hero *)g_hero_state)->f[0xF4/4] + (math_fast_sin_or_cos_b(((Hero *)g_hero_state)->f[0x98/4]) * 0.026f));
+                    ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (((Hero *)g_hero_state)->f[0xF0/4] + (FastCos(((Hero *)g_hero_state)->f[0x98/4]) * 0.026f));
+                    ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (((Hero *)g_hero_state)->f[0xF4/4] + (FastSin(((Hero *)g_hero_state)->f[0x98/4]) * 0.026f));
                     qcopy(&((Hero *)g_hero_state)->q[0x140/16], &((Hero *)g_hero_state)->q[0xF0/16]);
                 }
             }
@@ -1567,8 +1567,8 @@ block_224:
                 if ((*(s32*)&g_pad_pressed_flags) & 8) {
                     var_f21_2 = 0.060000002f;
                 }
-                ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (((Hero *)g_hero_state)->f[0xF0/4] + (math_fast_sin_or_cos_a(temp_f20_7) * var_f21_2));
-                ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (((Hero *)g_hero_state)->f[0xF4/4] + (math_fast_sin_or_cos_b(temp_f20_7) * var_f21_2));
+                ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (((Hero *)g_hero_state)->f[0xF0/4] + (FastCos(temp_f20_7) * var_f21_2));
+                ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (((Hero *)g_hero_state)->f[0xF4/4] + (FastSin(temp_f20_7) * var_f21_2));
                 qcopy(&((Hero *)g_hero_state)->q[0x140/16], &((Hero *)g_hero_state)->q[0xF0/16]);
             }
             hero_steer_reference_point_pal();
@@ -1706,8 +1706,8 @@ block_224:
             }
             FastVecScale((s32)(g_hero_state + 0x190), (s32)(g_hero_state + 0xBD0), -1.0f);
         } else {
-            ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (math_fast_sin_or_cos_a(((Hero *)g_hero_state)->f[0xBF0/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
-            ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (math_fast_sin_or_cos_b(((Hero *)g_hero_state)->f[0xBF0/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
+            ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (FastCos(((Hero *)g_hero_state)->f[0xBF0/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
+            ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (FastSin(((Hero *)g_hero_state)->f[0xBF0/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
             if (((Hero *)g_hero_state)->f[0x31C/4] > 0.0f) {
                 ((Hero *)g_hero_state)->f[0xF8/4] = (f32) (((Hero *)g_hero_state)->f[0x128/4] - 0.010000001f);
             } else {
@@ -1745,8 +1745,8 @@ block_224:
         if (((Hero *)g_hero_state)->b[0x1492] != 0) {
             temp_v1_23 = ((Hero *)g_hero_state)->i[0x1B8/4];
             if ((temp_v1_23 > lim) && (temp_v1_23 < 0xe) && (((Hero *)g_hero_state)->f[0x178/4] < 0.17000002f)) {
-                ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (((Hero *)g_hero_state)->f[0xF0/4] + (math_fast_sin_or_cos_a(((Hero *)g_hero_state)->f[0x98/4]) * 0.024000002f));
-                ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (((Hero *)g_hero_state)->f[0xF4/4] + (math_fast_sin_or_cos_b(((Hero *)g_hero_state)->f[0x98/4]) * 0.024000002f));
+                ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (((Hero *)g_hero_state)->f[0xF0/4] + (FastCos(((Hero *)g_hero_state)->f[0x98/4]) * 0.024000002f));
+                ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (((Hero *)g_hero_state)->f[0xF4/4] + (FastSin(((Hero *)g_hero_state)->f[0x98/4]) * 0.024000002f));
                 qcopy(&((Hero *)g_hero_state)->q[0x140/16], &((Hero *)g_hero_state)->q[0xF0/16]);
             }
             hero_steer_reference_point_pal();
@@ -1766,8 +1766,8 @@ block_224:
                 temp_s2_4 = ((Hero *)g_hero_state)->ptr[0x1220/4];
                 if (temp_s2_4 != 0) {
                     temp_s1_6 = ((void*)g_hero_state) + 0x80;
-                    v30[0] = 2.0f * math_fast_sin_or_cos_a(((Hero *)g_hero_state)->f[0x98/4]);
-                    v30[1] = 2.0f * math_fast_sin_or_cos_b(((Hero *)g_hero_state)->f[0x98/4]);
+                    v30[0] = 2.0f * FastCos(((Hero *)g_hero_state)->f[0x98/4]);
+                    v30[1] = 2.0f * FastSin(((Hero *)g_hero_state)->f[0x98/4]);
                     v30[2] = 1.3f;
                     make_hit_descriptor((s32)((TI128*)v0), (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x30000, 3.0f, (s32) ((TI128*)v30));
                     (*(u8*)((u8*)v10+9)) = 3;
@@ -1775,22 +1775,22 @@ block_224:
                     (*(u8*)((u8*)v10+8)) = 0;
                     temp_f22_2 = ((Hero *)g_hero_state)->f[0x98/4];
                     (*(u16*)((u8*)v10+10)) = M2C_FIELD(temp_s2_4, u16* , 0xAA);
-                    v40[0] = math_fast_sin_or_cos_a(temp_f22_2) * 0.8f;
-                    temp_f0_15 = math_fast_sin_or_cos_b(temp_f22_2) * 0.8f;
+                    v40[0] = FastCos(temp_f22_2) * 0.8f;
+                    temp_f0_15 = FastSin(temp_f22_2) * 0.8f;
                     v40[2] = 0.55f;
                     v40[1] = temp_f0_15;
                     FastVecAdd((s32) &v40[0], (s32) &v40[0], (s32) temp_s1_6);
                     part_emit_effects_at_nearby_mobys_pal((s32) temp_s2_4, coll_process_hit(0.8f, (s32) &v40[0], 0, (s32) temp_s2_4, (s32)((TI128*)v0)));
                     temp_f22_2 = FastAddRotations(((Hero *)g_hero_state)->f[0x98/4], -0.8726647f);
-                    v40[0] = math_fast_sin_or_cos_a(temp_f22_2) * 0.8f;
-                    temp_f0_17 = math_fast_sin_or_cos_b(temp_f22_2) * 0.8f;
+                    v40[0] = FastCos(temp_f22_2) * 0.8f;
+                    temp_f0_17 = FastSin(temp_f22_2) * 0.8f;
                     v40[2] = 0.55f;
                     v40[1] = temp_f0_17;
                     FastVecAdd((s32) &v40[0], (s32) &v40[0], (s32) temp_s1_6);
                     part_emit_effects_at_nearby_mobys_pal((s32) temp_s2_4, coll_process_hit(0.8f, (s32) &v40[0], 0, (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], (s32)((TI128*)v0)));
                     temp_f22_2 = FastAddRotations(((Hero *)g_hero_state)->f[0x98/4], 0.8726647f);
-                    v40[0] = math_fast_sin_or_cos_a(temp_f22_2) * 0.8f;
-                    temp_f0_19 = math_fast_sin_or_cos_b(temp_f22_2) * 0.8f;
+                    v40[0] = FastCos(temp_f22_2) * 0.8f;
+                    temp_f0_19 = FastSin(temp_f22_2) * 0.8f;
                     v40[2] = 0.55f;
                     v40[1] = temp_f0_19;
                     FastVecAdd((s32) &v40[0], (s32) &v40[0], (s32) temp_s1_6);
@@ -1996,7 +1996,7 @@ block_224:
             FastVecScale((s32) ((TI128*)v20), (s32)(g_hero_state + 0x110), 7.0f);
             for (var_s0 = 0; var_s0 < temp_v0_12; var_s0++) {
                 if (moby_is_in_special_class_range(((s32 *)g_special_moby_table)[var_s0]) != 0) {
-                    part_queue_impact_effect(((s32 *)g_special_moby_table)[var_s0], (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0x80), (s32) ((TI128*)v20), 1.0f);
+                    moby_queue_hit(((s32 *)g_special_moby_table)[var_s0], (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0x80), (s32) ((TI128*)v20), 1.0f);
                 }
             }
         }
@@ -2034,13 +2034,13 @@ block_224:
             ((Hero *)g_hero_l20_state_alias)->f[0x274/4] = (f32) (math_fabs(var_f20_9) * -0.09f);
             ((Hero *)g_hero_l20_state_alias)->f[0x270/4] = (f32) (math_fabs(var_f20_9) * 0.08f);
         } else if (temp_v1_25 == 0x66) {
-            temp_f22_3 = FastAddRotations(fast_subtract_rotations(mat_fast_helper_a(((Hero *)g_hero_state)->f[0x110/4], ((Hero *)g_hero_state)->f[0x114/4]), ((Hero *)g_hero_state)->f[0x98/4]), 3.1415927f);
+            temp_f22_3 = FastAddRotations(fast_subtract_rotations(fast_arc_tan(((Hero *)g_hero_state)->f[0x110/4], ((Hero *)g_hero_state)->f[0x114/4]), ((Hero *)g_hero_state)->f[0x98/4]), 3.1415927f);
             var_f21_5 = ((Hero *)g_hero_state)->f[0x174/4] * 5.8177648f;
             if (var_f21_5 > 0.43633235f) {
                 var_f21_5 = 0.43633235f;
             }
-            temp_f20_10 = math_fast_sin_or_cos_a(temp_f22_3) * var_f21_5;
-            temp_f0_21 = -math_fast_sin_or_cos_b(temp_f22_3);
+            temp_f20_10 = FastCos(temp_f22_3) * var_f21_5;
+            temp_f0_21 = -FastSin(temp_f22_3);
             ((Hero *)g_hero_l20_state_alias)->f[0x114/4] = temp_f20_10;
             ((Hero *)g_hero_l20_state_alias)->f[0x110/4] = (f32) (temp_f0_21 * var_f21_5);
         }
@@ -2120,8 +2120,8 @@ block_224:
             qcopy(v0, &((Hero *)g_hero_state)->q[0x80/16]);
             temp_f20_13 = FastAddRotations(((Hero *)g_hero_state)->f[0x64C/4], math_random_signed_float_range(0.0f, 0.52359885f));
             temp_f21_3 = math_random_float_range(0.080000006f, 0.14000002f);
-            v10[0] = math_fast_sin_or_cos_a(temp_f20_13) * temp_f21_3;
-            temp_f0_23 = math_fast_sin_or_cos_b(temp_f20_13) * temp_f21_3;
+            v10[0] = FastCos(temp_f20_13) * temp_f21_3;
+            temp_f0_23 = FastSin(temp_f20_13) * temp_f21_3;
             v10[2] = 0.0f;
             v10[1] = temp_f0_23;
             v10[2] = math_random_float_range(0.060000002f, 0.10000001f);
@@ -2163,8 +2163,8 @@ block_224:
             } else {
                 if (vec_length_xy((s32)(g_hero_state + 0xF0)) < 0.050000004f) {
                     ApproachValue((s32)(g_hero_state + 0xF0) + 0xC4, 0.080000006f, 0.016f);
-                    M2C_FIELD(temp_v1_32, f32* , 0xF0) = math_fast_sin_or_cos_a(M2C_FIELD(temp_v1_32, f32* , 0x64C)) * M2C_FIELD(temp_v1_32, f32* , 0x1B4);
-                    M2C_FIELD(temp_v1_32, f32* , 0xF4) = math_fast_sin_or_cos_b(M2C_FIELD(temp_v1_32, f32* , 0x64C)) * M2C_FIELD(temp_v1_32, f32* , 0x1B4);
+                    M2C_FIELD(temp_v1_32, f32* , 0xF0) = FastCos(M2C_FIELD(temp_v1_32, f32* , 0x64C)) * M2C_FIELD(temp_v1_32, f32* , 0x1B4);
+                    M2C_FIELD(temp_v1_32, f32* , 0xF4) = FastSin(M2C_FIELD(temp_v1_32, f32* , 0x64C)) * M2C_FIELD(temp_v1_32, f32* , 0x1B4);
                 }
                 M2C_FIELD(temp_v1_32, f32* , 0xF8) = (f32) (M2C_FIELD(temp_v1_32, f32* , 0xF8) - 0.0088f);
             }
@@ -2188,7 +2188,7 @@ block_224:
                 spFC = ((Hero *)g_hero_state)->i[0x634/4];
                 sp100 = ((Hero *)g_hero_state)->f[0x638/4];
                 if ((((temp_s0_5 | Spline_AdvanceByDistance(((Hero *)g_hero_state)->i[0x630/4], (s32) ((TI128*)v30), (s32) &spFC, (s32) &sp100, ((Hero *)g_hero_state)->i[0x654/4], temp_f20_14 + 0.1f)) == 0) || (((Hero *)g_hero_state)->i[0x654/4] != 0)) && (((Hero *)g_hero_state)->u[0x2294/4] == 0x27)) {
-                    var_f20_11 = fast_subtract_rotations(((Hero *)g_hero_state)->f[0x64C/4], mat_fast_helper_a(v30[0] - v20[0], v30[1] - v20[1])) * 0.47f;
+                    var_f20_11 = fast_subtract_rotations(((Hero *)g_hero_state)->f[0x64C/4], fast_arc_tan(v30[0] - v20[0], v30[1] - v20[1])) * 0.47f;
                     if (var_f20_11 > 0.78539824f) {
                         var_f20_11 = 0.78539824f;
                     }
@@ -2205,7 +2205,7 @@ block_224:
             }
             temp_v1_30 = ((Hero *)g_hero_state)->u[0x2294/4];
             if ((temp_v1_30 != 0x28) && (temp_v1_30 != 0x3E) && (temp_v1_30 != 0x29)) {
-                (*(f32*)&g_hero_speed_blend_value) = mat_fast_helper_a(vec_length_xy((s32) (((void*)g_hero_state) + 0x110)), ((Hero *)g_hero_state)->f[0x118/4]);
+                (*(f32*)&g_hero_speed_blend_value) = fast_arc_tan(vec_length_xy((s32) (((void*)g_hero_state) + 0x110)), ((Hero *)g_hero_state)->f[0x118/4]);
             }
             if (temp_s7 != 0) {
                 k03 = 0.43200004f;
@@ -2216,7 +2216,7 @@ block_224:
                 if (temp_a1_7 != 0) {
                     FastVecSub((s32) ((TI128*)v20), temp_a1_7 + 0x10, (s32) (((void*)g_hero_state) + 0x80));
                     matrix_mul_vec3((s32) ((TI128*)v20), (s32) ((TI128*)v20), (s32) (((void*)g_hero_state) + 0x40));
-                    temp_f12_2 = mat_fast_helper_a(v20[0], v20[1]);
+                    temp_f12_2 = fast_arc_tan(v20[0], v20[1]);
                     if (M2C_FIELD(((Hero *)g_hero_state)->ptr[0x2290/4], u8* , 0x42) == 0x31) {
                         temp_f12_2 = fast_subtract_rotations(temp_f12_2, 1.5707965f);
                         ((Hero *)g_hero_l20_state_alias)->f[0x278/4] = (f32) (temp_f12_2 * 0.3f);
@@ -2261,15 +2261,15 @@ block_224:
                     goto block_807;
                 }
             } else {
-                ((Hero *)g_hero_state)->f[0x64C/4] = mat_fast_helper_a(v20[0], v20[1]);
-                ((Hero *)g_hero_state)->f[0x650/4] = mat_fast_helper_a(vec_length_xy((s32) ((TI128*)v20)), M2C_BITWISE(f32, v20[2]));
+                ((Hero *)g_hero_state)->f[0x64C/4] = fast_arc_tan(v20[0], v20[1]);
+                ((Hero *)g_hero_state)->f[0x650/4] = fast_arc_tan(vec_length_xy((s32) ((TI128*)v20)), M2C_BITWISE(f32, v20[2]));
 block_807:
                 ((Hero *)g_hero_state)->f[0x1A0/4] = FastAddRotations(((Hero *)g_hero_state)->f[0x64C/4], ((Hero *)g_hero_state)->f[0x658/4]);
                 hero_steer_heading(0, 0.0216f, 0.21600002f, 0.12566373f);
                 temp_v1_31 = ((Hero *)g_hero_state)->u[0x2294/4];
                 if ((((u32) (temp_v1_31 - 0x28) < 2U) && (((Hero *)g_hero_state)->b[0x49C] == 0)) || (temp_v1_31 == 0x3E)) {
                     if (((Hero *)g_hero_state)->i[0x694/4] != 0) {
-                        temp_f0_27 = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x620/4] - ((Hero *)g_hero_state)->f[0x80/4], ((Hero *)g_hero_state)->f[0x624/4] - ((Hero *)g_hero_state)->f[0x84/4]);
+                        temp_f0_27 = fast_arc_tan(((Hero *)g_hero_state)->f[0x620/4] - ((Hero *)g_hero_state)->f[0x80/4], ((Hero *)g_hero_state)->f[0x624/4] - ((Hero *)g_hero_state)->f[0x84/4]);
                         if (FastDiffRots(((Hero *)g_hero_state)->f[0x98/4], temp_f0_27) < 1.5707965f) {
                             ((Hero *)g_hero_state)->f[0x1A0/4] = temp_f0_27;
                             hero_steer_heading(0, 0.057600003f, 0.28800002f, 0.12566373f);
@@ -2336,7 +2336,7 @@ block_807:
                     k30 = 0.3f;
                     qcopy(v20, &((Hero *)g_hero_state)->q[0x80/16]);
                     Spline_AdvanceByDistance(((Hero *)g_hero_state)->i[0x630/4], (s32) ((TI128*)v20), (s32) &sp104, (s32) &sp108, ((Hero *)g_hero_state)->i[0x654/4], k30);
-                    temp_f0_24 = mat_fast_helper_a(vec_distance_xy((s32)(g_hero_state + 0x5D0), (s32) ((TI128*)v20)), M2C_BITWISE(f32, v20[2]) - ((Hero *)g_hero_state)->f[0x5D8/4]);
+                    temp_f0_24 = fast_arc_tan(vec_distance_xy((s32)(g_hero_state + 0x5D0), (s32) ((TI128*)v20)), M2C_BITWISE(f32, v20[2]) - ((Hero *)g_hero_state)->f[0x5D8/4]);
                     if (temp_f0_24 > 0.0f) {
                         var_f12_17 = temp_f0_24 * -0.09549296f;
                         if (temp_f0_24 > 0.26179942f) {
@@ -2396,8 +2396,8 @@ block_807:
                 if (((Hero *)g_hero_state)->u[0x2294/4] == 0x2A) {
                     if (((Hero *)g_hero_state)->i[0x1B8/4] < 0x11) {
                         temp_f0_28 = FastAddRotations(((Hero *)g_hero_state)->f[0x64C/4], math_random_signed_float_range(0.3490659f, 0.6108653f));
-                        v50[0] = math_fast_sin_or_cos_a(temp_f0_28);
-                        v50[1] = math_fast_sin_or_cos_b(temp_f0_28);
+                        v50[0] = FastCos(temp_f0_28);
+                        v50[1] = FastSin(temp_f0_28);
                         v50[2] = 0.0f;
                         make_hit_descriptor((s32) ((TI128*)v20), (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, 1.0f, (s32) &v50[0]);
                         qcopy(v60, &((Hero *)g_hero_state)->q[0x80/16]);
@@ -2418,8 +2418,8 @@ block_807:
                 FastVecScale((s32) ((TI128*)v20), (s32) (((void*)g_hero_state) + 0x110), 0.4f);
                 temp_f20_71 = FastAddRotations(((Hero *)g_hero_state)->f[0x700/4], math_random_signed_float_range(0.0f, 0.52359885f));
                 temp_f21_71 = math_random_float_range(0.0f, 0.080000006f);
-                v20[0] += math_fast_sin_or_cos_a(temp_f20_71) * temp_f21_71;
-                v20[1] += math_fast_sin_or_cos_b(temp_f20_71) * temp_f21_71;
+                v20[0] += FastCos(temp_f20_71) * temp_f21_71;
+                v20[1] += FastSin(temp_f20_71) * temp_f21_71;
                 v20[2] = math_random_float_range(0.060000002f, 0.10000001f);
                 v20[3] = -0.014f;
                 part_spawn_white_flash_pal((s32) ((TI128*)v10), (s32) ((TI128*)v20), 0, -1.0f);
@@ -2443,8 +2443,8 @@ block_807:
                     break;
                 }
             } else {
-                ((Hero *)g_hero_state)->f[0x700/4] = mat_fast_helper_a(v20[0], v20[1]);
-                ((Hero *)g_hero_state)->f[0x704/4] = mat_fast_helper_a(vec_length_xy((s32) ((TI128*)v20)), v20[2]);
+                ((Hero *)g_hero_state)->f[0x700/4] = fast_arc_tan(v20[0], v20[1]);
+                ((Hero *)g_hero_state)->f[0x704/4] = fast_arc_tan(vec_length_xy((s32) ((TI128*)v20)), v20[2]);
             }
             ((Hero *)g_hero_state)->f[0x1A0/4] = ((Hero *)g_hero_state)->f[0x700/4];
             hero_steer_heading(0, 0.02592f, 0.28800002f, 0.12915438f);
@@ -2466,7 +2466,7 @@ block_807:
     case 0x17:                                      /* switch 1 */
     case 0x18:                                      /* switch 1 */
         FastVecSub((s32)(g_hero_state + 0x190), (s32)(g_hero_state + 0x560), (s32)(g_hero_state + 0x550));
-        ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
+        ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
         hero_steer_heading(0, 0.057600003f, 0.28800002f, 0.12566373f);
         if (((Hero *)g_hero_state)->b[0x22C3] != 2) {
             StepAngleTowardTarget((s32)(g_hero_state + 0x94), 0, 0.0f, 0.094247796f);
@@ -2478,7 +2478,7 @@ block_807:
     case 0x46:                                      /* switch 1 */
     case 0x47:                                      /* switch 1 */
         FastVecSub((s32)(g_hero_state + 0x190), (s32)(g_hero_state + 0x560), (s32)(g_hero_state + 0x550));
-        ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
+        ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
         hero_steer_heading(0, 0.028800001f, 0.28800002f, 0.094247796f);
         FastVecSub((s32)(g_hero_state + 0xF0), (s32)(g_hero_state + 0x550), (s32)(g_hero_state + 0x80));
         vec_clamp_length((s32)(g_hero_state + 0xF0), 0.034f);
@@ -2487,7 +2487,7 @@ block_807:
     case 0x19:                                      /* switch 1 */
     case 0x1A:                                      /* switch 1 */
         FastVecSub((s32)(g_hero_state + 0x190), (s32)(g_hero_state + 0x560), (s32)(g_hero_state + 0x550));
-        ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
+        ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
         hero_steer_heading(0, 0.028800001f, 0.28800002f, 0.094247796f);
         FastVecSub((s32) ((TI128*)v60), (s32)(g_hero_state + 0x560), (s32)(g_hero_state + 0x550));
         vec_clear_128((s32)(g_hero_state + 0xF0));
@@ -2708,8 +2708,8 @@ block_807:
             if (((Hero *)g_hero_state)->h[0x528/2] != 0) {
                 hero_steer_reference_point_pal();
                 if ((((Hero *)g_hero_state)->u[0x2294/4] == 0xA) && (((Hero *)g_hero_state)->i[0x1B8/4] < 0x8) && (((Hero *)g_hero_state)->f[0x178/4] < 0.14000002f)) {
-                    ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (((Hero *)g_hero_state)->f[0xF0/4] + (math_fast_sin_or_cos_a(((Hero *)g_hero_state)->f[0x98/4]) * 0.014f));
-                    ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (((Hero *)g_hero_state)->f[0xF4/4] + (math_fast_sin_or_cos_b(((Hero *)g_hero_state)->f[0x98/4]) * 0.014f));
+                    ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (((Hero *)g_hero_state)->f[0xF0/4] + (FastCos(((Hero *)g_hero_state)->f[0x98/4]) * 0.014f));
+                    ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (((Hero *)g_hero_state)->f[0xF4/4] + (FastSin(((Hero *)g_hero_state)->f[0x98/4]) * 0.014f));
                     qcopy(&((Hero *)g_hero_state)->q[0x140/16], &((Hero *)g_hero_state)->q[0xF0/16]);
                 }
             } else {
@@ -2767,7 +2767,7 @@ block_807:
                 if (var_f0_11 > 0.07400001f) {
                     var_f0_11 = 0.07400001f;
                 }
-                vec_fast_normalize_helper((s32) temp_s0_8, (s32) temp_s0_8, var_f0_11);
+                vec_set_length_xy((s32) temp_s0_8, (s32) temp_s0_8, var_f0_11);
             }
         }
         temp_f1_14 = ((Hero *)g_hero_state)->f[0x318/4];
@@ -2812,7 +2812,7 @@ block_807:
                         FastVecScale((s32) ((TI128*)v10), (s32) (((void*)g_hero_state) + 0x110), 7.0f);
                         for (var_s0_2 = 0; var_s0_2 < temp_v0_17; var_s0_2++) {
                             if (moby_is_in_special_class_range(((s32 *)g_special_moby_table)[var_s0_2]) != 0) {
-                                part_queue_impact_effect(((s32 *)g_special_moby_table)[var_s0_2], (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0x80), (s32) ((TI128*)v10), 1.0f);
+                                moby_queue_hit(((s32 *)g_special_moby_table)[var_s0_2], (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0x80), (s32) ((TI128*)v10), 1.0f);
                             }
                         }
                     }
@@ -2848,12 +2848,12 @@ block_807:
         break;
     case 0x62:                                      /* switch 1 */
         FastVecSub((s32)((TI128*)v0), (s32)(g_hero_state + 0x18A0), (s32)(g_hero_state + 0x80));
-        ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(v0[0], v0[1]);
+        ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(v0[0], v0[1]);
         temp_f0_30 = vec_length_xy((s32)((TI128*)v0));
         if (temp_f0_30 > 0.2f) {
             hp32 = (Hero *)g_hero_state;
             hp32->f[0x24B8/4] = 1.0f;
-            ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(v0[0], v0[1]);
+            ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(v0[0], v0[1]);
             ((Hero *)g_hero_state)->f[0x1B0/4] = temp_f0_30;
             if (temp_f0_30 < g_hero_l20_speed_params[0][2]) {
                 ((Hero *)g_hero_state)->f[0x1B0/4] = g_hero_l20_speed_params[0][1] * 0.020000001f;
@@ -2899,7 +2899,7 @@ block_807:
                 if (m != 0) {
                     switch (*(s16 *)(m + 0xAA)) {
                     case 0xCB:
-                        part_queue_impact_effect(m, (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0xE0), (s32) g_impact_effect_data, 100.0f);
+                        moby_queue_hit(m, (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0xE0), (s32) g_impact_effect_data, 100.0f);
                         break;
                     case 0x1366:
                         moby_l00_raise_state_to_8();
@@ -3123,7 +3123,7 @@ block_807:
     case 0x4A:                                      /* switch 1 */
         ((Hero *)g_hero_state)->f[0xC20/4] = 1.3f;
         FastVecSub((s32)(g_hero_state + 0x190), (s32)(g_hero_state + 0x560), (s32)(g_hero_state + 0x550));
-        ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
+        ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
         hero_steer_heading(0, 0.028800001f, 0.28800002f, 0.094247796f);
         FastVecSub((s32) ((TI128*)v60), (s32)(g_hero_state + 0x560), (s32)(g_hero_state + 0x550));
         vec_clear_128((s32) (((void*)g_hero_state) + 0xF0));

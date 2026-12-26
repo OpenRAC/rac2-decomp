@@ -36,7 +36,7 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern void vec_add_along_axis(void *, void *, void *, float);
 extern void euler_to_matrix(void *, void *);
 extern void transform_vector(void *, void *, void *);
-extern void vec_fast_divide_helper(void *, void *, float);
+extern void clamp_vector_length(void *, void *, float);
 extern float g_coll_hit_normal[];
 #define PF(p,o) (*(float *)((char *)(p)+(o)))
 #define PI(p,o) (*(int *)((char *)(p)+(o)))
@@ -115,7 +115,7 @@ void UpdateCollidingEffectParticle(Particle_BB100 *particle)
             transform_vector(temp,config,matrix);
         } else *(Quad_BB100 *)temp=*(Quad_BB100 *)config;
         FastVecAdd((char *)next,(char *)next,(char *)temp);
-        vec_fast_divide_helper(next,next,config->damping);
+        clamp_vector_length(next,next,config->damping);
         motion->velocity[0]=next[0];motion->velocity[1]=next[1];motion->velocity[2]=next[2];
     }
     particle->size+=config->sizeStep;

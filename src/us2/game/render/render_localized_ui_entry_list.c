@@ -47,7 +47,7 @@ extern void SetupGifPaging(int);
 extern void gfx_disable_screen_flag(void);
 extern void gfx_enable_screen_flag(void);
 extern void DoGifPaging(void);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern unsigned long tex_get_effect_descriptor_us2(int);
 extern int measure_text_width(char *, int, unsigned char *);
 extern int menu_blend_highlight_color(int, int, int);
@@ -176,7 +176,7 @@ int RenderLocalizedUiEntryList_us2(MenuDescriptor *menu) {
                     j += 2;
                 }
                 if (found >= 0) {
-                    mem_clear(g_menu_text_buffer, 0, 256);
+                    FastMemSet(g_menu_text_buffer, 0, 256);
                     text_id = GetLocalizedString(menu->items[selection_index].text_id);
                     sprintf(g_menu_text_buffer, g_str_render_text_fmt,
                                  GetLocalizedString(g_menu_text_id_table[found]), text_id);

@@ -13,7 +13,7 @@ extern float FastVecLength(void *);
 extern float math_random_float_range(float, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern void vec_fast_divide_helper(void *, void *, float);
+extern void clamp_vector_length(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern int math_random_int_range(int, int);
 extern char *part_spawn_spinning_debris(void *, void *, int, int, int);
@@ -52,7 +52,7 @@ void blast_spawn_burst_particles_pal(char *object, BurstVector *position) {
     vec_scale_to_length(&velocity, &velocity, distance * 0.004000000189989805f);
     vec_scale_to_length(&delta, &delta, (distance + distance) * rate);
     FastVecAdd(&velocity, &velocity, &delta);
-    vec_fast_divide_helper(&velocity, &velocity, 0.20000001788139343f);
+    clamp_vector_length(&velocity, &velocity, 0.20000001788139343f);
     matrix_mul_vec3(&velocity, &velocity, base);
     lifetimeA = math_random_int_range(50, 75);
     part_spawn_spinning_debris(position, &velocity, lifetimeA, 0, 0);

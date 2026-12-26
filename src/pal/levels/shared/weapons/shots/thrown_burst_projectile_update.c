@@ -20,8 +20,8 @@ extern int PlayMobySound(int, int, void *);
 extern float math_random_angle(void), math_random_float_range(float, float);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
-extern int math_fast_float_d(int *);
-extern void moby_mark_spawned(void *), part_update_orbiting_sparks_pal(void *), part_update_object_particles(void *);
+extern int fast_dec_word_timer(int *);
+extern void DeleteMoby(void *), part_update_orbiting_sparks_pal(void *), part_update_object_particles(void *);
 extern void gfx_add_draw_callback_third(void *, void *);
 extern void DrawObjectSpriteEffects_pal(void);
 extern void ref_PAL_L00_003E4498_00(void *, void *);
@@ -91,7 +91,7 @@ void thrown_burst_projectile_update_pal(char *self)
         FastVecAdd(self + 0x10, self + 0x10, state);
         *(float *)(state + 8) -= 0.0022f;
         *(unsigned char *)(self + 0x23) -= 4;
-        math_fast_float_d((int *)(state + 0x44));
+        fast_dec_word_timer((int *)(state + 0x44));
         if (*(unsigned char *)(self + 0x23) > 4) *(unsigned char *)(self + 0x23) -= 4;
         if (!*(int *)(state + 0x44) && *(unsigned char *)(self + 0x23) < 4) *(unsigned char *)(self + 0x20) = 3;
         break;
@@ -106,8 +106,8 @@ void thrown_burst_projectile_update_pal(char *self)
         }
         break;
     case 4:
-        if (math_fast_float_d((int *)(state + 0x5C))) {
-            moby_mark_spawned(self);
+        if (fast_dec_word_timer((int *)(state + 0x5C))) {
+            DeleteMoby(self);
             return;
         }
         break;

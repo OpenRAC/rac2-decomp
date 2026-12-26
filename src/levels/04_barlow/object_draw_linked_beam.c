@@ -12,8 +12,8 @@ extern void render_water_grids(void *, int);
 extern char g_water_l04_grid_data[];
 
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void gfx_draw_tether_beam_red(void *, void *);
 extern void gfx_draw_tether_beam_white(void *, void *);
@@ -40,7 +40,7 @@ typedef struct {
     char pad40[0x40];
 } Record2338;
 extern void *memset(void *, int, int);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern int math_random_int_range(int, int);
 extern char *g_linked_record_table __attribute__((sda));
 
@@ -56,8 +56,8 @@ void object_draw_linked_beam(char *mobyArg)
         char *linkedVars = *(char **)(linked + 0x68);
 
         moby_transform_joint_to_world(*(char **)(linkedVars + 0x288), 0, &start);
-        start.f[4] = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8)) * 0.1f;
-        start.f[5] = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8)) * 0.1f;
+        start.f[4] = FastCos(*(float *)(moby + 0xF8)) * 0.1f;
+        start.f[5] = FastSin(*(float *)(moby + 0xF8)) * 0.1f;
         start.z = 0;
         FastVecAdd(&start, &start, start.f + 4);
         start.f[2] = start.f[2] - 0.05f;
@@ -181,7 +181,7 @@ void SelectRandomOtherLiveSlot(char *moby)
                 if (count < 4)
                     values[count - 1] = slotIndex;
                 else
-                    math_trap_always();
+                    raise_kernel_trap();
             }
         }
         slotIndex++;

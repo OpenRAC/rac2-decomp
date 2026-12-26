@@ -34,7 +34,7 @@ extern int g_game_l00_mode MACRO_ADDR;
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern void gfx_l00_draw_billboard_quad(void *, unsigned int, float, float);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 extern void gfx_set_clear_color_packet(int, int, int, int);
 extern void VU1_addGSregister(unsigned int, unsigned long long);
@@ -59,7 +59,7 @@ void DrawHeroGlowQuads_pal(void)
         value = IntToFloat(g_hero_state.f21C);
         divisor = IntToFloat(15);
         value = value * 3.1415927f;
-        value = math_fast_sin_or_cos_b(value / divisor);
+        value = FastSin(value / divisor);
         alpha = FloatToInt((value * 0.5f + 0.5f) * 80.0f);
         gfx_set_clear_color_packet(0xAA, 0, 0, alpha);
         VU1_addGSregister(0x47, 0x5360B);

@@ -1,4 +1,5 @@
 #include "structs/effect_slot.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* The part of the hero that this file reads. */
@@ -16,7 +17,7 @@ extern int g_hero_effect_inhibit MACRO_ADDR;
 extern int D_001A8CA4_gp SDATA(D_001A8CA4) __attribute__((sda));
 
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
-extern void cam_compute_view_direction(void *position, void *out, int mode);
+extern void gravity_get_up_direction(void *position, void *out, int mode);
 extern void multiply_quaternions(void *out, void *a, void *b);
 
 /* Turns a direction by as much as the up direction turned since the last call, times the weight of the effect slot.
@@ -71,15 +72,15 @@ void part_steer_effect_direction(int index, float *direction, void *position)
     if (g_hero_state.attached && !g_hero_effect_inhibit) {
         qcopy(slot->up, g_hero_state.moby->rot_rows[2]);
     } else {
-        cam_compute_view_direction(origin, slot, 1);
+        gravity_get_up_direction(origin, slot, 1);
     }
     vec_scale_to_length(direction, direction, 1.0f);
     FastVecCross(axis, old_up, slot);
     /* The rotation is a quaternion: turn by it with q * direction * conjugate(q). */
     angle = -FastVecDot(old_up, slot);
     angle *= weight * 0.5f;
-    FastVecScale(rotation, axis, math_fast_sin_or_cos_b(angle));
-    cosine = math_fast_sin_or_cos_a(angle);
+    FastVecScale(rotation, axis, FastSin(angle));
+    cosine = FastCos(angle);
     conjugate[0] = -rotation[0];
     conjugate[1] = -rotation[1];
     conjugate[2] = -rotation[2];

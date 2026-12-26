@@ -12,8 +12,8 @@ extern void FastVecAdd(void *, void *, void *);
 extern char *SpawnEA7Moby_pal(void *, void *, void *, s32, float);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 
 /* Fires two shots from the boss's body toward the player, one straight and one with a small random offset. */
 void snivelak_fire_body_shots_pal(u8 *moby)
@@ -38,8 +38,8 @@ void snivelak_fire_body_shots_pal(u8 *moby)
     FastVecSub(direction, g_snivelak_shot_origin, moby + 0x10);
     vec_scale_to_length(direction, direction, -4.0f);
     FastVecAdd(direction, direction, g_snivelak_shot_origin);
-    offset[0] = math_fast_sin_or_cos_a(angle) * radius;
-    offset[1] = math_fast_sin_or_cos_b(angle) * radius;
+    offset[0] = FastCos(angle) * radius;
+    offset[1] = FastSin(angle) * radius;
     offset[2] = zero;
     FastVecAdd(direction, direction, offset);
     FastVecSub(direction, direction, origin);

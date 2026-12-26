@@ -22,8 +22,8 @@ typedef struct {
 
 extern const ParticleConfig g_burst_particle_config;
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -53,10 +53,10 @@ void part_l01_spawn_burst(ParticleOwner *source)
 
     count = g_burst_particle_config.count;
     for (i = 0; i < count; i++) {
-        trig = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927f, 3.1415927f));
+        trig = FastCos(math_random_float_range(-3.1415927f, 3.1415927f));
         trig *= math_random_float_range(g_burst_particle_config.inner, g_burst_particle_config.outer);
         pos[0] = trig;
-        trig = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927f, 3.1415927f));
+        trig = FastSin(math_random_float_range(-3.1415927f, 3.1415927f));
         trig *= math_random_float_range(g_burst_particle_config.inner, g_burst_particle_config.outer);
         pos[1] = trig;
         pos[2] = 0;

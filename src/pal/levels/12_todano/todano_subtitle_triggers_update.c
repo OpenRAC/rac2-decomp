@@ -17,9 +17,9 @@ extern SubtitleHistory g_subtitle_history[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u32 g_frame_counter;
 extern int g_current_map_index[] __attribute__((sda));
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 extern int IsPointInCuboid(void *, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* func_PAL_L12_003EF838, the PAL copy of func_L12_003EB470: the same C, where func_00288E18
    becomes func_PAL_00289730, the 0x438 and 0x2A30 frame counts become 0x384 and 0x2328, and
@@ -67,14 +67,14 @@ void todano_subtitle_triggers_update_pal(u8 *moby) {
                 }
             }
         }
-        if (g_item_owned_flags[7] && g_game_mode != 0x6F) {
+        if (g_item_owned_flags[7] && g_hero_current_state != 0x6F) {
             u32 seen = g_subtitle_history[127].levels & (1 << g_current_map_index[0]);
 
             if (!seen)
                 subtitle_request_voice_line_pal(0xA28, 127);
         }
         if (*(int *)(vars + 0x10) >= 0)
-            math_fast_float_d(vars + 0x10);
+            fast_dec_word_timer(vars + 0x10);
         break;
     }
 }

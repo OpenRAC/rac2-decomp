@@ -1,5 +1,5 @@
 #include "common.h"
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void lerp_vector(void *, void *, void *, float);
 extern float math_random_float_range(float, float);
@@ -20,7 +20,7 @@ void spark_burst_draw_glows(char *object)
 {
     float a[4], b[4], position[4];
     char *state = *(char **)(object + 0x68);
-    float factor = math_fast_sin_or_cos_b(*(float *)(state + 0x4c) * 3.1415927f);
+    float factor = FastSin(*(float *)(state + 0x4c) * 3.1415927f);
     unsigned int color;
     float angle, fraction;
     FastVecAdd(a, state, state + 0x10);

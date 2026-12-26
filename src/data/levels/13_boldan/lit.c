@@ -269,7 +269,7 @@ f32 g_explosion_outer_radius_scale DATA_SECTION(D_L13_001B14D4) = {
 #include "data_inc/D_L13_001B14D4.inc"
 };
 
-s32 g_explosion_effect_type DATA_SECTION(D_L13_001B14D8) = {
+s32 g_explosion_l13_flash_life DATA_SECTION(D_L13_001B14D8) = {
 #include "data_inc/D_L13_001B14D8.inc"
 };
 

@@ -141,11 +141,11 @@ extern int g_effect_skip_flag __attribute__((sda));
 extern int g_ripple_object __attribute__((sda));
 extern int g_ripple_param __attribute__((sda));
 extern BotVector g_camera_l00_position;
-extern CameraShakeState g_scalar_transition_state;
+extern CameraShakeState g_camera_l00_state;
 extern char g_area_hit_targets[];
 extern MobyAE900 *g_target_l00_list[];
 extern char g_moby_index_list_head[];
-extern char g_effect_definitions[];
+extern char g_part_tex_l00_by_type[];
 
 extern void UpdateMobyLinks(void);
 extern int PredictMineImpact(VarsAE900 *, MobyAE900 *, int);
@@ -165,10 +165,10 @@ extern float coll_get_ground_height_at_position(void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern float math_random_float_range(float, float);
 extern void * part_spawn_bubble(void *, void *, float, float);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
@@ -176,15 +176,15 @@ extern void vec_clear_128(void *);
 extern char *moby_spawn_scaled_effect(void *, float);
 extern float math_random_angle(void);
 extern int math_random_int_range(int, int);
-extern void * part_spawn_spark_2(void *, void *, int, int);
+extern void * part_spawn_water_drop(void *, void *, int, int);
 extern int moby_is_in_special_class_range(void *);
 extern float coll_probe_ground_height_below(void *, int, float);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *);
 extern float math_fabs(float);
 extern float square_root(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern void snd_stop_voice(int);
 extern void anim_start_blended(void *, int, int, int);
@@ -194,15 +194,15 @@ extern int FastDecTimer(void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern int coll_test_point(void *, int, void *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
-extern char *part_find_owned_effect_slot(void *, unsigned int, int);
+extern char *moby_get_hit(void *, unsigned int, int);
 extern float vec_distance_xy(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern int moby_move_over_ground(void *, void *, void *, float, float, float, float, int);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 extern void RemoveMobyFromIndexList(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float FastAddRotations(float, float);
 extern void moby_queue_knockback_for_nodes(void *, void *, void *, int, int, int, int, int, float, float, float);
 extern float coll_get_ground_height_under_object(void *);
@@ -292,13 +292,13 @@ void UpdateHeldBot(MobyAE900 *moby)
 
     if (g_hero_state.held == 0 || g_hero_state.held->oClass != 0x81E) {
         if (moby->state == 1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }
     if (g_hero_state.b22B4 != 0) {
         if (moby->state == 1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }
@@ -320,7 +320,7 @@ void UpdateHeldBot(MobyAE900 *moby)
        rest. */
     if (moby->state == 1) {
         if (g_hero_state.held == 0 || g_hero_state.held->oClass != 0x81E) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         AlignToOwnerAE900(moby, vars);
@@ -361,7 +361,7 @@ void UpdateHeldBot(MobyAE900 *moby)
         hit.i20 = 1;
         hit.damage = (*(g_weapon_table_2 + g_item_slot_to_record[0x22])).rate;
         qcopy(&hit.dir, &vars->vel);
-        vec_fast_normalize_helper(&hit.dir, &hit.dir, 1.0f);
+        vec_set_length_xy(&hit.dir, &hit.dir, 1.0f);
         hit.b18 = 2;
         hit.dir.f[3] = 5627.925f;
         hit.b19 = 1;
@@ -373,7 +373,7 @@ void UpdateHeldBot(MobyAE900 *moby)
             bob_ramp = 1.0f;
         else if (bob_ramp < 0.0f)
             bob_ramp = 0.0f;
-        moby->pos.f[2] -= vars->amp * math_fast_sin_or_cos_b(vars->phase) * bob_ramp;
+        moby->pos.f[2] -= vars->amp * FastSin(vars->phase) * bob_ramp;
 
         if (!(moby->state & 4) && CollLine(&prev, &moby->pos, 0x10, moby, &hit)) {
             if (vars->inWater == 0 && GetCollHitMaterial() == 0 && vars->vel.f[2] < 0.0f) {
@@ -395,11 +395,11 @@ void UpdateHeldBot(MobyAE900 *moby)
                     float scatter_radius = math_random_float_range(0.0f, 3.0f * FRAME_AE900);
                     int life;
 
-                    t130.f[0] = math_fast_sin_or_cos_a(angle) * scatter_radius;
-                    t130.f[1] = math_fast_sin_or_cos_b(angle) * scatter_radius;
+                    t130.f[0] = FastCos(angle) * scatter_radius;
+                    t130.f[1] = FastSin(angle) * scatter_radius;
                     t130.f[2] = math_random_float_range(3.0f * FRAME_AE900, 6.5f * FRAME_AE900);
                     life = math_random_int_range(90, 120);
-                    part_spawn_spark_2(&t120, &t130, math_random_int_below(2), life);
+                    part_spawn_water_drop(&t120, &t130, math_random_int_below(2), life);
                 }
             } else if (vars->inWater != 0 || GetCollHitMaterial() != 0) {
                 if (g_collision_result.hit) {
@@ -420,14 +420,14 @@ void UpdateHeldBot(MobyAE900 *moby)
                     if (vars->vel.f[2] < -9.8f * FRAME_AE900) {
                         moby->bBC = 1;
                         qcopy(&moby->pos, &g_collision_result.point);
-                        vec_fast_normalize(&impulse, &vars->vel, &g_collision_result.normal);
+                        reflect_vector(&impulse, &vars->vel, &g_collision_result.normal);
                         vec_scale_to_length(&impulse, &impulse, 2.0f * FRAME_AE900);
                         vec_scale_to_length(&up, &g_collision_result.normal, 1.0f);
                     } else {
                         qcopy(&moby->pos, &g_collision_result.point);
                         vec_scale_to_length(&t120, &g_collision_result.normal, 9.7f / 3600.0f);
                         FastVecAdd(&moby->pos, &moby->pos, &t120);
-                        vec_fast_normalize(&vars->vel, &vars->vel, &g_collision_result.normal);
+                        reflect_vector(&vars->vel, &vars->vel, &g_collision_result.normal);
                         FastVecScale(&vars->vel, &vars->vel, 0.4f);
                         vec_scale_to_length(&t120, &g_collision_result.normal, 1.0f);
                         FastVecDot(&t120, &up);
@@ -438,7 +438,7 @@ void UpdateHeldBot(MobyAE900 *moby)
                     if (vars->inWater != 0 || GetCollHitMaterial() == 0 || vars->vel.f[2] < -9.8f * FRAME_AE900) {
                         moby->bBC = 1;
                         qcopy(&moby->pos, &g_collision_result.point);
-                        vec_fast_normalize(&impulse, &vars->vel, &g_collision_result.normal);
+                        reflect_vector(&impulse, &vars->vel, &g_collision_result.normal);
                         vec_scale_to_length(&impulse, &impulse, 2.0f * FRAME_AE900);
                         vec_scale_to_length(&up, &g_collision_result.normal, 1.0f);
                     } else {
@@ -450,7 +450,7 @@ void UpdateHeldBot(MobyAE900 *moby)
                         vec_scale_to_length(&t120, &g_collision_result.normal, 9.7f / 3600.0f);
                         FastVecAdd(&moby->pos, &moby->pos, &t120);
                         old_velocity.q = vars->vel.q;
-                        vec_fast_normalize(&vars->vel, &vars->vel, &g_collision_result.normal);
+                        reflect_vector(&vars->vel, &vars->vel, &g_collision_result.normal);
                         FastVecScale(&vars->vel, &vars->vel, 0.6f);
                         vars->vel.f[2] *= 0.5f;
                         if (vars->amp == 0.0f) {
@@ -483,13 +483,13 @@ void UpdateHeldBot(MobyAE900 *moby)
                         }
                         qcopy(&t130, &g_collision_result.normal);
                     align:
-                        t140.f[0] = t130.f[0] * math_fast_sin_or_cos_a(moby->rot[2]) + t130.f[1] * math_fast_sin_or_cos_b(moby->rot[2]);
-                        t140.f[1] = t130.f[1] * math_fast_sin_or_cos_a(moby->rot[2]) - t130.f[0] * math_fast_sin_or_cos_b(moby->rot[2]);
+                        t140.f[0] = t130.f[0] * FastCos(moby->rot[2]) + t130.f[1] * FastSin(moby->rot[2]);
+                        t140.f[1] = t130.f[1] * FastCos(moby->rot[2]) - t130.f[0] * FastSin(moby->rot[2]);
                         t140.f[2] = t130.f[2];
                         moby->rot[0] = math_clamp_angle_step(moby->rot[0],
-                            -mat_fast_helper_a(square_root(t140.f[0] * t140.f[0] + t140.f[2] * t140.f[2]), t140.f[1]),
+                            -fast_arc_tan(square_root(t140.f[0] * t140.f[0] + t140.f[2] * t140.f[2]), t140.f[1]),
                             PI_AE900 * FRAME_AE900);
-                        moby->rot[1] = math_clamp_angle_step(moby->rot[1], mat_fast_helper_a(t140.f[2], t140.f[0]), PI_AE900 * FRAME_AE900);
+                        moby->rot[1] = math_clamp_angle_step(moby->rot[1], fast_arc_tan(t140.f[2], t140.f[0]), PI_AE900 * FRAME_AE900);
                     }
                 }
             }
@@ -582,7 +582,7 @@ void UpdateHeldBot(MobyAE900 *moby)
                     FastVecSub(&push_out, &g_collision_result.p30, &probe_position);
                     FastVecAdd(&moby->pos, &moby->pos, &push_out);
                 }
-                if (math_fast_float_d(&vars->timer58))
+                if (fast_dec_word_timer(&vars->timer58))
                     moby->bBC = 1;
             }
             moby_scale_owner_words_by_angles(moby, &vars->f60, &vars->f64, 30.0f * DEG_AE900, 30.0f * DEG_AE900 * FRAME_AE900,
@@ -600,7 +600,7 @@ void UpdateHeldBot(MobyAE900 *moby)
             }
         }
         {
-            char *link = part_find_owned_effect_slot(moby, 0x830000, 0);
+            char *link = moby_get_hit(moby, 0x830000, 0);
 
             if (link && *(MobyAE900 **)(link + 0x20) && (*(MobyAE900 **)(link + 0x20))->oClass != moby->oClass)
                 moby->bBC = 1;
@@ -638,7 +638,7 @@ void UpdateHeldBot(MobyAE900 *moby)
         if (vars->i5C < 0 || g_effect_skip_flag != 0) {
             part_spawn_explosion_with_sparks(moby, &moby->pos, -1, 0.33f, 13.0f);
             RemoveMobyFromIndexList(moby, g_moby_index_list_head);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         if (vars->amp > 0.05f) {
             vars->amp *= 0.988f;
@@ -651,7 +651,7 @@ void UpdateHeldBot(MobyAE900 *moby)
         else if (bob_ramp < 0.0f)
             bob_ramp = 0.0f;
         vars->phase = FastAddRotations(vars->phase, 360.0f * DEG_AE900 * FRAME_AE900);
-        moby->pos.f[2] = moby->pos.f[2] + vars->amp * math_fast_sin_or_cos_b(vars->phase) * bob_ramp + 0.4f;
+        moby->pos.f[2] = moby->pos.f[2] + vars->amp * FastSin(vars->phase) * bob_ramp + 0.4f;
         if (moby->bBC) {
             dist = vec_distance_xy(&moby->pos, &g_camera_l00_position);
             if (vars->inWater == 0) {
@@ -705,8 +705,8 @@ void UpdateHeldBot(MobyAE900 *moby)
                     column_radius = math_random_float_range(0.0f, 0.35f);
                     half = 0.5f;
                     column_angle = math_random_angle();
-                    t140.f[0] = math_fast_sin_or_cos_a(column_angle) * column_radius;
-                    t140.f[1] = math_fast_sin_or_cos_b(column_angle) * column_radius;
+                    t140.f[0] = FastCos(column_angle) * column_radius;
+                    t140.f[1] = FastSin(column_angle) * column_radius;
                     t140.f[2] = 0.0f;
                     FastVecAdd(&t140, &t140, &moby->pos);
                     t140.f[2] = surface + half;
@@ -737,7 +737,7 @@ void UpdateHeldBot(MobyAE900 *moby)
                     color_b = gfx_swap_packed_color_channels(color_b, (*(g_weapon_table_2 + g_item_slot_to_record[0x22])).upgraded != 0);
                     size = math_random_float_range(0.15f * 210000.0f, 0.25f * 210000.0f);
                     life = math_random_int_range(90, 150);
-                    defs = (char **)g_effect_definitions;
+                    defs = (char **)g_part_tex_l00_by_type;
                     tex = *(unsigned char *)defs[11];
                     part_spawn_spark(&t130, &t140, color_a, color_b, size, life, 1, tex, -1, 0);
                 }
@@ -767,11 +767,11 @@ void UpdateHeldBot(MobyAE900 *moby)
                     t130.q = t140.q;
                     scatter_radius = math_random_float_range(0.0f, kind == 1 ? 0.5f : 0.25f) * scale;
                     angle = math_random_angle();
-                    t140.f[0] = math_fast_sin_or_cos_a(angle) * scatter_radius;
-                    t140.f[1] = math_fast_sin_or_cos_b(angle) * scatter_radius;
+                    t140.f[0] = FastCos(angle) * scatter_radius;
+                    t140.f[1] = FastSin(angle) * scatter_radius;
                     t140.i[2] = 0;
                     FastVecAdd(&t140, &t140, &moby->pos);
-                    t140.f[2] -= scatter_radius * math_fast_sin_or_cos_a(0.785398f);
+                    t140.f[2] -= scatter_radius * FastCos(0.785398f);
                     t130.f[2] -= scatter_radius * (8.0f * FRAME_AE900);
                     switch (kind) {
                     case 0: {
@@ -823,21 +823,21 @@ void UpdateHeldBot(MobyAE900 *moby)
             else
                 PlayMobySound(2, 0, moby);
             {
-                CameraShakeState *shake = &g_scalar_transition_state;
+                CameraShakeState *shake = &g_camera_l00_state;
 
                 if (dist < 20.0f)
                     shake->amount = 0.4f - dist * 0.0175f;
                 else
                     shake->amount = 0.4f - 20.0f * 0.0175f;
             }
-            g_scalar_transition_state.counter = 0;
-            g_scalar_transition_state.frames = 25;
+            g_camera_l00_state.counter = 0;
+            g_camera_l00_state.frames = 25;
             if ((*(g_weapon_table_2 + g_item_slot_to_record[0x22])).upgraded)
                 moby_spawn_template_effect(&explosion_large, &moby->pos, 0, 0);
             else
                 moby_spawn_template_effect(&explosion_small, &moby->pos, 0, 0);
             RemoveMobyFromIndexList(moby, g_moby_index_list_head);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             part_queue_ground_shadow(moby, 0.25f);
         }

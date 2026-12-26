@@ -30,9 +30,9 @@ extern void FastVecScale(void *, void *, f32);
 extern void FastVecCross(void *, void *, void *);
 extern f32 FastVecDot(void *, void *);
 extern f32 FastVecLength(void *);
-extern f32 mat_fast_helper_a(f32, f32);
-extern f32 math_fast_sin_or_cos_b(f32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 fast_arc_tan(f32, f32);
+extern f32 FastSin(f32);
+extern f32 FastCos(f32);
 extern void vec_scale_to_length(void *, void *, f32);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
@@ -57,9 +57,9 @@ void ComputePathPuzzleTurn(u8 *moby) {
     best = angle;
     FastVecCross(&axis, &v, &neg);
     axis.w = FastVecDot(&v, &neg);
-    angle = mat_fast_helper_a(axis.w, FastVecLength(&axis)) * 0.5f;
-    vec_scale_to_length(&axis, &axis, math_fast_sin_or_cos_b(angle));
-    axis.w = math_fast_sin_or_cos_a(angle);
+    angle = fast_arc_tan(axis.w, FastVecLength(&axis)) * 0.5f;
+    vec_scale_to_length(&axis, &axis, FastSin(angle));
+    axis.w = FastCos(angle);
     quaternion_to_rotation_basis(&axis, matrix);
     multiply_matrix3x3(moby + 0xC0, matrix, moby + 0xC0);
 
@@ -72,7 +72,7 @@ void ComputePathPuzzleTurn(u8 *moby) {
                 x = FastVecDot(&test, &g_moby_basis_matrix[2]);
                 y = FastVecDot(&test, &g_moby_basis_matrix[1]);
                 if (x > best) {
-                    mat_fast_helper_a(x, y);
+                    fast_arc_tan(x, y);
                     best = x;
                     path_state->facing[path_state->length] = n;
                 }
@@ -83,9 +83,9 @@ void ComputePathPuzzleTurn(u8 *moby) {
     matrix_mul_vec3(&test, &g_puzzle_node_directions[path_state->facing[path_state->length]], moby + 0xC0);
     x = FastVecDot(&test, &g_moby_basis_matrix[2]);
     y = FastVecDot(&test, &g_moby_basis_matrix[1]);
-    angle = mat_fast_helper_a(x, y) * 0.5f;
-    vec_scale_to_length(&turn, &neg, math_fast_sin_or_cos_b(angle));
-    turn.w = math_fast_sin_or_cos_a(angle);
+    angle = fast_arc_tan(x, y) * 0.5f;
+    vec_scale_to_length(&turn, &neg, FastSin(angle));
+    turn.w = FastCos(angle);
     multiply_quaternions(&g_puzzle_target_quat, &g_puzzle_rotation_quat, &axis);
     multiply_quaternions(&g_puzzle_target_quat, &g_puzzle_target_quat, &turn);
     quaternion_to_rotation_basis(&g_puzzle_rotation_quat, moby + 0xC0);

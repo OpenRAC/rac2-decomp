@@ -246,7 +246,7 @@ int snd_compute_voice_volume_from_distance(char *voice, char *position)
 extern float g_camera_l00_position[];
 
 extern void FastVecSub(void *dst, void *src, void *arg);
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 extern float FastAddRotations(float a, float b);
 extern float vec_length_xy(void *p);
 extern float fast_subtract_rotations(float a, float b);
@@ -262,7 +262,7 @@ int snd_compute_voice_pan(void *voice, void *position)
     float angleChange;
 
     FastVecSub(buf, position, g_camera_l00_position);
-    angleToSource = -mat_fast_helper_a(buf[0], buf[1]);
+    angleToSource = -fast_arc_tan(buf[0], buf[1]);
     angleToSource = FastAddRotations(angleToSource, g_camera_l00_position[6]);
     if (angleToSource < 0.0f)
         angleToSource += 6.283185307179586f;
@@ -517,7 +517,7 @@ void voice_update_callback(int result, long slotAddress) {
 
 
 extern void *g_equipment_pieces[];
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Destroys all the hero equipment pieces and empties the list. */
 void hero_destroy_equipment_pieces(void)
@@ -527,7 +527,7 @@ void hero_destroy_equipment_pieces(void)
     do {
         count--;
         if (*entry != 0)
-            moby_mark_spawned(*entry);
+            DeleteMoby(*entry);
         *entry++ = 0;
     } while (count >= 0);
 }

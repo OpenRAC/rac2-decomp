@@ -7,7 +7,7 @@ typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword bits; float f[4]; } Vector4;
 
 extern char *CreateMoby(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern void euler_rotation_basis(void *, void *);
 extern void moby_get_facing_direction(void *, void *);
@@ -15,8 +15,8 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void vec_clear_128(void *);
@@ -85,8 +85,8 @@ char *megaturret_spawn_shot_pal(void *owner, Vector4 *position, Vector4 *velocit
         vec_scale_to_length(&forward, object + 0xE0, 1);
         FastVecCross(&axis, &forward, &direction);
         angle = FastVecDot(&forward, &direction) * 0.5f;
-        FastVecScale(&quaternion, &axis, math_fast_sin_or_cos_b(angle));
-        quaternion.f[3] = math_fast_sin_or_cos_a(angle);
+        FastVecScale(&quaternion, &axis, FastSin(angle));
+        quaternion.f[3] = FastCos(angle);
         quaternion_to_rotation_basis(&quaternion, rotation);
         multiply_matrix3x3(object + 0xC0, rotation, object + 0xC0);
         work->f64 = 0;
@@ -103,7 +103,7 @@ char *megaturret_spawn_shot_pal(void *owner, Vector4 *position, Vector4 *velocit
         work->owner = owner;
         work->handle = slot_alloc_for_object((unsigned char *)object, 0);
         if (work->handle == -1) {
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return 0;
         }
         work->f4F = part_alloc_effect_slot(object, 0, 1, 1, 1);

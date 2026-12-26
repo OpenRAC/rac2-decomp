@@ -7,7 +7,7 @@ extern void func_002A05A8(void *);
 
 #include "include_asm.h"
 
-extern void *part_find_owned_effect_slot(unsigned char *a0, int a1, int a2);
+extern void *moby_get_hit(unsigned char *a0, int a1, int a2);
 
 extern void gfx_start_color_fade(unsigned char *a0, unsigned char *a1);
 
@@ -30,7 +30,7 @@ typedef int Quadword __attribute__((mode(TI)));
 
 /* func_L04_003C8380 is in L04_003C8380-stream.c. */
 
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern void vec_scale_to_length(char *, char *, float);
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
 extern float math_random_signed_float_range(float, float);
@@ -179,18 +179,18 @@ typedef struct {
     Moby *ignored;              /* 0x20: the moby its probes pass through */
 } ProjectileVars;
 
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern float FastVecLength(void *);
 extern void FastVecScale(void *, void *, float);
 /* The radius comes first: the EE ABI keeps the order within each register bank. */
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void func_001290E0(void *, void *);
 extern void add_vectors(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void part_l04_spawn_burst_pal(void *, void *, int, int);
 extern Collision g_probe_hit;
 extern CollisionHit g_spark_origin_quad;
@@ -209,9 +209,9 @@ extern unsigned char *g_special_moby_list[];
 extern float FastDiffRots(float, float);
 extern float vec_distance_xy(void *, void *);
 extern float fast_vec_dist(char *, char *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_float_g(float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float FastNormalizeAngle(float);
 extern float FastAddRotations(float, float);
 extern void QueueMobyImpact(void *, void *);
 extern void vec_build_spherical_offset(void *, float, float, float);
@@ -249,10 +249,10 @@ void moby_damage_in_firing_cone_pal(unsigned char *moby, void *vars)
     for (count = 0; count < n; count++) {
         if (g_special_moby_list[count] == *(unsigned char **)(vars_bytes + 0x74)) continue;
         if (*(float *)(vars_bytes + 0x7C) > 0) {
-            angle = mat_fast_helper_a(*(float *)(g_special_moby_list[count] + 0x10) - *(float *)(moby + 0x10),
+            angle = fast_arc_tan(*(float *)(g_special_moby_list[count] + 0x10) - *(float *)(moby + 0x10),
                                   *(float *)(g_special_moby_list[count] + 0x14) - *(float *)(moby + 0x14));
             if (FastDiffRots(angle, *(float *)(moby + 0xF8)) > 0.741765022277832f) continue;
-            angle = mat_fast_helper_a(vec_distance_xy(moby + 0x10, g_special_moby_list[count] + 0x10),
+            angle = fast_arc_tan(vec_distance_xy(moby + 0x10, g_special_moby_list[count] + 0x10),
                                   *(float *)(g_special_moby_list[count] + 0x18) - *(float *)(moby + 0x18));
             if (FastDiffRots(angle, -*(float *)(moby + 0xF4)) > 0.523598849773407f) continue;
         }
@@ -265,10 +265,10 @@ void moby_damage_in_firing_cone_pal(unsigned char *moby, void *vars)
             impact.objectClass = *(unsigned short *)(moby + 0xAA);
             impact.strength = 1.0f;
             impact.unk20 = 0x230000;
-            angle = mat_fast_helper_a(*(float *)(g_special_moby_list[count] + 0x10) - *(float *)(moby + 0x10),
+            angle = fast_arc_tan(*(float *)(g_special_moby_list[count] + 0x10) - *(float *)(moby + 0x10),
                                   *(float *)(g_special_moby_list[count] + 0x14) - *(float *)(moby + 0x14));
-            impact.vector[0] = math_fast_sin_or_cos_a(angle);
-            impact.vector[1] = math_fast_sin_or_cos_b(angle);
+            impact.vector[0] = FastCos(angle);
+            impact.vector[1] = FastSin(angle);
             impact.vector[2] = 1.0f;
             impact.vector[3] = 5627.9248046875f;
             QueueMobyImpact(g_special_moby_list[count], &impact);
@@ -281,8 +281,8 @@ void moby_damage_in_firing_cone_pal(unsigned char *moby, void *vars)
     for (side = 0; side < 2; side++) {
         sign = (side & 1) ? 1.0f : -1.0f;
         for (i = 0; i < 5; i++) {
-            angle0 = math_fast_float_g(IntToFloat(i) * sign * 0.1396263688802719f);
-            angle1 = math_fast_float_g(IntToFloat(i + 1) * sign * 0.1396263688802719f);
+            angle0 = FastNormalizeAngle(IntToFloat(i) * sign * 0.1396263688802719f);
+            angle1 = FastNormalizeAngle(IntToFloat(i + 1) * sign * 0.1396263688802719f);
             vec_build_spherical_offset(ray[0], range, FastAddRotations(angle0, *(float *)(moby + 0xF8)), -*(float *)(moby + 0xF4));
             vec_build_spherical_offset(ray[1], range, FastAddRotations(angle1, *(float *)(moby + 0xF8)), -*(float *)(moby + 0xF4));
             add_vectors(ray[2], ray[0], moby + 0x10);
@@ -315,9 +315,9 @@ typedef struct {
     float age;
 } L04_C678Vars;
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FloatToInt(float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void StepAngleTowardTarget(void *, int, float, float);
 extern void snd_stop_voice(int);
 extern void gfx_add_draw_callback_second(void *, void *);

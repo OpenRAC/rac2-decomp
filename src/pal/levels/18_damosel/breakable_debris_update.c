@@ -3,13 +3,13 @@
 #include "common.h"
 typedef int Quad __attribute__((mode(TI)));
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern float math_random_float_range(float, float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,int,int,int,int,int,unsigned char,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int g_debris_piece_lifetime __attribute__((sda));
 extern int g_debris_piece_spread_range __attribute__((sda));
 extern int g_debris_piece_speed_range __attribute__((sda));
@@ -28,7 +28,7 @@ void breakable_l18_debris_update_pal(u8 *moby) {
     switch(moby[0x20]) {
     case 0: moby_set_state(moby,1,-1); break;
     case 1:
-        hit=part_find_owned_effect_slot(moby,0x4010000,0);
+        hit=moby_get_hit(moby,0x4010000,0);
         if(hit && !*(int *)vars) {
             *(Quad *)spread=0;
             spread[0]=3.0f;
@@ -57,7 +57,7 @@ void breakable_l18_debris_update_pal(u8 *moby) {
             y=math_random_float_range(0.75f,1.25f);
             part_spawn_spark_moby_pal(moby,lower,upper,1,x,y);
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

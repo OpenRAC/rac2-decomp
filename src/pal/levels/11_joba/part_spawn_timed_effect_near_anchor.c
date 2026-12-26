@@ -13,8 +13,8 @@ extern float *arena_get_center_point(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char *joba_swirl_effect_create_pal(void *, void *, void *, float, float, float, float);
 extern TI128 g_hero_position;
 extern s32 g_timed_effect_duration __attribute__((sda));
@@ -63,9 +63,9 @@ void part_spawn_timed_effect_near_anchor_pal(JobObject *object)
         } else {
             angle = math_random_float_range(-3.1415927410125732f, 3.1415927410125732f);
             base = arena_get_center_point(object);
-            position[0] = base[0] + g_timed_effect_radius * math_fast_sin_or_cos_a(angle);
+            position[0] = base[0] + g_timed_effect_radius * FastCos(angle);
             base = arena_get_center_point(object);
-            position[1] = base[1] + g_timed_effect_radius * math_fast_sin_or_cos_b(angle);
+            position[1] = base[1] + g_timed_effect_radius * FastSin(angle);
             position[2] = arena_get_center_point(object)[2] + 5.0f;
         }
         *(TI128 *)acceleration = 0;

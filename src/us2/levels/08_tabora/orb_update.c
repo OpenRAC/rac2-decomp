@@ -16,10 +16,10 @@ extern float g_orb_ease_rate __attribute__((sda)), g_orb_reset_value __attribute
 extern void moby_set_state(void *,int,int), anim_start_blended(void *,int,int,int);
 extern void gfx_draw_glowing_spark_rings(void *);
 extern float vec_distance_xy(void *,void *), vec_length_xy(void *);
-extern void FastVecSub(void *,void *,void *), vec_fast_divide_helper(void *,void *,float), FastVecAdd(void *,void *,void *);
+extern void FastVecSub(void *,void *,void *), clamp_vector_length(void *,void *,float), FastVecAdd(void *,void *,void *);
 extern int snd_play_from_class_bank(int,int,void *,int);
 extern int snd_play_from_global_bank(int, int, void *);
-extern void moby_mark_spawned(void *), value_set_entry_by_index_us2(int, int);
+extern void DeleteMoby(void *), value_set_entry_by_index_us2(int, int);
 extern int level_get_saved_count(void);
 void orb_update_us2(char *object) {
     char *state;
@@ -58,7 +58,7 @@ void orb_update_us2(char *object) {
                 threshold = 0.8f;
             }
         } else speed = F(state,float,0) + F(state,float,0);
-        vec_fast_divide_helper(vector,vector,speed);
+        clamp_vector_length(vector,vector,speed);
         FastVecAdd(object+0x10,object+0x10,vector);
         if (((ObjectView *)object)->scale > 0.1f || distance < threshold || distance < speed)
             ((ObjectView *)object)->scale -= g_orb_shrink_rate * F(((ObjectView *)object)->descriptor,float,0x24);
@@ -84,7 +84,7 @@ void orb_update_us2(char *object) {
                     }
                 }
             }
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             if (!level_get_saved_count() && !g_item_enabled_flags[5]) {
                 g_item_enabled_flags[5] = 1;
                 snd_play_from_global_bank(1,0,0);

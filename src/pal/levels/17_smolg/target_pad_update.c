@@ -10,13 +10,13 @@ extern f32 g_effect_spawner_seconds __attribute__((sda));
 
 extern void moby_set_state(void *, s32, s32);
 
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 extern s32 g_hit_burst_piece_param __attribute__((sda));
 
@@ -173,7 +173,7 @@ extern u8 g_moby_group_flags[];
 extern u8 *g_path_l17_table[];
 
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 extern f32 math_random_angle(void);
 extern s32 flag_set_first_pending(void *);
 extern s32 IsPointInCuboid(void *, s32);
@@ -205,7 +205,7 @@ void target_pad_update_pal(u8 *obj)
     u8 *counter;
 
     vars->phase = FastAddRotations(vars->phase, 0.12566373f);
-    shade = FloatToInt(math_fast_sin_or_cos_b(vars->phase) * 128.0f);
+    shade = FloatToInt(FastSin(vars->phase) * 128.0f);
     if (shade > 128)
         shade = 128;
     else if (shade < 32)

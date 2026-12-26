@@ -89,17 +89,17 @@ typedef struct {
     u8 pad00[0x20];
     Moby *ignored;               
 } ProjectileVars;
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern float FastVecLength(void *);
 extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void func_001290E0(void *, void *);
 extern void add_vectors(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void part_l04_spawn_burst_pal(void *, void *, int, int);
 extern Collision g_probe_hit;
 extern CollisionHit g_spark_origin_quad;
@@ -139,7 +139,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
     probe.owner = projectile;
     probe.active = 1;
     qcopy(probe.v, direction);
-    vec_fast_normalize_helper(&probe, &probe, 1);
+    vec_set_length_xy(&probe, &probe, 1);
     probe.enabled = 1;
     probe.v[3] = 5627.925f;
     probe.mode = 3;
@@ -186,7 +186,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
             FastVecSub(hit_delta, &g_spark_origin_quad.f30, &g_spark_origin_quad.f40);
             vec_scale_to_length((char *)hit_delta, (char *)hit_delta, 1);
             result = projectile;
-            vec_fast_normalize(response, direction, &g_spark_origin_quad.normal);
+            reflect_vector(response, direction, &g_spark_origin_quad.normal);
             vec_scale_to_length((char *)response, (char *)response, 0.040000003f);
             vec_scale_to_length((char *)hit_normal, (char *)&g_spark_origin_quad.normal, 1);
         } else if (collision->count > 0) {
@@ -198,8 +198,8 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
                 FastVecScale(&collision->hit.normal, &collision->hit.normal, dot);
                 FastVecAdd(direction, direction, &collision->hit.normal);
                 add_vectors(target, pos, direction);
-                projectile->rotation.f[2] = mat_fast_helper_a(direction[0], direction[1]);
-                projectile->rotation.f[1] = -mat_fast_helper_a(vec_length_xy(direction), direction[2]);
+                projectile->rotation.f[2] = fast_arc_tan(direction[0], direction[1]);
+                projectile->rotation.f[1] = -fast_arc_tan(vec_length_xy(direction), direction[2]);
                 *(Quadword *)hit_point = collision->hit.point.q;
                 part_l04_spawn_burst_pal(hit_point, direction, 4, 0);
             } else {
@@ -207,7 +207,7 @@ Moby *SweepProjectileCollision_pal(Moby *projectile, ProjectileVars *vars, float
                 qcopy(pos, &g_spark_origin_quad.point);
                 FastVecSub(hit_delta, &g_spark_origin_quad.f30, &g_spark_origin_quad.f40);
                 vec_scale_to_length((char *)hit_delta, (char *)hit_delta, 1);
-                vec_fast_normalize(response, direction, &g_spark_origin_quad.normal);
+                reflect_vector(response, direction, &g_spark_origin_quad.normal);
                 vec_scale_to_length((char *)response, (char *)response, 0.040000003f);
                 vec_scale_to_length((char *)hit_normal, (char *)&g_spark_origin_quad.normal, 1);
             }
@@ -306,9 +306,9 @@ typedef struct {
     int timer;
     float age;
 } L04_C678Vars;
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FloatToInt(float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float StepAngleTowardTarget(void *, int, float, float);
 extern void snd_stop_voice(int);
 extern void gfx_add_draw_callback_second(void *, void *);
@@ -327,7 +327,7 @@ void blast_effect_update_pal(unsigned char *moby)
     *(L04_C678Quad *)(moby + 0x10) = *(L04_C678Quad *)(vars->owner + 0x10);
     StepAngleTowardTarget(moby + 0xF8, 0, *(float *)(vars->owner + 0xF8), 0.031415932f);
     vars->age = vars->age + 1.0f;
-    if (vars->timer != 0 && math_fast_float_d(&vars->timer) != 0) {
+    if (vars->timer != 0 && fast_dec_word_timer(&vars->timer) != 0) {
         sound_handle = g_shield_dome_sound_handle;
         if (sound_handle != -1) {
             slot = (L04_C678Slot *)(g_sound_state + sound_handle * 0x70);
@@ -336,7 +336,7 @@ void blast_effect_update_pal(unsigned char *moby)
             }
         }
         g_shield_dome_sound_handle = -1;
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (25.0f < vars->age && vars->timer == 0) {

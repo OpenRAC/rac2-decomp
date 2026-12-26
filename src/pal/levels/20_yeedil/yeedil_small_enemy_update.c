@@ -24,7 +24,7 @@ extern float g_yeedil_small_speed_c __attribute__((sda));
 extern float g_yeedil_small_accel_b __attribute__((sda));
 extern float g_yeedil_small_far_distance;
 extern Vector g_yeedil_small_local_vec SDATA(D_L20_001B2010);
-extern void yeedil_small_enemy_init_damage_pal(char *), moby_mark_spawned(char *);
+extern void yeedil_small_enemy_init_damage_pal(char *), DeleteMoby(char *);
 extern int flag_set_second_pending(char *), math_random_int_below(int), moby_dispatch_action_by_kind(char *, void *);
 extern void SetDeathBits_pal(char *, int, int), part_queue_moby_for_glow(char *, int, void (*)(char *));
 extern void moby_enter_state_six(char *), moby_set_state(char *, int, int);
@@ -35,7 +35,7 @@ extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int yeedil_small_enemy_can_attack(char *);
 extern float moby_get_anim_value(char *);
 extern int moby_l01_turn_toward_target_pal(char *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_start_effect_from_entry(char *, float);
 extern int math_is_value_within_step_pal(char *, float);
 extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
@@ -43,7 +43,7 @@ extern int coll_sweep_from_object(void *, void *, int, int, float, float, float,
 extern void euler_rotation_basis(void *, void *);
 extern s32 cam_moby_update_pal(char *);
 extern float vec_length_xy(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern f32 ApproachValue(void *, float, float);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void moby_advance_frame_counter(char *);
@@ -58,7 +58,7 @@ void yeedil_small_enemy_update_pal(char *obj) {
 
     yeedil_small_enemy_init_damage_pal(obj);
     if (g_hero_vehicle_mode == 2) {
-        if (g_level_l20_progress_stage[0] >= 5) moby_mark_spawned(obj);
+        if (g_level_l20_progress_stage[0] >= 5) DeleteMoby(obj);
         return;
     }
     switch (*(u8 *)(obj + 0x95)) {
@@ -120,7 +120,7 @@ void yeedil_small_enemy_update_pal(char *obj) {
             *(float *)(st + 0x70) = accel;
             moby_l01_turn_toward_target_pal(obj, g_hero_position);
         } else {
-            moby_start_effect_from_entry(obj, mat_fast_helper_a(
+            moby_start_effect_from_entry(obj, fast_arc_tan(
                 g_hero_state.pos[0] - *(float *)(obj + 0x10),
                 g_hero_state.pos[1] - *(float *)(obj + 0x14)));
         }
@@ -152,7 +152,7 @@ void yeedil_small_enemy_update_pal(char *obj) {
         if (length < 0.060000002f) {
             ApproachValue(&length, 0.0f, 0.004f);
             if (length <= 0.0f) moby_set_state(obj, 1, 1);
-            else vec_fast_normalize_helper(st + 0x210, st + 0x210, length);
+            else vec_set_length_xy(st + 0x210, st + 0x210, length);
         }
         if (*(float *)(obj + 0x18) < *(float *)(st + 0x180)) {
             *(int *)(obj + 0x98) = 0;
@@ -171,7 +171,7 @@ void yeedil_small_enemy_update_pal(char *obj) {
             FastVecAdd(obj + 0x10, &v, obj + 0x10);
             *(float *)(obj + 0x18) = coll_probe_ground_height_below(obj + 0x10, 0, 0.5f);
             qzero(obj + 0xF0);
-            *(float *)(obj + 0xF8) = mat_fast_helper_a(
+            *(float *)(obj + 0xF8) = fast_arc_tan(
                 g_hero_state.pos[0] - *(float *)(obj + 0x10),
                 g_hero_state.pos[1] - *(float *)(obj + 0x14));
             if (*(u8 *)(obj + 0x43) != 3) anim_start_blended_pal(obj, 3, 0, 4);

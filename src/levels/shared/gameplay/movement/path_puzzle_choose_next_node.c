@@ -1,7 +1,7 @@
 #include "common.h"
 extern float g_puzzle_node_directions[][4], g_path_puzzle_stick_axes[][4];
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float FastVecDot(void *, void *), mat_fast_helper_a(float,float), fast_subtract_rotations(float,float);
+extern float FastVecDot(void *, void *), fast_arc_tan(float,float), fast_subtract_rotations(float,float);
 /* Picks which node the puzzle moves to next from the nodes that are open, preferring the one that turns furthest around. */
 void path_puzzle_choose_next_node(u8 *moby) {
  float v[4];
@@ -19,7 +19,7 @@ void path_puzzle_choose_next_node(u8 *moby) {
  x=FastVecDot(v,g_path_puzzle_stick_axes[0]);
  best=-1;
  y=FastVecDot(v,g_path_puzzle_stick_axes[1]);
- angle=mat_fast_helper_a(x,y);
+ angle=fast_arc_tan(x,y);
  for(i=0;i<count;i++) {
  if(*(vars+i+0x40)==*(short *)(vars+0x52))continue;
  if(*(vars+i+0x40)==255)break;
@@ -27,7 +27,7 @@ void path_puzzle_choose_next_node(u8 *moby) {
  matrix_mul_vec3(v,g_puzzle_node_directions[*entry],moby+0xC0);
  x=FastVecDot(v,g_path_puzzle_stick_axes[0]);
  y=FastVecDot(v,g_path_puzzle_stick_axes[1]);
- delta=fast_subtract_rotations(mat_fast_helper_a(x,y),angle);
+ delta=fast_subtract_rotations(fast_arc_tan(x,y),angle);
  if(delta>0.0f)delta-=6.2831854820251465f;
  if(delta>score){score=delta;best=*entry;}
  }

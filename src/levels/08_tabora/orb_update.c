@@ -15,10 +15,10 @@ extern float g_orb_ease_rate __attribute__((sda)), g_orb_reset_value __attribute
 extern void moby_set_state(void *,int,int), anim_start_blended(void *,int,int,int);
 extern void gfx_draw_glowing_spark_rings(void *);
 extern float vec_distance_xy(void *,void *), vec_length_xy(void *);
-extern void FastVecSub(void *,void *,void *), vec_fast_divide_helper(void *,void *,float), FastVecAdd(void *,void *,void *);
+extern void FastVecSub(void *,void *,void *), clamp_vector_length(void *,void *,float), FastVecAdd(void *,void *,void *);
 extern int snd_play_from_class_bank(int,int,void *,int);
 extern int snd_play_from_global_bank(int, int, void *);
-extern void moby_mark_spawned(void *), value_set_entry_by_index(int, int);
+extern void DeleteMoby(void *), value_set_entry_by_index(int, int);
 extern int level_get_saved_count(void);
 /* Collectible that waits until the hero is close, then flies to the hero, shrinks, and is collected with a sound and a saved flag. */
 void orb_update(char *moby) {
@@ -58,7 +58,7 @@ void orb_update(char *moby) {
                 arrive_distance = 0.8f;
             }
         } else fly_speed = F(vars,float,0) + F(vars,float,0);
-        vec_fast_divide_helper(to_hero,to_hero,fly_speed);
+        clamp_vector_length(to_hero,to_hero,fly_speed);
         FastVecAdd(moby+0x10,moby+0x10,to_hero);
         if (((ObjectView *)moby)->scale > 0.1f || hero_distance < arrive_distance || hero_distance < fly_speed)
             ((ObjectView *)moby)->scale -= g_orb_shrink_rate * F(((ObjectView *)moby)->descriptor,float,0x24);
@@ -84,7 +84,7 @@ void orb_update(char *moby) {
                     }
                 }
             }
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             if (!level_get_saved_count() && !g_item_enabled_flags[5]) {
                 g_item_enabled_flags[5] = 1;
                 snd_play_from_global_bank(1,0,0);

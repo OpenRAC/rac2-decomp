@@ -8,7 +8,7 @@ extern struct { char pad[0x160]; float amount; int pad164; int timer; int phase;
 extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_a;
 extern struct { char pad[0x464]; u8 flags[0]; } g_moby_spawn_state_flags_b;
 extern int moby_is_in_selected_zone(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float vec_distance_xy(void *, void *);
 extern void hover_init_defaults(char *);
 extern void creature_update_hit_reaction(char *);
@@ -29,7 +29,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int math_random_int_range(int, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_move_to_target_braking(char *, float, float, int, float, float, float);
 extern void creature_compute_aim_point(char *);
 extern int FastDecTimer(void *);
@@ -68,7 +68,7 @@ void dune_monster_update(char *actor) {
         u16 id = FIELD(actor, u16, 0xB2);
         int bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
         if ((id & 1) ? (((bits >> 4) & 7) != 0) : ((bits & 7) != 0)) {
-            moby_mark_spawned(actor);
+            DeleteMoby(actor);
             return;
         }
         hover_init_defaults(actor);
@@ -195,7 +195,7 @@ ready_nonzero:
             break;
         case 0:
             if (moby_move_to_target_braking(actor, 5.5f, 5.5f, 1,
-                mat_fast_helper_a(FIELD(vars, float, 0x120) - FIELD(actor, float, 0x10),
+                fast_arc_tan(FIELD(vars, float, 0x120) - FIELD(actor, float, 0x10),
                              FIELD(vars, float, 0x124) - FIELD(actor, float, 0x14)), 0.0f, 0.0f)) FIELD(vars, s16, 0x1B0) = 0;
             if (!FIELD(vars, s16, 0x1B0)) {
                 if (FIELD(actor, u16, 0x96) < 60) {
@@ -223,7 +223,7 @@ ready_nonzero:
             goto patrol_heading;
         case 4:
             if (moby_move_to_target_braking(actor, 5.5f, 5.5f, 1,
-                mat_fast_helper_a(FIELD(vars, float, 0x120) - FIELD(actor, float, 0x10),
+                fast_arc_tan(FIELD(vars, float, 0x120) - FIELD(actor, float, 0x10),
                              FIELD(vars, float, 0x124) - FIELD(actor, float, 0x14)), 0.0f, 0.0f)) {
                 if (FIELD(actor, u8, 0x43)) anim_start_blended(actor, 0, 0, 180);
                 moby_set_state(actor, 3, -1);
@@ -239,11 +239,11 @@ ready_nonzero:
             FIELD(vars, float, 0x188) = FIELD(vars, float, 0x1C8);
             if (FastDecTimer(vars + 0x1B8)) {
                 moby_move_to_target_braking(actor, 5.5f, 5.5f, 1,
-                    mat_fast_helper_a(FIELD(vars, float, 0x120) - FIELD(actor, float, 0x10),
+                    fast_arc_tan(FIELD(vars, float, 0x120) - FIELD(actor, float, 0x10),
                                  FIELD(vars, float, 0x124) - FIELD(actor, float, 0x14)), 0.0f, 0.0f);
             } else {
                 moby_move_to_target_braking(actor, 32.0f, 12.0f, 1,
-                    mat_fast_helper_a(FIELD(vars, float, 0x120) - FIELD(actor, float, 0x10),
+                    fast_arc_tan(FIELD(vars, float, 0x120) - FIELD(actor, float, 0x10),
                                  FIELD(vars, float, 0x124) - FIELD(actor, float, 0x14)), 0.0f, 0.0f);
             }
             if (FIELD(actor, u8, 0x60) & 2) {
@@ -283,15 +283,15 @@ resume_patrol:
             goto patrol_heading;
         case 3:
             creature_compute_aim_point(actor);
-            angle = mat_fast_helper_a(FIELD(vars, float, 0x120) - FIELD(actor, float, 0x10),
+            angle = fast_arc_tan(FIELD(vars, float, 0x120) - FIELD(actor, float, 0x10),
                                  FIELD(vars, float, 0x124) - FIELD(actor, float, 0x14));
             if (FastDecTimer(vars + 0x1B8)) {
                 moby_move_to_target_braking(actor, 5.5f, 5.5f, 1, angle, 0.0f,
-                    -mat_fast_helper_a(vec_distance_xy(actor + 0x10, vars + 0x140),
+                    -fast_arc_tan(vec_distance_xy(actor + 0x10, vars + 0x140),
                         FIELD(vars, float, 0x148) - FIELD(actor, float, 0x18)));
             } else {
                 moby_move_to_target_braking(actor, 32.0f, 12.0f, 1, angle, 0.0f,
-                    -mat_fast_helper_a(vec_distance_xy(actor + 0x10, vars + 0x140),
+                    -fast_arc_tan(vec_distance_xy(actor + 0x10, vars + 0x140),
                         FIELD(vars, float, 0x148) - FIELD(actor, float, 0x18)));
             }
             switch (FIELD(vars, u8, 0x218)) {
@@ -429,7 +429,7 @@ patrol_heading:
             value = !(id & 1) ? low : high;
             *bits = value;
         }
-        moby_mark_spawned(actor);
+        DeleteMoby(actor);
         return;
     }
     case 8: break;
@@ -448,6 +448,6 @@ patrol_heading:
         FIELD(actor, float, 0x14) < 30.0f || FIELD(actor, float, 0x14) > 993.0f ||
         FIELD(actor, float, 0x18) < 30.0f || FIELD(actor, float, 0x18) > 993.0f) {
         group_remove_member(actor);
-        moby_mark_spawned(actor);
+        DeleteMoby(actor);
     }
 }

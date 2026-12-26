@@ -30,7 +30,7 @@ extern void anim_start_blended(void *, int, int, int);
 extern int FloatToInt(float);
 extern int actuator_play_pattern(int);
 extern void actuator_end_looping_waves(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int PlayMobySound(int, int, void *);
 extern int math_random_int_below(int);
 extern void hero_record_play_counters(void);
@@ -76,7 +76,7 @@ void hero_grabber_update(char *moby)
             actuator_end_looping_waves(*(int *)(vars + 0x78));
             *(int *)(vars + 0x78) = -1;
         }
-        if (math_fast_float_d(vars + 0x70) && math_fast_float_d(vars + 0x60)) {
+        if (fast_dec_word_timer(vars + 0x70) && fast_dec_word_timer(vars + 0x60)) {
             if (*(int *)(vars + 0x78) != -1) {
                 actuator_end_looping_waves(*(int *)(vars + 0x78));
                 *(int *)(vars + 0x78) = -1;

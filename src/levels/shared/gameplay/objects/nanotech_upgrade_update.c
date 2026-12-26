@@ -38,7 +38,7 @@ extern f32 g_nanotech_spin_rates[3] __attribute__((sda));
 extern f32 g_nanotech_bob_scale __attribute__((sda));
 
 extern f32 FastAddRotations(f32, f32);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern void vec_scale_to_length(u8 *, u8 *, f32);
 extern void FastVecAdd(u8 *, u8 *, u8 *);
 extern void FastVecSub(float *, u8 *, u8 *);
@@ -49,8 +49,8 @@ extern int FloatToInt(float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern float math_random_float_range(float, float);
 extern u8 *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void hud_queue_hint_message(int, int);
 extern void moby_init_random_colors(u8 *);
 extern void gfx_draw_glow_ring_sprites(u8 *);
@@ -80,7 +80,7 @@ void nanotech_upgrade_update(u8 *moby) {
         moby[0xBC] = 0;
         *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 1.1f;
         if (g_collection_progress_flags[*(s32 *)vars] == 1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         if (g_current_map_index == 5 && g_nanotech_upgrade_moby == 0 && (scan = g_nanotech_scan_list) != 0) {
@@ -128,8 +128,8 @@ void nanotech_upgrade_update(u8 *moby) {
             part_spawn_fading_drift(pos, dir, g_nanotech_particle_size, 0x804020, lifetime, 0, 0x6F,
                           math_random_float_range(0.07f, 0.12f) * 210000.0f, 42000.0f, 0.0f, 6);
         } while (i >= 0);
-        *(f32 *)(moby + 0xF0) = math_fast_sin_or_cos_a(*(f32 *)(vars + 0x5C)) * g_nanotech_bob_scale;
-        *(f32 *)(moby + 0xF4) = math_fast_sin_or_cos_b(*(f32 *)(vars + 0x5C)) * g_nanotech_bob_scale;
+        *(f32 *)(moby + 0xF0) = FastCos(*(f32 *)(vars + 0x5C)) * g_nanotech_bob_scale;
+        *(f32 *)(moby + 0xF4) = FastSin(*(f32 *)(vars + 0x5C)) * g_nanotech_bob_scale;
         gfx_draw_glow_ring_sprites(moby);
         return;
     case 2:
@@ -138,7 +138,7 @@ void nanotech_upgrade_update(u8 *moby) {
             g_nanotech_upgrade_flag = 1;
         if (g_nanotech_upgrade_flag_2 == 0)
             hud_queue_hint_message(0xA31, 0x88);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
 }

@@ -52,6 +52,7 @@ python3 tools/names.py check
 
 `rename` turns every use of a name names.h no longer gives that symbol back into the address
 name in code (the new spelling in comments), then runs `header`, `apply-defs` and `apply`.
+In `src/data` and the handwritten headers of `include/` it leaves the address name: put the new name there by hand.
 Then rebuild (`tools/build.py all --strict`, and `--version pal`/`us2`, whose sources use the
 same header) and check that nothing but source text changed.
 

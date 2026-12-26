@@ -24,7 +24,7 @@ typedef int Rac2TI128 __attribute__((mode(TI)));
 extern int joba_group_has_three_live_objects(char *object);
 extern void FastVecSub(void *, void *, void *);
 extern float vec_get_heading_angle(char *object, float *src, char *third);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float fast_vec_dist(void *, void *);
 extern int math_random_int_below(int);
@@ -54,7 +54,7 @@ int security_robot_try_start_attack_pal(char *object)
         FastVecSub(tmp, v, object + 0x10);
         ang = vec_get_heading_angle(object, tmp, state + 0x2F0);
     } else {
-        ang = FastDiffRots(mat_fast_helper_a(v[0] - *(float *)(object + 0x10), v[1] - *(float *)(object + 0x14)),
+        ang = FastDiffRots(fast_arc_tan(v[0] - *(float *)(object + 0x10), v[1] - *(float *)(object + 0x14)),
                             *(float *)(object + 0xF8));
     }
     if (fast_vec_dist(object + 0x10, v) < 4.0f) {

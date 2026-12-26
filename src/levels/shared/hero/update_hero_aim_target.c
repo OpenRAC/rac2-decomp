@@ -6,7 +6,7 @@ extern u8 g_hero_state[];
 extern void hero_resolve_stick_direction(int, float);
 /* The EE assigns the integer and floating arguments in separate register banks. */
 extern char *SelectBestTargetInCone(void *, void *, int *, int, int, int, float, float, float, float, float, int, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void FastVecSub(void *, void *, void *);
 extern void cam_set_view_space_height(void *, void *, float);
 
@@ -40,7 +40,7 @@ void UpdateHeroAimTarget(float range, float angle, float elevation)
     else
         target = candidate;
     if (target && (HERO->i[0xBE4 / 4] == 0 || HERO->i[0xBE8 / 4] != 0)) {
-        HERO->f[0xBEC / 4] = mat_fast_helper_a(*(float *)(target + 0x10) - HERO->f[0x80 / 4], *(float *)(target + 0x14) - HERO->f[0x84 / 4]);
+        HERO->f[0xBEC / 4] = fast_arc_tan(*(float *)(target + 0x10) - HERO->f[0x80 / 4], *(float *)(target + 0x14) - HERO->f[0x84 / 4]);
         FastVecSub(&HERO->q[0xBC0 / 16], target + 0x10, &HERO->f[0x80 / 4]);
         HERO->ptr[0xBE4 / 4] = target;
     } else {

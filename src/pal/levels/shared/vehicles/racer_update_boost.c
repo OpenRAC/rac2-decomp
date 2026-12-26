@@ -14,11 +14,11 @@ extern int FloatToInt(float);
 extern int g_game_tick_counter[] __attribute__((sda));
 extern int g_pad_pressed_flags;
 extern float g_projection_scale_float;
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float ApproachValue(void *, float, float);
-extern int math_fast_float_d(void *);
-extern int vec_fast_helper_a(void *);
+extern int fast_dec_word_timer(void *);
+extern int fast_dec_byte_timer(void *);
 extern void moby_update_transform_history_followers(void *, int);
 extern void level_init_pending_slot(void *, void *);
 extern void level_append_record_to_table(void *, float, int, int);
@@ -142,7 +142,7 @@ void racer_update_boost_pal(unsigned char *moby)
     red = g_game_tick_counter[0] % period;
     {
         float phase = (float)red;
-        wave = math_fast_sin_or_cos_b(((phase / angle) * 2.0f) * 3.1415927f + -3.1415927f);
+        wave = FastSin(((phase / angle) * 2.0f) * 3.1415927f + -3.1415927f);
     }
     red = FloatToInt(wave * 48.0f) + 104;
     green = FloatToInt(wave * 64.0f) + 208;
@@ -151,7 +151,7 @@ void racer_update_boost_pal(unsigned char *moby)
     if (*(int *)(vars + 0x278)) {
         ApproachValue(vars + 0x27c, 0.20000002f, 0.008f);
         ApproachValue(vars + 0x28c, 97.0f, 0.96631575f);
-        if (*(int *)(vars + 0x278)) math_fast_float_d(vars + 0x278);
+        if (*(int *)(vars + 0x278)) fast_dec_word_timer(vars + 0x278);
         moby_update_transform_history_followers(vars + 0x4e0, 1);
         state = vars + 0x4e0;
     } else {
@@ -181,7 +181,7 @@ void racer_update_boost_pal(unsigned char *moby)
             }
         }
         state = vars + 0x4e0;
-        if (math_fast_float_d(vars + 0x338)) {
+        if (fast_dec_word_timer(vars + 0x338)) {
             active = 0.0f;
             level_release_slot_list(state);
             *(int *)(vars + 0x640) = 0;
@@ -197,8 +197,8 @@ void racer_update_boost_pal(unsigned char *moby)
     if (moby[0x20] != 3) {
         float view_angle = *(float *)(vars + 0x28c);
         view_angle *= 0.008726647f;
-        sine = math_fast_sin_or_cos_b(view_angle);
-        sine /= math_fast_sin_or_cos_a(view_angle);
+        sine = FastSin(view_angle);
+        sine /= FastCos(view_angle);
         g_projection_scale_float = sine;
         UpdateViewContext();
     }
@@ -231,7 +231,7 @@ void racer_update_boost_pal(unsigned char *moby)
                 else goto next;
                 *(unsigned short *)(other + 0x34) |= 16;
                 *(unsigned int *)(other + 0x78) = color;
-                if (!vec_fast_helper_a(other + 0xbc)) goto next;
+                if (!fast_dec_byte_timer(other + 0xbc)) goto next;
                 FastVecSub(delta, other + 0x10, g_hero_position);
                 if (FastVecDot(delta, delta) > 20.0f) goto next;
                 set_identity_matrix(rotation);

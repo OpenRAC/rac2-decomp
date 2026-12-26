@@ -5,7 +5,7 @@ extern void snd_update_music_system(void);
 extern void snd_clear_flag_and_update(void);
 extern int snd_Pump(void);
 extern void snd_set_current_buffer_flag(void);
-extern void mem_fast_helper_a(s32);
+extern void spin_wait(s32);
 
 /* Runs the music and disc read steps once, or repeatedly until the disc read is idle when asked. Returns the read state (PAL). */
 s16 snd_pump_music_and_disc_read_pal(s32 wait_until_idle) {
@@ -20,7 +20,7 @@ s16 snd_pump_music_and_disc_read_pal(s32 wait_until_idle) {
             if (g_music_state[2] == 0) {
                 break;
             }
-            mem_fast_helper_a(10000);
+            spin_wait(10000);
             if (g_music_state[2] == 0) {
                 break;
             }

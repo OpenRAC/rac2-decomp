@@ -29,8 +29,8 @@ extern void vec_scale_to_length(char *, char *, float);
 extern float FastVecDot(char *, char *);
 extern int CollLine(void *, void *, int, void *, int);
 extern void FastVecCross(char *, char *, char *);
-extern float math_fast_angle_helper(float);
-extern float math_fast_float_g(float);
+extern float FastArcSin(float);
+extern float FastNormalizeAngle(float);
 extern float FastAddRotations(float, float);
 extern void AttachManipulator(unsigned char *, unsigned int, unsigned char *);
 extern void build_axis_rotation_quaternion(void *, int, float);
@@ -72,8 +72,8 @@ int UpdateAimTurn_pal(char *object, char *target) {
         }
         FastVecCross((char *)&local.cross, aim_direction, (char *)&g_mothership_aim_direction);
         dot = FastVecDot((char *)&local.cross, object + 0xD0);
-        angle = math_fast_angle_helper(dot);
-        math_fast_float_g(angle + 1.5707964f);
+        angle = FastArcSin(dot);
+        FastNormalizeAngle(angle + 1.5707964f);
         if (dot < 0.0f) *(float *)(state + 0x57C) = -speed;
         else *(float *)(state + 0x57C) = speed;
         *(float *)(state + 0x578) = FastAddRotations(*(float *)(state + 0x578), *(float *)(state + 0x57C));

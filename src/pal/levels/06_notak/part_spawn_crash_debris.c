@@ -7,7 +7,7 @@ extern void math_random_planar_offset(float *, float);
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
-extern char *part_spawn_spark_2_pal(float *, float *, int, int);
+extern char *part_spawn_water_drop_pal(float *, float *, int, int);
 extern float g_debris_spawn_height __attribute__((sda));
 
 /* Makes a big burst of debris and particles flying outward when the machine crashes to the ground (PAL: 50 Hz timings). */
@@ -30,7 +30,7 @@ void part_spawn_crash_debris_pal(char *moby)
         spawn[0] = *(float *)(moby + 0x10) + vel[0] * 8.0f;
         spawn[1] = *(float *)(moby + 0x14) + vel[1] * 8.0f;
         spawn[2] = g_debris_spawn_height - math_random_float_range(0.0f, 0.2f);
-        p = part_spawn_spark_2_pal(spawn, vel, math_random_int_below(2), n * math_random_int_range(0x5A, 0x78));
+        p = part_spawn_water_drop_pal(spawn, vel, math_random_int_below(2), n * math_random_int_range(0x5A, 0x78));
         if (p != 0)
             *(float *)(p + 0xC) = *(float *)(p + 0xC) * math_random_float_range(4.0f, 6.0f);
     }

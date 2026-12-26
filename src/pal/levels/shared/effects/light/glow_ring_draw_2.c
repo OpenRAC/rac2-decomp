@@ -8,7 +8,7 @@ extern unsigned char g_pickup_glow_away_point[];
 extern void FastVecSub(float *, void *, float *);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecAdd(float *, float *, float *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float IntToFloat(int);
 extern float math_fabs(float);
 extern int FastTweenColor(unsigned int, unsigned int, float);
@@ -43,7 +43,7 @@ void glow_l05_ring_draw_2_pal(unsigned char *object)
             st->phase[i] = value - 255.0f;
         else if (value <= 0.0f)
             st->phase[i] = value + 255.0f;
-        if (math_fast_float_d(&st->alpha[i]))
+        if (fast_dec_word_timer(&st->alpha[i]))
             st->alpha[i] = 0xD4;
         value = math_fabs(0.5f - IntToFloat(0xD4 - st->alpha[i]) * 0.004716981f);
         color = FastTweenColor(0x50204FFF, 0x10204FFF, value);

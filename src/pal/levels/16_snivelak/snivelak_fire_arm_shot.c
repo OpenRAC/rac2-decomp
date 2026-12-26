@@ -12,7 +12,7 @@ extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
 extern float FastAddRotations(float, float);
@@ -50,7 +50,7 @@ void snivelak_fire_arm_shot_pal(u8 *moby)
         hero[2] += 2.0f;
         zero = 0.0f;
         degree = 0.017453294f;
-        angle = mat_fast_helper_a(*(float *)(moby + 0x10) - *(float *)(g_snivelak_target + 0x10), *(float *)(moby + 0x14) - *(float *)(g_snivelak_target + 0x14));
+        angle = fast_arc_tan(*(float *)(moby + 0x10) - *(float *)(g_snivelak_target + 0x10), *(float *)(moby + 0x14) - *(float *)(g_snivelak_target + 0x14));
         spread = math_random_signed_float_range(zero, g_snivelak_arm_spread_a);
         angle = FastAddRotations(angle, spread * degree);
         spread = math_random_float_range(zero, g_snivelak_arm_spread_b);

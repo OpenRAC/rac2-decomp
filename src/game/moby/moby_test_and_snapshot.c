@@ -76,7 +76,7 @@ typedef struct {
     int count;
 } Marks;
 
-extern int g_game_mode;
+extern int g_hero_current_state;
 extern int g_reticle_screen_params[] __attribute__((sda));
 extern Marks g_hud_reticle_marks;
 extern void DrawTargetReticle(void);
@@ -91,7 +91,7 @@ void hud_draw_reticle_and_markers(void) {
     Mark *m;
     int i;
 
-    if (g_game_mode == 111) {
+    if (g_hero_current_state == 111) {
         g_hud_reticle_marks.count = 0;
         return;
     }

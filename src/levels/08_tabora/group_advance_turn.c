@@ -101,8 +101,8 @@ s32 moby_handle_is_past_early_state(s32 handle) {
 
 
 extern f32 math_random_float_range(f32, f32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, f32);
@@ -122,9 +122,9 @@ void creature_pick_random_target(char *moby) {
     f32 angle;
 
     angle = math_random_float_range(minAngle, maxAngle);
-    *(f32 *)(vars + 0x180) = math_fast_sin_or_cos_a(angle) * (f32)*(u8 *)(vars + 0x20F);
+    *(f32 *)(vars + 0x180) = FastCos(angle) * (f32)*(u8 *)(vars + 0x20F);
     angle = math_random_float_range(minAngle, maxAngle);
-    *(f32 *)(vars + 0x184) = math_fast_sin_or_cos_b(angle) * (f32)*(u8 *)(vars + 0x20F);
+    *(f32 *)(vars + 0x184) = FastSin(angle) * (f32)*(u8 *)(vars + 0x20F);
     *(f32 *)(vars + 0x188) = 0.0f;
     FastVecAdd(vars + 0x180, vars + 0x180, vars + 0x170);
     *(f32 *)(vars + 0x188) = *(f32 *)(vars + 0x188) + 6.5f;

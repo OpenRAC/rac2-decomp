@@ -18,7 +18,7 @@ extern s32 g_effect_packet_index_table[] SDATA(D_L03_001B03D0);
 extern f32 g_hero_l03_state_alias[];
 
 extern void vec_clear_128(TI128 *moby);
-extern f32  mat_fast_helper_a(f32 moby, f32 a1);
+extern f32  fast_arc_tan(f32 moby, f32 a1);
 extern void euler_to_matrix(void *moby, void *a1);
 extern long long GetEffectTextureDescriptor(s32 moby);
 extern void draw_world_quad(void *moby, void *a1, s32 a2);
@@ -40,7 +40,7 @@ void moby_build_effect_packet(char *moby)
 
     vars = *(f32 **)(moby + 0x68);
     vec_clear_128((TI128 *)(packet + 0xD0));
-    *(f32 *)(packet + 0xD8) = mat_fast_helper_a(g_hero_l03_state_alias[0x140 / 4] - *(f32 *)(moby + 0x10),
+    *(f32 *)(packet + 0xD8) = fast_arc_tan(g_hero_l03_state_alias[0x140 / 4] - *(f32 *)(moby + 0x10),
                                           g_hero_l03_state_alias[0x144 / 4] - *(f32 *)(moby + 0x14));
     euler_to_matrix(packet + 0x90, packet + 0xD0);
     qcopy(packet + 0xC0, moby + 0x10);

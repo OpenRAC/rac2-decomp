@@ -81,7 +81,7 @@
 #define g_enemy_sway_ease_rate               D_L09_001B0C38
 #define g_enemy_sway_ease_limit              D_L09_001B0C3C
 #define g_falling_part_hero_range            D_L09_001B0C40
-#define g_falling_l09_part_gravity           D_L09_001B0C44
+#define g_falling_l09_part_drop              D_L09_001B0C44
 #define g_falling_part_sweep_radius          D_L09_001B0C48
 #define g_hover_tank_disabled                D_L09_001B0C4C
 #define g_str_hover_tank_debug               D_L09_001B0C50

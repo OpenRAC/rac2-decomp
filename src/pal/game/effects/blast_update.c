@@ -46,16 +46,16 @@ extern Light g_dynamic_lights[];
 extern int g_nearby_mobys[];
 extern int g_blast_state_flag __attribute__((sda));
 extern float math_random_angle(void), IntToFloat(int), math_square(float);
-extern float math_fast_sin_or_cos_a(float), FastAddRotations(float,float), fast_subtract_rotations(float,float);
-extern int FloatToInt(float), math_fast_float_d(void *);
+extern float FastCos(float), FastAddRotations(float,float), fast_subtract_rotations(float,float);
+extern int FloatToInt(float), fast_dec_word_timer(void *);
 extern void vec_build_spherical_offset(void *,float,float,float), FastVecAdd(void *,void *,void *);
 extern void FastVecSub(void *,void *,void *), vec_scale_to_length(void *,void *,float);
 extern int CollLine(void *,void *,int,void *,int), coll_process_hit(void *,int,void *,int,float);
-extern void part_claim_ring_piece_pal(void *,void *,int), part_claim_debris_piece_pal(void *), math_init_random_direction_table(void *);
+extern void part_claim_lightning_bolt_pal(void *,void *,int), part_claim_debris_piece_pal(void *), math_init_random_direction_table(void *);
 extern void make_hit_descriptor(void *,void *,int,void *,float), QueueMobyImpact(void *,void *);
-extern void part_init_trail_sparkle_pairs_pal(void *), moby_mark_spawned(void *), gfx_free_point_light(int);
+extern void part_init_trail_sparkle_pairs_pal(void *), DeleteMoby(void *), gfx_free_point_light(int);
 extern void euler_rotation_basis(void *,void *), part_update_debris_pieces(void *), part_update_trail_nodes(void *);
-extern void part_update_ring_pieces(void *), gfx_update_screen_fade_pal(void), gfx_register_overlay_draw_callback(void (*)(void),void *);
+extern void part_update_lightning_bolts(void *), gfx_update_screen_fade_pal(void), gfx_register_overlay_draw_callback(void (*)(void),void *);
 
 /* Per-frame update of the hero blast effect: grows a ring of pieces, damages nearby mobys when
    it bursts, then fades the screen and frees itself (PAL: 50 Hz timings). */
@@ -102,11 +102,11 @@ void blast_update_pal(Blast *self)
             FastVecAdd(v, v, &g_hero_state.pos);
             if (CollLine(&g_hero_state.pos, v, 0, g_hero_state.object, 0))
                 qcopy(v, g_coll_hit_position);
-            part_claim_ring_piece_pal(self, v, 8);
+            part_claim_lightning_bolt_pal(self, v, 8);
         }
         if (state->timer < 8 && !(state->timer & 7))
             part_claim_debris_piece_pal(self);
-        if (math_fast_float_d(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
             state->timer = 100;
             self->mode = 3;
             count = coll_process_hit(&g_hero_state.pos, 0, self, 0, 15.0f);
@@ -138,21 +138,21 @@ void blast_update_pal(Blast *self)
     case 3:
         if (!(state->timer & 7))
             part_claim_debris_piece_pal(self);
-        math_fast_float_d(&state->timer);
+        fast_dec_word_timer(&state->timer);
         part_init_trail_sparkle_pairs_pal(self);
         if (state->timer == 33)
             self->mode = 4;
         break;
     case 4:
-        if (math_fast_float_d(&state->timer) && !state->done) {
+        if (fast_dec_word_timer(&state->timer) && !state->done) {
             if (state->first)
-                moby_mark_spawned(state->first);
+                DeleteMoby(state->first);
             if (state->second)
-                moby_mark_spawned(state->second);
+                DeleteMoby(state->second);
             if (state->light != -1)
                 gfx_free_point_light(state->light);
             g_blast_state_flag = 0;
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         break;
@@ -161,7 +161,7 @@ void blast_update_pal(Blast *self)
     phase /= IntToFloat(100);
     phase = 1.0f - phase;
     phase *= 6.2831855f;
-    t = (math_fast_sin_or_cos_a(phase - 3.1415927f) + 1.0f) * 0.5f;
+    t = (FastCos(phase - 3.1415927f) + 1.0f) * 0.5f;
     if (state->first) {
         i = FloatToInt(t * 32.0f);
         **(int **)(state->first + 0x68) = i;
@@ -193,6 +193,6 @@ void blast_update_pal(Blast *self)
     }
     part_update_debris_pieces(self);
     part_update_trail_nodes(self);
-    part_update_ring_pieces(self);
+    part_update_lightning_bolts(self);
     gfx_register_overlay_draw_callback(gfx_update_screen_fade_pal, self);
 }

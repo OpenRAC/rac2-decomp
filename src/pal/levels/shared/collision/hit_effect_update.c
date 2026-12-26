@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern void moby_transform_joint_to_world(void *, int, void *);
@@ -30,7 +30,7 @@ void hit_effect_update_pal(u8 *moby)
     u8 *target = *(u8 **)*(u32 *)(moby + 0x68);
     int i;
     if (!target || target[0x20] == 0xFE || target[0x20] == 0xFD) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if ((moby[0x60] & 2) && moby[0x43])

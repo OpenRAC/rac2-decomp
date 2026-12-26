@@ -3,7 +3,7 @@
 #include "moby_classes.h"
 #include "names.h"
 
-extern int g_game_mode;
+extern int g_hero_current_state;
 extern char *g_moby_l00_list_head[] __attribute__((sda));
 extern char *g_object_pointer_table[];
 extern int g_visibomb_watcher_flag __attribute__((sda));
@@ -28,7 +28,7 @@ void visibomb_missile_watcher_update(char *object)
 
     *(unsigned char *)(object + 0x30) = 0xFF;
     state = *(char **)(object + 0x68);
-    if (g_game_mode != 0x1C)
+    if (g_hero_current_state != 0x1C)
         goto reset;
     for (node = g_moby_l00_list_head[0]; node != 0; node = *(char **)(node + 0x28)) {
         if (*(short *)(node + 0xAA) == MOBY_CLASS_VISIBOMB_MISSILE) {

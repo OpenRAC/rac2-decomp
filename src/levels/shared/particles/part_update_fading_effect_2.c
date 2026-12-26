@@ -3,6 +3,7 @@
  * menu call. The functions stay together because they are one compiled object.
  */
 #include "structs/moby.h"
+#include "names.h"
 #include "structs/particle.h"
 #include "structs/particles/fading_drift_alt.h"
 #include "structs/particles/growing_fading.h"
@@ -99,7 +100,7 @@ void part_l00_update_fading_effect_3(Particle *particle)
 }
 
 /* Updates a particle that grows, drifts and slows down while it fades out, and is removed when its life ends. */
-void part_update_shrinking_effect(Particle *particle)
+void part_update_growing_effect(Particle *particle)
 {
     GrowingFading *data = (GrowingFading *)particle->data;
     f32 *position = particle->position;
@@ -1051,7 +1052,7 @@ int stub_l00_return_one(void)
     return 1;
 }
 
-extern void mem_clear(void *memory, unsigned int value, int size);
+extern void FastMemSet(void *memory, unsigned int value, int size);
 extern char g_level_work_area[];
 extern char g_controller_level_state[];
 extern char g_work_area_clear_buffer[] __attribute__((sda));
@@ -1059,9 +1060,9 @@ extern char g_work_area_clear_buffer[] __attribute__((sda));
 /* Clears three work areas. */
 void mem_clear_work_areas(void)
 {
-    mem_clear(g_level_work_area, 0, 0xC70);
-    mem_clear(g_controller_level_state, 0, 0xC70);
-    mem_clear(g_work_area_clear_buffer, 0, 0x40);
+    FastMemSet(g_level_work_area, 0, 0xC70);
+    FastMemSet(g_controller_level_state, 0, 0xC70);
+    FastMemSet(g_work_area_clear_buffer, 0, 0x40);
 }
 
 extern Moby *g_moby_array_base __attribute__((sda));

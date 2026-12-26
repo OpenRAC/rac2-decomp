@@ -15,7 +15,7 @@ extern void moby_scatter_group_on_radius(u8 *a0, u8 *a1, f32 f12);
 extern void moby_set_group_random_push(u8 *a0, u8 *a1, f32 f12);
 extern void gorn_finish_challenge_stage(u8 *a0, s32 a1);
 
-extern void moby_mark_spawned(u8 *a0);
+extern void DeleteMoby(u8 *a0);
 
 extern s32 g_cutscene_l15_started_flag __attribute__((sda));
 extern u8 *g_gorn_path_first_node __attribute__((sda));
@@ -58,11 +58,11 @@ void gorn_stage_materials_apply_us2(u8 *moby) {
             } while (remaining);
         }
         if (g_gorn_path_first_node != 0 && *(unsigned short *)(g_gorn_path_first_node + 0x34) != 0) {
-            moby_mark_spawned(g_gorn_path_first_node);
+            DeleteMoby(g_gorn_path_first_node);
             g_gorn_path_first_node = 0;
         }
         if (g_gorn_path_next_node != 0 && *(unsigned short *)(g_gorn_path_next_node + 0x34) != 0) {
-            moby_mark_spawned(g_gorn_path_next_node);
+            DeleteMoby(g_gorn_path_next_node);
             g_gorn_path_next_node = 0;
         }
     }

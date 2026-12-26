@@ -50,8 +50,8 @@ extern float math_fabs(float);
 extern void hud_add_moby_marker(float, float, float, void *, u32, void *, int, int, int);
 extern void FastVecSub(void *, void *, void *);
 extern void stub_empty_10(void);
-extern int math_fast_float_d(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern int fast_dec_word_timer(void *);
+extern void vec_set_length_xy(void *, void *, float);
 extern void QueueMobyImpact(void *, void *);
 extern void alloc_effect_slot_pal(void *, char *, int);
 extern void UpdateEffectSlots(void *);
@@ -117,7 +117,7 @@ void dynamo_update_pal(u8 *moby)
         char *player;
         Level *level;
 
-        if (!math_fast_float_d(&g_dynamo_launch_mode))
+        if (!fast_dec_word_timer(&g_dynamo_launch_mode))
             break;
         player = g_hero_state;
         *(int *)(player + 0xC20) = 0;
@@ -132,7 +132,7 @@ void dynamo_update_pal(u8 *moby)
         launch.count = 1;
         launch.owner = moby;
         qcopy(&launch, dir);
-        vec_fast_normalize_helper(&launch, &launch, 1.0f);
+        vec_set_length_xy(&launch, &launch, 1.0f);
         launch.mode = 2;
         launch.dir[2] = 1.0f;
         launch.dir[3] = 5627.925f;
@@ -157,7 +157,7 @@ void dynamo_update_pal(u8 *moby)
     case 3: {
         char *player;
 
-        if (!math_fast_float_d(&g_dynamo_launch_mode))
+        if (!fast_dec_word_timer(&g_dynamo_launch_mode))
             break;
         player = g_hero_state;
         *(float *)(player + 0xC20) = 1.0f;
@@ -166,7 +166,7 @@ void dynamo_update_pal(u8 *moby)
         break;
     }
     case 4:
-        if (math_fast_float_d(&g_dynamo_launch_mode))
+        if (fast_dec_word_timer(&g_dynamo_launch_mode))
             moby[0x20] = 1;
         break;
     }

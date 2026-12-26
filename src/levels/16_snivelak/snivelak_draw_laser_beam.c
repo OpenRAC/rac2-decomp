@@ -20,13 +20,13 @@ extern int g_snivelak_beam_texture_range[2];
 extern int D_L16_001B1840_GP SDATA(D_L16_001B1840);
 extern float g_snivelak_beam_size_range[2];
 extern float D_L16_001B1848_GP SDATA(D_L16_001B1848);
-extern float g_scene_origin_transform[4], g_aim_target_position[4];
+extern float g_camera_l16_position[4], g_aim_target_position[4];
 extern BeamDamageData g_particle_template MACRO_ADDR;
 extern int g_frame_l16_counter;
 extern void moby_transform_joint_point(void *, int, void *), transform_vector(void *, void *, void *);
 extern float turret_get_horizontal_speed(char *);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
-extern void vec_fast_normalize_helper(void *, void *, float), vec_scale_to_length(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float), vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *), FastVecScale(void *, void *, float);
 extern void make_hit_descriptor(char *, int, int, float, BeamDamageData *);
 extern int CollLine(void *, void *, int, void *, void *);
@@ -38,7 +38,7 @@ extern float math_random_signed_float_range(float, float), math_random_float_ran
 extern void lerp_vector(void *, void *, void *, float);
 /* Particle calls consume six/three GPR inputs and five/one FP inputs.
  * Both return their allocated pointer or null; this caller ignores those results. */
-extern void *part_spawn_burst(void *, void *, int, int, int, int, float, float, float, float, float);
+extern void *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
 extern void *part_spawn_trail_2(void *, void *, int, float);
 extern void vec_random_direction(void *, float, float);
 
@@ -92,13 +92,13 @@ void snivelak_draw_laser_beam(u8 *moby)
     FastVecSub(end, moby + 0x10, target);
     end[2] = drop;
     length = *(float *)(state + 0x250);
-    vec_fast_normalize_helper(end, end, length);
+    vec_set_length_xy(end, end, length);
     FastVecAdd(end, end, target);
     damage = &g_particle_template;
     make_hit_descriptor(effect, (int)moby, layers, (float)state[0x36], damage);
     if (CollLine(start, end, ignore, moby, effect))
         qcopy_nc(end, g_aim_target_position);
-    eye = g_scene_origin_transform;
+    eye = g_camera_l16_position;
     FastVecSub(camera, eye, start);
     FastVecSub(ray, end, start);
     FastVecCross(side, ray, camera);
@@ -137,7 +137,7 @@ void snivelak_draw_laser_beam(u8 *moby)
             speed = math_random_float_range(g_laser_spark_speed_table[2], g_laser_spark_speed_table[3]);
             vec_scale_to_length(velocity, delta, speed * 0.016666668f);
             lerp_vector(sample, end, start, math_random_float_range(0.0f, 1.0f));
-            part_spawn_burst(sample, velocity, texture, (int)g_laser_spark_color >> shift,
+            part_spawn_cloud(sample, velocity, texture, (int)g_laser_spark_color >> shift,
                 g_laser_spark_color & 0xffffff, seed, size,
                 500.0f, 1.0f, 0.0f, 1.0f);
             size = math_random_float_range(10.0f, 20.0f);

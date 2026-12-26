@@ -28,9 +28,9 @@ typedef struct {
     int duration, timer; u8 pad170[0x10];
     float damping; int pad184, lifetime;
 } EffectControls;
-extern EffectControls g_snivelak_hero_state;
+extern EffectControls g_camera_l16_state;
 extern u8 g_particle_template[] MACRO_ADDR;
-extern float g_scene_origin_transform[4];
+extern float g_camera_l16_position[4];
 extern void moby_set_state(u8 *,s32,s32);
 extern float moby_get_linked_float(const u8 *);
 extern void part_spawn_spark_side_pal(void *);
@@ -42,7 +42,7 @@ extern void snd_stop_voice(s32);
 extern int subtitle_request_voice_line_pal(int,int);
 extern void gfx_add_draw_callback_first(void (*)(void *),void *);
 extern void DrawRotatingGroupInstances(void *);
-extern void *part_find_owned_effect_slot(void *,u32,s32);
+extern void *moby_get_hit(void *,u32,s32);
 extern void FastVecSub(void *,void *,void *);
 extern char *part_spawn_blast_effect_moby_pal(void *,void *,void *,float);
 extern void mat_get_euler_angles(float *,float *);
@@ -51,9 +51,9 @@ extern int moby_count_group_not_in_state(int,int);
 extern char *GetLocalizedString(int);
 extern int sprintf(char *,char *,...);
 extern int level_l00_call_module_handler_with_arg_9_pal(char *,int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern void moby_mark_table_entry_flagged(unsigned int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float FastAddRotations(float,float);
 extern int PulseColor(int,int,float);
 
@@ -112,7 +112,7 @@ void moby_state_update_pal(u8 *object)
             gfx_add_draw_callback_first(DrawRotatingGroupInstances,object);
         }
         if (amount>=1.0f) {
-            if (part_find_owned_effect_slot(object,0x10000,0)) {
+            if (moby_get_hit(object,0x10000,0)) {
                 PlayMobySound(0,0,(char *)object);
                 object[0xA8]=255;
                 moby_set_state(object,2,-1);
@@ -131,16 +131,16 @@ void moby_state_update_pal(u8 *object)
             coll_sweep_from_object(object,point,0x10000,0,1,0,6.0f,3.0f,1.0f);
             PlayMobySound(1,0,(char *)object);
             for (i=0;i<2;i++) {
-                FastVecSub(normal,g_scene_origin_transform,point);
+                FastVecSub(normal,g_camera_l16_position,point);
                 vec_scale_to_length(normal,normal,1.0f);
                 part_spawn_blast_effect_moby_pal(object,point,normal,0.0f);
                 FastVecAdd(point,point,step);
             }
-            g_snivelak_hero_state.damping=0.1f;
-            g_snivelak_hero_state.lifetime=75;
-            g_snivelak_hero_state.strength=0.2f;
-            g_snivelak_hero_state.duration=50;
-            g_snivelak_hero_state.timer=0;
+            g_camera_l16_state.damping=0.1f;
+            g_camera_l16_state.lifetime=75;
+            g_camera_l16_state.strength=0.2f;
+            g_camera_l16_state.duration=50;
+            g_camera_l16_state.timer=0;
             mat_get_euler_angles((float *)(object+0xC0),(float *)(object+0xF0));
             part_spawn_masked_debris_pal((char *)object,0xFFF,(float *)g_particle_template,255,2.0f,4.0f,10.0f,20.0f);
             state->counter=0;
@@ -167,16 +167,16 @@ void moby_state_update_pal(u8 *object)
         }
         break;
     case 4:
-        if (math_fast_float_d(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
 remove:
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         break;
     case 5:
-        if (math_fast_float_d(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
             if (object[0xB0]!=255) moby_mark_table_entry_flagged(object[0xB0]);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         break;

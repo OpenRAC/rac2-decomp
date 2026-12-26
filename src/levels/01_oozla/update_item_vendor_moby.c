@@ -73,16 +73,16 @@ extern void value_set_entry_by_index(s32, s32);
 extern int subtitle_request_voice_line(s32, s32);
 extern void cam_lock_entry(s32);
 extern int MemcardSave(s32, s32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern s32 FastDecTimer(void *);
 extern f32 math_random_float_range(f32, f32);
 extern s32 FloatToInt(f32);
 extern void anim_start_blended(void *, s32, s32, s32);
 extern f32 vec_distance_xy(void *, void *);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastDiffRots(f32, f32);
 extern f32 FastVecLength(void *);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern f32 FastAddRotations(f32, f32);
 extern void vec_build_spherical_offset(void *, f32, f32, f32);
 extern void FastVecAdd(void *, void *, void *);
@@ -222,11 +222,11 @@ void UpdateItemVendorMoby(PurchaseMoby *moby)
                     cam_lock_entry(*(s32 *)(state + 0x12C));
                 MemcardSave(0, -1);
                 if (STATE_CHILD) {
-                    moby_mark_spawned(STATE_CHILD);
+                    DeleteMoby(STATE_CHILD);
                     STATE_CHILD = 0;
                 }
 remove_self:
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 return;
             }
         }
@@ -244,17 +244,17 @@ remove_self:
     if (!moby->animation) {
         active = 1;
         if (vec_distance_xy(moby->position, g_hero_position) < 8.0f &&
-            FastDiffRots(moby->yaw, mat_fast_helper_a(((HeroView *)(g_hero_position - 0x80))->position[0] - moby->position[0],
+            FastDiffRots(moby->yaw, fast_arc_tan(((HeroView *)(g_hero_position - 0x80))->position[0] - moby->position[0],
                                                    ((HeroView *)(g_hero_position - 0x80))->position[1] - moby->position[1])) < 1.5707965f) {
             if (0.01f < FastVecLength(g_hero_position + 0x90))
                 *(s32 *)(state + 0x114) = 120;
             else
-                math_fast_float_d(state + 0x114);
+                fast_dec_word_timer(state + 0x114);
         } else if (*(s32 *)(state + 0x114)) {
             *(s32 *)(state + 0x114) = 0;
             qcopy(state + 0x100, g_hero_target_point);
         }
-        if (math_fast_float_d(state + 0x118)) {
+        if (fast_dec_word_timer(state + 0x118)) {
             *(s32 *)(state + 0x118) = FloatToInt(math_random_float_range(180.0f, 300.0f));
             angle = FastAddRotations(moby->yaw, math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
             vec_build_spherical_offset(state + 0x100, 6.0f, angle, math_random_float_range(0.0f, 30.0f) * 0.017453294f);
@@ -271,8 +271,8 @@ remove_self:
         qcopy(origin, moby->position);
         ((f32 *)origin)[2] += 2.0f;
         FastVecSub(delta, target, origin);
-        yaw = fast_subtract_rotations(mat_fast_helper_a(delta[0], delta[1]), moby->yaw);
-        pitch = -mat_fast_helper_a(vec_length_xy(delta), delta[2]);
+        yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), moby->yaw);
+        pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
         if (1.5707965f < yaw)
             yaw = 1.5707965f;
         else if (yaw < -1.5707965f)

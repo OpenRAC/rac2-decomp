@@ -41,9 +41,9 @@ extern float g_enemy_aim_range_c __attribute__((sda));
 extern float g_enemy_aim_cone_deg_c __attribute__((sda));
 extern float g_enemy_aim_turn_deg_c __attribute__((sda));
 
-extern int math_fast_helper_a(void *v, float r);
+extern int fast_bsphere_check(void *v, float r);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void FastVecSub(void *, void *, void *);
@@ -70,7 +70,7 @@ s32 enemy_aim_at_group_entity_in_cone_c(AimObject *obj)
     aim_point[2] = obj->position[2];
     aim_point[3] = 2.0f;
     *(TI128 *)pos_copy = *(TI128 *)aim_point;
-    if (math_fast_helper_a(pos_copy, 128.0f) <= 0)
+    if (fast_bsphere_check(pos_copy, 128.0f) <= 0)
         return 0;
     if (state->group == -1)
         return 0;
@@ -85,14 +85,14 @@ s32 enemy_aim_at_group_entity_in_cone_c(AimObject *obj)
             continue;
         if (!(vec_distance_xy(obj->position, entity->position) < g_enemy_aim_range_c))
             continue;
-        angle_to_entity = mat_fast_helper_a(entity->position[0] - obj->position[0], entity->position[1] - obj->position[1]);
+        angle_to_entity = fast_arc_tan(entity->position[0] - obj->position[0], entity->position[1] - obj->position[1]);
         if (!(FastDiffRots(obj->heading, angle_to_entity) < g_enemy_aim_cone_deg_c * 0.017453294f))
             continue;
         if (id_ptr == 0)
             return 0;
         FastVecSub(aim_point, obj->position, entity->position);
         turn_angle = g_enemy_aim_turn_deg_c * 0.017453294f;
-        angle_to_entity = mat_fast_helper_a(entity->position[0] - obj->position[0], entity->position[1] - obj->position[1]);
+        angle_to_entity = fast_arc_tan(entity->position[0] - obj->position[0], entity->position[1] - obj->position[1]);
         math_apply_axis_rotation_to_quat(aim_point, aim_point, obj->orientation,
                       fast_subtract_rotations(obj->heading, angle_to_entity) >= 0.0f ? -turn_angle : turn_angle);
         FastVecAdd(aim_point, aim_point, entity->position);

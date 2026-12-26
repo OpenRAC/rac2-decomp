@@ -9,7 +9,7 @@ extern int g_voice_line_cooldown __attribute__((sda));
 extern u8 g_progress_flag;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern u8 g_game_flag_table[];
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern int save_count_nonzero_flags(void);
 extern int level_get_resident_byte(void);
 extern void value_set_entry_by_index_us2(int, int);
@@ -23,7 +23,7 @@ void hero_play_collection_voice_line_us2(void)
 
     if (g_collection_progress_flag == 0)
         return;
-    if (math_fast_float_d((char *)&g_voice_line_cooldown) == 0)
+    if (fast_dec_word_timer((char *)&g_voice_line_cooldown) == 0)
         return;
     count = save_count_nonzero_flags();
     selector = level_get_resident_byte();

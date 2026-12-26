@@ -69,7 +69,7 @@ extern void hero_clear_tracked_slots(void);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void hero_build_relative_point(float *, int, float, float, float);
-extern void *part_find_owned_effect_slot(void *, unsigned int, int);
+extern void *moby_get_hit(void *, unsigned int, int);
 extern int FloatToInt(float);
 extern void AdjustPlayerHealth_pal(long);
 extern int hero_play_sound(int, int);
@@ -118,7 +118,7 @@ int hero_handle_contact_hit_pal(long apply)
             hero_l11_set_move_state_pal(0x7d, 1); return 1;
         }
         if ((g_hero_state.state == 1 || g_hero_state.state == 0x1d || g_hero_state.interrupted) && !(entry->flags & 8)) {
-            u8 *hit = part_find_owned_effect_slot(g_hero_state.object, 1, 0);
+            u8 *hit = moby_get_hit(g_hero_state.object, 1, 0);
             if (hit) AdjustPlayerHealth_pal(FloatToInt(*(float *)(hit+0x2c)));
             if (!g_hero_state.health) hero_l11_set_move_state_pal(0x16, 1);
             g_hero_state.timer = 0x40;

@@ -22,7 +22,7 @@ extern float vec_distance_xy(void *, void *);
 extern void moby_set_state(u8 *, u8, s32);
 extern s32 moby_is_state_two(u8 *);
 extern float ApproachValue(float *, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_mark_table_entry_flagged(u32);
 extern void level_capture_checkpoint_state(void *, void *);
 extern s32 CollLine(void *, void *, s32, void *, s32);
@@ -31,7 +31,7 @@ extern s32 math_random_int_range(s32, s32);
 extern s32 math_random_int_below(s32);
 extern void *part_spawn_hero_relative(void *, void *, u32, s32, s32, s32, float);
 extern void scale_vector(float *, u8 *, float);
-extern s32 math_fast_helper_a(float *, float);
+extern s32 fast_bsphere_check(float *, float);
 extern float FastAddRotations(float, float);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void energy_gate_draw_effect(u8 *);
@@ -50,7 +50,7 @@ void energy_gate_update_pal(u8 *object)
         s32 i;
         if (g_moby_group_flags[object[0xB0] + (g_current_map_index << 4)] & 0x80) {
             moby_set_group_enabled(*(s32 *)(state + 0x10), 1);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         *(float *)(state + 0x1C) = 1.0f;
@@ -91,14 +91,14 @@ void energy_gate_update_pal(u8 *object)
             s32 i;
             ids = (s32 *)state;
             i = 3;
-            do { moby_mark_spawned(g_moby_l02_pool + (*ids++ << 8)); } while (--i >= 0);
+            do { DeleteMoby(g_moby_l02_pool + (*ids++ << 8)); } while (--i >= 0);
             moby_set_group_enabled(*(s32 *)(state + 0x10), 1);
             moby_mark_table_entry_flagged(object[0xB0]);
             {
                 u8 *record = g_matrix_l02_record_table + (*(s32 *)(state + 0x14) << 7);
                 level_capture_checkpoint_state(record + 0x30, record + 0x70);
             }
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         break;
@@ -118,7 +118,7 @@ void energy_gate_update_pal(u8 *object)
             }
         }
         scale_vector(scratch[0].f, object, 0.0009765625f);
-        if (math_fast_helper_a(scratch[0].f, 80.0f) != -1) {
+        if (fast_bsphere_check(scratch[0].f, 80.0f) != -1) {
             *(float *)(state + 0x2C) = FastAddRotations(*(float *)(state + 0x2C), 0.048869226f);
             *(float *)(state + 0x28) += 0.025000002f;
             if (*(float *)(state + 0x28) > 1.0f)

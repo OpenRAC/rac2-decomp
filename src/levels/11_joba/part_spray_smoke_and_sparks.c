@@ -38,7 +38,7 @@ extern void lerp_vector(float *out, char *a, char *b, float k);
 
 extern float vec_distance_xy(char *p, float *v);
 
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 
 extern void euler_to_matrix(float *matrix, float *quat);
 
@@ -58,7 +58,7 @@ typedef struct {
     float z_148;
 } L11AimVector;
 
-extern L11AimVector g_hero_l11_state_block;
+extern L11AimVector g_camera_l11_state;
 
 extern void *g_ring_effect_sprite __attribute__((sda));
 
@@ -83,7 +83,7 @@ extern s32 g_hero_l11_input_blocked __attribute__((sda));
 extern char g_sound_state[];
 
 /* The aiming target the level's spot checks measure against. */
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 
 extern int FloatToInt(float);
 
@@ -97,7 +97,7 @@ extern void moby_update_ground_check(void *);
 
 extern float moby_update_aim_target_strength(void *, void *);
 
-extern void *part_find_owned_effect_slot(void *, unsigned int, int);
+extern void *moby_get_hit(void *, unsigned int, int);
 
 extern float fast_vec_dist(void *, void *);
 
@@ -109,7 +109,7 @@ extern int PlayMobySound(int, int, char *);
 
 extern void matrix_from_basis_rows(void *, void *);
 
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 
 extern void gfx_start_color_fade(void *, void *);
 
@@ -165,7 +165,7 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
     char *effect;
     float size, speed, angle, heading;
 
-    FastVecSub(axis, g_hero_l11_position, center);
+    FastVecSub(axis, g_camera_l11_position, center);
     axis[2] = 0;
     up[0] = 0;
     up[1] = 0;
@@ -193,7 +193,7 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
                     effect[9] = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 60, g_ground_effect_kind_b, size * 0.245f, size * 0.7f, g_ground_effect_param, 1, -sign, vel, 0);
             } else {
-                FastVecSub(a, g_hero_l11_position, pos);
+                FastVecSub(a, g_camera_l11_position, pos);
                 vec_scale_to_length((char *)a, a, speed);
                 FastVecAdd(vel, vel, a);
                 effect = part_spawn_ground_effect(pos, 40, g_ground_effect_kind_a, size * 2.05f, size, g_ground_effect_param, 0, sign, vel, 0);
@@ -209,7 +209,7 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
                     effect[9] = FloatToInt(4.0f) + 112;
                 effect = part_spawn_ground_effect(pos, 60, g_ground_effect_kind_b, size * (0.3f * 0.7f), size * 0.7f, g_ground_effect_param, 1, -sign, vel, 0);
             } else {
-                FastVecSub(a, g_hero_l11_position, pos);
+                FastVecSub(a, g_camera_l11_position, pos);
                 vec_scale_to_length((char *)a, a, speed);
                 FastVecAdd(vel, vel, a);
                 effect = part_spawn_ground_effect(pos, 40, g_ground_effect_kind_a, size * 0.25f, size, g_ground_effect_param, 0, sign, vel, 0);
@@ -225,7 +225,7 @@ void part_spray_smoke_and_sparks(float *center, int count, int mode)
         angle = math_random_float_range(-0.9599312f, -1.3962636f);
         heading = math_random_angle();
         vec_build_spherical_offset(a, math_random_float_range(0, 0.5f) * (1.0f / 60.0f), heading, angle);
-        FastVecSub(b, g_hero_l11_position, center);
+        FastVecSub(b, g_camera_l11_position, center);
         vec_scale_to_length((char *)b, b, 0.15f);
         FastVecAdd(center, center, b);
         size = math_random_float_range(30000, 60000);
@@ -291,9 +291,9 @@ void joba_effect_spawn_quad(char *moby)
     *(int *)(pkt + 64) = (g_effect_quad_color & 0xFFFFFF) + alpha_shift;
 
     quat[3] = 0.0f;
-    quat[2] = mat_fast_helper_a(g_hero_l11_state_block.x_140 - point[0], g_hero_l11_state_block.y_144 - point[1]);
-    quat[1] = -mat_fast_helper_a(vec_distance_xy((char *)point, &g_hero_l11_state_block.x_140),
-                             g_hero_l11_state_block.z_148 - point[2]);
+    quat[2] = fast_arc_tan(g_camera_l11_state.x_140 - point[0], g_camera_l11_state.y_144 - point[1]);
+    quat[1] = -fast_arc_tan(vec_distance_xy((char *)point, &g_camera_l11_state.x_140),
+                             g_camera_l11_state.z_148 - point[2]);
     quat[0] = math_random_angle();
     euler_to_matrix(matrix, quat);
 
@@ -371,7 +371,7 @@ void drone_launcher_update_state(char *moby)
         g_hero_l11_input_blocked == 0) {
         *(u16 *)(moby + 0x34) |= 0x400;
         if (*(u8 *)(moby + 0x31) != 0) {
-            if (fast_vec_dist(moby + 0x10, g_hero_l11_position) < 24.0f) {
+            if (fast_vec_dist(moby + 0x10, g_camera_l11_position) < 24.0f) {
                 moby_update_ground_check(moby);
                 *(u8 *)(moby + 0x6F) = 0x16;
             }
@@ -397,7 +397,7 @@ void drone_launcher_update_state(char *moby)
         *(int *)(vars + 0x98) &= ~0x10;
     else
         *(int *)(vars + 0x98) |= 0x10;
-    hit = (char *)part_find_owned_effect_slot(moby, 0x10000, 0);
+    hit = (char *)moby_get_hit(moby, 0x10000, 0);
     if (hit != 0) {
         other = *(u8 **)(hit + 0x20);
         if (other != 0) {
@@ -442,7 +442,7 @@ void drone_launcher_update_state(char *moby)
     }
     if (*(short *)(vars + 0x1FC) != 0) {
         matrix_from_basis_rows(vars + 0x170, moby + 0xC0);
-        cam_compute_view_direction(moby + 0x10, vars + 0x1A0, 0);
+        gravity_get_up_direction(moby + 0x10, vars + 0x1A0, 0);
         if (arena_is_point_in_inner_zone(*(u8 **)(moby + 0xB8), (u8 *)(moby + 0x10)) == 0) {
             *(int *)(vars + 0x20) = 0;
             moby_set_state(moby, 0xE, 4);
@@ -466,7 +466,7 @@ void drone_launcher_update_state(char *moby)
 }
 
 extern unsigned short g_joba_shot_lifetime __attribute__((sda));
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 extern void func_002A0F48(char *p);
 
 /* Initialises a spawned object: clears its state flags, copies the two start vectors and the
@@ -495,7 +495,7 @@ void joba_shot_init(char *moby, int owner, int controller, int goal_object, floa
     *(unsigned short *)(vars + 0x16E) = 0;
     *(int *)(moby + 0xF0) = 0;
     *(int *)(moby + 0xF4) = 0;
-    *(float *)(moby + 0xF8) = mat_fast_helper_a(velocity[0], velocity[1]);
+    *(float *)(moby + 0xF8) = fast_arc_tan(velocity[0], velocity[1]);
     *(float *)(vars + 0x158) = damage;
     func_002A0F48(moby);
     *(int *)(vars + 0x164) = goal_object;

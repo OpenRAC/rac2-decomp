@@ -19,12 +19,12 @@ extern int g_barlow_hit_countdown __attribute__((sda));
 extern int coll_sweep_from_object(void *, void *, int, int, float, float, float, int, int);
 extern int coll_test_point(void *, int, float, void *);
 extern void part_spawn_sparks_around_moby(void *owner, char *offset, void *filter);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern int g_unused_word_a __attribute__((sda));
 extern int g_unused_word_b __attribute__((sda));
 extern int g_unused_word_c __attribute__((sda));
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern char water_draw_ripple_surface_second[];
 extern void gfx_add_draw_callback_third(void *, void *);
 
@@ -63,7 +63,7 @@ void barlow_hit_countdown_update(char *mobyArg)
     }
     if (g_barlow_hit_countdown > 0) {
         part_spawn_sparks_around_moby(g_hero_moby, g_effect_default_params, 0xFFFF);
-        math_fast_float_d(&g_barlow_hit_countdown);
+        fast_dec_word_timer(&g_barlow_hit_countdown);
     }
 }
 
@@ -93,7 +93,7 @@ extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 /* The two uv columns: macro-addressed tables, so each base is one la. */
 extern float g_tether_beam_uv_u_table[] __attribute__((sda));
 extern float g_tether_beam_uv_v_table[] __attribute__((sda));
@@ -111,8 +111,8 @@ void gfx_draw_tether_beam_red(char *obj, void *q)
     frame.saved = *(TI128 *)q;
     vars = *(char **)(obj + 0x68);
     FastVecSub(frame.c, vars + 0x260, vars + 0x270);
-    FastVecSub(frame.a, vars + 0x260, g_tether_zero_vec);
-    FastVecSub(frame.b, vars + 0x270, g_tether_zero_vec);
+    FastVecSub(frame.a, vars + 0x260, g_camera_l04_position);
+    FastVecSub(frame.b, vars + 0x270, g_camera_l04_position);
     FastVecCross(frame.a, frame.a, frame.c);
     vec_scale_to_length(frame.a, frame.a, 0.1f);
     FastVecCross(frame.b, frame.b, frame.c);
@@ -137,7 +137,7 @@ void gfx_draw_tether_beam_red(char *obj, void *q)
     draw_world_quad(&frame.quad, 0, 0);
 }
 
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 /* The two uv columns: macro-addressed tables, so each base is one la. */
 extern float g_tether_beam_uv_u_table[] __attribute__((sda));
 extern float g_tether_beam_uv_v_table[] __attribute__((sda));
@@ -155,8 +155,8 @@ void gfx_draw_tether_beam_white(char *obj, void *q)
     frame.saved = *(TI128 *)q;
     vars = *(char **)(obj + 0x68);
     FastVecSub(frame.c, vars + 0x260, vars + 0x270);
-    FastVecSub(frame.a, vars + 0x260, g_tether_zero_vec);
-    FastVecSub(frame.b, vars + 0x270, g_tether_zero_vec);
+    FastVecSub(frame.a, vars + 0x260, g_camera_l04_position);
+    FastVecSub(frame.b, vars + 0x270, g_camera_l04_position);
     FastVecCross(frame.a, frame.a, frame.c);
     vec_scale_to_length(frame.a, frame.a, 0.05f);
     FastVecCross(frame.b, frame.b, frame.c);

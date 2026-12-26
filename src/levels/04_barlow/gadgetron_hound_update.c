@@ -19,7 +19,7 @@ extern void barlow_enemy_update_common(char *);
 extern void moby_set_state(void *,int,int);
 extern void anim_start_blended(void *,int,int,int);
 extern void anim_start_immediate(char *,int,int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(short *);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int,int);
@@ -30,19 +30,19 @@ extern void SetDeathBits(void *,int,int);
 extern void part_queue_moby_for_glow(void *,int,int);
 extern float ApproachValue(float *,float,float);
 extern void moby_wander_around_home_point(void *,void *,float,float);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float FastAddRotations(float,float);
 extern float MobySpringTurn(void *,float,float *,float,float,float);
 extern float vec_distance_xy(void *,void *);
 extern int math_is_value_within_step(char *,float);
 extern int PlayMobySound(int,int,char *);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern void add_vectors(void *,void *,void *);
 extern int object_pull_toward_hero(char *);
 extern void barlow_enemy_update_movement(char *);
 extern void enemy_turn_toward_hero(u8 *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Per-frame update for the Gadgetron Hound of Cuddly Death (moby class 4022): picks between idling, wandering, turning and attacking, falls back if it drops too low, and runs the shared enemy helpers. */
 void gadgetron_hound_update(u8 *object)
@@ -61,7 +61,7 @@ void gadgetron_hound_update(u8 *object)
     case 0:
         if(INT(vars,0x328)==-1 || INT(vars,0x32c)==-1 || (other=(u8 *)g_moby_l04_pool[0]+INT(vars,0x32c)*256)==object ||
             !other || other[0x20]==254 || other[0x20]==253) {
-            math_fast_float_d((int *)(vars+0x31c));
+            fast_dec_word_timer((int *)(vars+0x31c));
             if(INT(vars,0x254)==1) {
                 if(INT(vars,0x328)!=-1) {
                     Moby *pool=(Moby *)g_moby_l04_pool[0];
@@ -138,11 +138,11 @@ void gadgetron_hound_update(u8 *object)
 heightCheck:
     if(FLOAT(object,0x18)-FLOAT(vars,0x2e8)>10.0f || FLOAT(object,0x18)<10.0f) {
         HALF(vars,0x98)=0; qzero(object+0xf0);
-        SetDeathBits(object,0,3); moby_mark_spawned(object); return;
+        SetDeathBits(object,0,3); DeleteMoby(object); return;
     }
     if(FLOAT(object,0x18)<75.0f && g_current_map_index==11) {
         HALF(vars,0x98)=0; qzero(object+0xf0);
-        SetDeathBits(object,0,3); moby_mark_spawned(object); return;
+        SetDeathBits(object,0,3); DeleteMoby(object); return;
     }
     state=(u8)object[0x20];
     switch(state) {
@@ -195,7 +195,7 @@ heightCheck:
             moby_set_state(object,5,2);
             if(object[0x43]!=8) anim_start_blended(object,8,2,6);
             FLOAT(vars,0x314)=0.0f;
-        } else if(math_fast_float_d((int *)(vars+0x318))) {
+        } else if(fast_dec_word_timer((int *)(vars+0x318))) {
             delay=math_random_float_range(0.2617994248867035f,0.523598849773407f);
             if(math_random_int_below(2)==0) delay=-delay;
             FLOAT(vars,0x314)=delay;
@@ -217,14 +217,14 @@ heightCheck:
         }
         break;
     case 7:
-        movement.f[0]=math_fast_sin_or_cos_a(FLOAT(object,0xf8))*0.01666666753590107f*(FLOAT(vars,0x30c)+FLOAT(vars,0x30c));
-        movement.f[1]=math_fast_sin_or_cos_b(FLOAT(object,0xf8))*0.01666666753590107f*(FLOAT(vars,0x30c)+FLOAT(vars,0x30c));
+        movement.f[0]=FastCos(FLOAT(object,0xf8))*0.01666666753590107f*(FLOAT(vars,0x30c)+FLOAT(vars,0x30c));
+        movement.f[1]=FastSin(FLOAT(object,0xf8))*0.01666666753590107f*(FLOAT(vars,0x30c)+FLOAT(vars,0x30c));
         movement.f[2]=0.0f;
         add_vectors(&position,object+0x10,&movement);
         if(vec_distance_xy(object+0x10,vars+0x2e0)>6.0f) moby_set_state(object,4,2);
         break;
     case 3:
-        delay=mat_fast_helper_a(FLOAT(vars,0x240)-FLOAT(object,0x10),FLOAT(vars,0x244)-FLOAT(object,0x14));
+        delay=fast_arc_tan(FLOAT(vars,0x240)-FLOAT(object,0x10),FLOAT(vars,0x244)-FLOAT(object,0x14));
         delay=FastAddRotations(delay,FLOAT(vars,0x314));
         MobySpringTurn(object,delay,(float *)(vars+0x310),0.05f,0.3f,0.10471977293491364f);
         if(object[0x60]&2) {
@@ -234,7 +234,7 @@ heightCheck:
         break;
     case 8:
         if(object_pull_toward_hero(object)) {
-            SetDeathBits(object,0,3); moby_mark_spawned(object); return;
+            SetDeathBits(object,0,3); DeleteMoby(object); return;
         }
         break;
     }

@@ -1,4 +1,5 @@
 #include "structs/glow_rings.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -12,11 +13,11 @@ typedef struct {
 #define BOLT_STATE_1 1 /* in this state the middle of its bounding sphere is used, not a joint */
 
 extern float moby_get_anim_value(Moby *moby);
-extern int math_fast_float_d(void *timer); /* FastDecTimer for a 32-bit timer */
+extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
 /* KEPT: the float last: retail sets up the arguments in that order. */
 extern Particle *part_spawn_fading(void *position, int color, u8 spin, int texture_type, int blends, int life,
                                    int follows_hero, float size);
-extern f32 g_level_origin_vec[]; /* the position of the camera */
+extern f32 g_camera_l01_position[];
 extern int g_bolt_glow_ring_color_a __attribute__((sda));
 extern int g_bolt_glow_ring_color_b __attribute__((sda));
 extern int g_bolt_glow_ring_blend_flag __attribute__((sda));
@@ -42,7 +43,7 @@ void part_draw_bolt_glow_rings(Moby *moby)
             scale = 1.0f;
         }
     }
-    FastVecSub(ring_position, g_level_origin_vec, center);
+    FastVecSub(ring_position, g_camera_l01_position, center);
     vec_scale_to_length(ring_position, ring_position, -0.3f);
     vec_scale_to_length(ring_step, ring_position, 0.1f);
     FastVecAdd(ring_position, ring_position, center);
@@ -61,7 +62,7 @@ void part_draw_bolt_glow_rings(Moby *moby)
         } else if (new_spin <= 0.0f) {
             spin[i] = new_spin + GLOW_RING_TURN;
         }
-        if (math_fast_float_d(vars->rings.timer + i)) {
+        if (fast_dec_word_timer(vars->rings.timer + i)) {
             timer[i] = GLOW_RING_PERIOD;
         }
         progress = IntToFloat(GLOW_RING_PERIOD - timer[i]) * 0.003921569f /* 1 / 255 */;

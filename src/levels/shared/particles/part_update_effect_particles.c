@@ -1,4 +1,5 @@
 #include "structs/anchor_ring.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -11,12 +12,12 @@ extern float g_anchor_held_particle_size __attribute__((sda));
 extern int g_anchor_particle_colour __attribute__((sda));
 extern u8 ref_L22_003FC048_08 __attribute__((sda)); /* linker name; the spin speed of a light */
 extern Moby *g_effect_owner_moby;
-extern f32 g_tether_origin[]; /* the position of the hero (assumed) */
+extern f32 g_camera_l22_position[];
 extern void part_rotate_anchor_table(void);
 extern void part_get_anchor_position(Moby *moby, void *out_position, int index);
 extern void gfx_draw_pulsing_ring(void *moby);
 extern void gfx_add_draw_callback_first(void *draw, void *moby);
-extern int math_fast_helper_a(void *sphere, float distance); /* below 0: it is out of view (assumed) */
+extern int fast_bsphere_check(void *sphere, float distance); /* below 0: it is out of view (assumed) */
 extern Particle *part_spawn_bluish_fade(void *position, int life, int mode, int transforms);
 
 /* The modes of part_spawn_bluish_fade. */
@@ -42,7 +43,7 @@ void part_update_effect_particles(Moby *moby)
             if (particle) {
                 AnchorLight *light = ANCHOR_LIGHT(particle);
 
-                light->radius = g_anchor_particle_radius_amplitude * math_fast_sin_or_cos_b(light->angle)
+                light->radius = g_anchor_particle_radius_amplitude * FastSin(light->angle)
                                 + g_anchor_particle_radius_base;
                 light->angle = FastAddRotations(light->angle, g_anchor_particle_phase_steps[j]);
             }
@@ -56,14 +57,14 @@ void part_update_effect_particles(Moby *moby)
     FastVecScale(center_offset, moby->rot_rows[2], g_anchor_ring_center_up_offset);
     FastVecAdd(center, center, center_offset);
     center[3] = 1.0f;
-    if (math_fast_helper_a(center, 64.0f) < 0) {
+    if (fast_bsphere_check(center, 64.0f) < 0) {
         return;
     }
     gfx_add_draw_callback_first(gfx_draw_pulsing_ring, moby);
     if (moby->state) {
         return;
     }
-    distance = vec_distance_xy(moby->position, g_tether_origin);
+    distance = vec_distance_xy(moby->position, g_camera_l22_position);
     if (distance > 30.0f) {
         trail_life = 2;
     } else if (distance > 10.0f) {

@@ -12,7 +12,7 @@ extern void yeedil_boss_spawn_minions_edge(char *);
 
 extern void moby_update_eased_node(void *, void *, int, float, float);
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern void *yeedil_boss_spawn_minion_at_point(char *);
 
@@ -52,7 +52,7 @@ void yeedil_boss_frame_upkeep(char *moby) {
     }
     moby_update_eased_node(moby, vars + 0x250, 0, 0.015f, 0.3f);
     if (*(int *)(vars + 0x1810) > 0) {
-        if (math_fast_float_d(vars + 0x1810) != 0) {
+        if (fast_dec_word_timer(vars + 0x1810) != 0) {
             yeedil_boss_spawn_minion_at_point(moby);
             *(int *)(vars + 0x1810) = -1;
         }

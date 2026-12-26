@@ -38,9 +38,9 @@ extern void FastVecAdd(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastAddRotations(float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern unsigned char *space_explosion_allocate_slot(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void record_claim_effect_slot_pal(void *, void *, int);
@@ -78,11 +78,11 @@ void homing_l05_projectile_update_pal(char *obj)
     *(float *)(obj + 0xF8) = FastAddRotations(*(float *)(obj + 0xF8), 0.05f);
     *(float *)(obj + 0xF4) = FastAddRotations(*(float *)(obj + 0xF4), 0.03f);
 
-    if (math_fast_float_d(state + 0x18)) {
+    if (fast_dec_word_timer(state + 0x18)) {
         for (i = 0; i < 24; i++)
             g_effect_records[i].owner = 0;
         space_explosion_allocate_slot(obj + 0x10, 0, 0);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
     if (*(float *)(obj + 0x10) < 2.0f || *(float *)(obj + 0x10) > 1021.0f ||
@@ -91,11 +91,11 @@ void homing_l05_projectile_update_pal(char *obj)
         for (i = 0; i < 24; i++)
             g_effect_records[i].owner = 0;
         space_explosion_allocate_slot(obj + 0x10, 0, 0);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
 
-    if (math_fast_float_d(state + 0x28)) {
+    if (fast_dec_word_timer(state + 0x28)) {
         vec_build_spherical_offset(target, 21.0f, math_random_angle(), math_random_angle());
         FastVecAdd(target, target, obj + 0x10);
         if (CollLine(obj + 0x10, target, 0, obj, 0))
@@ -136,7 +136,7 @@ void homing_l05_projectile_update_pal(char *obj)
             if (*(int *)(state + 0x24))
                 moby_spawn_large_explosion_pal(obj + 0x10, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
             space_explosion_allocate_slot(obj + 0x10, 0, 0);
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
         }
     }
 }

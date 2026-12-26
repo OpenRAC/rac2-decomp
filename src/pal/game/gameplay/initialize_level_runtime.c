@@ -98,9 +98,9 @@ extern int g_class_cache_sizes[];
 extern char g_class_cache_flags[];
 extern char g_load_state_block[];
 
-extern void InitMemSlots(), mem_clear(), gfx_init_view_context(), UpdateViewContext(), gfx_reset_packet_buffer();
+extern void InitMemSlots(), FastMemSet(), gfx_init_view_context(), UpdateViewContext(), gfx_reset_packet_buffer();
 extern void FadeToBlack(), UploadTextureImages(), RelocateSkyDefinition(), load_register_class_cache_object(), tex_build_draw_packets();
-extern void mem_fast_helper_b(), mem_fast_helper_c(), moby_init_instance_pal(), counter_clear_group(), load_init_random_scene();
+extern void FastMemZero16(), FastMemCopy(), moby_init_instance_pal(), counter_clear_group(), load_init_random_scene();
 extern int fast_decompress_pal(), log2dim();
 extern int load_read_disc_sectors_blocking(int, int, int);
 extern int snd_CheckLoadInProgress(int);
@@ -133,10 +133,10 @@ void InitializeLevelRuntime_pal(void)
     InitMemSlots();
     g_vram_cursor = g_vram_clut_third;
     g_vram_frame_base = g_vram_clut_third;
-    mem_clear(g_guard_word_block, 0x87654321, 16);
-    mem_clear(g_class_slot_lookup, -1, 0x2000);
-    mem_clear(g_class_cache_flags, -1, 0xf00);
-    mem_clear(g_class_cache_sizes, 0, 0xf0);
+    FastMemSet(g_guard_word_block, 0x87654321, 16);
+    FastMemSet(g_class_slot_lookup, -1, 0x2000);
+    FastMemSet(g_class_cache_flags, -1, 0xf00);
+    FastMemSet(g_class_cache_sizes, 0, 0xf0);
     gfx_init_view_context();
     UpdateViewContext();
     gfx_reset_packet_buffer();
@@ -212,12 +212,12 @@ void InitializeLevelRuntime_pal(void)
 
     p = (char *)loadBuffers.header + size;
     loadBuffers.end = p;
-    mem_fast_helper_b(g_dynamic_lights, 0x100);
-    mem_fast_helper_b(g_dynamic_light_states, 0x180);
-    mem_fast_helper_b(g_light_environment, 0x400);
-    mem_fast_helper_c(g_light_environment, g_transition_matrix_init, 0x40);
+    FastMemZero16(g_dynamic_lights, 0x100);
+    FastMemZero16(g_dynamic_light_states, 0x180);
+    FastMemZero16(g_light_environment, 0x400);
+    FastMemCopy(g_light_environment, g_transition_matrix_init, 0x40);
     g_moby_pool_start = (int)p;
-    mem_clear(p, 0, 0x4000);
+    FastMemSet(p, 0, 0x4000);
     p += 0x4000;
     entry = (unsigned char *)g_moby_pool_start;
     g_load_object_cursor = (int)entry;
@@ -232,7 +232,7 @@ void InitializeLevelRuntime_pal(void)
     g_moby_context_aux = g_moby_pool_end + 0x3f00;
     g_level_load_word_a = 0;
     g_level_load_word_c = 0;
-    mem_fast_helper_b(g_load_state_block, 0x200);
+    FastMemZero16(g_load_state_block, 0x200);
     counter_clear_group();
     g_moby_max_count = 0x3c0;
     g_display_buffer_size = 0x1f4000;

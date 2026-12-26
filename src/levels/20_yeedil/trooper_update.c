@@ -9,7 +9,7 @@ typedef struct {
 } DispatchContext;
 extern unsigned long moby_dispatch_action_by_kind(void *, DispatchContext *);
 extern void trooper_setup_stats_target(unsigned char *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(unsigned char *, unsigned char, int);
 extern unsigned char *SpawnExplosion(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void SetDeathBits(void *, int, int);
@@ -18,7 +18,7 @@ extern void trooper_play_anim_with_torso(char *, int, int, float);
 extern int flag_set_first_pending(unsigned char *);
 extern void trooper_choose_target(char *);
 extern void trooper_choose_stand_point(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_start_effect_from_entry(int, float);
 extern float FastDiffRots(float, float);
 extern int moby_l01_turn_toward_target(char *, char *);
@@ -48,12 +48,12 @@ void trooper_update(unsigned char *object) {
     if (g_hero_vehicle_mode[0] == 2) {
         if (g_level_l20_progress_stage < 5) return;
         child = *(unsigned char **)(state + 0x258);
-        if (child) moby_mark_spawned(child);
+        if (child) DeleteMoby(child);
         child = *(unsigned char **)(state + 0x25C);
-        if (child) moby_mark_spawned(child);
+        if (child) DeleteMoby(child);
         child = *(unsigned char **)(state + 0x254);
-        if (child) moby_mark_spawned(child);
-        moby_mark_spawned(object);
+        if (child) DeleteMoby(child);
+        DeleteMoby(object);
         return;
     }
     mode = object[0x95];
@@ -85,7 +85,7 @@ void trooper_update(unsigned char *object) {
         }
         if (*(float *)(state + 0x11C) <= *(float *)(state + 0x84)) {
             unsigned char *aimTarget = *(unsigned char **)(state + 0x200);
-            angle = mat_fast_helper_a(*(float *)(aimTarget + 0x10) - *(float *)(object + 0x10),
+            angle = fast_arc_tan(*(float *)(aimTarget + 0x10) - *(float *)(object + 0x10),
                                   *(float *)(aimTarget + 0x14) - *(float *)(object + 0x14));
             moby_start_effect_from_entry((int)object, angle);
             if (FastDiffRots(*(float *)(object + 0xF8), angle) < 0.05235988274216652f)
@@ -96,7 +96,7 @@ void trooper_update(unsigned char *object) {
         break;
     case 4:
         if (flag_set_first_pending(object)) trooper_play_anim_with_torso((char *)object, 10, 20, 0.0f);
-        *(float *)(state + 0x284) = mat_fast_helper_a(*(float *)(state + 0x1F0) - *(float *)(object + 0x10),
+        *(float *)(state + 0x284) = fast_arc_tan(*(float *)(state + 0x1F0) - *(float *)(object + 0x10),
                                                 *(float *)(state + 0x1F4) - *(float *)(object + 0x14));
         tick = *(unsigned short *)(object + 0x96) % 20;
         if (tick == 0 || tick == 10) {

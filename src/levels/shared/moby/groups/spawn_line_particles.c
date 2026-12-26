@@ -2,7 +2,7 @@
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 typedef struct { char pad[0x5c]; u8 *texture; } ParticleResources;
-extern ParticleResources g_effect_definitions;
+extern ParticleResources g_part_tex_l00_by_type;
 extern char g_hero_state_block[];
 extern s32 FloatToInt(float);
 extern f32 IntToFloat(s32);
@@ -13,7 +13,7 @@ extern void FastVecAdd(float *, float *, float *);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
 extern s32 math_random_int_range(s32, s32);
-extern u8 *part_spawn_burst(f32 *pos, f32 *sym, s32 a2, s32 a3, u32 color, s32 alpha, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16);
+extern u8 *part_spawn_cloud(f32 *pos, f32 *sym, s32 a2, s32 a3, u32 color, s32 alpha, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16);
 extern s32 func_001163B0(void);
 
 /* Lays a line of grey particles from ORIGIN towards the object's position (+0x10), about
@@ -59,10 +59,10 @@ void SpawnLineParticles(u8 *self, Vector *origin)
             color = 0x7F7F7F;
             alpha = 0x50;
         }
-        part = part_spawn_burst(position.f, velocity.f, life, alpha, color, spin, 21000.0f, size, 1.0f, 0.0f, 1.0f);
+        part = part_spawn_cloud(position.f, velocity.f, life, alpha, color, spin, 21000.0f, size, 1.0f, 0.0f, 1.0f);
         FastVecAdd(position.f, position.f, step.f);
         if (part != 0) {
-            part[2] = *g_effect_definitions.texture;
+            part[2] = *g_part_tex_l00_by_type.texture;
             part[3] = alpha == 0x40 ? 0x48 : 0x44;
         }
     }

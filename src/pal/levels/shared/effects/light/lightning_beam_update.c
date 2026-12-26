@@ -82,13 +82,13 @@ extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
 extern void transform_vector(void *, void *, void *);
 extern float FastVecDot(void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void vec_transform_or_copy(void *, void *);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *moby_get_private_value_0(char *);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern int CollLine(void *, void *, int, void *, void *);
 
 void lightning_l00_beam_update_pal(char *moby)
@@ -196,8 +196,8 @@ void lightning_l00_beam_update_pal(char *moby)
         FastVecCross(m[2], m[1], m[0]);
         r = g_lightning_spark_radius_start + (g_lightning_spark_radius_end - g_lightning_spark_radius_start) * t;
         ang = math_wrap_angle_to_pi(g_lightning_spin_angle + g_lightning_beam_segment_angle * IntToFloat(i));
-        spark_local[1] = r * math_fast_sin_or_cos_b(ang);
-        spark_local[2] = r * math_fast_sin_or_cos_a(ang);
+        spark_local[1] = r * FastSin(ang);
+        spark_local[2] = r * FastCos(ang);
         transform_vector(&g_lightning_ribbon_inner_points[i], spark_local, m);
         spark_local[2] = -spark_local[2];
         transform_vector(&g_lightning_ribbon_outer_points[i], spark_local, m);
@@ -246,7 +246,7 @@ void lightning_l00_beam_update_pal(char *moby)
         if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
         }
     }
-    if (math_fast_float_d(&g_lightning_spark_cooldown)) {
+    if (fast_dec_word_timer(&g_lightning_spark_cooldown)) {
         g_lightning_spark_cooldown = ((s32)(g_lightning_beam_flag_value) * 5 + 2) / 6;
         for (k = 0; k < 3; k++) {
             if (g_lightning_spark_active[k] == 0) {
@@ -265,7 +265,7 @@ void lightning_l00_beam_update_pal(char *moby)
     {
     for (kk = 0; kk < 3; kk++) {
         if (g_lightning_spark_active[kk] != 0) {
-            if (math_fast_float_d(&g_lightning_spark_timers[kk]) != 0) {
+            if (fast_dec_word_timer(&g_lightning_spark_timers[kk]) != 0) {
                 g_lightning_spark_active[kk] = 0;
             } else {
                 float step, u, rem, inv;

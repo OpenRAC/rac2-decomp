@@ -71,7 +71,7 @@ extern s32 hero_l00_set_move_state(int, int);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_float_timer(void *);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int get_ammo(int);
 extern void hud_add_moby_marker(void *, float, unsigned int, void *, int, float, int, float, int);
@@ -80,7 +80,7 @@ extern float *moby_get_private_value_0(Moby *);
 extern int moby_is_in_special_class_range(Moby *);
 extern float fast_vec_dist(void *, void *);
 extern float math_fabs(float);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int PlayMobySound(int, int, void *);
 extern void snd_stop_voice(int);
 extern void ref_L00_0040F6A0_00(void (*)(Moby *), Moby *);
@@ -90,7 +90,7 @@ extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
-extern void *part_spawn_burst(void *, void *, int, int, unsigned int, int, float, float, float, float, float);
+extern void *part_spawn_cloud(void *, void *, int, int, unsigned int, int, float, float, float, float, float);
 extern int weapon_get_charge_grade(Moby *);
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void SpawnOrientedParticleBursts(Moby *, int);
@@ -163,7 +163,7 @@ void megarocket_cannon_update(Moby *moby)
         FastVecScale(&origin, HERO->ptr[0x2290 / 4] + 0xE0, 0.75f);
         FastVecAdd(&origin, &HERO->q[0x80 / 16], &origin);
     }
-    vec_fast_helper_b(&vars->cooldown);
+    fast_dec_float_timer(&vars->cooldown);
     if (moby->animation == moby->nextAnimation && (moby->flags & 2))
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     candidate = moby_get_or_find_target(&origin, &direction, spread, spread, 75.0f, spread, spread, 1);
@@ -175,7 +175,7 @@ void megarocket_cannon_update(Moby *moby)
             vars->target = 0;
             vars->candidateTimer = 5;
         } else if (candidate != vars->target) {
-            if (math_fast_float_d(&vars->lockTimer)) {
+            if (fast_dec_word_timer(&vars->lockTimer)) {
                 vars->target = 0;
                 vars->candidateTimer = 5;
             }
@@ -189,7 +189,7 @@ void megarocket_cannon_update(Moby *moby)
             HERO->ptr[0xBF8 / 4] = (char *)candidate;
         }
     } else if (candidate == vars->candidate) {
-        if (math_fast_float_d(&vars->candidateTimer)) {
+        if (fast_dec_word_timer(&vars->candidateTimer)) {
             float *health;
             vars->target = candidate;
             vars->lockTimer = 5;
@@ -207,7 +207,7 @@ void megarocket_cannon_update(Moby *moby)
 
     ready = 1;
     if (HERO->i[0x2294 / 4] == 0x1D) {
-        if (!math_fast_float_d(&HERO->i[0x2534 / 4]))
+        if (!fast_dec_word_timer(&HERO->i[0x2534 / 4]))
             ready = 0;
     } else {
         HERO->i[0x2534 / 4] = 0x28;
@@ -235,7 +235,7 @@ void megarocket_cannon_update(Moby *moby)
             spark.f[0] = nozzle.f[0] + math_random_signed_float_range(0.0f, 0.1f);
             spark.f[1] = nozzle.f[1] + math_random_signed_float_range(0.0f, 0.1f);
             spark.f[2] = nozzle.f[2] + math_random_signed_float_range(0.0f, 0.1f);
-            part_spawn_burst(&spark, &work, 15, 0x7F, 0x7F7F7F, life, size, 500.0f, 1.0f, 0.0f, 0.0f);
+            part_spawn_cloud(&spark, &work, 15, 0x7F, 0x7F7F7F, life, size, 500.0f, 1.0f, 0.0f, 0.0f);
         }
     } else {
         if (vars->chargeSound != -1) {
@@ -316,7 +316,7 @@ void megarocket_cannon_update(Moby *moby)
         }
     }
 
-    if (vars->beam >= 0 && math_fast_float_d(&vars->beamTimer))
+    if (vars->beam >= 0 && fast_dec_word_timer(&vars->beamTimer))
         sequenced_child_spawn(moby, &nozzle);
     light_flash_update(moby, &nozzle);
 }

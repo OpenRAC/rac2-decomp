@@ -3,7 +3,7 @@ typedef int Quad __attribute__((mode(TI)));
 typedef float Vec[4] __attribute__((aligned(16)));
 extern float level_get_water_height(void);
 extern void STUB_printf(const char *, ...);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, int, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -12,7 +12,7 @@ extern float FastVecDot(void *, void *);
 extern float FastVecLength(void *);
 extern float vec_distance_xy(void *, void *);
 extern float math_fabs(float);
-extern void vec_fast_divide_helper(void *, void *, float);
+extern void clamp_vector_length(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
 extern float math_approach_with_velocity(float *position, float target, float *velocity, float acceleration, float damping, float limit, int direction);
 extern void mat_transform_offset_two_matrices(void *, void *, void *, void *, void *);
@@ -22,7 +22,7 @@ extern void math_update_wrapped_angle_offset(void *, void *, void *, float, floa
 extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
 extern float FastAddRotations(float, float);
 extern void platform_sink_when_hit(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 extern u8 *g_moby_l01_table __attribute__((sda));
 typedef struct {
@@ -82,7 +82,7 @@ void UpdateFloatingPlatform(u8 *moby)
             if(*(int *)(vars+0xC0)==-1) {
                 STUB_printf(g_str_swing_debug_format,*(s16 *)(moby+0xAA),*(s16 *)(moby+0xB2));
                 *(int *)(vars+0xC8)=0;
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 return;
             }
             *(u8 **)(vars+0xC8)=g_moby_l01_table+(*(int *)(vars+0xC0)<<8);
@@ -137,7 +137,7 @@ void UpdateFloatingPlatform(u8 *moby)
                     if(falloff>1.0f) falloff=1.0f;
                     else if(falloff<0.0f) falloff=0.0f;
                     vec_scale_to_length(delta,delta,dist*falloff);
-                    vec_fast_divide_helper(delta,delta,g_swing_pull_time_b*(1.0f/60.0f));
+                    clamp_vector_length(delta,delta,g_swing_pull_time_b*(1.0f/60.0f));
                     anchorDistance=vec_distance_xy(*(u8 **)(vars+0xC8)+0x10,anchor);
                     FastVecSub(prevRot,moby+0x10,anchor);
                     d=FastVecLength(prevRot)-anchorDistance;
@@ -153,7 +153,7 @@ void UpdateFloatingPlatform(u8 *moby)
         fieldD8=(float *)(vars+0xD8);
         FastVecScale(delta,delta,g_swing_pull_scale);
         fieldDC=(float *)(vars+0xDC); fieldD0=(float *)(vars+0xD0);
-        vec_fast_divide_helper(delta,delta,g_swing_pull_time_a*(1.0f/60.0f));
+        clamp_vector_length(delta,delta,g_swing_pull_time_a*(1.0f/60.0f));
         fieldD4=(float *)(vars+0xD4);
         FastVecAdd(moby+0x10,moby+0x10,delta);
         limit=vec_distance_xy(moby+0x10,*(u8 **)(vars+0xC8)+0x10);
@@ -174,7 +174,7 @@ void UpdateFloatingPlatform(u8 *moby)
                 if(falloff>1.0f) falloff=1.0f;
                 else if(falloff<0.0f) falloff=0.0f;
                 vec_scale_to_length(delta,delta,dist*falloff);
-                vec_fast_divide_helper(delta,delta,g_swing_push_time*(1.0f/60.0f));
+                clamp_vector_length(delta,delta,g_swing_push_time*(1.0f/60.0f));
                 if(limit<dist2) {
                     float radius;
                     FastVecSub(cursor+0x10,cursor+0x10,delta);
@@ -213,7 +213,7 @@ void UpdateFloatingPlatform(u8 *moby)
     }
     case 2:
         if(height-g_swing_sink_height_limit<*(float *)(moby+0x18)) *(float *)(moby+0x18)-=g_swing_sink_speed*(1.0f/60.0f);
-        if(math_fast_float_d(vars+0xC4)) moby_set_state(moby,3,-1);
+        if(fast_dec_word_timer(vars+0xC4)) moby_set_state(moby,3,-1);
         break;
     case 3:
         if(*(float *)(moby+0x18)<height) {

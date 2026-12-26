@@ -4,7 +4,7 @@
 /* func_PAL_L03_003C8BE8, the PAL copy of func_L03_003C4BD8: the same C, with the timers scaled
    to 50 Hz. */
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern float math_random_signed_float_range(float, float);
 
@@ -28,7 +28,7 @@ void bot_update_head_tilt_pal(unsigned char *object) {
     float yaw;
     int flag;
 
-    if (math_fast_float_d(state + 0x384) != 0) {
+    if (fast_dec_word_timer(state + 0x384) != 0) {
         if (object[0x95] == 2) {
             *(float *)(state + 0x388) = math_random_signed_float_range(5.0f, 60.0f) * 0.017453294f;
             *(float *)(state + 0x38C) = math_random_float_range(-20.0f, 0.0f) * 0.017453294f;

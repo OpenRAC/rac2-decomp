@@ -29,7 +29,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 extern void FastVecScale(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern void FillQuadPacket(void *, int, unsigned int, void *, void *, int);
 extern void *memset(void *, int, unsigned int);
@@ -67,7 +67,7 @@ void gfx_draw_pulsing_glow_strip(char *object) {
     FastVecSub(&direction, g_camera_l13_position, object + 0x10);
     vec_transform_by_object_or_given(object, (char *)&direction, (char *)&direction, 0);
     if (direction.f[0] < 0.0f) FastVecScale(transform, transform, -1.0f);
-    amount = math_fast_sin_or_cos_b(*(float *)(private + 0x20)) * 0.5f + 0.5f;
+    amount = FastSin(*(float *)(private + 0x20)) * 0.5f + 0.5f;
     main_color = FastTweenColor(g_glow_strip_color_table, D_L13_001B1A90_1[1], amount);
     trim_color = FastTweenColor(D_L13_001B1A90_1[2], D_L13_001B1A90_1[3], amount);
     fade_a = *(float *)(private + 4);

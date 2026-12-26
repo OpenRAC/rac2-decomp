@@ -23,13 +23,13 @@ extern void *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, fl
 extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_spark_burst_3(void *, int, int);
 extern void moby_set_state(void *, int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void StepAngleTowardTarget(void *, int, float, float);
 extern float ApproachValue(void *, float, float);
 extern float FastAddRotations(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Advances the trail, resolves a collision, then settles and fades the object. */
 void trail_l03_projectile_update(char *moby)
@@ -65,13 +65,13 @@ void trail_l03_projectile_update(char *moby)
             moby_set_state(moby, 1, -1);
         }
         *(TI128 *)(moby + 0x10) = *(TI128 *)(nextPosition);
-        if (math_fast_float_d(vars + 0x30)) moby_mark_spawned(moby);
+        if (fast_dec_word_timer(vars + 0x30)) DeleteMoby(moby);
         break;
     }
     case 1: {
         void *rotation = moby + 0xf4;
         float value;
-        value = mat_fast_helper_a(vec_length_xy(vars + 0x10), *(float *)(vars + 0x18));
+        value = fast_arc_tan(vec_length_xy(vars + 0x10), *(float *)(vars + 0x18));
         StepAngleTowardTarget(rotation, 0, value, 0.104719773f);
         *(TI128 *)(moby + 0x10) = *(TI128 *)(vars + 0x20);
         vec_scale_to_length(nextPosition, moby + 0xc0, -*(float *)(vars + 0x34));
@@ -87,11 +87,11 @@ void trail_l03_projectile_update(char *moby)
         break;
     }
     case 2:
-        if (math_fast_float_d(vars + 0x30)) goto finish;
+        if (fast_dec_word_timer(vars + 0x30)) goto finish;
         break;
     }
     return;
 finish:
-    if (*(u8 *)(moby + 0x23) < 4) moby_mark_spawned(moby);
+    if (*(u8 *)(moby + 0x23) < 4) DeleteMoby(moby);
     else *(u8 *)(moby + 0x23)-=4;
 }

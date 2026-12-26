@@ -22,7 +22,7 @@ typedef struct Hero {
 } Hero;
 extern Hero g_hero_state_aim_view;
 extern float func_00283248_1(float, float), FastDiffRots(float, float);
-extern float fast_subtract_rotations(float, float), math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float);
+extern float fast_subtract_rotations(float, float), FastSin(float), FastCos(float);
 extern void FastVecSub(char *, char *, char *);
 extern float FastVecDot(char *, char *), FastVecLength(char *);
 extern void FastVecScale(char *, char *, float);
@@ -89,8 +89,8 @@ run:
         pitch = *(float *)(params + 0x2C);
         if (math_fabs(pitch)==1.5707964897155762f) *(float *)(params + 0x40) = 0.0f;
         else {
-            tangent = math_fast_sin_or_cos_b(pitch);
-            tangent/=math_fast_sin_or_cos_a(pitch);
+            tangent = FastSin(pitch);
+            tangent/=FastCos(pitch);
             *(float *)(params + 0x40) = *(float *)(params + 0x3C) - *(float *)(params + 0x38)*tangent;
         }
         camera_position = g_follow_camera_object;

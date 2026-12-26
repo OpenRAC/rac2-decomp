@@ -101,10 +101,10 @@ extern int snd_play_from_class_bank(int, int, char *, int);
 extern int PlayMobySound(int, int, char *);
 extern char *SelectBestEligibleTarget(char *, int, int, float, float, float, float);
 extern int CollLine(void *, void *, int, char *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern int FloatToInt(float);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern void start_equipped_item_animation_pal(void);
 
 /* Field views retain the measured resident layout without asserting its extent. */
@@ -244,7 +244,7 @@ clearPending:
                     g_hero_state.target = 0;
                 } else {
                     char *aim_target = g_hero_state.target;
-                    angle = mat_fast_helper_a(g_hero_state.position[0] - *(float *)(aim_target + 0x10),
+                    angle = fast_arc_tan(g_hero_state.position[0] - *(float *)(aim_target + 0x10),
                                           g_hero_state.position[1] - *(float *)(aim_target + 0x14));
                     g_hero_state.targetAngle = fast_subtract_rotations(*(float *)(g_hero_state.target + 0xF8), angle);
                 }
@@ -299,7 +299,7 @@ complete:
         if (g_action_flag && g_menu_choice_table[1] == 0x36 &&
             g_hero_state.action != 0x1D && g_hero_state.action != 1 &&
             !(g_hero_state.flags & 0xFFFFFFFF00000000UL)) {
-            math_fast_float_d(&g_hero_action_timer);
+            fast_dec_word_timer(&g_hero_action_timer);
             if (g_hero_action_timer &&
                 (g_hero_state.motion < 2 || g_hero_state.motion == 12 || ((g_hero_state.motion == 2 || g_hero_state.motion == 4) && g_hero_state.platformMode)) &&
                 (g_pad_state.buttons.both & 0x800000008UL) == 0x800000008UL)

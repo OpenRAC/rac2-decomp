@@ -27,7 +27,7 @@ extern int PlayMobySound(int, int, void *);
 extern float vec_distance_xy(void *, void *);
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 
 typedef struct {
@@ -81,7 +81,7 @@ void floor_l09_switch_update(TriggerObject *obj)
     case 1:
         /* Pulse the colour: the angle advances 6 degrees per update. */
         s->angle = FastAddRotations(s->angle, 0.10471977f);
-        shade = FloatToInt((math_fast_sin_or_cos_b(s->angle) * 4.0f - 3.0f) * 128.0f);
+        shade = FloatToInt((FastSin(s->angle) * 4.0f - 3.0f) * 128.0f);
         if (shade > 128) shade = 128;
         else if (shade < 32) shade = 32;
         green = (shade << 8) | (int)0x80000000;

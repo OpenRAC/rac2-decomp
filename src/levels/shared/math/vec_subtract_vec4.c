@@ -9,7 +9,7 @@ struct RouteNode {
     unsigned char unused[18];
 };
 extern char *g_route_polygons[];
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern int path_find_route_node_containing_point(void *, struct RouteNode *, int, int *);
 extern float moby_clamp_heading_to_gap(void *, void *, void *, float, float);
@@ -42,8 +42,8 @@ float math_random_curved_scale(float scale)
 
 extern float math_random_curved_scale(float scale);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float x);
-extern float math_fast_sin_or_cos_b(float x);
+extern float FastCos(float x);
+extern float FastSin(float x);
 extern void vec_clear_128(void *target);
 
 /* Makes a flat offset of random length that points in a random direction. */
@@ -52,8 +52,8 @@ void math_random_planar_offset(float *outVec, float radius) {
     float length = math_random_curved_scale(radius);
 
     vec_clear_128(outVec);
-    outVec[0] = math_fast_sin_or_cos_a(angle) * length;
-    outVec[1] = math_fast_sin_or_cos_b(angle) * length;
+    outVec[0] = FastCos(angle) * length;
+    outVec[1] = FastSin(angle) * length;
 }
 
 extern unsigned int g_entity_group_lists[];
@@ -166,7 +166,7 @@ int moby_count_group_side_from_object(void *object, void *other) {
 extern void euler_to_matrix(float *matrix, float *quat);
 extern void matrix_from_basis_rows(void *dst, void *src);
 extern void FastVecSub(float *out, const float *a, const float *b);
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 
 /* Counts the group members on each side of the line toward the target and returns the difference. */
 int moby_count_group_side_toward_target(void *object, float *target, int index) {
@@ -186,7 +186,7 @@ int moby_count_group_side_toward_target(void *object, float *target, int index) 
     best = 0.0f;
     count = 0;
     vec_clear_128(quat);
-    quat[2] = mat_fast_helper_a(target[0] - *(float *)((char *)object + 0x10),
+    quat[2] = fast_arc_tan(target[0] - *(float *)((char *)object + 0x10),
                                    target[1] - *(float *)((char *)object + 0x14));
     euler_to_matrix(mat, quat);
     matrix_from_basis_rows(mat, mat);
@@ -214,7 +214,7 @@ int ComputeRegionRouteHeading(float *position, float *target, float *heading, st
     int layer;
     char *path;
     float angle;
-    *heading = mat_fast_helper_a(target[0] - position[0], target[1] - position[1]);
+    *heading = fast_arc_tan(target[0] - position[0], target[1] - position[1]);
     if (override != 0.0f)
         *heading = FastAddRotations(override, *heading);
     if (!path_find_route_node_containing_point(position, nodes, count, sourceNode))
@@ -276,7 +276,7 @@ int ComputeRegionRouteHeading(float *position, float *target, float *heading, st
 extern void vec_scale_to_length(float *out, const float *in, float s);
 extern void FastVecAdd(void *a0, void *a1, void *a2);
 extern void FastVecSub(float *out, const float *a, const float *b);
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 extern float math_fabs(float t);
 extern float fast_subtract_rotations(float a, float b);
 extern float FastAddRotations(float a, float b);
@@ -300,8 +300,8 @@ float moby_clamp_heading_to_gap(void *gapStart, void *gapEnd, void *position, fl
     FastVecAdd(leftPoint, gapStart, gapDir);
     FastVecSub(rightPoint, (float *)gapEnd, gapDir);
 
-    start = mat_fast_helper_a(leftPoint[0] - *(float *)position, leftPoint[1] - *(float *)((char *)position + 4));
-    half = fast_subtract_rotations(mat_fast_helper_a(rightPoint[0] - *(float *)position,
+    start = fast_arc_tan(leftPoint[0] - *(float *)position, leftPoint[1] - *(float *)((char *)position + 4));
+    half = fast_subtract_rotations(fast_arc_tan(rightPoint[0] - *(float *)position,
                                        rightPoint[1] - *(float *)((char *)position + 4)), start) * 0.5f;
     mid = FastAddRotations(half, start);
     angle = fast_subtract_rotations(angle, mid);
@@ -397,7 +397,7 @@ int moby_check_target_point_from_offset(char *object, void *target) {
 }
 
 extern int g_tether_lock_active __attribute__((sda));
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 extern int moby_start_effect_from_entry(char *a0, float f12);
 extern void *moby_get_vars_word_18(char *a0);
 extern float moby_aim_at_target(char *a0, void *a1, char *a2, int a3);
@@ -410,7 +410,7 @@ int moby_check_move_target_reachable(char *moby, char *offset) {
     float heading_error;
 
     if (g_tether_lock_active == 0)
-        return moby_start_effect_from_entry(moby, mat_fast_helper_a(*(float *)(offset), *(float *)(offset + 4)));
+        return moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)(offset), *(float *)(offset + 4)));
 
     controller = moby_get_vars_word_18(moby);
     if (controller == 0)
@@ -521,7 +521,7 @@ void moby_l02_steer_toward_target(char *object, char *data, void *target, TI128 
 
 /* func_L02_00333218 is defined in L02_00333218.c. */
 
-extern void cam_compute_view_direction(char *a0, char *a1, int a2);
+extern void gravity_get_up_direction(char *a0, char *a1, int a2);
 extern void FastVecAdd(void *a0, void *a1, void *a2);
 extern int CollLine(char *a0, char *a1, int mode, char *self, int flag);
 extern float gravity_get_center_distance(char *p);
@@ -537,7 +537,7 @@ void coll_probe_ground_ahead(char *moby, char *controller) {
     char *hit_position;
     char *hit_info;
 
-    cam_compute_view_direction(moby + 0x10, (char *)up_direction, 1);
+    gravity_get_up_direction(moby + 0x10, (char *)up_direction, 1);
     vec_scale_to_length(line_start, up_direction, *(float *)(controller + 8) + 0.1f);
     vec_scale_to_length(line_end, up_direction, -*(float *)(controller + 0xC) - 0.1f);
     FastVecAdd((char *)line_start, (char *)line_start, moby + 0x10);
@@ -767,7 +767,7 @@ void lamp_draw_all_glows(void *controller) {
 }
 
 extern void scale_vector(void *buf, void *value, float scale);
-extern int math_fast_helper_a(void *buf, float value);
+extern int fast_bsphere_check(void *buf, float value);
 extern void DrawOrientedQuadsAtPoints(void *a0, void *a1, int a2, unsigned int a3,
                               float f12, float f13, float f14, int t0, int t1);
 extern char *g_level_string_table[];
@@ -796,7 +796,7 @@ void lamp_draw_group_glows_a(unsigned char *controller) {
         if (entity[0x31] != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (math_fast_helper_a(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
                 (*(unsigned short *)(entity + 0x34) & 1) == 0 && *(short *)(entity + 0xAA) == 0x9B0 /* moby class 2480 */ &&
                 entity[0x20] == 1) {
                 if (animate != 0) {
@@ -835,7 +835,7 @@ void scenery_ship_draw_group_glows(unsigned char *controller) {
         if (entity[0x31] != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (math_fast_helper_a(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
                 !(*(unsigned short *)(entity + 0x34) & 1) && *(short *)(entity + 0xAA) == MOBY_CLASS_SCENERY_SHIP &&
                 entity[0x20] == 1) {
                 if (animate != 0) {
@@ -872,7 +872,7 @@ void lamp_draw_group_glows_b(unsigned char *controller) {
         if (entity[0x31] != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (math_fast_helper_a(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
                 !(*(unsigned short *)(entity + 0x34) & 1) && *(short *)(entity + 0xAA) == 0xB15 /* moby class 2837 */ &&
                 entity[0x20] == 1) {
                 if (animate != 0) {
@@ -910,7 +910,7 @@ void lamp_draw_group_glows_c(unsigned char *controller) {
         if (entity[0x31] != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (math_fast_helper_a(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
                 (*(unsigned short *)(entity + 0x34) & 1) == 0 && *(short *)(entity + 0xAA) == 0x134B /* moby class 4939 */ &&
                 entity[0x20] == 1) {
                 if (animate != 0) {
@@ -947,7 +947,7 @@ void part_draw_group_glows_a(unsigned char *controller) {
         if (entity[0x31] != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (math_fast_helper_a(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
                 !(*(unsigned short *)(entity + 0x34) & 1) && *(short *)(entity + 0xAA) == 0x127D /* moby class 4733 */ &&
                 entity[0x20] == 1) {
                 *(float *)(vars + 0x1C) -= 0.1f;
@@ -981,7 +981,7 @@ void part_draw_group_glows_b(unsigned char *controller) {
         if (entity[0x31] != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (math_fast_helper_a(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
                 !(*(unsigned short *)(entity + 0x34) & 1) && *(short *)(entity + 0xAA) == 0x128B /* moby class 4747 */ &&
                 entity[0x20] == 1) {
                 *(float *)(vars + 0x1C) -= 0.1f;
@@ -1017,7 +1017,7 @@ void part_draw_group_glows_double(unsigned char *controller) {
         if (entity[0x31] != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (math_fast_helper_a(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
                 (*(unsigned short *)(entity + 0x34) & 1) == 0 && *(short *)(entity + 0xAA) == 0x1290 /* moby class 4752 */ &&
                 entity[0x20] == 1) {
                 *(float *)(vars + 0x1C) -= 0.1f;
@@ -1056,7 +1056,7 @@ void part_draw_group_glows_c(unsigned char *controller) {
         if (entity[0x31] != 0) {
             scale_vector(bounds, entity, 0.0009765625f);
             bounds[3] *= 1.1f;
-            if (math_fast_helper_a(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
+            if (fast_bsphere_check(bounds, (float)*(int *)(vars + 0x98)) != -1 &&
                 (*(unsigned short *)(entity + 0x34) & 1) == 0 && *(short *)(entity + 0xAA) == 0x1340 /* moby class 4928 */ &&
                 entity[0x20] == 1) {
                 if (animate != 0) {
@@ -1136,7 +1136,7 @@ void nanotech_crate_init(char *moby) {
 /* func_L02_003A8770 is defined in L02_002B5F50-quad.c. */
 
 extern void part_kill(void *p);
-extern void moby_mark_spawned(void *e);
+extern void DeleteMoby(void *e);
 extern void *g_retiring_moby __attribute__((sda));
 
 /* Release the eight slots behind the entity, then retire it. */
@@ -1155,7 +1155,7 @@ void moby_release_slots_retire(char *moby) {
     if (g_retiring_moby == moby)
         moby[0x20] = 4;
     else
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
 }
 
 

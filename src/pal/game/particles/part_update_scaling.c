@@ -37,7 +37,7 @@ void part_update_scaling_pal(char *part)
 
 
 extern void part_kill(char *);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern void vec_transform_or_copy(char *, char *);
 
 /* Moves a particle with a transform, grows it with a step value and fades its alpha out over the last 5 frames, removing it when its timer runs out. */
@@ -46,7 +46,7 @@ void part_update_moving_fade_out_pal(u8 *part)
     u8 *part_ptr = part;
     u8 *data = part + 0x20;
 
-    if (math_fast_float_d((char *)data) != 0) {
+    if (fast_dec_word_timer((char *)data) != 0) {
         part_kill((char *)part_ptr);
         return;
     }

@@ -94,7 +94,7 @@ extern HeldMatrixBuffers g_item_matrix_buffers[];
 extern int hero_slot_item_id(int);
 extern int get_ammo(int);
 extern float ApproachValue(float *, float, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern void euler_rotation_basis(void *, void *);
 extern void vec_clear_128(void *);
@@ -170,7 +170,7 @@ void update_hero_held_items_and_orientation_pal(void)
             float *target = poseOwner->lookTarget;
             if (target != 0) {
                 poseOwner->pose.q = poseOwner->rotation.q;
-                poseOwner->pose.f[2] = mat_fast_helper_a(target[4] - poseOwner->position[0],
+                poseOwner->pose.f[2] = fast_arc_tan(target[4] - poseOwner->position[0],
                                                      target[5] - poseOwner->position[1]);
                 poseOwner->pose.f[1] = -poseOwner->railPitch;
             } else {

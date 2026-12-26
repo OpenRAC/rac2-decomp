@@ -22,8 +22,8 @@ void FastVecSub(void *,void *,void *);
 void FastVecScale(void *,void *,float);
 void vec_scale_to_length(void *,void *,float);
 void FastVecCross(void *,void *,void *);
-float math_fast_sin_or_cos_b(float);
-float math_fast_sin_or_cos_a(float);
+float FastSin(float);
+float FastCos(float);
 void UpdateViewContext(void);
 s32 hero_l00_set_move_state_pal(int,int);
 int Spline_AdvanceByDistance(void *,void *,int *,float *,float,int);
@@ -101,8 +101,8 @@ void cam_path_update_cinematic_pal(char *moby) {
             *(short *)(motion + 0x14) = 3;
             g_hero_scalar_transition_value = 1.0f;
             x = k->vals[8] * 0.5f;
-            aa = math_fast_sin_or_cos_b(x);
-            bb = math_fast_sin_or_cos_a(x); g_fast_math_ratio = aa / bb;
+            aa = FastSin(x);
+            bb = FastCos(x); g_fast_math_ratio = aa / bb;
             UpdateViewContext();
             *(unsigned char *)(cam_def + 0x39) = 1;
             cam_set_transition_frames(12.0f);
@@ -177,8 +177,8 @@ void cam_path_update_cinematic_pal(char *moby) {
                 }
                 r = math_cosine_blend(keys->vals[i], keys->vals[i + 1], sum / total);
                 m = r * 0.00872664712369442f;
-                aa = math_fast_sin_or_cos_b(m);
-                bb = math_fast_sin_or_cos_a(m); cam = g_hud_float_params; *(float *)(cam + 0xB0) = aa / bb;
+                aa = FastSin(m);
+                bb = FastCos(m); cam = g_hud_float_params; *(float *)(cam + 0xB0) = aa / bb;
                 UpdateViewContext();
             }
             i++;

@@ -3,7 +3,7 @@
 #include "common.h"
 typedef int Quad __attribute__((mode(TI)));
 extern void *moby_get_vars_word_18(unsigned int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_start_effect_from_entry(int, float);
 extern void coll_find_ground_below_object(void *, void *, float);
 extern float moby_get_anim_value(char *);
@@ -21,7 +21,7 @@ int hero_adjust_jump_speed_to_target_pal(unsigned char *object, float lower, flo
         return 0;
     *(int *)(control + 0xbc) = g_frame_l07_counter;
     if (!(*(int *)(control + 0x38) & 0x10))
-        moby_start_effect_from_entry((int)object, mat_fast_helper_a(*(float *)(control + 0xa0), *(float *)(control + 0xa4)));
+        moby_start_effect_from_entry((int)object, fast_arc_tan(*(float *)(control + 0xa0), *(float *)(control + 0xa4)));
     coll_find_ground_below_object(object, control, 64.0f);
     current = moby_get_anim_value((char *)object);
     if (object[0x42] == object[0x43] && lower <= current && current <= upper) {

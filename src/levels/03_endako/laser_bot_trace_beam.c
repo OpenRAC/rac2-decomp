@@ -14,7 +14,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void QueueMobyImpact(void *, void *);
 extern void laser_bot_emit_beam_particles(u8 *, Vector *, Vector *, int);
 
@@ -40,7 +40,7 @@ void laser_bot_trace_beam(u8 *self) {
         if (CollLine(&from, &to, 0, self, hit)) {
             u8 *direction = g_collision_direction;
             u8 *ctx = direction - 0x40;
-            if (mat_fast_helper_a(vec_length_xy(direction), *(float *)(ctx + 0x48)) > 1.396263599395752f)
+            if (fast_arc_tan(vec_length_xy(direction), *(float *)(ctx + 0x48)) > 1.396263599395752f)
                 enabled = 1;
             qcopy(&to, direction - 0x20);
             if (*(u8 **)(ctx + 0x18)) {

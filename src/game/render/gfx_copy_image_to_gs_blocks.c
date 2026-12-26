@@ -5,7 +5,7 @@ extern int g_facing_use_axis_point __attribute__((sda));
 extern float g_facing_axis_point[];
 extern int g_facing_use_hero_anchor __attribute__((sda));
 extern void vec_scale_to_length(float *, float *, float);
-extern void vec_copy_helper_a(float *);
+extern void set_vector_unit_z(float *);
 
 /* lot10: privately byte-gated bodies. */
 extern s32 func_00126470(u8 *, s32, s32, s32, s32, s32, s32, s32);
@@ -310,7 +310,7 @@ void moby_get_facing_direction(void *object, float *destination)
         FastVecSub(destination, (float *)(state + 0xB0), object);
         vec_scale_to_length(destination, destination, sign);
     } else {
-        vec_copy_helper_a(destination);
+        set_vector_unit_z(destination);
     }
 }
 
@@ -353,7 +353,7 @@ extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecScale(float *, float *, float);
 extern void FastVecSub(float *, float *, float *);
 extern void FastVecAdd(float *, float *, float *);
-extern void vec_fast_normalize(float *, float *, float *);
+extern void reflect_vector(float *, float *, float *);
 extern float FastVecDot(float *, float *);
 extern int coll_test_point(float, float *, int, void *);
 extern int CollLine(void *, void *, int, void *, int);
@@ -413,7 +413,7 @@ int CollideSweptSphere(SweptSphere *sphere)
             (sphere->moby && *(short *)(*(char **)(sphere->moby + 0x24) + 0x46) == 5 &&
              sphere->slideOnCreatures)) {
             velocity = sphere->velocity;
-            vec_fast_normalize(velocity, velocity, sphere->normal);
+            reflect_vector(velocity, velocity, sphere->normal);
             result++;
             dot = FastVecDot(velocity, sphere->normal);
             FastVecScale(along, sphere->normal, dot);
@@ -504,7 +504,7 @@ void game_noop(void)
 }
 
 extern void moby_init_instance(void *, int);
-extern void mem_clear(unsigned int *, unsigned int, int);
+extern void FastMemSet(unsigned int *, unsigned int, int);
 extern void func_002A0F48(void *);
 extern char *g_private_data_moby_base __attribute__((sda));
 extern char *g_private_data_pool __attribute__((sda));
@@ -515,7 +515,7 @@ void moby_init_with_private_data(char *object, int kind)
     moby_init_instance(object, kind);
     data = g_private_data_pool + (((int)object - (int)g_private_data_moby_base) >> 8) * 128;
     *(char **)(object + 0x68) = data;
-    mem_clear((unsigned int *)data, 0, 128);
+    FastMemSet((unsigned int *)data, 0, 128);
     if ((*(unsigned short *)(object + 0x34) & 4) == 0)
         func_002A0F48(object);
 }
@@ -767,7 +767,7 @@ typedef struct {
     int limit;
 } NearestMobyList;
 
-extern float vec_fast_helper_c(char *origin, char *point);
+extern float vec_dist_squared(char *origin, char *point);
 
 /* The origin the distance helper is given.  The retail materialises it as
    `lui $s5,0x19` + `addiu $a0,$s5,-0x6160`, so it is the word at 0x190000 taken 0x6160
@@ -792,7 +792,7 @@ void moby_sort_entries_by_distance(void *table_ptr) {
     for (i = 0; i < 64; i++) {
         if (state->row0[i] != 0) {
             state->row1[i] = 0;
-            distances[i] = vec_fast_helper_c((char *)g_data_block_base - 0x6160, (char *)(state->row0[i] + 0x10));
+            distances[i] = vec_dist_squared((char *)g_data_block_base - 0x6160, (char *)(state->row0[i] + 0x10));
             calls++;
         }
         if (calls == state->count) {

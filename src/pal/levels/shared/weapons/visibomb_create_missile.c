@@ -32,11 +32,11 @@ extern float FastVecLength(void *);
 extern void level_save_and_dim_lighting(void *), func_002A0F48(void *);
 extern char *cam_follow_create(void *);
 extern int hero_l00_set_move_state_pal(int a0, int a1);
-extern void mem_clear(void *, int, int), AttachManipulator(u8 *, u32, u8 *);
+extern void FastMemSet(void *, int, int), AttachManipulator(u8 *, u32, u8 *);
 extern char *tether_create_fin_piece(char *);
 extern void hero_copy_field_to_moby(u8 *);
 extern int PlayMobySound(int, int, char *), CollLine(void *, void *, int, void *, int), ForceClaimNotice(int, int, int);
-extern void cam_compute_view_direction(char *, char *, int), FastVecCross(void *, void *, void *), vec_scale_to_length(void *, void *, float);
+extern void gravity_get_up_direction(char *, char *, int), FastVecCross(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern int part_alloc_effect_slot(void *, int, float, float, float);
 /* Creates the active tether actor and its attachments, inheriting the hero's support frame. */
 char *visibomb_create_missile_pal(char *owner, char *position, float yaw, float pitch) {
@@ -82,8 +82,8 @@ char *visibomb_create_missile_pal(char *owner, char *position, float yaw, float 
             state->attachment = attachment;
             hero_l00_set_move_state_pal(28, 1);
         }
-        mem_clear(state->matrix24, 0, 64);
-        mem_clear(state->matrix28, 0, 64);
+        FastMemSet(state->matrix24, 0, 64);
+        FastMemSet(state->matrix28, 0, 64);
         AttachManipulator((u8 *)actor, 0, state->matrix24);
         AttachManipulator((u8 *)actor, 1, state->matrix28);
         {
@@ -105,7 +105,7 @@ char *visibomb_create_missile_pal(char *owner, char *position, float yaw, float 
         if (g_hero_locked_flag) {
             *(u16 *)(actor + 0x34) |= 0x100;
             qcopy(actor + 0xC0, g_hero_state.axis);
-            cam_compute_view_direction(actor + 0x10, actor + 0xE0, 1);
+            gravity_get_up_direction(actor + 0x10, actor + 0xE0, 1);
             FastVecCross(side, actor + 0xC0, actor + 0xE0);
             vec_scale_to_length(actor + 0xD0, side, 1.0f);
             FastVecCross(actor + 0xE0, actor + 0xD0, actor + 0xC0);

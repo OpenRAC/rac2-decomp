@@ -17,7 +17,7 @@ extern Globals g_hero_state;
 extern char g_effect_color_table[] __attribute__((sda));
 extern float g_yeedil_grab_turn_scale SDATA(D_L20_001B2124);
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float FastAddRotations(float, float);
 extern float vec_distance_xy(void *, void *);
@@ -43,10 +43,10 @@ int yeedil_boss_update_grab(char *obj) {
     float angle;
     float rate;
 
-    angle = mat_fast_helper_a(g_hero_state.pos[0] - *(float *)(obj + 0x10),
+    angle = fast_arc_tan(g_hero_state.pos[0] - *(float *)(obj + 0x10),
                           g_hero_state.pos[1] - *(float *)(obj + 0x14));
     if (FastDiffRots(*(float *)(obj + 0xF8), angle) < 1.57079637f) {
-        angle = mat_fast_helper_a(g_hero_state.pos[0] - *(float *)(obj + 0x10),
+        angle = fast_arc_tan(g_hero_state.pos[0] - *(float *)(obj + 0x10),
                               g_hero_state.pos[1] - *(float *)(obj + 0x14));
         moby_start_effect_from_entry(obj, angle);
     }

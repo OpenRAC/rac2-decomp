@@ -53,7 +53,7 @@ extern float g_ground_l01_height;
 extern void lerp_vector(void *, void *, void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern void euler_rotation_basis(void *, void *);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern void vec_clamp_length(void *, float);
@@ -190,7 +190,7 @@ void pushable_moby_update_pal(char *moby, MotionState *state, int path, float he
         if (state->gain != 0) {
             gain = state->gain;
         }
-        vec_fast_normalize_helper(&delta, &delta, gain);
+        vec_set_length_xy(&delta, &delta, gain);
         FastVecAdd(&delta, &delta, &motionHero.position);
         vec_scale_to_length(&turn, &motionHero.motion, gain);
         FastVecAdd(&turn, &turn, &motionHero.position);
@@ -258,7 +258,7 @@ void pushable_moby_update_pal(char *moby, MotionState *state, int path, float he
         qcopy(&delta, moby + 0x10);
         delta.v[2] += 0.25f;
         euler_rotation_basis(matrix, &turn);
-        vec_fast_normalize_helper(&start, state, radius);
+        vec_set_length_xy(&start, state, radius);
         for (i = 0; i < 8; i++) {
             matrix_mul_vec3(&start, &start, matrix);
             FastVecAdd(&samples[i], moby + 0x10, &start);

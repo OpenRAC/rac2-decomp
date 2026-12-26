@@ -16,8 +16,8 @@ typedef float f32;
 
 extern f32 g_water_ripple_offset_x __attribute__((sda));
 extern f32 g_water_ripple_offset_y;
-extern u8 g_hero_l04_state[];
-extern u8 g_tether_zero_vec[];
+extern u8 g_camera_l04_state[];
+extern u8 g_camera_l04_position[];
 
 extern s32 func_310060(f32 *vec, f32 angle);
 extern f32 func_30EF70(f32 *vec, void *mat);
@@ -45,7 +45,7 @@ void water_update_ripple_patches(u8 *moby) {
         return;
     offset = i * 0x1190;
     for (; i < *(s32 *)(moby + 0x4); i++, offset += 0x1190) {
-        table = g_hero_l04_state;
+        table = g_camera_l04_state;
         nearby = 1;
         *(f32 *)((u8 *)(offset + *(s32 *)(moby + 0x8)) + 0x8) =
             *(f32 *)(*(u32 *)(moby + 0x28) + 0x18);
@@ -54,7 +54,7 @@ void water_update_ripple_patches(u8 *moby) {
         pos[2] = *(f32 *)((u8 *)(offset + *(s32 *)(moby + 0x8)) + 0x8);
         pos[3] = 22.6f;
         if (func_310060(pos, 71.5f) == -1 ||
-            func_30EF70(pos, g_tether_zero_vec) > 71.5f)
+            func_30EF70(pos, g_camera_l04_position) > 71.5f)
             nearby = 0;
         *(f32 *)((u8 *)(offset + *(s32 *)(moby + 0x8)) + 0x4C) =
             1.0f - func_30FF88(*(s16 *)(vars + 0x16)) / func_30FF88(60);

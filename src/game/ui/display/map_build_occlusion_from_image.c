@@ -24,7 +24,7 @@
  */
 #include "common.h"
 
-extern void mem_clear(void *p, s32 c, s32 n);
+extern void FastMemSet(void *p, s32 c, s32 n);
 extern u8 *g_occlusion_source_image;
 extern s32 g_nibble_weights_table[];
 
@@ -47,7 +47,7 @@ void map_build_occlusion_from_image(u8 *occlusion_out)
     *(Tab32 *)nibble_weights = *(Tab32 *)g_nibble_weights_table;
     for (row = 0; row < 0x200; row++) {
         if (row % 4 == 0) {
-            mem_clear(row_sums, 0, 0x200);
+            FastMemSet(row_sums, 0, 0x200);
         }
         for (col = 0; col < 128; col += 2) {
             u8 packed = *src++;

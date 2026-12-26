@@ -11,7 +11,7 @@ extern float g_spider_bot_timer_rate __attribute__((sda)), g_ground_probe_distan
 extern int g_spider_bot_moby __attribute__((sda)), g_spider_bot_state_value __attribute__((sda));
 extern int g_game_l00_mode __attribute__((sda));
 extern int g_bolt_counter_base[] MACRO_ADDR;
-extern int g_game_mode[], g_pad_held_flags[];
+extern int g_hero_current_state[], g_pad_held_flags[];
 extern char *g_active_tether_object[] MACRO_ADDR;
 extern char *g_follow_camera_object[];
 extern char g_hero_l00_velocity[], g_collision_result[];
@@ -140,7 +140,7 @@ void spider_l00_bot_update_pal(char *object)
     case 2: {
         object[0x20] = 3;
         ref_L00_003DD6A8_21(2, 0, object);
-        if (g_game_mode[0] != 28 || g_game_l00_mode == 2) {
+        if (g_hero_current_state[0] != 28 || g_game_l00_mode == 2) {
             ref_L00_003DD6A8_11();
             object[0x20] = 9;
             *(int *)(data + 0x20) = 0;
@@ -161,7 +161,7 @@ void spider_l00_bot_update_pal(char *object)
             object[0x20] = 9;
             *(int *)(data + 0x20) = 8;
         }
-        if (g_game_mode[0] != 28 || g_game_l00_mode == 2) {
+        if (g_hero_current_state[0] != 28 || g_game_l00_mode == 2) {
             ref_L00_003DD6A8_11();
             object[0x20] = 9;
             *(int *)(data + 0x20) = 0;
@@ -224,7 +224,7 @@ void spider_l00_bot_update_pal(char *object)
             ref_L00_003DD6A8_21(1, 0, object);
             object[0x20] = 6;
             *(unsigned short *)(object + 0x34) |= 0x41;
-            if (g_game_mode[0] != 28 || g_game_l00_mode == 2) {
+            if (g_hero_current_state[0] != 28 || g_game_l00_mode == 2) {
                 ref_L00_003DD6A8_11();
                 *(int *)(data + 0x20) = 0;
             } else *(int *)(data + 0x20) = ((s32)g_spider_bot_state_value * 5 + 2) / 6;
@@ -243,7 +243,7 @@ void spider_l00_bot_update_pal(char *object)
         break;
     }
     case 8: {
-        if (g_game_mode[0] == 28) ref_L00_003DD6A8_18(0, 1);
+        if (g_hero_current_state[0] == 28) ref_L00_003DD6A8_18(0, 1);
         if (*(short *)(g_follow_camera_object[0] + 0x86) == 27) ref_L00_003DD6A8_11();
         g_spider_bot_moby = 0;
         ref_L00_003DD6A8_10(0, 0);

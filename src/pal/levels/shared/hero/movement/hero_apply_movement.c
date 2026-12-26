@@ -41,7 +41,7 @@ extern float cam_get_view_space_height(char *);
 extern void cam_set_view_space_vector_length(char *,char *,float);
 extern void cam_set_view_space_height(Quad *,Quad *,float);
 extern float vec_length_xy(void *);
-extern void vec_fast_normalize_helper(void *,void *,float);
+extern void vec_set_length_xy(void *,void *,float);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
@@ -73,7 +73,7 @@ void hero_apply_movement_pal(void)
         }
     } else if (g_hero_state.field229c==15) {
         if (g_hero_state.field1f0==0 && vec_length_xy(V(0xF0))>g_hero_state.field264-0.02f)
-            vec_fast_normalize_helper(V(0xF0),V(0xF0),g_hero_state.field264-0.02f);
+            vec_set_length_xy(V(0xF0),V(0xF0),g_hero_state.field264-0.02f);
     } else {
         if (g_hero_state.field229c==13) goto moved;
         if (g_hero_state.field229c==14) goto moved;

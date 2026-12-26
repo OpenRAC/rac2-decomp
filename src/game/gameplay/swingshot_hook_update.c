@@ -67,7 +67,7 @@ typedef struct {
 extern unsigned char g_swingshot_peer_flag;
 extern int D_L00_002A27F0[];
 extern void anim_start_blended(void *, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void func_002A10E8(void *);
 
 /* Updates the Swingshot hook. It copies the Swingshot's state into matching animations and removes itself when the Swingshot is gone. */
@@ -120,7 +120,7 @@ c2:
     if (!(hook[0x60] & 2))
         goto finish;
 destroy:
-    moby_mark_spawned(hook);
+    DeleteMoby(hook);
     return;
 c3:
     if (hook[0x60] & 2) {
@@ -164,7 +164,7 @@ extern void moby_carry_with_surface(char *, char *);
 extern int cam_moby_update(unsigned char *);
 extern int math_random_int_below(int);
 extern void moby_set_state(unsigned char *, unsigned char, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Waits to be hit or set off at random, then fades out and removes itself. */
 void moby_fade_out_update(unsigned char *moby)
@@ -182,7 +182,7 @@ void moby_fade_out_update(unsigned char *moby)
     case 1:
         cam_moby_update(moby);
         if (moby[0x23] < 2)
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         else
             moby[0x23] -= 2;
         break;
@@ -221,7 +221,7 @@ void moby_carry_with_surface(char *moby, char *surface_moby)
  * ground_attached_update (OpenRAC/rac1-decomp, GPL-3.0); RAC2 adds class 0x200 and drops iCC.
  * The group==255 path passes the uninitialized member slot, as retail and RAC1 do. */
 extern int math_random_int_below(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void FastVecAdd(void *,void *,void *);
 typedef struct SupportMoby SupportMoby;
 typedef struct SupportVars SupportVars;
@@ -280,7 +280,7 @@ extern char *moby_get_private_value_2(void *);
 extern int moby_get_attachment_rotation_angles(void *,void *,void *,void *,void *,void *);
 extern int GetFirstMobyInGroup(void *,int,int,int);
 extern int GetNextMobyInGroup(void *,void *,int,int);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern float fast_vec_dist(void *,void *);
 /* Settles a crate or similar moby onto whatever is below it: the ground, another crate of its
    group or a moving surface. With a group it handles every member, restacking them and advancing
@@ -307,7 +307,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
             moby->rotation[2] = FastAddRotations(moby->rotation[2], 1.5707964897155762f);
         }
         if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != 0xFF && g_slot_play_counters[moby->mission] < vars->death_count) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         old_flags = vars->flags;
@@ -348,7 +348,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
                 moby->rotation[2] = FastAddRotations(moby->rotation[2], 1.5707964897155762f);
             }
             if ((moby->oclass == MOBY_CLASS_NANOTECH_CRATE || moby->oclass == MOBY_CLASS_PURPLE_NANOTECH_CRATE) && moby->mission != 0xFF && g_slot_play_counters[moby->mission] < vars->death_count) {
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
             } else {
                 member_flags = vars->flags;
                 vars->model = moby->model;
@@ -383,7 +383,7 @@ void GroundAttachedUpdate(SupportMoby *moby) {
                         if (moby_is_in_special_class_range(moby) != 0) {
                             vars->above = moby;
                         } else {
-                            math_trap_always();
+                            raise_kernel_trap();
                             vars->above = 0;
                         }
                     } else {
@@ -598,11 +598,11 @@ void AllocEffectSlot(void *owner, char *target, int duration)
 }
 
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void lerp_vector(void *, void *, void *, float);
 extern float IntToFloat(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* Advances the owner's effect slots. p is set only after the owner test, in the block of the
  * origin copy: there p + 0x20 is not anticipatable, so gcse leaves the last call's own address
@@ -634,12 +634,12 @@ void UpdateEffectSlots(void *owner)
             effect->angle2[1] = FastAddRotations(effect->angle2[1], effect->speed2[1] * 50.0f);
             effect->angle2[2] = FastAddRotations(effect->angle2[2], effect->speed2[2] * 50.0f);
         }
-        effect->offset[0] = math_fast_sin_or_cos_a(effect->angle[0]) * effect->amplitude[0];
-        effect->offset[1] = math_fast_sin_or_cos_b(effect->angle[1]) * effect->amplitude[1];
-        effect->offset[2] = -math_fast_sin_or_cos_b(effect->angle[2]) * effect->amplitude[2];
-        effect->rotation[0] = math_fast_sin_or_cos_a(effect->angle2[0]) * effect->amplitude2[0];
-        effect->rotation[1] = math_fast_sin_or_cos_b(effect->angle2[1]) * effect->amplitude2[1];
-        effect->rotation[2] = -math_fast_sin_or_cos_b(effect->angle2[2]) * effect->amplitude2[2];
+        effect->offset[0] = FastCos(effect->angle[0]) * effect->amplitude[0];
+        effect->offset[1] = FastSin(effect->angle[1]) * effect->amplitude[1];
+        effect->offset[2] = -FastSin(effect->angle[2]) * effect->amplitude[2];
+        effect->rotation[0] = FastCos(effect->angle2[0]) * effect->amplitude2[0];
+        effect->rotation[1] = FastSin(effect->angle2[1]) * effect->amplitude2[1];
+        effect->rotation[2] = -FastSin(effect->angle2[2]) * effect->amplitude2[2];
         if (effect->object) {
             pvars = moby_get_private_value_0(effect->object);
             if (pvars) {
@@ -653,9 +653,9 @@ void UpdateEffectSlots(void *owner)
             time_left_fraction /= IntToFloat(effect->duration);
             lerp_vector(effect->position, effect->origin, effect->position, 1.0f - time_left_fraction);
         }
-        if (math_fast_float_d(&effect->timer)) {
+        if (fast_dec_word_timer(&effect->timer)) {
             if (!effect->expired) effect->expired = 1;
-            if (math_fast_float_d(&effect->fade)) effect->owner = 0;
+            if (fast_dec_word_timer(&effect->fade)) effect->owner = 0;
         }
     }
 }

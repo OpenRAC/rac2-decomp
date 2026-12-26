@@ -10,8 +10,8 @@ extern float IntToFloat(int);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void vec_scale_to_length(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float math_wrap_angle_to_pi(float);
 extern float math_random_signed_float_range(float, float);
 extern int math_random_int_below(int);
@@ -66,8 +66,8 @@ void UpdateBeamLinkStrips(void *object, int slot)
         float angleStep = (360.0f / (IntToFloat(6) * 0.5f)) * 0.017453294f;
         for (i = 0; i < 6; i++) {
             float t = IntToFloat(i);
-            float y = math_fast_sin_or_cos_b(t / IntToFloat(5) * 3.1415927f) * -0.09f + 0.1f;
-            y *= math_fast_sin_or_cos_b(math_wrap_angle_to_pi(g_beam_slot_angle_x[slot] + t * angleStep));
+            float y = FastSin(t / IntToFloat(5) * 3.1415927f) * -0.09f + 0.1f;
+            y *= FastSin(math_wrap_angle_to_pi(g_beam_slot_angle_x[slot] + t * angleStep));
             g_beam_strip_buffers[first][i].f[1] = 0;
             g_beam_strip_buffers[first][i].f[3] = 1;
             g_beam_strip_buffers[first][i].f[2] = y;
@@ -79,13 +79,13 @@ void UpdateBeamLinkStrips(void *object, int slot)
         float t = IntToFloat(i);
         float x = math_wrap_angle_to_pi(g_beam_slot_angle_y[slot] + t * 0.99483776f);
         float z = math_wrap_angle_to_pi(g_beam_slot_angle_z[slot] + t * 0.20943999f);
-        float y = math_fast_sin_or_cos_b(z) * 0.2f;
-        z = math_fast_sin_or_cos_b(x);
+        float y = FastSin(z) * 0.2f;
+        z = FastSin(x);
         {
             float noise = math_random_signed_float_range(0, 0.2f);
             (g_beam_strip_buffers[second] + i)->f[2] = (g_beam_strip_buffers[first][i].f[2] + y * z) + noise;
         }
-        (g_beam_strip_buffers[second] + i)->f[1] = math_fast_sin_or_cos_a(x) * 0.1f;
+        (g_beam_strip_buffers[second] + i)->f[1] = FastCos(x) * 0.1f;
         (g_beam_strip_buffers[second] + i)->f[3] = 1;
         (g_beam_strip_buffers[second] + i)->f[0] = step * t;
     }

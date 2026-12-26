@@ -2,7 +2,7 @@
 
 extern void menu_set_state_word_three(void);
 extern float square_root(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int math_ping_pong_blend_values(int, int, int, int, int);
 extern int snd_play_from_global_bank(int, int, void *);
 extern void menu_advance_state_in_mode_seven(void);
@@ -38,7 +38,7 @@ void UpdateRadialMenuSelection(Selector *object)
         x /= magnitude;
         y /= magnitude;
     }
-    angle = mat_fast_helper_a(x, y);
+    angle = fast_arc_tan(x, y);
     if ((object->state >> 24) == 0 && g_weapon_wheel_slot_state) {
         if (g_pad_state.pressed & 0xF000) goto reset_selection;
         if (magnitude < 0.5f) goto reset_selection;

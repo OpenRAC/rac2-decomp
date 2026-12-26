@@ -1,5 +1,6 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -14,7 +15,7 @@ extern float g_sparkle_l16_speed_min __attribute__((sda));
 extern float g_sparkle_l16_speed_max[] __attribute__((sda));
 extern int g_sparkle_lifetime_min __attribute__((sda));
 extern int g_sparkle_lifetime_max[] __attribute__((sda));
-extern int g_sparkle_field_a __attribute__((sda)); /* its colour */
+extern int g_sparkle_l16_color __attribute__((sda));
 extern int g_sparkle_field_b[] __attribute__((sda)); /* the colour of its other end (assumed) */
 extern Triangle g_sparkle_triangle; /* as the moby sees it */
 extern char g_particle_template[] __attribute__((sda)); /* the velocity */
@@ -65,7 +66,7 @@ void part_spawn_sparkle_in_triangle(Moby *moby)
     FastVecAdd(position, position, moby_position);
     particle = part_spawn_trail_2(position, g_particle_template, life, gravity);
     if (particle != 0) {
-        particle->color = g_sparkle_field_a;
+        particle->color = g_sparkle_l16_color;
         *(s32 *)&particle->size = g_sparkle_field_b[0];
     }
 }

@@ -7,7 +7,7 @@ extern void yeedil_boss_init_group(char *);
 extern void yeedil_boss_disable_hazards(char *,int);
 extern void moby_set_state(char *,int,int);
 extern void anim_start_blended(char *,int,int,int);
-extern char *part_find_owned_effect_slot(char *,int,int);
+extern char *moby_get_hit(char *,int,int);
 extern float moby_update_aim_target_strength(char *,char *);
 extern f32 ApproachValue(char *,float,float);
 extern int req_push_queue(char *,int);
@@ -52,11 +52,11 @@ void yeedil_boss_init_damage(char *moby) {
  if (*(u8 *)(moby+0x95)==6) return;
  *(float *)(moby+0x2C)=*(float *)(*(char **)(moby+0x24)+0x24)*g_yeedil_boss_scale;
  *(float *)(pvars+0x30)=g_yeedil_boss_init_value;
- other=part_find_owned_effect_slot(moby,0x10000,0);
+ other=moby_get_hit(moby,0x10000,0);
  if(other && (other=*(char **)(other+0x20))) {
   switch (*(short *)(other+0xAA)) { case 0x5DE: case 0x3A6: case MOBY_CLASS_MEGACORP_TROOPER_LEGS: *(u8 *)(moby+0xA8)=255; }
  }
- damage=moby_update_aim_target_strength(moby,part_find_owned_effect_slot(moby,0x10000,0));
+ damage=moby_update_aim_target_strength(moby,moby_get_hit(moby,0x10000,0));
  ApproachValue(pvars+0x20,0.0f,damage); *(u8 *)(moby+0xA8)=255;
  health=*(float *)(pvars+0x20);
  if(health<=0.0f || *(u8 *)(pvars+0x2E)==2) {

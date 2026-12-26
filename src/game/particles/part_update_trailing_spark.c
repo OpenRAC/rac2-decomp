@@ -1,10 +1,11 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/trailing_spark.h"
 #include "vector_math.h"
 
 typedef int Quad __attribute__((mode(TI)));
 
-extern int moby_forward_two_values_and_amount(int from, int to, float amount);
+extern int color_tween(int from, int to, float amount);
 extern void *part_spawn_trailing_spark(void *position, void *velocity, int color, int color_end, int life,
                                        int has_trail, float size);
 extern int g_game_time __attribute__((sda));
@@ -26,7 +27,7 @@ void part_update_trailing_spark(Particle *particle)
     }
     inverse_life = 1.0f / IntToFloat(spark->life);
     particle->size = IntToFloat(particle->timer) * spark->size * inverse_life;
-    particle->color = moby_forward_two_values_and_amount(spark->color_end, spark->color_start,
+    particle->color = color_tween(spark->color_end, spark->color_start,
                                                          IntToFloat(particle->timer) * inverse_life);
     FastVecAdd(particle->position, particle->position, spark->velocity);
     spark->velocity[2] -= 0.001f;

@@ -112,7 +112,7 @@ extern void req_mark_queued_in_flag_table(void *);
 extern int cutscene_map_id_to_index(int);
 extern void music_Pause(int);
 extern s16 snd_pump_music_and_disc_read_pal(int);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void subtitle_clear_state(void);
 extern unsigned int stub_empty_8(int, int);
 extern void stub_empty_3(void);
@@ -139,18 +139,18 @@ void cutscene_start_pal(int cutscene_id)
         return;
     music_Pause(0);
     snd_pump_music_and_disc_read_pal(0);
-    mem_clear(&g_scene_playback_state, 0, 0x1D0);
-    mem_clear(g_cutscene_scratch_d, 0, 0x40);
-    mem_clear(g_cutscene_scratch_a, 0, 0x40);
-    mem_clear(g_cutscene_scratch_state, 0, 0x40);
-    mem_clear(g_cutscene_scratch_state + 0x40, 0, 0x40);
-    mem_clear(g_cutscene_scratch_b, 0, 0x40);
-    mem_clear(g_cutscene_scratch_c, 0, 0x40);
+    FastMemSet(&g_scene_playback_state, 0, 0x1D0);
+    FastMemSet(g_cutscene_scratch_d, 0, 0x40);
+    FastMemSet(g_cutscene_scratch_a, 0, 0x40);
+    FastMemSet(g_cutscene_scratch_state, 0, 0x40);
+    FastMemSet(g_cutscene_scratch_state + 0x40, 0, 0x40);
+    FastMemSet(g_cutscene_scratch_b, 0, 0x40);
+    FastMemSet(g_cutscene_scratch_c, 0, 0x40);
     entry_ptr = g_cutscene_buffer;
     for (i = 0; i < 7; i++) {
         char *entry = entry_ptr;
         entry_ptr += 0x40;
-        mem_clear(entry, 0, 0x40);
+        FastMemSet(entry, 0, 0x40);
     }
     g_cutscene_camera_scale = 1.0f;
     g_scene_playback_state.id = index;
@@ -221,7 +221,7 @@ extern void FadeToBlack(int);
 extern void cam_set_transition_frames(float);
 extern void game_reset_frame_counters(void);
 extern void UpdateViewContext(void);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void stub_empty_9(int);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern float math_fabs(float);
@@ -259,7 +259,7 @@ void cutscene_end_pal(void)
         if (scene_moby) {
             scene_moby->parts->n--;
             scene_moby->parts->slots[scene_moby->parts->n] = 0;
-            moby_mark_spawned(scene_moby);
+            DeleteMoby(scene_moby);
         }
     }
     for (moby_ptr = g_moby_pool_end; (unsigned char)moby_ptr[0x20] != 255; moby_ptr += 0x100) {

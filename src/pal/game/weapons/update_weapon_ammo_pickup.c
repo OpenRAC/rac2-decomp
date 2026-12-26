@@ -73,7 +73,7 @@ extern void vec_store_helper(void *);
 extern void vec_clear_128(void *);
 extern int cam_moby_update_pal(void *);
 extern float fast_vec_dist(void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_fabs(float);
 extern float vec_distance_xy(void *, void *);
 extern float gravity_get_center_distance(void *);
@@ -88,12 +88,12 @@ extern f32 ApproachValue(void *, float, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float FastVecLength(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void FastVecCross(void *, void *, void *);
 extern void vec_set_direction_with_complement(void *, void *, float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
-extern int vec_fast_helper_d(void *, void *);
+extern int spheres_intersect(void *, void *);
 typedef int PickupVectorBits __attribute__((mode(TI)));
 
 /* Award ammo on collection, then move and rotate the pickup into the hero. */
@@ -130,7 +130,7 @@ void UpdateWeaponAmmoPickup_pal(PickupObject *object)
             changed = 1;
         allow = 1;
         if (data->f5C || changed) {
-            if (math_fast_float_d(&data->f7C)) {
+            if (fast_dec_word_timer(&data->f7C)) {
                 if (math_fabs(object->pos[2] - HERO->pos[2]) > HERO->pickup_height ||
                     vec_distance_xy(object->pos, HERO->pos) > HERO->pickup_radius)
                     allow = 0;
@@ -194,7 +194,7 @@ void UpdateWeaponAmmoPickup_pal(PickupObject *object)
         if (time < 25.0f)
             ApproachValue(&object->lifetime, 0.0f, object->def->fade_rate * (0.04f));
         if (object->lifetime == 0.0f || time <= 1.0f) {
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         vec_scale_to_length(data, delta, speed);
@@ -212,7 +212,7 @@ void UpdateWeaponAmmoPickup_pal(PickupObject *object)
         break;
     }
 
-    if (object->state == 1 && vec_fast_helper_d(object, g_hero_moby)) {
+    if (object->state == 1 && spheres_intersect(object, g_hero_moby)) {
         if (object->alpha > 36)
             object->alpha -= 4;
         else

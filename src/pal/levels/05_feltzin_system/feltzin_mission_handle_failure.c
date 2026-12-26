@@ -3,7 +3,7 @@
 
 typedef signed int s32;
 typedef unsigned char u8;
-extern s32 math_fast_float_d(u8 *a0);
+extern s32 fast_dec_word_timer(u8 *a0);
 extern void FadeToBlack(s32 a0);
 extern char *GetLocalizedString(s32 a0);
 extern int level_l00_call_module_handler_with_arg_9_pal(s32 a0, s32 a1);
@@ -17,7 +17,7 @@ void feltzin_mission_handle_failure_pal(u8 *actor, s32 mission)
 {
     u8 *state = *(u8 **)(actor + 0x68);
 
-    if (math_fast_float_d(state + 0x48) == 0) {
+    if (fast_dec_word_timer(state + 0x48) == 0) {
         if (mission == 1)
             level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0x10E1), -1);
         else if (mission == 3)
@@ -61,7 +61,7 @@ void feltzin_mission_two_update_pal(u8 *actor)
     s32 index;
     s32 found;
 
-    math_fast_float_d(g_feltzin_timer);
+    fast_dec_word_timer(g_feltzin_timer);
     if (g_feltzin_challenge_active == 0) {
         ((FeltzinState *)g_feltzin_challenge_state)->reset = 0;
         *(s32 *)g_feltzin_timer = 0x1770;
@@ -95,6 +95,6 @@ void feltzin_mission_two_update_pal(u8 *actor)
         feltzin_mission_reward_update_pal(actor, 1);
         return;
     }
-    if (math_fast_float_d(state + 0x44) != 0)
+    if (fast_dec_word_timer(state + 0x44) != 0)
         feltzin_mission_handle_failure_pal(actor, 1);
 }

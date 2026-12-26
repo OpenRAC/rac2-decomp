@@ -18,7 +18,7 @@ extern int cam_is_mode_active(void);
 extern void table_reset_working_values(void);
 extern void level_clear_object_records(void);
 extern void ship_save_transform_state(void);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Resets the mission's shared counters and removes its two temporary objects. */
 void mission_reset_counters(void) {
@@ -45,6 +45,6 @@ void mission_reset_counters(void) {
     table_reset_working_values();
     level_clear_object_records();
     ship_save_transform_state();
-    if (g_gate_first) { moby_mark_spawned(g_gate_first); g_gate_first = 0; }
-    if (g_gate_second) { moby_mark_spawned(g_gate_second); g_gate_second = 0; }
+    if (g_gate_first) { DeleteMoby(g_gate_first); g_gate_first = 0; }
+    if (g_gate_second) { DeleteMoby(g_gate_second); g_gate_second = 0; }
 }

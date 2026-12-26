@@ -19,7 +19,7 @@ extern Ring *g_glow_ring_entries[] __attribute__((sda));
 extern float IntToFloat(int);
 extern void vec_scale_to_length(void *, void *, float);
 extern int math_random_int_range(int, int);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern int FloatToInt(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void gfx_draw_two_strip_beam(void *, void *, int, int, int, int, float, float, float);
@@ -42,7 +42,7 @@ void glow_ring_emit_beams(char *object)
         e->angle = 6.2831855f - IntToFloat(e->step) * 6.2831855f / IntToFloat(e->steps - 1);
         vec_scale_to_length(v, e, e->scale);
         k = IntToFloat(math_random_int_range(0x30, 0x50));
-        n = FloatToInt(math_fast_sin_or_cos_a(e->angle - 3.1415927f) * (k * 0.5f) + k * 0.5f);
+        n = FloatToInt(FastCos(e->angle - 3.1415927f) * (k * 0.5f) + k * 0.5f);
         vars = *(char **)(object + 0x68);
         FastVecAdd(v, v, object + 0x10);
         gfx_draw_two_strip_beam(object + 0x10, v, 0x800000, n, 0x2F, 2, *(float *)(vars + 0x18) * 0.25f, 0.0f,

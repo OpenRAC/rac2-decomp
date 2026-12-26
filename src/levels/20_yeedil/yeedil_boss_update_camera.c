@@ -18,7 +18,7 @@ extern float g_yeedil_camera_aim_offset __attribute__((sda));
 extern void follow_camera_set_distance(int, float, float);
 extern void follow_camera_set_height(float, float);
 extern void cam_set_aim_offset_target(int, float, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
@@ -48,11 +48,11 @@ void yeedil_boss_update_camera(char *moby)
         cursor = st;
         p = (float *)(st + 0x160);
     }
-    angle_to_hero = mat_fast_helper_a(*(float *)(moby + 0x10) - g_hero_state.pos[0],
+    angle_to_hero = fast_arc_tan(*(float *)(moby + 0x10) - g_hero_state.pos[0],
                       *(float *)(moby + 0x14) - g_hero_state.pos[1]);
     heading_x = p[0];
     cursor += 0x1C0;
-    hero_heading = mat_fast_helper_a(heading_x, p[1]);
+    hero_heading = fast_arc_tan(heading_x, p[1]);
     hero_heading = FastAddRotations(hero_heading, 3.1415927f);
     angle_diff = fast_subtract_rotations(angle_to_hero, hero_heading);
     math_approach_target_with_direction_mode((char *)&angle_diff, 0.0f,

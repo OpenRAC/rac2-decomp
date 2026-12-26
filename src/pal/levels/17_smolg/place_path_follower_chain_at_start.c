@@ -5,14 +5,14 @@ typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern char *g_path_l17_table[];
 extern int g_flash_frame_counter[] __attribute__((sda));
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void func_PAL_002A0F68(void *);
 extern void func_002A0F48(void *);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 typedef struct {
     int count;                   
     u8 pad04[0x10 - 0x04];
@@ -65,7 +65,7 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
         return 0;
     path = (ChainPath *)g_path_l17_table[vars->path];
     start.q = path->points[0].q;
-    angle = mat_fast_helper_a(path->points[1].f[0] - path->points[0].f[0],
+    angle = fast_arc_tan(path->points[1].f[0] - path->points[0].f[0],
                           path->points[1].f[1] - path->points[0].f[1]);
     moby->position.q = start.q;
     qzero_nc(&moby->rotation);
@@ -74,8 +74,8 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
     vars->pitch_speed = 0;
 
     /* The leader's rear hitch. */
-    rear.f[0] = math_fast_sin_or_cos_a(angle) * -vars->half_length;
-    rear.f[1] = math_fast_sin_or_cos_b(angle) * -vars->half_length;
+    rear.f[0] = FastCos(angle) * -vars->half_length;
+    rear.f[1] = FastSin(angle) * -vars->half_length;
     rear.f[2] = 0;
     FastVecAdd(&rear, &rear, &moby->position);
 
@@ -85,16 +85,16 @@ int PlacePathFollowerChainAtStart_pal(ChainMoby *moby)
         link_vars = link->vars;
 
         /* Leave the gap behind the rear hitch, then centre the link behind that. */
-        hitch.f[0] = math_fast_sin_or_cos_a(angle) * -vars->gap;
-        hitch.f[1] = math_fast_sin_or_cos_b(angle) * -vars->gap;
+        hitch.f[0] = FastCos(angle) * -vars->gap;
+        hitch.f[1] = FastSin(angle) * -vars->gap;
         hitch.f[2] = 0;
         FastVecAdd(&hitch, &hitch, &rear);
-        back.f[0] = math_fast_sin_or_cos_a(angle) * -link_vars->half_length;
-        back.f[1] = math_fast_sin_or_cos_b(angle) * -link_vars->half_length;
+        back.f[0] = FastCos(angle) * -link_vars->half_length;
+        back.f[1] = FastSin(angle) * -link_vars->half_length;
         back.f[2] = 0;
         FastVecAdd(&link->position, &back, &hitch);
         link->position.f[2] = moby->position.f[2];
-        link->rotation.f[2] = FastAddRotations(mat_fast_helper_a(hitch.f[0] - link->position.f[0],
+        link->rotation.f[2] = FastAddRotations(fast_arc_tan(hitch.f[0] - link->position.f[0],
                                                           hitch.f[1] - link->position.f[1]),
                                             1.5707965f);
         link->rotation.f[1] = 0;
@@ -121,7 +121,7 @@ extern float math_approach_target_with_direction_mode(void *, float, void *, int
 extern float func_002AAA00_pitch(void *, float, void *, float, float, float, int)
     __asm__("func_002AAA00");
 extern void FastVecSub(void *, void *, void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern void vec_scale_to_length(void *, void *, float);
 
 /* Samples the leader's path, then positions and turns each linked follower
@@ -156,10 +156,10 @@ int UpdatePathFollowerChain_pal(char *obj)
     low = 0.00062831864f;
     middle = 0.0012566373f;
     high = 0.062831864f;
-    angle = FastAddRotations(mat_fast_helper_a(target.f[0] - *(float *)(obj + 0x10),
+    angle = FastAddRotations(fast_arc_tan(target.f[0] - *(float *)(obj + 0x10),
                                       target.f[1] - *(float *)(obj + 0x14)), 1.5707965f);
     math_approach_target_with_direction_mode(heading, angle, ctx + 0x18, 0, low, middle, high);
-    angle = mat_fast_helper_a(vec_distance_xy(obj + 0x10, &target),
+    angle = fast_arc_tan(vec_distance_xy(obj + 0x10, &target),
                          target.f[2] - *(float *)(obj + 0x18));
     math_approach_target_with_direction_mode(pitch, angle, ctx + 0x14, 0, low, middle, high);
     qzero_nc(&anchor);
@@ -182,16 +182,16 @@ int UpdatePathFollowerChain_pal(char *obj)
         matrix_mul_vec3(&other, &other, next + 0xC0);
         FastVecAdd(&other, &other, next + 0x10);
         FastVecSub(&desired, &other, &anchor);
-        vec_fast_normalize_helper(&desired, &desired, *(float *)(ctx + 0x20));
+        vec_set_length_xy(&desired, &desired, *(float *)(ctx + 0x20));
         FastVecAdd(&desired, &desired, &anchor);
         desired.f[2] = anchor.f[2];
         FastVecSub(&delta, &desired, next + 0x10);
         vec_scale_to_length(&delta, &delta, FastVecLength(&delta) - *(float *)(ctx + 0x24));
         FastVecAdd(next + 0x10, &delta, next + 0x10);
-        angle = FastAddRotations(mat_fast_helper_a(desired.f[0] - *(float *)(next + 0x10),
+        angle = FastAddRotations(fast_arc_tan(desired.f[0] - *(float *)(next + 0x10),
                                           desired.f[1] - *(float *)(next + 0x14)), 1.5707965f);
         math_approach_target_with_direction_mode(next_heading, angle, next_ctx + 0x18, 0, low, middle, high);
-        angle = mat_fast_helper_a(vec_distance_xy(next + 0x10, &desired),
+        angle = fast_arc_tan(vec_distance_xy(next + 0x10, &desired),
                              desired.f[2] - *(float *)(next + 0x18));
         func_002AAA00_pitch(next_pitch, angle, next_ctx + 0x14, low, middle, high, 0);
         func_PAL_002A0F68(next);

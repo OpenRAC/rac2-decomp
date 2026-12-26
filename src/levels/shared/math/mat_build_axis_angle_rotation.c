@@ -7,8 +7,8 @@ typedef int L04Quad __attribute__((mode(TI)));
 
 extern void multiply_matrix(void *dst, void *a, void *b);
 extern void mat_get_euler_angles(f32 *src, f32 *out);
-extern f32 math_fast_sin_or_cos_a(f32 angle);
-extern f32 math_fast_sin_or_cos_b(f32 angle);
+extern f32 FastCos(f32 angle);
+extern f32 FastSin(f32 angle);
 extern void func_L03_002EFB60(void *dst, void *src, f32 scale);
 extern void level_draw_helper(void *dst, void *a, void *b);
 extern void set_identity_matrix(void *dst);
@@ -55,8 +55,8 @@ void mat_build_axis_angle_rotation(f32 angle, void *axis, void *rotation) {
     skew[15] = 0;
 
     multiply_matrix(square, skew, skew);
-    func_L03_002EFB60(cosine, square, 1.0f - math_fast_sin_or_cos_a(angle));
-    func_L03_002EFB60(sine, skew, math_fast_sin_or_cos_b(angle));
+    func_L03_002EFB60(cosine, square, 1.0f - FastCos(angle));
+    func_L03_002EFB60(sine, skew, FastSin(angle));
     level_draw_helper(sine, sine, cosine);
     set_identity_matrix(cosine);
     level_draw_helper(result, sine, cosine);

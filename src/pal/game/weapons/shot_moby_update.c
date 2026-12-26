@@ -35,13 +35,13 @@ extern void snd_stop_voice(int);
 extern void spark_update_targeted_pal(void *);
 extern void glow_ring_update_entries(void *);
 extern void table_clear_entry_flag(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void ref_L00_003CA730_00(void *, void *);
 extern int math_random_int_range(int, int);
 extern int coll_process_hit(void *, int, void *, int, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern int coll_test_point(void *, int, void *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int PlayMobySound(int, int, void *);
 extern int snd_is_voice_playing_for_owner(void *, int);
 extern int save_is_record_value(int, int);
@@ -117,7 +117,7 @@ void shot_moby_update_pal(char *self)
                 part_spawn_hit_sparks_pal(self + 0x10, 15, 0);
             }
         }
-        if (math_fast_float_d(state + 0x10)) {
+        if (fast_dec_word_timer(state + 0x10)) {
             *(unsigned char *)(self + 0x20) = 4;
             *(int *)(state + 0x10) = 134;
         }
@@ -132,7 +132,7 @@ void shot_moby_update_pal(char *self)
                 FastVecAdd(self + 0x10, temp.v, *(char **)(state + 0x38) + 0x10);
             }
         }
-        if (math_fast_float_d(state + 0x10)) {
+        if (fast_dec_word_timer(state + 0x10)) {
             *(unsigned char *)(self + 0x20) = 4;
             temp.params = g_thrown_shot_query_params;
             event.query.exclude = (QueryExclude){*(char **)(state + 0x38), 0};
@@ -189,7 +189,7 @@ void shot_moby_update_pal(char *self)
     glow_ring_update_entries(self);
     if (!save_is_record_value(*(int *)(state + 0x40), *(int *)(state + 0x3C))) {
         table_clear_entry_flag(*(int *)(state + 0x44));
-        moby_mark_spawned(self);
+        DeleteMoby(self);
     } else {
         ref_L00_003CA730_00((void *)part_spawn_spark_burst_pal, self);
     }

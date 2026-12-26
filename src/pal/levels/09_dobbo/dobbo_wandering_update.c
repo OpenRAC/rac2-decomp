@@ -12,7 +12,7 @@ extern char g_dobbo_target_point[];
 extern void dobbo_update_release_record_pal(char *);
 extern int flag_set_second_pending(char *);
 extern void moby_set_controller_speed_limits(char *, float, float, float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int math_random_int_below(int);
 extern void moby_set_state(char *, int, int);
 extern int math_random_int_range(int, int);
@@ -24,15 +24,15 @@ extern void dobbo_start_fast_move_anim_pal(char *, int);
 extern void dobbo_start_slow_move_anim_pal(char *, int);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void path_clamp_move_to_area(void *, void *, void *, int, float);
 extern int dobbo_move_toward_point_pal(char *, void *, int);
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern int moby_check_target_point_from_offset(char *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_step_at_own_position_factor_pal(char *, float);
 extern int moby_count_group_side_from_object(char *, void *, int);
 extern void moby_turn_toward_target_limited(char *);
@@ -67,7 +67,7 @@ void dobbo_wandering_update_pal(char *obj)
             FLOAT(data,0x124)=0.0096f;
             FLOAT(data,0x134)=0.5f;
         }
-        if (HALF(data,0x334)==1 && math_fast_float_d(data+0x35C)) {
+        if (HALF(data,0x334)==1 && fast_dec_word_timer(data+0x35C)) {
             if (!math_random_int_below(4)) moby_set_state(obj,9,2);
             else moby_set_state(obj,8,2);
         } else if (HALF(data,0x336)) {
@@ -94,7 +94,7 @@ void dobbo_wandering_update_pal(char *obj)
             FLOAT(data,0x134)=0.05f;
             WORD(data,0x35C)=(((int)(math_random_int_range(0,30)) * 5 + 2) / 6);
         }
-        if (HALF(data,0x334)!=1 && math_fast_float_d(data+0x35C)) {
+        if (HALF(data,0x334)!=1 && fast_dec_word_timer(data+0x35C)) {
             moby_set_state(obj,3,1);
             HALF(data,0x330)=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
         }
@@ -127,8 +127,8 @@ void dobbo_wandering_update_pal(char *obj)
         if (flag_set_first_pending(obj)) {
             dobbo_start_fast_move_anim_pal(obj,20);
             angle=math_random_angle(); speed=math_random_float_range(2.0f,5.0f);
-            FLOAT(data,0x310)=math_fast_sin_or_cos_a(angle)*speed;
-            FLOAT(data,0x314)=math_fast_sin_or_cos_b(angle)*speed;
+            FLOAT(data,0x310)=FastCos(angle)*speed;
+            FLOAT(data,0x314)=FastSin(angle)*speed;
             WORD(data,0x318)=0;
             FastVecAdd((data+0x310),(data+0x310),data+0x300);
             if (WORD(data,0x234)!=-1) {
@@ -180,8 +180,8 @@ void dobbo_wandering_update_pal(char *obj)
         if (flag_set_first_pending(obj)) {
             dobbo_start_slow_move_anim_pal(obj,20);
             angle=math_random_angle(); speed=math_random_float_range(2.0f,5.0f);
-            FLOAT(data,0x310)=math_fast_sin_or_cos_a(angle)*speed;
-            FLOAT(data,0x314)=math_fast_sin_or_cos_b(angle)*speed;
+            FLOAT(data,0x310)=FastCos(angle)*speed;
+            FLOAT(data,0x314)=FastSin(angle)*speed;
             WORD(data,0x318)=0;
             FastVecAdd((data+0x310),(data+0x310),data+0x300);
             if (WORD(data,0x234)!=-1) {
@@ -199,7 +199,7 @@ void dobbo_wandering_update_pal(char *obj)
             if (BYTE(obj,0x43)!=math_random_int_below(2)+2) anim_start_blended_pal(obj,math_random_int_below(2)+2,0,8);
         }
         target=*(char **)(data+0x200);
-        moby_step_at_own_position_factor_pal(obj,mat_fast_helper_a(FLOAT(target,0x10)-FLOAT(obj,0x10),FLOAT(target,0x14)-FLOAT(obj,0x14)));
+        moby_step_at_own_position_factor_pal(obj,fast_arc_tan(FLOAT(target,0x10)-FLOAT(obj,0x10),FLOAT(target,0x14)-FLOAT(obj,0x14)));
         flags = BYTE(obj,0x60);
         flags &= 2;
         if (flags) {
@@ -217,7 +217,7 @@ void dobbo_wandering_update_pal(char *obj)
         break;
     case 10:
         if (flag_set_first_pending(obj)) {
-            FLOAT(data,0x340)=mat_fast_helper_a(FLOAT(data,0x1F0)-FLOAT(obj,0x10),FLOAT(data,0x1F4)-FLOAT(obj,0x14));
+            FLOAT(data,0x340)=fast_arc_tan(FLOAT(data,0x1F0)-FLOAT(obj,0x10),FLOAT(data,0x1F4)-FLOAT(obj,0x14));
             if (BYTE(obj,0x43)!=8) anim_start_blended_pal(obj,8,2,8);
         }
         moby_start_effect_from_entry(obj,FLOAT(data,0x340));

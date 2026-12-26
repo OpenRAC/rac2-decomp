@@ -157,11 +157,11 @@ extern f32 fast_vec_dist(void *, void *);
 
 extern void moby_update_ground_check(MobyView *);
 
-extern Found *part_find_owned_effect_slot(MobyView *, s32, s32);
+extern Found *moby_get_hit(MobyView *, s32, s32);
 
 extern int moby_apply_damage_to_object(MobyView *, void *, s32);
 
-extern void cam_compute_view_direction(void *, void *, s32);
+extern void gravity_get_up_direction(void *, void *, s32);
 
 extern void vec_negate_and_forward(void *, void *, s32);
 
@@ -262,7 +262,7 @@ void flying_enemy_init_and_update(MobyView *moby)
         moby->f6F = 22;
     }
     {
-        Found *found = part_find_owned_effect_slot(moby, 0x30000, 1);
+        Found *found = moby_get_hit(moby, 0x30000, 1);
 
         if (found != 0 && found->info != 0 && found->info->fAA == 0x1190 /* moby class 4496 */)
             vars->f20 = 0;
@@ -270,6 +270,6 @@ void flying_enemy_init_and_update(MobyView *moby)
     if (moby->state == 2)
         vars->f178 = 0;
     moby_apply_damage_to_object(moby, vars->f140, 0);
-    cam_compute_view_direction(moby->pos, vars->f280, 0);
+    gravity_get_up_direction(moby->pos, vars->f280, 0);
     vec_negate_and_forward(moby->fC0, vars->f280, 0);
 }

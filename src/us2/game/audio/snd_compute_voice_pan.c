@@ -7,9 +7,9 @@
 extern float g_camera_l00_position[];
 
 extern void FastVecSub(void *dst, void *src, void *arg);
-extern void mat_fast_helper_c(void *dst, void *src);
+extern void invert_rotation_matrix(void *dst, void *src);
 extern void matrix_mul_vec3(void *dst, void *src, void *m);
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 extern float FastAddRotations(float a, float b);
 extern float vec_length_xy(void *p);
 extern float fast_subtract_rotations(float a, float b);
@@ -25,9 +25,9 @@ void snd_compute_voice_pan_us2(void *self, void *other)
     float r;
 
     FastVecSub(buf, other, g_camera_l00_position);
-    mat_fast_helper_c(m, (char *)g_camera_l00_position + 0x230);
+    invert_rotation_matrix(m, (char *)g_camera_l00_position + 0x230);
     matrix_mul_vec3(buf, buf, m);
-    w = -mat_fast_helper_a(buf[0], buf[1]);
+    w = -fast_arc_tan(buf[0], buf[1]);
     if (w < 0.0f)
         w += 6.283185307179586f;
     if (vec_length_xy(buf) < 2.0f) {

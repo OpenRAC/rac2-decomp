@@ -34,7 +34,7 @@ extern float g_vaporizer_strip_offset_scale __attribute__((sda));
 extern float g_vaporizer_chain_phase __attribute__((sda));
 extern int g_vaporizer_strip_inner_texture __attribute__((sda));
 extern int g_vaporizer_strip_outer_texture __attribute__((sda));
-extern int g_game_mode __attribute__((nosda));
+extern int g_hero_current_state __attribute__((nosda));
 extern StripVector g_camera_l00_position __attribute__((nosda));
 
 /* Draws inner and outer strips along the effect's 0x30-byte point records.
@@ -74,7 +74,7 @@ void RenderTwoLayerEffectStrip(char *object)
     outer.tex.uv[5] = zero;
     outer.tex.uv[4] = outer.tex.uv[6] = g_vaporizer_chain_phase + 1.0f;
     fade = (float)*(short *)(state + 0x22) * *(float *)(state + 0x24);
-    if (g_game_mode == 0x1D)
+    if (g_hero_current_state == 0x1D)
         fade *= 0.5f;
     innerA = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_inner_color_a.bytes[3]) * fade) << 24 | (D_L00_001B0958_word & 0xFFFFFF);
     innerB = (unsigned int)FloatToInt(IntToFloat(g_vaporizer_strip_inner_color_b.bytes[3]) * fade) << 24 | (D_L00_001B0960_word & 0xFFFFFF);

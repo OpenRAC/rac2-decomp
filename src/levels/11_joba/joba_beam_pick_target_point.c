@@ -2,7 +2,7 @@
 /* EE argument-bank order: owner/index/point/force in a0..a3, range/height in f12/f13. */
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 extern void FastVecSub(void *, const void *, const void *);
-extern float math_random_float_range(float, float), vec_fast_helper_c(const void *, const void *);
+extern float math_random_float_range(float, float), vec_dist_squared(const void *, const void *);
 extern void vec_add_random_offset(float *, float), vec_scale_to_length(void *, const void *, float);
 extern void FastVecAdd(void *, const void *, const void *);
 extern void *arena_get_center_point(void *);
@@ -26,7 +26,7 @@ int joba_beam_pick_target_point(char *object, float *from, float *to)
     FastVecSub(delta, to, from);
     result = 0;
     radius = g_joba_beam_target_params[0] + math_random_float_range(-g_joba_beam_target_params[1], g_joba_beam_target_params[1]);
-    if (radius * radius < vec_fast_helper_c(from, to)) {
+    if (radius * radius < vec_dist_squared(from, to)) {
         vec_add_random_offset(delta, g_joba_beam_target_params[2]);
         vec_scale_to_length(delta, delta, radius);
         FastVecAdd(to, from, delta);

@@ -45,7 +45,7 @@ typedef struct {
 } CollisionWeaponInfo;
 extern CollisionWeaponInfo g_weapon_l00_table[];
 
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -74,7 +74,7 @@ extern int StartAttachedEffect_pal(void *, int, void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int,
                          int, int, int, int, float, float);
 extern void table_clear_entry_flag(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void part_queue_ground_shadow(void *, float);
 
 /* Resolve motion and contacts, select a nearby target, and apply the object's
@@ -90,7 +90,7 @@ void bouncing_blast_projectile_update_pal(char *object)
     int contacts, contact_kind, triggered;
     float range, fade;
 
-    cam_compute_view_direction(position, (char *)&direction, 1);
+    gravity_get_up_direction(position, (char *)&direction, 1);
     vec_transform_or_copy(position, position);
     if (*(unsigned char *)(object + 0x20) == 0) {
         float sweep_radius, min_facing;
@@ -238,7 +238,7 @@ void bouncing_blast_projectile_update_pal(char *object)
             SpawnExplosion_pal(object + 0x10, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_active_tether_object,
                           blast_range, 20.0f);
             table_clear_entry_flag(*(int *)(state + 0x28));
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     }

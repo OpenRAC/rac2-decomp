@@ -5,7 +5,7 @@
 extern void moby_set_state(u8 *, int, int);
 extern int math_random_int_below(int);
 extern void anim_start_blended(char *, int, int, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern s32 flag_set_first_pending(u8 *);
 typedef int ActorVectorQuad __attribute__((mode(TI)));
 typedef union { u8 b[0x2600]; s16 h[0x1300]; s32 i[0x980]; f32 f[0x980]; ActorVectorQuad q[0x260]; } Hero;
@@ -71,11 +71,11 @@ void combat_actor_update(char *object) {
     if (*(char **)(state + 0x4B0) != 0) {
         *(ActorVectorQuad *)target = *(ActorVectorQuad *)(*(char **)(state + 0x4B0) + 0x10);
         target_object = *(char **)(state + 0x4B0);
-        heading = mat_fast_helper_a(*(float *)(target_object + 0x10) - *(float *)(object + 0x10),
+        heading = fast_arc_tan(*(float *)(target_object + 0x10) - *(float *)(object + 0x10),
                                 *(float *)(target_object + 0x14) - *(float *)(object + 0x14));
     } else {
         *(ActorVectorQuad *)target = *(ActorVectorQuad *)(g_hero_state + 0x80);
-        heading = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(float *)(object + 0x10),
+        heading = fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(float *)(object + 0x10),
                                 ((Hero *)g_hero_state)->f[0x84 / 4] - *(float *)(object + 0x14));
     }
     distance = vec_distance_xy(object + 0x10, target);
@@ -105,7 +105,7 @@ void combat_actor_update(char *object) {
                 if (*(u8 *)(object + 0x43) != 1) anim_start_blended(object, 1, 0, 10);
             } else if (*(u8 *)(object + 0x43) != 5) anim_start_blended(object, 5, 0, 10);
         }
-        angle = mat_fast_helper_a(target[0] - *(float *)(object + 0x10),
+        angle = fast_arc_tan(target[0] - *(float *)(object + 0x10),
                              target[1] - *(float *)(object + 0x14));
         angle = FastDiffRots(*(float *)(object + 0xF8), angle);
         if (angle > 2.7925272f) actor_save_state_and_switch(object);
@@ -169,7 +169,7 @@ void combat_actor_update(char *object) {
         }
         if (distance < 2.8f &&
             FastDiffRots(*(float *)(object + 0xF8),
-                          mat_fast_helper_a(target[0] - *(float *)(object + 0x10),
+                          fast_arc_tan(target[0] - *(float *)(object + 0x10),
                                         target[1] - *(float *)(object + 0x14))) < 0.38397247f) {
             moby_set_state((u8 *)object, 8, -1);
             if (*(u8 *)(object + 0x43) != 12) anim_start_blended(object, 12, 4, 3);
@@ -179,7 +179,7 @@ void combat_actor_update(char *object) {
                 moby_turn_toward_target_and_step(object, target, *(float *)(state + 0x4B4));
         } else
             moby_step_controller(object, object + 0x10, heading);
-        angle = mat_fast_helper_a(target[0] - *(float *)(object + 0x10),
+        angle = fast_arc_tan(target[0] - *(float *)(object + 0x10),
                              target[1] - *(float *)(object + 0x14));
         angle = FastDiffRots(*(float *)(object + 0xF8), angle);
         if (angle > 2.7925272f) actor_save_state_and_switch(object);

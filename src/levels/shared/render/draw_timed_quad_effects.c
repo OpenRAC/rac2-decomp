@@ -44,7 +44,7 @@ typedef struct {
 
 extern Ring g_ring_table[10];
 /* These vectors are outside small data even in this unit's G64 profile. */
-extern Vector g_camera_l00_position __attribute__((section(".data")));    /* the point the quads face */
+extern Vector g_camera_l00_position __attribute__((section(".data"))); /* the point the quads face */
 extern Vector g_hero_state_block __attribute__((section(".data")));
 extern float g_ring_growth_rate[] __attribute__((sda));     /* [0]: 1 / ring growth time */
 extern int g_effect_lifetime_frames __attribute__((sda));         /* effect lifetime, frames */

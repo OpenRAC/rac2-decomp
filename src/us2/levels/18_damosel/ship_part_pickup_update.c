@@ -10,7 +10,7 @@ extern u8 *g_moby_l18_table;
 extern float FastAddRotations(float, float), math_random_float_range(float, float), math_random_angle(void), math_random_signed_float_range(float, float), vec_distance_xy(void *, void *);
 extern int math_random_int_below(int);
 extern void moby_set_state(void *, int, int);
-extern void vec_build_spherical_offset(void *, float, float, float), moby_mark_spawned(void *), value_set_entry_by_index_us2(int, int);
+extern void vec_build_spherical_offset(void *, float, float, float), DeleteMoby(void *), value_set_entry_by_index_us2(int, int);
 extern int subtitle_request_voice_line_us2(int, int);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
 
@@ -26,7 +26,7 @@ void ship_part_pickup_update_us2(u8 *obj) {
     float size, angle, pitch;
     if (obj[0x20] == 0) {
         if (g_game_flag_table[0x86] || g_item_owned_flags[0x37]) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
         } else {
             *(float *)(obj + 0xf8) = FastAddRotations(*(float *)(obj + 0xf8), 0.087266475f);
             for (i = 0; i < 2; i++) {
@@ -51,7 +51,7 @@ void ship_part_pickup_update_us2(u8 *obj) {
                     *(u16 *)(obj + 0x34) |= 1;
                     moby_set_state(obj, 1, -1);
                 } else {
-                    moby_mark_spawned(obj);
+                    DeleteMoby(obj);
                 }
             }
         }
@@ -66,7 +66,7 @@ void ship_part_pickup_update_us2(u8 *obj) {
             if (g_game_flag_table[0x89]) n--;
             if (n > 0) subtitle_request_voice_line_us2(0xa0f, 0x66);
             else subtitle_request_voice_line_us2(0xa10, 0x67);
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
         }
     }
 }

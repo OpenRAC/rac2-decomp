@@ -6,7 +6,7 @@ extern float vec_distance_xy(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void vec_fast_divide_helper(void *, void *, float);
+extern void clamp_vector_length(void *, void *, float);
 extern void matrix_from_basis_rows(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -46,7 +46,7 @@ void moby_follow_attached_target_pal(char *moby)
             qcopy(position, (moby + 0x10));
         }
         FastVecSub(offset, position, moby + 0x10);
-        vec_fast_divide_helper(offset, offset, 0.120000005f);
+        clamp_vector_length(offset, offset, 0.120000005f);
         FastVecAdd(moby + 0x10, moby + 0x10, offset);
     } else {
         char *attached = *(char **)(state + 0x198);

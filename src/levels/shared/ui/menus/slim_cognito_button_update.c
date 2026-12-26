@@ -10,7 +10,7 @@ extern u8 g_game_flag_table[];
 extern int g_current_map_index[] MACRO_ADDR;
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_hero_l03_mode[] MACRO_ADDR;
-extern int g_game_mode __attribute__((nosda));
+extern int g_hero_current_state __attribute__((nosda));
 extern u8 g_str_clank_scene_key[];
 typedef struct { u8 pad[0x158]; float yaw; u8 pad2[0x34]; u8 *camera; } CameraState;
 extern CameraState g_hero_l03_state_alias;
@@ -26,7 +26,7 @@ extern void vec_scale_to_length(float *,u8 *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern float FastAddRotations(float,float);
 extern void hero_start_target_state(float *,int,float);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float fast_subtract_rotations(float,float);
 extern float math_approach_target_with_direction_mode(float *,float,float *,int,float,float,float);
 extern float FastDiffRots(float,float);
@@ -37,7 +37,7 @@ extern void hero_start_loader_state(int);
 extern int request_begin_slot(int,int,u8 *,int,int);
 extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *);
-extern void vec_fast_divide_helper(void *,void *,float);
+extern void clamp_vector_length(void *,void *,float);
 /* Runs the Slim Cognito button that opens a door: it watches the player, plays the camera when pressed, and opens the linked door. */
 void slim_cognito_button_update(u8 *moby) {
  float vec[4], angle, delta, interpolated[4];
@@ -74,7 +74,7 @@ void slim_cognito_button_update(u8 *moby) {
   }
   camera_record=*(u8 **)(g_hero_l03_state_alias.camera+0x70);camera_block=camera_record+0x1c0;
   *(int *)(camera_block+0x10)|=3;
-  angle=mat_fast_helper_a(*(float *)(camera_record+0x160),*(float *)(camera_record+0x164));
+  angle=fast_arc_tan(*(float *)(camera_record+0x160),*(float *)(camera_record+0x164));
   interpolated[0]=fast_subtract_rotations(*(float *)(moby+0xf8),angle);
   math_approach_target_with_direction_mode(interpolated,0.0f,(float *)(vars+0x10),0,0.00096962746f,0.00096962746f,0.05817765f);
   *(float *)(camera_block+0x1c)=1.0f;*(float *)(camera_block+0x14)=-*(float *)(vars+0x10);
@@ -83,7 +83,7 @@ void slim_cognito_button_update(u8 *moby) {
   if(delta>1.5707964f)moby_start_drop(other,0);
   if(hero_get_target_state_kind()==2 && delta>3.135f && moby_is_at_stored_height(other)) {
    moby_set_state(moby,1,-1);hero_start_loader_state(0);request_begin_slot(5,1,moby,0,0);
-  } else if((unsigned)(g_game_mode-0x62)>=3)moby_set_state(moby,1,-1);
+  } else if((unsigned)(g_hero_current_state-0x62)>=3)moby_set_state(moby,1,-1);
   break;
  case 4:
   {unsigned timer=*(u16 *)(moby+0x96),old=timer++;
@@ -97,9 +97,9 @@ void slim_cognito_button_update(u8 *moby) {
   break;
  }
  link_index=*(int *)(vars+0x14);
- if(link_index!=-1 && g_game_mode!=0x31) {
+ if(link_index!=-1 && g_hero_current_state!=0x31) {
   other=D_L03_001B2A1C_gp+(link_index<<8)+0x10;
   FastVecSub(vec,other,moby+0x10);
-  if(FastVecLength(vec)<20.0f){if(vec[0]!=0.0f)vec[0]=20.0f/vec[0];if(vec[1]!=0.0f)vec[1]=20.0f/vec[1];vec[2]=0.0f;vec_fast_divide_helper(vec,vec,1.0f/6.0f);FastVecAdd(other,other,vec);}
+  if(FastVecLength(vec)<20.0f){if(vec[0]!=0.0f)vec[0]=20.0f/vec[0];if(vec[1]!=0.0f)vec[1]=20.0f/vec[1];vec[2]=0.0f;clamp_vector_length(vec,vec,1.0f/6.0f);FastVecAdd(other,other,vec);}
  }
 }

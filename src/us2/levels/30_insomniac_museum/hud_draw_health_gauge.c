@@ -54,7 +54,7 @@ extern int text_draw_centered_large(int, int, u64, u8 *, int);
 extern int FastDecTimer(void *);
 extern float math_fabs(float);
 extern float FastVecLength(void *);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern float FastAddRotations(float, float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
@@ -119,7 +119,7 @@ void hud_draw_health_gauge_l30_us2(char *object)
             } else if (g_pad_pressed_flags[0] & 4) {
                 DrawCenteredScaledText(0x100, 0x20, 0x80802020, (u8 *)GetLocalizedString(0x2ded), 13, 1.4f);
             } else {
-                float pulse = math_fast_sin_or_cos_b(math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.1f)) * 0.1f + 1.2f;
+                float pulse = FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.1f)) * 0.1f + 1.2f;
                 DrawCenteredScaledText(0x100, 0x20, 0x80202080, (u8 *)GetLocalizedString(0x2dee), 0x11, pulse);
             }
         }
@@ -139,8 +139,8 @@ void hud_draw_health_gauge_l30_us2(char *object)
             x = base - size * 0.5f;
             angleA = math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.025f);
             angleB = math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.033333335f);
-            a = math_fast_sin_or_cos_b(angleA) * 2.0f * state->shake;
-            b = math_fast_sin_or_cos_a(angleB) * 2.0f * state->shake;
+            a = FastSin(angleA) * 2.0f * state->shake;
+            b = FastCos(angleB) * 2.0f * state->shake;
             tex = tex_get_effect_descriptor_us2(g_gauge_tex_base_d + state->texture);
             color = fade | 0x808080;
             AppendSubpixelTexturedScreenQuad(x + a, g_gauge_screen_y + b + (1.0f - state->shake) * 4.0f + y, size, size, 0, 0, 0x20, 0x20, color, tex);

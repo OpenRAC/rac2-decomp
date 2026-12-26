@@ -77,12 +77,12 @@ extern void FastVecAdd(void *, const void *, const void *);
 extern void FastVecSub(void *, const void *, const void *);
 extern float fast_vec_dist(const void *, const void *);
 extern void transform_vector(void *, const void *, const void *);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern void euler_rotation_basis(void *, const void *);
 extern float FastAddRotations(float, float), FastDiffRots(float, float);
 extern int load_is_class_cached(int);
 extern char *CreateMoby(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_transform_joint_point(char *, int, char *);
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern void moby_mark_table_entry_flagged(unsigned int);
@@ -94,7 +94,7 @@ extern void StepAngleTowardTarget(float *, int, float, float);
 extern void vec_clamp_length(float *, float);
 extern int request_begin_slot(int, int, int, int, u8 *);
 extern int request_end_slot(int, int);
-extern char *part_spawn_drifting(void *, int, u32, float, float);
+extern char *part_spawn_ripple(void *, int, u32, float, float);
 extern int PlayMobySound(int, int, char *);
 extern int snd_play_from_class_bank(int, int, char *, int);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int,
@@ -258,8 +258,8 @@ void challenge_controller_update(u8 *object)
         if (status == 2 && g_hero_state.object[0x42] == g_hero_state.object[0x43]) {
             hero_l00_set_move_state(0x6F, 0);
             set_hero_animation(0x54, 0, 7.0f);
-            position.f[0] = math_fast_sin_or_cos_a(*(float *)(object + 0xF8)) * 3.0f;
-            position.f[1] = math_fast_sin_or_cos_b(*(float *)(object + 0xF8)) * 3.0f;
+            position.f[0] = FastCos(*(float *)(object + 0xF8)) * 3.0f;
+            position.f[1] = FastSin(*(float *)(object + 0xF8)) * 3.0f;
             position.f[2] = 0.0f;
             moby_transform_joint_to_world(object, 0, (char *)&target);
             FastVecAdd(&position, &target, &position);
@@ -297,8 +297,8 @@ void challenge_controller_update(u8 *object)
         StepAngleTowardTarget(&g_hero_state.heading, 0, angle, 0.017453296f);
         if (g_hero_state.flags & 2)
             set_hero_animation(0x55, 0, 7.0f);
-        position.f[0] = math_fast_sin_or_cos_a(*(float *)(object + 0xF8)) * 3.0f;
-        position.f[1] = math_fast_sin_or_cos_b(*(float *)(object + 0xF8)) * 3.0f;
+        position.f[0] = FastCos(*(float *)(object + 0xF8)) * 3.0f;
+        position.f[1] = FastSin(*(float *)(object + 0xF8)) * 3.0f;
         position.f[2] = 0.0f;
         moby_transform_joint_to_world(object, 0, (char *)&target);
         FastVecAdd(&position, &target, &position);
@@ -411,7 +411,7 @@ void challenge_controller_update(u8 *object)
                 hero_l00_set_move_state(0, 1);
                 object[0x30] = 0x40;
                 if (state->decoration) {
-                    moby_mark_spawned(state->decoration);
+                    DeleteMoby(state->decoration);
                     state->decoration = 0;
                 }
                 puzzle_reset_linked_part_group(object);
@@ -483,7 +483,7 @@ void challenge_controller_update(u8 *object)
             hero_l00_set_move_state(0, 1);
             object[0x30] = 0x40;
             if (state->decoration) {
-                moby_mark_spawned(state->decoration);
+                DeleteMoby(state->decoration);
                 state->decoration = 0;
             }
             puzzle_reset_linked_part_group(object);
@@ -530,7 +530,7 @@ void challenge_controller_update(u8 *object)
             hero_l00_set_move_state(0, 1);
             object[0x30] = 0x40;
             if (state->decoration) {
-                moby_mark_spawned(state->decoration);
+                DeleteMoby(state->decoration);
                 state->decoration = 0;
             }
             g_screen_brightness = state->savedBrightness;
@@ -562,7 +562,7 @@ void challenge_controller_update(u8 *object)
             hero_l00_set_move_state(0, 1);
             object[0x30] = 0x40;
             if (state->decoration) {
-                moby_mark_spawned(state->decoration);
+                DeleteMoby(state->decoration);
                 state->decoration = 0;
             }
             g_screen_brightness = state->savedBrightness;
@@ -587,7 +587,7 @@ void challenge_controller_update(u8 *object)
                 hero_l00_set_move_state(0, 1);
                 object[0x30] = 0x40;
                 if (state->decoration) {
-                    moby_mark_spawned(state->decoration);
+                    DeleteMoby(state->decoration);
                     state->decoration = 0;
                 }
                 puzzle_reset_linked_part_group(object);
@@ -614,7 +614,7 @@ void challenge_controller_update(u8 *object)
                         if (*(u16 *)(object + 0x96) < 2) {
                             SpawnExplosion(state->gates[i] + 0x10, 0, 0, 0, 0, 0, 0, 1,
                                          1.0f, 20.0f, 0, 0, 0, 0);
-                            part_spawn_drifting(state->gates[i] + 0x10, 0, 0x5026A883, 2.0f, 10500.0f);
+                            part_spawn_ripple(state->gates[i] + 0x10, 0, 0x5026A883, 2.0f, 10500.0f);
                         }
                     } else {
                         position.bits = *(Quad *)(actor + 0x10);
@@ -634,7 +634,7 @@ void challenge_controller_update(u8 *object)
             hero_l00_set_move_state(0, 1);
             object[0x30] = 0x40;
             if (state->decoration) {
-                moby_mark_spawned(state->decoration);
+                DeleteMoby(state->decoration);
                 state->decoration = 0;
             }
             puzzle_reset_linked_part_group(object);

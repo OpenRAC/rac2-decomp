@@ -11,19 +11,19 @@ typedef struct { u8 pad0[0xAA]; s16 oclass; u8 padAC[0xF8 - 0xAC]; float rotz; u
 typedef struct { float sn, cs, one, big; void *obj; int flags; u8 z, o; u16 id; float val; int k; } Hit;
 extern void STUB_printf(const char *, ...);
 extern int CollLine(void *, void *, int, void *, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(short *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float FastDiffRots(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float moby_get_anim_value(u8 *);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void SetDeathBits_pal(void *, int, int);
@@ -99,7 +99,7 @@ void snapper_update_pal(u8 *self) {
 
     snapper_init_state_check_hits_pal();
     dist = vec_distance_xy(self + 0x10, vars + 0x240);
-    ang = mat_fast_helper_a(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]);
+    ang = fast_arc_tan(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]);
     attached_index = *(int *)(vars + 0x6B8);
     if (attached_index != -1) {
         if (((Moby *)g_moby_l17_pool[0])[attached_index].oclass != 0x929) {
@@ -180,7 +180,7 @@ alert:
             } else {
 b60:
                 if (self[0x42] == 1) {
-                    StepAngleTowardTarget(self + 0xF8, 0, mat_fast_helper_a(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]), 0.12566373f);
+                    StepAngleTowardTarget(self + 0xF8, 0, fast_arc_tan(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]), 0.12566373f);
                 }
             }
 b62:
@@ -209,15 +209,15 @@ b62:
         }
         attack_progress = moby_get_anim_value(self);
         if (attack_progress >= 13.0f && attack_progress <= 14.0f && self[0x42] == self[0x43]
-            && FastDiffRots(mat_fast_helper_a(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]), ((UView *)(self))->f[0x3E]) < 1.9198624f
+            && FastDiffRots(fast_arc_tan(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]), ((UView *)(self))->f[0x3E]) < 1.9198624f
             && fast_vec_dist(self + 0x10, vars + 0x240) < g_snapper_chase_distance) {
             if (self[0x42] == 4) {
                 if (grulch_is_target_reachable(self) != 0) {
                     hit_info.obj = self;
                     hit_info.flags = 0x10001;
                     hit_info.val = *(float *)(vars + 0x700);
-                    hit_info.sn = math_fast_sin_or_cos_a(mat_fast_helper_a(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]));
-                    hit_info.cs = math_fast_sin_or_cos_b(mat_fast_helper_a(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]));
+                    hit_info.sn = FastCos(fast_arc_tan(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]));
+                    hit_info.cs = FastSin(fast_arc_tan(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]));
                     hit_info.one = 1.0f;
                     hit_info.big = 5627.925f;
                     hit_info.o = hit_info.k = 1;
@@ -284,7 +284,7 @@ b62:
             }
         }
         move_flags = moby_l01_turn_toward_target_pal(self, vars + 0x710);
-        StepAngleTowardTarget(self + 0xF8, 0, mat_fast_helper_a(*(float *)(vars + 0x710) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x714) - ((UView *)(self))->f[0x5]), 0.052359886f);
+        StepAngleTowardTarget(self + 0xF8, 0, fast_arc_tan(*(float *)(vars + 0x710) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x714) - ((UView *)(self))->f[0x5]), 0.052359886f);
         if (!(move_flags & 0x80) && *(int *)(vars + 0x190) < 9 && !(move_flags & 0x10F)) {
         } else {
             moby_set_state(self, 3, -1);
@@ -319,8 +319,8 @@ s6_157:
         }
 s6_159:
         if (self[0x42] == 0xA) {
-            (&target_point)->f[0] = math_fast_sin_or_cos_a(((UView *)(self))->f[0x3E]) * 3.0f;
-            (&target_point)->f[1] = math_fast_sin_or_cos_b(((UView *)(self))->f[0x3E]) * 3.0f;
+            (&target_point)->f[0] = FastCos(((UView *)(self))->f[0x3E]) * 3.0f;
+            (&target_point)->f[1] = FastSin(((UView *)(self))->f[0x3E]) * 3.0f;
             (&target_point)->f[2] = 0.0f;
             FastVecAdd(&probe_point, self + 0x10, (&target_point));
             ((UView *)(self))->f[0x6] = coll_probe_ground_height_below(self + 0x10, 0, 0.5f);
@@ -386,21 +386,21 @@ s6_159:
         break;
     case 15:
         if (flag_set_first_pending(self) != 0 && self[0x43] != 1) anim_start_blended_pal(self, 1, 0, 0x11);
-        StepAngleTowardTarget(self + 0xF8, 0, mat_fast_helper_a(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]), 0.12566373f);
+        StepAngleTowardTarget(self + 0xF8, 0, fast_arc_tan(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]), 0.12566373f);
         if (self[0x60] & 2) moby_set_state(self, 0xB, -1);
         break;
     case 12:
         StepAngleTowardTarget(self + 0xF8, 0, ang, 0.06981318f);
         bite_progress = moby_get_anim_value(self);
         if (bite_progress >= 13.0f && bite_progress <= 14.0f && self[0x42] == self[0x43]
-            && FastDiffRots(mat_fast_helper_a(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]), ((UView *)(self))->f[0x3E]) < 1.9198624f
+            && FastDiffRots(fast_arc_tan(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]), ((UView *)(self))->f[0x3E]) < 1.9198624f
             && fast_vec_dist(self + 0x10, vars + 0x240) < g_snapper_chase_distance
             && grulch_is_target_reachable(self) != 0) {
             hit_info.obj = self;
             hit_info.flags = 0x10001;
             hit_info.val = *(float *)(vars + 0x700);
-            hit_info.sn = math_fast_sin_or_cos_a(mat_fast_helper_a(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]));
-            hit_info.cs = math_fast_sin_or_cos_b(mat_fast_helper_a(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]));
+            hit_info.sn = FastCos(fast_arc_tan(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]));
+            hit_info.cs = FastSin(fast_arc_tan(*(float *)(vars + 0x240) - ((UView *)(self))->f[0x4], *(float *)(vars + 0x244) - ((UView *)(self))->f[0x5]));
             hit_info.one = 1.0f;
             hit_info.big = 5627.925f;
             hit_info.o = hit_info.k = 1;
@@ -412,7 +412,7 @@ s6_159:
         if ((u32)(self[0x42] - 4) < 2U && g_snapper_bite_end_progress <= bite_progress) moby_set_state(self, 0xD, -1);
         break;
     case 4:
-        if (math_fast_float_d(vars + 0x704) != 0) {
+        if (fast_dec_word_timer(vars + 0x704) != 0) {
             moby_set_state(self, 0xC, -1);
             if (self[0x43] != self[0x42]) STUB_printf(g_str_snapper_state_change, self[0x42], ((UView *)(self))->h[0x59]);
             if (self[0x43] != math_random_int_below(2) + 4) anim_start_blended_pal(self, math_random_int_below(2) + 4, 0, 0x11);
@@ -421,8 +421,8 @@ s6_159:
     case 13:
         if (flag_set_first_pending(self) != 0) {
             turn_angle = FastAddRotations(((UView *)(self))->f[0x3E], 3.141593f);
-            (&target_point)->f[0] = math_fast_sin_or_cos_a(turn_angle) * g_snapper_turn_radius;
-            (&target_point)->f[1] = math_fast_sin_or_cos_b(turn_angle) * g_snapper_turn_radius;
+            (&target_point)->f[0] = FastCos(turn_angle) * g_snapper_turn_radius;
+            (&target_point)->f[1] = FastSin(turn_angle) * g_snapper_turn_radius;
             (&target_point)->f[2] = 0.0f;
             FastVecAdd((&target_point), (&target_point), self + 0x10);
             probe_point.q = *(Quad *)(self + 0x10);
@@ -460,7 +460,7 @@ s6_159:
                 if (self[0x43] != 3) anim_start_blended_pal(self, 3, 0, 0x11);
             }
         }
-        if (math_fast_float_d(vars + 0x708) != 0 && dist < g_snapper_attack_distance) {
+        if (fast_dec_word_timer(vars + 0x708) != 0 && dist < g_snapper_attack_distance) {
             moby_set_state(self, 0xC, -1);
             ((UView *)(self))->f[0x12] = 1.0f;
             if (self[0x43] != self[0x42]) STUB_printf(g_str_snapper_state_change, self[0x42], ((UView *)(self))->h[0x59]);
@@ -477,7 +477,7 @@ s6_159:
         if (height < 70.0f) {
 b262:
             SetDeathBits_pal(self, 0, 3);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         break;

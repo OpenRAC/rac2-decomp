@@ -19,7 +19,7 @@ extern u8 g_owner_key_table[];
 
 extern u8 g_fade_timer[];
 
-extern int math_fast_float_d(void *p);
+extern int fast_dec_word_timer(void *p);
 
 extern void moby_find_nearest_pool_entry(void);
 

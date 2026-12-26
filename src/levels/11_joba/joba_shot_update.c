@@ -12,12 +12,12 @@
 typedef int Quad __attribute__((mode(TI)));
 extern int FloatToInt(float);
 extern float IntToFloat(int),math_random_float_range(float,float),vec_length_xy(void *),FastAddRotations(float,float),vec_distance_squared_xy(void *,void *);
-extern int math_random_int_below(int),CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),math_fast_float_d(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
-extern void *part_find_owned_effect_slot(void *,unsigned int,int);
+extern int math_random_int_below(int),CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),flag_set_first_pending(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
+extern void *moby_get_hit(void *,unsigned int,int);
 extern int moby_turn_toward_target_and_step(void *,void *,float);
 extern float math_step_value_toward_target(void *,void *,float,float,float,float);
 extern int FastDecTimer(void *);
-extern void moby_set_state(void *,int,int),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float),vec_fast_normalize(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
+extern void moby_set_state(void *,int,int),FastVecAdd(void *,void *,void *),vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float),reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),part_init_effect_record(void *,void *,int,float);
 extern void gfx_add_draw_callback_third(void (*)(void *),void *);
 extern int coll_process_hit(float,void *,int,void *,void *);
 typedef struct { int unused; int mode; short unused8; u8 alpha, duration; } ParticleAttributes;
@@ -101,7 +101,7 @@ void joba_shot_update(char *moby) {
   if(func_IsOwnerClass(col->hit,pvars))break;}
   vec_scale_to_length(scratch.v.b,g_collision_l11_result.normal,g_joba_shot_probe_distance);
   FastVecAdd(moby+0x10,g_collision_l11_result.point,scratch.v.b);
-  vec_fast_normalize(pvars+0xC0,pvars+0xC0,g_collision_l11_result.normal);
+  reflect_vector(pvars+0xC0,pvars+0xC0,g_collision_l11_result.normal);
   PlayMobySound(1,0,moby);
   if(*(u8 *)(moby+0x20)==2) {float bounce;*(u8 *)(moby+0x20)=3;bounce=g_joba_shot_bounce_scale;(*(u16 *)(pvars+0x16E))++;FastVecScale(pvars+0xC0,pvars+0xC0,bounce);}
   if(*(s16 *)(pvars+0x16E)>=g_joba_shot_max_bounces) *(u8 *)(moby+0x20)=5;
@@ -117,7 +117,7 @@ void joba_shot_update(char *moby) {
   color|=green<<8;
   color|=red;
   *(unsigned int *)(moby+0x78)=color;}
-  if(math_fast_float_d(pvars+0x150))moby_set_state(moby,6,-1);
+  if(fast_dec_word_timer(pvars+0x150))moby_set_state(moby,6,-1);
   break;
  }
  case 5: {
@@ -168,6 +168,6 @@ void joba_shot_update(char *moby) {
  }
  if(*(u8 *)(moby+0x20)>=2)gfx_add_draw_callback_third(joba_shot_spawn_smoke,moby);
  if(*(void **)(moby+0xB8)) {center=arena_get_center_point(*(void **)(moby+0xB8));if(*(float *)(moby+0x18)<*(float *)(center+8)-1){*(int *)(moby+0x98)=0;*(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)|0x41)&0xEFFF;moby_set_state(moby,1,-1);}}
- if(part_find_owned_effect_slot(moby,0x10000,0))moby_set_state(moby,6,-1);
+ if(moby_get_hit(moby,0x10000,0))moby_set_state(moby,6,-1);
  *(u8 *)(moby+0xA8)=255;if(*(u16 *)(moby+0x96)<0xFFFF)(*(u16 *)(moby+0x96))++;
 }

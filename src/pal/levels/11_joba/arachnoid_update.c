@@ -3,7 +3,7 @@
 
 
 #include "common.h"
-extern u8 *part_find_owned_effect_slot(s32 arg0, s32 arg1, s32 arg2);
+extern u8 *moby_get_hit(s32 arg0, s32 arg1, s32 arg2);
 extern s32 snd_is_voice_playing_for_owner(u8 *arg0, s32 arg1);
 extern s32 PlayMobySound(s32 arg0, s32 arg1, u8 *arg2);
 extern s32 FloatToInt(f32 arg0);
@@ -16,7 +16,7 @@ extern void joba_enemy_update_orbit(u8 *arg0);
 extern void joba_enemy_update_effects(u8 *arg0);
 extern s32 joba_enemy_is_active(u8 *arg0);
 extern u8 g_sound_l11_slot_table[];
-extern u8 g_hero_l11_position[];
+extern u8 g_camera_l11_position[];
 extern s32 g_hero_control_locked __attribute__((sda));
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 extern f32 vec_get_heading_angle(u8 *a0, f32 *a1, s32 a2);
@@ -33,7 +33,7 @@ void arachnoid_update_pal(u8 *object) {
         if (joba_enemy_is_active(moby) != 0)
             return;
         if (*(u8 *)(moby + 0x31) != 0
-            && fast_vec_dist(moby + 0x10, g_hero_l11_position) < 48.0f) {
+            && fast_vec_dist(moby + 0x10, g_camera_l11_position) < 48.0f) {
             moby_update_ground_check(moby);
             *(u8 *)(moby + 0x6F) = 0x2D;
         }

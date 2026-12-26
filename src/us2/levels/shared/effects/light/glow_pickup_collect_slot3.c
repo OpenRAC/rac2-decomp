@@ -7,7 +7,7 @@ extern float FastAddRotations(float, float);
 extern void slot_add_value_clamped(int, int);
 extern void resident_msg_box_init_localized(int, int, int);
 extern int snd_play_from_class_bank(int, int, char *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int g_glow_ring_follow_moby __attribute__((sda));
 extern void glow_l05_ring_draw(char *);
 
@@ -44,7 +44,7 @@ check_scale:
             slot_add_value_clamped(3, 10);
             resident_msg_box_init_localized(0x1287, 10, -1);
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     }

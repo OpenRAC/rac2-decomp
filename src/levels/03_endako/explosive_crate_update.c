@@ -18,7 +18,7 @@ typedef struct {
     char pad340[0x248]; char *object588;
 } HeroContacts7E20;
 extern HeroContacts7E20 g_hero_state;
-extern s32 g_game_mode[];
+extern s32 g_hero_current_state[];
 extern char g_camera_pose_buffer[];
 typedef struct {
     char pad[0x160]; f32 f160; char pad164[4]; s32 i168, i16C;
@@ -43,8 +43,8 @@ extern int coll_sweep_from_object(char *,char *,s32,s32,s32,s32,f32,f32,f32);
 extern char *part_spawn_blast_effect_moby(char *,char *,char *,f32);
 extern s32 coll_test_point(char *,s32,char *,f32);
 extern s32 moby_fuse_linked_objects(char *,char *,char *,s32,s32);
-extern s32 math_fast_float_d(void *);
-extern char *part_find_owned_effect_slot(char *,s32,s32);
+extern s32 fast_dec_word_timer(void *);
+extern char *moby_get_hit(char *,s32,s32);
 
 typedef struct {
     char pad[0x5C]; s32 flags, effect, index; char pad68[8];
@@ -98,7 +98,7 @@ void explosive_crate_update(char *moby)
                 moby_set_state(moby,3,-1);
         }
         if (actor->type==0xCFC /* moby class 3324 */) {
-            char *hit_moby=part_find_owned_effect_slot(moby,0x10001,0);
+            char *hit_moby=moby_get_hit(moby,0x10001,0);
             if (hit_moby) {
                 moby_set_state(moby,4,-1);
                 if (*(char **)(hit_moby+0x20) && *(s16 *)(*(char **)(hit_moby+0x20)+0xAA)==0xB85)
@@ -108,7 +108,7 @@ void explosive_crate_update(char *moby)
             if (g_hero_state.object26C==moby || g_hero_state.object33C==moby ||
                 g_hero_state.object270==moby || g_hero_state.object588==moby)
                 moby_set_state(moby,4,-1);
-        } else if (vars->pending && g_game_mode[0]!=0x31) {
+        } else if (vars->pending && g_hero_current_state[0]!=0x31) {
             vars->pending=0;
             if (IsPointInCuboid((char *)actor->position,vars->index)) {
                 qcopy((char *)actor->position,g_linked_effect_records[vars->index].position);
@@ -202,7 +202,7 @@ void explosive_crate_update(char *moby)
         }
         break;
     }
-    if (math_fast_float_d((char *)&vars->effectTimer)==2) {
+    if (fast_dec_word_timer((char *)&vars->effectTimer)==2) {
         g_hero_l03_state_alias.f180=0.1f;
         g_hero_l03_state_alias.i188=60;
         g_hero_l03_state_alias.f160=0.1f;

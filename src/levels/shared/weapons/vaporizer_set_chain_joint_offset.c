@@ -5,7 +5,7 @@ typedef int TI128 __attribute__((mode(TI)));
 
 extern s32 g_vaporizer_joint_use_local_up MACRO_ADDR;
 extern float g_vaporizer_joint_offset_w __attribute__((sda));
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern float math_fabs(float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -36,7 +36,7 @@ void vaporizer_set_chain_joint_offset(L00Joint *joints, int index)
     *(TI128 *)up = 0;
     up[2] = 1.0f;
     if (g_vaporizer_joint_use_local_up != 0)
-        cam_compute_view_direction(up, joints[index].position, 1);
+        gravity_get_up_direction(up, joints[index].position, 1);
     if ((float)index == 0.0f || math_fabs(joints[index].angle) < 0.00001f) {
         FastVecScale(dir, up, joints[index].length);
     } else {

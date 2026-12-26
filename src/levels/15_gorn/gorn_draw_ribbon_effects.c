@@ -11,7 +11,7 @@ typedef union { float f[0x660 / 4]; int i[0x660 / 4]; } GornState;
 typedef union { float f[0x80 / 4]; unsigned short h[0x80 / 2]; unsigned char b[0x80]; } GornOwnerFields;
 
 typedef int GornQuad __attribute__((mode(TI)));
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 
@@ -21,8 +21,8 @@ extern void FastVecScale(void *, void *, float);
 extern float FastVecDot(void *, void *);
 extern float FastVecLength(void *);
 extern void FastVecAdd(void *, void *, void *);
-extern float math_fast_angle_helper(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastArcSin(float);
+extern float FastCos(float);
 extern char g_camera_l15_position[];
 
 extern void DrawPath(char *, int, int, int, float, int);
@@ -59,7 +59,7 @@ extern void backdrop_draw_fade_layers(void);
 
 extern void VU1_addGSregister(int, int);
 extern void gfx_draw_colored_rectangle(int, int, int, int, long);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void DrawGornRibbon(void *, int, int, float, float, float, int, int, int);
 extern short g_screen_adjust_offsets[];
 extern char g_part_channel_points[];
@@ -72,7 +72,7 @@ void gorn_draw_ribbon_effects(void *moby) {
 
     VU1_addGSregister(0x42, 0x48);
     gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], 0x40404040);
-    if (math_fast_float_d(vars + 0x50) == 0) {
+    if (fast_dec_word_timer(vars + 0x50) == 0) {
         char *ribbon_data = g_part_channel_points;
 
         DrawGornRibbon(ribbon_data, 0x46, 0x46, 3.2f, 6.35f, 0.2f, 0x0A, 0x007F7F7F, 0x00FF1010);
@@ -97,7 +97,7 @@ extern void ResetGroupToPathStart(void);
 extern void gorn_ship_spawn_damage_effects(void *);
 extern char *part_spawn_shockwave_burst(void *, int, int, int, int, int, int, int, float, int, int, int);
 extern int math_random_int_below(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 /* Per-frame update of the Gorn enemy ship moby (class 4625): arms it, runs its route, fades it in and out, and drops it when it falls out of the level. */
 void gorn_ship_update(unsigned char *moby) {
@@ -118,7 +118,7 @@ void gorn_ship_update(unsigned char *moby) {
         break;
     case 2:
         gorn_ship_update_flight(moby, 1);
-        if (math_fast_float_d(vars + 0x274)) {
+        if (fast_dec_word_timer(vars + 0x274)) {
             moby[0x20] = 3;
             *(int *)(vars + 0x274) = 180;
         }
@@ -127,7 +127,7 @@ void gorn_ship_update(unsigned char *moby) {
         gorn_ship_update_flight(moby, 1);
         ratio = IntToFloat(*(int *)(vars + 0x274)) / IntToFloat(180);
         moby[0x23] = FloatToInt((1.0f - ratio) * 95.0f) + 32;
-        if (math_fast_float_d(vars + 0x274)) {
+        if (fast_dec_word_timer(vars + 0x274)) {
             *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
             moby[0x20] = 4;
             *(int *)(vars + 0x274) = 600;
@@ -137,7 +137,7 @@ void gorn_ship_update(unsigned char *moby) {
         break;
     case 4:
         gorn_ship_update_flight(moby, 0);
-        if (math_fast_float_d(vars + 0x274)) {
+        if (fast_dec_word_timer(vars + 0x274)) {
             *(int *)(moby + 0x98) = 0;
             moby[0x20] = 5;
             *(int *)(vars + 0x274) = 180;
@@ -148,7 +148,7 @@ void gorn_ship_update(unsigned char *moby) {
         gorn_ship_update_flight(moby, 1);
         ratio = IntToFloat(*(int *)(vars + 0x274)) / IntToFloat(180);
         moby[0x23] = FloatToInt(ratio * 95.0f) + 32;
-        if (math_fast_float_d(vars + 0x274)) {
+        if (fast_dec_word_timer(vars + 0x274)) {
             *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
             moby[0x20] = 2;
             *(int *)(vars + 0x274) = 480;
@@ -183,12 +183,12 @@ void gorn_ship_update(unsigned char *moby) {
         if (*(float *)(moby + 0x10) < 2.0f || *(float *)(moby + 0x10) > 1021.0f ||
             *(float *)(moby + 0x14) < 2.0f || *(float *)(moby + 0x14) > 1021.0f ||
             *(float *)(moby + 0x18) < 2.0f || *(float *)(moby + 0x18) > 1021.0f) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;
     }
-    math_fast_float_d(vars + 0x450);
+    fast_dec_word_timer(vars + 0x450);
 }
 
 extern s32 g_ship_damage_effect_count[] __attribute__((sda));
@@ -257,7 +257,7 @@ typedef struct GornEffectCamera {
 extern GornEffectCamera g_hero_l15_state_floats;
 extern unsigned char *g_particle_l15_byte_ptr;
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
 extern float FastAddRotations(float, float);
@@ -278,7 +278,7 @@ void gorn_part_spawn_smoke(char *object, int joint, int unused, float radius) {
     unsigned char *data;
 
     moby_transform_joint_to_world(object, joint, initial);
-    heading = mat_fast_helper_a(g_hero_l15_state_floats.position[0] - *(float *)(object + 0x10),
+    heading = fast_arc_tan(g_hero_l15_state_floats.position[0] - *(float *)(object + 0x10),
                             g_hero_l15_state_floats.position[1] - *(float *)(object + 0x14));
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
@@ -428,10 +428,10 @@ void gorn_ship_aim_parts(char *moby) {
     FastVecScale(projection, up, dot);
     FastVecSub(to_camera, to_camera, projection);
     vec_scale_to_length(to_camera, to_camera, 1.0f);
-    angle = (1.5707963705062866f - math_fast_angle_helper(FastVecDot(forward, to_camera))) * 0.5f;
+    angle = (1.5707963705062866f - FastArcSin(FastVecDot(forward, to_camera))) * 0.5f;
     if (FastVecDot(to_camera, side) > 0.0f) angle = -angle;
-    FastVecScale(state + 0x4F0, axis1, math_fast_sin_or_cos_b(angle));
-    *(float *)(state + 0x4FC) = math_fast_sin_or_cos_a(angle);
+    FastVecScale(state + 0x4F0, axis1, FastSin(angle));
+    *(float *)(state + 0x4FC) = FastCos(angle);
     FastVecSub(to_camera, g_camera_l15_position, matrix2 + 12);
     FastVecScale(projection, up, FastVecDot(to_camera, up));
     FastVecSub(to_camera, to_camera, projection);
@@ -440,19 +440,19 @@ void gorn_ship_aim_parts(char *moby) {
     vec_scale_to_length(to_camera, to_camera, 1.0f);
     dot = FastVecDot(to_camera, up);
     if (dot <= 0.3142099976539612f) dot = 0.3142099976539612f;
-    angle = (1.5707963705062866f - math_fast_angle_helper(dot)) * 0.5f;
-    FastVecScale(state + 0x530, axis2, -math_fast_sin_or_cos_b(angle));
-    *(float *)(state + 0x53C) = math_fast_sin_or_cos_a(angle);
+    angle = (1.5707963705062866f - FastArcSin(dot)) * 0.5f;
+    FastVecScale(state + 0x530, axis2, -FastSin(angle));
+    *(float *)(state + 0x53C) = FastCos(angle);
     moby_transform_joint_point(moby, 16, matrix1);
     moby_transform_joint_point(moby, 17, matrix2);
     FastVecSub(to_camera, g_camera_l15_position, matrix1 + 12);
     FastVecScale(projection, side, FastVecDot(to_camera, side));
     FastVecSub(to_camera, to_camera, projection);
     vec_scale_to_length(to_camera, to_camera, 1.0f);
-    angle = (1.5707963705062866f - math_fast_angle_helper(FastVecDot(forward, to_camera))) * 0.5f;
+    angle = (1.5707963705062866f - FastArcSin(FastVecDot(forward, to_camera))) * 0.5f;
     if (FastVecDot(to_camera, up) > 0.0f) angle = -angle;
-    FastVecScale(state + 0x570, axis2, -math_fast_sin_or_cos_b(angle));
-    *(float *)(state + 0x57C) = math_fast_sin_or_cos_a(angle);
+    FastVecScale(state + 0x570, axis2, -FastSin(angle));
+    *(float *)(state + 0x57C) = FastCos(angle);
     FastVecSub(to_camera, g_camera_l15_position, matrix2 + 12);
     FastVecScale(projection, side, FastVecDot(to_camera, side));
     FastVecSub(to_camera, to_camera, projection);
@@ -461,9 +461,9 @@ void gorn_ship_aim_parts(char *moby) {
     vec_scale_to_length(to_camera, to_camera, 1.0f);
     dot = FastVecDot(to_camera, side);
     if (dot <= 0.3142099976539612f) dot = 0.3142099976539612f;
-    angle = (1.5707963705062866f - math_fast_angle_helper(dot)) * 0.5f;
-    FastVecScale(state + 0x5B0, axis1, math_fast_sin_or_cos_b(angle));
-    *(float *)(state + 0x5BC) = math_fast_sin_or_cos_a(angle);
+    angle = (1.5707963705062866f - FastArcSin(dot)) * 0.5f;
+    FastVecScale(state + 0x5B0, axis1, FastSin(angle));
+    *(float *)(state + 0x5BC) = FastCos(angle);
     moby_transform_joint_point(moby, 18, matrix1);
     moby_transform_joint_point(moby, 19, matrix2);
     FastVecScale(side, side, -1.0f);
@@ -471,10 +471,10 @@ void gorn_ship_aim_parts(char *moby) {
     FastVecScale(projection, side, FastVecDot(to_camera, side));
     FastVecSub(to_camera, to_camera, projection);
     vec_scale_to_length(to_camera, to_camera, 1.0f);
-    angle = (1.5707963705062866f - math_fast_angle_helper(FastVecDot(forward, to_camera))) * 0.5f;
+    angle = (1.5707963705062866f - FastArcSin(FastVecDot(forward, to_camera))) * 0.5f;
     if (FastVecDot(to_camera, up) > 0.0f) angle = -angle;
-    FastVecScale(state + 0x5F0, axis2, -math_fast_sin_or_cos_b(angle));
-    *(float *)(state + 0x5FC) = math_fast_sin_or_cos_a(angle);
+    FastVecScale(state + 0x5F0, axis2, -FastSin(angle));
+    *(float *)(state + 0x5FC) = FastCos(angle);
     FastVecSub(to_camera, g_camera_l15_position, matrix2 + 12);
     FastVecScale(projection, side, FastVecDot(to_camera, side));
     FastVecSub(to_camera, to_camera, projection);
@@ -483,9 +483,9 @@ void gorn_ship_aim_parts(char *moby) {
     vec_scale_to_length(to_camera, to_camera, 1.0f);
     dot = FastVecDot(to_camera, side);
     if (dot <= 0.3142099976539612f) dot = 0.3142099976539612f;
-    angle = (1.5707963705062866f - math_fast_angle_helper(dot)) * 0.5f;
-    FastVecScale(state + 0x630, axis1, -math_fast_sin_or_cos_b(angle));
-    *(float *)(state + 0x63C) = math_fast_sin_or_cos_a(angle);
+    angle = (1.5707963705062866f - FastArcSin(dot)) * 0.5f;
+    FastVecScale(state + 0x630, axis1, -FastSin(angle));
+    *(float *)(state + 0x63C) = FastCos(angle);
 }
 
 
@@ -595,7 +595,7 @@ void UpdateGornPathMover(char *object) {
         break;
     }
     case 2:
-        if (math_fast_float_d((int *)(state + 0x274)) != 0) {
+        if (fast_dec_word_timer((int *)(state + 0x274)) != 0) {
             *(unsigned char *)(mover + 0x20) = 1;
         }
         break;
@@ -731,12 +731,12 @@ extern short g_gorn_group_class_table[];
 
 extern float vec_distance_xy(void *, void *);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
 extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, int, int);
 extern void level_set_record_payload_by_key(void *, int, int, void *);
 extern void moby_update_attached_transforms(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 
 /* State 0 looks for the group of the level's id lists that holds the 64-byte record closest to
@@ -792,14 +792,14 @@ void gorn_group_aim_update(unsigned char *moby)
         *(float *)(vars + 0x28) = 12.0f;
         *(float *)(vars + 0x2C) = math_random_float_range(30.0f, 37.0f);
         *(float *)(vars + 0x1C) = math_random_angle();
-        *(float *)(vars + 0xC) = math_fast_sin_or_cos_b(*(float *)(vars + 0x1C)) * *(float *)(vars + 0x28);
+        *(float *)(vars + 0xC) = FastSin(*(float *)(vars + 0x1C)) * *(float *)(vars + 0x28);
         math_update_wrapped_angle_offset(moby, vars + 0x1C, vars + 0xC, *(float *)(vars + 0x28),
                       *(float *)(vars + 0x2C) * 0.000290888245f, -1.0f);
         moby[0x30] = 0xFF;
         BuildObjectAttachmentTransforms(moby, vars + 0x40, 20, *(int *)(vars + 4), *(int *)vars,
                           *(int *)(vars + 8), 7, 0);
         if (vars[0x8A] == 0) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         for (q = g_gorn_group_paths[0][*(int *)vars];

@@ -36,8 +36,8 @@ extern void moby_init_private_data(char *);
 extern s32 hero_l00_set_move_state(int a0, int a1);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern int FastDecTimer(s16 *);
-extern int math_fast_float_d(int *);
-extern int vec_fast_helper_b(float *);
+extern int fast_dec_word_timer(int *);
+extern int fast_dec_float_timer(float *);
 extern void cancel_hero_item_animation(void);
 extern void start_equipped_item_animation(void);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -95,15 +95,15 @@ void bouncer_update(unsigned char *object) {
     }
     allowed = 1;
     if (g_hero_state.level == 29) {
-        if (!math_fast_float_d(&g_hero_state.cooldown)) allowed = 0;
+        if (!fast_dec_word_timer(&g_hero_state.cooldown)) allowed = 0;
     }
     else g_hero_state.cooldown = 40;
     CalculateAimedLaunchVelocity(1.6f, 10.0f, 0.25f, 0.004055555909872055f, aim, origin, target, 0);
     *(int *)(state + 0x24) = coll_trace_projectile_to_impact(0.004055555909872055f, origin, aim, state, state + 0x10, object, 0, 0);
     was_running = *(float *)(state + 0x20) > 0.0f;
-    vec_fast_helper_b((float *)(state + 0x20));
+    fast_dec_float_timer((float *)(state + 0x20));
     if (was_running && *(float *)(state + 0x20) <= 0.0f && get_ammo(-1)) PlayMobySound(3, 0, object);
-    if (*(int *)(state + 0x2C) != 0 && math_fast_float_d((int *)(state + 0x2C))) cancel_hero_item_animation();
+    if (*(int *)(state + 0x2C) != 0 && fast_dec_word_timer((int *)(state + 0x2C))) cancel_hero_item_animation();
     if ((g_pad_state.pressed & g_hero_state.buttons) && !get_ammo(-1)) {
         PlayMobySound(1, 0, object);
         g_bouncer_timer = 20;

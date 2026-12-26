@@ -1,7 +1,7 @@
 typedef unsigned int u32;
 #include "include_asm.h"
 #include "names.h"
-extern void mem_clear(unsigned int *, unsigned int, int);
+extern void FastMemSet(unsigned int *, unsigned int, int);
 extern char *g_moby_spawn_pool_end[] __attribute__((sda));
 extern char *g_moby_spawn_pool_start[] __attribute__((sda));
 extern unsigned int g_moby_spawn_time[] __attribute__((sda));
@@ -110,7 +110,7 @@ extern ListObjectb5 *g_object_l03_pointer_table[];
 
 extern Pairb5 g_point_list_pair_table[];
 
-void mem_clear(unsigned int *dst, unsigned int val, int size);
+void FastMemSet(unsigned int *dst, unsigned int val, int size);
 
 /* Return whether both flag bit 0x10000 at data offset 0x90 and flag bit 0x04000000 at offset 0x98 are set, retaining the measured early rejection path. */
 int menu_are_both_status_flags_set(void)
@@ -137,7 +137,7 @@ char *CreateMoby(int classId)
             moby_init_instance((char *)slot, classId);
             slot->vars = g_moby_spawn_vars_base[0] +
                 (slot - (MobyPoolSlot *)g_moby_spawn_pool_start[0]) * 128;
-            mem_clear(slot->vars, 0, 128);
+            FastMemSet(slot->vars, 0, 128);
             if (g_moby_spawn_free_count[0]) --g_moby_spawn_free_count[0];
             return (char *)slot;
         }
@@ -153,7 +153,7 @@ extern int g_game_time __attribute__((sda));
 extern void func_002A0C68(char *, unsigned int);
 
 /* Marks a moby as ready: sets its state byte by pool position and records the spawn frame. */
-void moby_mark_spawned(void *object)
+void DeleteMoby(void *object)
 {
     char *moby = (char *)object;
     if ((unsigned int)moby < (unsigned int)g_moby_pool_end)
@@ -457,9 +457,9 @@ out:
 extern int g_hero_moby;
 extern float g_light_direction[];
 extern void func_002A04E8(int, float *);
-extern float mat_fast_helper_a(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float fast_arc_tan(float, float);
+extern float FastCos(float);
+extern float FastSin(float);
 
 /* Works out a small direction vector (length 0.14) from a stored angle and saves it, with a fixed -0.99 height. */
 void gfx_compute_light_direction(void)
@@ -468,9 +468,9 @@ void gfx_compute_light_direction(void)
     float a;
 
     func_002A04E8(g_hero_moby, v);
-    a = mat_fast_helper_a(v[0], v[1]);
-    g_light_direction[0] = math_fast_sin_or_cos_a(a) * 0.14f;
-    g_light_direction[1] = math_fast_sin_or_cos_b(a) * 0.14f;
+    a = fast_arc_tan(v[0], v[1]);
+    g_light_direction[0] = FastCos(a) * 0.14f;
+    g_light_direction[1] = FastSin(a) * 0.14f;
     g_light_direction[2] = -0.99f;
 }
 
@@ -486,29 +486,29 @@ extern void MobyAnimProc(void *, int);
 void tex_upload_scratch_data(void)
 {
     FlushCache(0);
-    mem_fast_helper_c((void *)0x70003800, g_tex_upload_scratch, 0x800);
+    FastMemCopy((void *)0x70003800, g_tex_upload_scratch, 0x800);
     MobyAnimProc(g_scratch_upload_ptr, g_scratch_upload_arg);
 }
 
 /* Fills a small scratch area with a fixed pattern. */
 void mem_fill_scratch_area(void)
 {
-    mem_clear((unsigned int *)0x70003A00, 0x40000000, 0x3C0);
+    FastMemSet((unsigned int *)0x70003A00, 0x40000000, 0x3C0);
 }
 
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 
 /* Saves the scratch area to a backup buffer. */
 void mem_save_scratch_area(void)
 {
-    mem_fast_helper_c((void *)((char *)g_object_l03_pointer_table - 0x3C0), (void *)0x70003A00, 0x3C0);
+    FastMemCopy((void *)((char *)g_object_l03_pointer_table - 0x3C0), (void *)0x70003A00, 0x3C0);
 }
 
 
 /* Restores the scratch area from the backup buffer. */
 void mem_restore_scratch_area(void)
 {
-    mem_fast_helper_c((void *)0x70003A00, (void *)((char *)g_object_l03_pointer_table - 0x3C0), 0x3C0);
+    FastMemCopy((void *)0x70003A00, (void *)((char *)g_object_l03_pointer_table - 0x3C0), 0x3C0);
 }
 
 

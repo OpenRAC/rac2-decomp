@@ -49,9 +49,9 @@ extern float FastVecDot(void *, void *);
 extern float fast_subtract_rotations(float, float);
 extern float FastAddRotations(float, float);
 extern void func_002A04E8(void *, void *);
-extern float mat_fast_helper_a(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float fast_arc_tan(float, float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float math_fabs(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern float math_fmin(float, float);
@@ -110,15 +110,15 @@ void UpdateHeroMobyProbedHeightBounds(void)
         g_hero_state_base.probe_pitch = FastAddRotations(g_hero_state_base.probe_pitch, delta);
     }
     func_002A04E8(P, direction);
-    heading = mat_fast_helper_a(direction[0], direction[1]);
-    heading_cos = math_fast_sin_or_cos_a(heading);
-    heading_sin = math_fast_sin_or_cos_b(heading);
+    heading = fast_arc_tan(direction[0], direction[1]);
+    heading_cos = FastCos(heading);
+    heading_sin = FastSin(heading);
     {
-        float cosine = math_fast_sin_or_cos_a(g_hero_state_base.probe_pitch);
+        float cosine = FastCos(g_hero_state_base.probe_pitch);
         direction[0] = heading_cos * cosine;
         direction[1] = heading_sin * cosine;
     }
-    direction[2] = -math_fast_sin_or_cos_b(g_hero_state_base.probe_pitch);
+    direction[2] = -FastSin(g_hero_state_base.probe_pitch);
     qcopy(g_quad_copy_buffer, direction);
     ground_height = g_hero_state_base.ground_height;
     if (ground_height < 1.0f) {
@@ -147,10 +147,10 @@ void UpdateHeroMobyProbedHeightBounds(void)
             scale = O(float, 0xc) * 0.0009765625f;
             FastVecScale(probeStart, P, 0.0009765625f);
             ray_angle = FastAddRotations(heading, *ray_turn_offset);
-            cosine = math_fast_sin_or_cos_a(ray_angle);
+            cosine = FastCos(ray_angle);
             step = scale * 0.35f;
             ray_start[0] += cosine * step;
-            ray_start[1] += math_fast_sin_or_cos_b(ray_angle) * step;
+            ray_start[1] += FastSin(ray_angle) * step;
             ray_start[2] += *ray_height_offset * scale;
             distance = ((ray_start[2] - ground_height + 0.5f) * 2.0f) / -direction[2];
             vec_scale_to_length(probeEnd, direction, distance);

@@ -1,20 +1,20 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void group_sync_counter(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float FastAddRotations(float, float);
 extern void enemy_attach_turn_child_parts_pal(void *, void *, int, void *, float);
 extern void value_set_and_smooth_pal(void *, void *, int, int, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* Spins the climbing enemy's parts to follow its movement each frame (faster while in state 1). */
 void climbing_enemy_update_parts_pal(unsigned char *moby) {
     unsigned char *vars = *(unsigned char **)(moby + 0x68);
     float delta[4] __attribute__((aligned(16)));
-    math_fast_float_d(vars + 0x30c);
-    math_fast_float_d(vars + 0x310);
+    fast_dec_word_timer(vars + 0x30c);
+    fast_dec_word_timer(vars + 0x310);
     if (*(unsigned short *)(moby + 0x96) < 65535)
         ++*(unsigned short *)(moby + 0x96);
     group_sync_counter(moby, vars + 0x308);

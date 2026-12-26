@@ -64,7 +64,7 @@ extern int CollLine(void *, void *, unsigned int, void *, void *);
 extern int GetCollHitMaterial(void);
 extern float cam_get_view_space_angle(void *);
 extern void transform_vector(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float vec_distance_xy(void *, void *);
 
@@ -115,7 +115,7 @@ void ProbeHeroAirborneWallContact_pal(void)
     angle = cam_get_view_space_angle(&g_collision_result.normal);
     if (angle < 1.3089970350265503f) return;
     transform_vector(&localNormal, &g_collision_result.normal, (unsigned char *)&g_hero_state + 0x40);
-    angle = mat_fast_helper_a(localNormal.f[0], localNormal.f[1]);
+    angle = fast_arc_tan(localNormal.f[0], localNormal.f[1]);
     angle = FastDiffRots(angle, 3.1415927410125732f);
     if (0.8726646900177002f < angle) return;
     limit = g_hero_state.f2294 == 0x11 ? 0.95f : 0.72f;
@@ -125,7 +125,7 @@ void ProbeHeroAirborneWallContact_pal(void)
     distance = vec_distance_xy(&g_collision_result.point, &predicted);
     if (limit < distance) return;
     *(Quadword *)((unsigned char *)&g_hero_state + 0x4E0) = g_collision_result.normal.q;
-    g_hero_state.f4EC = mat_fast_helper_a(g_collision_result.normal.f[0], g_collision_result.normal.f[1]);
+    g_hero_state.f4EC = fast_arc_tan(g_collision_result.normal.f[0], g_collision_result.normal.f[1]);
     if (g_hero_state.f229C != 4 && g_hero_state.f22A4 != 4 && g_hero_state.f22B0 != 4) return;
     if (g_hero_state.f24D8 && FastDiffRots(g_hero_state.f4FC, g_hero_state.f4EC) < 2.967060089111328f) return;
     g_hero_state.f24DA = 0;

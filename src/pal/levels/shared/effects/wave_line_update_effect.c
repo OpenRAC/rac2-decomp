@@ -58,8 +58,8 @@ extern float g_wave_ribbon_wave_amplitude __attribute__((sda));
 extern float g_wave_ribbon_wave_gain __attribute__((sda));
 
 extern float fast_vec_dist(void *a, void *b);
-extern float math_fast_sin_or_cos_b(float angle);
-extern float math_fast_sin_or_cos_a(float angle);
+extern float FastSin(float angle);
+extern float FastCos(float angle);
 extern float FastAddRotations(float angle, float delta);
 extern float fast_subtract_rotations(float angle, float delta);
 extern float math_wrap_angle_to_pi(float angle);
@@ -122,7 +122,7 @@ void wave_line_update_effect_pal(char *object)
         if (i10 == 0 || i10 == 9) {
             amp10 = 0;
         } else {
-            amp10 *= math_fast_sin_or_cos_b(math_wrap_angle_to_pi(state->phase1 + point10 * step));
+            amp10 *= FastSin(math_wrap_angle_to_pi(state->phase1 + point10 * step));
             amp10 += math_random_signed_float_range(0, g_wave_ribbon_noise_max);
         }
         state->line[i10].f[2] = amp10;
@@ -136,10 +136,10 @@ void wave_line_update_effect_pal(char *object)
         rate19 = point19 * g_wave_ribbon_rate_scale;
         state->wave[i19].f[2] = 0.0f;
         phase19 = math_wrap_angle_to_pi(state->phase2 + rate19);
-        wave19 = g_wave_ribbon_wave_amplitude * math_fast_sin_or_cos_b(math_wrap_angle_to_pi(state->phase3 + point19 * g_wave_ribbon_phase3_spread));
-        amp19 = wave19 * math_fast_sin_or_cos_b(phase19) + math_random_signed_float_range(g_wave_ribbon_noise_min, g_wave_ribbon_noise_max);
+        wave19 = g_wave_ribbon_wave_amplitude * FastSin(math_wrap_angle_to_pi(state->phase3 + point19 * g_wave_ribbon_phase3_spread));
+        amp19 = wave19 * FastSin(phase19) + math_random_signed_float_range(g_wave_ribbon_noise_min, g_wave_ribbon_noise_max);
         state->wave[i19].f[2] += amp19;
-        state->wave[i19].f[1] = g_wave_ribbon_wave_gain * math_fast_sin_or_cos_a(phase19);
+        state->wave[i19].f[1] = g_wave_ribbon_wave_gain * FastCos(phase19);
         state->wave[i19].f[0] = spacing * point19;
         state->wave[i19].f[3] = 1;
     }

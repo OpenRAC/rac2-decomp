@@ -22,7 +22,7 @@ extern u8 *g_path_zone_table[];
 extern float g_guard_zone_range __attribute__((sda));
 extern u8 g_hero_position[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 
 /* Sets up the object's AI parameters on its first update, then refreshes its target state and
    clears it when the target leaves the object's zone. */

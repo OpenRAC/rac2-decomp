@@ -40,15 +40,15 @@ void vec_build_spherical_offset(struct Vec4 *p, f32 x, f32 y, f32 z);
 s32 math_random_int_range(s32 a, s32 b);
 void part_spawn_growing_puff(struct Vec4 *a, struct Vec4 *b, u32 c, s32 d, s32 e, f32 f);
 void FastVecAdd(struct Vec4 *a, struct Vec4 *b, struct Vec4 *c);
-f32 mat_fast_helper_a(f32 a, f32 b);
+f32 fast_arc_tan(f32 a, f32 b);
 f32 math_random_signed_float_range(f32 a, f32 b);
 int FloatToInt(f32 a);
 f32 FastAddRotations(f32 a, f32 b);
-f32 math_fast_sin_or_cos_a(f32 a);
-f32 math_fast_sin_or_cos_b(f32 a);
-unsigned char *part_spawn_spinning_spark(struct Vec4 *a, struct Vec4 *b, s32 c);
+f32 FastCos(f32 a);
+f32 FastSin(f32 a);
+unsigned char *part_spawn_floating_dust(struct Vec4 *a, struct Vec4 *b, s32 c);
 void moby_release_slot_by_id(struct Obj *a);
-void moby_mark_spawned(struct Obj *a);
+void DeleteMoby(struct Obj *a);
 
 /* Per-frame update for an explosion effect: throws out a few sparks and pushed particles (fewer as the counter drops), counts the counter down and then runs the shared update. */
 void explosion_effect_update(struct Obj *moby)
@@ -100,7 +100,7 @@ void explosion_effect_update(struct Obj *moby)
         camera = (struct Tab *)g_active_camera;
         do {
             j++;
-            angle = mat_fast_helper_a(camera->f140 - moby->pos.x, camera->f144 - moby->pos.y);
+            angle = fast_arc_tan(camera->f140 - moby->pos.x, camera->f144 - moby->pos.y);
             FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
             offset_x = math_random_signed_float_range(0.0f, 0.15000000596046448f);
             vec_b.x = moby->pos.x + offset_x;
@@ -111,16 +111,16 @@ void explosion_effect_update(struct Obj *moby)
             speed = g_explosion_speed_a;
             turn = math_random_signed_float_range(0.0f, -1.5707964897155762f);
             spread_angle = FastAddRotations(angle, turn);
-            cos_part = math_fast_sin_or_cos_a(spread_angle);
+            cos_part = FastCos(spread_angle);
             vec_a.x = cos_part * 0.01666666753590107f * speed;
-            sin_part = math_fast_sin_or_cos_b(spread_angle);
+            sin_part = FastSin(spread_angle);
             vec_a.y = sin_part * 0.01666666753590107f * speed;
             speed = g_explosion_speed_b;
             vec_a.z = speed * 0.01666666753590107f;
-            part_spawn_spinning_spark(&vec_b, &vec_a, 0x12C);
+            part_spawn_floating_dust(&vec_b, &vec_a, 0x12C);
         } while (j < 0x32 - g_explosion_particle_trim);
     }
     g_001AFC6C = g_explosion_particle_trim - 1;
     moby_release_slot_by_id(moby);
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }

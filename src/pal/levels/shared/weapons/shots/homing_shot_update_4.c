@@ -7,7 +7,7 @@
  * the other arm stops gcse propagating t over tracking_delta past the join. */
 extern int save_is_record_value(int, int);
 extern void FastVecScale(char *, char *, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern int moby_is_target_dead(char *);
 extern char *moby_get_private_value_0(char *);
 extern void FastVecSub(void *, void *, void *);
@@ -20,7 +20,7 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_impact_spark_burst_2_pal(void *, int, int);
 extern int weapon_start_health_drain_pal(void *, int, int);
 extern int PlayMobySound(int, int, char *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void rocket_spawn_smoke_burst_pal(void *);
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
@@ -29,7 +29,7 @@ extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
 /* func_L00_002E6EF8 in 23 programs, its twin in levels 08, 09, 19 and 30. */
 extern void ref_L00_0041EE58_00(void (*)(void *), void *);
 extern void table_clear_entry_flag(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern char g_item_slot_to_record[];
 typedef struct { unsigned char flag[4]; unsigned char enabled; char pad[0x6B]; float value; char tail[0x6C]; } BEE58Entry;
 extern BEE58Entry g_weapon_l00_table[];
@@ -58,13 +58,13 @@ void homing_l00_shot_update_4_pal(char *obj)
     int work, i;
 
     if (!save_is_record_value(*(int *)(state + 0x18), *(int *)(state + 0x14))) {
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         table_clear_entry_flag(*(int *)(state + 0x34));
         return;
     }
     vec_transform_or_copy(obj + 0x10, obj + 0x10);
     qcopy(previous, obj + 0x10);
-    cam_compute_view_direction(obj + 0x10, scratch, 1);
+    gravity_get_up_direction(obj + 0x10, scratch, 1);
     target = *(char **)(state + 0x1C);
     if (target) {
         if (*(unsigned char *)(target + 0x20) == 0xFE) goto clear_target;
@@ -121,7 +121,7 @@ target_done:
             *(char **)(state + 0x1C) = 0;
             *(unsigned short *)(obj + 0x34) |= 0x41;
             *(int *)(state + 0x38) = 5;
-        } else if (math_fast_float_d(state + 0x38)) {
+        } else if (fast_dec_word_timer(state + 0x38)) {
             rocket_spawn_smoke_burst_pal(obj + 0x10);
             *(unsigned char *)(obj + 0x20) = 1;
             *(char **)(state + 0x1C) = 0;
@@ -157,9 +157,9 @@ target_done:
         ref_L00_0041EE58_00(shot_update_and_draw_trail, obj);
         break;
     case 1:
-        if (math_fast_float_d(state + 0x38)) {
+        if (fast_dec_word_timer(state + 0x38)) {
             table_clear_entry_flag(*(int *)(state + 0x34));
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         ref_L00_0041EE58_00(shot_update_and_draw_trail, obj);
@@ -169,6 +169,6 @@ target_done:
         *(float *)(obj + 0x14) < 2.0f || *(float *)(obj + 0x14) > 1021.0f ||
         *(float *)(obj + 0x18) < 2.0f || *(float *)(obj + 0x18) > 1021.0f) {
         table_clear_entry_flag(*(int *)(state + 0x34));
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
     }
 }

@@ -51,9 +51,9 @@ extern int g_collection_progress_flag[] MACRO_ADDR;
 extern Light g_light_table[];
 typedef struct { char prefix[0x74]; unsigned char active; char pad75[0x13]; char *owner; } SoundView;
 extern char g_sound_state[];
-extern Vec g_scalar_transition_state[];
+extern Vec g_camera_l00_state[];
 extern int FastDecTimer(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void anim_start_blended(void *, int, int, int);
 extern void start_equipped_item_animation(void);
 extern void cancel_hero_item_animation(void);
@@ -64,7 +64,7 @@ extern void matrix_from_basis_rows(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_length_xy(void *);
 extern char *ref_L00_003C6298_00(void *, void *, void *, void *);
 extern char *moby_get_private_value_0(void *);
@@ -112,7 +112,7 @@ void sheepinator_update(char *owner)
     FastDecTimer(&context->timer);
     allowed = 1;
     if (g_hero_state.state == 29) {
-        if (!math_fast_float_d(&g_hero_state.timer)) allowed = 0;
+        if (!fast_dec_word_timer(&g_hero_state.timer)) allowed = 0;
     } else g_hero_state.timer = 40;
 
     if ((unsigned int)g_hero_state.mode < 2 &&
@@ -132,7 +132,7 @@ void sheepinator_update(char *owner)
         direction.q = 0;
         if (g_hero_state.state == 29 &&
             (FIELD(g_hero_state.object, unsigned short, 0x34) & 1)) {
-            copy_matrix3x4(work.aim.matrix, g_scalar_transition_state);
+            copy_matrix3x4(work.aim.matrix, g_camera_l00_state);
             matrix_from_basis_rows(work.aim.inverse, work.aim.matrix);
             direction.f[2] = 1.0f;
             transform_vector(&direction, &direction, work.aim.inverse);
@@ -142,11 +142,11 @@ void sheepinator_update(char *owner)
             direction.f[0] = 1.0f;
             matrix_mul_vec3(&direction, &direction, g_hero_state.matrix);
         }
-        context->yaw = mat_fast_helper_a(direction.f[0], direction.f[1]);
-        context->pitch = mat_fast_helper_a(vec_length_xy(&direction), direction.f[2]);
+        context->yaw = fast_arc_tan(direction.f[0], direction.f[1]);
+        context->pitch = fast_arc_tan(vec_length_xy(&direction), direction.f[2]);
         work.aim.matrix[0].q = context->position.q;
         target = ref_L00_003C6298_00(owner, work.aim.matrix, &context->yaw, &context->pitch);
-        math_fast_float_d(&context->cooldown);
+        fast_dec_word_timer(&context->cooldown);
         if (context->target) {
             unsigned char state = FIELD(context->target, unsigned char, 0x20);
             if (state == 254) goto clear_target;
@@ -247,7 +247,7 @@ have_target:
                 FIELD(color, float, 4) = rate;
                 FIELD(color, float, 8) = rate * 0.25f;
             }
-            if (math_fast_float_d(&g_sheepinator_l00_light_timer)) {
+            if (fast_dec_word_timer(&g_sheepinator_l00_light_timer)) {
                 gfx_free_point_light(g_sheepinator_l00_light);
                 g_sheepinator_l00_light = -1;
             }

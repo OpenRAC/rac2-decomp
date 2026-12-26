@@ -8,7 +8,7 @@ extern float FastAddRotations(float, float);
 extern void slot_add_value_clamped(int, int);
 extern void resident_msg_box_init_localized(int, int, int);
 extern int snd_play_from_class_bank(int, int, char *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void glow_l05_ring_draw_4(void *);
 
 /* Turns the object towards the global target and clamps its aim cone; a target within
@@ -44,7 +44,7 @@ void glow_pickup_collect_slot4_us2(char *object)
             slot_add_value_clamped(4, 1);
             resident_msg_box_init_localized(0x1285, 1, -1);
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     }

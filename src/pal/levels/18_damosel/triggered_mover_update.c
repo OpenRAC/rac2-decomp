@@ -19,16 +19,16 @@ extern u8 *g_moby_l18_table;
 extern int g_hero_l18_attached_flag NOT_SDA;
 extern void moby_set_state(void *,int,int);
 extern int coll_point_inside_region(void *,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int flag_is_third_pending_set(void *),flag_set_first_pending(void *);
 extern void moby_mark_table_entry_flagged(int);
-extern void *part_find_owned_effect_slot(void *,int,int);
+extern void *moby_get_hit(void *,int,int);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);
 extern void part_spawn_masked_debris_pal(void *,int,float,float,float,float,void *,int);
 extern int PlayMobySound(int,int,void *);
-extern float math_fast_sin_or_cos_a(float),math_move_angle_toward_target(float,float,float);
+extern float FastCos(float),math_move_angle_toward_target(float,float,float);
 extern void hero_detach_from_object_pal(int),mat_combine_and_store(void *,void *,void *,void *);
 /* Mover that glides to a waypoint when triggered, carrying the hero with it (PAL: 50 Hz timings). */
 void triggered_l18_mover_update_pal(u8 *obj)
@@ -58,7 +58,7 @@ void triggered_l18_mover_update_pal(u8 *obj)
             qcopy_nc(obj+0x10,g_waypoint_table[I(state,0x80)].position);
             qcopy_nc(obj+0xF0,g_waypoint_table[I(state,0x80)].rotation);
             H(obj,0x34)|=2;
-            if (!B(state,0x91)) { moby_mark_spawned(obj); return; }
+            if (!B(state,0x91)) { DeleteMoby(obj); return; }
             moby_set_state(obj,3,-1);
         } else moby_set_state(obj,1,-1);
         break;
@@ -72,7 +72,7 @@ void triggered_l18_mover_update_pal(u8 *obj)
         if (B(state,0x93)) moby_mark_table_entry_flagged(B(obj,0xB0));
         moby_set_state(obj,2,-1);
     effects:
-        if (!B(state,0x91) && part_find_owned_effect_slot(obj,0x40000,0)) {
+        if (!B(state,0x91) && moby_get_hit(obj,0x40000,0)) {
             if (I(state,0x94)!=-1) B(g_moby_l18_table+I(state,0x94)*256,0xBC)=1;
             FastVecAdd(delta,obj+0xD0,obj+0xE0);
             vec_scale_to_length(delta,delta,0.10000001f);
@@ -92,7 +92,7 @@ void triggered_l18_mover_update_pal(u8 *obj)
         if (flag_set_first_pending(obj) && (*(s16 *)(obj+0xAA)==0xEDB || *(s16 *)(obj+0xAA)==0x1146)) PlayMobySound(0,0,obj);
         F(state,0x88)+=1.0f/((((F(state,0x84)) * 5.0f + 2.0f) * 0.16666667f) * 1.0f);
         if (F(state,0x88)>1) F(state,0x88)=1;
-        ease=1.0f-math_fast_sin_or_cos_a(F(state,0x88)*3.1415927f);
+        ease=1.0f-FastCos(F(state,0x88)*3.1415927f);
         ease*=0.5f;
         FastVecSub(delta,g_waypoint_table[I(state,0x80)].position,state+0x60);
         FastVecScale(delta,delta,ease);

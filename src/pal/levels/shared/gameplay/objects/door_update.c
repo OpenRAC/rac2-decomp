@@ -33,18 +33,18 @@ extern float g_flare_z_offset __attribute__((sda));
 extern u8 *g_flare_last_moby __attribute__((sda));
 extern u8 g_moby_group_flags[], g_hero_state[];
 extern int g_current_map_index;
-extern void mem_clear(void *destination, int value, int size);
+extern void FastMemSet(void *destination, int value, int size);
 extern unsigned long GetEffectTextureDescriptor(int texture);
 extern int flag_is_third_pending_set(u8 *object);
 extern int snd_start_in_slot(int index, int value, int object);
 extern float fast_subtract_rotations(float angle, float bound);
-extern float math_fast_sin_or_cos_a(float angle);
+extern float FastCos(float angle);
 extern float FastAddRotations(float angle, float velocity);
 extern float IntToFloat(int value);
 extern float math_wrap_angle_to_pi(float angle);
-extern float math_fast_sin_or_cos_b(float angle);
+extern float FastSin(float angle);
 extern float fast_fmod(float value, float divisor);
-extern int math_fast_helper_a(void *position, float radius);
+extern int fast_bsphere_check(void *position, float radius);
 extern void DrawLayeredDoorQuads(void *object);
 extern void gfx_add_draw_callback_first(void (*callback)(void *), void *object);
 typedef struct { float upper, lower, phase, rate; } DoorState;
@@ -77,7 +77,7 @@ void door_update_pal(u8 *object)
     switch (object[0x95]) {
     case 0:
         if (g_frame_l08_counter != g_flare_last_frame) {
-            mem_clear(g_moby_pointer_table, 0, 128);
+            FastMemSet(g_moby_pointer_table, 0, 128);
             g_flare_quad_count = 0;
         }
         data->rate *= 0.0003490659f;
@@ -148,7 +148,7 @@ void door_update_pal(u8 *object)
     if (object[0x95] != 2 || data->phase >= 3.1415927410125732f || data->phase < -3.0f)
         data->rate = 0;
     half = (data->upper - data->lower) * 0.5f;
-    phase = math_fast_sin_or_cos_a(fast_subtract_rotations(data->phase, 3.1415927410125732f));
+    phase = FastCos(fast_subtract_rotations(data->phase, 3.1415927410125732f));
     *(float *)(object + 0x18) = data->lower + (phase * half + half);
     if (g_hero_state[0x22b4] == 4 ||
         (*(int *)(g_hero_state + 0x229c) != 20 && *(int *)(g_hero_state + 0x229c) != 25 &&
@@ -157,7 +157,7 @@ void door_update_pal(u8 *object)
         data->phase = FastAddRotations(data->phase, data->rate);
     data->rate = rate;
     if (g_frame_l08_counter != g_flare_last_frame) {
-        phase = math_fast_sin_or_cos_b(math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * g_flare_wave_speed));
+        phase = FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * g_flare_wave_speed));
         g_flare_z_offset = g_flare_wave_amplitude * phase;
         uv = fast_fmod(IntToFloat(g_frame_l08_counter) * g_flare_uv_speed, 1.0f);
         corner = uv + 2.0f;
@@ -175,7 +175,7 @@ void door_update_pal(u8 *object)
     }
     qcopy(position, object + 0x10);
     position[3] = (*(float *)(object + 0x2c) * 11.319999694824219f) / *(float *)(*(u8 **)(object + 0x24) + 0x24);
-    if (math_fast_helper_a(position, (float)*(short *)(object + 0x32)) != -1) {
+    if (fast_bsphere_check(position, (float)*(short *)(object + 0x32)) != -1) {
         gfx_add_draw_callback_first(DrawLayeredDoorQuads, object);
         g_flare_last_moby = object;
         g_moby_pointer_table[g_flare_quad_count++] = object;

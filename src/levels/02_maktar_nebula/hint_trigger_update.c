@@ -80,7 +80,7 @@ extern void moby_set_state(void *,int,int);
 extern int level_get_table_entry_short(int),IsPointInCuboid(void *,int);
 extern void hud_queue_hint_message(int,int), TriggerSubtitleInCuboid(int,int,int,int,int);
 extern int subtitle_request_voice_line(int,int);
-extern int arena_is_challenge_running(void *),math_fast_float_d(void *),chainblade_is_state_active(void *),flag_is_third_pending_set(void *);
+extern int arena_is_challenge_running(void *),fast_dec_word_timer(void *),chainblade_is_state_active(void *),flag_is_third_pending_set(void *);
 extern void state_set_flag_one(void),hero_reset_position_and_direction(void *,void *,int,int);
 /* Watches how the player is doing and shows a help hint or message when the player seems stuck and has not seen it recently. Update handler of moby class 3108. */
 void hint_trigger_update(char *moby) {
@@ -137,15 +137,15 @@ void hint_trigger_update(char *moby) {
         }
         TriggerSubtitleInCuboid(0x9c4,0x1b,0,hints->value44,-1);
         if(arena_is_challenge_running(g_moby_l02_pool+(hints->value68<<8))) {
-            if(math_fast_float_d(&hints->value94) && (((g_game_flag_table.timers>>g_current_map_index[0])^1)&1)) {
+            if(fast_dec_word_timer(&hints->value94) && (((g_game_flag_table.timers>>g_current_map_index[0])^1)&1)) {
                 if(!g_progress_statistics.countF0 || g_frame_counter[0]-g_progress_statistics.timeF4>42000)hud_queue_hint_message(0x9c9,0x20);
                 g_game_flag_table.timers|=1<<g_current_map_index[0];
             }
-            if(chainblade_is_state_active(g_moby_l02_pool+(hints->value6C<<8)) && (!g_progress_statistics.count1BC || g_frame_counter[0]-g_progress_statistics.time1C0>72000) && math_fast_float_d(&hints->value98) && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
+            if(chainblade_is_state_active(g_moby_l02_pool+(hints->value6C<<8)) && (!g_progress_statistics.count1BC || g_frame_counter[0]-g_progress_statistics.time1C0>72000) && fast_dec_word_timer(&hints->value98) && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);
         }
         if(g_tether_lock_active) {
             if(IsPointInCuboid(g_hero_position,hints->value4C) && !g_subtitle_history.count15C) {hud_queue_hint_message(0x9c6,0x1d);hints->value90=216000;}
-            if(math_fast_float_d(&hints->value90)){hud_queue_hint_message(0x9c6,0x1d);hints->value90=216000;}
+            if(fast_dec_word_timer(&hints->value90)){hud_queue_hint_message(0x9c6,0x1d);hints->value90=216000;}
             if(g_frame_counter[0]-g_progress_statistics.time1A8<60)hints->value90=216000;
         }
         if(IsPointInCuboid(g_hero_position,hints->value78) && (!g_progress_statistics.count1BC || g_frame_counter[0]-g_progress_statistics.time1C0>72000) && !g_game_flag_table.hint && g_subtitle_history.value2C0>=0)subtitle_request_voice_line(0x9e3,0x3a);

@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 typedef union {
@@ -12,7 +13,7 @@ typedef struct {
     /* 0xA0 */ f32 height;
 } SprayVars;
 
-extern f32 g_tether_origin[]; /* the position of the hero (assumed) */
+extern f32 g_camera_l22_position[];
 extern s32 g_spray_max_count_base;
 extern f32 g_spray_count_scale __attribute__((sda));
 extern f32 g_spray_max_count_scale __attribute__((sda));
@@ -23,7 +24,7 @@ extern Moby *bouncing_debris_create(Moby *moby, void *position, void *rotation);
 void part_spray_height(Moby *moby)
 {
     SprayVars *vars = moby->pvars;
-    f32 nearness = 60.0f / fast_vec_dist(g_tether_origin, moby->position);
+    f32 nearness = 60.0f / fast_vec_dist(g_camera_l22_position, moby->position);
     f32 count;
     f32 step_size;
     f32 max_count;

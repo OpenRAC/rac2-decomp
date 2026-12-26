@@ -9,7 +9,7 @@ extern void moby_set_state(char *self, int state, int mode);
 extern int flag_set_first_pending(char *self);
 extern int PlayMobySound(int a, int b, char *self);
 extern float FastAddRotations(float a, float b);
-extern float math_fast_sin_or_cos_b(float a);
+extern float FastSin(float a);
 extern int FastTweenColor(int a, int b, float c);
 
 /* Steps the owner's state block, then blends the two colours its state asks for. */
@@ -42,6 +42,6 @@ void pulsing_tint_update_pal(char *moby)
     }
     phase = FastAddRotations(*(float *)(vars + 4), 0.12915438f);
     *(float *)(vars + 4) = phase;
-    blended = FastTweenColor(bright_color, dark_color, math_fast_sin_or_cos_b(phase) * 0.5f + 0.5f);
+    blended = FastTweenColor(bright_color, dark_color, FastSin(phase) * 0.5f + 0.5f);
     *(int *)(moby + 0x78) = FastTweenColor(*(int *)(moby + 0x78), blended, 0.18f);
 }

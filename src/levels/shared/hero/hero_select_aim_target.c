@@ -24,7 +24,7 @@ typedef struct {
 extern HeroTargetState D_00189E20_target;
 extern void hero_resolve_stick_direction(int, float);
 extern char *SelectBestEligibleTarget(float, float, float, float, float *, int, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void FastVecSub(float *, char *, float *);
 extern void cam_set_view_space_height(float *, float *, float);
 
@@ -53,7 +53,7 @@ void hero_l00_select_aim_target(float range, float cone_angle, float pitch_limit
     }
     best_target = SelectBestEligibleTarget(range, yaw, cone_angle, pitch_limit, search_origin, -1, 0);
     if (best_target != 0 && (hero->target == 0 || hero->active != 0)) {
-        hero->aimAngle = mat_fast_helper_a(*(float *)(best_target + 0x10) - hero->origin[0],
+        hero->aimAngle = fast_arc_tan(*(float *)(best_target + 0x10) - hero->origin[0],
                                     *(float *)(best_target + 0x14) - hero->origin[1]);
         FastVecSub(hero->aim, best_target + 0x10, hero->origin);
         hero->target = best_target;

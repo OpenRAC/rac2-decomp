@@ -13,7 +13,7 @@ extern unsigned long long g_overlay_quad_packet;
 extern float g_overlay_scale_table[];
 
 extern void VU1_addGSregister(unsigned int, unsigned long long);
-extern void mem_fast_helper_c(unsigned char *, unsigned char *, int);
+extern void FastMemCopy(unsigned char *, unsigned char *, int);
 extern void FastVecScale(unsigned char *, unsigned char *, float);
 extern void FastVecAdd(unsigned char *, unsigned char *, unsigned char *);
 extern void draw_world_quad(unsigned char *, int, int);
@@ -40,7 +40,7 @@ void gfx_draw_overlay_quads(void)
     *(unsigned long long *)(buf + 0x28) = packet;
     *(unsigned long long *)(buf + 0x30) = 0xFF9000000260ULL;
     *(unsigned long long *)(buf + 0x38) = 0x8000000044ULL;
-    mem_fast_helper_c(buf, (unsigned char *)&g_overlay_quad_packet_header, 0x20);
+    FastMemCopy(buf, (unsigned char *)&g_overlay_quad_packet_header, 0x20);
 
     mode = g_current_map_index;
     if (mode < 0x13) {

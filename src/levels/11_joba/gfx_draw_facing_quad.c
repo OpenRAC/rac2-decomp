@@ -7,7 +7,7 @@ extern u64 GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *,int,int);
 extern float g_quad_forward_target_length __attribute__((sda)),g_quad_forward_length __attribute__((sda));
 extern float g_quad_side_length MACRO_ADDR,g_quad_up_length MACRO_ADDR;
-extern char g_hero_l11_position[],g_facing_quad_corners[] __attribute__((sda));
+extern char g_camera_l11_position[],g_facing_quad_corners[] __attribute__((sda));
 typedef struct { float v[4][4]; u32 color[4]; float uv[7]; float param; u64 prim,texture,reg,tag; } QuadDrawPacket11;
 /* Builds an oriented quad and submits it with texture IDs 11 and 6. */
 /* Draws a flat glowing square that faces the player, using two textures. */
@@ -16,7 +16,7 @@ void gfx_draw_facing_quad(u8 *moby) {
  u8 *vars=*(u8 **)(moby+0x68); int i; float *out,*corners; QuadDrawPacket11 *draw;
  qcopy(frame.direction,moby+0xe0);qcopy(frame.position,moby+0x10);
  corners=(float *)g_facing_quad_corners;
- FastVecSub(frame.forward,g_hero_l11_position,frame.position);
+ FastVecSub(frame.forward,g_camera_l11_position,frame.position);
  i=3;
  vec_scale_to_length(frame.forward,frame.forward,1.0f);
  FastVecCross(frame.side,frame.forward,frame.direction);

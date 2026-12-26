@@ -7,9 +7,9 @@ typedef struct { Vector previous,normal,start; ImpactInfo impact; } BeamQuery;
 typedef struct { u8 reserved[0x18]; u8 *other; u32 reserved1c; Vector position; } HitView;
 extern HitView g_collision_l02_result __attribute__((nosda));
 extern float g_impact_size_min __attribute__((sda)),g_impact_size_max __attribute__((sda));
-extern float g_ground_effect_last_arg __attribute__((sda));
+extern float g_ground_effect_gravity __attribute__((sda));
 extern u32 g_ground_effect_color_a __attribute__((sda)),g_ground_effect_color_b __attribute__((sda));
-extern void cam_compute_view_direction(void *,void *,int);
+extern void gravity_get_up_direction(void *,void *,int);
 extern void FastVecAdd(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern int CollLine(void *,void *,int,void *,int);
@@ -18,13 +18,13 @@ extern void part_spawn_impact_particles(void *,int,int);
 extern void SpawnSparkRingBurst(u8 *,void *);
 extern void part_init_effect_record(char *,int,int,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float math_random_float_range(float,float);
 extern int math_random_int_below(int);
 extern float IntToFloat(int);
 extern int func_001163B0(void);
 extern u8 *part_spawn_ground_effect(void *,int,u32,float,float,int,int,void *,int,float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_update_spinning_frame_orientation(u8 *);
 
 /* Move and test the beam endpoint, then emit its fading or impact particles.
@@ -36,7 +36,7 @@ void UpdateBeamEndpointAndParticles(u8 *object)
     u8 *state=*(u8 **)(object+0x68);
 
     qcopy(&query.previous,object+0x10);
-    cam_compute_view_direction(object+0x10,&query.normal,1);
+    gravity_get_up_direction(object+0x10,&query.normal,1);
     qcopy(&query.start,object+0x10);
     if(object[0x20]==0) {
         FastVecAdd(object+0x10,object+0x10,state+0x40);
@@ -59,11 +59,11 @@ void UpdateBeamEndpointAndParticles(u8 *object)
             impact.kind=2;impact.enabled=1;
             impact.type=*(u16 *)(*(u8 **)(state+0x50)+0xAA);
             coll_process_hit(&g_collision_l02_result.position,16,object,&impact,0.8f);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     }
-    if(math_fast_float_d((int *)(state+0x58))) {
+    if(fast_dec_word_timer((int *)(state+0x58))) {
         u8 *position=object+0x10;
         float size;
         int sign,left;
@@ -76,11 +76,11 @@ void UpdateBeamEndpointAndParticles(u8 *object)
             query.impact.direction.f[0]=math_random_float_range(-1.0f,1.0f);
             vec_scale_to_length(&query.impact.direction,&query.impact.direction,0.025f);
             query.impact.direction.f[2]=math_random_float_range(0,0.1f);
-            part_spawn_ground_effect(position,60,g_ground_effect_color_a,size*0.35f,size,0,sign,&query.impact.direction,0,g_ground_effect_last_arg);
-            part_spawn_ground_effect(position,60,g_ground_effect_color_b,size*0.245f,size*0.7f,1,sign,&query.impact.direction,0,g_ground_effect_last_arg);
+            part_spawn_ground_effect(position,60,g_ground_effect_color_a,size*0.35f,size,0,sign,&query.impact.direction,0,g_ground_effect_gravity);
+            part_spawn_ground_effect(position,60,g_ground_effect_color_b,size*0.245f,size*0.7f,1,sign,&query.impact.direction,0,g_ground_effect_gravity);
             sign=-sign;
         } while(--left>=0);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     if(*(int *)(state+0x58)<16) {
@@ -94,12 +94,12 @@ void UpdateBeamEndpointAndParticles(u8 *object)
             query.impact.direction.f[1]=math_random_float_range(-1.0f,1.0f);
             query.impact.direction.f[0]=math_random_float_range(-1.0f,1.0f);
             vec_scale_to_length(&query.impact.direction,&query.impact.direction,0.025f);
-            part_spawn_ground_effect(object+0x10,60,g_ground_effect_color_a,size*0.05f,size,0,sign,&query.impact.direction,0,g_ground_effect_last_arg);
-            part_spawn_ground_effect(object+0x10,60,g_ground_effect_color_b,size*0.0035f,size*0.035f,1,sign,&query.impact.direction,0,g_ground_effect_last_arg);
+            part_spawn_ground_effect(object+0x10,60,g_ground_effect_color_a,size*0.05f,size,0,sign,&query.impact.direction,0,g_ground_effect_gravity);
+            part_spawn_ground_effect(object+0x10,60,g_ground_effect_color_b,size*0.0035f,size*0.035f,1,sign,&query.impact.direction,0,g_ground_effect_gravity);
         }
     }
     if(*(float *)(object+0x10)<2.0f || *(float *)(object+0x10)>1021.0f ||
        *(float *)(object+0x14)<2.0f || *(float *)(object+0x14)>1021.0f ||
-       *(float *)(object+0x18)<2.0f || *(float *)(object+0x18)>1021.0f) moby_mark_spawned(object);
+       *(float *)(object+0x18)<2.0f || *(float *)(object+0x18)>1021.0f) DeleteMoby(object);
     else moby_update_spinning_frame_orientation(object);
 }

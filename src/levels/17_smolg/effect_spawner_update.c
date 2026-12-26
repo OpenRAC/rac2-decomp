@@ -10,13 +10,13 @@ extern f32 g_effect_spawner_seconds __attribute__((sda));
 
 extern void moby_set_state(void *, s32, s32);
 
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 extern s32 g_hit_burst_piece_param __attribute__((sda));
 
@@ -76,7 +76,7 @@ void hit_l17_burst_update(s32 moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010001, 0) != 0) {
+        if (moby_get_hit(moby, 0x4010001, 0) != 0) {
             moby_set_state(moby, 2, -1);
             *(u8 *)(moby + 0xA8) = 0xFF;
         }
@@ -86,7 +86,7 @@ void hit_l17_burst_update(s32 moby)
                           0xFFFF, 0, g_hit_burst_piece_param, 0, 0xFFFF, 0xFF, 0);
         SpawnExplosion(moby + 0x10, 0, 12, 10, 10, 10, 0, 0,
                       *(f32 *)(moby + 0x2C) * 10.0f, 20.0f, 1, 0, 0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }
@@ -282,7 +282,7 @@ void grulch_init_state_check_hits(u8 *obj)
         moby_update_ground_check(obj);
         obj[0x6F] = 22;
     }
-    hit = (u8 *)part_find_owned_effect_slot(obj, 0x230000, 0);
+    hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
         obj[0x20] = 9;
         obj[0xBC] = 4;
@@ -338,7 +338,7 @@ extern u8 g_moby_group_flags[];
 extern u8 *g_path_l17_table[];
 
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 extern f32 math_random_angle(void);
 extern s32 flag_set_first_pending(void *);
 extern s32 IsPointInCuboid(void *, s32);
@@ -371,7 +371,7 @@ void target_pad_update(u8 *obj)
     u8 *counter;
 
     pad_vars->phase = FastAddRotations(pad_vars->phase, 0.10471977f);
-    shade = FloatToInt(math_fast_sin_or_cos_b(pad_vars->phase) * 128.0f);
+    shade = FloatToInt(FastSin(pad_vars->phase) * 128.0f);
     if (shade > 128)
         shade = 128;
     else if (shade < 32)
@@ -472,7 +472,7 @@ void switch_l17_update(u8 *obj)
     }
     case 1:
         vars->phase = FastAddRotations(vars->phase, 0.10471977f);
-        shade = FloatToInt((math_fast_sin_or_cos_b(vars->phase) * 4.0f - 3.0f) * 128.0f);
+        shade = FloatToInt((FastSin(vars->phase) * 4.0f - 3.0f) * 128.0f);
         if (shade > 128)
             shade = 128;
         else if (shade < 32)

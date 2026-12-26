@@ -128,7 +128,7 @@ typedef struct {
     int f168;
     int f16C;
 } ShakeCamera;
-extern ShakeCamera g_hero_l05_state;
+extern ShakeCamera g_camera_l05_state;
 
 /* When the camera is within the object's reach and the object is not class 0x956, passes the
  * camera position to func_L05_003CFB90, calls func_002E5DA0 and starts a camera shake (weaker
@@ -138,17 +138,17 @@ void cam_shake_if_object_near(char *moby)
 {
     float radius = *(float *)((char *)&g_shot_reach_table + 4 * moby_class_id_to_table_index(*(short *)(moby + 0xAA)));
 
-    if (fast_vec_dist(moby + 0x10, g_hero_l05_state.f140) <= radius && *(short *)(moby + 0xAA) != 0x956) {
-        space_apply_hit_record(moby, (char *)g_hero_l05_state.f140);
+    if (fast_vec_dist(moby + 0x10, g_camera_l05_state.f140) <= radius && *(short *)(moby + 0xAA) != 0x956) {
+        space_apply_hit_record(moby, (char *)g_camera_l05_state.f140);
         snd_play_from_class_bank(7, 0, moby, 0xFBF);
         if (*(short *)(moby + 0xAA) == 0x955) {
-            g_hero_l05_state.f160 = 0.05f;
-            g_hero_l05_state.f168 = 0x1E;
-            g_hero_l05_state.f16C = 0;
+            g_camera_l05_state.f160 = 0.05f;
+            g_camera_l05_state.f168 = 0x1E;
+            g_camera_l05_state.f16C = 0;
         } else {
-            g_hero_l05_state.f160 = 0.15f;
-            g_hero_l05_state.f168 = 0x3C;
-            g_hero_l05_state.f16C = 0;
+            g_camera_l05_state.f160 = 0.15f;
+            g_camera_l05_state.f168 = 0x3C;
+            g_camera_l05_state.f16C = 0;
         }
     }
 }
@@ -188,9 +188,9 @@ extern void FastVecAdd(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastAddRotations(float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern unsigned char *space_explosion_allocate_slot(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void space_debris_init_spin(void *, void *, int);
@@ -228,11 +228,11 @@ void homing_l05_projectile_update(char *moby)
     *(float *)(moby + 0xF8) = FastAddRotations(*(float *)(moby + 0xF8), 0.05f);
     *(float *)(moby + 0xF4) = FastAddRotations(*(float *)(moby + 0xF4), 0.03f);
 
-    if (math_fast_float_d(pvars + 0x18)) {
+    if (fast_dec_word_timer(pvars + 0x18)) {
         for (i = 0; i < 24; i++)
             g_effect_records[i].owner = 0;
         space_explosion_allocate_slot(moby + 0x10, 0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (*(float *)(moby + 0x10) < 2.0f || *(float *)(moby + 0x10) > 1021.0f ||
@@ -241,11 +241,11 @@ void homing_l05_projectile_update(char *moby)
         for (i = 0; i < 24; i++)
             g_effect_records[i].owner = 0;
         space_explosion_allocate_slot(moby + 0x10, 0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
 
-    if (math_fast_float_d(pvars + 0x28)) {
+    if (fast_dec_word_timer(pvars + 0x28)) {
         vec_build_spherical_offset(target_point, 21.0f, math_random_angle(), math_random_angle());
         FastVecAdd(target_point, target_point, moby + 0x10);
         if (CollLine(moby + 0x10, target_point, 0, moby, 0))
@@ -286,7 +286,7 @@ void homing_l05_projectile_update(char *moby)
             if (*(int *)(pvars + 0x24))
                 part_spawn_shockwave_burst(moby + 0x10, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
             space_explosion_allocate_slot(moby + 0x10, 0, 0);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
     }
 }

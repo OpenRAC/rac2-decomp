@@ -79,17 +79,17 @@ typedef struct ObjectView {
 } ObjectView;
 #endif
 
-extern void cam_compute_view_direction(char *a0, void *a1, int a2);
+extern void gravity_get_up_direction(char *a0, void *a1, int a2);
 
 extern void FastVecScale(void *a0, void *a1, float f12);
 
 extern char g_tumbling_piece_records[];
 extern char *moby_get_private_value_0(char *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float), IntToFloat(int);
+extern float FastCos(float), FastSin(float), IntToFloat(int);
 extern void FastVecAdd(void *, void *, void *);
 extern void lerp_vector(void *, void *, void *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void QueueMobyImpact(void *, void *);
 extern void part_emit_spark_particle_pairs_pal(void *, int, int);
@@ -109,7 +109,7 @@ void tumbling_pieces_update_pal(char *moby)
         if (*(char **)(record + 0xb4)) {
             link_data = moby_get_private_value_0(*(char **)(record + 0xb4));
             if (link_data) {
-                cam_compute_view_direction(*(char **)(record + 0xb4) + 0x10, offset_vec, 1);
+                gravity_get_up_direction(*(char **)(record + 0xb4) + 0x10, offset_vec, 1);
                 FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
                 FastVecAdd(offset_vec, offset_vec, *(char **)(record + 0xb4) + 0x10);
                 FastVecAdd(current_pos, offset_vec, current_pos);
@@ -130,17 +130,17 @@ void tumbling_pieces_update_pal(char *moby)
             *(float *)(record + 136) = FastAddRotations(*(float *)(record + 136), *(float *)(record + 148));
             *(float *)(record + 140) = FastAddRotations(*(float *)(record + 140), *(float *)(record + 152));
         }
-        *(float *)(record + 0) = math_fast_sin_or_cos_a(*(float *)(record + 96)) * *(float *)(record + 120);
-        *(float *)(record + 4) = math_fast_sin_or_cos_b(*(float *)(record + 100)) * *(float *)(record + 124);
-        *(float *)(record + 8) = -math_fast_sin_or_cos_b(*(float *)(record + 104)) * *(float *)(record + 128);
-        *(float *)(record + 16) = math_fast_sin_or_cos_a(*(float *)(record + 132)) * *(float *)(record + 156);
-        *(float *)(record + 20) = math_fast_sin_or_cos_b(*(float *)(record + 136)) * *(float *)(record + 160);
-        *(float *)(record + 24) = -math_fast_sin_or_cos_b(*(float *)(record + 140)) * *(float *)(record + 164);
+        *(float *)(record + 0) = FastCos(*(float *)(record + 96)) * *(float *)(record + 120);
+        *(float *)(record + 4) = FastSin(*(float *)(record + 100)) * *(float *)(record + 124);
+        *(float *)(record + 8) = -FastSin(*(float *)(record + 104)) * *(float *)(record + 128);
+        *(float *)(record + 16) = FastCos(*(float *)(record + 132)) * *(float *)(record + 156);
+        *(float *)(record + 20) = FastSin(*(float *)(record + 136)) * *(float *)(record + 160);
+        *(float *)(record + 24) = -FastSin(*(float *)(record + 140)) * *(float *)(record + 164);
         qcopy(record + 0x30, record + 0x50);
         if (*(char **)(record + 0xb0)) {
             link_data = moby_get_private_value_0(*(char **)(record + 0xb0));
             if (link_data) {
-                cam_compute_view_direction(*(char **)(record + 0xb0) + 0x10, offset_vec, 1);
+                gravity_get_up_direction(*(char **)(record + 0xb0) + 0x10, offset_vec, 1);
                 FastVecScale(offset_vec, offset_vec, *(float *)(link_data + 0x10));
                 FastVecAdd(offset_vec, offset_vec, *(char **)(record + 0xb0) + 0x10);
                 FastVecAdd(record + 0x30, offset_vec, record + 0x30);
@@ -152,7 +152,7 @@ void tumbling_pieces_update_pal(char *moby)
         fraction /= IntToFloat(*(int *)(active_record + 0xbc));
         start_pos = active_record + 0x20;
         lerp_vector(current_pos, start_pos, current_pos, 1.0f - fraction);
-        if (!math_fast_float_d(active_record + 0xb8)) continue;
+        if (!fast_dec_word_timer(active_record + 0xb8)) continue;
         if (*(int *)(*(char **)(active_record + 0xb0) + 0x98) && !*(int *)(active_record + 0xc0) && *(int *)(active_record + 0xc4)) {
             FastVecSub(offset_vec, current_pos, start_pos);
             vec_scale_to_length(offset_vec, offset_vec, 0.040000003f);
@@ -166,6 +166,6 @@ void tumbling_pieces_update_pal(char *moby)
             *(int *)(active_record + 0xc0) = 1;
             part_emit_spark_particle_pairs_pal(current_pos, 10, 1);
         }
-        if (math_fast_float_d(active_record + 0xa8)) *(int *)(active_record + 0xac) = 0;
+        if (fast_dec_word_timer(active_record + 0xa8)) *(int *)(active_record + 0xac) = 0;
     }
 }

@@ -20,10 +20,10 @@ typedef struct {
 extern int g_game_tick_counter MACRO_ADDR;
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void euler_to_matrix(void *, void *);
-extern float math_fast_float_g(float);
+extern float FastNormalizeAngle(float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern float fast_fmod(float, float);
@@ -60,23 +60,23 @@ void DrawDomeEffect_pal(unsigned char *moby)
         float lo = IntToFloat(i) * 0.17453295f / IntToFloat(10) - 0.087266475f;
         float hi = IntToFloat(i + 1) * 0.17453295f / IntToFloat(10) - 0.087266475f;
         for (j = 0; j < 16; j++) {
-            float left = math_fast_float_g(IntToFloat(j) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
-            float right = math_fast_float_g(IntToFloat(j + 1) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
+            float left = FastNormalizeAngle(IntToFloat(j) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
+            float right = FastNormalizeAngle(IntToFloat(j + 1) * 1.3962636f / IntToFloat(16)) - 0.6981318f;
             float alpha, base_alpha;
             int alpha0, alpha1;
-            quad.uv[0] = phase + (math_fast_sin_or_cos_a(left) + 1.0f) * 0.5f;
-            quad.uv[2] = phase + (math_fast_sin_or_cos_a(right) + 1.0f) * 0.5f;
-            quad.uv[4] = phase + (math_fast_sin_or_cos_a(left) + 1.0f) * 0.5f;
-            quad.uv[6] = phase + (math_fast_sin_or_cos_a(right) + 1.0f) * 0.5f;
-            quad.uv[1] = (math_fast_sin_or_cos_b(lo) + 1.0f) * 0.5f;
-            quad.uv[3] = (math_fast_sin_or_cos_b(lo) + 1.0f) * 0.5f;
-            quad.uv[5] = (math_fast_sin_or_cos_b(hi) + 1.0f) * 0.5f;
-            quad.uv[7] = (math_fast_sin_or_cos_b(hi) + 1.0f) * 0.5f;
+            quad.uv[0] = phase + (FastCos(left) + 1.0f) * 0.5f;
+            quad.uv[2] = phase + (FastCos(right) + 1.0f) * 0.5f;
+            quad.uv[4] = phase + (FastCos(left) + 1.0f) * 0.5f;
+            quad.uv[6] = phase + (FastCos(right) + 1.0f) * 0.5f;
+            quad.uv[1] = (FastSin(lo) + 1.0f) * 0.5f;
+            quad.uv[3] = (FastSin(lo) + 1.0f) * 0.5f;
+            quad.uv[5] = (FastSin(hi) + 1.0f) * 0.5f;
+            quad.uv[7] = (FastSin(hi) + 1.0f) * 0.5f;
             base_alpha = IntToFloat(64);
             if (vars->timer) alpha = IntToFloat(vars->timer) * (base_alpha * (1.0f / 15.0f));
             else alpha = base_alpha;
-            alpha0 = FloatToInt(alpha * math_fast_sin_or_cos_b(IntToFloat(i) * 3.141593f / IntToFloat(10)));
-            alpha1 = FloatToInt(alpha * math_fast_sin_or_cos_b(IntToFloat(i + 1) * 3.141593f / IntToFloat(10)));
+            alpha0 = FloatToInt(alpha * FastSin(IntToFloat(i) * 3.141593f / IntToFloat(10)));
+            alpha1 = FloatToInt(alpha * FastSin(IntToFloat(i + 1) * 3.141593f / IntToFloat(10)));
             quad.colors[0] = j ? ((unsigned)alpha0 << 24) | 0xA06060 : 0xA06060;
             quad.colors[1] = j != 15 ? ((unsigned)alpha0 << 24) | 0xA06060 : 0xA06060;
             quad.colors[2] = j ? ((unsigned)alpha1 << 24) | 0xA06060 : 0xA06060;
@@ -96,8 +96,8 @@ void DrawDomeEffect_pal(unsigned char *moby)
     for (k = 0; k < 3; k++) {
         float previous_height = 0, previous = 0;
         for (l = 0; l < 28; l++) {
-            float left = math_fast_float_g(IntToFloat(l) * 0.04986656f) - 0.6981318f;
-            float right = math_fast_float_g(IntToFloat(l + 1) * 0.04986656f) - 0.6981318f;
+            float left = FastNormalizeAngle(IntToFloat(l) * 0.04986656f) - 0.6981318f;
+            float right = FastNormalizeAngle(IntToFloat(l + 1) * 0.04986656f) - 0.6981318f;
             float next = math_random_float_range(left, right);
             float alpha, height;
             unsigned int color;

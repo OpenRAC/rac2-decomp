@@ -13,8 +13,8 @@ typedef struct {
     char pad[0x140];
     float pos[4];
 } HeroPositionView;
-extern HeroPositionView g_hero_l05_state;
-extern unsigned char *g_particle_params_table[];
+extern HeroPositionView g_camera_l05_state;
+extern unsigned char *g_part_tex_l05_by_type[];
 typedef struct {
     int v[2];
 } __attribute__((packed)) ParticleColors99268;
@@ -28,9 +28,9 @@ extern int CollLine(void *, void *, int, void *, int);
 extern char *g_hit_l05_result;
 extern void copy_matrix_rotation(void *, void *);
 extern void mat_get_euler_angles(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 
 extern char *moby_get_motion_data(char *);
 
@@ -83,14 +83,14 @@ extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
 
 extern void FastVecAdd(void *, void *, void *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecSub(void *, void *, void *);
 extern void lerp_vector(void *, void *, void *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
-extern char g_origin_vec[];
+extern char g_camera_l05_position[];
 extern void vec_scale_to_length(void *, void *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern char *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, int, float);
@@ -177,18 +177,18 @@ void moby_check_player_in_view_and_range(char *moby, int require_on_screen, floa
     }
     copy_matrix_rotation(matrix, moby + 0xC0);
     mat_get_euler_angles(matrix, angles);
-    yaw_difference = FastDiffRots(mat_fast_helper_a(
+    yaw_difference = FastDiffRots(fast_arc_tan(
         *(float *)(*(char **)(motion + 0x120) + 0x10) - *(float *)(moby + 0x10),
         *(float *)(*(char **)(motion + 0x120) + 0x14) - *(float *)(moby + 0x14)), angles[2]);
     pitch_difference = vec_distance_xy(*(char **)(motion + 0x120) + 0x10, moby + 0x10);
-    pitch_difference = FastDiffRots(mat_fast_helper_a(pitch_difference,
+    pitch_difference = FastDiffRots(fast_arc_tan(pitch_difference,
         *(float *)(*(char **)(motion + 0x120) + 0x18) - *(float *)(moby + 0x18)), 0.0f);
     if (yaw_difference <= view_half_angle && pitch_difference <= view_half_angle)
         *(int *)(motion + 0x104) = 1;
     if (require_on_screen) {
         qcopy(bounds, moby + 0x10);
         bounds[3] = 0.1f;
-        if (math_fast_helper_a(bounds, 256.0f) == -1)
+        if (fast_bsphere_check(bounds, 256.0f) == -1)
             return;
     }
     *(int *)(motion + 0x108) = 1;
@@ -329,7 +329,7 @@ void EmitParticlePairBurst(float *position, int count, int color, int duration)
     *(Quadword *)axis = 0;
     axis[2] = 1.0f;
     axis[3] = 1.0f;
-    FastVecSub(direction, g_origin_vec, position);
+    FastVecSub(direction, g_camera_l05_position, position);
     vec_scale_to_length(half, direction, 0.5f);
     direction[2] = 0;
     for (i = 0; i < count; i++) {
@@ -346,12 +346,12 @@ void EmitParticlePairBurst(float *position, int count, int color, int duration)
         position[2] += math_random_signed_float_range(0, 0.15f);
         particle = part_spawn_ground_effect(position, duration, size * 0.1f, size, color, 0, sign, velocity, 0, 0.002f);
         if (particle) {
-            particle[2] = g_particle_params_table[0x61][6];
+            particle[2] = g_part_tex_l05_by_type[0x61][6];
             particle[9] = FloatToInt(4.0f) + 0x70;
         }
         particle = part_spawn_ground_effect(position, duration, size * 0.07f, size * 0.7f, 0x7f7f7f7f, 1, -sign, velocity, 0, 0.002f);
         if (particle) {
-            particle[2] = g_particle_params_table[0x61][6];
+            particle[2] = g_part_tex_l05_by_type[0x61][6];
             particle[9] = FloatToInt(4.0f) + 0x70;
         }
     }
@@ -418,19 +418,19 @@ void record_animate_owned(char *moby)
                 p->f[30] = FastAddRotations(p->f[30], p->f[33] * 50.0f);
                 p->f[31] = FastAddRotations(p->f[31], p->f[34] * 50.0f);
             }
-            p->f[0] = math_fast_sin_or_cos_a(p->f[20]) * p->f[26];
-            p->f[1] = math_fast_sin_or_cos_b(p->f[21]) * p->f[27];
-            p->f[2] = -math_fast_sin_or_cos_b(p->f[22]) * p->f[28];
-            p->f[4] = math_fast_sin_or_cos_a(p->f[29]) * p->f[35];
-            p->f[5] = math_fast_sin_or_cos_b(p->f[30]) * p->f[36];
-            p->f[6] = -math_fast_sin_or_cos_b(p->f[31]) * p->f[37];
+            p->f[0] = FastCos(p->f[20]) * p->f[26];
+            p->f[1] = FastSin(p->f[21]) * p->f[27];
+            p->f[2] = -FastSin(p->f[22]) * p->f[28];
+            p->f[4] = FastCos(p->f[29]) * p->f[35];
+            p->f[5] = FastSin(p->f[30]) * p->f[36];
+            p->f[6] = -FastSin(p->f[31]) * p->f[37];
             if (*(int *)(pvars + 0x24))
                 lerp_vector(&p->f[12], &p->f[8], &p->f[16], 0.55f);
             else
                 lerp_vector(&p->f[12], &p->f[8], &p->f[16], 0.4f);
-            if (math_fast_float_d(&p->active)) {
+            if (fast_dec_word_timer(&p->active)) {
                 if (p->dying == 0) p->dying = 1;
-                if (math_fast_float_d(&p->timer)) p->owner = 0;
+                if (fast_dec_word_timer(&p->timer)) p->owner = 0;
             }
         }
     }
@@ -479,7 +479,7 @@ void EmitScaledParticleBurst(char *moby)
         func_352B28(pos, vel, lifetime, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, *(float *)(pvars + 0x14) * 2100.0f, 0.004055555909872055f);
     }
 
-    hero_yaw = func_306CD0(g_hero_l05_state.pos[0] - *(float *)(moby + 0x10), g_hero_l05_state.pos[1] - *(float *)(moby + 0x14));
+    hero_yaw = func_306CD0(g_camera_l05_state.pos[0] - *(float *)(moby + 0x10), g_camera_l05_state.pos[1] - *(float *)(moby + 0x14));
     sign = 1;
     for (k = 0; (float)k < (float)*(int *)(pvars + 0x2C) * 3.0f + (float)(*(int *)(pvars + 0x3C) * 10); k++) {
         float scale, elevation, yaw_offset;
@@ -510,9 +510,9 @@ void EmitScaledParticleBurst(char *moby)
             particle_data[0xA] = func_332AF8(64, 128);
             particle_data[0xB] = particle[0xA];
             if (func_332AB8(4) != 0)
-                particle[2] = g_particle_params_table[34][0];
+                particle[2] = g_part_tex_l05_by_type[34][0];
             else
-                particle[2] = g_particle_params_table[105][0];
+                particle[2] = g_part_tex_l05_by_type[105][0];
         }
     }
 }
@@ -628,7 +628,7 @@ void math_random_point_in_box_transformed(float *out, char *matrix)
 
 /* func_L05_003D0B20 is in L05_003D0B20-g8.c. */
 
-extern void cam_compute_view_direction(char *a0, char *a1, int a2);
+extern void gravity_get_up_direction(char *a0, char *a1, int a2);
 
 extern float *moby_get_private_value_0(char *a0);
 
@@ -640,7 +640,7 @@ extern void moby_rotate_toward_vector(void *a0, void *a1, void *a2, void *a3,
                               float f0, float f1, float f2, void *a4);
 
 /* Turns a direction vector at a position towards a target moby, aiming at a point offset from
-   the target by a direction from cam_compute_view_direction scaled by a value of the target.
+   the target by a direction from gravity_get_up_direction scaled by a value of the target.
    Does nothing without a target or when the target's state is 0xFD or 0xFE. */
 void moby_build_timer_vectors_from_matrix(char *position, char *direction, char *target, char *spring_state, float f0, float f1, float f2)
 {
@@ -655,7 +655,7 @@ void moby_build_timer_vectors_from_matrix(char *position, char *direction, char 
         return;
     if (*(unsigned char *)(target + 0x20) == 0xFD)
         return;
-    cam_compute_view_direction(position, (char *)lead_direction, 1);
+    gravity_get_up_direction(position, (char *)lead_direction, 1);
     target_values = moby_get_private_value_0(target);
     FastVecScale(lead_offset, lead_direction, *(float *)((char *)target_values + 0x10));
     FastVecAdd(aim_point, (float *)(target + 0x10), lead_offset);
@@ -676,11 +676,11 @@ extern void FastVecScale(void *out, void *in, float scale);
 
 extern float math_fabs(float x);
 
-extern float math_fast_angle_helper(float x);
+extern float FastArcSin(float x);
 
-extern float math_fast_sin_or_cos_b(float x);
+extern float FastSin(float x);
 
-extern float math_fast_sin_or_cos_a(float x);
+extern float FastCos(float x);
 
 extern void mat_build_rotation_toward_vector(void *out, void *in, void *tmp, int mode, float value);
 
@@ -716,7 +716,7 @@ void moby_rotate_toward_vector(void *position, void *direction, void *aim_point,
     length_product = FastVecLength(direction) * FastVecLength(to_target);
     if (length_product == 0.0f)
         return;
-    angle_term = math_fast_angle_helper(dot / length_product);
+    angle_term = FastArcSin(dot / length_product);
     angle_error = 1.5707964f - angle_term;
     if (math_fabs(angle_error) > 2.879793643951416f) {
         FastVecCross(side, direction, fallback_axis);
@@ -724,8 +724,8 @@ void moby_rotate_toward_vector(void *position, void *direction, void *aim_point,
     }
     vec_scale_to_length(axis, axis, 1.0f);
     half_angle = math_step_spring_damper_stored(spring_state, 0.0f, angle_error * 0.5f, f0, f1, f2);
-    FastVecScale(axis, axis, math_fast_sin_or_cos_b(half_angle));
-    axis[3] = math_fast_sin_or_cos_a(half_angle);
+    FastVecScale(axis, axis, FastSin(half_angle));
+    axis[3] = FastCos(half_angle);
     vec_rotate_by_quaternion(direction, direction, axis);
 }
 

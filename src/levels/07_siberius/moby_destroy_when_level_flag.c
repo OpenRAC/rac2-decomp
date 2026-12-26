@@ -3,14 +3,14 @@
 
 extern int g_moby_destroy_flag __attribute__((sda));
 
-extern void moby_mark_spawned(int);
+extern void DeleteMoby(int);
 
 /* Run the shared per-object pass once a level latch is set. */
 /* Per-frame update for moby class 3361: removes the object once the level flag is set. */
 void moby_destroy_when_level_flag(int moby)
 {
     if (g_moby_destroy_flag != 0)
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
 }
 
 extern char *moby_get_private_value_2(char *);
@@ -21,7 +21,7 @@ extern float FastVecLength(void *);
 extern float square_root(float);
 extern float FastVecDot(void *, void *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void vec_clamp_length(void *, float);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
@@ -46,7 +46,7 @@ extern char *CreateMoby(int id);
 extern void moby_init_child_from_parent(void *, void *);
 extern float math_random_angle(void);
 extern void euler_rotation_basis(void *, void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern float weapon_compute_shot_launch_speed(float *a, float *b, float *out, float d, float e);
 extern void matrix_from_basis_rows(void *, void *);
 extern float g_debris_l07_gravity __attribute__((sda));
@@ -103,7 +103,7 @@ char *SpawnBallisticMoby(char *parent, char *owner, char *spawn_pos, char *targe
         gravity = g_debris_l07_gravity * (1.0f / 3600.0f);
         vars->owner = owner;
         FastVecSub(vars->vel, target_pos, obj->pos);
-        vec_fast_normalize_helper(vars->vel, vars->vel, speed);
+        vec_set_length_xy(vars->vel, vars->vel, speed);
         vars->vel[2] = weapon_compute_shot_launch_speed(obj->pos, (float *)target_pos, 0, speed, -gravity);
         vars->vel[3] = gravity;
         vars->x34 = extra_value;

@@ -5,7 +5,7 @@ typedef struct { char pad[0x20]; float rate[4]; unsigned int start[4]; unsigned 
 extern void gfx_draw_rotated_billboard(void *, int, int, int, float, float, float);
 extern float math_wrap_angle_full_turn(float);
 extern void part_draw_spark_quads_pal(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern float FastAddRotations(float, float);
 
@@ -19,7 +19,7 @@ void prison_animated_quads_draw_pal(char *moby)
     gfx_draw_rotated_billboard(moby + 0x10, *(int *)(vars+0xb8), *(int *)(vars+0xc0), 1,
         *(float *)(vars+0xbc) * *(float *)(vars+0x80), *(float *)(vars+0x80)*0.5f, 0.0f);
     for (i=0; i<2; i++) {
-        if (((((int)(((int)(math_fast_float_d(vars+0x50+i*4)) * 6 + 2)) * 5 + 2) / 6) / 5))
+        if (((((int)(((int)(fast_dec_word_timer(vars+0x50+i*4)) * 6 + 2)) * 5 + 2) / 6) / 5))
             ((PrisonVisualState *)vars)->timer[i] = (((int)((int)((float)*(int *)(vars+0x10) / ((PrisonVisualState *)vars)->rate[i])) * 5 + 2) / 6);
         progress = 1.0f - (float)((PrisonVisualState *)vars)->timer[i] /
             (float)(((int)((int)((float)*(int *)(vars+0x10) / ((PrisonVisualState *)vars)->rate[i])) * 5 + 2) / 6);

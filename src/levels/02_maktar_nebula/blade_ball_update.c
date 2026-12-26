@@ -21,7 +21,7 @@ extern float g_blade_ball_up_speed_min __attribute__((sda));
 extern float g_blade_ball_up_speed_max __attribute__((sda));
 extern float g_blade_ball_ground_effect_param __attribute__((sda));
 extern void blade_ball_update_common(u8 *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern s32 CollLine(void *, void *, s32, void *, s32);
@@ -73,10 +73,10 @@ void blade_ball_update(u8 *object)
     blade_ball_update_common(object);
     if (*(u8 **)(state + 0x184)) {
         target.quad = *(TI128 *)(*(u8 **)(state + 0x184) + 0x10);
-        mat_fast_helper_a(*(float *)(*(u8 **)(state + 0x184) + 0x10) - *(float *)(object + 0x10), *(float *)(*(u8 **)(state + 0x184) + 0x14) - *(float *)(object + 0x14));
+        fast_arc_tan(*(float *)(*(u8 **)(state + 0x184) + 0x10) - *(float *)(object + 0x10), *(float *)(*(u8 **)(state + 0x184) + 0x14) - *(float *)(object + 0x14));
     } else {
         target.quad = *(TI128 *)&g_hero_state.pos;
-        mat_fast_helper_a(g_hero_state.pos.f[0] - *(float *)(object + 0x10), g_hero_state.pos.f[1] - *(float *)(object + 0x14));
+        fast_arc_tan(g_hero_state.pos.f[0] - *(float *)(object + 0x10), g_hero_state.pos.f[1] - *(float *)(object + 0x14));
     }
     range = vec_distance_xy(object + 0x10, &target);
     if (object[0x20] == 1 || object == 0 || object[0x20] == 0xFE || object[0x20] == 0xFD)

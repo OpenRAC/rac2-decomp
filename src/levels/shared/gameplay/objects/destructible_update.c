@@ -7,7 +7,7 @@ typedef int s32;
 typedef float f32;
 typedef int TI128 __attribute__((mode(TI)));
 
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength(char *, void *);
 extern void vec_resolve_direction(char *, char *, char *, char *);
 extern void moby_init_launched_object(char *, char *, int, int, int, float);
@@ -28,7 +28,7 @@ void destructible_update(char *self, char *state)
 
     if (*(u8 *)(self + 0x20) == 4)
         return;
-    attacker = part_find_owned_effect_slot(self, 0xC30000, 0);
+    attacker = moby_get_hit(self, 0xC30000, 0);
     hitAmount = moby_update_aim_target_strength(self, attacker);
     if (0.0f < hitAmount) {
         health = *(float *)(vars + 0x20) - *(float *)(attacker + 0x2C);

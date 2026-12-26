@@ -352,7 +352,7 @@ void protopet_update_step(void *self) {
     value_set_and_smooth((char *)moby, (char *)vars + 0x2B0, 2, 1, 1.8f);
 }
 
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 
 /* Sets the turning flag in pvars and stores the heading from the moby to the target point as the
    angle to turn to. */
@@ -360,7 +360,7 @@ void protopet_start_turn_toward_target(BatchA_A18_u8 *moby, BatchA_A18_u8 *targe
     BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
     *(unsigned short *)((char *)pvars + 0x290) = 1;
     *(float *)((char *)pvars + 0x264) =
-        mat_fast_helper_a(*(float *)(target + 0x0) - *(float *)(moby + 0x10),
+        fast_arc_tan(*(float *)(target + 0x0) - *(float *)(moby + 0x10),
                       *(float *)(target + 0x4) - *(float *)(moby + 0x14));
 }
 
@@ -392,7 +392,7 @@ BatchA_A18_s32 protopet_is_near_pickup_ready(BatchA_A18_u8 *moby, BatchA_A18_u8 
 
 /* func_L18_003F73B8 */
 extern float vec_distance_xy(char *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 
 /* The 1.5707964 spelling is load-bearing: this assembler under-rounds by an ulp
@@ -408,7 +408,7 @@ int protopet_is_target_close_front(char *self, float *point)
     if (*(unsigned char *)(moby + 0x31) != 0) {
         if (vec_distance_xy(moby + 0x10, point) < 3.2f) {
             if (FastDiffRots(*(float *)(moby + 0xF8),
-                             mat_fast_helper_a(target[0] - *(float *)(moby + 0x10),
+                             fast_arc_tan(target[0] - *(float *)(moby + 0x10),
                                            target[1] - *(float *)(moby + 0x14))) < 1.5707965f)
                 result = 1;
         }
@@ -435,7 +435,7 @@ BatchA_A18_s32 protopet_find_for_group(BatchA_A18_u8 *moby) {
 }
 
 extern void moby_set_state(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, BatchA_A18_s32 a2);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void part_queue_moby_for_glow(void *, int, void *);
 extern void protopet_reset_to_idle(BatchA_A18_u8 *a0);
 
@@ -460,7 +460,7 @@ void protopet_end_action(void *self, void *immediate_arg)
         }
     } else {
         if (immediate != 0) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             part_queue_moby_for_glow(moby, 0, 0);
         }
@@ -551,7 +551,7 @@ void protopet_attach_to_target(BatchA_A18_u8 *moby, BatchA_A18_u8 *target, Batch
         }
         FastVecAdd(moby + 0x10, target + 0x10, local);
         *(float *)(moby + 0xF8) =
-            mat_fast_helper_a(*(float *)(target + 0x10) - *(float *)(moby + 0x10),
+            fast_arc_tan(*(float *)(target + 0x10) - *(float *)(moby + 0x10),
                           *(float *)(target + 0x14) - *(float *)(moby + 0x14));
     }
     *(BatchA_A18_s32 *)(vars + 0x258) = (BatchA_A18_s32)target;
@@ -621,7 +621,7 @@ void protopet_setup_target_transforms(void *self, void *anchor, void *link) {
         vec_scale_to_length(offset, (char *)anchor + 0xD0, -0.3f);
         FastVecAdd((char *)self + 0x10, anchor_point, offset);
         *(float *)((char *)self + 0x18) = coll_probe_ground_height_below((char *)self + 0x10, 0, 0.5f);
-        angle = mat_fast_helper_a(*(float *)anchor_point - *(float *)((char *)self + 0x10),
+        angle = fast_arc_tan(*(float *)anchor_point - *(float *)((char *)self + 0x10),
                            *(float *)(anchor_point + 4) - *(float *)((char *)self + 0x14));
         *(float *)((char *)self + 0xF8) = angle;
         euler_rotation_basis((char *)self + 0xC0, (char *)self + 0xF0);
@@ -1011,7 +1011,7 @@ void moby_start_or_forward_anim(BatchA_A18_u8 *moby, BatchA_A18_s32 anim_id, Bat
 }
 
 extern void moby_set_controller_speed_limits(BatchA_A18_u8 *, float, float, float, float);
-extern int math_fast_float_d(void *a0);
+extern int fast_dec_word_timer(void *a0);
 
 /* If the pending flag at pvars+0x39F is set, converts four tuning values from per-second units
    (angles in degrees) to per-frame units and applies them as the controller's speed limits.
@@ -1024,19 +1024,19 @@ void moby_apply_pending_speed_limits(BatchA_A18_u8 *moby) {
                           0.01666666753590107f * *(float *)(pvars + 0x3C0),
                           4.848137450608192e-06f * *(float *)(pvars + 0x3D4),
                           0.0002908882452175021f * *(float *)(pvars + 0x3D0));
-            math_fast_float_d(*(void **)(pvars + 0x388));
+            fast_dec_word_timer(*(void **)(pvars + 0x388));
         }
     }
     *(BatchA_A18_u8 *)(pvars + 0x39F) = 0;
 }
 
-extern int math_fast_float_d(void *a0);
+extern int fast_dec_word_timer(void *a0);
 
 /* Releases the shared resource used by the object, if it holds one. */
 void moby_release_shared_resource(BatchA_A18_u8 *moby) {
     BatchA_A18_s32 pvars = *(BatchA_A18_s32 *)(moby + 0x68);
     if (moby[0x21] != 0xFF && *(BatchA_A18_u8 *)(pvars + 0x3B0) != 0) {
-        math_fast_float_d(*(void **)(pvars + 0x3AC));
+        fast_dec_word_timer(*(void **)(pvars + 0x3AC));
     }
     *(BatchA_A18_u8 *)(pvars + 0x3B0) = 0;
 }

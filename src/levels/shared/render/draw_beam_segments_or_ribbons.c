@@ -5,7 +5,7 @@ extern char g_camera_l00_position[];
 extern char g_lightning_strand_points[];
 extern float g_clank_zapper_cone_angle __attribute__((sda));
 extern float g_clank_zapper_normal_length __attribute__((sda));
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void FastVecSub(void *, void *, void *);
@@ -31,7 +31,7 @@ void DrawBeamSegmentsOrRibbons(char *object)
     char *state = *(char **)(object + 0x68);
     char *globals = g_hero_state;
     char *target = *(char **)(globals + 0x18d0);
-    float angle = mat_fast_helper_a(*(float *)(target + 0x10) - *(float *)(globals + 0x80),
+    float angle = fast_arc_tan(*(float *)(target + 0x10) - *(float *)(globals + 0x80),
                                *(float *)(target + 0x14) - *(float *)(globals + 0x84));
 
     angle = FastDiffRots(angle, *(float *)(globals + 0x98));

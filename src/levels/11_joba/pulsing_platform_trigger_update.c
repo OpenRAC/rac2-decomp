@@ -5,7 +5,7 @@ extern u8 *g_moby_l11_table;
 extern u8 g_sound_l11_slot_table[];
 extern void *g_group_id_lists[];
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastCos(f32);
 extern void vec_scale_to_length(void *, void *, f32);
 extern void FastVecAdd(void *, void *, void *);
 extern s32 PlayMobySound(s32, s32, u8 *);
@@ -67,7 +67,7 @@ void pulsing_platform_trigger_update(u8 *moby_arg) {
             *(f32 *)(vars+0xC) = 3.1415927410125732f;
             qcopy(self+0x10,vars+0x20);
         } else {
-            vec_scale_to_length(offset,self+0xD0,-(math_fast_sin_or_cos_a(*(f32 *)(vars+0xC))+1.0f)*2.2f);
+            vec_scale_to_length(offset,self+0xD0,-(FastCos(*(f32 *)(vars+0xC))+1.0f)*2.2f);
             FastVecAdd(self+0x10,offset,vars+0x20);
         }
         break;

@@ -6,7 +6,7 @@ extern unsigned char *g_moby_l02_pool[3] __attribute__((sda));
 extern char g_hero_state[];
 extern float g_tether_swing_tilts[2];
 extern float g_tether_swing_velocity_limit __attribute__((sda));
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float FastAddRotations(float, float);
 extern void vec_build_spherical_offset(void *, float, float, float);
@@ -40,7 +40,7 @@ int tether_swing_entity_pal(char *moby) {
     heading = *(float *)(moby + 0xF8);
     hero = g_hero_state;
     if (FastDiffRots(*(float *)(moby + 0xF8),
-                      mat_fast_helper_a(*(float *)(hero + 0x80) - *(float *)(moby + 0x10),
+                      fast_arc_tan(*(float *)(hero + 0x80) - *(float *)(moby + 0x10),
                                     *(float *)(hero + 0x84) - *(float *)(moby + 0x14))) < 1.5707964f)
         heading = FastAddRotations(heading, 3.1415927f);
     point = state + 0x10;

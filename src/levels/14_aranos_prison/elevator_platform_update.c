@@ -22,7 +22,7 @@ extern int IsPointInCuboid(void *, int);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern int PlayMobySound(int, int, void *);
 extern void snd_stop_voice(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void gfx_draw_moby_edge_lines(char *, int);
 extern void lift_clamp_group_riders(char *);
 extern int group_is_linked_to_owner(char *), group_is_misaligned(char *);
@@ -47,7 +47,7 @@ void elevator_platform_update(char *self) {
     switch ((unsigned char)self[0x20]) {
     case 0:
         if (!vars || *(int *)(vars + 0x60) == -1) {
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         {

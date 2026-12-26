@@ -135,8 +135,8 @@
 #define g_spark_particle_param_a                D_L04_001AF3B4
 #define g_spark_particle_param_b                D_L04_001AF3B8
 #define g_spark_particle_count                  D_L04_001AF3BC
-#define g_spark_kind_min                        D_L04_001AF3C0
-#define g_spark_kind_max                        D_L04_001AF3C4
+#define g_spark_spin_speed_min                  D_L04_001AF3C0
+#define g_spark_spin_speed_max                  D_L04_001AF3C4
 #define g_spark_color_rgb                       D_L04_001AF3C8
 #define g_spark_bound_radius                    D_L04_001AF3E0
 #define g_hero_l04_moby                         D_L04_001AF90C
@@ -400,9 +400,9 @@
 #define g_barlow_path_total_f                   D_L04_001B3484
 #define g_barlow_path_total_g                   D_L04_001B3488
 #define g_wave_l04_channels                     D_L04_001B94C0
-#define g_hero_l04_state                        D_L04_001B9540
-#define g_tether_zero_vec                       D_L04_001B9680
-#define g_hero_l04_state_extra                  D_L04_001B9698
+#define g_camera_l04_state                      D_L04_001B9540
+#define g_camera_l04_position                   D_L04_001B9680
+#define g_camera_l04_yaw                        D_L04_001B9698
 #define g_hoverbike_trick_offset_vec            D_L04_001B98C0
 #define g_homing_cross_vec                      D_L04_001B98D0
 #define g_callback_timer                        D_L04_001B98E0
@@ -428,9 +428,9 @@
 #define g_moby_list                             D_L04_001FB5A0
 #define g_route_path_table                      D_L04_001FE340
 #define g_homing_rocket_particle_color          D_L04_001FF25C
-#define g_velocity_particle_color               D_L04_001FF26C
-#define g_random_effect_particle_color          D_L04_001FF320
-#define g_spinning_particle_colors              D_L04_001FF390
+#define g_part_tex_l04_velocity                 D_L04_001FF26C
+#define g_part_tex_l04_random_effect_table      D_L04_001FF320
+#define g_part_tex_l04_spinning_table           D_L04_001FF390
 #define g_menu_l04_entry_list                   D_L04_0021D7B0
 #define g_slot_flag_view_a                      D_L04_0021DA00
 #define g_slot_flag_view_b                      D_L04_0021E670

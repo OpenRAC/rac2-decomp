@@ -4,7 +4,7 @@ typedef int TI __attribute__((mode(TI)));
 
 extern int math_random_int_below(int);
 extern float IntToFloat(int);
-extern int math_fast_helper_a(float *, float);
+extern int fast_bsphere_check(float *, float);
 extern void moby_transform_joint_point(char *, int, char *);
 extern void vec_scale_to_length(float *, float *, float);
 
@@ -17,7 +17,7 @@ void moby_rebuild_frame_if_visible(unsigned char *moby) {
         return;
     qcopy(sphere, moby_bytes + 0x10);
     sphere[3] = 4.0f;
-    if (math_fast_helper_a(sphere, IntToFloat(*(short *)(moby_bytes + 0x32))) == -1)
+    if (fast_bsphere_check(sphere, IntToFloat(*(short *)(moby_bytes + 0x32))) == -1)
         return;
     moby_transform_joint_point((char *)moby_bytes, 1, (char *)(vars + 0x340));
     vec_scale_to_length((float *)(vars + 0x340), (float *)(vars + 0x340), 1.0f);

@@ -22,15 +22,15 @@ extern u8 g_next_anim_table[9] __attribute__((sda));
 extern void STUB_printf(const char *, ...);
 extern int coll_test_point(void *, int, void *, float);
 extern int GetCollHitMaterial(void);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_fabs(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int FloatToInt(float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void anim_start_blended(void *, int, int, int);
 extern int math_random_int_below(int);
@@ -43,7 +43,7 @@ extern float coll_get_ground_height_at_position(void *, void *);
 extern void gfx_update_color_fade(void *, void *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern int IsPointInCuboid(void *, int);
-extern void *part_spawn_drifting(void *, void *, int, float, float);
+extern void *part_spawn_ripple(void *, void *, int, float, float);
 extern int PlayMobySound(int, int, void *);
 extern void RippleDisturb(int, int, int, float, float, float, float);
 extern s32 hero_l00_set_move_state(int, int);
@@ -90,7 +90,7 @@ void UpdateMoby4070(u8 *self) {
         if (B(self, 0x20) == 0) {
             if (spawn_record_resolve_links(self, vars) != 0) {
                 STUB_printf(g_str_actor_debug_a, H(self, 0xB2));
-                moby_mark_spawned(self);
+                DeleteMoby(self);
                 return;
             }
             goto check;
@@ -98,7 +98,7 @@ void UpdateMoby4070(u8 *self) {
         moby_find_nearest_target(self, &hit, 30.0f);
         moby_update_empty_alt(self, vars, vars + 0x20);
         gfx_update_color_fade(self, vars + 0x50);
-        timer_expired = math_fast_float_d(vars + 0x124) != 0;
+        timer_expired = fast_dec_word_timer(vars + 0x124) != 0;
         if (W(vars, 0x100) != 0 && B(self, 0x20) >= 7) {
             path_data = *(u8 **)(vars + 0x138);
             ray_hit = point_in_path_xy(&hit, path_data + 0x10, *(int *)path_data) != 0;
@@ -165,7 +165,7 @@ void UpdateMoby4070(u8 *self) {
                 vec_head.f[0] += math_random_float_range(-0.150000006f, 0.150000006f);
                 vec_head.f[1] += math_random_float_range(-0.150000006f, 0.150000006f);
                 vec_head.f[2] = coll_get_ground_height_at_position(g_trace_start_pos, NULL);
-                part_spawn_drifting(vec_head.f, NULL, -1, float_c, 5250.0f);
+                part_spawn_ripple(vec_head.f, NULL, -1, float_c, 5250.0f);
             }
         }
         if (F(vars, 0x13C) >= 1.0f) {
@@ -281,9 +281,9 @@ void UpdateMoby4070(u8 *self) {
         case 4:
             self_pos_b = self + 0x10;
             close_enough = 1;
-            float_c = mat_fast_helper_a(hit.pos.f[0] - F(self, 0x10), hit.pos.f[1] - F(self, 0x14));
+            float_c = fast_arc_tan(hit.pos.f[0] - F(self, 0x10), hit.pos.f[1] - F(self, 0x14));
             MobySpringTurn(self, float_c, vars + 0x110, 0.00349065894f, 0.0f, 0.209439546f);
-            { float t = -mat_fast_helper_a(vec_distance_xy(self_pos_b, &hit), hit.pos.f[2] - F(self, 0x18));
+            { float t = -fast_arc_tan(vec_distance_xy(self_pos_b, &hit), hit.pos.f[2] - F(self, 0x18));
             F(self, 0xF4) = math_turn_angle_toward_target(vars + 0x114, F(self, 0xF4), t, 0.00349065894f, 0.0f, 0.209439546f); }
             if (vec_distance_xy(self_pos_b, g_hero_position) < 3.0f) {
             } else {
@@ -321,7 +321,7 @@ void UpdateMoby4070(u8 *self) {
             self_pos_c = self + 0x10;
             moby_transform_joint_to_world(self, 0, vec_head.f);
             FastVecSub(&vec_delta, vec_head.f, self_pos_c);
-            float_b = mat_fast_helper_a(hit.pos.f[0] - vec_head.f[0], hit.pos.f[1] - vec_head.f[1]);
+            float_b = fast_arc_tan(hit.pos.f[0] - vec_head.f[0], hit.pos.f[1] - vec_head.f[1]);
             MobySpringTurn(self, float_b, vars + 0x110, 0.00349065894f, 0.0f, 0.209439546f);
             F(self, 0xF4) = F(self, 0xF4) * 0.699999988f;
             F(vars, 0x13C) = F(vars, 0x13C) + 0.0280000009f;
@@ -424,7 +424,7 @@ void UpdateMoby4070(u8 *self) {
             break;
         case 9:
         case 10:
-            float_a = mat_fast_helper_a(hit.pos.f[0] - F(self, 0x10), hit.pos.f[1] - F(self, 0x14));
+            float_a = fast_arc_tan(hit.pos.f[0] - F(self, 0x10), hit.pos.f[1] - F(self, 0x14));
             MobySpringTurn(self, float_a, vars + 0x110, 0.000218166184f, 0.000436332368f, 0.0130899716f);
             if (actor_adjust_speed_facing(self, vars, float_a, 0.52359885f, 0.00111111114f, 1.57079649f, 0.00249999994f, 0.0250000022f, 0.0166666675f) != 0 && vec_distance_xy(self + 0x10, &hit) < 1.89999998f && B(self, 0x20) != 0xA) {
                 if (B(self, 0x43) != 5) {
@@ -478,7 +478,7 @@ void UpdateMoby4070(u8 *self) {
         case 14:
             if (mine_fall(self, vars + 0x60) & (B(self, 0x60) & 2)) {
                 SpawnExplosionEffects(self, vars + 0xC0, NULL, 0.0f, 0.0f, 3, 3, 5, 2.0f, 1.0f, 4.0f, 1.0f, -1, 7.0f, 0, 1, -1, 0, 0x810001);
-                moby_mark_spawned(self);
+                DeleteMoby(self);
                 return;
             }
             break;
@@ -512,7 +512,7 @@ void UpdateMoby4070(u8 *self) {
         }
     check:
         if (F(self, 0x10) < 2.0f || F(self, 0x10) > 1021.0f || F(self, 0x14) < 2.0f || F(self, 0x14) > 1021.0f || F(self, 0x18) < 2.0f || F(self, 0x18) > 1021.0f) {
-            moby_mark_spawned(self);
+            DeleteMoby(self);
         }
     }
 }

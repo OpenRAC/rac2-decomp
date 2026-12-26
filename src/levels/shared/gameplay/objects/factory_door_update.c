@@ -7,8 +7,8 @@ extern void anim_start_immediate(u8 *, s32, s32);
 extern void anim_start_blended(u8 *, s32, s32, s32);
 extern void FastVecAdd(void *, void *, void *);
 extern void door_spawn_debris_piece(u8 *, void *, void *, s32);
-extern s32 math_fast_float_d(void *);
-extern void moby_mark_spawned(u8 *);
+extern s32 fast_dec_word_timer(void *);
+extern void DeleteMoby(u8 *);
 
 /* Updates a door (Factory Door and similar, moby class 4933 too). It opens and closes with animations and throws out small pieces of itself each time. The pieces fly off and are then removed. */
 void factory_door_update(u8 *object)
@@ -64,8 +64,8 @@ void factory_door_update(u8 *object)
     case 5:
         vars = *(u8 **)(object + 0x68);
         FastVecAdd(object + 0x10, object + 0x10, vars);
-        if (math_fast_float_d(vars + 0x10) != 0)
-            moby_mark_spawned(object);
+        if (fast_dec_word_timer(vars + 0x10) != 0)
+            DeleteMoby(object);
         break;
     }
 }

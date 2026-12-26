@@ -10,9 +10,9 @@ extern void follower_set_push_vector(char *, void *), follower_set_state(char *,
 extern int follower_has_reached_target(char *);
 extern s64 follower_try_place_at_saved_spot(char *);
 extern void moby_release_motion_slot(char *), follower_start_random_push(char *), follower_start_push_from_target(char *);
-extern float math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float), FastAddRotations(float, float);
+extern float FastSin(float), FastCos(float), FastAddRotations(float, float);
 extern void vec_scale_to_length(void *, void *, float), FastVecCross(void *, void *, void *);
-extern int math_fast_helper_a(void *, float), math_random_int_range(int, int);
+extern int fast_bsphere_check(void *, float), math_random_int_range(int, int);
 extern char *g_hero_l05_moby;
 
 typedef unsigned int U128_C160 __attribute__((mode(TI)));
@@ -59,8 +59,8 @@ void moby_update_movement_state(char *moby)
     case 8: {
             float *basis;
             target_point[2] = 0;
-            target_point[0] = math_fast_sin_or_cos_b(*(float *)(motion + 0x134)) * *(float *)(motion + 0x144);
-            target_point[1] = -math_fast_sin_or_cos_a(*(float *)(motion + 0x134)) * *(float *)(motion + 0x144);
+            target_point[0] = FastSin(*(float *)(motion + 0x134)) * *(float *)(motion + 0x144);
+            target_point[1] = -FastCos(*(float *)(motion + 0x134)) * *(float *)(motion + 0x144);
             target_point[3] = 0;
             *(float *)(motion + 0x134) = FastAddRotations(*(float *)(motion + 0x134), *(float *)(motion + 0x140) * 0.013089972f);
             qcopy(basis_up, hero + 0x20);
@@ -75,7 +75,7 @@ void moby_update_movement_state(char *moby)
             if (follower_has_reached_target(moby)) {
                 qcopy(bounds, moby + 0x10);
                 bounds[3] = 5;
-                if (math_fast_helper_a(bounds, 256.0f) == -1) {
+                if (fast_bsphere_check(bounds, 256.0f) == -1) {
                     moby_release_motion_slot(moby);
                     follower_set_state(moby, 1);
                 }
@@ -85,7 +85,7 @@ void moby_update_movement_state(char *moby)
     case 9:
         qcopy(bounds, moby + 0x10);
         bounds[3] = 5;
-        if (math_fast_helper_a(bounds, 256.0f) == -1) {
+        if (fast_bsphere_check(bounds, 256.0f) == -1) {
             moby_release_motion_slot(moby);
             follower_set_state(moby, 1);
         }

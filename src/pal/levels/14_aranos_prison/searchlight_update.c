@@ -39,14 +39,14 @@ extern float g_searchlight_approach_rate SDATA(D_L14_001B17D0);
 extern float g_searchlight_decay_rate MACRO_ADDR;
 
 extern void moby_set_state(void *self, int state, int mode);
-extern void *part_find_owned_effect_slot(void *a0, int a1, int a2);
+extern void *moby_get_hit(void *a0, int a1, int a2);
 extern int flag_is_third_pending_set(void *);
 extern int PlayMobySound(int a, int b, void *self);
 extern void snd_stop_voice(int);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float ApproachValue(float *, float, float);
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 extern char *GetLocalizedString(int);
 extern void level_l00_call_module_handler_with_arg_9_pal(char *, int);
 extern void gfx_add_draw_callback_first(void *, void *);
@@ -72,7 +72,7 @@ void searchlight_update_pal(PrisonLight *moby)
             break;
         if (moby->update)
             part_spawn_spark_side_pal(moby);
-        if (part_find_owned_effect_slot(moby, 0x10000, 0) || flag_is_third_pending_set(moby)) {
+        if (moby_get_hit(moby, 0x10000, 0) || flag_is_third_pending_set(moby)) {
             level_l00_call_module_handler_with_arg_9_pal(GetLocalizedString(0xFE0), 200);
             moby_set_state(moby, 2, -1);
         }
@@ -86,7 +86,7 @@ void searchlight_update_pal(PrisonLight *moby)
         denominator = IntToFloat(period);
         angle *= 6.2831855f;
         angle /= denominator;
-        angle = math_fast_sin_or_cos_b(angle - 3.1415927f);
+        angle = FastSin(angle - 3.1415927f);
         ApproachValue(&state->level, g_searchlight_level_scale * angle + g_searchlight_level_offset, g_searchlight_approach_rate * 0.020000001f);
         gfx_add_draw_callback_first((void *)searchlight_draw_glow, moby);
         counter = moby->frames;
@@ -111,7 +111,7 @@ void searchlight_update_pal(PrisonLight *moby)
         gfx_add_draw_callback_first((void *)searchlight_draw_glow, moby);
         ApproachValue(&state->level, 0.0f, g_searchlight_decay_rate * 0.020000001f);
         if (state->level == 0.0f)
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         break;
     }
 }

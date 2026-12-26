@@ -41,7 +41,7 @@ extern unsigned char g_hero_state[];
 extern unsigned char g_hero_input_enabled __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern int g_hero_special_flag __attribute__((sda));
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern int hero_l03_set_move_state(int, int);
 
 /* Reads the hero's button action this frame and switches the hero to the matching state (jump, glide, swing and so on). */
@@ -51,7 +51,7 @@ void hero_handle_action_input(void)
     short action = player->action;
     unsigned char saved = player->saved;
     int active;
-    mem_fast_helper_b(&player->action, 16);
+    FastMemZero16(&player->action, 16);
     player->saved = saved;
     player->action = action;
     player->flag = 0;

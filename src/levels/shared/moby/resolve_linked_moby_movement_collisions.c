@@ -48,7 +48,7 @@ extern float g_ship_beam_step_distance __attribute__((sda));
 extern float g_ship_up_offset __attribute__((sda));
 extern int g_ship_record_word __attribute__((sda));
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int coll_test_point(void *, int, void *, float);
 extern void hero_apply_damage(float);
 extern void ship_start_crash_recovery(void *);
@@ -93,7 +93,7 @@ void ResolveLinkedMobyMovementCollisions(char *obj, void *target)
     float distance, divisor;
     int count, i;
 
-    math_fast_float_d(record + 0x58);
+    fast_dec_word_timer(record + 0x58);
     if (g_current_map_index == 10 && coll_test_point(moby->position, 16, moby, 0.5f) &&
         g_collision_l05_result.object &&
         *(short *)(g_collision_l05_result.object + 0xAA) == 0xF86 /* moby class 3974 */) {

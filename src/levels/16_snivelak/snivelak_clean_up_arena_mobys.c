@@ -6,7 +6,7 @@ extern u8 *g_moby_instance_limit[] __attribute__((sda));
 
 extern u8 *moby_get_private_value_0(u8 *);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Walks the level's entity list and reports the classes that need a second pass. */
 void snivelak_clean_up_arena_mobys(u8 *moby)
@@ -23,7 +23,7 @@ void snivelak_clean_up_arena_mobys(u8 *moby)
         class_id = *(u16 *)(entity + 0xAA);
         if (class_id - 0xE71 < 3 || (s16)class_id == 0xC87 || (s16)class_id == 0xC86
             || (s16)class_id == 0x113A || (s16)class_id == 0x1162 || (s16)class_id == 0x7FB) {
-            moby_mark_spawned(entity);
+            DeleteMoby(entity);
         }
         class_short = *(s16 *)(entity + 0xAA);
         if (class_short == 0xF35 || class_short == 0xEA3 || class_short == 0xEA4 || class_short == 0xEBB) {
@@ -34,7 +34,7 @@ void snivelak_clean_up_arena_mobys(u8 *moby)
                     *(u16 *)(entity + 0xB4) = 0;
                     *(u8 *)(record + 0xE) = 2;
                 } else {
-                    moby_mark_spawned(entity);
+                    DeleteMoby(entity);
                 }
             }
         }

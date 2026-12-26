@@ -43,7 +43,7 @@ extern float math_fabs(float);
 extern float FastVecLength(void *);
 extern void FastVecScale(void *, void *, float);
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 
 extern float math_step_spring_damper_stored(char *, float, float, float, float, float);
 extern void FastVecCross(void *, void *, void *);
@@ -216,7 +216,7 @@ void UpdatePathCamera(char *settings) {
         direction_length = FastVecLength(&direction);
         if (direction_length != 0.0f) {
             FastVecScale(&direction, &direction, 1.0f / direction_length);
-            angle = 1.5707964f - math_fast_angle_helper(FastVecDot(&direction, camera));
+            angle = 1.5707964f - FastArcSin(FastVecDot(&direction, camera));
         } else {
             angle = 0.0f;
         }

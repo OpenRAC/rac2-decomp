@@ -4,9 +4,9 @@ typedef union { TI128 q; float v[4]; } Vector;
 extern float g_pair_game_collision_radius __attribute__((sda));
 extern void FastVecSub(void *,void *,void *);
 extern float FastVecLength(void *),FastVecDot(void *,void *);
-extern void FastVecScale(void *,void *,float),vec_fast_normalize(void *,void *,void *);
+extern void FastVecScale(void *,void *,float),reflect_vector(void *,void *,void *);
 extern void pair_game_wrap_coordinates(float *,float *);
-extern void *part_find_owned_effect_slot(void *,unsigned int,int);
+extern void *moby_get_hit(void *,unsigned int,int);
 extern void part_l00_spawn_explosion_particles(void *,void *);
 typedef struct {
     unsigned char *actors[2];
@@ -28,9 +28,9 @@ void pair_game_resolve_collisions(unsigned char *object)
         if(FastVecLength(&difference)<g_pair_game_collision_radius+g_pair_game_collision_radius) {
             FastVecScale(&opposite,&difference,-1.0f);
             if(FastVecDot(&difference,&context->velocities[1])>0.0f)
-                vec_fast_normalize(&context->velocities[1],&context->velocities[1],&opposite);
+                reflect_vector(&context->velocities[1],&context->velocities[1],&opposite);
             if(FastVecDot(&difference,&context->velocities[0])<0.0f)
-                vec_fast_normalize(&context->velocities[0],&context->velocities[0],&difference);
+                reflect_vector(&context->velocities[0],&context->velocities[0],&difference);
         }
     }
     for(i=0;i<2;++i) {
@@ -38,7 +38,7 @@ void pair_game_resolve_collisions(unsigned char *object)
         if(*(unsigned short *)(context->actors[i]+0x34)&1) continue;
         if(context->positions[i].v[1]*context->positions[i].v[1]+
             context->positions[i].v[2]*context->positions[i].v[2]<g_pair_game_collision_radius ||
-            part_find_owned_effect_slot(context->actors[i],0x10000,0)) {
+            moby_get_hit(context->actors[i],0x10000,0)) {
             context->phase=i+1;
             *(unsigned short *)(context->actors[i]+0x34)|=1;
             context->actors[i][0x31]=0;

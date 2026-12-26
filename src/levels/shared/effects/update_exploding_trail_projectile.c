@@ -4,7 +4,7 @@ typedef int TI128 __attribute__((mode(TI)));
 
 extern float math_random_angle(void);
 extern void FastVecAdd(void *,void *,void *),vec_transform_or_copy(char *,char *);
-extern void part_steer_effect_direction(int,int *,int),table_clear_entry_flag(int),moby_mark_spawned(char *);
+extern void part_steer_effect_direction(int,int *,int),table_clear_entry_flag(int),DeleteMoby(char *);
 /* The callback dispatcher differs in levels 08, 09, 19 and 30. */
 extern void ref_L00_004045E8_00(void (*)(char *),char *);
 extern void shop_trigger_current_state_effect(void *,void *),vec_add_object_direction_scaled(void *,void *,float);
@@ -49,7 +49,7 @@ void UpdateExplodingTrailProjectile(char *arg)
             *(float *)(arg+20)<2.0f || *(float *)(arg+20)>1021.0f ||
             *(float *)(arg+24)<2.0f || *(float *)(arg+24)>1021.0f) {
             table_clear_entry_flag(*(int *)(ctx+48));
-            moby_mark_spawned(arg);
+            DeleteMoby(arg);
             return;
         }
         break;
@@ -85,7 +85,7 @@ void UpdateExplodingTrailProjectile(char *arg)
         /* Fall through to the shared teardown. */
     case 3:
         table_clear_entry_flag(*(int *)(ctx+48));
-        moby_mark_spawned(arg);
+        DeleteMoby(arg);
         return;
     }
     ref_L00_004045E8_00(shot_draw_glow_sparks,arg);

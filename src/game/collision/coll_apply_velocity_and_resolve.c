@@ -32,8 +32,8 @@ typedef struct {
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float vec_length_xy(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
-extern int math_fast_float_d(void *);
+extern void vec_set_length_xy(void *, void *, float);
+extern int fast_dec_word_timer(void *);
 extern int coll_resolve_wall_floor(void *, void *);
 extern int coll_resolve_object(void *, void *);
 
@@ -64,7 +64,7 @@ void coll_apply_velocity_and_resolve(Self *self, Ctl *ctl, float *target, void *
         FastVecSub(ctl->vel, self->pos, target);
         len = vec_length_xy(ctl->vel);
         if (ctl->speed < len)
-            vec_fast_normalize_helper(ctl->vel, ctl->vel, ctl->speed);
+            vec_set_length_xy(ctl->vel, ctl->vel, ctl->speed);
         else
             ctl->speed = len;
         if (self->pos[2] <= ctl->f90) {
@@ -76,9 +76,9 @@ void coll_apply_velocity_and_resolve(Self *self, Ctl *ctl, float *target, void *
         if (ctl->speed < ctl->f28 * 0.5f)
             ctl->w80 += 1;
         else
-            math_fast_float_d(&ctl->w80);
+            fast_dec_word_timer(&ctl->w80);
     } else {
-        math_fast_float_d(&ctl->w80);
+        fast_dec_word_timer(&ctl->w80);
     }
     FastVecSub(ctl->out70, self->pos, &saved);
 }

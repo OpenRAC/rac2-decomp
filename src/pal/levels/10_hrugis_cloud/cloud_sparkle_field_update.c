@@ -10,7 +10,7 @@ extern char *g_cloud_sparkle_transforms MACRO_ADDR;
 extern char g_view_origin_vec[];
 extern CloudVec g_cloud_sparkle_points[];
 extern short g_sparkle_class_table[];
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -19,9 +19,9 @@ extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_angle_helper(float);
+extern float FastSin(float);
+extern float FastCos(float);
+extern float FastArcSin(float);
 extern float math_smooth_step(float);
 extern void *part_spawn_effect_record(void *, int, float);
 
@@ -51,7 +51,7 @@ void cloud_sparkle_field_update_pal(char *object) {
         int i = 0;
         int index = *(int *)st;
         if (index >= g_cloud_sparkle_list_count[0] || !g_cloud_sparkle_lists[index] || index == -1) {
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         {
@@ -128,13 +128,13 @@ void cloud_sparkle_field_update_pal(char *object) {
             highStart=1.65806293f;
             upper=2.26892829f;
             angle_b=math_wrap_angle_to_pi(*(float *)(st+4)*0.581194639f);
-            cos_b=math_fast_sin_or_cos_b(angle_b);
-            scratch.update.direction.v.x=cos_b*math_fast_sin_or_cos_a(angle_a);
-            scratch.update.direction.v.y=cos_b*math_fast_sin_or_cos_b(angle_a);
-            scratch.update.direction.v.z=math_fast_sin_or_cos_a(angle_b);
+            cos_b=FastSin(angle_b);
+            scratch.update.direction.v.x=cos_b*FastCos(angle_a);
+            scratch.update.direction.v.y=cos_b*FastSin(angle_a);
+            scratch.update.direction.v.z=FastCos(angle_b);
             vec_subtract_vec4(&scratch.update.position,&scratch.update.temp,object+0x10);
             vec_scale_to_length(&scratch.update.position,&scratch.update.position,one);
-            angle=1.57079637f-math_fast_angle_helper(FastVecDot(&scratch.update.position,&scratch.update.direction));
+            angle=1.57079637f-FastArcSin(FastVecDot(&scratch.update.position,&scratch.update.direction));
             if(angle>lower) {
                 if(angle<=lowEnd) weight=math_smooth_step((angle-lower)/0.0698131323f);
                 else if(angle<=highStart) weight=one;

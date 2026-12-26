@@ -45,7 +45,7 @@ extern void copy_matrix3x4(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern float FastAddRotations(float, float);
 extern char *CreateMoby(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern char *moby_get_private_value_0(void *);
 extern void math_build_axis_angle_quat(void *, void *, float);
 extern void mat_get_euler_angles(void *, void *);
@@ -54,7 +54,7 @@ extern void vec_rotate_by_quaternion(void *, void *, void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *SelectBestTargetInCone(void *, void *, float, float, int *, int, int, int, float, float, float, int, void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void moby_init_child_from_parent(void *, void *, int);
 extern int part_alloc_effect_slot(void *, float, float, float, void *);
 extern void cam_offset_point_by_side_direction(void *, void *, float);
@@ -67,7 +67,7 @@ extern Gs g_item_slot_to_record;
 extern int g_hero_locked_flag MACRO_ADDR;
 extern int g_active_tether_object MACRO_ADDR;
 extern unsigned int g_guided_rocket_slot MACRO_ADDR;
-extern char g_scalar_transition_state[];
+extern char g_camera_l00_state[];
 extern char g_cam_follow_matrix[];
 extern Hit g_collision_result;
 extern Kind g_weapon_l00_table[];
@@ -159,7 +159,7 @@ char *guided_rocket_create_pal(char *owner, void *pos, int mode, int id, char *h
         vars->target = g_collision_result.who;
         info = moby_get_private_value_0(vars->target);
         if (info) {
-            cam_compute_view_direction(rocket + 0x10, n, 1);
+            gravity_get_up_direction(rocket + 0x10, n, 1);
             FastVecScale(t, n, *(float *)(info + 0x10));
             FastVecAdd(rocket + 0x10, vars->target + 0x10, t);
         }
@@ -172,7 +172,7 @@ char *guided_rocket_create_pal(char *owner, void *pos, int mode, int id, char *h
     } else
         vars->target = hint;
     if (vars->target) {
-        cam_compute_view_direction(rocket + 0x10, n, 1);
+        gravity_get_up_direction(rocket + 0x10, n, 1);
         fr = fast_vec_dist(rocket + 0x10, vars->target + 0x10) * 0.033333335f;
         if (fr > 1.0f)
             fr = 1.0f;
@@ -191,7 +191,7 @@ char *guided_rocket_create_pal(char *owner, void *pos, int mode, int id, char *h
         else {
             if ((HERO->i[0x1500 / 4] == 0 && HERO->i[0x2294 / 4] != 0x1D && HERO->i[0x2294 / 4] != 1)
                 || ((*(u16 *)(HERO->p[0x2290 / 4] + 0x34) ^ 1) & 1)) {
-                cam_compute_view_direction(rocket + 0x10, n, 1);
+                gravity_get_up_direction(rocket + 0x10, n, 1);
                 math_apply_axis_rotation_to_quat(vars, vars, n, -0.43633235f);
             }
             vars->h36 = 1;
@@ -202,7 +202,7 @@ char *guided_rocket_create_pal(char *owner, void *pos, int mode, int id, char *h
     vars->slot = g_guided_rocket_slot;
     base = level_get_slot_body(vars->owner, vars->id);
     if (base == 0) {
-        moby_mark_spawned(rocket);
+        DeleteMoby(rocket);
         return 0;
     }
     table = level_get_slot_header(vars->owner, vars->id);
@@ -228,7 +228,7 @@ char *guided_rocket_create_pal(char *owner, void *pos, int mode, int id, char *h
     vars->handle = part_alloc_effect_slot(rocket, 1.0f, 1.0f, 1.0f, 0);
     qcopy(vars->start, rocket + 0x10);
     if (g_hero_locked_flag != 0) {
-        cam_compute_view_direction(rocket + 0x10, t, 1);
+        gravity_get_up_direction(rocket + 0x10, t, 1);
         fr = FastVecDot(t, vars);
         FastVecScale(u, t, fr);
         FastVecSub(vars, vars, u);

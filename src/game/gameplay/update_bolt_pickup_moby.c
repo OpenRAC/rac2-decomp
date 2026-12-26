@@ -61,20 +61,20 @@ extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern int CollLine(void *,void *,int,int,int);
 extern void vec_clear_128(void *);
-extern float mat_fast_helper_a(float,float),vec_length_xy(void *),vec_distance_xy(void *,void *),FastVecLength(void *),math_fabs(float);
+extern float fast_arc_tan(float,float),vec_length_xy(void *),vec_distance_xy(void *,void *),FastVecLength(void *),math_fabs(float);
 extern char *moby_get_private_value_2(void *);
 extern int moby_get_attachment_rotation_angles(void *,void *,void *,void *,void *,void *);
 extern float math_random_angle(void),math_random_float_range(float,float),IntToFloat(int);
 extern int FloatToInt(float);
 extern void moby_set_light_color(void *,void *),get_moby_color(void *,int *,int *,int *);
 extern void gfx_pack_render_command_fields(void *,int,int,int,int),set_moby_color(void *,int,int,int);
-extern void quaternion_to_rotation_basis(void *,void *),multiply_matrix3x3(void *,void *,void *),vec_fast_normalize(void *,void *,void *);
+extern void quaternion_to_rotation_basis(void *,void *),multiply_matrix3x3(void *,void *,void *),reflect_vector(void *,void *,void *);
 extern int coll_test_point(void *,int,void *,float),GetCollHitMaterial(void);
 extern void mat_get_euler_angles(void *,void *),mat_build_rotation_from_angles(void *,void *);
 extern void bolt_pickup_update_anchor(void *,void *,int);
-extern void vec_fast_normalize3(void *,void *,void *,float),lerp_vector(void *,void *,void *,float);
+extern void quaternion_nlerp(void *,void *,void *,float),lerp_vector(void *,void *,void *,float);
 extern int pickup_start_fly_to_target(void *,void *,float,float);
-extern void moby_mark_spawned(void *),part_spawn_trail_puff(void *,int),transform_vector(void *,void *,void *);
+extern void DeleteMoby(void *),part_spawn_trail_puff(void *,int),transform_vector(void *,void *,void *);
 extern void vec_clamp_length(void *,float), matrix_mul_vec3(void *,void *,void *), euler_rotation_basis(void *,void *);
 extern f32 ApproachValue(void *,float,float);
 extern void CollectBolts(void *);
@@ -110,8 +110,8 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
         if(!vars->flags54&&collided) {
             qcopy_nc(vars->position,&hit.position[0]);
             vec_clear_128(&vars->rotation[0]);
-            vars->rotation[2]=mat_fast_helper_a(hit.normal[0],hit.normal[1]);
-            vars->rotation[1]=mat_fast_helper_a(hit.normal[2],vec_length_xy(&hit.normal[0]));
+            vars->rotation[2]=fast_arc_tan(hit.normal[0],hit.normal[1]);
+            vars->rotation[1]=fast_arc_tan(hit.normal[2],vec_length_xy(&hit.normal[0]));
             if(hit.surface&&moby_get_private_value_2(hit.surface)) {
                 PickupMoby *surface=hit.surface;
                 vars->surface=surface;
@@ -163,10 +163,10 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
         if(coll_test_point(&moby->position[0],0x22,moby,0.25f)) {
             qcopy_nc(vars->position,&hit.position[0]);
             vec_clear_128(&vars->rotation[0]);
-            vars->rotation[2]=mat_fast_helper_a(hit.normal[0],hit.normal[1]);
-            vars->rotation[1]=mat_fast_helper_a(hit.normal[2],vec_length_xy(&hit.normal[0]));
+            vars->rotation[2]=fast_arc_tan(hit.normal[0],hit.normal[1]);
+            vars->rotation[1]=fast_arc_tan(hit.normal[2],vec_length_xy(&hit.normal[0]));
             FastVecSub(scratch.ground.vector,&moby->position[0],&hit.position[0]);
-            vec_fast_normalize(&vars->velocity[0],&vars->velocity[0],scratch.ground.vector);
+            reflect_vector(&vars->velocity[0],&vars->velocity[0],scratch.ground.vector);
             if(hero.motion.magnetEnabled && (vars->activated ||
             (vec_distance_xy(&moby->position[0],&hero.motion.position[0]) < hero.motion.pickupRadius &&
             math_fabs(moby->position[2]-hero.motion.position[2]) < hero.motion.pickupHeight) ||
@@ -174,7 +174,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
                 vec_scale_to_length(&vars->velocity[0],&vars->velocity[0],0.13333334f);
                 pickup_start_fly_to_target(moby,hero.motion.moby,0,0);
             }
-            else if(mat_fast_helper_a(scratch.ground.vector[2],vec_length_xy(scratch.ground.vector))<0.78539824f&&mat_fast_helper_a(hit.normal[2],vec_length_xy(&hit.normal[0]))<0.78539824f) {
+            else if(fast_arc_tan(scratch.ground.vector[2],vec_length_xy(scratch.ground.vector))<0.78539824f&&fast_arc_tan(hit.normal[2],vec_length_xy(&hit.normal[0]))<0.78539824f) {
                 moby->state=2;
                 vars->hopLength=vars->hopRemaining=FloatToInt(math_random_float_range(30,40));
                 if(hit.surface&&moby_get_private_value_2(hit.surface)) {
@@ -199,7 +199,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
         r=1.0f/
         IntToFloat(vars->hopRemaining);
         s=IntToFloat(vars->hopRemaining) / IntToFloat(vars->hopLength);
-        vec_fast_normalize3(&vars->spin[0],&vars->spin[0],scratch.ground.basis,r);
+        quaternion_nlerp(&vars->spin[0],&vars->spin[0],scratch.ground.basis,r);
         lerp_vector(&moby->position[0],&moby->position[0],scratch.ground.other,s);
         s-=0.5f;
         moby->position[2]+=(0.25f-s*s)*0.025f*vars->hopLength;
@@ -236,7 +236,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
                 break;
             }
             g_player_bolts.pendingBolts+=v;
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         else {
@@ -292,7 +292,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
         if(FastVecLength(scratch.attract.offset)>vars->acceleration) {
             if(vars->angleZ!=0||vars->angleX!=0){
                 matrix_mul_vec3(scratch.attract.offset,scratch.attract.offset,&hero.rotation[0]);
-                s=mat_fast_helper_a(scratch.attract.offset[0],scratch.attract.offset[1]);
+                s=fast_arc_tan(scratch.attract.offset[0],scratch.attract.offset[1]);
                 vec_clear_128(scratch.attract.angles);
                 scratch.attract.angles[1]=vars->angleX;
                 if(s<1.5707964f&&s>-1.5707964f)scratch.attract.angles[1]=-scratch.attract.angles[1];
@@ -326,7 +326,7 @@ void UpdateBoltPickupMoby(PickupMoby *moby)
                 }
             }
         delete_pickup:
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             goto done;
         }
         break;

@@ -35,14 +35,14 @@ extern ArcHero g_hero_state;
 extern int g_game_l00_mode MACRO_ADDR;
 extern ArcCollision g_collision_result;
 extern float g_camera_l00_position[];
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char *moby_get_private_value_2(void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern int GetCollHitMaterial(void);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void gfx_draw_spinning_quad_pair(void *);
 extern void FastVecScale(void *, void *, float);
@@ -66,8 +66,8 @@ int PredictMineImpact_pal(char *motion, char *object, int mode)
         return 0;
     qcopy(previous, object + 0x10);
     if (*(unsigned char *)(object + 0x20) == 1) {
-        position[0] = math_fast_sin_or_cos_a(FastAddRotations(-0.36196801f, mat_fast_helper_a(hero->facingX, hero->facingY))) * 0.859039f;
-        position[1] = math_fast_sin_or_cos_b(FastAddRotations(-0.36196801f, mat_fast_helper_a(hero->facingX, hero->facingY))) * 0.859039f;
+        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(hero->facingX, hero->facingY))) * 0.859039f;
+        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(hero->facingX, hero->facingY))) * 0.859039f;
         *(int *)&position[2] = 0;
         FastVecAdd(position, position, hero->pos);
         position[2] = position[2] + 0.49082f;
@@ -101,7 +101,7 @@ int PredictMineImpact_pal(char *motion, char *object, int mode)
             }
         }
     }
-    while (math_fast_float_d(&timer) == 0) {
+    while (fast_dec_word_timer(&timer) == 0) {
         qcopy(previous, position);
         i = 9;
         do {

@@ -47,12 +47,12 @@ extern int coll_process_hit(void *, int, int, int, float);
 extern int CollLine(void *, void *, int, int, int);
 extern float IntToFloat(int);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern int path_push_point_away(int, void *, void *, float);
 extern int find_nearest_path_point(void *, void *, void *, void *, void *, int, float, float, float);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
@@ -68,7 +68,7 @@ extern float math_fabs(float);
 extern int FastDecTimer(void *);
 extern int coll_test_point(void *, int, void *, float);
 extern void SetDeathBits_pal(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int math_random_int_range(int, int);
 extern int math_random_int_below(int);
 extern void *part_spawn_trailing_spark(void *, void *, int, int, int, int, float);
@@ -99,7 +99,7 @@ void patrol_drone_update_pal(char *obj)
     if (B(data, 0x2E) == 2) {
         I(data, 0x42C) = 0;
         SetDeathBits_pal(obj, 0, 3);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
     {
@@ -232,10 +232,10 @@ void patrol_drone_update_pal(char *obj)
                 phase = IntToFloat(g_frame_l09_counter[0]) + H(obj, 0xB2) * 36;
                 angle1 = math_wrap_angle_to_pi(phase * 0.025f);
                 angle2 = math_wrap_angle_to_pi(phase * 0.016666668f);
-                step1 = math_fast_sin_or_cos_b(angle1) + 1.5f;
-                step2 = math_fast_sin_or_cos_b(angle2) + 1.5f;
-                point_a[0] += math_fast_sin_or_cos_b(angle2);
-                point_a[1] += math_fast_sin_or_cos_a(angle2);
+                step1 = FastSin(angle1) + 1.5f;
+                step2 = FastSin(angle2) + 1.5f;
+                point_a[0] += FastSin(angle2);
+                point_a[1] += FastCos(angle2);
                 math_spring_float_to_goal(data + 0x390, point_a[0], data + 0x3A0, step1 * 0.003f, 0.2f, 0.0f);
                 math_spring_float_to_goal(data + 0x394, point_a[1], data + 0x3A4, step2 * 0.003f, 0.2f, 0.0f);
                 if (I(data, 0x444) != -1) {
@@ -256,7 +256,7 @@ void patrol_drone_update_pal(char *obj)
             path_move_moby_smooth(obj);
             qcopy(point_a, obj + 0x10);
             point_a[3] = 4.0f;
-            if (math_fast_helper_a(point_a, IntToFloat(H(obj, 0x32))) >= 0) {
+            if (fast_bsphere_check(point_a, IntToFloat(H(obj, 0x32))) >= 0) {
                 float *dst;
                 moby_transform_joint_to_world(obj, 8, point_b);
                 dst = (float *)(data + 0x3F4);
@@ -339,14 +339,14 @@ void patrol_drone_update_pal(char *obj)
             if (F(obj, 0x10) < 2.0f || F(obj, 0x10) > 1021.0f ||
                 F(obj, 0x14) < 2.0f || F(obj, 0x14) > 1021.0f ||
                 F(obj, 0x18) < 2.0f || F(obj, 0x18) > 1021.0f) {
-                moby_mark_spawned(obj);
+                DeleteMoby(obj);
                 return;
             }
             if (FastDecTimer(data + 0x410) || coll_test_point(obj + 0x10, 0, obj, 0.5f)) {
                 SpawnExplosionEffects_pal(obj, data + 0x400, obj + 0x10, 2.0f, 1.0f, 5, 2, 4,
                              2.0f, 1.0f, 9.0f, 1.0f, 1, 15.0f, 1, 5, -1, 0, 0x810001);
                 SetDeathBits_pal(obj, 0, 3);
-                moby_mark_spawned(obj);
+                DeleteMoby(obj);
                 return;
             }
             part_spawn_trailing_spark(obj + 0x10, g_default_particle_vec, 0x4F007FFF, 0x1FFFFFFF,

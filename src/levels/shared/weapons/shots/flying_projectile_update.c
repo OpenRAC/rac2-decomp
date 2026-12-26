@@ -9,7 +9,7 @@ extern void FastVecScale(void *, void *, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern void vec_clear_128(void *);
 extern char *part_l13_spawn_flash(float, char *, int, int, int, int, int, int, int, int, int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void ref_L13_0040D930_01(void *, char *);
 extern void ref_L13_0040D930_00(void);
@@ -64,7 +64,7 @@ void flying_projectile_update(char *obj)
         break;
     case 1:
         part_l13_spawn_flash(0.25f, obj + 0x10, 0, 25, 20, 20, 20, 0, 1, 1, 0);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
     math_apply_axis_rotation_to_quat(obj + 0xE0, obj + 0xE0, obj + 0xD0, g_projectile_spin_speed * 0.01745329424738884f);

@@ -52,7 +52,7 @@ extern unsigned char *CreateTrailOwnerMoby_pal(int);
 extern int PadPressedWithin(u32, int, int *);
 extern int hero_is_action_allowed(void);
 extern int hero_is_in_special_kind_or_mode(void);
-extern int vec_fast_helper_a(void *);
+extern int fast_dec_byte_timer(void *);
 extern int load_is_class_cached(int);
 extern void LoadClassIntoFreeCacheSlot(int);
 extern void hero_clear_slot_records(void);
@@ -236,7 +236,7 @@ void ApplyHeroEquipmentRequest_pal(int slot) {
     if (((HeroState *)g_hero_state)->slots[slot].state == 2) changed = 0;
     if (((HeroState *)g_hero_state)->slots[slot].state == 1 && !((HeroState *)g_hero_state)->slots[slot].pose) ((HeroState *)g_hero_state)->slots[slot].pose = ((HeroState *)g_hero_state)->slots[slot].restPose;
     pose = &((HeroState *)g_hero_state)->slots[0].pose;
-    if (!vec_fast_helper_a(pose + slot * sizeof(Slot))) changed = 0;
+    if (!fast_dec_byte_timer(pose + slot * sizeof(Slot))) changed = 0;
     if (slot == 0) {
         if (changed) {
             changed = 0;

@@ -24,13 +24,13 @@ typedef struct {
 extern ColorPair g_dobbo_tint_colors[2];
 extern s32 g_frame_l09_counter;
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 extern void moby_transform_joint_point(u8 *, s32, u8 *);
 extern void gfx_add_draw_callback_first(void *, u8 *);
 void dobbo_draw_pulsing_glows(u8 *moby);
 extern u8 g_dobbo_spin_angle_base __attribute__((sda));
 extern u8 g_moby_nibble_table[];
-extern s32 g_game_mode __attribute__((nosda));
+extern s32 g_hero_current_state __attribute__((nosda));
 extern u8 g_level_progress_flags[];
 extern u8 g_collection_progress_flags[] __attribute__((sda));
 
@@ -51,7 +51,7 @@ void dobbo_update_pulsing_tint_pal(u8 *moby) {
 
     angle = FastAddRotations(*(f32 *)(state + 0x348), 0.25132746f);
     *(f32 *)(state + 0x348) = angle;
-    wave = math_fast_sin_or_cos_b(angle) * 0.5f + 0.5f;
+    wave = FastSin(angle) * 0.5f + 0.5f;
     *(f32 *)(state + 0x34C) = wave;
     ((TintedObject *)moby)->colour = FastTweenColor(color.a, color.b, wave);
     if (*(s32 *)(state + 0x350) != g_frame_l09_counter) {

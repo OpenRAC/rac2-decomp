@@ -17,11 +17,11 @@ extern void func_00282CC0_4(char *, char *, char *);
 extern f32 ApproachValue(char *,float,float);
 extern void FastVecSub(char *,char *,char *);
 extern void vec_scale_to_length(char *,char *,float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastVecDot(char *,char *);
 extern float FastVecLength(char *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern int FastDecTimer(char *);
 extern int g_current_map_index MACRO_ADDR;
 extern short *g_turn_state_table[];
@@ -59,15 +59,15 @@ void cam_swingshot_update(char *camera)
     if(node!=swing && (*(short *)(node+0xAA)==MOBY_CLASS_SWINGSHOT_NODE_2 || *(short *)(node+0xAA)==MOBY_CLASS_SWINGSHOT_NODE)) {
      FastVecSub(diff,node+0x10,swing+0x10);
      vec_scale_to_length(unit,diff,1.0f);
-     axis[0]=math_fast_sin_or_cos_a(g_hero_state_aim_view.yaw);
-     axis[1]=math_fast_sin_or_cos_b(g_hero_state_aim_view.yaw);axis[2]=0.0f;
+     axis[0]=FastCos(g_hero_state_aim_view.yaw);
+     axis[1]=FastSin(g_hero_state_aim_view.yaw);axis[2]=0.0f;
      aim_dot=FastVecDot(unit,(char *)axis);
      if(aim_dot>0.0f) {score=FastVecLength(diff)-aim_dot*10.0f;if(score<closest){best_node=node;closest=score;}}
     }
    } while(*list++>=0);
    if(best_node) {
     FastVecSub(diff,best_node+0x10,swing+0x10);
-    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,mat_fast_helper_a(*(float *)diff,*(float *)(diff+4)),turn,0.00125f,0.175f,0.0f);
+    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,fast_arc_tan(*(float *)diff,*(float *)(diff+4)),turn,0.00125f,0.175f,0.0f);
    } else if(*(int *)(part+0x40)==1)
     *(float *)angle=math_step_spring_damper_stored(*(float *)angle,*(float *)(*(char **)(part+0x44)+0xF8),turn,0.00125f,0.175f,0.0f);
    else
@@ -79,8 +79,8 @@ void cam_swingshot_update(char *camera)
   else
    *(float *)angle=math_step_spring_damper_stored(*(float *)angle,g_hero_state_aim_view.yaw,angle+4,0.00125f,0.175f,0.0f);
  }
- *(float *)(part+0x30)=math_fast_sin_or_cos_a(*(float *)angle);
- *(float *)(part+0x34)=math_fast_sin_or_cos_b(*(float *)angle);
+ *(float *)(part+0x30)=FastCos(*(float *)angle);
+ *(float *)(part+0x34)=FastSin(*(float *)angle);
  *(float *)(part+0x38)=0.0f;*(float *)(part+0x3C)=*(float *)(part+0x38);
  vec_scale_to_length(out,part+0x30,-*(float *)cfg);
  *(float *)(out+8)+=*(float *)(cfg+0x10);

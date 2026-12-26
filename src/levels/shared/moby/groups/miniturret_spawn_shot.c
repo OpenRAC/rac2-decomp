@@ -6,7 +6,7 @@ typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword bits; float f[4]; } Vector4;
 
 extern char *CreateMoby(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern void euler_rotation_basis(void *, void *);
 extern void moby_get_facing_direction(void *, void *);
@@ -14,8 +14,8 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void vec_clear_128(void *);
@@ -88,8 +88,8 @@ char *miniturret_spawn_shot(Vector4 *position, Vector4 *velocity)
         vec_scale_to_length(&forward, object + 0xE0, 1);
         FastVecCross(&axis, &forward, &direction);
         angle = FastVecDot(&forward, &direction) * 0.5f;
-        FastVecScale(&quaternion, &axis, math_fast_sin_or_cos_b(angle));
-        quaternion.f[3] = math_fast_sin_or_cos_a(angle);
+        FastVecScale(&quaternion, &axis, FastSin(angle));
+        quaternion.f[3] = FastCos(angle);
         quaternion_to_rotation_basis(&quaternion, rotation);
         multiply_matrix3x3(object + 0xC0, rotation, object + 0xC0);
         work->owner = 0;
@@ -106,7 +106,7 @@ char *miniturret_spawn_shot(Vector4 *position, Vector4 *velocity)
         work->f58 = 0.026179943f;
         work->handle = slot_alloc_for_object((unsigned char *)object, 0);
         if (work->handle == -1) {
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return 0;
         }
         work->f4F = part_alloc_effect_slot(object, 0, 1, 1, 1);
@@ -139,8 +139,8 @@ char *megaturret_spawn_shot(void *owner, Vector4 *position, Vector4 *velocity)
         vec_scale_to_length(&forward, object + 0xE0, 1);
         FastVecCross(&axis, &forward, &direction);
         angle = FastVecDot(&forward, &direction) * 0.5f;
-        FastVecScale(&quaternion, &axis, math_fast_sin_or_cos_b(angle));
-        quaternion.f[3] = math_fast_sin_or_cos_a(angle);
+        FastVecScale(&quaternion, &axis, FastSin(angle));
+        quaternion.f[3] = FastCos(angle);
         quaternion_to_rotation_basis(&quaternion, rotation);
         multiply_matrix3x3(object + 0xC0, rotation, object + 0xC0);
         work->f64 = 0;
@@ -157,7 +157,7 @@ char *megaturret_spawn_shot(void *owner, Vector4 *position, Vector4 *velocity)
         work->owner = owner;
         work->handle = slot_alloc_for_object((unsigned char *)object, 0);
         if (work->handle == -1) {
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return 0;
         }
         work->f4F = part_alloc_effect_slot(object, 0, 1, 1, 1);
@@ -176,7 +176,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void moby_set_light_color(void *, int);
 extern void func_002A05A8(char *);
 extern float ApproachValue(float *, float, float);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern void *sheep_board_create_child(void *, void *, void *, unsigned int);
@@ -272,17 +272,17 @@ void twin_guns_update_and_fire(char *owner)
             if (work->motion[i].f[2] < 0.0f)
                 work->motion[i].f[2] = 0.0f;
         }
-        if (math_fast_float_d(&g_goal_trail_flags[i])) {
+        if (fast_dec_word_timer(&g_goal_trail_flags[i])) {
             FIELD(unsigned char, work->objects[i], 0x23) = 128;
         } else {
             phase = IntToFloat(g_frame_l00_counter % 60);
             period = IntToFloat(60);
             phase *= 6.2831855f;
             phase /= period;
-            alpha = FloatToInt(math_fast_sin_or_cos_b(phase - 3.1415927f) * 10.0f) + 20;
+            alpha = FloatToInt(FastSin(phase - 3.1415927f) * 10.0f) + 20;
             FIELD(unsigned char, work->objects[i], 0x23) = alpha;
         }
-        if (math_fast_float_d(&work->timers[i])
+        if (fast_dec_word_timer(&work->timers[i])
             && FIELD(unsigned char, work->objects[i], 0x23) == 128
             && (pad_buttons(i) & 0xE0)) {
             work->timers[i] = 45;

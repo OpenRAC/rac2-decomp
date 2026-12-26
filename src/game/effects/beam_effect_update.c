@@ -45,8 +45,8 @@ typedef struct {
 } O_4198;
 extern G_4198 g_hero_state;
 extern s32 g_pad_pressed_flags;
-extern s32 stub_empty_29(s32), math_fast_float_d(void *);
-extern void moby_mark_spawned(void *), gfx_register_overlay_draw_callback(void *, void *);
+extern s32 stub_empty_29(s32), fast_dec_word_timer(void *);
+extern void DeleteMoby(void *), gfx_register_overlay_draw_callback(void *, void *);
 extern void draw_joint_aligned_beam_effect(void), beam_spawn_trail_particles(void *);
 /* Adapted from RAC1 update_beam_effect_lifecycle (OpenRAC, GPL-3.0). */
 /* Switches the beam effect on and off depending on what the player is doing. It grows and shrinks while it is on. */
@@ -89,7 +89,7 @@ void beam_effect_update(void *p) {
         break;
     case 1:
         if ((stub_empty_29(3) != 3 && stub_empty_29(3) != 8) || !g_hero_state.i1314) {
-            moby_mark_spawned(beam_obj);
+            DeleteMoby(beam_obj);
         } else if (want_active != 0) {
             beam_obj->state = 2;
             v->i0 = 2;
@@ -110,7 +110,7 @@ void beam_effect_update(void *p) {
         v->f2C += v->f3C;
         v->i8 = (&g_hero_state)->i1310;
         gfx_register_overlay_draw_callback(draw_joint_aligned_beam_effect, beam_obj);
-        if (math_fast_float_d(v) != 0) {
+        if (fast_dec_word_timer(v) != 0) {
             beam_obj->state = 3;
             v->f20 = 0.0125f;
             v->f24 = 0.2f;
@@ -135,7 +135,7 @@ void beam_effect_update(void *p) {
         }
         break;
     case 4:
-        if (math_fast_float_d(v) != 0) {
+        if (fast_dec_word_timer(v) != 0) {
             beam_obj->state = 1;
         } else {
             v->f20 -= v->f30;

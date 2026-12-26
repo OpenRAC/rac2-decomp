@@ -19,7 +19,7 @@ extern int GetCollHitMaterial(void);
 extern float math_fabs(float);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void anim_start_blended(void *, int, int, int);
 extern int vec_find_nearest_point_index(void *, void *);
@@ -34,8 +34,8 @@ extern int FindNearestRoutePointIndex(void *, void *, int);
 extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void add_vectors(void *, void *, void *);
 
 /* Paces a route follower: derives its speed from the time left and from a peer at +0x164,
@@ -108,7 +108,7 @@ void UpdateRouteFollowerPace_pal(unsigned char *moby, unsigned char *vars)
                 if (lead < 10.0f && lead > 2.0f && !math_random_int_below(1)) {
                     unsigned char *target = PTR_AT(vars, 0x164);
                     float angle = fast_subtract_rotations(FLOAT_AT(moby, 0xF8),
-                                                mat_fast_helper_a(FLOAT_AT(target, 0x10) - FLOAT_AT(moby, 0x10),
+                                                fast_arc_tan(FLOAT_AT(target, 0x10) - FLOAT_AT(moby, 0x10),
                                                               FLOAT_AT(target, 0x14) - FLOAT_AT(moby, 0x14)));
 
                     if (angle > 0.0f)
@@ -119,7 +119,7 @@ void UpdateRouteFollowerPace_pal(unsigned char *moby, unsigned char *vars)
                 } else if (FLOAT_AT(vars, 0x11C) - FLOAT_AT(peer_vars, 0x310) > -5.0f && !math_random_int_below(3)) {
                     unsigned char *target = PTR_AT(vars, 0x164);
                     float angle = fast_subtract_rotations(FLOAT_AT(moby, 0xF8),
-                                                mat_fast_helper_a(FLOAT_AT(target, 0x10) - FLOAT_AT(moby, 0x10),
+                                                fast_arc_tan(FLOAT_AT(target, 0x10) - FLOAT_AT(moby, 0x10),
                                                               FLOAT_AT(target, 0x14) - FLOAT_AT(moby, 0x14)));
 
                     if (angle > 0.0f)
@@ -183,7 +183,7 @@ void UpdateRouteFollowerPace_pal(unsigned char *moby, unsigned char *vars)
     }
     {
         float f = FastDiffRots(FLOAT_AT(moby, 0xF8),
-                                mat_fast_helper_a(FLOAT_AT(vars, 0xF0) - FLOAT_AT(moby, 0x10),
+                                fast_arc_tan(FLOAT_AT(vars, 0xF0) - FLOAT_AT(moby, 0x10),
                                               FLOAT_AT(vars, 0xF4) - FLOAT_AT(moby, 0x14)));
 
         if (f > 1.047197699546814f) {
@@ -226,8 +226,8 @@ void UpdateRouteFollowerPace_pal(unsigned char *moby, unsigned char *vars)
         }
     }
     distance = FLOAT_AT(vars, 0x170) + FLOAT_AT(vars, 0x16C);
-    to_next[0] = math_fast_sin_or_cos_a(FastAddRotations(FLOAT_AT(moby, 0xF8), 1.5707964897155762f)) * distance;
-    to_next[1] = math_fast_sin_or_cos_b(FastAddRotations(FLOAT_AT(moby, 0xF8), 1.5707964897155762f)) * distance;
+    to_next[0] = FastCos(FastAddRotations(FLOAT_AT(moby, 0xF8), 1.5707964897155762f)) * distance;
+    to_next[1] = FastSin(FastAddRotations(FLOAT_AT(moby, 0xF8), 1.5707964897155762f)) * distance;
     to_next[2] = 0.0f;
     add_vectors(to_peer, vars + 0xF0, to_next);
 }

@@ -6,13 +6,13 @@ typedef int Quadword __attribute__((mode(TI)));
 extern u8 *g_moby_l02_pool;
 extern int g_frame_l02_counter;
 extern int moby_is_state_at_least_2(u8 *);
-extern int math_fast_helper_a(float *, float);
+extern int fast_bsphere_check(float *, float);
 extern void moby_start_idle_anim_variant_pal(u8 *);
 extern int flag_set_first_pending(u8 *);
 extern int math_random_int_below(int);
 extern void anim_start_blended_pal(u8 *, int, int, int);
 extern void moby_set_state(u8 *, int, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float FastAddRotations(float, float);
 extern float g_wandering_creature_state_2_score __attribute__((sda));
@@ -36,7 +36,7 @@ void wandering_l02_creature_update_pal(u8 *moby) {
     center[2] = *(float *)(moby + 0x18);
     center[3] = 5.0f;
     *(Quadword *)bounds = *(Quadword *)center;
-    if (math_fast_helper_a(bounds, 255.0f) <= 0) {
+    if (fast_bsphere_check(bounds, 255.0f) <= 0) {
         *(unsigned short *)(moby + 0x32) = 0;
         return;
     }
@@ -74,7 +74,7 @@ void wandering_l02_creature_update_pal(u8 *moby) {
             center[2] = 500.0f;
             center[3] = 1.0f;
             delta = *(float *)(moby + 0x10) - center[0];
-            heading = mat_fast_helper_a(delta, *(float *)(moby + 0x14) - center[1]);
+            heading = fast_arc_tan(delta, *(float *)(moby + 0x14) - center[1]);
         }
         if (FastDiffRots(heading, orbit_angle) < g_wandering_creature_wave_angle_window ||
             FastDiffRots(heading, FastAddRotations(orbit_angle, 3.1415927f)) < g_wandering_creature_wave_angle_window) {

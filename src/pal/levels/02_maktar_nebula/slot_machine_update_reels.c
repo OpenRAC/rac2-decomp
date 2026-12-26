@@ -4,7 +4,7 @@
 extern void moby_set_state(char *, int, int);
 extern void moby_set_state();
 extern int flag_set_first_pending(char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FloatToInt(float);
 extern int g_slot_reel_symbol_table[3][9];
 typedef struct {
@@ -49,7 +49,7 @@ void slot_machine_update_reels_pal(char *moby) {
             st->pos[i] = st->pos[i] - st->speed[i];
             if (st->pos[i] < 0.0f)
                 st->pos[i] += 9.0f;
-            if (math_fast_float_d(&st->timer[i]))
+            if (fast_dec_word_timer(&st->timer[i]))
                 st->mode[i] = 2;
             break;
         case 2:

@@ -43,9 +43,9 @@ extern int moby_l01_turn_toward_target_pal(void *,void *);
 extern void gfx_add_draw_callback_first(void *,void *);
 extern void moby_transform_joint_to_world(int,int,void *);
 extern int coll_test_point(void *,float,int,void *);
-extern void moby_mark_spawned(void *);
-extern float mat_fast_helper_a(float,float);
-extern float math_fast_sin_or_cos_b(float);
+extern void DeleteMoby(void *);
+extern float fast_arc_tan(float,float);
+extern float FastSin(float);
 extern int moby_step_at_own_position_factor_pal(void *,float);
 extern int coll_sweep_from_object(void *,void *,int,float,float,float,int,int,int);
 extern int moby_fuse_linked_objects(void *,void *,void *,void *,int);
@@ -92,7 +92,7 @@ void laser_bot_update_pal(u8 *moby) {
             part_spawn_masked_debris_pal(moby,3.0f,6.0f,31,&delta,3.0f,6.0f,255);
             PlayMobySound(3,0,moby);
             SetDeathBits_pal(moby,0,3);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         if (flags & 2) {
@@ -159,7 +159,7 @@ void laser_bot_update_pal(u8 *moby) {
             FastVecAdd(&delta,&delta,moby+0x10);
             SpawnExplosion_pal(&delta,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
             part_spawn_masked_debris_pal(moby,3.0f,6.0f,31,g_effect_descriptor_default,3.0f,6.0f,255);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;
@@ -168,8 +168,8 @@ void laser_bot_update_pal(u8 *moby) {
         break;
     case 5:
         FLOAT(state,0x29C)=FastAddRotations(FLOAT(state,0x29C),0.12566373f);
-        angle=mat_fast_helper_a(g_hero_state.x-FLOAT(moby,0x10),g_hero_state.y-FLOAT(moby,0x14));
-        moby_step_at_own_position_factor_pal(moby,FastAddRotations(angle,math_fast_sin_or_cos_b(FLOAT(state,0x29C))*0.087266475f));
+        angle=fast_arc_tan(g_hero_state.x-FLOAT(moby,0x10),g_hero_state.y-FLOAT(moby,0x14));
+        moby_step_at_own_position_factor_pal(moby,FastAddRotations(angle,FastSin(FLOAT(state,0x29C))*0.087266475f));
         laser_bot_trace_beam(moby);
         if (UHALF(moby,0x96)>=6) gfx_add_draw_callback_first(DrawBeamQuadsAndRingTrail,moby);
         if (g_hero_state.flag!=1) moby_set_state(moby,4,-1);

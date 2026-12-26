@@ -5,8 +5,8 @@ extern f32 g_joba_orbit_accel __attribute__((sda));
 extern f32 g_joba_orbit_speed_limit __attribute__((sda));
 extern f32 g_joba_orbit_radius __attribute__((sda));
 extern f32 FastAddRotations(f32,f32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern f32 *arena_get_center_point(s32);
 extern void euler_rotation_basis(void *,void *);
 /* Spins the enemy around its anchor point, speeding up in one direction, and turns it to
@@ -36,9 +36,9 @@ void joba_enemy_update_orbit(u8 *moby_arg) {
     }
     if (*(u8 *)(moby + 0x20) == 5 || *(u8 *)(moby + 0x20) == 9) return;
     if (*(s32 *)(moby + 0xB8)) {
-        trig = math_fast_sin_or_cos_a(*(f32 *)(vars + 0x250));
+        trig = FastCos(*(f32 *)(vars + 0x250));
         *(f32 *)(moby + 0x10) = g_joba_orbit_radius * trig + arena_get_center_point(*(s32 *)(moby + 0xB8))[0];
-        trig = math_fast_sin_or_cos_b(*(f32 *)(vars + 0x250));
+        trig = FastSin(*(f32 *)(vars + 0x250));
         *(f32 *)(moby + 0x14) = g_joba_orbit_radius * trig + arena_get_center_point(*(s32 *)(moby + 0xB8))[1];
     }
     if (*(u8 *)(moby + 0x95) == 2) {

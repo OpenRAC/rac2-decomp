@@ -7,7 +7,7 @@ extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
 extern void anim_start_blended_pal(int, int, int, int);
 extern int snd_resume_music_stream(void);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 typedef struct { u8 pad[0x1B8]; int busy; u8 pad2[0x62]; short timer; u8 pad3[0x2074]; int action; int unknown; int weapon; } Player;
 extern Player g_hero_state;
 typedef struct { u8 pad[0x6C]; short id; u8 pad2[4]; short mode; } Voice;
@@ -52,5 +52,5 @@ void endako_boss_play_voice_lines_pal(u8 *entity) {
         anim_start_blended_pal(*(int *)(state + 0x2C4), 1, 0, 8);
         snd_resume_music_stream();
     }
-    math_fast_float_d(state + 0x408);
+    fast_dec_word_timer(state + 0x408);
 }

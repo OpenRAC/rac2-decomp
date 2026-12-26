@@ -5,7 +5,7 @@ extern int cam_moby_update_pal(char *);
 extern void moby_set_state(char *, int, int);
 extern int coll_process_hit(float, void *, int, void *, int);
 extern float vec_distance_xy(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int g_frame_l03_counter;
 extern char *g_nearby_l03_moby_list[];
 extern int g_shared_trace_point __attribute__((sda));
@@ -50,7 +50,7 @@ void trash_can_debris_update_pal(char *obj)
     case 3: {
         int fade_step = *(u8 *)(obj + 0x20) == 2 ? 2 : 8;
         int alpha = *(u8 *)(obj + 0x23);
-        if (alpha < fade_step) moby_mark_spawned(obj);
+        if (alpha < fade_step) DeleteMoby(obj);
         else *(u8 *)(obj + 0x23) = alpha - fade_step;
         break;
     }

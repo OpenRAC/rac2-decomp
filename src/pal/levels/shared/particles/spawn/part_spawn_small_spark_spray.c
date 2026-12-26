@@ -4,19 +4,19 @@
 extern int FloatToInt(float value);
 extern char g_camera_l00_position[];
 extern void FastVecSub(char *, char *, char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float FastAddRotations(float, float);
 extern void vec_build_spherical_offset(float *, float, float, float);
 extern char g_camera_l00_position[];
 extern void FastVecSub(char *dst, char *src, char *arg);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float FastAddRotations(float, float);
 extern void vec_build_spherical_offset(float *, float, float, float);
-extern void *part_spawn_burst_pal(float *, float *, int, int, unsigned int, int,
+extern void *part_spawn_cloud_pal(float *, float *, int, int, unsigned int, int,
                           float, float, float, float, float);
 extern float math_random_signed_float_range(float, float);
 #include "common.h"
@@ -38,7 +38,7 @@ void part_spawn_small_spark_spray_pal(float *pos)
     int i;
 
     FastVecSub((char *)v, g_camera_l00_position, (char *)pos);
-    ang = mat_fast_helper_a(v[0], v[1]);
+    ang = fast_arc_tan(v[0], v[1]);
 
     for (i = 19; i >= 0; i--) {
         scale = math_random_float_range(0.25f, 0.5f);
@@ -51,7 +51,7 @@ void part_spawn_small_spark_spray_pal(float *pos)
         out[0] = pos[0] + math_random_signed_float_range(0.0f, 0.075f);
         out[1] = pos[1] + math_random_signed_float_range(0.0f, 0.075f);
         out[2] = pos[2] + math_random_signed_float_range(0.0f, 0.075f);
-        part_spawn_burst_pal(out, dir, 12, 127, 0x007F7F7F, id,
+        part_spawn_cloud_pal(out, dir, 12, 127, 0x007F7F7F, id,
                       math_random_float_range(0.05f, 0.2f) * speed, 500.0f, 1.0f, 0.0f, 1.0f);
     }
 }

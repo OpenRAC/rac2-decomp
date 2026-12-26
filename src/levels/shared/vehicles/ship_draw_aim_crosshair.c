@@ -8,7 +8,7 @@ typedef struct {
     u64 primitive, texture, tag, blend;
 } SpritePacket;
 extern int g_current_map_index;
-extern unsigned char g_origin_vec[];
+extern unsigned char g_camera_l05_position[];
 extern float g_aim_crosshair_vertices[][4];
 extern float g_aim_crosshair_uvs[][2];
 /* One table: retail addresses its vertex fields through $gp and its texture fields absolutely. */
@@ -52,9 +52,9 @@ void ship_draw_aim_crosshair(unsigned char *object)
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = g_ship_crosshair_color;
     packet.primitive = 0;
     qcopy(matrix[3], state + 0x20);
-    FastVecSub(matrix[0], g_origin_vec, matrix[3]);
+    FastVecSub(matrix[0], g_camera_l05_position, matrix[3]);
     vec_scale_to_length(matrix[0], matrix[0], 1.0f);
-    FastVecCross(matrix[1], matrix[0], g_origin_vec + 0x250);
+    FastVecCross(matrix[1], matrix[0], g_camera_l05_position + 0x250);
     vec_scale_to_length(matrix[1], matrix[1], 1.0f);
     FastVecCross(matrix[2], matrix[1], matrix[0]);
     for (i = 0; i < 4; i++) {

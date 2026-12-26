@@ -37,13 +37,13 @@ extern char g_clank_scene_spawn_position[] SDATA(D_L03_001B0650);
 extern float g_clank_scene_spawn_value_x, g_clank_scene_spawn_value_y;
 extern void moby_set_state(), script_queue_keyed_request(), moby_init_child_from_parent(), anim_start_immediate();
 extern void func_002A0F48(), state_set_flag_one(), part_start_record_effect_by_index_pal(), moby_set_group_enabled();
-extern void hero_reset_position_and_direction_pal(), hero_reset_carried_objects(), moby_mark_spawned(), moby_mark_table_entry_flagged();
+extern void hero_reset_position_and_direction_pal(), hero_reset_carried_objects(), DeleteMoby(), moby_mark_table_entry_flagged();
 extern void game_set_stored_value_pair(), game_set_slowdown_factor_pal();
 extern s32 req_launch_queued();
 extern void clank_scene_finish_pal(), console_remote_view_cleanup_pal(), object_restore_linked_after_scene_pal();
 extern char *CreateMoby();
 extern int IsPointInCuboid(), req_push_queue(), flag_is_third_pending_set();
-extern float FastAddRotations(float, float), math_fast_sin_or_cos_b(float);
+extern float FastAddRotations(float, float), FastSin(float);
 extern int FastTweenColor(int, int, float);
 #define I(p, o) (*(int *)((p) + (o)))
 #define H(p, o) (*(unsigned short *)((p) + (o)))
@@ -102,7 +102,7 @@ void clank_scene_switch_update_pal(char *obj)
             if (g_hero_state.mode == 1) {
                 script_queue_keyed_request(I(vars, 0x24), -1);
                 hero_reset_carried_objects(0);
-                moby_mark_spawned(g_moby_record_base + (I(vars, 0) << 8));
+                DeleteMoby(g_moby_record_base + (I(vars, 0) << 8));
                 moby_mark_table_entry_flagged(B(obj, 0xB0));
                 hero_reset_position_and_direction_pal(obj + 0x10, obj + 0xF0, 0, 1);
             }
@@ -118,7 +118,7 @@ void clank_scene_switch_update_pal(char *obj)
             g_hero_state.flag = 0;
             moby_set_group_enabled(I(vars, 8), 1);
             moby_set_group_enabled(I(vars, 0xC), 0);
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
         }
         return;
     }
@@ -191,7 +191,7 @@ void clank_scene_switch_update_pal(char *obj)
     {
         F(vars, 0x30) = FastAddRotations(F(vars, 0x30), 0.12915438f);
         state = FastTweenColor(0x808C8C8C, 0x80282828,
-            math_fast_sin_or_cos_b(F(vars, 0x30)) * 0.5f + 0.5f);
+            FastSin(F(vars, 0x30)) * 0.5f + 0.5f);
         I(obj, 0x78) = FastTweenColor(I(obj, 0x78), state, 0.18f);
     }
 }

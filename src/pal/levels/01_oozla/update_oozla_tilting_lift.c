@@ -11,7 +11,7 @@ extern void moby_scale_owner_words_by_angles(void *,void *,void *,f32,f32,f32);
 extern void FastVecSub(void *,void *,void *);
 extern void mat_combine_and_store(void *,void *,void *,void *);
 extern f32 FastAddRotations(f32,f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 extern s32 FastTweenColor(u32,u32,f32);
 extern f32 FastVecDot(void *,void *);
 extern f32 math_approach_with_velocity(void *,f32,void *,f32,f32,f32,s32);
@@ -130,7 +130,7 @@ void UpdateOozlaTiltingLift_pal(Object *moby) {
  case 2:
   if(moby->field31) {
    vars->fieldAC=FastAddRotations(vars->fieldAC,0.062831864f);
-   moby->color=FastTweenColor(0xFFEEFC0E,0xF03B4004,math_fast_sin_or_cos_b(vars->fieldAC)*0.5f+0.5f);
+   moby->color=FastTweenColor(0xFFEEFC0E,0xF03B4004,FastSin(vars->fieldAC)*0.5f+0.5f);
   }
   height2=level_get_water_height_pal();
   if(!g_hero_state.flag34E && g_hero_state.platform==moby) {

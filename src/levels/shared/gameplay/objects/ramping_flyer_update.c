@@ -18,19 +18,19 @@ extern f32 g_flyer_offset_z __attribute__((sda));
 
 extern f32 g_flyer_scale __attribute__((sda));
 
-extern u8 g_tether_origin[];
+extern u8 g_camera_l22_position[];
 
 extern void matrix_mul_vec3(f32 *, f32 *, u8 *);
 
 extern void FastVecAdd(u8 *, u8 *, u8 *);
 
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 
 extern f32 vec_distance_xy(u8 *, u8 *);
 
 extern f32 FastAddRotations(f32, f32);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Runs the object's speed ramp, then either tears it down (no controller slot, or a
  * slot of kind 0xFE/0xFD) or points it along the level's direction vector and stores
@@ -50,7 +50,7 @@ void ramping_flyer_update(u8 *moby) {
         * (g_flyer_ramp_start + (g_flyer_ramp_end - g_flyer_ramp_start) * *(f32 *)(ctl + 0x18));
     target = *(u8 **)(ctl + 0x10);
     if (target == 0 || *(u8 *)(target + 0x20) == 0xFE || *(u8 *)(target + 0x20) == 0xFD) {
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
     dst = obj + 0x10;
@@ -62,14 +62,14 @@ void ramping_flyer_update(u8 *moby) {
     v[0] = x;
     v[1] = y;
     v[2] = z;
-    matrix_mul_vec3(v, v, g_tether_origin + 0x230);
+    matrix_mul_vec3(v, v, g_camera_l22_position + 0x230);
     buf = (u8 *)(v + 4);
-    FastVecAdd(buf, (u8 *)v, g_tether_origin);
+    FastVecAdd(buf, (u8 *)v, g_camera_l22_position);
     qcopy(dst, buf);
-    *(f32 *)(obj + 0xF8) = mat_fast_helper_a(*(f32 *)(ctl + 0x0) - *(f32 *)(obj + 0x10),
+    *(f32 *)(obj + 0xF8) = fast_arc_tan(*(f32 *)(ctl + 0x0) - *(f32 *)(obj + 0x10),
                                          *(f32 *)(ctl + 0x4) - *(f32 *)(obj + 0x14));
     t = vec_distance_xy(dst, ctl);
-    angle = -mat_fast_helper_a(t, *(f32 *)(ctl + 0x8) - *(f32 *)(obj + 0x18));
+    angle = -fast_arc_tan(t, *(f32 *)(ctl + 0x8) - *(f32 *)(obj + 0x18));
     scale = g_flyer_scale;
     *(f32 *)(obj + 0xF4) = angle;
     *(f32 *)(obj + 0xF0) = FastAddRotations(*(f32 *)(obj + 0xF0), scale * 0.00029088825f);

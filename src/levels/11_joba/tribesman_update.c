@@ -1,3 +1,4 @@
+#include "names.h"
 /* func_L11_00420C88: the Joba NPC state machine (two switches over the object's
  * mode bytes 0x95 and 0x20). Its own unit for the -frac2-qcopy profile
  * (config/cflags.txt). Control-flow notes: each arm that ends in a
@@ -26,7 +27,7 @@ extern int g_arena_progress_level __attribute__((sda));
 extern int g_moby_l11_table;
 extern int g_tribe_group_limit;
 extern unsigned short *g_group_id_lists[];
-extern Vector g_hero_l11_position;
+extern Vector g_camera_l11_position;
 extern char g_str_rider_debug_index[], g_str_debug_rider[];
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void STUB_printf(const char *, ...);
@@ -38,7 +39,7 @@ extern void anim_start_blended(void *, int, int, int);
 extern char *CreateMoby(int);
 extern void func_002A0F48(void *);
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern int moby_count_group_not_in_state(int, int);
@@ -64,7 +65,7 @@ extern char *g_path_l11_table[];
 extern char g_str_tribesman_debug[];
 extern int joba_rider_update(unsigned char *);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float FastAddRotations(float, float);
 extern float FastDiffRots(float, float);
@@ -81,8 +82,8 @@ extern void moby_update_eased_node(void *, void *, int, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern float moby_get_anim_value(char *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -156,14 +157,14 @@ void tribesman_l11_update(unsigned char *moby)
     previous_z = REAL(moby, 0x18);
     pvars = POINTER(moby, 0x68);
     if (joba_rider_update(moby) != 0) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     switch (BYTE(moby, 0x95)) {
     case 10:
         if (vec_distance_xy(((char *)moby + 0x10), &g_hero_state.position) < 6.0f) {
             limit = 1.5707965f;
-            angle = mat_fast_helper_a(REAL(g_hero_state.moby, 0x10) - REAL(moby, 0x10), REAL(g_hero_state.moby, 0x14) - REAL(moby, 0x14));
+            angle = fast_arc_tan(REAL(g_hero_state.moby, 0x10) - REAL(moby, 0x10), REAL(g_hero_state.moby, 0x14) - REAL(moby, 0x14));
             angle = fast_subtract_rotations(angle, REAL(moby, 0xf8));
             if (flag_is_third_pending_set(moby) != 0) angle = -angle;
             if (angle > limit) angle = limit;
@@ -401,7 +402,7 @@ void tribesman_l11_update(unsigned char *moby)
     case 4:
         if (REAL(pvars, 0x20) > 0.0f) {
             moby_step_controller(moby, ((char *)moby + 0x10),
-                          mat_fast_helper_a(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
+                          fast_arc_tan(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
         }
         action_flags = moby_dispatch_action_by_kind(moby, pvars + 0x60);
         if ((action_flags & 1) != 0) {
@@ -416,7 +417,7 @@ void tribesman_l11_update(unsigned char *moby)
             PLAY(moby, 15, 0, 10);
             moby_set_state(moby, 0x1c, 2);
             if (vec_distance_xy(((char *)moby + 0x10), &g_hero_state.position) < 2.5f) {
-                angle = mat_fast_helper_a(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14));
+                angle = fast_arc_tan(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14));
                 if (FastDiffRots(REAL(moby, 0xf8), angle) < 0.6108653f) {
                     PLAY(moby, 0x11, 9, 4);
                     moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001163552981f, 0.1047197729f);
@@ -480,17 +481,17 @@ void tribesman_l11_update(unsigned char *moby)
         if (WORD(pvars, 0x26c) == 0 || POINTER(pvars, 0x274) == 0 ||
             BYTE(POINTER(pvars, 0x274), 0x20) == 0xfe || BYTE(POINTER(pvars, 0x274), 0x20) == 0xfd) {
             part_spawn_explosion_with_sparks(moby, POINTER(pvars, 0x278) + 0x10, -1, 0.5f, 3.0f);
-            moby_mark_spawned(POINTER(pvars, 0x278));
+            DeleteMoby(POINTER(pvars, 0x278));
             POINTER(pvars, 0x278) = 0;
-            moby_mark_spawned(POINTER(pvars, 0x280));
+            DeleteMoby(POINTER(pvars, 0x280));
             WORD(POINTER(POINTER(pvars, 0x274), 0x68), 0x27c) = 0;
             moby_set_state(moby, 2, 6);
         } else {
             if (joba_enemy_apply_source_damage(moby) == 0) break;
             part_spawn_explosion_with_sparks(moby, POINTER(pvars, 0x278) + 0x10, -1, 0.5f, 3.0f);
-            moby_mark_spawned(POINTER(pvars, 0x278));
+            DeleteMoby(POINTER(pvars, 0x278));
             POINTER(pvars, 0x278) = 0;
-            moby_mark_spawned(POINTER(pvars, 0x280));
+            DeleteMoby(POINTER(pvars, 0x280));
             WORD(POINTER(POINTER(pvars, 0x274), 0x68), 0x27c) = 0;
             PLAY(moby, 9, 0, 0);
             moby_set_state(moby, 3, 6);
@@ -513,7 +514,7 @@ void tribesman_l11_update(unsigned char *moby)
                 REAL(moby, 0xf4) = 0.0f;
                 euler_rotation_basis(moby + 0xc0, moby + 0xf0);
             } else {
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 return;
             }
         }
@@ -534,9 +535,9 @@ void tribesman_l11_update(unsigned char *moby)
             }
         } else { REAL(linked, 0x48) = 1.0f; REAL(moby, 0x48) = 1.0f; }
         if (BYTE(moby, 0x20) != 0x28) {
-            moby_step_controller(moby, ((char *)moby + 0x10), mat_fast_helper_a(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
+            moby_step_controller(moby, ((char *)moby + 0x10), fast_arc_tan(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
             distance = vec_distance_xy(((char *)moby + 0x10), &g_hero_state.aim);
-            pitch = mat_fast_helper_a(distance, g_hero_state.aim.v[2] - REAL(moby, 0x18));
+            pitch = fast_arc_tan(distance, g_hero_state.aim.v[2] - REAL(moby, 0x18));
             if (pitch < -0.52359885f) pitch = -0.52359885f;
             else if (pitch > 0.52359885f) pitch = 0.52359885f;
             REAL(other_pvars, 0xb4) = -pitch;
@@ -583,11 +584,11 @@ void tribesman_l11_update(unsigned char *moby)
         range = moby_get_anim_value((char *)moby);
         if (range >= 10.0f) REAL(moby, 0x18) = coll_probe_ground_height_below(((char *)moby + 0x10), 0, 0.5f);
         if (range >= 1.5f && range <= 17.0f) {
-            offset.v[0] = math_fast_sin_or_cos_a(REAL(moby, 0xf8) + 3.141593f) * 0.15f;
-            offset.v[1] = math_fast_sin_or_cos_b(REAL(moby, 0xf8) + 3.141593f) * 0.15f;
+            offset.v[0] = FastCos(REAL(moby, 0xf8) + 3.141593f) * 0.15f;
+            offset.v[1] = FastSin(REAL(moby, 0xf8) + 3.141593f) * 0.15f;
             offset.v[2] = 0.0f;
-            side.v[0] = math_fast_sin_or_cos_a(REAL(moby, 0xf8) + 1.5707965f) * 0.05f;
-            side.v[1] = math_fast_sin_or_cos_b(REAL(moby, 0xf8) + 1.5707965f) * 0.05f;
+            side.v[0] = FastCos(REAL(moby, 0xf8) + 1.5707965f) * 0.05f;
+            side.v[1] = FastSin(REAL(moby, 0xf8) + 1.5707965f) * 0.05f;
             side.v[2] = 0.0f;
             point.word = QUAD(moby, 0x10);
             FastVecAdd(&point, ((char *)moby + 0x10), &side);
@@ -602,7 +603,7 @@ void tribesman_l11_update(unsigned char *moby)
         if (target == 0) break;
         if (WORD(pvars, 0x540) == 3 && BYTE(moby, 0x95) != 10) {
             limit = 1.5707965f;
-            angle = mat_fast_helper_a(REAL(target, 0x10) - REAL(moby, 0x10), REAL(target, 0x14) - REAL(moby, 0x14));
+            angle = fast_arc_tan(REAL(target, 0x10) - REAL(moby, 0x10), REAL(target, 0x14) - REAL(moby, 0x14));
             angle = fast_subtract_rotations(angle, REAL(moby, 0xf8));
             if (flag_is_third_pending_set(moby) != 0) angle = -angle;
             if (angle > limit) angle = limit;
@@ -698,8 +699,8 @@ void tribesman_l11_update(unsigned char *moby)
         break;
     case 13:
         moby_step_controller(moby, ((char *)moby + 0x10),
-                      mat_fast_helper_a(REAL(POINTER(pvars, 0x55c), 0x10) - REAL(moby, 0x10), REAL(POINTER(pvars, 0x55c), 0x14) - REAL(moby, 0x14)));
-        angle = mat_fast_helper_a(REAL(POINTER(pvars, 0x55c), 0x10) - REAL(moby, 0x10), REAL(POINTER(pvars, 0x55c), 0x14) - REAL(moby, 0x14));
+                      fast_arc_tan(REAL(POINTER(pvars, 0x55c), 0x10) - REAL(moby, 0x10), REAL(POINTER(pvars, 0x55c), 0x14) - REAL(moby, 0x14)));
+        angle = fast_arc_tan(REAL(POINTER(pvars, 0x55c), 0x10) - REAL(moby, 0x10), REAL(POINTER(pvars, 0x55c), 0x14) - REAL(moby, 0x14));
         if (FastDiffRots(REAL(moby, 0xf8), angle) < 0.087266475f) moby_set_state(moby, 5, -1);
         break;
     case 14:
@@ -726,7 +727,7 @@ void tribesman_l11_update(unsigned char *moby)
             }
         }
         limit = 1.5707965f;
-        angle = mat_fast_helper_a(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14));
+        angle = fast_arc_tan(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14));
         angle = fast_subtract_rotations(angle, REAL(moby, 0xf8));
         if (flag_is_third_pending_set(moby) != 0) angle = FastAddRotations(angle, 3.141593f);
         if (angle > limit) angle = limit;
@@ -738,7 +739,7 @@ void tribesman_l11_update(unsigned char *moby)
         break;
     }
     case 16:
-        moby_step_controller(moby, ((char *)moby + 0x10), mat_fast_helper_a(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
+        moby_step_controller(moby, ((char *)moby + 0x10), fast_arc_tan(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
         if ((BYTE(moby, 0x60) & 2) != 0) {
             moby_set_state(moby, 15, -1);
             PLAY(moby, 0x10, 0, 20);
@@ -807,7 +808,7 @@ void tribesman_l11_update(unsigned char *moby)
             break;
         }
         if (vec_distance_xy(((char *)moby + 0x10), &g_hero_state.position) < 2.5f) {
-            angle = mat_fast_helper_a(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14));
+            angle = fast_arc_tan(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14));
             if (FastDiffRots(REAL(moby, 0xf8), angle) < 0.3490659f) {
                 PLAY(moby, 0x11, 0, 10);
                 moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001163552981f, 0.1047197729f);
@@ -816,7 +817,7 @@ void tribesman_l11_update(unsigned char *moby)
             }
         }
         if (vec_distance_xy(((char *)moby + 0x10), &g_hero_state.position) < 2.5f) {
-            moby_step_controller(moby, ((char *)moby + 0x10), mat_fast_helper_a(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
+            moby_step_controller(moby, ((char *)moby + 0x10), fast_arc_tan(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
             break;
         }
         if (WORD(pvars, 0x528) == 0) {
@@ -909,7 +910,7 @@ void tribesman_l11_update(unsigned char *moby)
             moby_set_state(moby, 0x27, -1);
             PLAY(linked, 1, 0, 5);
         }
-        angle = mat_fast_helper_a(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14));
+        angle = fast_arc_tan(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14));
         if (FastDiffRots(REAL(moby, 0xf8), angle) < 0.26179942f && BYTE(linked, 0x43) != 1) {
             anim_start_blended(linked, 1, 0, 5);
             PLAY(moby, 0x20, 0, 5);
@@ -957,13 +958,13 @@ void tribesman_l11_update(unsigned char *moby)
         moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001939254929f, 0.005817765370f);
         node = g_path_l11_table[WORD(pvars, 0x564)] + WORD(pvars, 0x568) * 0x10;
         mount = (char *)(g_moby_l11_table + WORD(pvars, 0x548) * 0x100);
-        moby_step_controller(moby, ((char *)moby + 0x10), mat_fast_helper_a(REAL(node, 0x10) - REAL(moby, 0x10), REAL(node, 0x14) - REAL(moby, 0x14)));
+        moby_step_controller(moby, ((char *)moby + 0x10), fast_arc_tan(REAL(node, 0x10) - REAL(moby, 0x10), REAL(node, 0x14) - REAL(moby, 0x14)));
         REAL(moby, 0x10) = REAL(mount, 0x10);
         REAL(moby, 0x14) = REAL(mount, 0x14);
         REAL(moby, 0x18) = REAL(mount, 0x18) + 1.5f;
         euler_rotation_basis(mount + 0xc0, moby + 0xf0);
         next = g_path_l11_table[WORD(pvars, 0x564)] + WORD(pvars, 0x568) * 0x10;
-        angle = mat_fast_helper_a(REAL(next, 0x10) - REAL(moby, 0x10), REAL(next, 0x14) - REAL(moby, 0x14));
+        angle = fast_arc_tan(REAL(next, 0x10) - REAL(moby, 0x10), REAL(next, 0x14) - REAL(moby, 0x14));
         if (FastDiffRots(REAL(moby, 0xf8), angle) <= 0.087266475f) {
             ++WORD(pvars, 0x568);
             if (WORD(pvars, 0x568) > 1) WORD(pvars, 0x568) = 0;
@@ -983,19 +984,19 @@ void tribesman_l11_update(unsigned char *moby)
         if (math_is_value_within_step(mount, 6.0f) != 0 || math_is_value_within_step(mount, 12.0f) != 0 || math_is_value_within_step(mount, 0.0f) != 0) {
             moby_transform_joint_to_world(mount, 1, (char *)&offset);
             vec_build_spherical_offset(side.v, 0.5f, REAL(moby, 0xf8),
-                          mat_fast_helper_a(vec_distance_xy(&offset, &g_hero_state.aim), g_hero_state.aim.v[2] - offset.v[2]));
+                          fast_arc_tan(vec_distance_xy(&offset, &g_hero_state.aim), g_hero_state.aim.v[2] - offset.v[2]));
             robot_spawn_debris(mount, &side, &offset, 0, (float)BYTE(pvars, 0x36));
         } else if (math_is_value_within_step(mount, 3.0f) != 0 || math_is_value_within_step(mount, 9.0f) != 0 || math_is_value_within_step(mount, 15.0f) != 0) {
             moby_transform_joint_to_world(mount, 0, (char *)&offset);
             vec_build_spherical_offset(side.v, 0.5f, REAL(moby, 0xf8),
-                          mat_fast_helper_a(vec_distance_xy(&offset, &g_hero_state.aim), g_hero_state.aim.v[2] - offset.v[2]));
+                          fast_arc_tan(vec_distance_xy(&offset, &g_hero_state.aim), g_hero_state.aim.v[2] - offset.v[2]));
             robot_spawn_debris(mount, &side, &offset, 0, (float)BYTE(pvars, 0x36));
         }
         break;
     }
     case 24:
         WORD(pvars, 0x290) = 0;
-        moby_step_controller(moby, ((char *)moby + 0x10), mat_fast_helper_a(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
+        moby_step_controller(moby, ((char *)moby + 0x10), fast_arc_tan(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
         if ((BYTE(moby, 0x60) & 2) == 0 && WORD(pvars, 0x578) == 0 && BYTE(moby, 0x42) != 15) break;
         if (vec_distance_xy(((char *)moby + 0x10), &g_hero_state.position) < 8.0f) {
             WORD(pvars, 0x290) = 1;
@@ -1087,7 +1088,7 @@ void tribesman_l11_update(unsigned char *moby)
         break;
     case 27:
         if (vec_distance_xy(((char *)moby + 0x10), &g_hero_state.position) < 2.5f) {
-            angle = mat_fast_helper_a(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14));
+            angle = fast_arc_tan(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14));
             if (FastDiffRots(REAL(moby, 0xf8), angle) < 0.3490659f) {
                 PLAY(moby, 0x11, 0, 6);
                 moby_set_controller_speed_limits(moby, 0.00388888898f, 0.1166666746f, 0.001163552981f, 0.1047197729f);
@@ -1096,7 +1097,7 @@ void tribesman_l11_update(unsigned char *moby)
             }
         }
         if (vec_distance_xy(((char *)moby + 0x10), &g_hero_state.position) < 2.5f) {
-            moby_step_controller(moby, ((char *)moby + 0x10), mat_fast_helper_a(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
+            moby_step_controller(moby, ((char *)moby + 0x10), fast_arc_tan(g_hero_state.position.v[0] - REAL(moby, 0x10), g_hero_state.position.v[1] - REAL(moby, 0x14)));
             break;
         }
         if (vec_distance_xy(((char *)moby + 0x10), &g_hero_state.position) > 5.0f) {
@@ -1141,13 +1142,13 @@ void tribesman_l11_update(unsigned char *moby)
         range = moby_get_anim_value((char *)moby);
         if (BYTE(moby, 0x42) == 0x11 && range >= 10.0f && range <= 15.0f) {
             moby_transform_joint_to_world((char *)moby, 2, (char *)&offset);
-            side.v[0] = math_fast_sin_or_cos_a(REAL(moby, 0xf8)) * 0.5f;
-            side.v[1] = math_fast_sin_or_cos_b(REAL(moby, 0xf8)) * 0.5f;
+            side.v[0] = FastCos(REAL(moby, 0xf8)) * 0.5f;
+            side.v[1] = FastSin(REAL(moby, 0xf8)) * 0.5f;
             side.v[2] = 0.0f;
             FastVecAdd(&offset, &offset, &side);
             coll_sweep_from_object(moby, &offset, 1, 0.4f, REAL(pvars, 0x28c), 1.0f, 0, 1, 0);
-            side.v[0] = math_fast_sin_or_cos_a(REAL(moby, 0xf8));
-            side.v[1] = math_fast_sin_or_cos_b(REAL(moby, 0xf8));
+            side.v[0] = FastCos(REAL(moby, 0xf8));
+            side.v[1] = FastSin(REAL(moby, 0xf8));
             side.v[2] = 0.0f;
             FastVecAdd(&offset, &offset, &side);
             coll_sweep_from_object(moby, &offset, 1, 0.4f, REAL(pvars, 0x28c), 1.0f, 0, 1, 0);

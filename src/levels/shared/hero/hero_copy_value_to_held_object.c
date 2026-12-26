@@ -94,8 +94,8 @@ extern void hero_steer_heading(float, float, float, int);
 extern void hero_approach_velocity(float);
 extern float FastVecDot(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void cam_set_view_space_height(float, void *, void *);
 extern float FastDiffRots(float, float);
 extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
@@ -313,9 +313,9 @@ void HeroUpdateHopVelocity(void) {
                 ApproachValue(&HOP_PLAYER.field_4DC, 0.07f, 0.002222222276031971f);
         }
         if (!HOP_PLAYER.field_22C3) {
-            HOP_PLAYER.vel_x = math_fast_sin_or_cos_a(HOP_PLAYER.field_4C0);
+            HOP_PLAYER.vel_x = FastCos(HOP_PLAYER.field_4C0);
             HOP_PLAYER.vel_x *= HOP_PLAYER.field_4DC;
-            HOP_PLAYER.vel_y = math_fast_sin_or_cos_b(HOP_PLAYER.field_4C0);
+            HOP_PLAYER.vel_y = FastSin(HOP_PLAYER.field_4C0);
             HOP_PLAYER.vel_y *= HOP_PLAYER.field_4DC;
         } else {
             cam_set_view_space_vector_length(HOP_PLAYER.field_4DC, &temp, &HOP_PLAYER.field_470);
@@ -324,9 +324,9 @@ void HeroUpdateHopVelocity(void) {
             FastVecAdd(&HOP_PLAYER.vel_x, &HOP_PLAYER.vel_x, &temp);
         }
         if (!HOP_PLAYER.field_22C3 && !HOP_PLAYER.field_52D) {
-            scale = HOP_PLAYER.field_4D8 * math_fast_sin_or_cos_b(FastDiffRots(HOP_PLAYER.field_4C4, HOP_PLAYER.field_4C0));
-            HOP_PLAYER.vel_x += math_fast_sin_or_cos_a(HOP_PLAYER.field_4C4) * scale;
-            HOP_PLAYER.vel_y += math_fast_sin_or_cos_b(HOP_PLAYER.field_4C4) * scale;
+            scale = HOP_PLAYER.field_4D8 * FastSin(FastDiffRots(HOP_PLAYER.field_4C4, HOP_PLAYER.field_4C0));
+            HOP_PLAYER.vel_x += FastCos(HOP_PLAYER.field_4C4) * scale;
+            HOP_PLAYER.vel_y += FastSin(HOP_PLAYER.field_4C4) * scale;
         }
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy(&HOP_PLAYER.field_160, &HOP_PLAYER.field_A60);
@@ -340,8 +340,8 @@ void HeroUpdateHopVelocity(void) {
             hero_steer_heading(0.041999999433755875f, 0.2f, 0.1978040188550949f, -1);
         if (HOP_PLAYER.state_time > 8) {
             if (!HOP_PLAYER.field_348) {
-                HOP_PLAYER.vel_x = math_fast_sin_or_cos_a(HOP_PLAYER.facing_angle) * 0.08166667073965073f;
-                HOP_PLAYER.vel_y = math_fast_sin_or_cos_b(HOP_PLAYER.facing_angle) * 0.08166667073965073f;
+                HOP_PLAYER.vel_x = FastCos(HOP_PLAYER.facing_angle) * 0.08166667073965073f;
+                HOP_PLAYER.vel_y = FastSin(HOP_PLAYER.facing_angle) * 0.08166667073965073f;
             } else {
                 cam_set_view_space_vector_length(0.0f, &HOP_PLAYER.vel_x, &HOP_PLAYER.vel_x);
                 vec_scale_to_length(&temp, &HOP_PLAYER.field_190, 0.08166667073965073f);
@@ -640,7 +640,7 @@ int bot_move_toward_waypoint(unsigned char *object, int index, int use_extra) {
 
 /* func_L03_003C4A10 is defined in L03_002AB5C8-g8.c (it reads $gp data). */
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern float math_random_signed_float_range(float, float);
 
@@ -664,7 +664,7 @@ void bot_update_head_tilt(unsigned char *object) {
     float tilt_pitch;
     int look_at_point;
 
-    if (math_fast_float_d(state + 0x384) != 0) {
+    if (fast_dec_word_timer(state + 0x384) != 0) {
         if (object[0x95] == 2) {
             *(float *)(state + 0x388) = math_random_signed_float_range(5.0f, 60.0f) * 0.017453294f;
             *(float *)(state + 0x38C) = math_random_float_range(-20.0f, 0.0f) * 0.017453294f;

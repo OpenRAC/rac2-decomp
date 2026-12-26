@@ -13,18 +13,18 @@ extern void anim_start_blended_pal(void *, s32, s32, void *);
 extern u32 g_current_map_index[1];
 extern float g_snivelak_angle_limit __attribute__((sda));
 extern float g_snivelak_angle_rate __attribute__((sda));
-extern char g_scene_origin_transform[];
+extern char g_camera_l16_position[];
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern s32 FloatToInt(float);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
 extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
 extern void gfx_update_color_fade_pal(void *, void *);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern s32 FastDecTimer(void *);
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void SetDeathBits_pal(void *, s32, s32);
 extern s32 math_random_int_range(s32, s32);
 extern u8 *g_linked_node_state_ptr __attribute__((nosda));
@@ -83,7 +83,7 @@ s32 snivelak_boss_update_pal(u8 *moby)
         *(u8 *)(vars + 0x4A) = FloatToInt(32.0f);
     }
     if (*(u8 *)(moby + 0x31) != 0) {
-        if (fast_vec_dist(moby + 0x10, g_scene_origin_transform) < 24.0f) {
+        if (fast_vec_dist(moby + 0x10, g_camera_l16_position) < 24.0f) {
             moby_update_ground_check(moby);
             *(u8 *)(moby + 0x6F) = 0x16;
         }
@@ -91,7 +91,7 @@ s32 snivelak_boss_update_pal(u8 *moby)
     math_update_wrapped_angle_offset(moby, vars + 0x284, vars + 0x278, g_snivelak_angle_limit,
                   g_snivelak_angle_rate * 0.0003490659f, -1.0f);
     gfx_update_color_fade_pal(moby, vars + 0x140);
-    effect_slot = part_find_owned_effect_slot(moby, 0x10000, 0);
+    effect_slot = moby_get_hit(moby, 0x10000, 0);
     if (FastDecTimer(vars + 0x26) == 0)
         effect_slot = 0;
     if (effect_slot != 0) {
@@ -112,7 +112,7 @@ s32 snivelak_boss_update_pal(u8 *moby)
         moby_set_state(moby, 9, 3);
     }
     if (*(u8 *)(vars + 0x2E) == 2) {
-        moby_mark_spawned(*(u8 **)(vars + 0x274));
+        DeleteMoby(*(u8 **)(vars + 0x274));
         SetDeathBits_pal(moby, 0, 3);
         return 1;
     }

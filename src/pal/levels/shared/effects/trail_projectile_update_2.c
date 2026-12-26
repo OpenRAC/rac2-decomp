@@ -2,7 +2,7 @@
 
 
 #include "common.h"
-extern void FastVecAdd(void *,void *,void *),FastVecScale(void *,void *,float),make_hit_descriptor(void *,u8 *,int,void *,float),moby_set_state(u8 *,u8,int),part_l00_spawn_spark_burst_3_pal(void *,int,int),vec_random_direction(float *,float,float),moby_mark_spawned(u8 *);
+extern void FastVecAdd(void *,void *,void *),FastVecScale(void *,void *,float),make_hit_descriptor(void *,u8 *,int,void *,float),moby_set_state(u8 *,u8,int),part_l00_spawn_spark_burst_3_pal(void *,int,int),vec_random_direction(float *,float,float),DeleteMoby(u8 *);
 extern int CollLine(void *,void *,int,int,void *),FastDecTimer(void *),math_random_int_below(int);
 extern float math_random_float_range(float,float);
 extern void *part_spawn_gravity_fade(void *,void *,int,int,int,int,int,float,float,float,int);
@@ -35,7 +35,7 @@ void trail_l03_l03_projectile_update_pal_2(u8 *moby) {
  finishmove:
  qcopy(moby+0x10,next_position);break;
  case 1:
- if(--*(short *)(vars+0x12)==-1)moby_mark_spawned(moby);break;
+ if(--*(short *)(vars+0x12)==-1)DeleteMoby(moby);break;
  }
 }
 

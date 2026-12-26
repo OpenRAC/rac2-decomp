@@ -10,7 +10,7 @@ extern f32 g_burst_offset_y __attribute__((nosda));
 extern f32 g_burst_offset_z __attribute__((nosda));
 extern void moby_set_state(void *, int, int);
 extern s32 PlayMobySound(s32, s32, s32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, unsigned char, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern u8 *g_moby_list_start MACRO_ADDR;
@@ -67,9 +67,9 @@ void timed_explosion_debris_update_pal(u8 *moby)
                 mem_copy_aligned(piece + 0xC0, moby + 0xC0, 0x18);
                 part_explode_object_into_pieces_pal(piece, g_explosion_piece_offsets, g_explosion_piece_table_b, g_explosion_piece_table_c, 0xFF, -1,
                                   g_explosion_piece_effect, 0xF, 0xFF, 0xFF, 0);
-                moby_mark_spawned(piece);
+                DeleteMoby(piece);
             }
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             *(s16 *)((u8 *)vars + 0x34) = life - 1;
         }

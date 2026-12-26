@@ -29,7 +29,7 @@ extern void flamethrower_robot_update_common(u8 *);
 extern void moby_set_state(u8 *, u8, s32);
 extern s32 math_random_int_below(s32);
 extern void anim_start_blended(void *, s32, s32, s32);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern int moby_l01_turn_toward_target(char *, char *);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
@@ -49,7 +49,7 @@ extern int moby_step_at_own_position_factor(void *, float);
 extern s32 moby_turn_toward_target_and_step(char *, float *, float);
 extern s32 moby_step_controller(void *, void *, float);
 extern s32 robot_turn_toward_target(u8 *);
-extern s32 math_fast_helper_a(void *, float);
+extern s32 fast_bsphere_check(void *, float);
 extern void moby_transform_joint_point(char *, s32, char *);
 extern void moby_transform_joint_to_world(char *, s32, char *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -59,7 +59,7 @@ extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern void *part_spawn_gravity_fade(void *, void *, s32, u32, s32, s32, s32, float, float, float, s32);
 extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
-extern void *part_spawn_burst(void *, void *, s32, s32, u32, s32, float, float, float, float, float);
+extern void *part_spawn_cloud(void *, void *, s32, s32, u32, s32, float, float, float, float, float);
 extern s32 math_random_int_range(s32, s32);
 extern void flamethrower_robot_update_hit_effects(u8 *);
 extern void flamethrower_robot_draw_glow_trails(u8 *);
@@ -103,10 +103,10 @@ void flamethrower_l02_robot_update(u8 *object)
     }
     if (*(u8 **)(state + 0x2D4)) {
         target.quad = *(TI128 *)(*(u8 **)(state + 0x2D4) + 0x10);
-        heading = mat_fast_helper_a(*(float *)(*(u8 **)(state + 0x2D4) + 0x10) - *(float *)(object + 0x10), *(float *)(*(u8 **)(state + 0x2D4) + 0x14) - *(float *)(object + 0x14));
+        heading = fast_arc_tan(*(float *)(*(u8 **)(state + 0x2D4) + 0x10) - *(float *)(object + 0x10), *(float *)(*(u8 **)(state + 0x2D4) + 0x14) - *(float *)(object + 0x14));
     } else {
         target.quad = *(TI128 *)(g_hero_state + 0x80);
-        heading = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x20] - *(float *)(object + 0x10), ((Hero *)g_hero_state)->f[0x21] - *(float *)(object + 0x14));
+        heading = fast_arc_tan(((Hero *)g_hero_state)->f[0x20] - *(float *)(object + 0x10), ((Hero *)g_hero_state)->f[0x21] - *(float *)(object + 0x14));
     }
     range = vec_distance_xy(object + 0x10, &target);
     switch (object[0x95]) {
@@ -135,7 +135,7 @@ void flamethrower_l02_robot_update(u8 *object)
                 if (object[0x43] != 1) anim_start_blended(object, 1, 0, 10);
             } else if (object[0x43] != 4) anim_start_blended(object, 4, 0, 10);
         }
-        angle = mat_fast_helper_a(target.f[0] - *(float *)(object + 0x10), target.f[1] - *(float *)(object + 0x14));
+        angle = fast_arc_tan(target.f[0] - *(float *)(object + 0x10), target.f[1] - *(float *)(object + 0x14));
         if (FastDiffRots(*(float *)(object + 0xF8), angle) > 2.7925272f)
             flamethrower_robot_save_state_turn(object);
         goal = state + 0x2C0;
@@ -190,17 +190,17 @@ void flamethrower_l02_robot_update(u8 *object)
             if (object[0x43] != 10) anim_start_blended(object, 10, 0, 15);
         }
         if (object[0x42] != 13 && vec_distance_xy(object + 0x10, &((Hero *)g_hero_state)->q[8]) < 15.0f &&
-            FastDiffRots(*(float *)(object + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x20] - *(float *)(object + 0x10), ((Hero *)g_hero_state)->f[0x21] - *(float *)(object + 0x14))) < 1.5707965f) {
+            FastDiffRots(*(float *)(object + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x20] - *(float *)(object + 0x10), ((Hero *)g_hero_state)->f[0x21] - *(float *)(object + 0x14))) < 1.5707965f) {
             if (object[0x43] != 13) anim_start_blended(object, 13, 0, 10);
             moby_set_controller_speed_limits(object, 0.0011111111f, 0.033333335f, 0.0005817765f, 0.052359886f);
         } else if (vec_distance_xy(object + 0x10, &((Hero *)g_hero_state)->q[8]) > 2.8f) {
             if (!robot_turn_toward_target(object))
                 moby_turn_toward_target_and_step((char *)object, target.f, *(float *)(state + 0x2D8));
         } else {
-            angle = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x20] - *(float *)(object + 0x10), ((Hero *)g_hero_state)->f[0x21] - *(float *)(object + 0x14));
+            angle = fast_arc_tan(((Hero *)g_hero_state)->f[0x20] - *(float *)(object + 0x10), ((Hero *)g_hero_state)->f[0x21] - *(float *)(object + 0x14));
             moby_step_controller(object, object + 0x10, angle);
         }
-        angle = mat_fast_helper_a(target.f[0] - *(float *)(object + 0x10), target.f[1] - *(float *)(object + 0x14));
+        angle = fast_arc_tan(target.f[0] - *(float *)(object + 0x10), target.f[1] - *(float *)(object + 0x14));
         if (FastDiffRots(*(float *)(object + 0xF8), angle) > 2.7925272f)
             flamethrower_robot_save_state_turn(object);
         if (object[0x42] == 13) {
@@ -210,7 +210,7 @@ void flamethrower_l02_robot_update(u8 *object)
             bounds[1].f[2] = *(float *)(object + 0x18);
             bounds[1].f[3] = 2.0f;
             bounds[0].quad = bounds[1].quad;
-            if (math_fast_helper_a(bounds, 128.0f) > 0) {
+            if (fast_bsphere_check(bounds, 128.0f) > 0) {
                 s32 i;
                 s32 j;
                 ActorVector *tmpl;
@@ -247,7 +247,7 @@ void flamethrower_l02_robot_update(u8 *object)
                 particle.f[2] = 0.1f;
                 particle.f[3] = 1.0f;
                 for (j = 0; j < 2; j++) {
-                    u8 *part = part_spawn_burst(&near_point, tmpl, 15, 60, 0x606060, 3,
+                    u8 *part = part_spawn_cloud(&near_point, tmpl, 15, 60, 0x606060, 3,
                         105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
                     if (part) {
                         part[2] = *g_chain_link_palette.ids;

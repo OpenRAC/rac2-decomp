@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern char *CreateMoby(int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float vec_length_xy(void *);
 extern float math_random_angle(void);
@@ -33,8 +33,8 @@ char *museum_projectile_spawn_pal(char *owner, float *velocity, void *position, 
         *(float *)(vars + 0x14) = scale;
         *(float *)(vars + 0x20) = 0.15f;
         *(unsigned short *)(projectile + 0x34) |= 0x208;
-        *(float *)(projectile + 0xF8) = FastAddRotations(mat_fast_helper_a(velocity[0], velocity[1]), 1.5707964897155762f);
-        *(float *)(projectile + 0xF0) = -mat_fast_helper_a(vec_length_xy(velocity), velocity[2]);
+        *(float *)(projectile + 0xF8) = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), 1.5707964897155762f);
+        *(float *)(projectile + 0xF0) = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
         angle = math_random_angle();
         math_apply_axis_rotation_to_quat(projectile + 0xE0, projectile + 0xE0, projectile + 0xD0, angle);
         math_apply_axis_rotation_to_quat(projectile + 0xC0, projectile + 0xC0, projectile + 0xD0, angle);

@@ -12,11 +12,11 @@ extern s32 g_break_child_duration __attribute__((sda));
 extern f32 g_explosion_position_offset[] SDATA(D_L12_001B1DD0);
 extern u8 g_hero_position[];
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern s32 linked_moby_is_finished(void *);
 extern void linked_moby_trigger_burst_pal(void *);
 extern void moby_set_state(void *, s32, s32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 /* Eight GPR inputs, four stack inputs and two FP inputs, in their EE ABI order. */
 extern void *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, f32, f32);
@@ -52,7 +52,7 @@ void UpdateThreeChildRiseController_pal(u8 *self)
                 return;
         }
 Destroy0:
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         break;
     }
     case 1: {
@@ -98,7 +98,7 @@ Destroy0:
         s32 *links2;
         s32 j;
 
-        if (math_fast_float_d(vars + 0x14)) {
+        if (fast_dec_word_timer(vars + 0x14)) {
             SpawnExplosion_pal(g_explosion_position_offset, 1, 14, 10, 15, 10, 20, 1,
                           1, 1, 0, 0, 2.0f, 20.0f);
             *(s32 *)(self + 0x98) = 0;
@@ -137,7 +137,7 @@ Destroy0:
                 list_base = D_L12_001B2E9C_gp;
                 child = (u8 *)((links[i] << 8) + (u32)list_base);
                 *(u16 *)(child + 0x34) &= 0xEFFF;
-                moby_mark_spawned(list_base + (links[i] << 8));
+                DeleteMoby(list_base + (links[i] << 8));
             }
         }
         object_id = *(u16 *)(self + 0xB2);
@@ -150,7 +150,7 @@ Destroy0:
             if ((*counter & 7) != 7)
                 *counter += 1;
         }
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         break;
     }
     }

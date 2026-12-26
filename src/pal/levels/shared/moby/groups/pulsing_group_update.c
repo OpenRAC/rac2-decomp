@@ -3,7 +3,7 @@
 
 typedef unsigned char u8;
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
 extern void moby_transform_joint_point(char *, int, void *);
 extern void gfx_add_draw_callback_first(void *, void *);
@@ -57,7 +57,7 @@ void pulsing_group_update_pal(struct L12Kind348Object *group) {
 
     phase = FastAddRotations(vars->f348, 0.25132746f);
     vars->f348 = phase;
-    phase = math_fast_sin_or_cos_b(phase);
+    phase = FastSin(phase);
     vars->f34C = phase * 0.5f + 0.5f;
     group->f78 = FastTweenColor(colors.a, colors.b, vars->f34C);
     if (vars->f350 != D_L12_001B29C8_s) {

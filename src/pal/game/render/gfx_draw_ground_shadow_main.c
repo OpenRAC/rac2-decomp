@@ -16,9 +16,9 @@ typedef struct {
     long long tags[4];
 } Packet;
 extern void scale_vector(void *, void *, float);
-extern int math_fast_helper_b(void *, int *, float);
+extern int bsphere_check_alpha(void *, int *, float);
 extern u64 GetEffectTextureDescriptor(int);
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 extern void FastVecScale(void *, void *, float);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -38,7 +38,7 @@ void gfx_draw_ground_shadow_main_pal(char *object)
 
     alpha = 0;
     scale_vector(projected, object, 0.0009765625f);
-    if (math_fast_helper_b(projected, &alpha, 32.0f) < 0)
+    if (bsphere_check_alpha(projected, &alpha, 32.0f) < 0)
         return;
     if (D_001A8BB0_gp == 6 && g_hero_moby_default[16] == 1 && g_hero_moby_default[17] >= 126) {
         alpha -= (g_hero_moby_default[17] - 125) * 4;
@@ -49,7 +49,7 @@ void gfx_draw_ground_shadow_main_pal(char *object)
     packet.tags[2] = 0xFF9000000260ULL;
     packet.tags[3] = 0x8000000044ULL;
     packet.tags[0] = 0;
-    mem_fast_helper_c(packet.block, g_ground_shadow_header, 32);
+    FastMemCopy(packet.block, g_ground_shadow_header, 32);
     FastVecScale(pos, object, 0.0009765625f);
     height = *(float *)(object + 24) + 0.1f;
     if (g_current_game_mode == 6 || g_current_game_mode == 0)

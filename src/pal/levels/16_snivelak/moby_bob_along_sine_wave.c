@@ -22,7 +22,7 @@ extern void RequestVoiceLine(u8 *, s32);
 
 extern s32 FloatToInt(float);
 extern s32 g_frame_l16_counter MACRO_ADDR;
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
 extern void snivelak_emit_fire_burst_pal(u8 *);
 extern void group_wake_members(u8 *);
@@ -67,7 +67,7 @@ void moby_bob_along_sine_wave_pal(u8 *moby)
     bob_height = 10.0f;
     if (self[0x20] == 0xD || self[0x20] == 0xF || self[0x20] == 0xE || self[0x20] == 0x11)
         bob_height = 25.0f;
-    bob_height = bob_height + math_fast_sin_or_cos_b((float)(g_frame_l16_counter % FloatToInt(1e+02f)) / period * 6.2831855f - 3.1415927f);
+    bob_height = bob_height + FastSin((float)(g_frame_l16_counter % FloatToInt(1e+02f)) / period * 6.2831855f - 3.1415927f);
     math_step_value_toward_target(self + 0x18, state + 0x268, *(float *)(state + 0x264) + bob_height,
                   0.012f, 0.004f, 0.20000002f);
     snivelak_emit_fire_burst_pal(self);

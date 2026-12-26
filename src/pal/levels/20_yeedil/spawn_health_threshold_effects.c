@@ -5,11 +5,11 @@ extern int FloatToInt(float);
 extern float math_random_signed_float_range(float, float);
 extern float FastAddRotations(float, float);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void *cam_moby_create_pal(void *, int, int, int, void *, void *, void *, float, float, int);
 extern int snd_play_from_global_bank(int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void moby_fade_out_update_pal(unsigned char *);
 extern char g_hero_l20_extra_state[];
@@ -43,8 +43,8 @@ void SpawnHealthThresholdEffects_pal(char *self) {
             if (threshold >= *(unsigned char *)(state + i + 0x270)) continue;
             angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * 0.017453294f, *(float *)(global + 0x158));
             speed = math_random_float_range(2.0f, 4.0f) * 0.020000001f;
-            buf[0] = math_fast_sin_or_cos_a(angle) * speed;
-            buf[1] = math_fast_sin_or_cos_b(angle) * speed;
+            buf[0] = FastCos(angle) * speed;
+            buf[1] = FastSin(angle) * speed;
             buf[2] = 0.0f;
             buf[2] = math_random_float_range(5.0f, 8.0f) * 0.020000001f;
             effect = cam_moby_create_pal(*(char **)(state + 0x254), 1,
@@ -61,12 +61,12 @@ void SpawnHealthThresholdEffects_pal(char *self) {
         int j;
         for (j = 1; j >= 0; j--, p++) {
             if (*p != 0) {
-                moby_mark_spawned(*p);
+                DeleteMoby(*p);
                 *p = 0;
             }
         }
         if (*(char **)(state + 0x254) != 0) {
-            moby_mark_spawned(*(char **)(state + 0x254));
+            DeleteMoby(*(char **)(state + 0x254));
             *(char **)(state + 0x254) = 0;
             qcopy(buf, self + 0x10);
             buf[2] += 1.0f;

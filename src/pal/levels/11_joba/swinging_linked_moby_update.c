@@ -2,14 +2,14 @@
 
 #include "common.h"
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
-extern u8 *part_find_owned_effect_slot(s32 arg0, s32 arg1, s32 arg2);
+extern u8 *moby_get_hit(s32 arg0, s32 arg1, s32 arg2);
 extern s32 snd_is_voice_playing_for_owner(u8 *arg0, s32 arg1);
 extern s32 PlayMobySound(s32 arg0, s32 arg1, u8 *arg2);
 extern s32 FloatToInt(f32 arg0);
 extern f32 fast_vec_dist(u8 *arg0, u8 *arg1);
 extern s32 joba_enemy_is_active(u8 *arg0);
 extern u8 g_sound_l11_slot_table[];
-extern u8 g_hero_l11_position[];
+extern u8 g_camera_l11_position[];
 extern s32 g_hero_control_locked __attribute__((sda));
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 extern f32 vec_get_heading_angle(u8 *a0, f32 *a1, s32 a2);

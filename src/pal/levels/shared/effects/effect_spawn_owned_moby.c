@@ -5,7 +5,7 @@
 #define FIELD_S32(p,o) (*(int *)((char *)(p)+(o)))
 #define FIELD_S16(p,o) (*(short *)((char *)(p)+(o)))
 #define FIELD_U8(p,o) (*(unsigned char *)((char *)(p)+(o)))
-extern void cam_compute_view_direction(void *,void *,int);
+extern void gravity_get_up_direction(void *,void *,int);
 extern void vec_scale_to_length(void *,void *,float);
 extern char *CreateMoby(int);
 extern unsigned char g_seeker_weapon_index;
@@ -43,7 +43,7 @@ char *effect_spawn_owned_moby_pal(void *position,void *velocity,void *unused,voi
  qcopy(moby+0x10,position);
  qcopy(vars,velocity);
  FIELD_S16(moby,0x34)|=0x100;
- cam_compute_view_direction(moby+0x10,axis,1);
+ gravity_get_up_direction(moby+0x10,axis,1);
  vec_scale_to_length(moby+0xC0,vars,1.0f);
  FastVecCross(moby+0xD0,moby+0xC0,axis);
  vec_scale_to_length(moby+0xD0,moby+0xD0,1.0f);

@@ -20,8 +20,8 @@ extern int PlayMobySound(int, int, void *);
 extern float math_random_angle(void), math_random_float_range(float, float);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern void part_spawn_white_flash(void *, void *, int, float);
-extern int math_fast_float_d(int *);
-extern void moby_mark_spawned(void *), part_update_orbiting_sparks(void *), part_update_object_particles(void *);
+extern int fast_dec_word_timer(int *);
+extern void DeleteMoby(void *), part_update_orbiting_sparks(void *), part_update_object_particles(void *);
 extern void gfx_add_draw_callback_third(void *, void *);
 extern char g_debris_draw_callback_data[];
 /* Updates a falling piece of debris: it falls, bursts into sparks when it hits something, then fades and goes away. */
@@ -89,7 +89,7 @@ void falling_l04_debris_update_2(char *self)
         FastVecAdd(self + 0x10, self + 0x10, state);
         *(float *)(state + 8) -= 0.00152777787f;
         *(unsigned char *)(self + 0x23) -= 4;
-        math_fast_float_d((int *)(state + 0x44));
+        fast_dec_word_timer((int *)(state + 0x44));
         if (*(unsigned char *)(self + 0x23) > 4) *(unsigned char *)(self + 0x23) -= 4;
         if (!*(int *)(state + 0x44) && *(unsigned char *)(self + 0x23) < 4) *(unsigned char *)(self + 0x20) = 3;
         break;
@@ -104,8 +104,8 @@ void falling_l04_debris_update_2(char *self)
         }
         break;
     case 4:
-        if (math_fast_float_d((int *)(state + 0x5C))) {
-            moby_mark_spawned(self);
+        if (fast_dec_word_timer((int *)(state + 0x5C))) {
+            DeleteMoby(self);
             return;
         }
         break;

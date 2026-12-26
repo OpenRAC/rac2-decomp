@@ -17,14 +17,14 @@ extern void value_set_entry_by_index_pal(int, int);
 extern void moby_mark_table_entry_flagged(int);
 extern void level_capture_checkpoint_state(void *, void *);
 extern int MemcardSave(int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int FastDecTimer(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float FastVecLength(void *);
 extern float FastAddRotations(float, float);
@@ -70,7 +70,7 @@ void joba_dialogue_actor_update_pal(unsigned char *moby) {
     switch (moby[0x20]) {
     case 0:
         if (g_action_flag) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         {
@@ -136,7 +136,7 @@ void joba_dialogue_actor_update_pal(unsigned char *moby) {
                     MemcardSave(0, -1);
                 }
             }
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;
@@ -157,17 +157,17 @@ void joba_dialogue_actor_update_pal(unsigned char *moby) {
         track = 1;
         if (vec_distance_xy(moby + 0x10, g_hero_state.position) < 8.0f &&
             FastDiffRots(*(float *)(moby + 0xF8),
-                mat_fast_helper_a(g_hero_state.aim[0] - *(float *)(moby + 0x10),
+                fast_arc_tan(g_hero_state.aim[0] - *(float *)(moby + 0x10),
                               g_hero_state.aim[1] - *(float *)(moby + 0x14))) < 1.5707964897155762f) {
             if (FastVecLength(g_hero_state.velocity) > 0.01f)
                 *(int *)(vars + 0x114) = 100;
             else
-                math_fast_float_d(vars + 0x114);
+                fast_dec_word_timer(vars + 0x114);
         } else if (*(int *)(vars + 0x114)) {
             *(int *)(vars + 0x114) = 0;
             qcopy(vars + 0x100, g_hero_target_point);
         }
-        if (math_fast_float_d(vars + 0x118)) {
+        if (fast_dec_word_timer(vars + 0x118)) {
             *(int *)(vars + 0x118) = FloatToInt((math_random_float_range(180.0f, 300.0f) * 5.0f + 2.0f) * 0.16666667f);
             heading = FastAddRotations(*(float *)(moby + 0xF8),
                 math_random_float_range(-90.0f, 90.0f) * 0.01745329424738884f);
@@ -188,8 +188,8 @@ void joba_dialogue_actor_update_pal(unsigned char *moby) {
         qcopy(origin, moby + 0x10);
         origin[2] += 2.0f;
         FastVecSub(delta, target, origin);
-        angle = fast_subtract_rotations(mat_fast_helper_a(delta[0], delta[1]), *(float *)(moby + 0xF8));
-        pitch = -mat_fast_helper_a(vec_length_xy(delta), delta[2]);
+        angle = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), *(float *)(moby + 0xF8));
+        pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
         if (angle > 1.5707964897155762f)
             angle = 1.5707964897155762f;
         else if (angle < -1.5707964897155762f)

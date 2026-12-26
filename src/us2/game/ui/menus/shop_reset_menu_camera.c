@@ -25,7 +25,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern float FastAddRotations(float, float);
 extern void cam_set_mode_state(int);
 extern void shop_clear_preview(void);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void snd_send_cmd23(int);
 extern void music_Unpause(void);
 extern int snd_Pump(void);
@@ -65,7 +65,7 @@ void shop_reset_menu_camera_us2(void)
     if (g_vendor_menu_state.f8C != 0)
         shop_clear_preview();
     if (g_vendor_menu_state.f60 != 0)
-        moby_mark_spawned(g_vendor_menu_state.obj);
+        DeleteMoby(g_vendor_menu_state.obj);
     snd_send_cmd23(0x5D);
     music_Unpause();
     snd_Pump();

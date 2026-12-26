@@ -20,7 +20,7 @@ extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void gfx_world_to_screen_unit(int, float *, float *);
 extern void FastVecCross(char *, char *, char *);
 extern void draw_world_quad(char *, int, int);
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern void FastVecSub(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -61,7 +61,7 @@ void gfx_draw_billboard_quad_jitter(Vector *position, float size, float offset, 
     packet.uv[3][0] = 1.0f;
     packet.uv[3][1] = 1.0f;
     qcopy(&frame.position, position);
-    FastVecSub((char *)&frame.row[0], (char *)g_tether_zero_vec, (char *)&frame.position);
+    FastVecSub((char *)&frame.row[0], (char *)g_camera_l04_position, (char *)&frame.position);
     vec_scale_to_length((char *)&frame.row[0], (char *)&frame.row[0], 1.0f);
     FastVecCross((char *)&frame.row[1], (char *)&frame.row[0], (char *)&g_hero_state_block);
     vec_scale_to_length((char *)&frame.row[1], (char *)&frame.row[1], 1.0f);

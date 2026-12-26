@@ -40,8 +40,8 @@ void snd_update_open_air_blend(char *moby)
     axis[2] = 1;
     do {
         math_apply_axis_rotation_to_quat(sample, radius, axis, angle);
-        FastVecAdd(sample, g_drive_settings.pos, sample);
-        if (coll_get_heightmap_height(sample) < g_drive_settings.pos[2])
+        FastVecAdd(sample, g_camera_l01_state.pos, sample);
+        if (coll_get_heightmap_height(sample) < g_camera_l01_state.pos[2])
             exposedFraction += 0.05f;
         angle += 0.3141592741012573f;
     } while (angle < 6.2831854820251465f);
@@ -61,7 +61,7 @@ void snd_update_open_air_blend(char *moby)
                          (int)((*(float *)(state + 4) + g_open_air_blend) /
                                (*(float *)(state + 4) + 1) * 1024));
     qcopy_nc(((TransitionSoundSlot *)(g_sound_state + *(int *)(state + 8) * 0x70))->pos,
-             g_drive_settings.pos);
+             g_camera_l01_state.pos);
     if (((TransitionSoundSlot *)(g_sound_state + *(int *)(state + 8) * 0x70))->owner != moby ||
         !((TransitionSoundSlot *)(g_sound_state + *(int *)(state + 8) * 0x70))->active)
         *(int *)(state + 8) = snd_start_from_table_entry(*(int *)state, 0x15, moby, 0x400);

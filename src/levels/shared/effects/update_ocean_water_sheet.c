@@ -57,7 +57,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern OceanHero g_hero_state;
 extern OceanCamera g_camera_state;
@@ -153,7 +153,7 @@ void UpdateOceanWaterSheet(OceanMoby *moby)
             g_water_layer_offsets[i].v += 1.0f;
     }
     wave_angle = IntToFloat(g_game_l06_frame_counter % 360) * 0.017444445f - 3.14f;
-    g_water_surface_height = g_water_l06_base_height + math_fast_sin_or_cos_b(wave_angle) * vars->amplitude;
+    g_water_surface_height = g_water_l06_base_height + FastSin(wave_angle) * vars->amplitude;
     for (i = 0; i < 2; i++) {
         g_water_layer_offsets[i].u += D_L06_001B0070_gp[i].u * g_frame_delta_scale;
         if (g_water_layer_offsets[i].u > 1.0f)

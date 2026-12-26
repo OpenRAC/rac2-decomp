@@ -82,7 +82,7 @@ extern void func_00315948(char *, char *);
 
 extern f32 FastAddRotations(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
-extern s32 vec_fast_helper_b(char *);
+extern s32 fast_dec_float_timer(char *);
 extern void gfx_submit_subobject_angle_scale(char *);
 extern void moby_set_state(char *, s32, s32);
 
@@ -117,10 +117,10 @@ void rotation_cycle_update(char *self) {
         } else moby_set_state(self, 2, -1);
         break;
     case 2:
-        if (vec_fast_helper_b(vars + 20)) moby_set_state(self, 3, -1);
+        if (fast_dec_float_timer(vars + 20)) moby_set_state(self, 3, -1);
         break;
     case 3:
-        if (vec_fast_helper_b(vars + 24)) moby_set_state(self, 5, -1);
+        if (fast_dec_float_timer(vars + 24)) moby_set_state(self, 5, -1);
         gfx_submit_subobject_angle_scale(self);
         break;
     case 5:

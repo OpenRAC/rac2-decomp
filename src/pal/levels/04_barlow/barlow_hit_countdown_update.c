@@ -8,7 +8,7 @@ extern int g_barlow_hit_countdown __attribute__((sda));
 extern int coll_sweep_from_object(void *, void *, int, int, float, float, float, int, int);
 extern int coll_test_point(void *, int, float, void *);
 extern void part_spawn_sparks_around_moby_pal(void *owner, char *offset, void *filter);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* Checks if the object is hit and starts a 50 frame countdown, while it runs the countdown it keeps the effect going (PAL). */
 void barlow_hit_countdown_update_pal(char *moby_arg)
@@ -26,6 +26,6 @@ void barlow_hit_countdown_update_pal(char *moby_arg)
     }
     if (g_barlow_hit_countdown > 0) {
         part_spawn_sparks_around_moby_pal(g_hero_moby, g_effect_default_params, 0xFFFF);
-        math_fast_float_d(&g_barlow_hit_countdown);
+        fast_dec_word_timer(&g_barlow_hit_countdown);
     }
 }

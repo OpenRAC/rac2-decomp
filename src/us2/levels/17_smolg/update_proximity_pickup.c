@@ -54,7 +54,7 @@ extern int math_random_int_below(int);
 extern void vec_build_spherical_offset(void *,float,float,float);
 extern void *part_spawn_ground_effect(void *,int,unsigned,int,int,void *,float,float,float,int);
 extern float vec_distance_xy(void *,void *);
-extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),moby_mark_spawned(void *),value_set_entry_by_index_us2(int,int);
+extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),value_set_entry_by_index_us2(int,int);
 extern int subtitle_request_voice_line_us2(int,int);
 /* Spins and sparkles an uncollected pickup; when the player comes within 1.5 units it bumps the
    pickup's saved count and triggers its linked entity, and when inactive it removes itself once
@@ -117,7 +117,7 @@ void UpdateProximityPickup_us2(unsigned char *moby)
         }
     }
 remove_self:
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
     return;
 inactive:
     if(*(int *)vars!=-1) {
@@ -132,7 +132,7 @@ dead:
         count=g_game_flag_table[0x86]?1:2;
         if(g_game_flag_table[0x89])--count;
         if(count>0)subtitle_request_voice_line_us2(0xa0f,0x66);else subtitle_request_voice_line_us2(0xa10,0x67);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 done:;
 }

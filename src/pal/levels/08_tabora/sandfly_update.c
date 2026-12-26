@@ -16,8 +16,8 @@ extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_point(void *, float, int, void *);
 extern float math_random_float_range(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float IntToFloat(int);
 extern float math_wrap_angle_to_pi(float);
 extern void sandfly_pick_flight_target(void *);
@@ -72,7 +72,7 @@ extern char g_str_sandfly_debug[];
 extern int FastDecTimer(short *);
 extern void anim_start_blended(char *, int, int, int);
 extern void moby_set_state(char *, int, int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 /* Apply the height gates, dispatch the actor state, and update timers and bounds. */
 /* Sandfly update: applies the height gates, dispatches on its state and updates timers and bounds (PAL version). */
@@ -218,14 +218,14 @@ normalize:
             if (angle > 0.0f) angle = math_random_float_range(0.2f, 0.5f) * -1.5707963705062866f;
             else angle = math_random_float_range(0.2f, 0.5f) * 1.5707963705062866f;
         }
-        FIELD(vars, float, 0x160) = math_fast_sin_or_cos_a(FastAddRotations(FIELD(actor, float, 0xF8), angle)) * 2.0f;
-        FIELD(vars, float, 0x164) = math_fast_sin_or_cos_b(FastAddRotations(FIELD(actor, float, 0xF8), angle)) * 2.0f;
+        FIELD(vars, float, 0x160) = FastCos(FastAddRotations(FIELD(actor, float, 0xF8), angle)) * 2.0f;
+        FIELD(vars, float, 0x164) = FastSin(FastAddRotations(FIELD(actor, float, 0xF8), angle)) * 2.0f;
         FIELD(vars, s32, 0x168) = 0;
         FastVecAdd(vars + 0x160, vars + 0x160, actor + 0x10);
         phase = math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.025f);
         sandfly_pick_flight_target(actor);
         if (sandfly_move_toward_target(actor, 360.0f, 180.0f, 560.0f, 20.0f, 0.0f, 16.0f,
-                              FIELD(vars, float, 0x15C) + 1.7f + 1.0f + math_fast_sin_or_cos_b(phase), -2.0f))
+                              FIELD(vars, float, 0x15C) + 1.7f + 1.0f + FastSin(phase), -2.0f))
             angle *= 1.025f;
         FIELD(vars, float, 0x16C) = angle;
         if (FIELD(vars, s16, 0x1B8) == 0) {
@@ -422,12 +422,12 @@ normalize:
                 g_moby_nibble_table[((s16)tag >> 1) + (g_current_map_index << 10)] = bits + 1;
         }
 destroy:
-        moby_mark_spawned(actor);
+        DeleteMoby(actor);
         return;
     }
     }
     sandfly_tick_timers(actor);
     if (*(float *)(actor + 0x10) < 20.0f || 1003.0f < *(float *)(actor + 0x10) ||
         *(float *)(actor + 0x14) < 20.0f || 1003.0f < *(float *)(actor + 0x14) ||
-        *(float *)(actor + 0x18) < 20.0f || 1003.0f < *(float *)(actor + 0x18)) moby_mark_spawned(actor);
+        *(float *)(actor + 0x18) < 20.0f || 1003.0f < *(float *)(actor + 0x18)) DeleteMoby(actor);
 }

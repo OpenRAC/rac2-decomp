@@ -42,7 +42,7 @@ extern int PlayMobySound(int, int, void *);
 extern void hoverbike_update_route_steering(u8 *, u8 *);
 extern void pad_clamp_stick_to_unit_range(void *, void *, float);
 extern float FastAddRotations(float, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_fabs(float);
 extern float ApproachValue(float *, float, float);
 extern void FastVecScale(void *, void *, float);
@@ -52,19 +52,19 @@ extern void add_vectors(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void part_spawn_impact_smoke_and_sparks(Vec *, int, int, float, float);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int math_random_int_below(int);
 extern int FloatToInt(float);
 extern void *part_spawn_sparkle(void *, void *, u32, float);
-extern void * part_spawn_drifting(void *, int, int, float, float);
+extern void * part_spawn_ripple(void *, int, int, float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 extern float math_lerp_float(float, float, float);
 extern float math_approach_with_velocity(float *, float, float *, float, float, float, int);
 extern void vec_build_spherical_offset(float *, float, float, float);
 extern void vec_clamp_length(float *, float);
 extern void vec_scale_to_length(float *, float *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void bike_compute_target_height(u8 *, u8 *, float, float, float, float, float);
 extern void part_spawn_spark_and_smoke_burst(Vec *, Vec *, int, u8 *, float);
 extern void part_l04_spawn_burst(Vec *, Vec *, int, int);
@@ -120,9 +120,9 @@ void hoverboard_update_rider_physics(u8 *object, u8 *st)
         if (object[0x20] != 3) {
             pad_clamp_stick_to_unit_range(&scratch, st + 0x2C0, 0.12f);
             g_hoverboard_rotation = FastAddRotations(CFG->f158,
-                                       mat_fast_helper_a(math_fabs(scratch.f[1]), scratch.f[0]));
+                                       fast_arc_tan(math_fabs(scratch.f[1]), scratch.f[0]));
         } else {
-            float t = mat_fast_helper_a(F(0x6A0) - OF(0x10), F(0x6A4) - OF(0x14));
+            float t = fast_arc_tan(F(0x6A0) - OF(0x10), F(0x6A4) - OF(0x14));
             HEAD = t;
             if (I(0x750) >= 11) HEAD = FastAddRotations(t, (float)I(0x750) * 0.01f);
         }
@@ -157,8 +157,8 @@ void hoverboard_update_rider_physics(u8 *object, u8 *st)
                 qcopy(&sparkle_pos_b, &spray_pos_b);
                 qcopy(&sparkle_pos_a, &spray_pos_a);
                 yaw = OF(0xF8);
-                spray_velocity.f[0] = math_fast_sin_or_cos_a(yaw) * math_random_float_range(0.031666666f, 0.06666667f);
-                spray_velocity.f[1] = math_fast_sin_or_cos_b(yaw) * math_random_float_range(0.031666666f, 0.06666667f);
+                spray_velocity.f[0] = FastCos(yaw) * math_random_float_range(0.031666666f, 0.06666667f);
+                spray_velocity.f[1] = FastSin(yaw) * math_random_float_range(0.031666666f, 0.06666667f);
                 spray_velocity.f[2] = F(0x30C) * 0.5f;
                 if (math_random_int_below(FloatToInt(1.0f / F(0x30C)) - 1) == 0) {
                     if (F(0x30C) >= 0.1f) {
@@ -180,7 +180,7 @@ void hoverboard_update_rider_physics(u8 *object, u8 *st)
                     FastVecScale(&v70, (object + 0xC0), 0.5f);
                     FastVecAdd(&wake_pos, (object + 0x10), &v70);
                     wake_pos.f[2] = ground_height;
-                    part_spawn_drifting(&wake_pos, 0, 0x40645050, 0.8f, 14700.0f);
+                    part_spawn_ripple(&wake_pos, 0, 0x40645050, 0.8f, 14700.0f);
                 }
                 if (snd_is_voice_playing_for_owner(object, I(0x3BC)) == 0 && object[0x20] != 3) {
                     I(0x3BC) = PlayMobySound(0x10, 4, object);
@@ -248,7 +248,7 @@ void hoverboard_update_rider_physics(u8 *object, u8 *st)
         vec_scale_to_length(scratch.f, scratch.f, F(0x30C) * (F(0x308) * -1.75f));
         FastVecAdd((st + 0x290), (st + 0x290), &scratch);
     }
-    if (math_fast_float_d(st + 0x64C) == 0) {
+    if (fast_dec_word_timer(st + 0x64C) == 0) {
         extern int g_hoverboard_debug_flag;
         FastVecScale(&scratch, st + 0x2F0, (float)I(0x64C) * 0.025f);
         FastVecAdd((st + 0x290), (st + 0x290), &scratch);
@@ -300,7 +300,7 @@ void hoverboard_update_rider_physics(u8 *object, u8 *st)
     x = OF(0xF0);
     if (st[0x349] != 0) {
         OF(0xF4) = OF(0xF4) + F(0x354);
-        math_fast_float_d(st + 0x34C);
+        fast_dec_word_timer(st + 0x34C);
         if (I(0x34C) == 0) st[0x349] = 0;
     } else if (S(0x274) == 0) {
         vec_scale_to_length((float *)(st + 0x2B0), g_hover_direction_vec, 1.0f);
@@ -326,7 +326,7 @@ void hoverboard_update_rider_physics(u8 *object, u8 *st)
         case 1:
             if (I(0x1DC) != -1) {
                 u8 *target = g_moby_l04_pool + (I(0x1DC) << 8);
-                float a = fast_subtract_rotations(OF(0xF8), mat_fast_helper_a(hit_point.f[0] - OF(0x10), hit_point.f[1] - OF(0x14)));
+                float a = fast_subtract_rotations(OF(0xF8), fast_arc_tan(hit_point.f[0] - OF(0x10), hit_point.f[1] - OF(0x14)));
                 int dir;
                 if (a > 0.52359885f && a < 2.617994f) {
                     dir = 3;
@@ -406,17 +406,17 @@ void hoverboard_update_rider_physics(u8 *object, u8 *st)
                     if (I(0x1DC) != -1) {
                         v90.q = *(Quad *)(object + 0x10);
                         v90.f[2] = v90.f[2] + 0.25f;
-                        v80.f[0] = math_fast_sin_or_cos_a(OF(0xF8));
-                        v80.f[1] = math_fast_sin_or_cos_b(OF(0xF8));
+                        v80.f[0] = FastCos(OF(0xF8));
+                        v80.f[1] = FastSin(OF(0xF8));
                         v80.f[2] = 0.0f;
                         add_vectors(&spray_pos_a, &v80, &v90);
                         if (CollLine(&v90, &v80, 2, 0, 0) != 0) {
                             if (GetCollHitMaterial() != result) {
                                 L04_HoverTarget *hit = (L04_HoverTarget *)g_hover_target_buffer;
                                 float f20;
-                                x = mat_fast_helper_a(hit->v[2], vec_length_xy(hit->v));
-                                f20 = FastAddRotations(mat_fast_helper_a(hit->v[0], hit->v[1]), 3.1415927f);
-                                FastDiffRots(mat_fast_helper_a(v80.f[0], v80.f[1]), f20);
+                                x = fast_arc_tan(hit->v[2], vec_length_xy(hit->v));
+                                f20 = FastAddRotations(fast_arc_tan(hit->v[0], hit->v[1]), 3.1415927f);
+                                FastDiffRots(fast_arc_tan(v80.f[0], v80.f[1]), f20);
                                 if (x > 1.2217306f) height_above_ground = 0.0f;
                             }
                         }

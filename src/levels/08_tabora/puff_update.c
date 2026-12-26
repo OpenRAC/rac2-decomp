@@ -2,7 +2,7 @@
 #include "common.h"
 
 extern void part_spawn_masked_debris(void *, int, void *, int, float, float, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 typedef union {
     int q __attribute__((mode(TI)));
@@ -26,7 +26,7 @@ void puff_update(unsigned char *moby) {
         qzero(&puff);
         puff.f[2] = 0.15f;
         part_spawn_masked_debris(moby, 0x7F, &puff, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

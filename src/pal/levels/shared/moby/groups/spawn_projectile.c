@@ -51,13 +51,13 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void func_002A0F48(void *);
 extern char *g_hero_moby;
 extern int CollLine(void *, void *, int, void *, int);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float,
                           float, int, float, int, int, int, int, int);
 extern void projectile_damage_nearby_on_hit_pal(void *, void *, void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern float FastVecDot(void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
@@ -121,19 +121,19 @@ char *SpawnProjectile_pal(void *position, void *velocity, char *owner, float spe
             if (hit == 0
                 || (*(short *)(hit + 0xAA) != 0xC87 && *(short *)(hit + 0xAA) != 0xECC)) {
                 qcopy(moby + 0x10, &ref_L00_003A98E8_0.point);
-                vec_fast_normalize(step, from, &ref_L00_003A98E8_0.normal);
+                reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
                 vec_scale_to_length(step, step, 0.040000003f);
                 SpawnExplosionEffects_pal(moby, step, 0, 0, 0, 10, 3, 9, 6, 3, 9, 0, -1, 15, 1, 1, -1, 0,
                               0x810001);
                 projectile_damage_nearby_on_hit_pal(moby, vars, moby + 0x10, 0);
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 return 0;
             }
         }
 
         vars->effect = part_alloc_effect_slot(moby, 0, 1, 1, 1);
         if (ref_L00_003A98E8_1) {
-            cam_compute_view_direction(moby + 0x10, forward, 1);
+            gravity_get_up_direction(moby + 0x10, forward, 1);
             along = FastVecDot(forward, vars);
             FastVecScale(projected, forward, along);
             FastVecSub(vars, vars, projected);

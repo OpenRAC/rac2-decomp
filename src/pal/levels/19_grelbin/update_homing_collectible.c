@@ -29,8 +29,8 @@ extern float math_fabs(float);
 extern float vec_length_xy(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern void vec_fast_divide_helper(void *, void *, float);
-extern void moby_mark_spawned(void *);
+extern void clamp_vector_length(void *, void *, float);
+extern void DeleteMoby(void *);
 extern int snd_play_from_class_bank(int, int, void *, int);
 extern int snd_play_from_global_bank(int, int, void *);
 extern int text_sum_subtitle_lengths(void);
@@ -74,7 +74,7 @@ void UpdateHomingCollectible_pal(u8 *moby)
             movement = g_warp_trigger_speed_out * (*(float *)vars * 0.020000001f);
             threshold = 0.8f;
         }
-        vec_fast_divide_helper(direction, direction, movement);
+        clamp_vector_length(direction, direction, movement);
         FastVecAdd(moby + 0x10, moby + 0x10, direction);
         if (*(float *)(moby + 0x2C) > 0.1f || distance < threshold || distance < movement)
             *(float *)(moby + 0x2C) -= g_warp_trigger_lift_rate * ((*(float *)(*(u8 **)(moby + 0x24) + 0x24)) * 1.2f);
@@ -96,18 +96,18 @@ void UpdateHomingCollectible_pal(u8 *moby)
                         *nibble_ptr += 1;
                     }
                 }
-                moby_mark_spawned(*(u8 **)(vars + 4));
+                DeleteMoby(*(u8 **)(vars + 4));
             }
             g_player_stats.pending_bolts++;
             snd_play_from_class_bank(3, 0, moby, 0x11C7);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             if (!text_sum_subtitle_lengths() && !g_item_enabled_flags[6]) {
                 g_item_enabled_flags[6] = 1;
                 snd_play_from_global_bank(1, 0, 0);
                 value_set_entry_by_index_pal(0x1233, -1);
                 g_warp_triggered_flags[0] = 1;
             }
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else EmitGrelbinGlowSprites_pal(moby);
         break;
     }

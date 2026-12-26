@@ -263,7 +263,7 @@ typedef struct {
     int pad[3];
 } Ent;
 extern Ent g_glow_queue[];
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 /* Queues a moby for the glow effect manager, creating the manager if needed. If the queue is full it runs the callback or deletes the moby. */
 void part_queue_moby_for_glow(char *moby, int extra, void (*callback)(char *))
 {
@@ -295,7 +295,7 @@ void part_queue_moby_for_glow(char *moby, int extra, void (*callback)(char *))
     } else if (callback != 0) {
         callback(moby);
     } else {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }
 
@@ -306,7 +306,7 @@ extern void anim_start_blended(char *, int, int, int);
 
 extern void anim_start_immediate(char *, int, int);
 
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 
 extern const int g_flashing_ring_color_a __attribute__((sda));
 
@@ -352,14 +352,14 @@ void flashing_ring_update(char *moby)
         break;
     case 2:
         if (*(int *)(moby_vars + 0x0) != 0) {
-            if (math_fast_float_d(moby_vars + 0x10) != 0) {
+            if (fast_dec_word_timer(moby_vars + 0x10) != 0) {
                 if (*(int *)(moby + 0x78) == g_flashing_ring_color_a)
                     *(int *)(moby + 0x78) = g_flashing_ring_color_b;
                 else
                     *(int *)(moby + 0x78) = g_flashing_ring_color_a;
                 *(int *)(moby_vars + 0x10) = 10;
             }
-            if (math_fast_float_d(moby_vars + 0xC) != 0)
+            if (fast_dec_word_timer(moby_vars + 0xC) != 0)
                 *(unsigned char *)(moby + 0xBC) = 0;
         }
         if ((*(unsigned char *)(moby + 0x60) & 2) != 0) {
@@ -385,7 +385,7 @@ extern char g_hero_state[];
 
 
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern char g_hero_state[];
 extern void CalculateAimedLaunchVelocity(void *, void *, int, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, char **, int *, float);
@@ -459,7 +459,7 @@ timer:
 
         ready = 1;
         if (*(int *)(hero + 0x2294) == 29) {
-            if (!math_fast_float_d(hero + 0x2534))
+            if (!fast_dec_word_timer(hero + 0x2534))
                 ready = 0;
         } else
             *(int *)(hero + 0x2534) = 40;
@@ -490,7 +490,7 @@ timer:
         break;
     }
     case 2:
-        if (math_fast_float_d(moby_vars + 0x20)) {
+        if (fast_dec_word_timer(moby_vars + 0x20)) {
             char *effect_moby = spider_bot_spawn(pos, sweep);
 
             if (effect_moby)
@@ -502,7 +502,7 @@ timer:
         }
         break;
     case 3:
-        if (math_fast_float_d(moby_vars + 0x20))
+        if (fast_dec_word_timer(moby_vars + 0x20))
             *(unsigned char *)(moby + 0x20) = 1;
         break;
     }

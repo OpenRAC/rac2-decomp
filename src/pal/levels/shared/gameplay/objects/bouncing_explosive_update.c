@@ -55,7 +55,7 @@ extern float g_bouncing_explosive_slowdown __attribute__((sda));
 extern float g_bouncing_explosive_bounce_damping __attribute__((sda));
 extern float g_bouncing_explosive_friction __attribute__((sda));
 extern int coll_test_point(Vector *, int, char *, float);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FastDecTimer(short *);
 extern void FastVecAdd(Vector *, const Vector *, const Vector *);
 extern void FastVecSub(Vector *, const Vector *, const Vector *);
@@ -68,9 +68,9 @@ extern float IntToFloat(int);
 extern char *part_spawn_spinning_spark_pal(Vector *, float, float, float, int, const Vector *, float, int, int);
 extern int CollLine(Vector *, Vector *, int, char *, int);
 extern void vec_scale_to_length(Vector *, const Vector *, float);
-extern void vec_fast_normalize(Vector *, const Vector *, const Vector *);
+extern void reflect_vector(Vector *, const Vector *, const Vector *);
 extern int PlayMobySound(int, int, char *);
-extern void vec_fast_normalize_helper(Vector *, const Vector *, float);
+extern void vec_set_length_xy(Vector *, const Vector *, float);
 extern float vec_length_xy(const Vector *);
 extern void vec_add_transformed_or_copy(Vector *, const Vector *, const Vector *);
 extern int FloatToInt(float);
@@ -81,7 +81,7 @@ extern void SpawnExplosionEffects_pal(void *, float, void *, float, void *, int,
 extern void part_init_effect_record(char *, int, int, float);
 extern int coll_process_hit(Vector *, int, char *, DamageRequest *, float);
 extern int weapon_start_health_drain_pal(char *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float FastAddRotations(float, float);
 
 void bouncing_explosive_update_pal(char *object)
@@ -102,7 +102,7 @@ void bouncing_explosive_update_pal(char *object)
     if (coll_test_point((Vector *)(object + 0x10), 0, object, 0.64999998f) != 0 &&
         g_hit_l00_result != 0 && g_hit_l00_result != state->owner)
         *(unsigned char *)(object + 0x20) = 3;
-    if (math_fast_float_d(&state->timer) != 0)
+    if (fast_dec_word_timer(&state->timer) != 0)
         *(unsigned char *)(object + 0x20) = 3;
     switch (*(unsigned char *)(object + 0x20)) {
     case 0:
@@ -159,13 +159,13 @@ void bouncing_explosive_update_pal(char *object)
         if (g_collision_result.owner != 0 && g_collision_result.owner == state->owner) break;
         vec_scale_to_length(&point, &g_collision_result.normal, g_bouncing_explosive_probe_radius);
         FastVecAdd((Vector *)(object + 0x10), &g_collision_result.position, &point);
-        vec_fast_normalize((&state->velocity), (&state->velocity), &g_collision_result.normal);
+        reflect_vector((&state->velocity), (&state->velocity), &g_collision_result.normal);
         PlayMobySound(1, 0, object);
         if (*(unsigned char *)(object + 0x20) == 0) {
             *(unsigned char *)(object + 0x20) = 3;
             ++state->bounces;
             if (state->bounces == 1) {
-                vec_fast_normalize_helper((&state->velocity), (&state->velocity), g_bouncing_explosive_friction * 0.020000001f);
+                vec_set_length_xy((&state->velocity), (&state->velocity), g_bouncing_explosive_friction * 0.020000001f);
                 if (g_hero_locked_flag != 0) {
                     dot = FastVecDot((&state->velocity), &scratch.motion.normal);
                     FastVecScale(&temporary, &scratch.motion.normal, -dot);
@@ -181,7 +181,7 @@ void bouncing_explosive_update_pal(char *object)
                 speed = vec_length_xy(&temporary);
                 minimum = g_bouncing_explosive_min_time * 0.020000001f;
                 if (speed < minimum) {
-                    vec_fast_normalize_helper((&state->velocity), (&state->velocity), minimum);
+                    vec_set_length_xy((&state->velocity), (&state->velocity), minimum);
                     if (g_hero_locked_flag != 0) {
                         dot = FastVecDot((&state->velocity), &scratch.motion.normal);
                         FastVecScale(&vertical, &scratch.motion.normal, -dot);
@@ -258,7 +258,7 @@ void bouncing_explosive_update_pal(char *object)
             --remaining;
         } while (remaining != 0);
         }
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     if (*(unsigned char *)(object + 0x20) < 2) speed = vec_length_xy(&state->velocity);

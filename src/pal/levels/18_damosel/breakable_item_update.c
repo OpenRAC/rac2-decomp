@@ -3,8 +3,8 @@
 typedef unsigned char u8;
 typedef int s32;
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
-extern void moby_mark_spawned(void *);
+extern void *moby_get_hit(void *, s32, s32);
+extern void DeleteMoby(void *);
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32,
                               s32, s32, s32);
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, float, float,
@@ -23,7 +23,7 @@ void breakable_item_update_pal(u8 *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
+        if (moby_get_hit(moby, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
             moby_set_state(moby, 2, -1);
         }
         moby[0xA8] = 0xFF;
@@ -34,7 +34,7 @@ void breakable_item_update_pal(u8 *moby) {
                           &g_item_piece_offset, 0xFFFF, 0, -1, 0, v, 0xFF, 0);
         SpawnExplosion(moby + 0x10, 0, 5, 5, 5, 5, 5, 0,
                       *(float *)(moby + 0x2C) * 10.0f, 20.0f, one, 0, one, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
     }

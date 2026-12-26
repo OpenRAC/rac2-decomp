@@ -51,7 +51,7 @@ extern float math_fabs(float value);
 extern void value_set_entry_by_index_pal(int arg, int value);
 extern void help_unlock_entry(int arg);
 extern int moby_handle_request_slot_state(int arg);
-extern void moby_mark_spawned(char *arg);
+extern void DeleteMoby(char *arg);
 extern char g_charge_boots_hero_position[];
 extern unsigned char g_action_flag __attribute__((sda));
 extern void func_002E6EF8(void (*f)(char *), char *arg);
@@ -66,8 +66,8 @@ void charge_boots_pickup_update_pal(char *moby)
     case 0:
         *(unsigned char *)(moby + 48) = 255;
         if (g_action_flag != 0 && vars[17] != 0) {
-            moby_mark_spawned((char *)vars[17]);
-            moby_mark_spawned(moby);
+            DeleteMoby((char *)vars[17]);
+            DeleteMoby(moby);
             return;
         } else {
             moby_set_state(moby, 1, -1);
@@ -82,8 +82,8 @@ void charge_boots_pickup_update_pal(char *moby)
                 help_unlock_entry(54);
                 moby_handle_request_slot_state(54);
                 if (vars[17] != 0) {
-                    moby_mark_spawned((char *)vars[17]);
-                    moby_mark_spawned(moby);
+                    DeleteMoby((char *)vars[17]);
+                    DeleteMoby(moby);
                     return;
                 }
                 vars[16] = 100;

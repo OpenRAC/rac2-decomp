@@ -127,7 +127,7 @@ extern void *g_race_controller __attribute__((sda));
 extern void FastVecAdd(float *, float *, float *);
 extern void FastVecScale(float *, float *, float);
 extern void matrix_mul_vec3(float *, float *, char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FastTweenColor(int, int, float);
 extern void trail_update_active_entries(void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
@@ -190,7 +190,7 @@ void racer_update_trails(void)
             trail->ages[count] = 0;
             trail->count++;
         } else if (trail->landed[count - 1] == 1) {
-            if (math_fast_float_d(&trail->lifetime)) {
+            if (fast_dec_word_timer(&trail->lifetime)) {
                 trail->active = 0;
             } else {
                 trail->colour = FastTweenColor(0x00858585, 0x80858585,

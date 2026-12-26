@@ -2,7 +2,7 @@
 
 /* func_L00_003EB8E8 has a unit of its own for -g (the nop pair before div.s, config/cflags.txt)
  * and its small-data tuning values (-G8). */
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_float_timer(void *);
 extern int g_frame_l00_counter __attribute__((sda));
 extern float g_homing_param __attribute__((sda));
 extern float g_homing_yaw_degrees __attribute__((sda));
@@ -56,7 +56,7 @@ void UpdateAutoTargetFire(char *moby, State *state)
     float dot;
     char *entry;
 
-    if (!vec_fast_helper_b(&state->cooldown) || g_frame_l00_counter % 4 != state->slot)
+    if (!fast_dec_float_timer(&state->cooldown) || g_frame_l00_counter % 4 != state->slot)
         return;
     moby_transform_joint_to_world(moby, 1, muzzle_position);
     state->phase ^= 1;

@@ -14,10 +14,10 @@ extern void FastVecScale(void *,void *,float);
 extern void transform_vector(void *,void *,void *);
 extern void multiply_vector_components(void *,void *,void *);
 extern int is_vector_outside_clip(void *);
-extern void mem_clear(void *,int,int);
+extern void FastMemSet(void *,int,int);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float),math_fast_sin_or_cos_a(float);
+extern float FastSin(float),FastCos(float);
 extern unsigned long GetEffectTextureDescriptor(int);
 /* Draws the 16 glow slots as rotated quads, clearing any slot that clips. */
 void DrawGlowSprites(void) {
@@ -41,7 +41,7 @@ void DrawGlowSprites(void) {
         FastVecScale(v,v,1024.0f);
         transform_vector(v,v,g_camera_eye_state-0x100);
         multiply_vector_components(clip,v,g_clip_matrix);
-        if(is_vector_outside_clip(clip)) { mem_clear(g,0,32); continue; }
+        if(is_vector_outside_clip(clip)) { FastMemSet(g,0,32); continue; }
         FastVecScale(v,v,g_view_params.scale/v[3]);
         color=(g->alpha<<24)|0x808080;
         x=FloatToInt(v[0]*16.0f)+0x8000;
@@ -51,8 +51,8 @@ void DrawGlowSprites(void) {
         else if(distance<2.0f) distance=2.0f;
         radius=g->size*0.015625f*IntToFloat(g->alpha+16);
         radius=radius*16.0f*(24.0f-distance);
-        dx=FloatToInt(radius*math_fast_sin_or_cos_b(g->angle));
-        dy=FloatToInt(radius*math_fast_sin_or_cos_a(g->angle));
+        dx=FloatToInt(radius*FastSin(g->angle));
+        dy=FloatToInt(radius*FastCos(g->angle));
         g_dma_packet_cursor[0][0]=0x10000009; g_dma_packet_cursor[0][1]=0; g_dma_packet_cursor[0][2]=0; g_dma_packet_cursor[0][3]=0x50000009;
         base=g_dma_packet_cursor[0];
         g_dma_packet_cursor[0]=base+4;

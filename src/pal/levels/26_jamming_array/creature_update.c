@@ -24,7 +24,7 @@ extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, 
 extern void mat_get_euler_angles(float *, float *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_masked_debris_pal(char *, int, float *, float, float, float, float, unsigned char);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int math_random_int_range(int, int);
 extern int flag_set_first_pending(unsigned char *);
 extern int math_random_int_below(int);
@@ -49,7 +49,7 @@ void creature_update_pal(unsigned char *object) {
     int i;
     if (!g_hero_tether_enabled) return;
     private = *(char **)(object + 0x68);
-    if (flying_creature_update_state_pal(object)) { moby_mark_spawned(object); return; }
+    if (flying_creature_update_state_pal(object)) { DeleteMoby(object); return; }
     switch (object[0x95]) {
     case 0:
         if (*(short *)(private + 0x224) == 1) {
@@ -88,7 +88,7 @@ void creature_update_pal(unsigned char *object) {
             mat_get_euler_angles((float *)(object + 0xC0), (float *)(object + 0xF0));
             vec_scale_to_length(&velocity, private + 0xD0, 0.10000001f);
             part_spawn_masked_debris_pal((char *)object, 0x3F8, velocity.f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         if (((flags & 2UL) == 2UL) || (unsigned char)private[0x6A] > 1) {

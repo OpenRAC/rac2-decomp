@@ -14,9 +14,9 @@ extern int flag_is_third_pending_set(void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 extern void moby_set_state(char *, int, int);
 extern void moby_mark_table_entry_flagged(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void hero_exit_vehicle_mode_pal(s32);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -49,7 +49,7 @@ void eased_platform_update_pal(char *moby) {
             /* Already triggered: snap to the end of the path. */
             qcopy_nc(moby + 0x10, &g_linked_moby_table[*(int *)(state + 0x80)].pos);
             qcopy_nc(moby + 0xF0, &g_linked_moby_table[*(int *)(state + 0x80)].rot);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         moby_set_state(moby, 1, -1);
@@ -80,7 +80,7 @@ void eased_platform_update_pal(char *moby) {
             *(float *)(state + 0x88) = 1.0f;
         }
         t = *(float *)(state + 0x88);
-        ease = (1.0f - math_fast_sin_or_cos_a(t * 3.1415927f)) * 0.5f;
+        ease = (1.0f - FastCos(t * 3.1415927f)) * 0.5f;
         vec_scale_to_length(moby + 0xE0, moby + 0xE0, 1.0f - ease);
         FastVecSub(&delta, &g_linked_moby_table[*(int *)(state + 0x80)].pos, state + 0x60);
         FastVecScale(&delta, &delta, ease);
@@ -96,7 +96,7 @@ void eased_platform_update_pal(char *moby) {
             if (*(u8 *)(state + 0x90) != 0) {
                 hero_exit_vehicle_mode_pal(0);
             }
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;

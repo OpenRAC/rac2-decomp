@@ -16,7 +16,7 @@ extern unsigned char *SpawnExplosion_pal(void *, int, int, int, int, int, int, i
 extern void vec_transform_and_set_height(char *, void *, void *, float, void *);
 extern int math_random_int_below(int);
 extern void part_spawn_masked_debris_pal(char *, int, float *, unsigned char, float, float, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Spawn the destruction burst and ground impulse, then remove the object. */
 void moby_l02_explode_and_remove_pal(char *object)
@@ -44,6 +44,6 @@ void moby_l02_explode_and_remove_pal(char *object)
     else
         colour = 255;
     part_spawn_masked_debris_pal(object, colour & 0x1F, impulse, 255, 3.0f, 6.0f, 3.0f, 6.0f);
-    moby_mark_spawned(object);
+    DeleteMoby(object);
 }
 

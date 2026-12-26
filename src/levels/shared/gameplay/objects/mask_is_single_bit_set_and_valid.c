@@ -35,7 +35,7 @@ extern void spark_emit_random(char *);
 extern void spark_lane_draw(u8 *);
 extern void gfx_add_draw_callback_first(void (*)(u8 *), void *);
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 extern int FastTweenColor(int, int, f32);
 
 /* Family cbc1388ebe801e68 (116 B, 2 placements): arm one animation slot on a
@@ -171,8 +171,8 @@ void proximity_effect_update(u8 *moby) {
 }
 
 extern int FloatToInt(f32);
-extern int math_fast_float_d(void *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(void *);
+extern void DeleteMoby(void *);
 extern int coll_sweep_from_object(void *, void *, int, f32, f32, f32, int, int, int);
 
 /* Halves whatever the two floats say, doubles it back, rescales it by the
@@ -196,8 +196,8 @@ void fading_scaled_moby_update(u8 *moby) {
     resident = g_hero_state;
     coll_sweep_from_object(*(void **)(resident + 0x2290), obj + 0x10, 0x30000, v,
                   (f32)FloatToInt(*(f32 *)(ctl + 0xC)), 1.0f, 0, 1, 0);
-    if (math_fast_float_d(ctl + 0x8))
-        moby_mark_spawned(obj);
+    if (fast_dec_word_timer(ctl + 0x8))
+        DeleteMoby(obj);
 }
 
 /* State 0 seeds four lanes (phase offsets, random rates and values); state 1
@@ -278,7 +278,7 @@ void spark_lane_update(u8 *obj)
         float f;
         *(float *)(ctl + 4) = FastAddRotations(*(float *)(ctl + 4),
                                             g_spark_angle_scale[0] * 0.0002908882452175021f);
-        f = math_fast_sin_or_cos_b(*(float *)(ctl + 4));
+        f = FastSin(*(float *)(ctl + 4));
         f = f * f;
         f = f * f;
         *(int *)(obj + 0x78) = FastTweenColor(D_L22_001AFF18_gp[0], g_spark_color_pair[1], f * f);
@@ -289,7 +289,7 @@ void spark_lane_update(u8 *obj)
 
 /* func_L22_003C9D48 is in L22_003C9D48-g8.c. */
 
-extern void *part_find_owned_effect_slot(void *a0, int a1, int a2);
+extern void *moby_get_hit(void *a0, int a1, int a2);
 
 extern int math_random_int_below(int a0);
 
@@ -304,7 +304,7 @@ extern void vec_scale_to_length(float *a0, void *a1, float f12);
 extern void part_spawn_masked_debris(void *a0, int a1, void *a2, unsigned char a3,
                            float f12, float f13, float f14, float f15);
 
-extern void moby_mark_spawned(void *object);
+extern void DeleteMoby(void *object);
 
 /* Blows the object up: plays a random sound, adds an effect and a burst of sparks, then removes it. */
 void moby_explode(u8 *moby, int a1, int a2) {
@@ -314,7 +314,7 @@ void moby_explode(u8 *moby, int a1, int a2) {
     int soundId;
     float offset[4];
 
-    target = part_find_owned_effect_slot(moby, -1, 0);
+    target = moby_get_hit(moby, -1, 0);
     if (target == 0)
         return;
     if (*(short *)(obj + 0xAA) == 0x1213 /* moby class 4627 */) {
@@ -329,7 +329,7 @@ void moby_explode(u8 *moby, int a1, int a2) {
     PlayMobySound(0, 0, obj);
     vec_scale_to_length(offset, target + 0x10, 0.23333335f);
     part_spawn_masked_debris(obj, 3, offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-    moby_mark_spawned(obj);
+    DeleteMoby(obj);
 }
 
 extern void moby_explode(u8 *a0, int a1, int a2);

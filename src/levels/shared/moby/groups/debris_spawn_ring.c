@@ -2,8 +2,8 @@
 typedef unsigned int DebrisQuad __attribute__((mode(TI)));
 typedef union { DebrisQuad q; float f[4]; } DebrisVector;
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 /* EE integer and floating-point argument banks retain their measured order. */
@@ -20,8 +20,8 @@ void debris_spawn_ring(unsigned char *moby, int count, float low, float high, fl
         int remaining = count;
         do {
             angle = math_random_float_range(-3.1415927f, 3.1415927f);
-            position.f[0] = radius * math_fast_sin_or_cos_a(angle);
-            position.f[1] = radius * math_fast_sin_or_cos_b(angle);
+            position.f[0] = radius * FastCos(angle);
+            position.f[1] = radius * FastSin(angle);
             position.f[2] = math_random_float_range(0.0f, 1.0f);
             vec_scale_to_length(&velocity, &position, math_random_float_range(speed * 0.75f, speed * 1.25f));
             position.f[2] = math_random_float_range(low, high);

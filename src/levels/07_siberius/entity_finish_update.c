@@ -8,7 +8,7 @@
 /* The 16-byte vector the object and the entity keep. */
 typedef int TI128 __attribute__((mode(TI)));
 
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 
 extern void value_set_and_smooth(char *, char *, int, int, float);
 
@@ -38,8 +38,8 @@ void entity_finish_update(char *moby)
     float smoothedAngle;
 
     vars = *(char **)(moby + 0x68);
-    math_fast_float_d(vars + 0x344);
-    math_fast_float_d(vars + 0x348);
+    fast_dec_word_timer(vars + 0x344);
+    fast_dec_word_timer(vars + 0x348);
     timer = *(unsigned short *)(moby + 0x96);
     if (timer <= 0xFFFE)
         *(unsigned short *)(moby + 0x96) = timer + 1;

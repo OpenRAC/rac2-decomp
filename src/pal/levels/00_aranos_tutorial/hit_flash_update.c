@@ -2,8 +2,8 @@
 
 #include "common.h"
 typedef int EffectQuad10 __attribute__((mode(TI)));
-extern void moby_set_state(void *,int,int),moby_mark_spawned(void *);
-extern char *part_find_owned_effect_slot(void *,int,int);
+extern void moby_set_state(void *,int,int),DeleteMoby(void *);
+extern char *moby_get_hit(void *,int,int);
 extern float math_random_float_range(float,float);
 extern void FastVecScale(void *,void *,float),FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *);
 extern int g_hit_flash_piece_param SDATA(D_L00_001B1370);
@@ -19,7 +19,7 @@ void hit_l00_flash_update_pal(unsigned char *object) {
     switch(object[0x20]) {
     case 0: moby_set_state(object,1,-1);break;
     case 1:
-        hit=part_find_owned_effect_slot(object,0x04010000,0);
+        hit=moby_get_hit(object,0x04010000,0);
         if(hit && !state[0]) {
             *(EffectQuad10 *)size=0;
             size[0]=3.5f;size[1]=3.5f;
@@ -32,6 +32,6 @@ void hit_l00_flash_update_pal(unsigned char *object) {
             moby_set_state(object,2,-1);
         }
         object[0xa8]=255;break;
-    case 2: moby_mark_spawned(object);break;
+    case 2: DeleteMoby(object);break;
     }
 }

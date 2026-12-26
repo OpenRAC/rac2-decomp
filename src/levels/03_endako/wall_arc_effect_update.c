@@ -5,13 +5,13 @@ typedef union { Quad q; float f[4]; } Vec;
 extern int g_arc_effect_count;
 extern int g_wall_arc_flag_bit __attribute__((sda));
 extern float g_wall_arc_piece_lifetimes[8] SDATA(D_L03_001B1AF0) __attribute__((sda)), g_wall_arc_piece_spin[2] SDATA(D_L03_001B1AE8) __attribute__((sda)), g_wall_arc_piece_speeds[2] SDATA(D_L03_001B1AE0) __attribute__((sda));
-extern void *part_find_owned_effect_slot(void *,int,int);
+extern void *moby_get_hit(void *,int,int);
 extern void moby_set_state(void *,int,int);
 extern void part_explode_object_into_pieces(void *,void *,void *,void *,int,int,int,int,int,u8,void *);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,int);
 extern int PlayMobySound(int,int,void *);
 extern void SpawnParticleBurst(void *,void *,void *,void *,void *,int,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_local_offset_to_world(void *,void *,float,float,float);
 extern u8 *moby_create_configured(void *,void *,int,void *,int,int);
 extern void moby_compute_local_point(void *,void *,float,float,float);
@@ -38,7 +38,7 @@ void wall_arc_effect_update(u8 *moby) {
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(part_find_owned_effect_slot(moby,0x4010000,0) && !*(int *)vars) {
+        if(moby_get_hit(moby,0x4010000,0) && !*(int *)vars) {
             g_arc_effect_count--; moby_set_state(moby,2,-1);
         }
         moby[0xa8]=255;
@@ -65,7 +65,7 @@ void wall_arc_effect_update(u8 *moby) {
         if(g_wall_arc_flag_bit>=0) {
             *(u16 *)(moby+0x7c)=(1<<g_wall_arc_flag_bit)|0x8000;
             moby_set_state(moby,3,-1);
-        } else moby_mark_spawned(moby);
+        } else DeleteMoby(moby);
         break;
     }
 }

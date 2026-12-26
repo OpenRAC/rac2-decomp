@@ -21,8 +21,8 @@ extern void transform_vector(void *, void *, void *);
 extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
 extern float math_random_float_range(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void func_002A05A8(char *);
@@ -106,8 +106,8 @@ void companion_carrier_update(char *moby)
     }
     if(active) {
         F(vars,0x14)=FastAddRotations(F(vars,0x14),0.034906592f);
-        sine=math_fast_sin_or_cos_a(F(vars,0x14));
-        cosine=math_fast_sin_or_cos_b(F(vars,0x14));
+        sine=FastCos(F(vars,0x14));
+        cosine=FastSin(F(vars,0x14));
         F(moby,0x18)-=F(vars,0x18);
         F(vars,0x18)=cosine*0.1f;
         F(moby,0x18)+=F(vars,0x18);

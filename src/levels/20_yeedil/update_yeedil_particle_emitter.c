@@ -9,15 +9,15 @@ typedef union {
 
 extern float g_glow_trail_drift __attribute__((sda));
 
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float vec_distance_xy(void *, void *);
 extern float ApproachValue(float *, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float math_random_float_range(float, float);
 extern int math_random_int_range(int, int);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern int math_random_int_below(int);
 extern void *part_spawn_hero_relative(void *, void *, int, u8, u8, int, float);
@@ -77,7 +77,7 @@ extern int g_level_script_flags[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
 extern void UpdateEquipmentPieces(void *);
 extern void math_store_angle_update_result(char *,float *,s32,s32,float);
-extern void mem_clear(void *,int,int);
+extern void FastMemSet(void *,int,int);
 extern void moby_transform_joint_point(void *,int,void *);
 extern void moby_transform_joint_to_world(void *,int,void *);
 extern void copy_matrix3x4(void *,void *);
@@ -114,7 +114,7 @@ void UpdateYeedilParticleEmitter(void *moby)
     float size_rand2;
 
     vars = *(u32 *)((u32)moby + 0x68);
-    if (math_fast_float_d((int *)(vars + 4)) != 0)
+    if (fast_dec_word_timer((int *)(vars + 4)) != 0)
         goto pathA;
     frame_count = *(u16 *)((u32)moby + 0x96);
     prev_count = frame_count++;
@@ -130,7 +130,7 @@ pathA:
         zero_target = 0.0f;
         ApproachValue((float *)vars, zero_target, 0.016666667f);
         if (*(float *)vars == 0.0f) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             goto end;
         }
     } else {
@@ -158,8 +158,8 @@ skip:
     pos.q = vel.q;
     radius_rand = math_random_float_range(0.0f, 1.0f);
     angle = math_random_angle();
-    vel.f[0] = math_fast_sin_or_cos_a(angle) * radius_rand;
-    vel.f[1] = math_fast_sin_or_cos_b(angle) * radius_rand;
+    vel.f[0] = FastCos(angle) * radius_rand;
+    vel.f[1] = FastSin(angle) * radius_rand;
     vel.f[2] = 0.0f;
     size_rand = math_random_float_range(1.0f, 10.0f);
     vel.f[2] = size_rand;
@@ -230,7 +230,7 @@ void level_script_update(void *incoming)
                 {
                     YeedilCameraPrefix *camera = &g_yeedil_camera_prefix;
                     if (g_yeedil_state_prefix.state == lower) {
-                        mem_clear(camera,0,0x50);
+                        FastMemSet(camera,0,0x50);
                         g_level_script_flags[0] = 1;
                         camera->scale = 0.8f;
                     }

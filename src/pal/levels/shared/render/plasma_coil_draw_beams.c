@@ -10,7 +10,7 @@ extern float g_charge_min __attribute__((sda));
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern void part_update_wave_offsets(int, float *, int);
 extern void get_moby_joint_matrices(void *, int, int *, void *);
-extern float math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float), FastAddRotations(float, float);
+extern float FastSin(float), FastCos(float), FastAddRotations(float, float);
 extern void transform_vector(void *, void *, void *);
 extern void moby_get_attachment_point(char *, int, char *, char *);
 extern void part_spawn_random_effect(int, int, int, int, float);
@@ -43,9 +43,9 @@ void plasma_coil_draw_beams_pal(void *object)
     matrix[3][1] = 0.0f;
     matrix[3][2] = 0.0f;
     matrix[3][3] = 1.0f;
-    g_plasma_coil_beam_points[1][0] = -math_fast_sin_or_cos_a(g_plasma_coil_angle_b) * 0.0151f;
-    g_plasma_coil_beam_points[1][2] = math_fast_sin_or_cos_a(g_plasma_coil_angle_a) * 0.0149f;
-    g_plasma_coil_beam_points[1][1] = -(math_fast_sin_or_cos_b(g_plasma_coil_angle_a) * 0.015f + 0.4f);
+    g_plasma_coil_beam_points[1][0] = -FastCos(g_plasma_coil_angle_b) * 0.0151f;
+    g_plasma_coil_beam_points[1][2] = FastCos(g_plasma_coil_angle_a) * 0.0149f;
+    g_plasma_coil_beam_points[1][1] = -(FastSin(g_plasma_coil_angle_a) * 0.015f + 0.4f);
     g_plasma_coil_angle_a = FastAddRotations(g_plasma_coil_angle_a, 0.5026549f);
     g_plasma_coil_angle_b = FastAddRotations(g_plasma_coil_angle_b, 0.4956736f);
     {

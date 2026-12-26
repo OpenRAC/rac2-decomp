@@ -1,10 +1,10 @@
 #include "include_asm.h"
 #include "names.h"
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float FastVecLength(float *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern void ref_L03_003C4240_00(unsigned char *, float);
 extern void ref_L03_003C4240_01(unsigned char *, void *, int, float, float, float);
@@ -26,7 +26,7 @@ void moby_turn_toward_move_direction_pal(unsigned char *object) {
         return;
     length = FastVecLength((float *)(state + 0x1B0));
     if (length > 0.020000001f) {
-        value = mat_fast_helper_a(*(float *)(state + 0x1B0), *(float *)(state + 0x1B4));
+        value = fast_arc_tan(*(float *)(state + 0x1B0), *(float *)(state + 0x1B4));
         value = FastAddRotations(value, 3.14159274f);
         ref_L03_003C4240_00(object, value);
     }
@@ -73,7 +73,7 @@ void moby_push_toward_target_pal(u8 *object, void *target)
     vec_clamp_length((float *)(state + 0x1B0), g_moby_push_clamp * 0.020000001f);
 }
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void part_spawn_at_attachment_points(unsigned char *);
@@ -184,7 +184,7 @@ c0:
 join:
         angle = FastAddRotations(state->phase, scale);
         state->phase = angle;
-        wave = math_fast_sin_or_cos_b(angle);
+        wave = FastSin(angle);
         object->tint = FastTweenColor(pair[0], pair[1], wave * 0.5f + 0.5f);
         if (state->stamp != g_pulse_tint_frame_counter) {
             for (id_list = g_pulse_tint_group_id_lists[object->group];

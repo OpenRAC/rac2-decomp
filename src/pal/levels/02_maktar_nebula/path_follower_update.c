@@ -7,7 +7,7 @@ typedef struct {
     float f100;
     float f104;
 } Pad;
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void path_init_bounds(char *);
 extern int FloatToInt(float);
 extern void moby_set_state(char *, int, int);
@@ -27,7 +27,7 @@ void path_l02_follower_update_pal(char *moby) {
     switch (*(unsigned char *)(moby + 0x20)) {
     case 0:
         if (*(int *)state == -1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         path_init_bounds(moby);

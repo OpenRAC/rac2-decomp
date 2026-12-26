@@ -46,7 +46,7 @@ extern char *g_hero_l05_moby;
 
 extern int FastDecTimer(void *);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* The call target and the callback it registers are not the same function in
    every level this unit is placed in, so neither name may state an address. */
@@ -158,7 +158,7 @@ void moby_register_callback(char *object)
         FastDecTimer(timers + 4);
         ref_L05_0042E4E8_01(&ref_L05_0042E4E8_00, context);
     } else {
-        moby_mark_spawned(context);
+        DeleteMoby(context);
     }
 }
 

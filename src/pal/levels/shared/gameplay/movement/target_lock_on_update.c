@@ -78,20 +78,20 @@ extern int g_target_lock_delay __attribute__((sda));
 extern float g_target_lock_range MACRO_ADDR, g_target_lock_cone MACRO_ADDR;
 extern float g_target_lock_aim_acceleration __attribute__((sda));
 extern float g_target_lock_aim_damping __attribute__((sda));
-extern void mem_clear(void *,int,int);
+extern void FastMemSet(void *,int,int);
 extern void moby_collect_special_into_table(void),moby_save_and_clear_values(void),moby_restore_saved_values(void);
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern int FastDecTimer(short *);
 extern void moby_transform_joint_to_world(void *,int,void *);
 extern unsigned char *moby_get_private_value_0(void *);
 extern unsigned char *SelectCurrentOrPreferredTarget(void *,void *,float,float,float,float,float,void *);
-extern int CollLine(void *,void *,int,void *,int),math_fast_float_d(int *);
+extern int CollLine(void *,void *,int,void *,int),fast_dec_word_timer(int *);
 extern float vec_distance_xy(void *,void *),fast_vec_dist(void *,void *),math_fabs(float);
 extern void snd_stop_voice(int);
 extern void hud_add_moby_marker(void *,float,unsigned int,void *,int,float,int,float,int);
 extern void FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float);
 extern void matrix_from_basis_rows(void *,void *),transform_vector(void *,void *,void *);
-extern float mat_fast_helper_a(float,float),FastAddRotations(float,float),vec_length_xy(void *);
+extern float fast_arc_tan(float,float),FastAddRotations(float,float),vec_length_xy(void *);
 extern void moby_update_eased_node(void *,void *,int,float,float);
 extern s32 hero_l00_set_move_state_pal(int,int);
 extern void start_equipped_item_animation_pal(void),cancel_hero_item_animation_pal(void),gfx_add_draw_callback_first(void (*)(void),void *);
@@ -114,7 +114,7 @@ void target_lock_on_update_pal(unsigned char *object,AimState *state)
         state->delay=0; state->height.bits=0; state->special=0;
         state->timer=(g_target_lock_timer * 5 + 2) / 6;
         g_target_lock_disabled=0; state->handle=-1;
-        mem_clear(&g_target_lock_aim_angles,0,128);
+        FastMemSet(&g_target_lock_aim_angles,0,128);
         state->mode=1;
         moby_collect_special_into_table();
     }
@@ -166,7 +166,7 @@ void target_lock_on_update_pal(unsigned char *object,AimState *state)
         }
         if (candidate) {
             if (candidate==state->candidate) {
-                if (math_fast_float_d(&state->timer)) {
+                if (fast_dec_word_timer(&state->timer)) {
                     unsigned char *newDescriptor;
                     if (state->handle!=-1) {
                         int handle=state->handle;
@@ -199,11 +199,11 @@ void target_lock_on_update_pal(unsigned char *object,AimState *state)
         matrix_from_basis_rows(matrix,object+0xc0);
         transform_vector(&direction,&state->direction,matrix);
         if (g_hero_state.f22b4!=4) {
-            g_target_lock_aim_angles.yaw=FastAddRotations(1.5707964f,mat_fast_helper_a(direction.v[0],direction.v[1]));
-            g_target_lock_aim_angles.pitch=-mat_fast_helper_a(vec_length_xy(&direction),direction.v[2]);
+            g_target_lock_aim_angles.yaw=FastAddRotations(1.5707964f,fast_arc_tan(direction.v[0],direction.v[1]));
+            g_target_lock_aim_angles.pitch=-fast_arc_tan(vec_length_xy(&direction),direction.v[2]);
         } else {
-            g_hero_item_attach_records.yaw=mat_fast_helper_a(direction.v[0],direction.v[1]);
-            g_hero_item_attach_records.pitch=mat_fast_helper_a(vec_length_xy(&direction),direction.v[2]);
+            g_hero_item_attach_records.yaw=fast_arc_tan(direction.v[0],direction.v[1]);
+            g_hero_item_attach_records.pitch=fast_arc_tan(vec_length_xy(&direction),direction.v[2]);
         }
     }
     if (state->mode==1 && g_hero_state.f2294!=28 && g_hero_state.f2294!=49) {

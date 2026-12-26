@@ -2,9 +2,9 @@
 
 extern float FastAddRotations(float, float);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern void render_water_grids(char *, s32);
 
@@ -34,7 +34,7 @@ extern s32 snd_is_voice_playing_for_owner(void *, s32);
 
 extern s32 PlayMobySound(s32, s32, void *);
 
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 
 extern float moby_update_aim_target_strength(void *, void *);
 
@@ -48,7 +48,7 @@ extern void moby_set_state(void *, int, int);
 extern int FloatToInt(float);
 extern int flag_set_first_pending(void *);
 extern void snd_stop_voice(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void cam_mode_noop(void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern void SetDeathBits(void *, int, int);
@@ -86,10 +86,10 @@ void extermibot_update_arc_offsets(u8 *moby) {
             *(float *)(arc_point + 0x40) = FastAddRotations(*(float *)(arc_point + 0x40), *(float *)(arc_point + 0x60));
             *(float *)(arc_point + 0x44) = FastAddRotations(*(float *)(arc_point + 0x44), *(float *)(arc_point + 0x64));
             *(float *)(arc_point + 0x48) = FastAddRotations(*(float *)(arc_point + 0x48), *(float *)(arc_point + 0x68));
-            x = math_fast_sin_or_cos_a(*(float *)(arc_point + 0x40));
+            x = FastCos(*(float *)(arc_point + 0x40));
             *(float *)(arc_point + 0x20) = x * *(float *)(arc_point + 0x80);
-            *(float *)(arc_point + 0x24) = math_fast_sin_or_cos_b(*(float *)(arc_point + 0x44)) * *(float *)(arc_point + 0x84);
-            *(float *)(arc_point + 0x28) = -math_fast_sin_or_cos_b(*(float *)(arc_point + 0x48)) * *(float *)(arc_point + 0x88);
+            *(float *)(arc_point + 0x24) = FastSin(*(float *)(arc_point + 0x44)) * *(float *)(arc_point + 0x84);
+            *(float *)(arc_point + 0x28) = -FastSin(*(float *)(arc_point + 0x48)) * *(float *)(arc_point + 0x88);
             arc_point += 0x10;
         }
     }
@@ -442,7 +442,7 @@ extern s32 snd_is_voice_playing_for_owner(void *, s32);
 
 extern s32 PlayMobySound(s32, s32, void *);
 
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 
 extern float moby_update_aim_target_strength(void *, void *);
 
@@ -472,7 +472,7 @@ void spinning_target_update(u8 *obj) {
         hit_flash = state + 0x50;
         *(float *)(obj + 0xF8) = FastAddRotations(*(float *)(obj + 0xF8),
                                                *(float *)(state + 0x64) * 0.000290888245f);
-        hit_damage = moby_update_aim_target_strength(obj, part_find_owned_effect_slot(obj, 0x230000, 0));
+        hit_damage = moby_update_aim_target_strength(obj, moby_get_hit(obj, 0x230000, 0));
         if (hit_damage > 0.0f) {
             *(u8 *)(state + 0x57) = 0xFF;
             *(u8 *)(state + 0x58) = 0x40;
@@ -545,7 +545,7 @@ extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int
                          float, float, float, float, int, float, int, int, int, int, int);
 extern void vec_transform_and_set_height(void *, void *, void *, void *, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void SetDeathBits(void *, int, int), moby_mark_spawned(void *);
+extern void SetDeathBits(void *, int, int), DeleteMoby(void *);
 extern void cam_mode_noop(void *);
 
 /* A destructible object that takes damage from most hits, flashes, and explodes when its health runs out. Hits from a Protopet or a fireball are ignored. */
@@ -571,7 +571,7 @@ void destructible_object_update(unsigned char *object)
                 snd_stop_voice(*(int *)(state + 0x100));
             *(int *)(state + 0x100) = -1;
         }
-        hit = part_find_owned_effect_slot(object, 0x10000, 0);
+        hit = moby_get_hit(object, 0x10000, 0);
         if (!hit) goto intact;
         owner = *(char **)(hit + 0x20);
         excluded = 0;
@@ -590,7 +590,7 @@ void destructible_object_update(unsigned char *object)
             vec_scale_to_length((char *)direction, (char *)direction, 0.10000001f);
             part_spawn_masked_debris(object, 0x1fff, direction, 3.0f, 6.0f, 3.0f, 6.0f, 255);
             SetDeathBits(object, 0, 3);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
         }
         break;
 intact:

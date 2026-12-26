@@ -12,7 +12,7 @@ extern void vec_add_transformed_or_copy(void *,void *,void *);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern char *level_get_slot_body(int,int);
-extern void cam_compute_view_direction(void *,void *,int);
+extern void gravity_get_up_direction(void *,void *,int);
 extern void FastVecScale(void *,void *,float);
 extern void func_PAL_L00_003F95E0(char *,char *);
 extern void vaporizer_bolt_start_trail_sample_pal(char *);
@@ -72,7 +72,7 @@ char *vaporizer_bolt_spawn_pal(char *position,char *velocity,int id,int mode)
         state->fadeFrames=(g_vaporizer_bolt_fade_frames * 5 + 2) / 6;
         state->fadeRate=1.0f/IntToFloat(state->fadeFrames);
         state->mode=mode;
-        cam_compute_view_direction(location,&direction,1);
+        gravity_get_up_direction(location,&direction,1);
         FastVecScale(&direction,&direction,-1.0f);
         func_PAL_L00_003F95E0(object,(char *)&direction);
         if (g_vaporizer_bolt_slot_counter > 3) g_vaporizer_bolt_slot_counter=0;

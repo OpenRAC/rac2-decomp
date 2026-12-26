@@ -39,7 +39,7 @@ extern float g_bobbing_base_offset __attribute__((sda));
 extern float g_bobbing_amplitude __attribute__((sda));
 extern float g_spin_rate_w __attribute__((sda));
 extern int g_random_effect_chance __attribute__((sda));
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern int math_random_int_below(int);
 extern void gfx_draw_glow_rings(ObjectView *);
@@ -53,7 +53,7 @@ void bobbing_l01_moby_update_2(ObjectView *moby)
     moby->f2C = moby->cls->f24 * g_bobbing_scale_factor;
 
     if (moby->b20 == 1) {
-        bob_sine = math_fast_sin_or_cos_b(moby->fFC);
+        bob_sine = FastSin(moby->fFC);
         moby->f18 = vars->f18 + g_bobbing_base_offset + g_bobbing_amplitude * bob_sine;
         moby->fF0 = FastAddRotations(moby->fF0, vars->f68);
         moby->fF4 = FastAddRotations(moby->fF4, vars->f64);

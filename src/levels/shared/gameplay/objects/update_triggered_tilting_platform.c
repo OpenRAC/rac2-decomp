@@ -44,14 +44,14 @@ extern float math_random_angle(void);
 extern void moby_set_state(void *, u8, int);
 extern int flag_is_third_pending_set(void *);
 extern void moby_mark_table_entry_flagged(unsigned int);
-extern void *part_find_owned_effect_slot(void *, u32, int);
+extern void *moby_get_hit(void *, u32, int);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern float math_move_angle_toward_target(float, float, float);
 extern float math_approach_with_velocity(float *, float *, int, float, float, float, float);
@@ -169,7 +169,7 @@ initialized:
             }
             moby_set_state(actor, 2, -1);
         }
-        if (!state->noExplosion && part_find_owned_effect_slot(actor, 0x40000, 0)) {
+        if (!state->noExplosion && moby_get_hit(actor, 0x40000, 0)) {
             if (state->linkedActor != -1)
                 g_moby_l19_array[state->linkedActor * 0x100 + 0xbc] = 1;
             FastVecAdd(&temp, &actor->right, &actor->up);
@@ -197,7 +197,7 @@ initialized:
         state->progress = progress;
         if (progress > 1.0f)
             state->progress = 1.0f;
-        blend = (1.0f - math_fast_sin_or_cos_a(state->progress * 3.1415927f)) * 0.5f;
+        blend = (1.0f - FastCos(state->progress * 3.1415927f)) * 0.5f;
         FastVecSub(&temp, g_linked_object_table + state->destination * 0x80 + 0x30, &state->startPosition);
         FastVecScale(&temp, &temp, blend);
         old_z = actor->position.f[2];
@@ -237,7 +237,7 @@ finish_transition:
     }
     height = state->height;
     if (actor->state != 2) {
-        height += math_fast_sin_or_cos_b(state->phase) * 0.1f;
+        height += FastSin(state->phase) * 0.1f;
         state->phase = FastAddRotations(state->phase, 0.01745329611003399f);
     }
     if (state->carryingPlayer)

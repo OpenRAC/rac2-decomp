@@ -1,3 +1,4 @@
+#include "names.h"
 /* func_L00_003A6C30: the turret's acquisition and firing controller (27 levels). It keeps the
  * locked target, picks a new one through func_L00_00324D18, fires either weapon variant (0x5D2
  * or the other one), deals damage to everything in range and drives the muzzle light.
@@ -44,8 +45,8 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern int FastDecTimer(void *);
-extern int math_fast_float_d(void *);
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_word_timer(void *);
+extern int fast_dec_float_timer(void *);
 extern float *moby_get_private_value_0(char *);
 extern int moby_is_in_special_class_range(char *);
 extern void vec_build_spherical_offset(void *, float, float, float);
@@ -72,7 +73,7 @@ extern char *CreateTargetedMovingEffect(void *, char *, char *, float);
 extern char *SpawnAimedShot(void *, char *, char *);
 extern int coll_process_hit(float, void *, int, void *, int);
 extern void QueueMobyImpact(void *, void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_spark_burst_3(void *, int, int);
 extern void actuator_end_looping_waves(int);
 extern void gfx_free_point_light(int);
@@ -152,7 +153,7 @@ void lancer_update(char *moby)
         candidate = moby_get_or_find_target(playerPoint, offset, vertical, horizontal, previousRange, 0.7853982449f, 0.6108652949f, 1);
         if (candidate) {
             if (candidate == *(char **)(state + 0x30)) {
-                if (math_fast_float_d(state + 0x34)) {
+                if (fast_dec_word_timer(state + 0x34)) {
                     float *component;
                     target = candidate;
                     *(char **)state = target;
@@ -206,12 +207,12 @@ void lancer_update(char *moby)
         if (HERO->i[0x2294 / 4] == 29)
         {
             ready = 0;
-            if (math_fast_float_d(&HERO->i[0x2534 / 4]))
+            if (fast_dec_word_timer(&HERO->i[0x2534 / 4]))
                 ready = 1;
         }
         else
             HERO->i[0x2534 / 4] = 40;
-        if (vec_fast_helper_b(state + 0xC) && !HERO->b[0x22BC] && (g_pad_state[0x1A0 / 4] & HERO->i[0x1230 / 4]) && ready) {
+        if (fast_dec_float_timer(state + 0xC) && !HERO->b[0x22BC] && (g_pad_state[0x1A0 / 4] & HERO->i[0x1230 / 4]) && ready) {
             if (weapon_spend_ammo(-1, 1)) {
                 int count, i;
                 g_lancer_fire_held = 1;
@@ -267,7 +268,7 @@ void lancer_update(char *moby)
                     *(u8 *)(damage + 0x18) = 1;
                     *(u8 *)(damage + 0x19) = 1;
                     QueueMobyImpact(g_area_hit_targets[i], damage);
-                    cam_compute_view_direction(g_area_hit_targets[i] + 0x10, direction, 1);
+                    gravity_get_up_direction(g_area_hit_targets[i] + 0x10, direction, 1);
                     FastVecScale(direction, direction, component[4]);
                     FastVecAdd(center, direction, g_area_hit_targets[i] + 0x10);
                     part_l00_spawn_spark_burst_3(center, 0x19, 1);
@@ -300,7 +301,7 @@ void lancer_update(char *moby)
     }
     case 2:
         cancel_hero_item_animation();
-        if (vec_fast_helper_b(state + 0xC))
+        if (fast_dec_float_timer(state + 0xC))
             *(u8 *)(moby + 0x20) = 1;
         break;
     }

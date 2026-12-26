@@ -21,7 +21,7 @@ extern int coll_process_hit(void *,int,void *,void *,float);
 extern void vec_clear_128(Vector128 *);
 extern char *part_create_flash(float,char *,int,int,int,int,int,int,int,int,int);
 extern int PlayMobySound(int,int,char *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
 extern void ref_L16_004051A8_00(void *);
 extern void ref_L16_004051A8_01(void (*)(void *),void *);
@@ -83,7 +83,7 @@ void projectile_l16_update(char *object)
     case 1:
         part_create_flash(0.25f,object+0x10,0,25,20,20,20,0,0,1,0);
         PlayMobySound(0,0,object);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     math_apply_axis_rotation_to_quat(object+0xe0,object+0xe0,object+0xd0,g_projectile_spin_degrees*0.017453294f);

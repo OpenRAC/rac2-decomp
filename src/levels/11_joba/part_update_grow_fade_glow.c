@@ -5,7 +5,7 @@ extern void vec_scale_to_length(void *out, void *in, f32 scale);
 extern void FastVecAdd(void *out, void *a, void *b);
 extern void part_spawn_particle_burst(void *moby);
 extern void moby_set_state(void *moby, s32 state, s32 arg);
-extern void moby_mark_spawned(void *moby);
+extern void DeleteMoby(void *moby);
 extern void gfx_add_draw_callback_third(void (*callback)(void *), void *moby);
 extern s32 flag_set_first_pending(void *moby);
 extern s32 FastTweenColor(s32 from, s32 to, f32 t);
@@ -106,7 +106,7 @@ void part_update_grow_fade_glow(u8 *moby) {
             vars->target->modeBits &= 0xFFFE;
             vars->target->drawn = 1;
             vec_scale_to_length(vars->target->points[vars->point], vars->target->points[vars->point], 1.0f);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;

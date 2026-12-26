@@ -26,7 +26,7 @@ extern float g_beam_spark_spread_angle __attribute__((sda)), g_beam_velocity_spr
 extern int g_beam_trail_param_a __attribute__((sda)), g_beam_trail_param_b __attribute__((sda));
 extern int g_beam_color_a __attribute__((sda)), g_beam_l16_color_b __attribute__((sda));
 extern char *g_beam_definition_table __attribute__((sda));
-extern float g_scene_origin_transform[4];
+extern float g_camera_l16_position[4];
 extern int math_random_int_range(int,int);
 extern float math_random_float_range(float,float);
 extern float IntToFloat(int);
@@ -133,7 +133,7 @@ void start_vendor_beam_pulse_pal(BeamMoby *object)
             }
         }
     }
-    if (vec_distance_xy(&object->position, g_scene_origin_transform) >= 4.0f) {
+    if (vec_distance_xy(&object->position, g_camera_l16_position) >= 4.0f) {
         char *definition = (char *)(beam->index * 128 + (int)g_beam_definition_table);
         beam->rotation[2] = *(float *)(definition + 0x78);
         beam->rotation[1] = *(float *)(definition + 0x74);

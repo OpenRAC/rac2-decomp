@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void gfx_update_color_fade(void *, unsigned char *);
 extern void moby_pulse_tint(unsigned char *);
 extern void moby_update_eased_node(void *, void *, int, float, float);
@@ -14,7 +14,7 @@ void bot_update_timers_and_path(unsigned char *object)
     gfx_update_color_fade(object, state + 0x50);
     if (*(unsigned short *)(object + 0x96) < 0xFFFF)
         ++*(unsigned short *)(object + 0x96);
-    math_fast_float_d(state + 0x364);
+    fast_dec_word_timer(state + 0x364);
     moby_pulse_tint(object);
     if (g_state_flag_b != 0 && object[0x20] != 1)
         *(float *)(state + 0x2B0) = 1.75f;

@@ -7,7 +7,7 @@ typedef struct { Quad128 vertices[4]; unsigned int colors[4]; float uv[4][2]; lo
 typedef union { QuadPacket raw; StripPayload view; } StripPacket;
 extern u8 *level_get_slot_body(int id, int index);
 extern void table_clear_entry_flag(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void VU1_addGSregister(u32,u64);
 extern void gfx_init_quad_packet_state(QuadPacket *,int,int,int);
 extern float IntToFloat(int);
@@ -28,7 +28,7 @@ void rocket_draw_ribbon_strip_pal(void *self,int color,int alpha)
     int index;
     float fraction,uv_step,width;
     table=(Quad128 **)level_get_slot_body(*(int *)(state+0x50),*(int *)(state+0x3c));
-    if(!table) { table_clear_entry_flag(*(int *)(state+0x6c)); moby_mark_spawned(object); return; }
+    if(!table) { table_clear_entry_flag(*(int *)(state+0x6c)); DeleteMoby(object); return; }
     if(*(int *)(state+0x54)<3) return;
     VU1_addGSregister(0x47,0x5360bULL);
     gfx_init_quad_packet_state(&packet.raw,11,1,128);

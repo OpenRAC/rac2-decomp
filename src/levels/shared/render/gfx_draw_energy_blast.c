@@ -18,7 +18,7 @@ extern float FastAddRotations(float,float);
 extern void math_build_axis_angle_quat(void *,void *,float);
 extern void vec_rotate_by_quaternion(void *,void *,void *);
 extern float g_energy_blast_points[][4],g_energy_blast_outer_points[][4];
-extern char g_energy_blast_glint_params[],g_origin_vec[];
+extern char g_energy_blast_glint_params[],g_camera_l05_position[];
 extern int g_energy_blast_texture_id __attribute__((sda));
 extern int g_energy_blast_color_a __attribute__((sda));
 extern int g_energy_blast_color_b __attribute__((sda));
@@ -117,7 +117,7 @@ void gfx_draw_energy_blast(char *object)
         }
     }
     part_draw_glint_effect(g_energy_blast_glint_count,vertices,colors,g_energy_blast_glint_params,1);
-    FastVecSub(view,g_origin_vec,basis[3]);
+    FastVecSub(view,g_camera_l05_position,basis[3]);
     FastVecCross(basis[1],basis[0],view);vec_scale_to_length(basis[1],basis[1],1.0f);
     FastVecCross(basis[2],basis[1],basis[0]);
     VU1_addGSregister(6,GetEffectTextureDescriptor(11));
@@ -170,7 +170,7 @@ void gfx_draw_energy_blast(char *object)
     part_draw_glint_effect(4,vertices,colors,g_energy_blast_glint_indices_c,1);
     uv.q=0;uv.f[2]=1.0f;uv.f[3]=1.0f;
     VU1_addGSregister(6,GetEffectTextureDescriptor(0x40));
-    FastVecSub(basis[0],g_origin_vec,basis[3]);vec_scale_to_length(basis[0],basis[0],1.0f);
+    FastVecSub(basis[0],g_camera_l05_position,basis[3]);vec_scale_to_length(basis[0],basis[0],1.0f);
     FastVecCross(basis[1],basis[0],uv.f);vec_scale_to_length(basis[1],basis[1],1.0f);FastVecCross(basis[2],basis[1],basis[0]);
     radius=effect->radius;
     math_apply_axis_rotation_to_quat(basis[1],basis[1],basis[0],radius);math_apply_axis_rotation_to_quat(basis[2],basis[2],basis[0],radius);

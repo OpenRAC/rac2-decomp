@@ -6,7 +6,7 @@ extern unsigned char *g_moby_array_base __attribute__((sda));
 extern void moby_set_state(char *, int, int);
 extern void part_spawn_masked_debris_pal(char *, int, void *, unsigned char, float, float, float, float);
 extern int PlayMobySound(int, int, char *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 /* Waits for either of two linked mobys to be removed, then plays a sound and effect and marks itself spawned (PAL). */
 void linked_pair_watcher_update_pal(char *moby) {
@@ -36,7 +36,7 @@ void linked_pair_watcher_update_pal(char *moby) {
         effect_params.f[1] = 0.120000005f;
         part_spawn_masked_debris_pal(moby, 1, &effect_params, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, moby);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     default:
         return;

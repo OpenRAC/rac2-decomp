@@ -14,7 +14,7 @@ typedef struct {
 extern Particle *level_get_slot_body(int, int);
 extern int FastDecTimer(void *);
 extern float FastAddRotations(float, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int g_hero_locked_flag[] __attribute__((sda));
@@ -42,7 +42,7 @@ int beam_update_particles(char *object)
                 local[0][2] = 1.0f;
                 local[0][3] = 1.0f;
                 if (g_hero_locked_flag[0] != 0)
-                    cam_compute_view_direction(&base[i], local[0], 1);
+                    gravity_get_up_direction(&base[i], local[0], 1);
                 FastVecScale(scaled, local[0], base[i].scale);
                 FastVecAdd(&base[i], &base[i], scaled);
             }

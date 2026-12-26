@@ -105,7 +105,7 @@ extern void anim_start_blended_pal(void *, int, int,int);
 extern float math_random_angle(void);
 extern int math_random_int_range(int, int);
 extern float math_random_float_range(float, float);
-extern float vec_fast_helper_c(void *, void *);
+extern float vec_dist_squared(void *, void *);
 extern void FastVecSub(void *, void *,void *);
 extern void FastVecAdd(void *, void *,void *);
 extern void FastVecScale(void *, void *, float);
@@ -113,8 +113,8 @@ extern void synthenoid_compute_orbit_point(void *, void *);
 extern void synthenoid_l00_update_movement_pal_2(void *, void *);
 extern void synthenoid_fire_homing_shot_pal(void *, void *);
 extern void synthenoid_emit_exhaust_pal(void *, void *);
-extern int math_fast_float_d(void *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(void *);
+extern void DeleteMoby(void *);
 extern void vec_transform_or_copy(void *, void *);
 extern void part_queue_ground_shadow(void *, float);
 extern void math_blend_vector_sine_ease(void *, void *,void *, float);
@@ -209,7 +209,7 @@ void synthenoid_update_pal(Object *object)
                 state->slot = PlayMobySound(1, 4, object);
         }
         if (g_hero_state.mode != 129 &&
-            vec_fast_helper_c(&state->last_position, &g_hero_state.player) > 400.0f) {
+            vec_dist_squared(&state->last_position, &g_hero_state.player) > 400.0f) {
             if (g_current_map_index == 7 && g_hero_state.object &&
                 g_hero_state.object->class_id == 0x11D9) {
                 FastVecSub(&vector, &g_hero_state.player, &state->last_position);
@@ -227,7 +227,7 @@ void synthenoid_update_pal(Object *object)
                 object->flags &= 0xFDFF;
                 if (state->index != -1)
                     g_synthenoid_slots[state->index] = 0;
-                moby_mark_spawned(object);
+                DeleteMoby(object);
                 return;
             }
         }
@@ -263,7 +263,7 @@ void synthenoid_update_pal(Object *object)
                 snd_stop_voice(state->slot);
         }
         state->slot = -1;
-        if (math_fast_float_d(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
             if (state->slot != -1) {
                 Slot *entry = (Slot *)(g_sound_state + state->slot * 112);
                 if (entry->owner == object && entry->active)
@@ -275,7 +275,7 @@ void synthenoid_update_pal(Object *object)
             object->flags &= 0xFDFF;
             if (state->index != -1)
                 g_synthenoid_slots[state->index] = 0;
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         matrix.q = 0;

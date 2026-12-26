@@ -19,7 +19,7 @@ extern int g_player_bolts;
 extern int D_001A79F8_gp SDATA(D_001A79F8);
 extern unsigned int g_pad_held_flags;
 extern void snd_stop_voice(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FadeToBlack(int);
 extern void level_store_value_pair_us2(int, int);
 extern int hud_draw_feltzin_mission_reward(void);
@@ -46,7 +46,7 @@ void UpdateFeltzinMissionReward_us2(u8 *actor, int mission)
     owner_state->id = -1;
     if (g_game_mode_a == 2)
         return;
-    if (math_fast_float_d(state + 0x58) == 0)
+    if (fast_dec_word_timer(state + 0x58) == 0)
         return;
     if (g_feltzin_mission_data != 0 && g_feltzin_menu_started == 0) {
         int *count;
@@ -71,7 +71,7 @@ void UpdateFeltzinMissionReward_us2(u8 *actor, int mission)
         MemcardSave(0, -1);
     }
     hero_set_state_value_c(1);
-    if (math_fast_float_d(state + 0x40) == 0) {
+    if (fast_dec_word_timer(state + 0x40) == 0) {
         unsigned int buttons = g_pad_held_flags;
         int completed = buttons & 0x40;
         if (completed) {

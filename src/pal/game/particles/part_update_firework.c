@@ -7,7 +7,7 @@ extern char g_camera_eye_state[];
 extern char *part_spawn_firework_spark(void *,void *,int,int,int,int,int,float,int,float);
 extern float square_root(float), fast_vec_dist(void *,void *), IntToFloat(int);
 extern void FastVecScale(void *,void *,float);
-extern int vec_fast_helper_a(void *);
+extern int fast_dec_byte_timer(void *);
 extern int math_random_int_range(int,int);
 extern float g_frame_time_scale MACRO_ADDR;
 /* Updates a firework rocket or burst particle: it rises and splits into sparks, fades its colour, and dies after its life runs out (PAL: 50 Hz timings). */
@@ -61,7 +61,7 @@ second = (-linear - root) / (quadratic + quadratic);
         }
         if(q[0x19]&2) *(int *)(p+4)=FastTweenColor(*(int *)(q+16),0x0fffffff,(float)*(short *)(p+10)/(unsigned char)q[0x1b]);
         else *(int *)(p+4)=FastTweenColor(*(int *)(q+20),*(int *)(q+16),(float)*(short *)(p+10)/(unsigned char)q[0x1b]);
-        vec_fast_helper_a(timer);
+        fast_dec_byte_timer(timer);
         if(FastDecTimer(remaining)) {
             unsigned int flags = (unsigned char)q[0x19];
             if(flags&2) {

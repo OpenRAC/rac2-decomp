@@ -3,7 +3,7 @@
 
 extern unsigned char *level_get_slot_body(int id, int index);
 extern void table_clear_entry_flag(int index);
-extern void moby_mark_spawned(void *object);
+extern void DeleteMoby(void *object);
 extern int *level_get_slot_header(int id, int index);
 extern float math_random_float_range(float a, float b);
 extern int FloatToInt(float value);
@@ -39,7 +39,7 @@ void rocket_draw_trail_pal(void *moby)
     handle = level_get_slot_body(*(int *)(rec + 0x50), *(int *)(rec + 0x3C));
     if (handle == 0) {
         table_clear_entry_flag(*(int *)(rec + 0x6C));
-        moby_mark_spawned(self);
+        DeleteMoby(self);
     } else {
         if (((Entry *)(g_weapon_l00_table + g_item_slot_to_record[0x16] * 224))->flag != 0) {
             flags = 0x802080;

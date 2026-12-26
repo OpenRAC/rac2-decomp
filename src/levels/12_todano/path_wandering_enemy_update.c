@@ -23,7 +23,7 @@ extern s32 D_L12_001B29C8_gp SDATA(D_L12_001B29C8);
 extern f32 g_wanderer_speed_scale __attribute__((sda)), g_wanderer_timer_rate __attribute__((sda)), g_wanderer_slow_move_rate __attribute__((sda)), g_wanderer_fast_move_rate __attribute__((sda));
 extern f32 g_wanderer_spin_rate __attribute__((sda)), g_wanderer_smooth_target __attribute__((sda));
 extern s32 g_wanderer_pulse_colors[] __attribute__((sda));
-extern void moby_mark_spawned(void *), helper_clear_states(void *), beam_restore_child_collision(void *);
+extern void DeleteMoby(void *), helper_clear_states(void *), beam_restore_child_collision(void *);
 extern s32 helper_has_live_object(void *);
 extern f32 fast_vec_dist(void *, void *), vec_distance_xy(void *, void *);
 extern void moby_update_ground_check(void *), moby_set_state(void *,s32,s32);
@@ -34,15 +34,15 @@ extern void moby_set_controller_speed_limits(void *,f32,f32,f32,f32);
 extern s32 moby_l01_turn_toward_target(void *,void *), path_pick_random_visible_point(void *,s32), path_find_visible_point(void *);
 extern void spark_timer_restart_sound(void *), path_find_nearby_point_at_hero_height(void *);
 extern s32 CollLine(void *,void *,s32,void *,s32);
-extern f32 FastVecDot(void *,void *), mat_fast_helper_a(f32,f32);
+extern f32 FastVecDot(void *,void *), fast_arc_tan(f32,f32);
 extern s32 moby_start_effect_from_entry(void *,f32);
 extern void pushable_moby_update(void *,void *,f32,f32,f32,s32);
 extern u8 *CreateMoby(s32);
 extern s32 moby_pack_handle(void *), IsPointInCuboid(void *,s32);
-extern void FastVecAdd(void *,void *,void *), vec_fast_normalize_helper(void *,void *,f32);
+extern void FastVecAdd(void *,void *,void *), vec_set_length_xy(void *,void *,f32);
 extern f32 vec_length_xy(void *);
 extern s32 coll_test_point(void *,s32,void *,f32);
-extern void vec_scale_to_length(void *,void *,f32), vec_fast_normalize(void *,void *,void *), FastVecScale(void *,void *,f32), vec_clear_128(void *);
+extern void vec_scale_to_length(void *,void *,f32), reflect_vector(void *,void *,void *), FastVecScale(void *,void *,f32), vec_clear_128(void *);
 extern f32 FastAddRotations(f32,f32);
 extern s32 PulseColor(s32,s32,f32);
 extern void value_set_and_smooth(void *,f32 *,f32,s32,s32);
@@ -55,10 +55,10 @@ void path_wandering_enemy_update(u8 *self)
     s32 *path;
     s32 was0=0, was1=0;
     u16 id=SH(self,0xb2);
-    if (g_object_flags.flags[(s16)id]) { moby_mark_spawned(self); return; }
+    if (g_object_flags.flags[(s16)id]) { DeleteMoby(self); return; }
     { s32 flags=g_moby_nibble_table[((s16)id>>1)+(g_current_map_index<<10)];
     flags = ((id & 1) ? flags >> 4 : flags) & 7;
-    if(flags) { moby_mark_spawned(self); return; } }
+    if(flags) { DeleteMoby(self); return; } }
     path=g_path_zone_table[SI(st,0x298)];
     if (helper_has_live_object(g_moby_list_start+(SI(st,0x2c4)<<8))) was0=1;
     if (helper_has_live_object(g_moby_list_start+(SI(st,0x2c8)<<8))) was1=1;
@@ -143,7 +143,7 @@ void path_wandering_enemy_update(u8 *self)
         if(dot< -0.033333335f) { if(self[0x43]!=10) anim_start_blended(self,10,0,10); }
         else if(dot>0.033333335f) { if(self[0x43]!=9) anim_start_blended(self,9,0,10); }
         else { if(self[0x43]!=7) anim_start_blended(self,7,0,10); }
-        moby_start_effect_from_entry(self,mat_fast_helper_a(g_hero_state.pos[0]-SF(self,0x10),g_hero_state.pos[1]-SF(self,0x14)));
+        moby_start_effect_from_entry(self,fast_arc_tan(g_hero_state.pos[0]-SF(self,0x10),g_hero_state.pos[1]-SF(self,0x14)));
         if(helper_has_live_object(g_moby_list_start+(SI(st,0x2c4)<<8))) was0=1;
         if(helper_has_live_object(g_moby_list_start+(SI(st,0x2c8)<<8))) was1=1;
         if(SI(st,0x2c4)!=-1) beam_restore_child_collision(g_moby_list_start+(SI(st,0x2c4)<<8));
@@ -156,7 +156,7 @@ void path_wandering_enemy_update(u8 *self)
     }
     case 6:
         if(flag_set_first_pending(self)) { if(self[0x43]!=10) anim_start_blended(self,10,0,10); }
-        moby_start_effect_from_entry(self,mat_fast_helper_a(g_hero_state.pos[0]-SF(self,0x10),g_hero_state.pos[1]-SF(self,0x14)));
+        moby_start_effect_from_entry(self,fast_arc_tan(g_hero_state.pos[0]-SF(self,0x10),g_hero_state.pos[1]-SF(self,0x14)));
         spark_timer_restart_sound(self);
         break;
     case 8:
@@ -176,7 +176,7 @@ void path_wandering_enemy_update(u8 *self)
             { s32 saveid=self[0xb0];
             if(saveid==255 || (!(g_collected_item_flags[(u8)saveid]&128) && (g_moby_group_flags[(u8)saveid+(D_001A79F0_gp<<4)]&128)))
                 g_object_flags.flags[*(s16 *)(self+0xb2)]=saveid+2; }
-            moby_mark_spawned(self); return;
+            DeleteMoby(self); return;
         }
         break;
     case 7:
@@ -186,14 +186,14 @@ void path_wandering_enemy_update(u8 *self)
         if(IsPointInCuboid(self+0x10,SI(st,0x29c))) {
             f32 len=vec_length_xy(st+0x2a0);
             if(len>0.016666668f) len=0.016666668f;
-            vec_fast_normalize_helper(st+0x2a0,st+0x2a0,len);
+            vec_set_length_xy(st+0x2a0,st+0x2a0,len);
         }
         qcopy(from,self+0x10); from[2]+=0.5f;
         if(coll_test_point(from,0,self,0.5f)) {
             qcopy(self+0x10,g_wanderer_ground_hit); SF(self,0x18)-=0.5f;
             vec_scale_to_length(g_wanderer_ground_hit+0x10,g_wanderer_ground_hit+0x10,1.0f);
             if(FastVecDot(g_wanderer_ground_hit+0x10,st+0x2a0)<0.0f) {
-                vec_fast_normalize(st+0x2a0,st+0x2a0,g_wanderer_ground_hit+0x10);
+                reflect_vector(st+0x2a0,st+0x2a0,g_wanderer_ground_hit+0x10);
                 FastVecScale(st+0x2a0,st+0x2a0,0.5f);
             }
             if(SF(g_wanderer_ground_hit,0x18)>=0.95f) {

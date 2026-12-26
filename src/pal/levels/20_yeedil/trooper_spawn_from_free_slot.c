@@ -17,7 +17,7 @@ extern struct {
     float position[4];
 } D_00189E20;
 extern int trooper_init_spawned_pal(void *, const void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 /* Finds the first object of the group whose state is 6, makes parent its parent and
    sets it up at pos; returns it, or 0 if there is none or the setup fails. */
@@ -70,7 +70,7 @@ end:
 
         qzero(&buf);
 
-        ((float *)&buf)[2] = mat_fast_helper_a(g_hero_state.position[0] - pos[0],
+        ((float *)&buf)[2] = fast_arc_tan(g_hero_state.position[0] - pos[0],
                                            g_hero_state.position[1] - pos[1]);
         if (trooper_init_spawned_pal(found, pos, &buf) == 0) {
             found = 0;

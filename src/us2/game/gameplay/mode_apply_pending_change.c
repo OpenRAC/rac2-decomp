@@ -26,7 +26,7 @@ extern void shop_reset_menu_camera(void);
 extern void moby_show_all(void);
 extern void game_noop(void);
 extern void gfx_lighting_wrapper(void);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern void request_set_setting_a(int);
 extern int menu_get_mode(void);
 extern void menu_init_pause_state(int);
@@ -104,7 +104,7 @@ L1_9:
     gfx_lighting_wrapper();
     goto E1;
 L1_def:
-    math_trap_always();
+    raise_kernel_trap();
 L1_0:
 E1:
     request_set_setting_a(10);
@@ -174,7 +174,7 @@ L2_9:
     gfx_lighting_init_wrapper();
     goto E2;
 L2_def:
-    math_trap_always();
+    raise_kernel_trap();
 E2:
     if (hold == 0) {
         int state;

@@ -28,7 +28,7 @@ extern void set_moby_color(u8 *arg0, u32 arg1, u32 arg2, u32 arg3);
 
 extern void value_set_and_smooth(u8 *arg0, void *arg1, f32 arg2, s32 arg3, s32 arg4);
 
-extern u8 *part_find_owned_effect_slot(s32 arg0, s32 arg1, s32 arg2);
+extern u8 *moby_get_hit(s32 arg0, s32 arg1, s32 arg2);
 
 extern f32 moby_update_aim_target_strength(u8 *arg0, u8 *arg1);
 
@@ -62,7 +62,7 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
         return;
     }
     vars = *(u8 **)(moby + 0x68);
-    attacker = part_find_owned_effect_slot(moby, 0x10000, 0);
+    attacker = moby_get_hit(moby, 0x10000, 0);
     damage = moby_update_aim_target_strength(moby, attacker);
     if (attacker != 0) {
         if (*(u8 *)(moby + 0x20) >= 3) {
@@ -115,7 +115,7 @@ extern void matrix_mul_vec3(void *out, void *in, void *matrix);
 
 extern void FastVecAdd(void *out, void *in, void *matrix);
 
-extern f32 mat_fast_helper_a(f32 a0, f32 a1);
+extern f32 fast_arc_tan(f32 a0, f32 a1);
 
 extern void euler_rotation_basis(void *a0, void *a1);
 
@@ -190,7 +190,7 @@ void joba_place_child_mobys(u8 *moby_arg) {
         }
         *(s32 *)(part + 0xF0) = 0;
         *(f32 *)(part + 0xF4) = 0.0f;
-        *(f32 *)(part + 0xF8) = mat_fast_helper_a(*(f32 *)(hero + 0x80) - *(f32 *)(part + 0x10),
+        *(f32 *)(part + 0xF8) = fast_arc_tan(*(f32 *)(hero + 0x80) - *(f32 *)(part + 0x10),
                                           *(f32 *)(hero + 0x84) - *(f32 *)(part + 0x14));
         *(s32 *)(part + 0xFC) = 0;
         euler_rotation_basis(part + 0xC0, part + 0xF0);

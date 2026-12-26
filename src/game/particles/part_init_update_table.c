@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 
 /*
  * KEPT: the func_ names are linker names that point 8 bytes into the function named beside each entry below
@@ -27,7 +28,7 @@ extern void part_update_falling_drop();
 extern void part_update_noop_b();
 extern void part_update_pulsing();
 extern void func_002BD508();
-extern void part_update_bouncing_fade();
+extern void part_update_spiral_fade();
 extern void part_update_trailing_spark();
 extern void part_update_fading_puff();
 extern void part_update_source_following();
@@ -40,19 +41,19 @@ extern void func_002BEE78();
 extern void part_update_tethered();
 extern void func_002BF520();
 extern void part_free_when_expired();
-extern void part_update_smoke_wisp();
-extern void part_update_falling_spark();
-extern void part_update_orbiting_glow();
-extern void part_update_smoothed_drift();
+extern void part_update_bubble();
+extern void part_update_water_drop();
+extern void part_update_pulsing_light();
+extern void part_update_camera_glow();
 extern void func_002C00F8();
 extern void func_002C0200();
 extern void part_update_splitting_spark();
 extern void func_002C0C78();
 extern void part_update_fading_split_spark();
 extern void func_002C14E0();
-extern void part_update_color_packed();
-extern void part_update_bounded_fade();
-extern void part_update_spinning_spark();
+extern void part_update_cloud();
+extern void part_update_ripple();
+extern void part_update_splash();
 extern void func_002C1DB8();
 extern void func_002C1E58();
 extern void part_update_streak_collision();
@@ -60,7 +61,7 @@ extern void part_update_spinning_fall();
 extern void part_update_drifting_fade();
 extern void part_update_size_tween();
 extern void part_update_size_alpha_tween();
-extern void part_update_trail_emitter();
+extern void part_update_path_fire();
 extern void part_update_following_moby();
 extern void part_update_growing_dim();
 extern void func_002C29A8();
@@ -140,7 +141,7 @@ void part_init_update_table(void)
     g_particle_update_table[PARTICLE_NOOP_B] = part_update_noop_b;
     g_particle_update_table[PARTICLE_PULSING] = part_update_pulsing;
     g_particle_update_table[PARTICLE_STREAK] = func_002BD508; /* part_update_streak */
-    g_particle_update_table[PARTICLE_BOUNCING_FADE] = part_update_bouncing_fade;
+    g_particle_update_table[PARTICLE_SPIRAL_FADE] = part_update_spiral_fade;
     g_particle_update_table[PARTICLE_TRAILING_SPARK] = part_update_trailing_spark;
     g_particle_update_table[PARTICLE_VECTOR] = part_update_vector;
     g_particle_update_table[PARTICLE_FADING_PUFF] = part_update_fading_puff;
@@ -154,19 +155,19 @@ void part_init_update_table(void)
     g_particle_update_table[PARTICLE_TETHERED] = part_update_tethered;
     g_particle_update_table[PARTICLE_FOLLOWING_GLOW] = func_002BF520; /* part_update_following_glow */
     g_particle_update_table[PARTICLE_EXPIRING] = part_free_when_expired;
-    g_particle_update_table[PARTICLE_SMOKE_WISP] = part_update_smoke_wisp;
-    g_particle_update_table[PARTICLE_FALLING_SPARK] = part_update_falling_spark;
-    g_particle_update_table[PARTICLE_ORBITING_GLOW] = part_update_orbiting_glow;
-    g_particle_update_table[PARTICLE_SMOOTHED_DRIFT] = part_update_smoothed_drift;
+    g_particle_update_table[PARTICLE_BUBBLE] = part_update_bubble;
+    g_particle_update_table[PARTICLE_WATER_DROP] = part_update_water_drop;
+    g_particle_update_table[PARTICLE_PULSING_LIGHT] = part_update_pulsing_light;
+    g_particle_update_table[PARTICLE_CAMERA_GLOW] = part_update_camera_glow;
     g_particle_update_table[PARTICLE_FADING_DRIFT] = func_002C00F8; /* part_update_fading_drift */
     g_particle_update_table[PARTICLE_SOURCE_SHIMMER] = func_002C0200; /* part_update_source_shimmer */
     g_particle_update_table[PARTICLE_SPLITTING_SPARK] = part_update_splitting_spark;
     g_particle_update_table[PARTICLE_TIMER_UNLESS_PERMANENT] = func_002C0C78; /* part_update_timer_unless_permanent */
     g_particle_update_table[PARTICLE_FADING_SPLIT_SPARK] = part_update_fading_split_spark;
     g_particle_update_table[PARTICLE_SMOKE] = func_002C14E0; /* part_update_smoke */
-    g_particle_update_table[PARTICLE_COLOR_PACKED] = part_update_color_packed;
-    g_particle_update_table[PARTICLE_BOUNDED_FADE] = part_update_bounded_fade;
-    g_particle_update_table[PARTICLE_SPINNING_SPARK] = part_update_spinning_spark;
+    g_particle_update_table[PARTICLE_CLOUD] = part_update_cloud;
+    g_particle_update_table[PARTICLE_RIPPLE] = part_update_ripple;
+    g_particle_update_table[PARTICLE_SPLASH] = part_update_splash;
     g_particle_update_table[PARTICLE_SLOWING_FADE] = func_002C1DB8; /* part_update_slowing_fade */
     g_particle_update_table[PARTICLE_COLOR_TWEEN] = func_002C1E58; /* part_update_color_tween */
     g_particle_update_table[PARTICLE_STREAK_COLLISION] = part_update_streak_collision;
@@ -174,7 +175,7 @@ void part_init_update_table(void)
     g_particle_update_table[PARTICLE_DRIFTING_FADE] = part_update_drifting_fade;
     g_particle_update_table[PARTICLE_SIZE_TWEEN] = part_update_size_tween;
     g_particle_update_table[PARTICLE_SIZE_ALPHA_TWEEN] = part_update_size_alpha_tween;
-    g_particle_update_table[PARTICLE_TRAIL_EMITTER] = part_update_trail_emitter;
+    g_particle_update_table[PARTICLE_PATH_FIRE] = part_update_path_fire;
     g_particle_update_table[PARTICLE_FOLLOWING_MOBY] = part_update_following_moby;
     g_particle_update_table[PARTICLE_GROWING_DIM] = part_update_growing_dim;
     g_particle_update_table[PARTICLE_DRIFTING_SPARK] = func_002C29A8; /* part_update_drifting_spark */

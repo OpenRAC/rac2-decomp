@@ -309,7 +309,7 @@ void mothership_destroy_parts(void) {
 
     for (i = 4; i >= 0; i--) {
         if (*p != 0) {
-            moby_mark_spawned(*p);
+            DeleteMoby(*p);
             *p = 0;
         }
         p++;
@@ -317,7 +317,7 @@ void mothership_destroy_parts(void) {
     if (g_mothership_boss_moby != 0) {
         level_store_value_pair(0, 0);
         level_set_dependent_value();
-        moby_mark_spawned(g_mothership_boss_moby);
+        DeleteMoby(g_mothership_boss_moby);
         g_mothership_boss_moby = 0;
     }
     flags = g_game_flag_table;
@@ -340,7 +340,7 @@ typedef struct Vars {
 /* A scalar: declared as an array, its address is scheduled differently in the two calls. */
 extern int g_boss_effect_position;
 
-extern void part_start_effect_default_table(void *, int, int, void *, float);
+extern void moby_queue_hit_default_push(void *, int, int, void *, float);
 
 /* Attaches the level object, the indexed slot or the held object, with the argument's two
  * words. The two early returns give retail's arm layout: [no held object][slot][held]. */
@@ -354,17 +354,17 @@ void mothership_attach_hit_effect(char *source) {
     if (index == -1) {
         p = vars->held;
         if (p == 0) {
-            part_start_effect_default_table(state, *(int *)(source + 0x20), 0x10000, state + 0x10,
+            moby_queue_hit_default_push(state, *(int *)(source + 0x20), 0x10000, state + 0x10,
                           *(float *)(source + 0x2C));
             return;
         }
     } else {
-        part_start_effect_default_table(vars->slot[index], *(int *)(source + 0x20), 0x10000, &g_boss_effect_position,
+        moby_queue_hit_default_push(vars->slot[index], *(int *)(source + 0x20), 0x10000, &g_boss_effect_position,
                       *(float *)(source + 0x2C));
         return;
     }
     if ((*(unsigned short *)(p + 0x34) | 0x4000) != 0)
-        part_start_effect_default_table(p, *(int *)(source + 0x20), 0x10000, &g_boss_effect_position,
+        moby_queue_hit_default_push(p, *(int *)(source + 0x20), 0x10000, &g_boss_effect_position,
                       *(float *)(source + 0x2C));
 }
 
@@ -397,7 +397,7 @@ void mothership_ease_value_to_target(char *moby) {
     }
 }
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 extern void snd_stop_voice(int);
 
@@ -436,21 +436,21 @@ void mothership_release_effect_handles(char *boss) {
         for (i = 0; i < 8; i++) {
             for (j = 0; j < 3; j++) {
                 if (g_mothership_beam_handles[i][j] != 0) {
-                    moby_mark_spawned(g_mothership_beam_handles[i][j]);
+                    DeleteMoby(g_mothership_beam_handles[i][j]);
                     g_mothership_beam_handles[i][j] = 0;
                 }
             }
         }
         for (i = 0; i < 4; i++) {
             if (g_mothership_effect_handles[i] != 0) {
-                moby_mark_spawned(g_mothership_effect_handles[i]);
+                DeleteMoby(g_mothership_effect_handles[i]);
                 g_mothership_effect_handles[i] = 0;
             }
         }
         for (i = 0; i < 8; i++) {
             for (j = 0; j < 3; j++) {
                 if (g_mothership_beam_end_handles[i][j] != 0) {
-                    moby_mark_spawned(g_mothership_beam_end_handles[i][j]);
+                    DeleteMoby(g_mothership_beam_end_handles[i][j]);
                     g_mothership_beam_end_handles[i][j] = 0;
                 }
             }
@@ -548,7 +548,7 @@ extern float g_boss_hit_point[4] __attribute__((sda));
 
 extern int g_charged_l23_blast_timer_2;
 
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 
 extern void FastVecSub(float *, float *, float *);
 
@@ -564,7 +564,7 @@ void mothership_update_charged_blast(C0E8Moby *boss) {
     float impulse[4] __attribute__((aligned(16)));
     TI128 spawnPos;
 
-    math_fast_float_d(&g_charged_l23_blast_timer_2);
+    fast_dec_word_timer(&g_charged_l23_blast_timer_2);
     if (boss->state == 0x10 && state->dist < g_boss_blast_range && state->level > state->limit &&
         math_fabs(state->level - state->limit) < g_boss_blast_level_tolerance) {
         C0E8Hero *hero = (C0E8Hero *)g_hero_state;
@@ -629,7 +629,7 @@ void mothership_update_charged_blast(C0E8Moby *boss) {
             }
         }
     } else if (g_charged_l23_blast_timer > 0) {
-        math_fast_float_d(&g_charged_l23_blast_timer);
+        fast_dec_word_timer(&g_charged_l23_blast_timer);
         if (g_charged_l23_blast_timer == 0) {
             state->handle = slot_effect_create(&boss->pos, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
             g_charged_l23_blast_timer = -g_charged_blast_cooldown_frames;

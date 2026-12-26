@@ -27,7 +27,7 @@ extern short g_electric_ribbon_alphas[] MACRO_ADDR;
 extern short g_electric_ribbon_lengths[] MACRO_ADDR;
 
 typedef struct { char pad[0xf8]; unsigned char *f8; } ParticleDefs;
-extern ParticleDefs g_effect_definitions;
+extern ParticleDefs g_part_tex_l00_by_type;
 extern int g_trail_owner __attribute__((sda));
 extern int g_tesla_hit_counter __attribute__((sda));
 extern int g_tesla_timer_length __attribute__((sda));
@@ -53,7 +53,7 @@ extern unsigned char *CreateTrailOwnerMoby(int);
 extern float fade_get_value(void);
 extern int weapon_can_use_held(float);
 extern void fade_reset_level(void);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float math_fabs(float);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
@@ -66,8 +66,8 @@ extern int math_random_int_range(int,int);
 extern float math_random_angle(void);
 extern void vec_build_spherical_offset(void *,float,float,float);
 extern char *part_spawn_bluish_fade(void *,int,int,int);
-extern int math_fast_float_d(void *);
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_word_timer(void *);
+extern int fast_dec_float_timer(void *);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern float *moby_get_private_value_0(void *);
 extern void vec_scale_to_length(void *,void *,float);
@@ -125,7 +125,7 @@ void tesla_barrier_update(Moby *self)
             clearSound(self,pvars);
             PlayMobySound(2,0,self);
             g_trail_owner=0;
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         g_trail_owner=saved;
@@ -137,7 +137,7 @@ void tesla_barrier_update(Moby *self)
         fade_reset_level();
         PlayMobySound(2,0,self);
         g_trail_owner=0;
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
     if(value!=pvars->value) {
@@ -169,7 +169,7 @@ void tesla_barrier_update(Moby *self)
                 sub->moby=self;
                 effect->colour=g_tesla_effect_color|pvars->colour;
                 effect->size=g_tesla_effect_size*210000.0f;
-                effect->sprite=g_effect_definitions.f8[1];
+                effect->sprite=g_part_tex_l00_by_type.f8[1];
                 g_tesla_barrier_timers[i]=id;
             }
             effect=(Particle *)part_spawn_bluish_fade(point,id,2,1);
@@ -181,12 +181,12 @@ void tesla_barrier_update(Moby *self)
                 sub->moby=self;
                 effect->colour=0x307f7f7f;
                 effect->size=g_tesla_effect_size*63000.00390625f;
-                effect->sprite=g_effect_definitions.f8[1];
+                effect->sprite=g_part_tex_l00_by_type.f8[1];
             }
-        } else if(math_fast_float_d(g_tesla_barrier_timers+i)) g_tesla_barrier_effects[i]=0;
+        } else if(fast_dec_word_timer(g_tesla_barrier_timers+i)) g_tesla_barrier_effects[i]=0;
     }
     free_timer=0;
-    math_fast_float_d(&pvars->lock);
+    fast_dec_word_timer(&pvars->lock);
     {
     int t;
     for(t=0;t<4;t++) if(FastDecTimer(&pvars->target_timers[t])) {
@@ -194,7 +194,7 @@ void tesla_barrier_update(Moby *self)
         free_timer=t;
     }
     }
-    if(vec_fast_helper_b(&pvars->spark_cooldown)) {
+    if(fast_dec_float_timer(&pvars->spark_cooldown)) {
         int count=coll_process_hit(&self->x,1,g_hero_state_shot_view.moby,0,g_glow_sphere_scale*0.3f);
         if(count) {
             HitPacket packet;

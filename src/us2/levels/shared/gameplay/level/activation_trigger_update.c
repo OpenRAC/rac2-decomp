@@ -10,7 +10,7 @@ extern int g_current_map_index __attribute__((sda));
 
 extern void moby_set_state(char *, int, int);
 extern void STUB_printf(void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int coll_point_inside_region(void *, int);
 extern void FadeToBlack(int);
 extern void hero_reset_position_and_direction(void *, void *, int, int);
@@ -57,7 +57,7 @@ void activation_trigger_update_us2(char *moby)
             STUB_printf(g_str_activation_trigger_no_scene_chunk, *(short *)(moby + 0xB2));
         if (*(unsigned char *)(moby + 0xB0) != 255) {
             if (g_moby_group_flags[*(unsigned char *)(moby + 0xB0) + (g_current_map_index << 4)] & 128) {
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 break;
             }
         } else
@@ -122,7 +122,7 @@ void activation_trigger_update_us2(char *moby)
         script_queue_keyed_request(*(int *)(vars + 0x14), *(int *)(vars + 0x10));
         if (*(unsigned char *)(moby + 0xB0) != 255 || *(short *)(vars + 6) != -1)
             MemcardSave(0, -1);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

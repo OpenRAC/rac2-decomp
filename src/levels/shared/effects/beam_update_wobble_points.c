@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern int vec_fast_helper_a(void *);
+extern int fast_dec_byte_timer(void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int math_random_int_below(int);
@@ -9,13 +9,13 @@ extern int FloatToInt(float);
 extern float math_random_signed_float_range(float, float);
 extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 typedef struct { char prefix[0xD4]; unsigned char *material; } SceneMaterialPrefix;
-extern SceneMaterialPrefix g_effect_definitions;
+extern SceneMaterialPrefix g_part_tex_l00_by_type;
 
 extern float func_00283B98_2(float, float);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern void func_00282CF0_9(char *local, char *first, char *second);
 
@@ -91,12 +91,12 @@ void beam_update_wobble_points(int unused, float *points, int point_count)
         point[9] = func_00283B98_2(point[9], point[12]);
         point[10] = func_00283B98_2(point[10], point[13]);
         point[11] = func_00283B98_2(point[11], point[14]);
-        point[20] = math_fast_sin_or_cos_a(point[0]) * point[6];
-        point[21] = math_fast_sin_or_cos_b(point[1]) * point[7];
-        point[22] = -math_fast_sin_or_cos_b(point[2]) * point[8];
-        point[24] = math_fast_sin_or_cos_a(point[9]) * point[15];
-        point[25] = math_fast_sin_or_cos_b(point[10]) * point[16];
-        point[26] = -math_fast_sin_or_cos_b(point[11]) * point[17];
+        point[20] = FastCos(point[0]) * point[6];
+        point[21] = FastSin(point[1]) * point[7];
+        point[22] = -FastSin(point[2]) * point[8];
+        point[24] = FastCos(point[9]) * point[15];
+        point[25] = FastSin(point[10]) * point[16];
+        point[26] = -FastSin(point[11]) * point[17];
         point += 32;
     } while (--remaining != 0);
 }
@@ -200,7 +200,7 @@ void EmitLayeredSparks(char *moby)
     float size;
     if (!*(unsigned char *)(moby + 0xBC))
         return;
-    vec_fast_helper_a(moby + 0xBC);
+    fast_dec_byte_timer(moby + 0xBC);
     firstStyle = 8;
     firstKind = 2;
     firstAlpha = 127;
@@ -301,7 +301,7 @@ void EmitParticleTrailLayers(char *moby)
         particle = part_spawn_gravity_fade(point, g_default_vector, 4, 0x203080, rotation, 16, 16,
                                  262500.0f, 262500.0f, 0.0f, 1);
         if (particle)
-            *(unsigned char *)(particle + 2) = *g_effect_definitions.material;
+            *(unsigned char *)(particle + 2) = *g_part_tex_l00_by_type.material;
         FastVecAdd(point, point, step);
     }
 }

@@ -24,17 +24,17 @@ extern int g_platinum_bolt_counter __attribute__((sda));
 extern int g_platinum_bolt_timer __attribute__((sda));
 extern int g_camera_lock_flag __attribute__((sda));
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastAddRotations(float,float);
 extern float vec_distance_xy(void*,void*);
 extern float math_fabs(float);
 extern int math_random_int_below(int);
 extern void moby_init_randomized_vars_pal(void*),gold_bolt_glow_rings_update_pal(void*),part_spawn_sparkle_trail_above_ground_pal(void*),hero_enter_from_pad_pal(void*),cam_blend_moby_update(void*),gold_bolt_update_pal(void*);
-extern void value_set_entry_by_index_pal(int,int), moby_mark_spawned(void*), moby_set_state(void*,int,int), anim_start_blended_pal(void*,int,int,int);
+extern void value_set_entry_by_index_pal(int,int), DeleteMoby(void*), moby_set_state(void*,int,int), anim_start_blended_pal(void*,int,int,int);
 extern int PlayMobySound(int,int,void*);
 extern int MemcardSave(int,int);
 extern void set_hero_animation_pal(int,int,float),hero_reset_position_and_direction_pal(void*,void*,int,int),cam_set_mode_state(int);
-extern int math_fast_float_d(void*);
+extern int fast_dec_word_timer(void*);
 
 void platinum_bolt_update_pal(unsigned char *moby)
 {
@@ -62,7 +62,7 @@ void platinum_bolt_update_pal(unsigned char *moby)
         char *player;
         *(float *)(moby+0x2C)=*(float *)(*(char **)(moby+0x24)+0x24)*g_collectible_height_scale;
         {
-            float phase = math_fast_sin_or_cos_b(*(float *)(moby+0xFC));
+            float phase = FastSin(*(float *)(moby+0xFC));
             float height = *(float *)(vars+0x18)+g_bob_base_height+g_bob_l01_amplitude*phase;
             float step = g_bolt_spin_speed_a*0.0003490659f;
             float angle;
@@ -94,7 +94,7 @@ void platinum_bolt_update_pal(unsigned char *moby)
             MemcardSave(0,-1);
             PlayMobySound(1,0,moby);
         remove:
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         break;
     }
@@ -133,7 +133,7 @@ void platinum_bolt_update_pal(unsigned char *moby)
         {
         char *player = g_hero_state;
         if (*(int *)(player+0xC28)&2) set_hero_animation_pal(0,0,25.0f);
-        if (!moby[0x42] && math_fast_float_d(vars+0x6C)) {
+        if (!moby[0x42] && fast_dec_word_timer(vars+0x6C)) {
             g_platinum_bolt_timer=150;
             value_set_entry_by_index_pal(0x124B,-1);
             g_level_progress_flags[*(int *)vars+(g_current_map_index<<2)]=1;
@@ -142,7 +142,7 @@ void platinum_bolt_update_pal(unsigned char *moby)
             hero_reset_position_and_direction_pal(player+0x80,player+0x90,0,0);
             cam_set_mode_state(0);
             MemcardSave(0,-1);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         }
         break;

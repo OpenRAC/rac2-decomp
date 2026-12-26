@@ -45,8 +45,8 @@ extern void part_spawn_goal_hit(unsigned char *,void *);
 extern int coll_process_hit(void *,float,int,char *,void *);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern void vec_transform_by_object_or_given(void *,void *,void *,void *);
-extern void part_queue_impact_effect(char *,int,int,void *,void *,float);
-extern void moby_mark_spawned(void *),func_002A0F48(void *);
+extern void moby_queue_hit(char *,int,int,void *,void *,float);
+extern void DeleteMoby(void *),func_002A0F48(void *);
 extern void part_spawn_goal_score(void *,void *);
 extern int PlayMobySound(int,int,void *);
 extern float FastAddRotations(float,float),math_fabs(float);
@@ -77,7 +77,7 @@ void goal_controller_update(unsigned char *object)
                 unsigned int timer=*(unsigned short *)(object+0x96);
                 unsigned int old=timer++;
                 *(unsigned short *)(object+0x96)=timer;
-                if (old>=6) moby_mark_spawned(object);
+                if (old>=6) DeleteMoby(object);
             }
         }
         break;
@@ -112,12 +112,12 @@ void goal_controller_update(unsigned char *object)
             FastVecSub(&workspace.local,position,g_collision_result.object+0x10);
             vec_transform_by_object_or_given(g_collision_result.object,&workspace.local,&workspace.local,0);
             if (workspace.local.z>=0.0f && workspace.local.z<=g_goal_local_z_max) {
-                part_queue_impact_effect(g_collision_result.object,(int)object,0x10000,position,g_default_vector,1.0f);
+                moby_queue_hit(g_collision_result.object,(int)object,0x10000,position,g_default_vector,1.0f);
                 {
                     ControllerOwnerState *state=*(ControllerOwnerState **)(g_goal_object_list+0x68);
                     state->scores[object[0xBC]]+=10;
                 }
-                moby_mark_spawned(object);
+                DeleteMoby(object);
                 break;
             }
         }
@@ -127,10 +127,10 @@ void goal_controller_update(unsigned char *object)
             int old=timer++;
             *(unsigned short *)(object+0x96)=timer;
             if (limit<old)
-                moby_mark_spawned(object);
+                DeleteMoby(object);
         } else {
 destroy:
-            moby_mark_spawned(object);
+            DeleteMoby(object);
         }
         break;
     case 3:
@@ -164,7 +164,7 @@ destroy:
                 *(unsigned short *)(object+0x96)=timer;
                 if (limit>=old || object[0x31]!=0) break;
             }
-            moby_mark_spawned(object);
+            DeleteMoby(object);
         }
         break;
     }

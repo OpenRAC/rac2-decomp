@@ -26,7 +26,7 @@ struct FogRegs2P { char pad[0x28]; int mul, max, far_int, near_int; };
 extern struct FogRegs2P g_fog_regs_a, g_fog_regs_b;
 struct FogPacketP { char pad[0x10]; int mul, far_int, near_int; char pad1c[0x44]; Vec4 constants[3]; char pad90[0x10]; int x, y; };
 extern struct FogPacketP g_fog_packet;
-extern float math_fast_sin_or_cos_a(float), mat_fast_helper_a(float, float);
+extern float FastCos(float), fast_arc_tan(float, float);
 extern void SetTfragDists(void), mem_copy_aligned(void *, const void *, int);
 
 /* Rebuild clip, fog, projection and renderer packet constants for the current view. */
@@ -66,10 +66,10 @@ void UpdateViewContext(void) {
     view = &g_view_params;
     view->aspect_x = view->scr_x / view->half_width;
     view->aspect_y = view->scr_y / view->half_height;
-    view->fov.f[2] = 1.0f / math_fast_sin_or_cos_a(mat_fast_helper_a(1.0f, view->fov.f[0]));
-    view->fov.f[3] = 1.0f / math_fast_sin_or_cos_a(mat_fast_helper_a(1.0f, view->fov.f[1]));
-    horizontal_clip_scale = 1.0f / math_fast_sin_or_cos_a(mat_fast_helper_a(1.0f, view->fov.f[0] * view->aspect_x));
-    vertical_clip_scale = 1.0f / math_fast_sin_or_cos_a(mat_fast_helper_a(1.0f, view->fov.f[1] * view->aspect_y));
+    view->fov.f[2] = 1.0f / FastCos(fast_arc_tan(1.0f, view->fov.f[0]));
+    view->fov.f[3] = 1.0f / FastCos(fast_arc_tan(1.0f, view->fov.f[1]));
+    horizontal_clip_scale = 1.0f / FastCos(fast_arc_tan(1.0f, view->fov.f[0] * view->aspect_x));
+    vertical_clip_scale = 1.0f / FastCos(fast_arc_tan(1.0f, view->fov.f[1] * view->aspect_y));
     horizontal_clip_scale /= view->fov.f[2];
     vertical_clip_scale /= view->fov.f[3];
     horizontal_clip_scale += vertical_clip_scale;

@@ -9,15 +9,15 @@ extern s32 g_moby_array __attribute__((sda));
 extern f32 g_emitter_spawn_fraction __attribute__((sda));
 extern s32 g_active_emitter_count __attribute__((sda));
 extern char g_str_effect_name[] MACRO_ADDR;
-extern char *part_find_owned_effect_slot(s32 a, s32 b, s32 c);
+extern char *moby_get_hit(s32 a, s32 b, s32 c);
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void part_spawn_masked_debris(char *a0, f32 f12, f32 f13, s32 a1, char *a2,
                         f32 f14, f32 f15, s32 a3);
 extern void part_spawn_scaled_bolts(char *a0, s32 a1, f32 f12);
 extern int PlayMobySound(s32 a0, s32 a1, char *a2);
 extern s32 flag_set_first_pending(char *a0);
-extern s32 math_fast_float_d(char *a0);
-extern void moby_mark_spawned(char *a0);
+extern s32 fast_dec_word_timer(char *a0);
+extern void DeleteMoby(char *a0);
 
 extern void vec_local_offset_to_world(char *,void *,float,float,float);
 extern void SpawnExplosionEffects(char *,float,float,float,float,float,float,float,char *,void *,int,int,int,int,int,int,int,int,int);
@@ -36,7 +36,7 @@ void emitter_burst_update(char *spawner) {
         moby_set_state(spawner, 1, -1);
         return;
     case 1:
-        hit = part_find_owned_effect_slot((s32)spawner, 0x04010000, 0);
+        hit = moby_get_hit((s32)spawner, 0x04010000, 0);
         if (hit != 0 && *(s32 *)vars == 0) {
             moby_set_state(spawner, 2, -1);
             return;
@@ -80,9 +80,9 @@ void emitter_burst_update(char *spawner) {
             g_active_emitter_count = count + 1;
             *(s32 *)(vars + 8) = 0x78;
         }
-        if (math_fast_float_d(vars + 8) != 0) {
+        if (fast_dec_word_timer(vars + 8) != 0) {
             g_active_emitter_count = g_active_emitter_count - 1;
-            moby_mark_spawned(spawner);
+            DeleteMoby(spawner);
         }
         return;
     }

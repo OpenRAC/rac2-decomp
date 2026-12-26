@@ -7,9 +7,9 @@ extern f32 g_spark_burst_piece_param_b __attribute__((sda));
 extern f32 g_spark_burst_piece_param_a __attribute__((sda));
 extern f32 g_spark_burst_second_value __attribute__((nosda));
 extern f32 g_spark_burst_first_value __attribute__((nosda));
-extern void *part_find_owned_effect_slot(u8 *, s32, s32);
+extern void *moby_get_hit(u8 *, s32, s32);
 extern void moby_set_state(u8 *, s32, s32);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern void *part_spawn_object_following_effect(float, float, void *, u8 *, s32, s32, s32, s32, s32, s32);
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 extern void moby_compute_local_point(u8 *, f32 *, f32, f32, f32);
@@ -26,7 +26,7 @@ void spark_l13_burst_update(u8 *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) != 0 && *vars == 0)
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *vars == 0)
             moby_set_state(moby, 2, -1);
         moby[0xA8] = 0xFF;
         break;
@@ -41,7 +41,7 @@ void spark_l13_burst_update(u8 *moby) {
             moby_compute_local_point(moby, burst_pos, x, second, first);
         }
         SpawnExplosion(burst_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 1, 0, 0, 0.3f, 20.0f);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
     }

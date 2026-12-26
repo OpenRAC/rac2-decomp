@@ -17,7 +17,7 @@ extern int FloatToInt(float);
 
 extern int func_001163B0(void);
 
-extern char g_level_origin_vec[];
+extern char g_camera_l01_position[];
 
 extern char *g_trail_flag_byte;
 
@@ -116,7 +116,7 @@ void *CreateAttachedType57Effect(Parent *parent, void *owner, int joint_index, f
             qcopy(&obj->f10, (char *)parent + 0x10);
         } else {
             moby_transform_joint_to_world(obj->tail.f20, (short)joint_index, buf0);
-            FastVecSub(buf1, g_level_origin_vec, buf0);
+            FastVecSub(buf1, g_camera_l01_position, buf0);
             vec_scale_to_length(buf1, buf1, 0.4f);
             FastVecAdd(&obj->f10, buf0, buf1);
         }

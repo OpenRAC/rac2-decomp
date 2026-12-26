@@ -1,4 +1,5 @@
 #include "structs/explosion.h"
+#include "names.h"
 #include "structs/camera_view.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -9,13 +10,13 @@ typedef int Quad __attribute__((mode(TI)));
 
 extern float g_limited_blast_count __attribute__((sda)); /* how many there are now; -1: not set up yet */
 extern s32 g_blast_slot_used[BLAST_LIMIT] MACRO_ADDR;
-extern u8 g_hero_l05_state[]; /* a CameraState */
+extern u8 g_camera_l05_state[]; /* a CameraState */
 
 /* Whether a sphere is in view, not further than a distance. */
-extern s32 math_fast_helper_a(void *sphere, float distance);
+extern s32 fast_bsphere_check(void *sphere, float distance);
 /* An angle from a sine (assumed). */
-extern float math_fast_angle_helper(float value);
-extern void part_spawn_fire_explosion(Moby *moby);
+extern float FastArcSin(float value);
+extern void part_spawn_blue_explosion(Moby *moby);
 
 /* Makes a blue explosion with the given counts, turned like parent, and shakes the camera when it is close. Returns its
    moby, or 0 when there are five of them already. */
@@ -78,12 +79,12 @@ Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, 
         vars->unk_44 = math_random_signed_float_range(65.0f, 80.0f);
         qcopy(&sphere, moby->position);
         ((float *)&sphere)[3] = scale * 3.0f;
-        if (math_fast_helper_a(&sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(&sphere, 128.0f) == 1) {
             vars->flash_frames = 25;
             vars->flash_step = 0.04f;
-            if ((fast_vec_dist(position, ((CameraState *)g_hero_l05_state)->view.position) < 48.0f)
+            if ((fast_vec_dist(position, ((CameraState *)g_camera_l05_state)->view.position) < 48.0f)
                 && (shake_camera != 0)) {
-                CameraView *camera = (CameraView *)g_hero_l05_state;
+                CameraView *camera = (CameraView *)g_camera_l05_state;
 
                 camera->shake_timer = 0;
                 camera->shake_duration = 40;
@@ -91,9 +92,9 @@ Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, 
             }
             if (vars->has_flash != 0) {
                 /* Only within 26 degrees of where the camera looks. */
-                FastVecSub(&direction, moby->position, ((CameraState *)g_hero_l05_state)->view.position);
+                FastVecSub(&direction, moby->position, ((CameraState *)g_camera_l05_state)->view.position);
                 vec_scale_to_length(&direction, &direction, 1.0f);
-                angle = math_fast_angle_helper(FastVecDot(&direction, ((CameraState *)g_hero_l05_state)->forward));
+                angle = FastArcSin(FastVecDot(&direction, ((CameraState *)g_camera_l05_state)->forward));
                 if (1.5707964f - angle < 0.45378566f) {
                     vars->has_flash = 1;
                 } else {
@@ -104,7 +105,7 @@ Moby *part_spawn_limited_blast(float *position, Moby *parent, s32 shake_camera, 
             vars->flash_frames = 0;
             vars->has_flash = 0;
         }
-        part_spawn_fire_explosion(moby);
+        part_spawn_blue_explosion(moby);
     }
     return moby;
 }

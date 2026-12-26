@@ -18,7 +18,7 @@ extern float moby_get_class_setting_value(void *);
 extern int pickup_apply_to_ship(void *, void *, int, int);
 extern void moby_set_state(void *, int, int);
 extern float fast_vec_dist(void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int math_random_int_below(int);
 extern int lane_pick_random_point_away_from_ship(void *, int, float);
 extern void FastVecScale(void *, void *, float);
@@ -76,8 +76,8 @@ void pickup_update_spawned(char *obj) {
         i++;
     } while (i < 3);
     for (i = 1; i >= 0; i--) {
-        math_fast_float_d(g_space_ship_pickup_slots[0] + 4);
-        math_fast_float_d(g_space_ship_pickup_slots[0]);
+        fast_dec_word_timer(g_space_ship_pickup_slots[0] + 4);
+        fast_dec_word_timer(g_space_ship_pickup_slots[0]);
     }
     if (math_random_int_below(30) == 0 && g_pickup_spawn_budget[0] < 12) {
         int group;

@@ -16,7 +16,7 @@ extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
-extern char *part_find_owned_effect_slot(void *, int, int);
+extern char *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void gfx_free_point_light(int);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
@@ -26,7 +26,7 @@ extern void find_point_across_line(void *, void *);
 extern void object_release_linked_pal(unsigned char *);
 extern void moby_l04_set_group_alert_flag(void *);
 extern char *g_linked_record_table __attribute__((sda));
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 
 /* Barlow enemy core: sets the creature up on its first frame, handles hits and death, and picks aim targets; returns 1 when it should be removed (PAL). */
 int barlow_enemy_update_core_pal(unsigned char *moby)
@@ -106,7 +106,7 @@ int barlow_enemy_update_core_pal(unsigned char *moby)
             *(float *)(moby + 0x48) = math_random_float_range(0.5f, scale);
         }
     }
-    if (*(unsigned char *)(moby + 0x31) && fast_vec_dist(moby + 0x10, g_tether_zero_vec) < 24.0f) {
+    if (*(unsigned char *)(moby + 0x31) && fast_vec_dist(moby + 0x10, g_camera_l04_position) < 24.0f) {
         moby_update_ground_check(moby);
         moby[0x6F] = 22;
     }
@@ -115,7 +115,7 @@ int barlow_enemy_update_core_pal(unsigned char *moby)
         return 1;
     }
     if (*(int *)(vars + 0x2F0) != -1) {
-        hit = part_find_owned_effect_slot(moby, 0x10000, 1);
+        hit = moby_get_hit(moby, 0x10000, 1);
         if (moby[0x20] == 22 || vars[0x307]) {
             moby[0xA8] = 255;
         } else if (hit) {

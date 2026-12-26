@@ -10,7 +10,7 @@ extern void DrawAnimatedPrisonQuads(char *);
 extern float math_random_float_range(float, float);
 extern int flag_is_third_pending_set(void *);
 extern int flag_set_first_pending(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int g_frame_tick_counter;
 extern int D_L14_001B20C8_1 __attribute__((sda));
 extern float g_spark_quad_angles[32], g_spark_quad_progress[32];
@@ -124,6 +124,6 @@ void UpdatePrisonPulseEffect(char *self)
     }
     }
     s->currentScale=s->baseScale+s->pulseScale*
-        math_fast_sin_or_cos_b(math_wrap_angle_full_turn((float)g_frame_tick_counter*6.2831855f/(float)s->pulseFrames));
+        FastSin(math_wrap_angle_full_turn((float)g_frame_tick_counter*6.2831855f/(float)s->pulseFrames));
 }
 

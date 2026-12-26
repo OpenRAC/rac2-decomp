@@ -4,7 +4,7 @@
 extern int g_backdrop_grid_enabled __attribute__((sda));
 extern char *g_moby_base __attribute__((sda));
 extern void DrawScrollingGridLayers(void *,int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_random_float_range(float,float);
 extern void math_apply_axis_rotation_to_quat(void *,void *,void *,float);
 extern void vec_scale_to_length(void *,void *,float);
@@ -24,7 +24,7 @@ void gorn_backdrop_grid_update_pal(char *self) {
  float distance;
  if(!g_backdrop_grid_enabled) return;
  DrawScrollingGridLayers(self,0);
- if(!math_fast_float_d(state+0xC)) return;
+ if(!fast_dec_word_timer(state+0xC)) return;
  target_moby=g_moby_base+(*(int *)state<<8);
  basis=target_moby+0xC0;
  qcopy(start_pos,basis);

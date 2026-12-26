@@ -1,14 +1,14 @@
 #include "common.h"
 typedef int TI128 __attribute__((mode(TI)));
 extern int g_moby_l11_table __attribute__((sda));
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern int FloatToInt(float);
 extern void anim_start_blended(void *, int, int, int);
 extern void moby_set_state(void *, int, int);
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength(char *, char *);
 extern void gfx_start_color_fade(char *, char *);
 extern int g_enemy_damage_accum[];
@@ -31,7 +31,7 @@ extern void func_3739C0(int);
 extern int func_373978(char *, int);
 extern char g_sound_state[];
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern void euler_rotation_basis(char *, char *);
 extern void vec_random_direction(float *, float, float);
@@ -58,7 +58,7 @@ void UpdateRotorGroupState(char *obj)
       float ox=*(float *)(obj+0x10), oy=*(float *)(obj+0x14);
       x-=ox;
       y-=oy;
-      FastDiffRots(*(float *)(obj+0xF8),mat_fast_helper_a(x,y)); }
+      FastDiffRots(*(float *)(obj+0xF8),fast_arc_tan(x,y)); }
 
     switch (*(unsigned char *)(obj+0x95)) {
     case 0: break;
@@ -73,7 +73,7 @@ void UpdateRotorGroupState(char *obj)
             chain_creature_choose_path(obj);
             p=*(char **)(vars+0x324);
             qcopy(obj+0x10,p+0x10);
-            *(float *)(obj+0xF8)=mat_fast_helper_a(*(float *)(p+0x20)-*(float *)(obj+0x10),*(float *)(p+0x24)-*(float *)(obj+0x14));
+            *(float *)(obj+0xF8)=fast_arc_tan(*(float *)(p+0x20)-*(float *)(obj+0x10),*(float *)(p+0x24)-*(float *)(obj+0x14));
             euler_rotation_basis(obj+0xC0,obj+0xF0);
             LayOutVerletChain(obj);
         } else if (chain_creature_follow_path(obj)==1) moby_set_state(obj,3,-1);
@@ -118,7 +118,7 @@ void UpdateRotorGroupState(char *obj)
             if (*(unsigned char *)(obj+0x43)!=4) anim_start_blended(obj,4,0,10);
         }
         if (*(unsigned short *)(obj+0x96)>10) {
-            FastVecSub(direction,(float *)g_hero_l11_position,(float *)(obj+0x10));
+            FastVecSub(direction,(float *)g_camera_l11_position,(float *)(obj+0x10));
             vec_scale_to_length((char *)direction,(char *)direction,0.5f);
             qcopy(pos,vars+0x100);
             part_spawn_blast_burst(obj,(char *)pos);

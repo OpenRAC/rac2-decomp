@@ -34,7 +34,7 @@ typedef float f32;
 extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern int math_random_int_below(int);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 
 typedef struct {
@@ -57,7 +57,7 @@ void sway_start_pal(u8 *obj) {
     FastVecSub(delta, g_sway_heading_target_pos, obj + 0x10);
     vec_transform_by_object_or_given(obj, delta, delta, 0);
     vars->heading = math_random_int_below(2) ? 1.5707964f : -1.5707964f;
-    vars->heading = FastAddRotations(vars->heading, mat_fast_helper_a(delta[0], delta[1]));
+    vars->heading = FastAddRotations(vars->heading, fast_arc_tan(delta[0], delta[1]));
     vars->phase_step = g_sway_speed_degrees * 0.0003490659f;
     vars->amplitude = g_sway_start_amplitude;
     vars->phase = 0.0f;

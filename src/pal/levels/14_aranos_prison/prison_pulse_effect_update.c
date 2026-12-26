@@ -10,7 +10,7 @@ extern void prison_animated_quads_draw_pal(char *);
 extern float math_random_float_range(float, float);
 extern int flag_is_third_pending_set(void *);
 extern int flag_set_first_pending(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int g_frame_tick_counter;
 extern int D_L14_001B20C8_1 __attribute__((sda));
 extern float g_spark_quad_angles[32], g_spark_quad_progress[32];
@@ -127,6 +127,6 @@ void prison_pulse_effect_update_pal(char *moby)
     }
     }
     vars->current_scale=vars->base_scale+vars->pulse_scale*
-        math_fast_sin_or_cos_b(math_wrap_angle_full_turn((float)g_frame_tick_counter*6.2831855f/(float)vars->pulse_frames));
+        FastSin(math_wrap_angle_full_turn((float)g_frame_tick_counter*6.2831855f/(float)vars->pulse_frames));
 }
 

@@ -33,7 +33,7 @@ extern int g_moby_link_frame MACRO_ADDR;
 extern char *g_moby_link_table[10][9];
 typedef struct { char pad[0x18]; char *hit; int count; float point[4]; } CollisionADEA0;
 extern CollisionADEA0 g_moby_link_line_hit;
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern float fast_vec_dist(void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern void part_spawn_sparks_between_mobys_pal(void *, void *);
@@ -62,7 +62,7 @@ void UpdateMobyLinks_pal(void)
             *(short *)(first + 0x4A) = i - 1;
         }
         if (i >= 11)
-            math_trap_always();
+            raise_kernel_trap();
         row = i - 1;
         if (*(unsigned char *)(moby + 0x20) != 6)
             continue;
@@ -79,7 +79,7 @@ void UpdateMobyLinks_pal(void)
                 continue;
             part_spawn_sparks_between_mobys_pal(moby, other);
             if (n >= 8)
-                math_trap_always();
+                raise_kernel_trap();
             g_moby_link_table[row][n++] = other;
             g_moby_link_table[row][n] = 0;
             if (!CollLine(moby + 0x10, other + 0x10, 0, moby, 0))

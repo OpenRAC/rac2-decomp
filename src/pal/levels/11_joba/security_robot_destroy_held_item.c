@@ -5,7 +5,7 @@ typedef int TI128 __attribute__((mode(TI)));
 extern void vec_random_direction(char *, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern char *part_spawn_flying_fragment_pal(char *, int, char *, char *, int, int, float *, void *, void *, float);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern char g_zero_l02_vector[] __attribute__((sda));
 
 /* Drops the item the robot holds: spawns a debris effect at it (when visible), marks it spawned
@@ -22,7 +22,7 @@ void security_robot_destroy_held_item_pal(char *self, TI128 *pos) {
         part_spawn_flying_fragment_pal(self, 0x9D8, *(char **)(state + 0x354) + 0x10, *(char **)(state + 0x354) + 0xF0,
                     0, 0, vec, g_zero_l02_vector, g_zero_l02_vector, 0.004f);
     }
-    moby_mark_spawned(*(char **)(state + 0x354));
+    DeleteMoby(*(char **)(state + 0x354));
     *(char **)(state + 0x354) = 0;
 }
 

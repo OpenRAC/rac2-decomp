@@ -19,10 +19,10 @@ extern s64 follower_try_place_at_saved_spot(unsigned char *);
 extern void follower_set_state(unsigned char *,int);
 extern int func_001163B0(void);
 extern float math_random_float_range(float,float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float FastAddRotations(float,float);
-extern int math_fast_helper_a(void *,float);
+extern int fast_bsphere_check(void *,float);
 extern int math_random_int_range(int,int);
 extern void moby_release_motion_slot(unsigned char *);
 extern void follower_start_random_push(unsigned char *);
@@ -68,8 +68,8 @@ void follower_update(unsigned char *owner)
         break;
     case 8:
         move_vec.f[2]=0.0f;
-        move_vec.f[0]=math_fast_sin_or_cos_b(FEDA(vars,0x134))*FEDA(vars,0x144);
-        move_vec.f[1]=-math_fast_sin_or_cos_a(FEDA(vars,0x134))*FEDA(vars,0x144);
+        move_vec.f[0]=FastSin(FEDA(vars,0x134))*FEDA(vars,0x144);
+        move_vec.f[1]=-FastCos(FEDA(vars,0x134))*FEDA(vars,0x144);
         move_vec.f[3]=0.0f;
         FEDA(vars,0x134)=FastAddRotations(FEDA(vars,0x134),FEDA(vars,0x140)*0.013089972f);
         qcopy(&basis[2],cam+0x20);
@@ -83,7 +83,7 @@ void follower_update(unsigned char *owner)
         if(!follower_has_reached_target(owner)) break;
         qcopy(&test,owner+0x10);
         test.f[3]=5.0f;
-        if(math_fast_helper_a(&test,256.0f)==-1) {
+        if(fast_bsphere_check(&test,256.0f)==-1) {
             moby_release_motion_slot(owner);
             follower_set_state(owner,1);
         }
@@ -91,7 +91,7 @@ void follower_update(unsigned char *owner)
     case 9:
         qcopy(&test,owner+0x10);
         test.f[3]=5.0f;
-        if(math_fast_helper_a(&test,256.0f)==-1) {
+        if(fast_bsphere_check(&test,256.0f)==-1) {
             moby_release_motion_slot(owner);
             follower_set_state(owner,1);
         }

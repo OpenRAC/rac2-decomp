@@ -6,7 +6,7 @@
    high-part register of its own; the flag would change the other bodies of the old unit. */
 
 extern u8 *g_spark_timer_max;
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern s32 math_random_int_range(s32, s32);
 extern s32 PlayMobySound(s32, s32, void *);
 extern s32 g_spark_timer_min __attribute__((sda));
@@ -16,7 +16,7 @@ extern s32 g_spark_timer_min __attribute__((sda));
 void spark_timer_restart_sound(u8 *self) {
     u8 *vars = *(u8 **)(self + 0x68);
 
-    if (math_fast_float_d(vars + 0x2C0) != 0) {
+    if (fast_dec_word_timer(vars + 0x2C0) != 0) {
         *(s32 *)(vars + 0x2C0) = math_random_int_range(g_spark_timer_min, (s32)g_spark_timer_max);
         PlayMobySound(1, 0, self);
     }

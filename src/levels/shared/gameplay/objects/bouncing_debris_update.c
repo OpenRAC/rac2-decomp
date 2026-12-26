@@ -8,8 +8,8 @@ extern float FastVecDot(void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern float FastVecLength(void *);
 extern void FastVecScale(void *,void *,float);
-extern int math_fast_float_d(int *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(int *);
+extern void DeleteMoby(void *);
 extern Vector128 g_debris_hit_state[2];
 /* Moves a bouncing object (moby class 2688) by its velocity, bounces it off walls and fades it out when it stops or gets old. */
 void bouncing_l16_debris_update(char *object)
@@ -34,8 +34,8 @@ void bouncing_l16_debris_update(char *object)
         *(int *)(state+0x24)=0;
         if (*(unsigned char *)(object+0x23)>0x60) object[0x23]=0x60;
     }
-    if (math_fast_float_d((int *)(state+0x24))!=0) {
-        if (*(unsigned char *)(object+0x23)<5) moby_mark_spawned(object);
+    if (fast_dec_word_timer((int *)(state+0x24))!=0) {
+        if (*(unsigned char *)(object+0x23)<5) DeleteMoby(object);
         else object[0x23]=*(unsigned char *)(object+0x23)-4;
     }
 }

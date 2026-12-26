@@ -7,8 +7,8 @@
 
 extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int math_random_int_below(int);
 extern void FastVecScale(void *, void *, float);
 extern float math_random_float_range(float, float);
@@ -47,8 +47,8 @@ char *yeedil_boss_fire_lobbed_projectile(char *moby)
             aim_angle = 0.52359885f;
     }
     heading = FastAddRotations(aim_angle, *(float *)(moby + 0xF8));
-    launch_velocity[0] = math_fast_sin_or_cos_a(heading) * 0.16666667f;
-    launch_velocity[1] = math_fast_sin_or_cos_b(heading) * 0.16666667f;
+    launch_velocity[0] = FastCos(heading) * 0.16666667f;
+    launch_velocity[1] = FastSin(heading) * 0.16666667f;
     launch_velocity[2] = -0.033333335f;
     if (math_random_int_below(2) != 0) {
         FastVecScale(spread, launch_velocity, 90.0f);

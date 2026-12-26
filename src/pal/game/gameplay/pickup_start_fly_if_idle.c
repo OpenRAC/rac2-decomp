@@ -37,7 +37,7 @@ extern void FastVecScale(void *, void *, float);
 extern V4 g_surface_grid_built_points[];
 extern void moby_sort_entries_by_distance(void *);
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern void projectile_move_owner_entries(void *);
 
@@ -49,7 +49,7 @@ extern int g_hit_break_count;
 
 extern void moby_sort_entries_by_distance(void *);
 
-extern int math_fast_float_d(void *p);
+extern int fast_dec_word_timer(void *p);
 
 typedef struct {
     u8 pad00[0x80]; float position[4];

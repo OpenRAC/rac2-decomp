@@ -57,7 +57,7 @@ extern DobboMoby *g_moby_record_table MACRO_ADDR; /* the level's mobys, 0x100 by
 
 extern void moby_set_state(void *, int, int);
 extern void FastVecSub(void *, void *, void *), FastVecScale(void *, void *, float), FastVecAdd(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float), math_move_angle_toward_target(float, float, float);
+extern float FastCos(float), math_move_angle_toward_target(float, float, float);
 
 /* A moby that glides to a target point once another moby arms it, and stays there afterwards.
    State 0 records where it starts; if it was triggered before (its flag byte, or its count in
@@ -121,7 +121,7 @@ void target_mover_update(DobboMoby *moby) {
         vars->t += 1.0f / vars->time;
         if (vars->t > 1.0f)
             vars->t = 1.0f;
-        blend = (1.0f - math_fast_sin_or_cos_a(vars->t * 3.14159274f)) * 0.5f;
+        blend = (1.0f - FastCos(vars->t * 3.14159274f)) * 0.5f;
         FastVecSub(v, g_dobbo_point_table[vars->point].pos, vars->pos);
         FastVecScale(v, v, blend);
         FastVecAdd(moby->pos, vars->pos, v);

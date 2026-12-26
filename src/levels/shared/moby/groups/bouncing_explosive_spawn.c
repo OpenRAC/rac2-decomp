@@ -5,7 +5,7 @@
 typedef int TI128 __attribute__((mode(TI)));
 extern char *CreateMoby(int);
 extern void vec_add_transformed_or_copy(char *,char *,char *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern void func_002A0F48(char *);
 extern unsigned short g_bouncing_explosive_timer __attribute__((sda));
 extern float g_bouncing_explosive_speed_scale __attribute__((sda));
@@ -35,7 +35,7 @@ char *bouncing_explosive_spawn(int owner, char *position, char *velocity, int va
         *(short *)(state + 0x2a) = 0;
         *(int *)(object + 0xf0) = 0;
         *(int *)(object + 0xf4) = 0;
-        angle = mat_fast_helper_a(*(float *)velocity, *(float *)(velocity+4));
+        angle = fast_arc_tan(*(float *)velocity, *(float *)(velocity+4));
         *(float *)(object + 0x2c) *= g_bouncing_explosive_speed_scale;
         *(float *)(object + 0xf8) = angle;
         func_002A0F48(object);

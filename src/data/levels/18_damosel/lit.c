@@ -379,15 +379,15 @@ s32 g_glow_strip_color_outer DATA_SECTION(D_L18_001B0770) = {
 #include "data_inc/D_L18_001B0770.inc"
 };
 
-f32 g_burst_intensity_start DATA_SECTION(D_L18_001B0778) = {
+f32 g_burst_size_start DATA_SECTION(D_L18_001B0778) = {
 #include "data_inc/D_L18_001B0778.inc"
 };
 
-s32 g_burst_particle_scale DATA_SECTION(D_L18_001B0780) = {
+s32 g_burst_max_alpha DATA_SECTION(D_L18_001B0780) = {
 #include "data_inc/D_L18_001B0780.inc"
 };
 
-f32 g_burst_quad_size DATA_SECTION(D_L18_001B0784) = {
+f32 g_burst_quad_inset DATA_SECTION(D_L18_001B0784) = {
 #include "data_inc/D_L18_001B0784.inc"
 };
 

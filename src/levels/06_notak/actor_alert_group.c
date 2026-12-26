@@ -12,7 +12,7 @@ extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
 extern char *g_path_list[];
 extern float path_l01_compute_segment_lengths(char *);
-extern void mem_clear(char *, int, int);
+extern void FastMemSet(char *, int, int);
 extern int actor_choose_path_goal(char *);
 extern int moby_apply_damage_to_object(char *, char *, int);
 extern void trigger_linked_object(char *);
@@ -75,7 +75,7 @@ extern float g_creature_wander_time_a __attribute__((sda));
 extern char g_str_notak_debug_a[];
 extern char g_str_notak_debug_b[];
 extern void STUB_printf(const char *, ...);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern int FloatToInt(float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_angle(void);
@@ -86,7 +86,7 @@ extern void actor_alert_group_and_markers(u8 *);
 extern void moby_l06_explode_and_remove(char *);
 extern void SetDeathBits(void *, int, int);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 
 /* A Notak enemy's update (spawn-time setup, then the shared distance, target and ground
@@ -109,7 +109,7 @@ void notak_enemy_update(u8 *moby)
         if (g_moby_l06_group_count < moby[0x21]) {
             STUB_printf(g_str_notak_debug_a);
             STUB_printf(g_str_notak_debug_b);
-            math_trap_always();
+            raise_kernel_trap();
         }
         moby[0x30] = 0x40;
         qcopy(v + 0x2E0, moby + 0x10);
@@ -168,7 +168,7 @@ void notak_enemy_update(u8 *moby)
     if (*(float *)(moby + 0x18) < 48.0f) {
         SetDeathBits(moby, 0, 3);
         part_spawn_explosion_with_sparks(moby, moby + 0x10, -1, 1.0f, 13.0f);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     } else if (moby[0x95] != 3 && moby[0x95] != 4) {
         H(0x314) = weapon_select_aim_target(moby, I(0x210), 16.0f, 0.0f, 0, 0);
     }
@@ -255,7 +255,7 @@ typedef struct {
 extern void marker_draw_group(L06Obj *);
 extern L06ColorPair g_marker_color_pairs[];
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
 extern void moby_transform_joint_point(void *moby, int joint, void *out);
 extern void gfx_add_draw_callback_first(void *, void *);
@@ -276,7 +276,7 @@ void marker_update_pulse(L06Obj *self)
 
     angle = FastAddRotations(vars->angle, 0.20943954f);
     vars->angle = angle;
-    blend = math_fast_sin_or_cos_b(angle) * 0.5f + 0.5f;
+    blend = FastSin(angle) * 0.5f + 0.5f;
     vars->blend = blend;
     self->tint = FastTweenColor(colors.a, colors.b, blend);
     if (vars->stamp != g_game_l06_frame_counter) {
@@ -432,7 +432,7 @@ int follower_init_and_check_hits(unsigned char *moby)
         moby[0x30] = 0x80; *(short *)(moby + 0x32) = 0x80;
         path_l01_compute_segment_lengths(g_path_list[*(int *)(vars + 0x274)]);
         path_l01_compute_segment_lengths(g_path_list[*(int *)(vars + 0x270)]);
-        mem_clear(vars + 0x2B0, 0, 0x80);
+        FastMemSet(vars + 0x2B0, 0, 0x80);
     }
     *(int *)(vars + 0x258) = actor_choose_path_goal((char *)moby);
     *(float *)(moby + 0x2C) = *(float *)(*(char **)(moby + 0x24) + 0x24);

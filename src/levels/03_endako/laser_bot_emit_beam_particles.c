@@ -2,14 +2,14 @@
 typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vector;
 extern float fast_vec_dist(void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern int math_random_int_range(int, int);
 extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
 extern float math_random_float_range(float, float);
 extern void vec_random_direction(void *, float, float);
 extern void lerp_vector(void *, void *, void *, float);
-extern u8 *part_spawn_burst(void *, void *, int, int, int, int, float, float, float, float, float);
+extern u8 *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
 extern int math_random_int_below(int);
 extern u8 *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 extern int g_laser_beam_particle_loops __attribute__((sda));
@@ -35,7 +35,7 @@ void laser_bot_emit_beam_particles(u8 *entity, Vector *from, Vector *to, int ena
     qcopy(&test, from);
     test.f[3] = fast_vec_dist(from, to);
     if (test.f[3] > 1.0f) return;
-    if (math_fast_helper_a(&test, 32.0f) == -1) return;
+    if (fast_bsphere_check(&test, 32.0f) == -1) return;
     for (i=0; i<g_laser_beam_particle_loops; i++) {
         color = math_random_int_range(g_laser_beam_color_range, D_L03_001B1C58_1[1]);
         rotation = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
@@ -43,7 +43,7 @@ void laser_bot_emit_beam_particles(u8 *entity, Vector *from, Vector *to, int ena
         vec_random_direction(&velocity, 0.0f, 0.016666668f);
         velocity.f[2] += math_random_float_range(g_laser_beam_speed_range, D_L03_001B1C50_1[1]) * 0.016666668f;
         lerp_vector(&point, from, to, math_random_float_range(0, 1));
-        part_spawn_burst(&point, &velocity, color, g_laser_beam_particle_color >> 24,
+        part_spawn_cloud(&point, &velocity, color, g_laser_beam_particle_color >> 24,
                      g_laser_beam_particle_color & 0xFFFFFF, rotation, life, 500.0f, 1.0f, 0.0f, 1.0f);
     }
     if (enabled) {

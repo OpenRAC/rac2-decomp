@@ -1,9 +1,10 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/fading_effect.h"
 #include "vector_math.h"
 
-extern void vec_pack_direction(float *vector, s32 *out);
-extern void vec_decode_byte_color(void *out, void *packed);
+extern void vec_pack_to_word(float *vector, s32 *out);
+extern void vec_unpack_from_word(void *out, void *packed);
 extern u8 *g_particle_texture_table[];
 extern u8 *g_part_tex_trail;
 
@@ -42,11 +43,11 @@ Particle *part_spawn_trail(void *position, float *start_velocity, float *end_vel
         phases = (ThreePhase *)particle->data;
         phases->size_start = FloatToInt(start_velocity[3] * (PARTICLE_SIZE_ONE * 0.001f));
         phases->size_end = FloatToInt(end_velocity[3] * (PARTICLE_SIZE_ONE * 0.001f));
-        vec_pack_direction(start_velocity, &phases->velocity_start);
-        vec_pack_direction(end_velocity, &phases->velocity_end);
+        vec_pack_to_word(start_velocity, &phases->velocity_start);
+        vec_pack_to_word(end_velocity, &phases->velocity_end);
         /* Nothing reads these two results. */
-        vec_decode_byte_color(decoded_start, &phases->velocity_start);
-        vec_decode_byte_color(decoded_end, &phases->velocity_end);
+        vec_unpack_from_word(decoded_start, &phases->velocity_start);
+        vec_unpack_from_word(decoded_end, &phases->velocity_end);
         phases->color_start = start_color;
         phases->color_end = end_color;
         phases->in_frames = in_frames;

@@ -7,17 +7,17 @@ extern u8 *g_snivelak_target __attribute__((sda));
 extern int g_snivelak_divisor __attribute__((sda));
 extern u8 g_sound_state[];
 extern void SetMobyAndGroupsEnabled(u8 *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern u8 *CreateMoby(int);
 extern void moby_init_child_from_parent(u8 *, u8 *);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void snivelak_copy_position_pair_after_setup(u8 *);
 extern void moby_set_state(u8 *, u8, int);
 extern void anim_play_on_self_or_child(u8 *, int, int, float);
 extern void snivelak_clean_up_arena_mobys(u8 *);
-extern void *part_find_owned_effect_slot(void *, unsigned int, int);
+extern void *moby_get_hit(void *, unsigned int, int);
 extern float math_interpolate_between_limits(int, int, float, float);
 extern void gfx_start_color_fade_pal(int, char *);
 extern float moby_update_aim_target_strength_pal(u8 *, void *);
@@ -38,8 +38,8 @@ void UpdateSnivelakBossDamage_pal(u8 *moby)
     if (!moby[0x20]) {
         if (g_game_flag_table[0x83] == 2) {
             SetMobyAndGroupsEnabled(moby, 0);
-            moby_mark_spawned(g_moby_instance_table[0] + *(int *)(state + 0x174) * 256);
-            moby_mark_spawned(moby);
+            DeleteMoby(g_moby_instance_table[0] + *(int *)(state + 0x174) * 256);
+            DeleteMoby(moby);
             return;
         }
         if (!*(short *)(state + 0x24)) {
@@ -75,7 +75,7 @@ void UpdateSnivelakBossDamage_pal(u8 *moby)
         *(unsigned short *)(moby + 0x32) = 500;
         *(unsigned short *)(*(u8 **)(state + 0x1f0) + 0x32) = 500;
         *(unsigned short *)(moby + 0x34) |= 0x400;
-        mem_clear(speech, 0, 48);
+        FastMemSet(speech, 0, 48);
         *(int *)(state + 0x350) = 0;
         *(int *)(state + 0x354) = -1;
         snivelak_copy_position_pair_after_setup(moby);
@@ -87,10 +87,10 @@ void UpdateSnivelakBossDamage_pal(u8 *moby)
         } else SetMobyAndGroupsEnabled(moby, 0);
     }
     if (!moby[0x95] || moby[0x95] == 5) return;
-    damage = part_find_owned_effect_slot(moby, 0x10000, 0);
-    if (!damage) damage = part_find_owned_effect_slot(*(u8 **)(state + 0x1f0), 0x10000, 0);
-    if (!damage) damage = part_find_owned_effect_slot(*(u8 **)(state + 0x238), 0x10000, 0);
-    if (!damage) damage = part_find_owned_effect_slot(*(u8 **)(state + 0x23c), 0x10000, 0);
+    damage = moby_get_hit(moby, 0x10000, 0);
+    if (!damage) damage = moby_get_hit(*(u8 **)(state + 0x1f0), 0x10000, 0);
+    if (!damage) damage = moby_get_hit(*(u8 **)(state + 0x238), 0x10000, 0);
+    if (!damage) damage = moby_get_hit(*(u8 **)(state + 0x23c), 0x10000, 0);
     if (damage) {
         *(float *)(damage + 0x2c) *= math_interpolate_between_limits(0, 20, 0.5f, 1.5f);
         if (moby[0x95] == 3) *(float *)(damage + 0x2c) *= 0.333f;

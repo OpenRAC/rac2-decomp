@@ -105,9 +105,9 @@ extern void FastVecAdd(void *, void *, void *);
 
 extern f32 FastAddRotations(f32, f32);
 
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastCos(f32);
 
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 
 /* Updates the spinning angles of two groups of parts and works out the rotation values for each. */
 void spinning_part_update_angles(u8 *moby) {
@@ -120,9 +120,9 @@ void spinning_part_update_angles(u8 *moby) {
             *(f32 *)(partBlock + 0x40) = FastAddRotations(*(f32 *)(partBlock + 0x40), *(f32 *)(partBlock + 0x60));
             *(f32 *)(partBlock + 0x44) = FastAddRotations(*(f32 *)(partBlock + 0x44), *(f32 *)(partBlock + 0x64));
             *(f32 *)(partBlock + 0x48) = FastAddRotations(*(f32 *)(partBlock + 0x48), *(f32 *)(partBlock + 0x68));
-            *(f32 *)(partBlock + 0x20) = math_fast_sin_or_cos_a(*(f32 *)(partBlock + 0x40)) * *(f32 *)(partBlock + 0x80);
-            *(f32 *)(partBlock + 0x24) = math_fast_sin_or_cos_b(*(f32 *)(partBlock + 0x44)) * *(f32 *)(partBlock + 0x84);
-            *(f32 *)(partBlock + 0x28) = -math_fast_sin_or_cos_b(*(f32 *)(partBlock + 0x48)) * *(f32 *)(partBlock + 0x88);
+            *(f32 *)(partBlock + 0x20) = FastCos(*(f32 *)(partBlock + 0x40)) * *(f32 *)(partBlock + 0x80);
+            *(f32 *)(partBlock + 0x24) = FastSin(*(f32 *)(partBlock + 0x44)) * *(f32 *)(partBlock + 0x84);
+            *(f32 *)(partBlock + 0x28) = -FastSin(*(f32 *)(partBlock + 0x48)) * *(f32 *)(partBlock + 0x88);
             partBlock += 0x10;
         }
     }

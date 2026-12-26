@@ -8,7 +8,7 @@ typedef struct {
 } DispatchContext;
 typedef unsigned long DispatchFlags;
 typedef struct { u8 prefix[0x160]; float amount; int reserved164; int kind; int detail; } EffectTuning;
-extern EffectTuning g_hero_effect_state;
+extern EffectTuning g_camera_l02_state;
 #define EFFECT (&D_L02_001BA3C0)
 extern float g_chainblade_angle_step __attribute__((sda));
 extern float g_chainblade_landing_point[4];
@@ -23,7 +23,7 @@ extern HeroPositionView g_hero_state;
 extern void chainblade_handle_hits_pal(char *);
 extern float vec_distance_xy(void *, void *);
 extern float fast_vec_dist(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float moby_get_anim_value(char *);
 extern int flag_set_second_pending(u8 *);
 extern int flag_set_first_pending(u8 *);
@@ -86,7 +86,7 @@ void chainblade_update_pal(char *self)
     chainblade_handle_hits_pal(self);
     qcopy(target, P(0x30C)+0x10);
     distance=vec_distance_xy(self+0x10,target);
-    yaw=mat_fast_helper_a(target[0]-*(float *)(self+0x10),target[1]-*(float *)(self+0x14));
+    yaw=fast_arc_tan(target[0]-*(float *)(self+0x10),target[1]-*(float *)(self+0x14));
     frame=moby_get_anim_value(self);
     flags=*(u8 *)(self+0x95);
     switch (flags) {
@@ -124,7 +124,7 @@ void chainblade_update_pal(char *self)
             } else {
                 chainblade_step_follow_point_pal(self); *(Quadword *)position=*(Quadword *)(state+0x2D0);
                 chainblade_steer_toward_pal(self,(Quadword *)position,
-                    mat_fast_helper_a(target[0]-*(float *)(self+0x10),target[1]-*(float *)(self+0x14)),0.0f);
+                    fast_arc_tan(target[0]-*(float *)(self+0x10),target[1]-*(float *)(self+0x14)),0.0f);
             }
         }
         if (vec_distance_xy(self+0x10,arenaPosition)<18.0f) { H(0x32E)=0; SET_MODE(20,2); }
@@ -143,7 +143,7 @@ void chainblade_update_pal(char *self)
         }
         chainblade_step_follow_point_pal(self); *(Quadword *)position=*(Quadword *)(state+0x2D0);
         chainblade_steer_toward_pal(self,(Quadword *)position,
-            mat_fast_helper_a(g_hero_state.position[0]-*(float *)(self+0x10),g_hero_state.position[1]-*(float *)(self+0x14)),0.0f);
+            fast_arc_tan(g_hero_state.position[0]-*(float *)(self+0x10),g_hero_state.position[1]-*(float *)(self+0x14)),0.0f);
         if (fast_vec_dist(self+0x10,((WaypointView *)state)->waypoint)<0.5f) SET_MODE(4,1);
         break;
     case 4:

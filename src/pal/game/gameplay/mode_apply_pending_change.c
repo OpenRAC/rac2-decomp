@@ -27,7 +27,7 @@ extern void shop_reset_menu_camera_pal(void);
 extern void moby_show_all(void);
 extern void game_noop(void);
 extern void gfx_lighting_wrapper_pal(void);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern void request_set_setting_a_pal(int);
 extern int menu_get_mode(void);
 extern void menu_init_pause_state_pal(int);
@@ -105,7 +105,7 @@ L1_9:
     gfx_lighting_wrapper_pal();
     goto E1;
 L1_def:
-    math_trap_always();
+    raise_kernel_trap();
 L1_0:
 E1:
     request_set_setting_a_pal(10);
@@ -175,7 +175,7 @@ L2_9:
     gfx_lighting_init_wrapper_pal();
     goto E2;
 L2_def:
-    math_trap_always();
+    raise_kernel_trap();
 E2:
     if (hold == 0) {
         int state;
@@ -222,11 +222,11 @@ extern float FastDiffRots(float, float);
 extern void vec_clear_128(void *);
 extern float vec_distance_xy(void *, void *);
 extern float square_root(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern void vec_clamp_length(void *, float);
@@ -260,7 +260,7 @@ void moby_update_controller_velocity_pal(Self *self, Ctl *ctl, void *target, flo
                 scale = ctl->f28;
             angle_diff = target_heading;
             if (ctl->w80 != 0) {
-                target_heading = FastAddRotations(mat_fast_helper_a(ctl->f60 - self->pos[0], ctl->f64 - self->pos[1]), 3.14159f);
+                target_heading = FastAddRotations(fast_arc_tan(ctl->f60 - self->pos[0], ctl->f64 - self->pos[1]), 3.14159f);
                 angle_diff = fast_subtract_rotations(angle_diff, target_heading);
                 if (g_controller_velocity_limit < angle_diff)
                     angle_diff = g_controller_velocity_limit;
@@ -268,8 +268,8 @@ void moby_update_controller_velocity_pal(Self *self, Ctl *ctl, void *target, flo
                     angle_diff = -g_controller_velocity_limit;
                 angle_diff = FastAddRotations(angle_diff, target_heading);
             }
-            local[0] = math_fast_sin_or_cos_a(angle_diff) * scale;
-            local[1] = math_fast_sin_or_cos_b(angle_diff) * scale;
+            local[0] = FastCos(angle_diff) * scale;
+            local[1] = FastSin(angle_diff) * scale;
             local[2] = 0;
         }
     }
@@ -290,7 +290,7 @@ void moby_update_controller_velocity_pal(Self *self, Ctl *ctl, void *target, flo
         if (ctl->hC2 < 2) {
             if (self->pos[2] - ground_z < 0.15f) {
                 len2 = vec_length_xy(ctl->v50);
-                if (0.087266475f < mat_fast_helper_a(ctl->v50[2], len2)) {
+                if (0.087266475f < fast_arc_tan(ctl->v50[2], len2)) {
                     if (-FastVecDot(ctl->vel, ctl->v50) < ctl->vel[2])
                         ctl->vel[2] = -FastVecDot(ctl->vel, ctl->v50);
                 }

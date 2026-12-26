@@ -25,7 +25,7 @@ extern void func_32C700();
 extern void func_324560(char *a0);
 extern void arena_add_waiting_fighter(s32 a0, int a1);
 extern void func_323688(char *a0, char *a1);
-extern void mem_clear(char *a0, int a1, int a2);
+extern void FastMemSet(char *a0, int a1, int a2);
 typedef int TI128 __attribute__((mode(TI)));
 extern void security_robot_destroy_held_item(char *self, TI128 *pos);
 extern char *func_3224B0(int a0);
@@ -353,7 +353,7 @@ void security_robot_deactivate(char *object_arg)
         *(f32 *)(state + 0x2D4) = unit;
         *(f32 *)(state + 0x2D0) = unit;
         func_323688(object, state + 0x2B0);
-        mem_clear(state + 0x2B0, 0, 0x40);
+        FastMemSet(state + 0x2B0, 0, 0x40);
     }
 }
 
@@ -385,7 +385,7 @@ void security_robot_kill(char *object, int skip_fade, int reset_now)
     }
     if (*(u8 *)(state + 0x2B1) == 0) {
         rig = state + 0x2B0;
-        mem_clear(rig, 0, 0x40);
+        FastMemSet(rig, 0, 0x40);
         AttachManipulator(object, 3, rig);
         tiny = 1.0e-4f;
         *(u8 *)(state + 0x2B2) = 1;

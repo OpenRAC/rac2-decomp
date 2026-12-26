@@ -1,5 +1,6 @@
 /* KEPT: the qcopy options (config/cflags.txt) keep retail's 16-byte copies. */
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* Particle.data of PARTICLE_COLOR_RAMP. */
@@ -10,7 +11,7 @@ typedef struct {
     s32 max_alpha;
 } ColorRamp;
 
-extern u8 *g_velocity_particle_color; /* the picture */
+extern u8 *g_part_tex_l04_velocity;
 extern int func_001163B0(void); /* rand */
 
 /* Spawns a particle that flies with a velocity and fades out over its life. */
@@ -28,7 +29,7 @@ Particle *part_spawn_velocity_particle(void *position, void *velocity, int color
         particle->blend = PARTICLE_ADDS;
         *(float *)&particle->size = size; /* KEPT: the cast; without it the next store moves up */
         particle->shape = 0;
-        particle->texture = g_velocity_particle_color[0];
+        particle->texture = g_part_tex_l04_velocity[0];
         ramp->max_alpha = ((s8 *)&particle->color)[3];
         qcopy(ramp->velocity, velocity);
         ramp->timer = life;

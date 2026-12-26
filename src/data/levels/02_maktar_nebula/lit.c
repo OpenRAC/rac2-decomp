@@ -1,7 +1,7 @@
 /* Level 02: objects of its lit section, by address (tools/data_in_c.py). */
 #include "data.h"
 
-s32 g_spark_trail_param DATA_SECTION(D_L02_001A8D50) = {
+s32 g_spark_trail_texture DATA_SECTION(D_L02_001A8D50) = {
 #include "data_inc/D_L02_001A8D50.inc"
 };
 
@@ -29,7 +29,7 @@ f32 g_spark_position_range[1] DATA_SECTION(D_L02_001A8D78) = {
 #include "data_inc/D_L02_001A8D78.inc"
 };
 
-f32 g_spark_position_range_max DATA_SECTION(D_L02_001A8D7C) = {
+f32 g_spark_size_max DATA_SECTION(D_L02_001A8D7C) = {
 #include "data_inc/D_L02_001A8D7C.inc"
 };
 
@@ -385,7 +385,7 @@ f32 g_dust_pair_rise_max DATA_SECTION(D_L02_001B015C) = {
 #include "data_inc/D_L02_001B015C.inc"
 };
 
-f32 g_dust_pair_ground_param DATA_SECTION(D_L02_001B0160) = {
+f32 g_dust_pair_gravity DATA_SECTION(D_L02_001B0160) = {
 #include "data_inc/D_L02_001B0160.inc"
 };
 
@@ -2117,7 +2117,7 @@ f32 g_impact_particle_rise_max DATA_SECTION(D_L02_001B1FB4) = {
 #include "data_inc/D_L02_001B1FB4.inc"
 };
 
-f32 g_ground_effect_last_arg DATA_SECTION(D_L02_001B1FB8) = {
+f32 g_ground_effect_gravity DATA_SECTION(D_L02_001B1FB8) = {
 #include "data_inc/D_L02_001B1FB8.inc"
 };
 

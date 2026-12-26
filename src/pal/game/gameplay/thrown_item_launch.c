@@ -43,7 +43,7 @@ extern float math_random_float_range(float min, float max);
 extern void FastVecAdd(void *out, void *a, void *b);
 extern void vec_scale_to_length(void *out, void *vector, float scale);
 extern void FastVecScale(void *out, void *vector, float scale);
-extern void vec_fast_normalize(void *out, void *vector, void *normal);
+extern void reflect_vector(void *out, void *vector, void *normal);
 extern char *moby_get_private_value_2(Moby *moby);
 extern int CollLine(void *start, void *end, int, void *moby, int);
 
@@ -104,7 +104,7 @@ void thrown_item_launch_pal(float *position, Moby *self, float *velocity)
         qcopy(self->position, g_collision_hit.point);
         vec_scale_to_length(offset, g_collision_hit.normal, 0.0038800002f);
         FastVecAdd(self->position, self->position, offset);
-        vec_fast_normalize(vars->velocity, vars->velocity, g_collision_hit.normal);
+        reflect_vector(vars->velocity, vars->velocity, g_collision_hit.normal);
         FastVecScale(vars->velocity, vars->velocity, 0.6f);
     }
 }

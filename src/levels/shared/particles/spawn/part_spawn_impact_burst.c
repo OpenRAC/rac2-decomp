@@ -1,4 +1,5 @@
 #include "structs/camera_view.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -29,8 +30,8 @@ extern EffectTemplate g_particle_packet_template;
 extern unsigned char g_item_slot_to_record[];
 extern WeaponRecord g_weapon_l00_table[];
 extern char g_camera_l00_position[];
-extern CameraShake g_scalar_transition_state; /* the camera */
-extern u8 *g_effect_definitions[PARTICLE_FIREWORK + 1]; /* the pictures of each PARTICLE_* type */
+extern CameraShake g_camera_l00_state;
+extern u8 *g_part_tex_l00_by_type[PARTICLE_FIREWORK + 1]; /* the pictures of each PARTICLE_* type */
 
 extern Moby *part_spawn_spinning_debris(void *position, void *velocity, int life, int mode, int flag);
 extern float coll_get_ground_height_at_position(void *position, void *unk_vector);
@@ -45,7 +46,7 @@ extern int math_lerp_int_fraction(int from, int to, float amount);
 extern Particle *part_spawn_spark(void *position, void *velocity, int color, int end_color, float size, int life,
                                   int has_trail, int texture, int blend, int position_w);
 extern Moby *moby_spawn_template_effect(void *effect_template, void *position, int value, void *origin);
-extern void moby_mark_spawned(void *moby);
+extern void DeleteMoby(void *moby);
 
 /* Ends a shot with a big impact: debris, bubbles, a splash, a sound, a flash of light and a camera shake that is
    stronger nearby. It also makes the caller's velocity twice as long for an upgraded weapon. */
@@ -164,8 +165,8 @@ void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
                     radius = math_random_float_range(0.0f, 0.35f);
                     half = 0.5f;
                     angle = math_random_angle();
-                    point.f[0] = math_fast_sin_or_cos_a(angle) * radius;
-                    point.f[1] = math_fast_sin_or_cos_b(angle) * radius;
+                    point.f[0] = FastCos(angle) * radius;
+                    point.f[1] = FastSin(angle) * radius;
                     point.f[2] = 0.0f;
                     FastVecAdd(&point, &point, drop_moby->position);
                     /* Slower further from the middle. */
@@ -208,13 +209,13 @@ void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
                     size = math_random_float_range(0.15f * PARTICLE_SIZE_ONE, 0.25f * PARTICLE_SIZE_ONE);
                     part_spawn_spark(&drift, &point, color, end_color, size,
                                      math_random_int_range(life_min, life_max), has_trail,
-                                     *g_effect_definitions[PARTICLE_FIREWORK], blend, position_w);
+                                     *g_part_tex_l00_by_type[PARTICLE_FIREWORK], blend, position_w);
                 }
             }
         }
     }
     {
-        CameraShake *camera = &g_scalar_transition_state;
+        CameraShake *camera = &g_camera_l00_state;
 
         if (distance < 20.0f) {
             camera->shake = 0.4f - distance * 0.0175f;
@@ -222,8 +223,8 @@ void part_l00_spawn_impact_burst(Moby *moby, Vector4 *velocity, Vector4 *normal)
             camera->shake = 0.050000012f; /* KEPT: the next float above 0.05f */
         }
     }
-    g_scalar_transition_state.shake_duration = 25;
-    g_scalar_transition_state.shake_timer = 0;
+    g_camera_l00_state.shake_duration = 25;
+    g_camera_l00_state.shake_timer = 0;
     moby_spawn_template_effect(&flash, moby->position, 0, 0);
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }

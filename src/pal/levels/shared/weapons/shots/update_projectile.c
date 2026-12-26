@@ -6,12 +6,12 @@ extern void FastVecAdd(void *a, void *b, void *c);
 
 extern int snd_play_from_class_bank(int, int, char *, int);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Same shape as func_L05_004260B8, on its own data slot and with its own tail. */
 /* Turns the object towards the global target and clamps its aim cone; a target within
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int GetCollHitMaterial(void);
 extern void FastVecSub(void *, void *, void *);
@@ -26,7 +26,7 @@ extern char *part_spawn_trailing_spark(void *, void *, int, int, int, int, float
 extern float g_projectile_hit_radius_alt __attribute__((sda));
 extern float g_projectile_hit_radius_normal __attribute__((sda));
 extern char g_projectile_pos_scratch[], g_collision_l05_result[];
-extern u8 *g_particle_params_table[] NOT_SDA;
+extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 
 typedef struct { char pad[0x18]; char *hit; int count; int point[4]; } Collision;
 
@@ -38,7 +38,7 @@ static __inline__ void ShotEndFlight(char *object, char *state)
             moby_spawn_large_explosion_pal(object + 0x10, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
         space_explosion_allocate_slot(object + 0x10, 0, 0);
     }
-    moby_mark_spawned(object);
+    DeleteMoby(object);
 }
 
 /* Per-frame update of a shot: moves it, removes it when it leaves the 2..1021 world box or expires
@@ -65,8 +65,8 @@ void UpdateProjectile_pal(char *object)
     *(float *)(object + 0x2C) += 0.07f;
     if (*(float *)(object + 0x2C) > *(float *)(*(char **)(object + 0x24) + 0x24))
         *(float *)(object + 0x2C) = *(float *)(*(char **)(object + 0x24) + 0x24);
-    if (math_fast_float_d(state + 0x18)) {
-        moby_mark_spawned(object);
+    if (fast_dec_word_timer(state + 0x18)) {
+        DeleteMoby(object);
         return;
     }
     x = *(float *)(object + 0x10);
@@ -74,10 +74,10 @@ void UpdateProjectile_pal(char *object)
     if (x < value || x > 1021.0f
         || *(float *)(object + 0x14) < value || *(float *)(object + 0x14) > 1021.0f
         || *(float *)(object + 0x18) < value || *(float *)(object + 0x18) > 1021.0f) {
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
-    if (math_fast_float_d(state + 0x28)) {
+    if (fast_dec_word_timer(state + 0x28)) {
         hit = 0;
         radius = *(int *)(state + 0x24) ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal;
         if (coll_test_point(object + 0x10, 16, *(void **)(state + 0x20), radius)) {
@@ -125,15 +125,15 @@ void UpdateProjectile_pal(char *object)
         if (*(int *)(state + 0x24)) {
             particle = part_spawn_trailing_spark(pos, random, 0x4FFF0040, 0x1FFF0040, 8, 1, 30000.0f);
             if (particle)
-                particle[2] = g_particle_params_table[97][7];
+                particle[2] = g_part_tex_l05_by_type[97][7];
             particle = part_spawn_trailing_spark(pos, random, 0x4FFF2040, 0x1FFF2040, 8, 1, 15000.0f);
         } else {
             particle = part_spawn_trailing_spark(pos, random, 0x4F00FF20, 0x1F00FF20, 8, 1, 30000.0f);
             if (particle)
-                particle[2] = g_particle_params_table[97][7];
+                particle[2] = g_part_tex_l05_by_type[97][7];
             particle = part_spawn_trailing_spark(pos, random, 0x4F20FF20, 0x1F20FF20, 8, 1, 15000.0f);
         }
         if (particle)
-            particle[2] = g_particle_params_table[97][7];
+            particle[2] = g_part_tex_l05_by_type[97][7];
     }
 }

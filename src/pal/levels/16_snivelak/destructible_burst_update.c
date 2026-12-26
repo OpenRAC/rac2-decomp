@@ -7,13 +7,13 @@ extern char g_destructible_burst_params_a[8] __attribute__((sda));
 extern s32 g_destructible_burst_group_bit __attribute__((sda));
 typedef struct { f32 x, y, z, w; } BurstPoint;
 extern BurstPoint g_destructible_burst_points[];
-extern s32 math_fast_float_d(char *);
+extern s32 fast_dec_word_timer(char *);
 extern void moby_set_state(char *, s32, s32);
-extern void *part_find_owned_effect_slot(char *, u32, s32);
+extern void *moby_get_hit(char *, u32, s32);
 extern void part_explode_object_into_pieces_pal(char *, char *, char *, char *, s32, s32, s32, s32, s32, s32, s32);
 extern void vec_local_offset_to_world(char *, char *, f32, f32, f32);
 extern char *SpawnExplosion_pal(char *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 /* Alternates its hit color, then emits the three configured destruction bursts. */
 void destructible_burst_update_pal(char *moby) {
@@ -26,13 +26,13 @@ void destructible_burst_update_pal(char *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (math_fast_float_d(state + 4)) {
+        if (fast_dec_word_timer(state + 4)) {
             if (*(u32 *)(moby + 0x78) & 1)
                 *(u32 *)(moby + 0x78) = 0x7F60800E;
             else *(u32 *)(moby + 0x78) = 0x7F4C6C01;
             *(s32 *)(state + 4) = 2;
         }
-        if (part_find_owned_effect_slot(moby, 0x04010000, 0) && *(s32 *)state == 0)
+        if (moby_get_hit(moby, 0x04010000, 0) && *(s32 *)state == 0)
             moby_set_state(moby, 2, -1);
         *(u8 *)(moby + 0xA8) = 255;
         break;
@@ -45,7 +45,7 @@ void destructible_burst_update_pal(char *moby) {
         if (g_destructible_burst_group_bit >= 0) {
             *(u16 *)(moby + 0x7C) = (1 << g_destructible_burst_group_bit) | 0x8000;
             moby_set_state(moby, 3, -1);
-        } else moby_mark_spawned(moby);
+        } else DeleteMoby(moby);
         break;
     }
 }

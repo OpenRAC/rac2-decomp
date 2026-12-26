@@ -467,7 +467,7 @@ void actor_pick_watched_message(char *moby) {
         arena_start_announcer_message(moby, msg);
 }
 
-extern s32 g_game_mode __attribute__((nosda));
+extern s32 g_hero_current_state __attribute__((nosda));
 extern u8 g_game_flag_table[];
 extern u8 g_item_slot_to_record[];
 
@@ -501,7 +501,7 @@ void menu_select_next_usable(char *moby) {
     s32 i;
     Record *record;
 
-    if (g_game_mode != 0x6F)
+    if (g_hero_current_state != 0x6F)
         hero_l00_set_move_state(0x6F, 1);
     if (PadPressedWithin(0x40, 0x3C, 0) != 0) {
         moby_set_state(moby, 7, -1);
@@ -538,7 +538,7 @@ extern float g_actor_message_hero_scale __attribute__((sda));
 extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
 extern char g_music_state[];
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 
 /* Picks an idle message for the object. Nothing happens while the message system at D_001A63A8
    is busy (+0x68 set, +0x24 not -1) or while the countdown at +0xE4 of the state runs. A float
@@ -599,7 +599,7 @@ void actor_pick_idle_message(char *moby, s32 countStep, float floatStep, float t
         *(s32 *)(state + 0xEC) = 0;
         *(s32 *)(state + 0xE8) = 0;
     }
-    if (math_fast_float_d(state + 0x100) != 0) {
+    if (fast_dec_word_timer(state + 0x100) != 0) {
         *(s32 *)(state + 0xEC) = 0;
         *(s32 *)(state + 0x100) = 300;
         *(s32 *)(state + 0xE8) = 0;

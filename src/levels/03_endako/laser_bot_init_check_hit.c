@@ -8,7 +8,7 @@ extern void snd_stop_voice(int);
 extern void moby_set_state(void *,int,int);
 extern void anim_start_immediate(void *,int,int);
 extern int FloatToInt(float);
-extern void *part_find_owned_effect_slot(void *,u32,int);
+extern void *moby_get_hit(void *,u32,int);
 extern int moby_apply_damage_to_object(void *,void *,int);
 extern void matrix_mul_vec3(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
@@ -19,7 +19,7 @@ extern int snd_play_from_global_bank(int,int,void *);
 extern void value_set_entry_by_index(int,int);
 extern int PlayMobySound(int,int,void *);
 extern void SetDeathBits(void *,int,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *);
 extern u8 *g_path_l03_entry_table[] NOT_SDA;
@@ -27,7 +27,7 @@ extern float g_robot_speed_scale __attribute__((sda));
 extern float g_robot_turn_scale __attribute__((sda));
 extern float g_laser_bot_damage_scale __attribute__((sda));
 extern float g_laser_bot_beam_point[4] SDATA(D_L03_001B1C30) __attribute__((sda));
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 extern int g_bot_hit_count[] NOT_SDA __attribute__((sda));
 extern int D_L03_001A9044_gp SDATA(D_L03_001A9044) __attribute__((sda));
 extern int g_bot_hit_flag[] __attribute__((sda));
@@ -110,7 +110,7 @@ void laser_bot_init_check_hit(u8 *entity) {
                     snd_stop_voice(st->f340);
                     st->f340=-1;
                 }
-                moby_mark_spawned(entity);
+                DeleteMoby(entity);
                 return;
             }
             qcopy(entity+0x10,g_path_l03_entry_table[pathIndex]+16);
@@ -153,7 +153,7 @@ void laser_bot_init_check_hit(u8 *entity) {
         *(float *)(entity+0x2C)=*(float *)(*(u8 **)(entity+0x24)+0x24)*g_laser_bot_damage_scale;
         st->f290=0;
     }
-    hit=part_find_owned_effect_slot(entity,0x10000,0);
+    hit=moby_get_hit(entity,0x10000,0);
     if(hit && *(u8 **)((u8 *)hit+0x20)) {
         u8 *other=*(u8 **)((u8 *)hit+0x20);
         if(*(s16 *)(other+0xAA)==MOBY_CLASS_MEGACORP_LASER_BOT && *(float *)(other+0x18)<*(float *)(entity+0x18)+2) entity[0xA8]=0xFF;
@@ -164,7 +164,7 @@ void laser_bot_init_check_hit(u8 *entity) {
         SpawnExplosion(point,0,25,20,20,20,45,0,0.5f,20.0f,1,0,0,0);
         vec_scale_to_length(velocity,st->fE0,0.06666667f);
         part_spawn_masked_debris(entity,31,velocity,3,6,3,6,255);
-        if(g_game_mode==49) {
+        if(g_hero_current_state==49) {
             D_L03_001A9044_gp=g_bot_hit_count[0]+1;
             if(D_L03_001A9044_gp>=10 && !g_item_enabled_flags[0x1C]) {
                 g_item_enabled_flags[0x1C]=1;
@@ -179,7 +179,7 @@ void laser_bot_init_check_hit(u8 *entity) {
             snd_stop_voice(st->f340);
             st->f340=-1;
         }
-        moby_mark_spawned(entity);
+        DeleteMoby(entity);
         return;
     }
     if(entity[0x31] && fast_vec_dist(entity+0x10,g_camera_pose_buffer)<24) {

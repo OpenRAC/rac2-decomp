@@ -10,7 +10,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern float math_random_signed_float_range(float, float);
 extern int math_random_int_below(int);
 extern void *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
-extern char g_effect_definitions[];
+extern char g_part_tex_l00_by_type[];
 extern char g_default_vector[] __attribute__((sda));
 #include "common.h"
 
@@ -38,7 +38,7 @@ void part_spawn_line_at_moby_pal(char *moby) {
     FastVecScale(c, moby + 0xE0, 0.15f);
     FastVecAdd(a, a, c);
     FastVecScale(c, moby + 0xE0, -0.033333335f);
-    definitions = g_effect_definitions;
+    definitions = g_part_tex_l00_by_type;
     for (i = 8; i >= 0; i--) {
         d[0] = a[0] + math_random_signed_float_range(0.0f, 0.1f);
         d[1] = a[1] + math_random_signed_float_range(0.0f, 0.1f);

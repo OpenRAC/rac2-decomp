@@ -38,7 +38,7 @@ extern float g_snivelak_angle_limit __attribute__((sda));
 
 extern float g_snivelak_angle_rate __attribute__((sda));
 
-extern char g_scene_origin_transform[];
+extern char g_camera_l16_position[];
 
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 
@@ -52,7 +52,7 @@ extern void math_update_wrapped_angle_offset(void *, void *, void *, float, floa
 
 extern void gfx_update_color_fade(void *, void *);
 
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 
 extern s32 FastDecTimer(void *);
 
@@ -60,7 +60,7 @@ extern float moby_update_aim_target_strength(void *, void *);
 
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 extern void SetDeathBits(void *, s32, s32);
 
@@ -87,7 +87,7 @@ extern void STUB_printf(void *);
 
 extern s32 snd_resume_music_stream(void);
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern void snd_play_unplayed_voice_line(void *, s32, s32);
 
@@ -134,7 +134,7 @@ void snivelak_play_voice_cues(u8 *moby)
         STUB_printf(g_str_snivelak_voice_debug_b);
         snd_resume_music_stream();
     }
-    math_fast_float_d(vars + 0x350);
+    fast_dec_word_timer(vars + 0x350);
 }
 
 /* func_L16_00413EC8 is defined in L16_00403900.c (this unit has no $gp access for it). */
@@ -220,7 +220,7 @@ s32 snivelak_boss_update(u8 *moby)
         *(u8 *)(vars + 0x4A) = FloatToInt(32.0f);
     }
     if (*(u8 *)(moby + 0x31) != 0) {
-        if (fast_vec_dist(moby + 0x10, g_scene_origin_transform) < 24.0f) {
+        if (fast_vec_dist(moby + 0x10, g_camera_l16_position) < 24.0f) {
             moby_update_ground_check(moby);
             *(u8 *)(moby + 0x6F) = 0x16;
         }
@@ -228,7 +228,7 @@ s32 snivelak_boss_update(u8 *moby)
     math_update_wrapped_angle_offset(moby, vars + 0x284, vars + 0x278, g_snivelak_angle_limit,
                   g_snivelak_angle_rate * 0.00029088825f, -1.0f);
     gfx_update_color_fade(moby, vars + 0x140);
-    hit = part_find_owned_effect_slot(moby, 0x10000, 0);
+    hit = moby_get_hit(moby, 0x10000, 0);
     if (FastDecTimer(vars + 0x26) == 0)
         hit = 0;
     if (hit != 0) {
@@ -249,7 +249,7 @@ s32 snivelak_boss_update(u8 *moby)
         moby_set_state(moby, 9, 3);
     }
     if (*(u8 *)(vars + 0x2E) == 2) {
-        moby_mark_spawned(*(u8 **)(vars + 0x274));
+        DeleteMoby(*(u8 **)(vars + 0x274));
         SetDeathBits(moby, 0, 3);
         return 1;
     }
@@ -279,14 +279,14 @@ extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern char *SpawnEA7Moby(void *, void *, void *, s32, float);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float g_snivelak_shot_speed __attribute__((sda));
 extern u8 g_snivelak_shot_origin[] __attribute__((nosda));
 extern void FastVecScale(void *, void *, float);
 extern void moby_transform_joint_to_world(void *, s32, void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float FastAddRotations(float, float);
 extern void moby_update_eased_node(void *, void *, s32, float, float);
@@ -335,7 +335,7 @@ void turret_l16_aim_at_hero(u8 *moby)
     float value;
     float scale;
     state = *(u8 **)(moby + 0x68);
-    math_fast_float_d(state + 0x238);
+    fast_dec_word_timer(state + 0x238);
     FastDecTimer(state + 0x23C);
     if (*(u16 *)(moby + 0x96) < 0xFFFF) ++*(u16 *)(moby + 0x96);
     moby_transform_joint_to_world(moby, 0, partPos);
@@ -346,10 +346,10 @@ void turret_l16_aim_at_hero(u8 *moby)
         target[2] = 0.0f;
         FastVecAdd(target, target, aimPoint);
         FastVecSub(partPos, target, partPos);
-        *(float *)(state + 0x2B8) = fast_subtract_rotations(mat_fast_helper_a(partPos[0], partPos[1]), *(float *)(moby + 0xF8));
+        *(float *)(state + 0x2B8) = fast_subtract_rotations(fast_arc_tan(partPos[0], partPos[1]), *(float *)(moby + 0xF8));
         moby_transform_joint_to_world(moby, 1, partPos);
         FastVecSub(partPos, target, partPos);
-        value = fast_subtract_rotations(-mat_fast_helper_a(vec_length_xy(partPos), partPos[2]), *(float *)(moby + 0xF4));
+        value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(partPos), partPos[2]), *(float *)(moby + 0xF4));
         if (value > 0.523598849773407f) value = 0.523598849773407f;
         else if (value < -0.523598849773407f) value = -0.523598849773407f;
         *(float *)(state + 0x334) = value;

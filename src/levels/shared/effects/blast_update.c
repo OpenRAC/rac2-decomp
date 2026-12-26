@@ -7,7 +7,7 @@ extern unsigned char g_item_slot_to_record[];
 typedef struct { char pad[0x2290]; char *target; } Hero4BF0;
 extern Hero4BF0 g_hero_state;
 typedef struct { char pad[0x160]; float amount; int unused, timer, state; } Camera4BF0;
-extern Camera4BF0 g_scalar_transition_state;
+extern Camera4BF0 g_camera_l00_state;
 extern char *g_blast_alloc_base __attribute__((sda));
 extern char *g_blast_l00_pool_2;
 extern int *g_blast_l00_ripple_particles_2[] MACRO_ADDR;
@@ -20,12 +20,12 @@ extern void vec_transform_or_copy(void *,void *);
 extern int AcquireEntitySlot(void *,int,void *);
 extern char *level_get_slot_body(short,int);
 extern int mem_align_up_sixteen(int);
-extern void cam_compute_view_direction(void *,void *,int);
+extern void gravity_get_up_direction(void *,void *,int);
 extern void FastVecAdd(void *,void *,void *);
 extern void part_spawn_explosion_with_sparks(void *,void *,int,float,float);
 extern void part_spawn_trail_record(void *,int,void *,void *,float);
 extern void blast_spawn_burst_particles(void *,void *);
-extern int math_fast_helper_a(void *,float);
+extern int fast_bsphere_check(void *,float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern int coll_process_hit(void *,int,void *,int,float);
@@ -35,9 +35,9 @@ extern void vec_scale_to_length(void *,void *,float);
 extern void make_hit_descriptor(float,void *,void *,int,void *);
 extern void QueueMobyImpact(void *,void *);
 extern int StartAttachedEffect(void *,int,int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void effect_clear_records_and_flag(void);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void effect_update_owner_records(void *);
 extern void ref_L00_003EEE90_00(void (*)(void *),void *);
 extern void blast_run_effect_frame(void *);
@@ -81,10 +81,10 @@ void blast_l00_update(char *object)
         blast_spawn_burst_particles(object,object+0x10);
         qcopy(query,center);
         query[3]=2.0f;
-        if(math_fast_helper_a(query,100.0f)!=-1) {
-            g_scalar_transition_state.amount=0.45f;
-            g_scalar_transition_state.timer=40;
-            g_scalar_transition_state.state=0;
+        if(fast_bsphere_check(query,100.0f)!=-1) {
+            g_camera_l00_state.amount=0.45f;
+            g_camera_l00_state.timer=40;
+            g_camera_l00_state.state=0;
         }
     }
     case 1: {
@@ -111,7 +111,7 @@ void blast_l00_update(char *object)
                 StartAttachedEffect(g_area_hit_targets[i],42,*(int *)(object+0xB8));
             }
         }
-        if(math_fast_float_d(timer)) {
+        if(fast_dec_word_timer(timer)) {
             *(unsigned char *)(object+0x20)=2;
             data->timer=40;
         }
@@ -120,7 +120,7 @@ void blast_l00_update(char *object)
     case 2:
         data->phase+=data->rate;
         scale=IntToFloat(data->timer)*0.025f;
-        if(math_fast_float_d(&data->timer)) {
+        if(fast_dec_word_timer(&data->timer)) {
             if(data->alpha) --data->alpha;
             else { data->alpha=0; *(unsigned char *)(object+0x20)=6; }
         } else data->alpha=FloatToInt(IntToFloat(127)*scale);
@@ -130,7 +130,7 @@ void blast_l00_update(char *object)
         if(!*(int *)(D_L00_001B2BB4_1+0x38)) {
 destroy:
             effect_clear_records_and_flag();
-            moby_mark_spawned(object); return;
+            DeleteMoby(object); return;
         }
         break;
     }

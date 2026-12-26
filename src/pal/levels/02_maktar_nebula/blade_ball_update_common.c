@@ -11,7 +11,7 @@ extern void moby_update_ground_check(u8 *);
 extern s32 snd_is_voice_playing_for_owner(s32, s32);
 extern s32 PlayMobySound(s32, s32, char *);
 extern void snd_stop_voice(s32);
-extern void *part_find_owned_effect_slot(void *, u32, s32);
+extern void *moby_get_hit(void *, u32, s32);
 extern float moby_update_aim_target_strength_pal(u8 *, u8 *);
 extern void vec_scale_to_length(float *, float *, float);
 extern void vec_random_direction(float *, float, float);
@@ -81,7 +81,7 @@ void blade_ball_update_common_pal(u8 *object)
         }
         *(s32 *)(state + 0x19C) = -1;
     }
-    contact = part_find_owned_effect_slot(object, 0x10000, 0);
+    contact = moby_get_hit(object, 0x10000, 0);
     if (contact && *(u8 **)(contact + 0x20)) {
         s16 kind = *(s16 *)(*(u8 **)(contact + 0x20) + 0xAA);
         if (kind == 0xA03)

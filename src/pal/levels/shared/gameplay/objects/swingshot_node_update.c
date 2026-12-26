@@ -17,7 +17,7 @@ extern float g_swingshot_particle_size __attribute__((sda));
 extern float g_swingshot_offset_scale __attribute__((sda));
 extern void set_moby_color(void *, int, int, int);
 extern void global_record_reset(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(void *, float, float, float, float, void *, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -58,7 +58,7 @@ void swingshot_l03_node_update_pal(unsigned char *object) {
     case 1:
         if (*(short *)(object + 0xAA) == 0x323 /* moby class 803 */) {
             angle_pointer = (float *)(object + 0xF8);
-            angle = mat_fast_helper_a(((SwitchPlayer *)g_hero_l03_state_block)->x - *(float *)(object + 0x10),
+            angle = fast_arc_tan(((SwitchPlayer *)g_hero_l03_state_block)->x - *(float *)(object + 0x10),
                                   ((SwitchPlayer *)g_hero_l03_state_block)->y - *(float *)(object + 0x14));
             math_approach_target_with_direction_mode(angle_pointer, angle, 0.0025132746f, 0.0025132746f, 0.25132746f, state + 0x38, 0);
             frame = g_frame_l03_counter[0];

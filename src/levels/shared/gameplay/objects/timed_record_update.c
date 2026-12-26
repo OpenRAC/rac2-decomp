@@ -9,9 +9,9 @@ extern void FastVecAdd(char *out, char *first, char *second);
 
 extern void projectile_check_hit_explode(char *a0, char *a1);
 
-extern int math_fast_float_d(char *a0);
+extern int fast_dec_word_timer(char *a0);
 
-extern void moby_mark_spawned(char *a0);
+extern void DeleteMoby(char *a0);
 
 extern void gfx_add_draw_callback_third(void (*callback)(char *), char *object);
 
@@ -34,12 +34,12 @@ void timed_record_update(char *a0)
         qcopy(local, p);
         FastVecAdd(p, handle, p);
         projectile_check_hit_explode(a0, local);
-        if (math_fast_float_d(handle + 0x10) != 0)
+        if (fast_dec_word_timer(handle + 0x10) != 0)
             *(unsigned char *)(a0 + 0x20) = 2;
         break;
     }
     case 2:
-        moby_mark_spawned(a0);
+        DeleteMoby(a0);
         return;
     default:
         break;

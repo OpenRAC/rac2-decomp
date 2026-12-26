@@ -9,9 +9,9 @@ extern float coll_probe_ground_height_below(char *, int, float);
 extern float math_move_angle_toward_target(float, float, float);
 extern void StepAngleTowardTarget(float *, int, float, float);
 extern int FastDecTimer(char *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(char *, char *);
 typedef struct {
     char reserved_000[0x80];
@@ -41,14 +41,14 @@ void enemy_update_wander_heading_pal(char *enemy, char *wander, char *context)
     *(Quadword *)target = *(Quadword *)pos;
     dist = *(float *)(context + 0x28);
     *(float *)(context + 0x28) = *(float *)(wander + 0x14);
-    target[0] = target[0] + math_fast_sin_or_cos_a(*(float *)(enemy + 0xF8)) * 2.0f;
-    target[1] = target[1] + math_fast_sin_or_cos_b(*(float *)(enemy + 0xF8)) * 2.0f;
+    target[0] = target[0] + FastCos(*(float *)(enemy + 0xF8)) * 2.0f;
+    target[1] = target[1] + FastSin(*(float *)(enemy + 0xF8)) * 2.0f;
     *(float *)(context + 0x28) = dist;
     blocked = moby_l01_turn_toward_target_pal(enemy, target);
     *(float *)(enemy + 0x18) = coll_probe_ground_height_below(pos, 0, 0.5f);
     dist = vec_distance_xy(pos, wander);
     if (blocked != 0 || *(float *)(wander + 0x1C) < dist) {
-        *(float *)(wander + 0x24) = mat_fast_helper_a(*(float *)(wander + 0x0) - *(float *)(enemy + 0x10),
+        *(float *)(wander + 0x24) = fast_arc_tan(*(float *)(wander + 0x0) - *(float *)(enemy + 0x10),
                                               *(float *)(wander + 0x4) - *(float *)(enemy + 0x14));
         *(short *)(wander + 0x2A) = math_random_int_range(25, 75);
         *(short *)(wander + 0x28) = 1;
@@ -60,7 +60,7 @@ void enemy_update_wander_heading_pal(char *enemy, char *wander, char *context)
         if (dist < limit) {
             dist = dist / limit;
             *(float *)(wander + 0x24) = math_move_angle_toward_target(*(float *)(wander + 0x24),
-                    mat_fast_helper_a(*(float *)(enemy + 0x10) - g_hero_state.pos[0],
+                    fast_arc_tan(*(float *)(enemy + 0x10) - g_hero_state.pos[0],
                                   *(float *)(enemy + 0x14) - g_hero_state.pos[1]), dist);
         }
     }

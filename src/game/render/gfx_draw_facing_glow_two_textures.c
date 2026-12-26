@@ -14,7 +14,7 @@ typedef struct {
 extern CameraPrefix g_active_camera;
 extern void gfx_init_large_quad_packet(char *);
 extern u64 GetEffectTextureDescriptor(int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(const void *, const void *);
 extern float math_random_angle(void);
 extern void euler_to_matrix(void *, const void *);
@@ -58,8 +58,8 @@ void gfx_draw_facing_glow_two_textures(char *unused, char *pos, float scale, int
     packet.color[1] = (u32)first + 0x30000000u;
     packet.color[0] = (u32)first + 0x30000000u;
     euler[3] = 0.0f;
-    euler[2] = mat_fast_helper_a(dx, dy);
-    euler[1] = -mat_fast_helper_a(vec_distance_xy(pos, g_active_camera.position),
+    euler[2] = fast_arc_tan(dx, dy);
+    euler[1] = -fast_arc_tan(vec_distance_xy(pos, g_active_camera.position),
                               g_active_camera.position[2] - *(float *)(pos + 8));
     euler[0] = math_random_angle();
     euler_to_matrix(matrix, euler);

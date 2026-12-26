@@ -10,7 +10,7 @@ extern int g_current_race_index MACRO_ADDR;
 extern u8 *g_moby_l04_pool MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern char ref_L04_00402D90_00[];     /* an absolute symbol: 4 in level 04 */
-extern int vec_fast_helper_a(u8 *);
+extern int fast_dec_byte_timer(u8 *);
 extern void FastVecSub(void *, void *, void *);
 extern float func_L00_002EE290(void *);
 extern float IntToFloat(int);
@@ -129,7 +129,7 @@ void UpdateRacerRouteChoice(u8 *self)
             JOIN_ROUTE(route);
         }
     }
-    if (vec_fast_helper_a(s + 0xA1) != 0 && I(s, 0x240) == 0 && P(s, 0x110) == g_route_path_table[I(s, 0x54)]
+    if (fast_dec_byte_timer(s + 0xA1) != 0 && I(s, 0x240) == 0 && P(s, 0x110) == g_route_path_table[I(s, 0x54)]
         && i) {
         for (i = 0; i < 5; i++) {
             int id = ((int *)(s + 0x58))[i];

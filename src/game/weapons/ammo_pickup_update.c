@@ -28,7 +28,7 @@ extern s32 g_ammo_pickup_time[] __attribute__((sda));
  * Both declarations bind to the same word in each program.
  */
 extern s32 D_001B24A8_gp SDATA(D_001B24A8);
-extern s32 math_fast_float_d(s32 *);
+extern s32 fast_dec_word_timer(s32 *);
 extern u32 stub_empty_7(s32, s32);
 extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
 extern f32 ApproachValue(f32 *, f32, f32);
@@ -37,13 +37,13 @@ extern void FastVecSub(void *, void *, void *);
 extern void vec_clear_128(void *);
 extern void vec_scale_to_length(void *, void *, f32);
 extern void value_forward_three_args(s32, s32, s32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern f32 FastVecLength(void *);
 extern f32 math_fabs(f32);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 func_002A0558(void *, void *);
 extern f32 fast_vec_dist(void *, void *);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastCos(f32);
 extern s32 coll_test_point(void *, s32, s32, f32);
 extern s32 CollLine(void *, void *, s32, s32, s32);
 extern s32 FloatToInt(f32);
@@ -58,7 +58,7 @@ void ammo_pickup_update(u8 *object)
     VecE start, next;
     f32 alpha;
     u8 *vars = *(u8 **)(object+0x68);
-    math_fast_float_d((s32 *)(vars+0x20));
+    fast_dec_word_timer((s32 *)(vars+0x20));
     if (object[0x20] == 1 || object[0x20] == 4 || object[0x20] == 3) {
         if (FastVecLength(vars+0x10) != 0.0f) {
             qcopy(start, object+0x10);
@@ -141,7 +141,7 @@ void ammo_pickup_update(u8 *object)
         speed=FastVecLength(vars+0x10);
         ApproachValue(&speed,1.0666667f,0.006666667f);
         FastVecSub(vars+0x10,g_hero_state.pickup_target,object+0x10);
-        if (EF(object,0x2C)==0.0f || FastVecLength(vars+0x10)<speed) { moby_mark_spawned(object); break; }
+        if (EF(object,0x2C)==0.0f || FastVecLength(vars+0x10)<speed) { DeleteMoby(object); break; }
         vec_scale_to_length(vars+0x10,vars+0x10,speed);
         FastVecAdd(object+0x10,object+0x10,vars+0x10);
         factor=fast_vec_dist(object+0x10,g_hero_state.pickup_target)/(speed*30.0f+0.01f);
@@ -158,7 +158,7 @@ void ammo_pickup_update(u8 *object)
         s32 *counts;
         phase = g_game_time[0]%60;
         alpha=(f32)object[0x23];
-        factor=math_fast_sin_or_cos_a((f32)phase*0.104719676f-3.1415901f);
+        factor=FastCos((f32)phase*0.104719676f-3.1415901f);
         pulse=FloatToInt(factor*5.0f+5.0f)+10;
         ApproachValue(&alpha,(f32)pulse,4.0f);
         object[0x23]=FloatToInt(alpha);

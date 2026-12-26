@@ -2,7 +2,7 @@
 
 typedef unsigned int Quad __attribute__((mode(TI)));
 extern void gfx_draw_animated_water_background(void), gfx_finish_wave_grid_packet(void);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float), FastAddRotations(float, float);
+extern float FastCos(float), FastSin(float), FastAddRotations(float, float);
 extern void FastVecCross(float *, float *, float *), vec_scale_to_length(float *, float *, float);
 extern float FastVecDot(float *, float *);
 extern u32 FastTweenColor(unsigned int, unsigned int, float);
@@ -37,8 +37,8 @@ void BuildWaveGridPacket(void)
         float secondAngle = (float)(g_oozla_intro_stage % (g_water_phase_period_b * 2) - g_water_phase_period_b)
             * (3.14159274f / (float)g_water_phase_period_b);
         for (i = 0; i < 8; i++) {
-            firstPhase[i] = (int)((math_fast_sin_or_cos_a(firstAngle) + 1.0f) * g_water_phase_scale_a);
-            secondPhase[i] = (int)((math_fast_sin_or_cos_a(secondAngle) + 1.0f) * g_water_phase_scale_b);
+            firstPhase[i] = (int)((FastCos(firstAngle) + 1.0f) * g_water_phase_scale_a);
+            secondPhase[i] = (int)((FastCos(secondAngle) + 1.0f) * g_water_phase_scale_b);
             firstAngle = FastAddRotations(firstAngle, 0.785398006f);
             secondAngle = FastAddRotations(secondAngle, 0.785398006f);
         }
@@ -58,9 +58,9 @@ void BuildWaveGridPacket(void)
         float vertical[4] __attribute__((aligned(16)));
         float normal[4] __attribute__((aligned(16)));
         unsigned int shade, target;
-        direction[0] = math_fast_sin_or_cos_a(g_water_light_heading) * math_fast_sin_or_cos_a(g_water_light_elevation);
-        direction[1] = math_fast_sin_or_cos_b(g_water_light_heading) * math_fast_sin_or_cos_a(g_water_light_elevation);
-        direction[2] = math_fast_sin_or_cos_b(g_water_light_elevation);
+        direction[0] = FastCos(g_water_light_heading) * FastCos(g_water_light_elevation);
+        direction[1] = FastSin(g_water_light_heading) * FastCos(g_water_light_elevation);
+        direction[2] = FastSin(g_water_light_elevation);
         for (i = 0; i < 8; i++) {
             int palette = ((i + 2) * 128) | 8;
             for (j = 0; j < 8; j++) {

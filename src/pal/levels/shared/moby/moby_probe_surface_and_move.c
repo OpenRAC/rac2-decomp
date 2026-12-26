@@ -20,7 +20,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void divide_vector_xyz(void *, void *, float);
 extern int coll_process_triangles(void *, float);
-extern float IntToFloat(int), math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float IntToFloat(int), FastCos(float), FastSin(float);
 extern void multiply_quaternions(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 
@@ -62,11 +62,11 @@ void moby_l00_probe_surface_and_move_pal(char *self)
         angle /= IntToFloat(31);
         vec_scale_to_length(offset, rowD, g_vehicle_probe_radius);
         angle *= 1.57079637f;
-        sine = math_fast_sin_or_cos_b(angle);
+        sine = FastSin(angle);
         if (!negative)
             sine = -sine;
         FastVecScale(quat, rowE, sine);
-        quat[3] = math_fast_sin_or_cos_a(angle);
+        quat[3] = FastCos(angle);
         inverse[0] = -quat[0];
         inverse[1] = -quat[1];
         inverse[2] = -quat[2];

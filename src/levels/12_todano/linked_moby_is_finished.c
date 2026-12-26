@@ -113,7 +113,7 @@ void path_find_nearby_point_at_hero_height(u8 *self) {
     }
 }
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern s32 math_random_int_range(s32, s32);
 extern s32 PlayMobySound(s32, s32, void *);
 extern s32 g_spark_timer_min __attribute__((sda));

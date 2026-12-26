@@ -38,7 +38,7 @@ extern void draw_world_quad(void *, void *, int);
 extern int coll_point_inside_region(void *point, int index);
 extern void gfx_add_draw_callback_first(void (*callback)(u8 *), void *object);
 extern void gfx_add_draw_callback_third(void (*callback)(u8 *), void *object);
-extern float math_fast_sin_or_cos_b(float angle);
+extern float FastSin(float angle);
 extern float math_random_float_range(float low, float high);
 extern float vec_distance_xy(void *a, void *b);
 
@@ -121,18 +121,18 @@ void UpdateWaveMesh(u8 *object)
         g_water_wave_position[3] = 48.0f;
         *(short *)(g_hero_position + 0x17e) = 5;
         angle = (float)(g_frame_l12_counter[0] % 360) * 0.017444444820284843f - 3.140000104904175f;
-        g_water_wave_position[2] = math_fast_sin_or_cos_b(angle) * 0.25f + 59.5f;
+        g_water_wave_position[2] = FastSin(angle) * 0.25f + 59.5f;
         data[4] += data[5];
         if (data[4] >= 8.0f)
             data[4] -= 8.0f;
-        wave0 = math_fast_sin_or_cos_b(data[0] * 3.141590118408203f) * 0.001f;
-        wave1 = math_fast_sin_or_cos_b(data[1] * 3.141590118408203f) * 0.001f;
-        wave2 = math_fast_sin_or_cos_b(data[2] * 3.141590118408203f) * 0.001f;
-        wave3 = math_fast_sin_or_cos_b(data[3] * 3.141590118408203f) * 0.001f;
-        wave4 = math_fast_sin_or_cos_b(data[0] * 3.141590118408203f) * 0.001f;
-        wave5 = math_fast_sin_or_cos_b(data[1] * 3.141590118408203f) * 0.001f;
-        wave6 = math_fast_sin_or_cos_b(data[2] * 3.141590118408203f) * 0.001f;
-        wave7 = math_fast_sin_or_cos_b(data[3] * 3.141590118408203f) * 0.001f;
+        wave0 = FastSin(data[0] * 3.141590118408203f) * 0.001f;
+        wave1 = FastSin(data[1] * 3.141590118408203f) * 0.001f;
+        wave2 = FastSin(data[2] * 3.141590118408203f) * 0.001f;
+        wave3 = FastSin(data[3] * 3.141590118408203f) * 0.001f;
+        wave4 = FastSin(data[0] * 3.141590118408203f) * 0.001f;
+        wave5 = FastSin(data[1] * 3.141590118408203f) * 0.001f;
+        wave6 = FastSin(data[2] * 3.141590118408203f) * 0.001f;
+        wave7 = FastSin(data[3] * 3.141590118408203f) * 0.001f;
         for (i = 0; i < 21; i++) {
             float *p = g_barrier_vertex_table[i];
 

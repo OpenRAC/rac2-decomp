@@ -5,16 +5,16 @@
    the one-instruction $gp form the retail code has. */
 
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int,
                                int, int, int);
 extern void moby_compute_local_point(char *, float *, float, float, float);
 extern void part_emit_rings(char *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void anim_start_immediate();
 extern float FastDiffRots(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int PlayMobySound(int, int, char *);
 
 extern float g_spark_explode_param_c __attribute__((sda));
@@ -41,7 +41,7 @@ void spark_burst_on_hit_update(char *moby_in)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0) {
             if (*(int *)vars == 0)
                 moby_set_state(moby, 2, -1);
         }
@@ -52,7 +52,7 @@ void spark_burst_on_hit_update(char *moby_in)
                           0xFFFF, 0, g_spark_explode_color, 6, 0xFFFF, 0xFF, 0);
         moby_compute_local_point(moby, scratch, 1.0f, 1.0f, 3.0f);
         part_emit_rings(moby);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }
@@ -145,7 +145,7 @@ extern void *D_L06_002E1DA0[];
 extern void InitializePathMobyGroup(int);
 extern void UpdatePathMobySpacing(char *);
 extern int coll_point_inside_region(void *, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int math_random_int_below(int);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void euler_rotation_basis(void *, void *);
@@ -210,7 +210,7 @@ state_armed:
         *(int *)(vars + 0x54) = PlayMobySound(0, 4, s1);
     if (*(unsigned char *)(s1 + 0x31) == 0)
         goto done;
-    if (math_fast_float_d(vars + 0x44)) {
+    if (fast_dec_word_timer(vars + 0x44)) {
         if (*(unsigned short *)(s1 + 0x34) & 0x10) {
             *(unsigned short *)(s1 + 0x34) &= 0xFFEF;
             *(int *)(vars + 0x44) = *(int *)(vars + 0x48);
@@ -219,7 +219,7 @@ state_armed:
             *(int *)(vars + 0x44) = 5;
         }
     }
-    if (part_find_owned_effect_slot(s1, 0x4010000, 0)) {
+    if (moby_get_hit(s1, 0x4010000, 0)) {
         variant = *(short *)(s1 + 0xAA) == 0x86B /* moby class 2155 */ ? 2 : 3;
         part_explode_object_into_pieces(s1, &g_switch_explode_param_a, &g_switch_explode_param_b, &g_switch_explode_param_c, 0xFFFF, 1, variant, 0, 0xFFFF,
                           0xFF, 0);
@@ -257,7 +257,7 @@ state_broken:
         moby_compute_local_point(s1, spray_position, -1.5f, 0.0f, 1.0f);
         part_l01_spawn_spark_burst(spray_position, spray_velocity, 1, 0x40F0E0D0, 0, 0.041666668f, 2.0f, 1.02f);
     }
-    if (math_fast_float_d(vars + 0x58)) {
+    if (fast_dec_word_timer(vars + 0x58)) {
         *(unsigned char *)(s1 + 0x31) = 0;
         *(unsigned short *)(s1 + 0x34) |= 1;
         moby_set_state(s1, 3, -1);

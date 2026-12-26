@@ -31,7 +31,7 @@ extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern float g_glow_scale __attribute__((sda));
 extern float D_L00_001A7CF8_gp SDATA(D_L00_001A7CF8);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern float math_fabs(float);
@@ -51,7 +51,7 @@ void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
     float wave, denominator, pulse;
     object->flags |= 0x10;
     denominator = IntToFloat(83);
-    wave = math_fast_sin_or_cos_b((((float)(g_frame_l00_counter[0] % period) / denominator) * 2.0f) * 3.1415927410125732f + -3.1415927410125732f);
+    wave = FastSin((((float)(g_frame_l00_counter[0] % period) / denominator) * 2.0f) * 3.1415927410125732f + -3.1415927410125732f);
     red = FloatToInt(wave * 24.0f);
     green = FloatToInt(wave * 52.0f);
     blue = FloatToInt(wave * 24.0f);
@@ -74,7 +74,7 @@ void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
         if (emit) {
             moby_transform_joint_to_world((char *)object, 7, (char *)&position);
             g_hero_state.phase = FastAddRotations(g_hero_state.phase, 0.08028516f);
-            pulse = math_fast_sin_or_cos_b(g_hero_state.phase);
+            pulse = FastSin(g_hero_state.phase);
             alpha = (unsigned int)FloatToInt((pulse * 0.5f + 0.5f) * 13.0f) + 23U;
             alpha <<= 24;
             hero_queue_glow_point(&position, alpha | 0xC0U, 0.04f, 0.07f);
@@ -82,7 +82,7 @@ void update_moby_pulsing_glow_effects_pal(GlowMoby *object) {
     } else if (!(g_current_map_index == 3 && g_tutorial_probe_context.state == 7 && g_tutorial_probe_context.timer > 0x3B2)) {
         moby_transform_joint_to_world((char *)object, 1, (char *)&position);
         g_hero_state.phase = FastAddRotations(g_hero_state.phase, 0.08028516f);
-        pulse = math_fast_sin_or_cos_b(g_hero_state.phase);
+        pulse = FastSin(g_hero_state.phase);
         alpha = (unsigned int)FloatToInt((pulse * 0.5f + 0.5f) * 13.0f) + 23U;
         alpha <<= 24;
         hero_queue_glow_point(&position, alpha | 0xC0U, 0.04f, 0.07f);

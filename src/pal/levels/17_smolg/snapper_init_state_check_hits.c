@@ -101,12 +101,12 @@ extern char *g_moby_l17_pool;
 extern float g_snapper_init_value __attribute__((sda)),g_snapper_float_param_c __attribute__((sda)),g_snapper_init_value_b __attribute__((sda));
 extern char g_tether_origin_pos[];
 extern int FloatToInt(float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *,int,int);
 extern int path_build_route_nodes(void *,int,void *,int);
 extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *);
-extern char *part_find_owned_effect_slot(void *,u32,int);
+extern char *moby_get_hit(void *,u32,int);
 extern int moby_apply_damage_to_object(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 /* Initializes the fighter's complete parameter groups, then handles proximity and damage. */
@@ -201,7 +201,7 @@ state->f30=o6; /* FAKEMATCH: end of the 1.0 chain */
 state->f118=e48;
 state->f98=0;
 /*END*/
-        if(state->f680==-1 || state->f684==-1) {moby_mark_spawned(object);return;}
+        if(state->f680==-1 || state->f684==-1) {DeleteMoby(object);return;}
         
         if((unsigned)(state->f6B8+1)<2) moby_set_state(object,3,0);else moby_set_state(object,1,5);
         state->f730=1;state->f720=state->f744;
@@ -209,7 +209,7 @@ state->f98=0;
         state->f750=path_build_route_nodes(object,state->f684,(char *)state+0x280,32);
     }
     if(U(object,0x31) && fast_vec_dist(object+16,g_tether_origin_pos)<24.0f) {moby_update_ground_check(object);U(object,0x6f)=22;}
-    hit=part_find_owned_effect_slot(object,0x10000,1);
+    hit=moby_get_hit(object,0x10000,1);
     if(hit && P(hit,0x20) && (H(P(hit,0x20),0xaa)==0x31a || H(P(hit,0x20),0xaa)==0x1256 || H(P(hit,0x20),0xaa)==0x1305)) goto impact;
     if(U(object,0x20)!=1) moby_apply_damage_to_object(object,(char *)state+0x60,0);
     goto damage;

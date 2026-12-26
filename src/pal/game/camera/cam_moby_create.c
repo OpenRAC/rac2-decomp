@@ -8,7 +8,7 @@ extern void moby_init_child_from_parent(void *, void *);
 extern void moby_set_light_color(void *, unsigned int);
 extern void euler_rotation_basis(void *, void *);
 extern void func_002A10E8(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void vec_random_direction(void *, float, float);
 extern float square_root(float);
 extern void update_moby_animation_state(void *);
@@ -54,7 +54,7 @@ char *cam_moby_create_pal(char *parent, int mode, int type, int index,
             *(unsigned short *)(obj + 0x34) |= 0x800;
         *(int *)(obj + 0x98) = 0;
         *(char **)(*(char **)(obj + 0x68) + 0x54) = parent;
-        spread = math_fast_sin_or_cos_b(spread * 0.00017453295f);
+        spread = FastSin(spread * 0.00017453295f);
         vec_random_direction(vector, spread, spread);
         spread = spread * spread;
         vector[3] = square_root(1.0f - spread);

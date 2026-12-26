@@ -53,7 +53,7 @@ extern int text_draw_centered_large(int, int, u64, u8 *, int);
 extern int FastDecTimer(void *);
 extern float math_fabs(float);
 extern float FastVecLength(void *);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern float FastAddRotations(float, float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
@@ -123,7 +123,7 @@ void hud_draw_health_gauge(char *moby)
             } else if (g_pad_pressed_flags[0] & 4) {
                 DrawCenteredScaledText(0x100, 0x20, 0x80802020, (u8 *)GetLocalizedString(0x2F57), 13, 1.4f);
             } else {
-                float pulse = math_fast_sin_or_cos_b(math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.1f)) * 0.1f + 1.2f;
+                float pulse = FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.1f)) * 0.1f + 1.2f;
                 DrawCenteredScaledText(0x100, 0x20, 0x80202080, (u8 *)GetLocalizedString(0x2F58), 0x11, pulse);
             }
         }
@@ -143,8 +143,8 @@ void hud_draw_health_gauge(char *moby)
             x = slide_x - size * 0.5f;
             angle_x = math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.025f);
             angle_y = math_wrap_angle_to_pi(IntToFloat(g_frame_l08_counter) * 0.033333335f);
-            jitter_x = math_fast_sin_or_cos_b(angle_x) * 2.0f * pvars->engine_power;
-            jitter_y = math_fast_sin_or_cos_a(angle_y) * 2.0f * pvars->engine_power;
+            jitter_x = FastSin(angle_x) * 2.0f * pvars->engine_power;
+            jitter_y = FastCos(angle_y) * 2.0f * pvars->engine_power;
             tex = GetEffectTextureDescriptor(g_gauge_tex_base_d + pvars->texture_variant);
             color = fade | 0x808080;
             AppendSubpixelTexturedScreenQuad(x + jitter_x, g_gauge_screen_y + jitter_y + (1.0f - pvars->engine_power) * 4.0f + y, size, size, 0, 0, 0x20, 0x20, color, tex);

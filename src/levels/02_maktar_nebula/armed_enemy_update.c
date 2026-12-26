@@ -12,7 +12,7 @@ extern void moby_set_state(void *, int, int);
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
 extern void moby_update_ground_check(char *);
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 extern int moby_apply_damage_to_object(char *, char *, int);
 extern void armed_enemy_find_partner(char *);
 extern int armed_enemy_is_holding_in_attack(char *, void *);
@@ -81,7 +81,7 @@ void armed_enemy_update(char *self) {
         }
         if (*(unsigned char *)(self + 0x31) != 0 && *(unsigned char *)(self + 0x20) >= 3) {
             *(float *)(state + 0xFC) = 1.0f;
-            found_target = part_find_owned_effect_slot(self, 0x10000, 1);
+            found_target = moby_get_hit(self, 0x10000, 1);
             if (found_target != 0) {
                 *(float *)(state + 0xFC) = 1.0f;
                 if (armed_enemy_is_holding_in_attack(self, found_target) != 0) {

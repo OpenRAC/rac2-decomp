@@ -9,7 +9,7 @@ extern void lerp_vector(void *,void *,void *,float);
 extern u64 GetEffectTextureDescriptor(int);
 extern int func_001163B0(void);
 extern int math_random_int_range(int,int);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float vec_distance_xy(void *,void *);
 extern float math_random_angle(void);
 extern void euler_to_matrix(void *,void *);
@@ -18,7 +18,7 @@ extern void draw_world_quad(void *,void *,int);
 extern void gfx_draw_spark_streak(u8 *,void *);
 /* Observed target prefix: retail addresses its position at base + 0x140. */
 typedef struct { u8 reserved[0x140]; float position[4]; } FlareTargetView;
-extern FlareTargetView g_hero_effect_state __attribute__((nosda));
+extern FlareTargetView g_camera_l02_state __attribute__((nosda));
 extern u32 g_beam_spark_color __attribute__((sda));
 extern u32 g_spark_streak_inner_color __attribute__((sda));
 
@@ -48,8 +48,8 @@ void gfx_draw_beam_spark_point(u8 *object)
     color+=alpha<<24;
     packet.color[3]=color; packet.color[2]=color; packet.color[1]=color; packet.color[0]=color;
     rotation[3]=0;
-    rotation[2]=mat_fast_helper_a(g_hero_effect_state.position[0]-position[0],g_hero_effect_state.position[1]-position[1]);
-    rotation[1]=-mat_fast_helper_a(vec_distance_xy(position,g_hero_effect_state.position),g_hero_effect_state.position[2]-position[2]);
+    rotation[2]=fast_arc_tan(g_camera_l02_state.position[0]-position[0],g_camera_l02_state.position[1]-position[1]);
+    rotation[1]=-fast_arc_tan(vec_distance_xy(position,g_camera_l02_state.position),g_camera_l02_state.position[2]-position[2]);
     rotation[0]=math_random_angle();
     euler_to_matrix(transform,rotation);
     transform[12]=position[0];transform[13]=position[1];transform[14]=position[2];transform[15]=1;

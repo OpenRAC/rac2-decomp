@@ -18,7 +18,7 @@ extern char g_collision_position[];
 typedef struct { float x, y, z; int unused; float position[4]; } EffectLightRecord;
 extern EffectLightRecord g_light_table[];
 extern float FastVecDot(void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void part_l00_spawn_spark_burst_2_pal(float *, float *, int, int);
 extern int PlayMobySound(int, int, void *);
 extern void spark_spawn_orbit(char *, char *);
@@ -36,7 +36,7 @@ typedef struct {
     float z_148;
 } L00AimVector;
 
-extern L00AimVector g_scalar_transition_state;
+extern L00AimVector g_camera_l00_state;
 
 /* The 128-bit unit four of these bodies copy whole. */
 /* Measured partial layouts; original type and game roles are unknown. */
@@ -84,7 +84,7 @@ char *spark_move_projectile_pal(char *self)
         qcopy(self + 0x10, g_collision_position);
         func_002EE178_1((char *)normal, g_collision_position + 0x10, 0.0009765625f);
         func_802EE3D0_1(normal, normal, 1.0f);
-        vec_fast_normalize(ctx, ctx, normal);
+        reflect_vector(ctx, ctx, normal);
         amount = FastVecDot(ctx, normal);
         func_002EE178_1((char *)projection, (char *)normal, amount);
         func_802EE138_1(remainder, (float *)ctx, (char *)projection);

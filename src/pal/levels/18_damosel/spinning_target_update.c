@@ -7,7 +7,7 @@ extern float FastAddRotations(float, float);
 extern int g_color_effect_freed_flag;
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
 extern s32 PlayMobySound(s32, s32, void *);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
@@ -18,7 +18,7 @@ extern int g_color_effect_freed_flag;
 extern float FastAddRotations(float, float);
 extern s32 snd_is_voice_playing_for_owner(void *, s32);
 extern s32 PlayMobySound(s32, s32, void *);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern float moby_update_aim_target_strength_pal(void *, void *);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void gfx_update_color_fade_pal(void *, void *);
@@ -44,7 +44,7 @@ void spinning_target_update_pal(u8 *obj) {
         hit_flash = state + 0x50;
         *(float *)(obj + 0xF8) = FastAddRotations(*(float *)(obj + 0xF8),
                                                *(float *)(state + 0x64) * 0.0003490659f);
-        damage = moby_update_aim_target_strength_pal(obj, part_find_owned_effect_slot(obj, 0x230000, 0));
+        damage = moby_update_aim_target_strength_pal(obj, moby_get_hit(obj, 0x230000, 0));
         if (damage > 0.0f) {
             *(u8 *)(state + 0x57) = 0xFF;
             *(u8 *)(state + 0x58) = 0x40;

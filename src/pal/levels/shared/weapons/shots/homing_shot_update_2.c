@@ -2,7 +2,7 @@
 
 /* func_L00_003ED198 with 50 Hz timers. Homing shot. The short-lived t and the int reused for the trail delta are what keep retail's copies past cprop: it is reassigned in the loop. */
 extern void FastVecScale(char *, char *, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern int weapon_can_target_object(char *);
 extern char *moby_get_private_value_0(char *);
 extern void FastVecSub(void *, void *, void *);
@@ -15,14 +15,14 @@ extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_impact_spark_burst(void *, int, int);
 extern int weapon_start_health_drain(void *, int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void part_spawn_small_spark_burst(void *);
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 extern void ref_PAL_L00_003F1518_00(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern char g_item_slot_to_record[];
 typedef struct { unsigned char flag[4]; unsigned char enabled; char pad[0x6B]; float value; char tail[0x6C]; } B0714Entry;
 extern B0714Entry g_weapon_l00_table[];
@@ -50,7 +50,7 @@ void homing_l00_shot_update_2_pal(char *obj)
     int work, i;
 
     qcopy(old, obj + 0x10);
-    cam_compute_view_direction(obj + 0x10, scratch, 1);
+    gravity_get_up_direction(obj + 0x10, scratch, 1);
     qcopy(previous, obj + 0x10);
     target = *(char **)(state + 0x1C);
     if (target) {
@@ -110,7 +110,7 @@ target_done:
             *(char **)(state + 0x1C) = 0;
             *(unsigned short *)(obj + 0x34) |= 0x41;
             *(int *)(state + 0x38) = 5;
-        } else if (math_fast_float_d(state + 0x38)) {
+        } else if (fast_dec_word_timer(state + 0x38)) {
             part_spawn_small_spark_burst(obj + 0x10);
             *(unsigned char *)(obj + 0x20) = 1;
             *(char **)(state + 0x1C) = 0;
@@ -143,8 +143,8 @@ target_done:
         ref_PAL_L00_003F1518_00(homing_shot_draw_trail, obj);
         break;
     case 1:
-        if (math_fast_float_d(state + 0x38)) {
-            moby_mark_spawned(obj);
+        if (fast_dec_word_timer(state + 0x38)) {
+            DeleteMoby(obj);
             return;
         }
         ref_PAL_L00_003F1518_00(homing_shot_draw_trail, obj);
@@ -153,5 +153,5 @@ target_done:
     if (*(float *)(obj + 0x10) < 2.0f || *(float *)(obj + 0x10) > 1021.0f ||
         *(float *)(obj + 0x14) < 2.0f || *(float *)(obj + 0x14) > 1021.0f ||
         *(float *)(obj + 0x18) < 2.0f || *(float *)(obj + 0x18) > 1021.0f)
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
 }

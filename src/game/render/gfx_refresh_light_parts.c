@@ -738,10 +738,10 @@ void load_select_segment_update_world(int index)
 /* Clears the class cache table and marks all its slots as empty. */
 void load_clear_class_cache_table(void)
 {
-    extern void mem_clear(unsigned int *, unsigned int, int);
+    extern void FastMemSet(unsigned int *, unsigned int, int);
     struct Table2 *table = &Fee2b87d1_D_00152CD0;
     int i;
-    mem_clear((unsigned int *)table, 0, 0x35840);
+    FastMemSet((unsigned int *)table, 0, 0x35840);
     *(short *)((char *)table + 0x14) = -1;
     for (i = 2; i >= 0; --i)
         table->slots[i] = -1;

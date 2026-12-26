@@ -163,8 +163,8 @@ extern AmmoSpawnWeapon g_weapon_table[];
 extern unsigned char g_extras_unlocked_flag;
 extern char g_hero_state_scene_view[];
 extern float math_random_angle(void);
-extern float mat_fast_helper_a(float, float);
-extern void cam_compute_view_direction(float *, float *, int);
+extern float fast_arc_tan(float, float);
+extern void gravity_get_up_direction(float *, float *, int);
 extern float vec_length_xy(float *);
 extern void vec_random_direction(float *, float, float);
 extern float math_random_float_range(float, float);
@@ -197,9 +197,9 @@ char *SpawnWeaponAmmoPickup(float *position, int weapon, int amount, int extra)
     velocity[2] = math_random_angle();
     *(AmmoSpawnQuad *)rotation = *(AmmoSpawnQuad *)velocity;
     if (g_ground_check_inhibit) {
-        cam_compute_view_direction(position, velocity, 1);
-        rotation[1] = mat_fast_helper_a(velocity[2], vec_length_xy(velocity));
-        rotation[2] = mat_fast_helper_a(velocity[0], velocity[1]);
+        gravity_get_up_direction(position, velocity, 1);
+        rotation[1] = fast_arc_tan(velocity[2], vec_length_xy(velocity));
+        rotation[2] = fast_arc_tan(velocity[0], velocity[1]);
     }
     vec_random_direction(velocity, 1.0f / 30.0f, 1.0f / 15.0f);
     hero = g_hero_state_scene_view;

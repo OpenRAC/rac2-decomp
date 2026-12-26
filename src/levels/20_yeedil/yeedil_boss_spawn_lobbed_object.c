@@ -12,7 +12,7 @@ extern void euler_rotation_basis(char *, char *);
 extern void FastVecSub(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecCross(char *, char *, char *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void vec_set_direction_with_complement(float *, float *, float);
 extern float weapon_compute_shot_launch_speed(char *, char *, float *, float, float);
 extern int FloatToInt(float);
@@ -45,7 +45,7 @@ char *yeedil_boss_spawn_lobbed_object(char *owner, int class_id, char *aim_targe
         *(float *)(state + 8) = 0.0f;
         vec_scale_to_length(state, state, speed);
         FastVecCross(velocity, state, obj + 0xE0);
-        vec_set_direction_with_complement((float *)velocity, (float *)velocity, math_fast_sin_or_cos_b(g_yeedil_lobbed_angle * 0.000290888245f));
+        vec_set_direction_with_complement((float *)velocity, (float *)velocity, FastSin(g_yeedil_lobbed_angle * 0.000290888245f));
         *(float *)(state + 8) = weapon_compute_shot_launch_speed(obj + 0x10, aim_target, &flight_time, speed, -acceleration);
         *(float *)(state + 0x20) = acceleration;
         *(int *)(state + 0x24) = FloatToInt(flight_time);

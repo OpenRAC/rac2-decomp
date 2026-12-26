@@ -6,7 +6,7 @@ typedef struct { float vertex[4][4]; u32 color[4]; float uv[8]; u64 reserved,tex
 extern void ref_L02_00422BB8_00(char *);
 extern u64 GetEffectTextureDescriptor(int);
 extern int math_random_int_range(int,int);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float vec_distance_xy(void *,void *);
 extern float math_random_angle(void);
 extern void euler_to_matrix(void *,void *);
@@ -15,7 +15,7 @@ extern void FastVecScale(void *,void *,float);
 extern void draw_world_quad(void *,void *,int);
 /* Observed target prefix: retail addresses its position at base + 0x140. */
 typedef struct { u8 reserved[0x140]; float position[4]; } FlareTargetView;
-extern FlareTargetView g_hero_effect_state __attribute__((nosda));
+extern FlareTargetView g_camera_l02_state __attribute__((nosda));
 extern u32 g_beam_spark_color __attribute__((sda));
 
 /* Submit one billboarding flare at the object's current endpoint. */
@@ -35,8 +35,8 @@ void gfx_draw_beam_end_flare(u8 *object)
     color=(g_beam_spark_color&0xFFFFFF)+(math_random_int_range(32,48)<<24);
     packet.color[3]=color; packet.color[2]=color; packet.color[1]=color; packet.color[0]=color;
     rotation[3]=0;
-    rotation[2]=mat_fast_helper_a(g_hero_effect_state.position[0]-*(float *)(object+0x10),g_hero_effect_state.position[1]-*(float *)(object+0x14));
-    rotation[1]=-mat_fast_helper_a(vec_distance_xy(object+0x10,g_hero_effect_state.position),g_hero_effect_state.position[2]-*(float *)(object+0x18));
+    rotation[2]=fast_arc_tan(g_camera_l02_state.position[0]-*(float *)(object+0x10),g_camera_l02_state.position[1]-*(float *)(object+0x14));
+    rotation[1]=-fast_arc_tan(vec_distance_xy(object+0x10,g_camera_l02_state.position),g_camera_l02_state.position[2]-*(float *)(object+0x18));
     rotation[0]=math_random_angle();
     euler_to_matrix(transform,rotation);
     transform[12]=*(float *)(object+0x10); transform[13]=*(float *)(object+0x14); transform[14]=*(float *)(object+0x18); transform[15]=1;

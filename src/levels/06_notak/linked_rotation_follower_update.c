@@ -13,8 +13,8 @@ extern int func_003A0948(int, int, char *);
 extern void func_00350388(char *);
 
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int math_random_int_below(int);
 extern void FastVecAdd(void *, void *, void *);
 extern void part_spawn_spinning_effect_record(void *, void *, int, float, float);
@@ -162,33 +162,33 @@ void part_emit_facing(char *moby) {
     pos[2] += 3.3f + math_random_float_range(-0.05f, 0.05f);
     pos[0] += math_random_float_range(-0.1f, 0.1f);
     pos[1] += math_random_float_range(-0.1f, 0.1f);
-    offset[0] = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8)) * 1.5f;
-    offset[1] = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8)) * 1.5f;
+    offset[0] = FastCos(*(float *)(moby + 0xF8)) * 1.5f;
+    offset[1] = FastSin(*(float *)(moby + 0xF8)) * 1.5f;
     offset[2] = 0;
     FastVecAdd(pos, pos, offset);
-    velocity[0] = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
-    velocity[1] = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
+    velocity[0] = FastCos(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
+    velocity[1] = FastSin(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
     velocity[2] = 0;
     velocity[2] = math_random_float_range(g_facing_lift_a_min * 0.0166666675f, g_facing_lift_a_max * 0.0166666675f);
     part_spawn_spinning_effect_record(pos, velocity, g_facing_effect_kind_b, 0.5f, 50.4f);
     part_spawn_spinning_effect_record(pos, velocity, g_facing_effect_kind_b, 0.5f, 50.4f);
     if (math_random_int_below(g_facing_effect_odds) != 1) {
-    velocity[0] = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
-    velocity[1] = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
+    velocity[0] = FastCos(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
+    velocity[1] = FastSin(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_a_min * 0.0166666675f, g_facing_speed_a_max * 0.0166666675f);
     velocity[2] = 0;
     velocity[2] = math_random_float_range(g_facing_lift_a_min * 0.0166666675f, g_facing_lift_a_max * 0.0166666675f);
         part_spawn_spinning_effect_record(pos, velocity, g_facing_effect_kind_a, 0.5f, 50.4f);
     }
     if (math_random_int_below(g_facing_effect_odds) != 1) {
-    velocity[0] = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
-    velocity[1] = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
+    velocity[0] = FastCos(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
+    velocity[1] = FastSin(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
     velocity[2] = 0;
     velocity[2] = math_random_float_range(g_facing_lift_b_min * 0.0166666675f, 0.0300000012f);
         part_spawn_spinning_effect_record(pos, velocity, g_facing_effect_kind_a, 0.75f, 50.4f);
     }
     if (math_random_int_below(g_facing_effect_odds) == 1) {
-    velocity[0] = math_fast_sin_or_cos_a(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
-    velocity[1] = math_fast_sin_or_cos_b(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
+    velocity[0] = FastCos(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
+    velocity[1] = FastSin(*(float *)(moby + 0xF8)) * math_random_float_range(g_facing_speed_b_min * 0.0166666675f, g_facing_speed_b_max * 0.0166666675f);
     velocity[2] = 0;
     velocity[2] = math_random_float_range(g_facing_lift_b_min * 0.0166666675f, g_facing_lift_b_max * 0.0166666675f);
         part_spawn_spinning_effect_record(pos, velocity, g_facing_effect_kind_a, 0.75f, 50.4f);

@@ -4,7 +4,7 @@
 extern float IntToFloat(int);
 extern float FastAddRotations(float, float);
 extern int FastDecTimer(short *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Shrinks, spins and fades the object over its life, then removes it (PAL: 50 Hz spin step). */
 void debris_update_shrinking_spinning_pal(char *object)
@@ -17,7 +17,7 @@ void debris_update_shrinking_spinning_pal(char *object)
     *(float *)(object + 0xF0) = FastAddRotations(*(float *)(object + 0xF0), step);
     *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4), step);
     *(float *)(object + 0xF8) = FastAddRotations(*(float *)(object + 0xF8), step);
-    if (FastDecTimer((short *)(data + 0x1C))) moby_mark_spawned(object);
+    if (FastDecTimer((short *)(data + 0x1C))) DeleteMoby(object);
     else {
         int half = *(int *)(data + 0x14) / 2;
         if (*(short *)(data + 0x1C) < half)

@@ -77,8 +77,8 @@ extern int g_enemy_low_health_threshold __attribute__((sda));
 extern int g_enemy_flee_health_threshold __attribute__((sda));
 extern void flying_enemy_init_and_update(Moby_003BF9B0 *);
 extern int boss_is_fight_state_four(void),boss_pick_random_ready_attack(void);
-extern void part_start_effect_default_table(int,int,int,int,float);
-extern void part_queue_impact_effect(int,int,int,int,int,float);
+extern void moby_queue_hit_default_push(int,int,int,int,float);
+extern void moby_queue_hit(int,int,int,int,int,float);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
 extern u8 *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,void *);
 extern void moby_clear_selected(char *),moby_stop_effects(char *);
@@ -126,7 +126,7 @@ void enemy_update_state_machine(u8 *object)
     flying_enemy_init_and_update((Moby_003BF9B0 *)object);
     if (g_boss_part_age_counter>200) return;
     if (boss_is_fight_state_four())
-        part_start_effect_default_table((int)object,(int)object,0x10000,(int)(object+0x10),(float)g_enemy_effect_param);
+        moby_queue_hit_default_push((int)object,(int)object,0x10000,(int)(object+0x10),(float)g_enemy_effect_param);
     selected=g_selected_moby==object;
     facing=0;
     ((DispatchState *)state)->f326=0;
@@ -307,7 +307,7 @@ void enemy_update_state_machine(u8 *object)
             vec_scale_to_length(point,((DispatchState *)state)->f2A0+0xE0,0.25f);
             FastVecAdd(point,point,((DispatchState *)state)->f2A0+0xC0);
             FastVecScale(point,point,15.0f); point[3]=5627.9248f;
-            part_queue_impact_effect((int)g_hero_moby,(int)object,0x10007,(int)(object+0x10),(int)point,g_mothership_impact_param);
+            moby_queue_hit((int)g_hero_moby,(int)object,0x10007,(int)(object+0x10),(int)point,g_mothership_impact_param);
             actuator_play_pattern(43);
             SpawnExplosion(g_boss_hit_point,1,10,10,10,10,45,0,1.2f,20.0f,0,1,0,0);
             ((DispatchState *)state)->f3BE=1;

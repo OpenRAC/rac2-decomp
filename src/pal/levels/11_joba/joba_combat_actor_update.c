@@ -70,7 +70,7 @@ extern float g_fighter_hit_param_d SDATA(D_L11_001B1D84);
 extern float g_fighter_hit_param_e SDATA(D_L11_001B1D88);
 extern float g_fighter_hit_param_f SDATA(D_L11_001B1D8C);
 extern void moby_set_state(void *, int, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern float vec_distance_squared_xy(void *, void *);
 extern float math_random_float_range(float, float);
@@ -98,8 +98,8 @@ extern void joba_fighter_walk_dust_pal(void *, void *);
 extern float MobySpringTurn(void *, float, float, float, float *, float);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void joba_damage_objects_in_radius(void *, int, float, float, float, float, float, float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern int coll_test_hit_at_bone(void *, float, float, int, int, float, int, int, int);
 
@@ -126,11 +126,11 @@ void joba_combat_actor_update_pal(ActorObject *fighter)
     anim_frame = moby_get_anim_value(fighter);
     if (vars->target) {
         *(ActorQuadword *)target = *(ActorQuadword *)(vars->target->pos);
-        heading = mat_fast_helper_a(vars->target->pos[0] - fighter->pos[0],
+        heading = fast_arc_tan(vars->target->pos[0] - fighter->pos[0],
                                 vars->target->pos[1] - fighter->pos[1]);
     } else {
         *(ActorQuadword *)target = *(ActorQuadword *)g_hero_state.position;
-        heading = mat_fast_helper_a(g_hero_state.position[0] - fighter->pos[0],
+        heading = fast_arc_tan(g_hero_state.position[0] - fighter->pos[0],
                                 g_hero_state.position[1] - fighter->pos[1]);
     }
     delta = FastDiffRots(fighter->heading, heading);
@@ -216,7 +216,7 @@ void joba_combat_actor_update_pal(ActorObject *fighter)
                 entity = g_moby_l11_table[0] + (*ids & 0x7FFF);
                 if (entity == 0) break;
                 if (entity->class_id == 0xDF9) continue;
-                if (FastDiffRots(fighter->heading, mat_fast_helper_a(entity->pos[0] - fighter->pos[0],
+                if (FastDiffRots(fighter->heading, fast_arc_tan(entity->pos[0] - fighter->pos[0],
                                                         entity->pos[1] - fighter->pos[1])) < 0.52359885f &&
                     vec_distance_squared_xy(fighter->pos, entity->pos) < 20.0f) {
                     vars->aim_target = entity;
@@ -250,7 +250,7 @@ void joba_combat_actor_update_pal(ActorObject *fighter)
                 entity = g_moby_l11_table[0] + (*ids & 0x7FFF);
                 if (entity == 0) break;
                 if (entity->class_id == 0xDF9) continue;
-                if (FastDiffRots(fighter->heading, mat_fast_helper_a(entity->pos[0] - fighter->pos[0],
+                if (FastDiffRots(fighter->heading, fast_arc_tan(entity->pos[0] - fighter->pos[0],
                                                         entity->pos[1] - fighter->pos[1])) < 0.52359885f &&
                     vec_distance_squared_xy(fighter->pos, entity->pos) < 20.0f) {
                     vars->aim_target = entity;
@@ -263,7 +263,7 @@ void joba_combat_actor_update_pal(ActorObject *fighter)
         if (vars->aim_target) {
             moby_l01_turn_toward_target_pal(fighter, vars->aim_target->pos);
             MobySpringTurn(fighter,
-                          mat_fast_helper_a(vars->aim_target->pos[0] - fighter->pos[0],
+                          fast_arc_tan(vars->aim_target->pos[0] - fighter->pos[0],
                                         vars->aim_target->pos[1] - fighter->pos[1]),
                           0.001f, 0.01f, &vars->turn_rate, 0.1f);
         } else {
@@ -281,8 +281,8 @@ void joba_combat_actor_update_pal(ActorObject *fighter)
             if (fighter->next_animation != 5) anim_start_blended_pal(fighter, 5, 0, 2);
             moby_set_controller_speed_limits(fighter, 0.006f, 0.040000003f, 0.00062831864f, 0.015707966f);
         }
-        scratch[0] = 4.0f * math_fast_sin_or_cos_a(fighter->heading);
-        scratch[1] = 4.0f * math_fast_sin_or_cos_b(fighter->heading);
+        scratch[0] = 4.0f * FastCos(fighter->heading);
+        scratch[1] = 4.0f * FastSin(fighter->heading);
         scratch[2] = 0.0f;
         FastVecAdd(scratch, fighter->pos, scratch);
         moby_l01_turn_toward_target_pal(fighter, scratch);
@@ -295,8 +295,8 @@ void joba_combat_actor_update_pal(ActorObject *fighter)
         if (flag_set_first_pending(fighter)) {
             if (fighter->next_animation != 4) anim_start_blended_pal(fighter, 4, 0, 8);
         }
-        scratch[0] = 4.0f * math_fast_sin_or_cos_a(fighter->heading);
-        scratch[1] = 4.0f * math_fast_sin_or_cos_b(fighter->heading);
+        scratch[0] = 4.0f * FastCos(fighter->heading);
+        scratch[1] = 4.0f * FastSin(fighter->heading);
         scratch[2] = 0.0f;
         FastVecAdd(scratch, fighter->pos, scratch);
         moby_l01_turn_toward_target_pal(fighter, scratch);

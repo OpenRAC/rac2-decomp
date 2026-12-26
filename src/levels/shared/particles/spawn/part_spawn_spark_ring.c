@@ -1,5 +1,6 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
@@ -10,14 +11,14 @@ typedef union {
     float f[4];
 } Vec4;
 
-extern float g_spark_ring_axis_z __attribute__((sda)); /* the radius the ring is turned from */
+extern float g_spark_ring_radius __attribute__((sda)); /* the radius the ring is turned from */
 extern int g_spark_ring_spark_count __attribute__((sda));
-extern u16 g_spark_ring_effect_id __attribute__((sda)); /* how long a puff lives, not an id */
+extern u16 g_spark_ring_life __attribute__((sda)); /* in frames */
 extern float g_spark_ring_speed __attribute__((sda)); /* units per second */
 extern float g_spark_ring_size __attribute__((sda));
-extern int g_spark_ring_spin_param __attribute__((sda)); /* the colour, not a spin */
+extern int g_spark_ring_color __attribute__((sda));
 extern u8 g_spark_ring_alpha __attribute__((sda));
-extern float g_spark_ring_scale __attribute__((sda)); /* how much a puff grows each frame, at most */
+extern float g_spark_ring_max_growth __attribute__((sda)); /* how much a puff grows each frame, at most */
 extern float g_camera_l00_position[];
 
 /* out = vector turned around axis. */
@@ -37,7 +38,7 @@ void part_l00_spawn_spark_ring(Moby *moby)
     int i;
 
     radius.bits = 0;
-    radius.f[2] = g_spark_ring_axis_z;
+    radius.f[2] = g_spark_ring_radius;
     FastVecSub(&to_camera, g_camera_l00_position, moby->position);
     angle_step = 6.2831855f / IntToFloat(g_spark_ring_spark_count);
     for (i = 0; i < g_spark_ring_spark_count; i++) {
@@ -50,13 +51,13 @@ void part_l00_spawn_spark_ring(Moby *moby)
         if (math_random_int_below(2) != 0) {
             spin_speed = -spin_speed;
         }
-        particle = SpawnSpinningSparkParticle(moby->position, 0.5f, 1.0f, g_spark_ring_scale,
+        particle = SpawnSpinningSparkParticle(moby->position, 0.5f, 1.0f, g_spark_ring_max_growth,
                                               g_spark_ring_size * PARTICLE_SIZE_ONE, spin_speed, &velocity,
-                                              g_spark_ring_spin_param, 0);
+                                              g_spark_ring_color, 0);
         if (particle != 0) {
             FadingPuff *puff = (FadingPuff *)particle->data;
 
-            particle->timer = g_spark_ring_effect_id;
+            particle->timer = g_spark_ring_life;
             puff->state = PUFF_FADES_OUT_FROM_MAX;
             puff->max_alpha = g_spark_ring_alpha;
             puff->max_timer = particle->timer;

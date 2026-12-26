@@ -17,17 +17,17 @@ extern float math_fabs(float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float ApproachValue(float *, float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 
 typedef struct { float f[4]; } __attribute__((aligned(16))) V_c;
 typedef struct { V_c r[4]; } M_c;
 typedef struct { TI128 q[4]; } QM_c;
 extern float FastVecDot(void *, void *);
 extern float square_root(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void FastVecCross(void *, void *, void *);
-extern void mat_fast_helper_b(void *, void *);
+extern void euler_to_matrix_ee(void *, void *);
 extern void multiply_matrix(void *, void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void mat_get_euler_angles(void *, void *);
@@ -153,8 +153,8 @@ void hero_apply_mode_pose_offsets(void)
         if (((Hero *)g_hero_state)->f[0x24B8 / 4] > 0.1f) {
             stick_heading_offset = fast_subtract_rotations(((Hero *)g_hero_state)->f[0x1A0 / 4], ((Hero *)g_hero_state)->f[0x98 / 4]);
             stick_lean = ((Hero *)g_hero_state)->f[0x24B8 / 4] * 0.6108653f;
-            ((Pose *)g_hero_item_attach_records)->f[0x60 / 4] = -math_fast_sin_or_cos_b(stick_heading_offset) * stick_lean;
-            ((Pose *)g_hero_item_attach_records)->f[0x64 / 4] = FastAddRotations(((Pose *)g_hero_item_attach_records)->f[0x64 / 4], math_fast_sin_or_cos_a(stick_heading_offset) * stick_lean);
+            ((Pose *)g_hero_item_attach_records)->f[0x60 / 4] = -FastSin(stick_heading_offset) * stick_lean;
+            ((Pose *)g_hero_item_attach_records)->f[0x64 / 4] = FastAddRotations(((Pose *)g_hero_item_attach_records)->f[0x64 / 4], FastCos(stick_heading_offset) * stick_lean);
             if (((Pose *)g_hero_item_attach_records)->f[0x60 / 4] > 0.47123894f) ((Pose *)g_hero_item_attach_records)->f[0x60 / 4] = 0.47123894f;
             else if (((Pose *)g_hero_item_attach_records)->f[0x60 / 4] < -0.47123894f) ((Pose *)g_hero_item_attach_records)->f[0x60 / 4] = -0.47123894f;
             if (((Pose *)g_hero_item_attach_records)->f[0x64 / 4] > 0.47123894f) ((Pose *)g_hero_item_attach_records)->f[0x64 / 4] = 0.47123894f;
@@ -230,21 +230,21 @@ void hero_apply_reference_tilt_rotation(V_c *target_up, M_c *matrix, void *out_a
         d->q[3] = s->q[3];
     }
     d = FastVecDot(target_up, &matrix->r[2]);
-    tilt_angle = mat_fast_helper_a(d, square_root(1.0f - d * d));
+    tilt_angle = fast_arc_tan(d, square_root(1.0f - d * d));
     FastVecCross(&axis, target_up, &matrix->r[2]);
     if (axis.f[2] < 0.99f) {
-        axis_heading = mat_fast_helper_a(axis.f[0], axis.f[1]);
+        axis_heading = fast_arc_tan(axis.f[0], axis.f[1]);
         angles.f[0] = 0.0f;
         angles.f[1] = 0.0f;
         angles.f[2] = -axis_heading;
-        mat_fast_helper_b(&step_matrix, &angles);
+        euler_to_matrix_ee(&step_matrix, &angles);
         multiply_matrix(matrix, &step_matrix, matrix);
         transform_vector(&axis, &axis, &step_matrix);
-        axis_elevation = mat_fast_helper_a(axis.f[2], axis.f[0]);
+        axis_elevation = fast_arc_tan(axis.f[2], axis.f[0]);
         angles.f[0] = 0.0f;
         angles.f[2] = 0.0f;
         angles.f[1] = -axis_elevation;
-        mat_fast_helper_b(&elevation_matrix, &angles);
+        euler_to_matrix_ee(&elevation_matrix, &angles);
         multiply_matrix(matrix, &elevation_matrix, matrix);
         transform_vector(&axis, &axis, &elevation_matrix);
     } else {
@@ -260,15 +260,15 @@ void hero_apply_reference_tilt_rotation(V_c *target_up, M_c *matrix, void *out_a
         angles.f[2] = eased_tilt;
     }
     angles.f[1] = 0.0f;
-    mat_fast_helper_b(&step_matrix, &angles);
+    euler_to_matrix_ee(&step_matrix, &angles);
     multiply_matrix(matrix, &step_matrix, matrix);
     angles.f[1] = axis_elevation;
     angles.f[2] = 0.0f;
-    mat_fast_helper_b(&elevation_matrix, &angles);
+    euler_to_matrix_ee(&elevation_matrix, &angles);
     multiply_matrix(matrix, &elevation_matrix, matrix);
     angles.f[2] = axis_heading;
     angles.f[1] = 0.0f;
-    mat_fast_helper_b(&step_matrix, &angles);
+    euler_to_matrix_ee(&step_matrix, &angles);
     multiply_matrix(matrix, &step_matrix, matrix);
     if (out_angles) mat_get_euler_angles(matrix, out_angles);
     else mat_get_euler_angles(matrix, g_hero_state + 0x90);

@@ -23,11 +23,11 @@ extern float fast_vec_dist(void *, void *);
 extern int g_game_tick_counter[] __attribute__((sda));
 extern int g_pad_pressed_flags;
 extern float g_projection_scale_float;
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float ApproachValue(void *, float, float);
-extern int math_fast_float_d(void *);
-extern int vec_fast_helper_a(void *);
+extern int fast_dec_word_timer(void *);
+extern int fast_dec_byte_timer(void *);
 extern void moby_update_transform_history_followers(void *, int);
 extern void level_init_pending_slot(void *, void *);
 extern void level_append_record_to_table(void *, float, int, int);
@@ -161,17 +161,17 @@ extern void FastVecSub(void *, void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern float FastVecLength(void *);
 extern int FloatToInt(float);
 extern void euler_rotation_basis(void *, void *);
 extern void part_l00_spawn_explosion_burst(void *, void *, float, float, int);
 extern char *SpawnExplosion(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int coll_test_point(void *, int, float, void *);
 extern void math_build_axis_angle_quat(void *, void *, float);
-extern void mat_from_rotation(void *, void *);
+extern void quaternion_to_matrix(void *, void *);
 extern void mat_get_euler_angles(void *, void *);
 extern float g_scratch_direction_quad[];
 extern void racer_draw_trail(void *);
@@ -210,7 +210,7 @@ void debris_l04_piece_update(unsigned char *moby)
         if (FastDecTimer(vars + 0x30)) {
         case 0:
         destroy:
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         moby[0x23] = FloatToInt((float)*(short *)(vars + 0x30) * 12.8f);
@@ -232,14 +232,14 @@ void debris_l04_piece_update(unsigned char *moby)
         speed = FastVecLength(vars);
         dot = FastVecDot(vars, g_scratch_direction_quad);
         if (dot < 0.0f) {
-            vec_fast_normalize(vars, vars, g_scratch_direction_quad);
+            reflect_vector(vars, vars, g_scratch_direction_quad);
             vec_scale_to_length(bounce, g_scratch_direction_quad, dot * 0.5f);
             FastVecAdd(vars, vars, bounce);
             vec_scale_to_length(vars, vars, speed);
             FastVecCross(axis, g_scratch_direction_quad, vars);
             vec_scale_to_length(axis, axis, 1.0f);
             math_build_axis_angle_quat(axis, axis, FastVecLength(vars + 0x10));
-            mat_from_rotation(axis, matrix);
+            quaternion_to_matrix(axis, matrix);
             mat_get_euler_angles(matrix, vars + 0x10);
             if (*(short *)(vars + 0x32) >= 16) *(short *)(vars + 0x30) = 0;
         }
@@ -382,7 +382,7 @@ void racer_reset_state(unsigned char *moby, int keep)
         unsigned short type = *(unsigned short *)(other_moby + 0xaa);
         if ((unsigned int)(type - 0xb3d /* moby classes 2877-2880 */) < 4 || (short)type == 0x27f /* moby class 639 */ ||
             (short)type == 0x70 /* moby class 112 */ || (short)type == 0x7a /* moby class 122 */) {
-            moby_mark_spawned(other_moby);
+            DeleteMoby(other_moby);
         }
     }
     *(int *)(vars + 0x388) = 0;
@@ -696,7 +696,7 @@ void racer_update_boost(unsigned char *moby)
     red = g_game_tick_counter[0] % period;
     {
         float phase = (float)red;
-        wave = math_fast_sin_or_cos_b(((phase / angle) * 2.0f) * 3.1415927f + -3.1415927f);
+        wave = FastSin(((phase / angle) * 2.0f) * 3.1415927f + -3.1415927f);
     }
     red = FloatToInt(wave * 48.0f) + 104;
     green = FloatToInt(wave * 64.0f) + 208;
@@ -705,7 +705,7 @@ void racer_update_boost(unsigned char *moby)
     if (*(int *)(vars + 0x278)) {
         ApproachValue(vars + 0x27c, 0.16666669f, 0.00555555569008f);
         ApproachValue(vars + 0x28c, 97.0f, 0.5666667f);
-        if (*(int *)(vars + 0x278)) math_fast_float_d(vars + 0x278);
+        if (*(int *)(vars + 0x278)) fast_dec_word_timer(vars + 0x278);
         moby_update_transform_history_followers(vars + 0x4e0, 1);
         state = vars + 0x4e0;
     } else {
@@ -735,7 +735,7 @@ void racer_update_boost(unsigned char *moby)
             }
         }
         state = vars + 0x4e0;
-        if (math_fast_float_d(vars + 0x338)) {
+        if (fast_dec_word_timer(vars + 0x338)) {
             active = 0.0f;
             level_release_slot_list(state);
             *(int *)(vars + 0x640) = 0;
@@ -751,8 +751,8 @@ void racer_update_boost(unsigned char *moby)
     if (moby[0x20] != 3) {
         float viewAngle = *(float *)(vars + 0x28c);
         viewAngle *= 0.008726647f;
-        sine = math_fast_sin_or_cos_b(viewAngle);
-        sine /= math_fast_sin_or_cos_a(viewAngle);
+        sine = FastSin(viewAngle);
+        sine /= FastCos(viewAngle);
         g_projection_scale_float = sine;
         UpdateViewContext();
     }
@@ -785,7 +785,7 @@ void racer_update_boost(unsigned char *moby)
                 else goto next;
                 *(unsigned short *)(boost_moby + 0x34) |= 16;
                 *(unsigned int *)(boost_moby + 0x78) = color;
-                if (!vec_fast_helper_a(boost_moby + 0xbc)) goto next;
+                if (!fast_dec_byte_timer(boost_moby + 0xbc)) goto next;
                 FastVecSub(delta, boost_moby + 0x10, g_hero_position);
                 if (FastVecDot(delta, delta) > 20.0f) goto next;
                 set_identity_matrix(rotation);

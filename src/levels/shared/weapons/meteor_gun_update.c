@@ -41,7 +41,7 @@ extern Entry g_weapon_l00_table[];
 extern char g_meteor_gun_muzzle[] __attribute__((sda));
 
 extern void meteor_gun_draw_glow(void);
-extern int math_fast_float_d(void *), vec_fast_helper_b(void *);
+extern int fast_dec_word_timer(void *), fast_dec_float_timer(void *);
 extern int weapon_spend_ammo(int, int), get_ammo(int);
 extern void anim_start_blended_with_flags(char *, int, int, int, int);
 extern void anim_start_blended(char *, int, int, int);
@@ -63,7 +63,7 @@ void meteor_gun_update(char *self)
     char *shot;
 
     if (g_hero_state.mode == 0x1D) {
-        if (!math_fast_float_d(&g_hero_state.cooldown))
+        if (!fast_dec_word_timer(&g_hero_state.cooldown))
             ready = 0;
     } else {
         g_hero_state.cooldown = 40;
@@ -83,7 +83,7 @@ void meteor_gun_update(char *self)
         *(int *)(vars + 8) = level_get_slot_body(*(short *)(self + 0xAA), *(int *)(vars + 4));
         /* Fall through. */
     case 1:
-        if (vec_fast_helper_b(vars) && ready && g_hero_state.frameCount >= 23 &&
+        if (fast_dec_float_timer(vars) && ready && g_hero_state.frameCount >= 23 &&
             (g_pad_state.pressed & g_hero_state.buttonMask) &&
             !g_hero_state.locked && weapon_spend_ammo(-1, 1)) {
             vec_clear_128(v);

@@ -46,7 +46,7 @@ typedef struct PadState PadState;
 
 extern struct { s32 word; u8 mirror; u8 rest[7]; } g_unlocked_item_flags MACRO_ADDR;
 extern float vec_length_xy(float *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 
 /* Turns one raw controller reading into held, pressed and released buttons, stick values, a stick flick check and key repeat. */
@@ -159,7 +159,7 @@ void pad_decode_reading(PadState *pad_state, u8 *reading, s32 length) {
     stick[0] = pad_state->analog[2];
     stick[1] = pad_state->analog[3];
     stick_magnitude = vec_length_xy(stick);
-    stick_angle = mat_fast_helper_a(stick[0], stick[1]);
+    stick_angle = fast_arc_tan(stick[0], stick[1]);
     pad_state->hist_mag[pad_state->hist_idx] = stick_magnitude;
     pad_state->hist_ang[pad_state->hist_idx] = stick_angle;
     /* Bit 0x10000 of pressed marks a flick: a stick near full tilt that was near the center, or

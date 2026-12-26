@@ -17,7 +17,7 @@ extern float fast_vec_dist(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int snd_play_from_class_bank(int, int, void *, int);
 extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
@@ -90,11 +90,11 @@ void feltzin_route_follower_update_pal(u8 *actor)
                 vec_scale_to_length(&facing, *(u8 **)(movement + 0x120) + 0xC0, 1.0f);
                 alignment = FastVecDot(&facing, &direction);
                 if (alignment > 0.4f) {
-                    if (math_fast_float_d(vars + 0x1C8) != 0) {
+                    if (fast_dec_word_timer(vars + 0x1C8) != 0) {
                         *(int *)(vars + 0x1C4) = snd_play_from_class_bank(14, 0, actor, 0xFBF);
                         *(int *)(vars + 0x1C8) = ((s32)FloatToInt(math_random_float_range(180.0f, 240.0f)) * 5 + 2) / 6;
                     }
-                } else if (alignment < -0.4f && math_fast_float_d(vars + 0x1C8) != 0) {
+                } else if (alignment < -0.4f && fast_dec_word_timer(vars + 0x1C8) != 0) {
                     snd_play_from_class_bank(11, 0, actor, 0xFBF);
                     *(int *)(vars + 0x1C8) = ((s32)FloatToInt(math_random_float_range(180.0f, 240.0f)) * 5 + 2) / 6;
                 }

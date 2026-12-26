@@ -43,19 +43,19 @@ extern int math_random_int_range(int, int);
 extern float math_random_signed_float_range(float, float);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern void part_spawn_growing_puff(void *, void *, int, int, int, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int FloatToInt(float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern unsigned char *part_spawn_spinning_spark(void *, void *, int);
+extern float FastCos(float);
+extern float FastSin(float);
+extern unsigned char *part_spawn_floating_dust(void *, void *, int);
 extern void RemoveMobyFromIndexList(void *, short *);
 extern void *SpawnExplosion(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
 extern int coll_process_hit(void *, int, void *, int, float);
 extern void FastVecSub(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
 extern void QueueMobyImpact(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* The class slot table: D_00139568 maps a slot to its class record. */
 static inline int func_00333048_kind(int index)
@@ -96,7 +96,7 @@ void moby_explode_and_hurt_nearby(char *object)
     }
     camera = g_active_camera;
     for (j = 0; j < 50; j++) {
-        angle = mat_fast_helper_a(*(float *)(camera + 0x140) - *(float *)(object + 0x10),
+        angle = fast_arc_tan(*(float *)(camera + 0x140) - *(float *)(object + 0x10),
                               *(float *)(camera + 0x144) - *(float *)(object + 0x14));
         FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
         direction[0] = *(float *)(object + 0x10) + math_random_signed_float_range(0.0f, 0.15f);
@@ -104,11 +104,11 @@ void moby_explode_and_hurt_nearby(char *object)
         direction[2] = *(float *)(object + 0x18) + math_random_signed_float_range(0.0f, 0.15f);
         distance = g_explode_hurt_distance_a;
         angle = FastAddRotations(angle, math_random_signed_float_range(0.0f, -1.5707965f));
-        spark[0] = math_fast_sin_or_cos_a(angle) * 0.016666668f * distance;
-        spark[1] = math_fast_sin_or_cos_b(angle) * 0.016666668f * distance;
+        spark[0] = FastCos(angle) * 0.016666668f * distance;
+        spark[1] = FastSin(angle) * 0.016666668f * distance;
         distance = g_explode_hurt_distance_b;
         spark[2] = distance * 0.016666668f;
-        part_spawn_spinning_spark(direction, spark, 0x140);
+        part_spawn_floating_dust(direction, spark, 0x140);
     }
     RemoveMobyFromIndexList(object, g_explosion_moby_index_list);
     SpawnExplosion(object + 0x10, 1.0f, 20.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, g_turret_target_moby);
@@ -139,5 +139,5 @@ void moby_explode_and_hurt_nearby(char *object)
             moby_list++;
         } while (--remaining);
     }
-    moby_mark_spawned(object);
+    DeleteMoby(object);
 }

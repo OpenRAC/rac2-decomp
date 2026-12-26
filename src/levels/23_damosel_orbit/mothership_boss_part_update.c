@@ -94,7 +94,7 @@ extern float g_mothership_max_health __attribute__((sda));
 extern int g_boss_part_hit_counter[] __attribute__((sda));
 extern int g_boss_player_seen_flag __attribute__((sda));
 
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern void FastVecSub(char *, char *, char *);
@@ -196,7 +196,7 @@ void mothership_boss_part_update(u8 *object)
     if (g_boss_part_age_counter > 200)
         return;
     g_boss_drift_active_flag = 0.0f;
-    math_fast_float_d((char *)g_boss_fight_timer);
+    fast_dec_word_timer((char *)g_boss_fight_timer);
     wasActive = S32(0x604);
     g_boss_part_was_active = wasActive != 0;
     if (!wasActive && S32(0x60c) != -1)
@@ -236,7 +236,7 @@ void mothership_boss_part_update(u8 *object)
     if (SF(0x5bc) < g_boss_timer_mode_limit)
         SB(0x404) = !CollLine(g_boss_blended_world_pos, g_player_target_point, 0x10, PLAYER, 0);
     if (!(g_boss_half_time_frames / 2 < g_enemy_relocate_count[0])) {
-        math_fast_float_d((char *)&g_boss_part_timer);
+        fast_dec_word_timer((char *)&g_boss_part_timer);
         if (object[0x20] == 7 &&
             (!SB(0x404) || !object[0x31] || g_boss_timer_base_value + 40.0f < SF(0x5bc)) &&
             !g_boss_part_timer && !S32(0x590)) {
@@ -349,7 +349,7 @@ state1:
     goto state_default;
 state7:
     mothership_mark_held((char *)object);
-    math_fast_float_d(state + 0x608);
+    fast_dec_word_timer(state + 0x608);
     if (flag_set_first_pending(object)) {
         mothership_relatch_first_measure((char *)object, &g_boss_first_measure_a);
         mothership_relatch_second_measure((char *)object, &g_boss_second_measure_a);
@@ -424,7 +424,7 @@ state9:
                     qcopy((enemy + 0x10) ,jointVector);
                 }
             }
-            math_fast_float_d(state + 0x598);
+            fast_dec_word_timer(state + 0x598);
         }
     }
     goto state_default;
@@ -555,7 +555,7 @@ state16:
     if (g_boss_arena_radius + g_boss_arena_radius * 0.6200000047683716f < SF(0x5b8)) {
         mothership_release_effect_handles((char *)object);
         if (!S32(0x5b0)) {
-            math_fast_float_d(state + 0x608);
+            fast_dec_word_timer(state + 0x608);
             if (!(g_boss_half_time_frames / 2 < g_enemy_relocate_count[0]) && !S32(0x608)) {
                 moby_set_state(object, 12, 2);
                 S32(0x598) = 0;
@@ -568,7 +568,7 @@ state16:
             mothership_update_energy_barrier((char *)object);
             g_boss_player_seen_flag = 1;
         } else {
-            math_fast_float_d(state + 0x608);
+            fast_dec_word_timer(state + 0x608);
             if (!(g_boss_half_time_frames / 2 < g_enemy_relocate_count[0]) && !S32(0x608)) {
                 moby_set_state(object, 12, 2);
                 S32(0x598) = 0;
@@ -655,7 +655,7 @@ state_default:
             charged_shot_release((int)PLAYER, 1);
         }
     }
-    math_fast_float_d((char *)&g_boss_camera_timer[0]);
+    fast_dec_word_timer((char *)&g_boss_camera_timer[0]);
     if (g_boss_camera_timer[0])
         actuator_play_pattern(0x2b);
 }

@@ -6,7 +6,7 @@
 extern float g_lock_on_sprite_angle __attribute__((sda));
 extern char g_emitter_origin[] __attribute__((sda));
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern int FastTweenColor(int, int, float);
 extern void gfx_draw_owner_effect_slots_pal(void *);
 extern void gfx_draw_billboard_quad(char *, int, unsigned int, int, float, float, float);
@@ -24,7 +24,7 @@ void lock_on_draw_sprites_pal(void *object)
     int colour_c;
 
     g_lock_on_sprite_angle = angle;
-    scale = math_fast_sin_or_cos_a(angle);
+    scale = FastCos(angle);
     scale = (scale + 1.0f) * 0.5f;
     size_b = scale * 0.0625f + 0.0625f;
     size_c = scale * 0.19999999f + 0.15f;

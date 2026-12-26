@@ -17,7 +17,7 @@ extern int g_arena_progress_level __attribute__((sda));
 extern char *g_moby_l11_table;
 extern int g_tribe_group_limit;
 extern unsigned short *g_group_id_lists[];
-extern Vector g_hero_l11_position;
+extern Vector g_camera_l11_position;
 extern char g_str_rider_debug_index[], g_str_debug_rider[];
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int FloatToInt(float);
@@ -34,7 +34,7 @@ extern void func_002A0F48(void *);
 extern void moby_copy_joint_transform_to_object(void *, void *, int, int);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 extern int moby_apply_damage_to_object(void *, void *, int);
 extern void moby_transform_joint_to_world(char *, int, char *);
@@ -253,21 +253,21 @@ int joba_rider_update(unsigned char *moby)
         REAL(pvars, 0x12c) = 8.0f;
         REAL(pvars, 0x130) = 10.0f;
     }
-    if (BYTE(moby, 0x31) != 0 && fast_vec_dist(((char *)moby + 0x10), &g_hero_l11_position) < 24.0f) {
+    if (BYTE(moby, 0x31) != 0 && fast_vec_dist(((char *)moby + 0x10), &g_camera_l11_position) < 24.0f) {
         moby_update_ground_check(moby);
         BYTE(moby, 0x6f) = 0x16;
     }
     if (BYTE(pvars, 0x2e) == 2) {
         if (POINTER(pvars, 0x29c) != 0) {
-            moby_mark_spawned(POINTER(pvars, 0x29c));
+            DeleteMoby(POINTER(pvars, 0x29c));
             POINTER(pvars, 0x29c) = 0;
         }
         if (POINTER(pvars, 0x278) != 0) {
-            moby_mark_spawned(POINTER(pvars, 0x278));
+            DeleteMoby(POINTER(pvars, 0x278));
             POINTER(pvars, 0x278) = 0;
         }
         if (POINTER(pvars, 0x280) != 0) {
-            moby_mark_spawned(POINTER(pvars, 0x280));
+            DeleteMoby(POINTER(pvars, 0x280));
             POINTER(pvars, 0x280) = 0;
         }
         if (BYTE(moby, 0xbc) == 1) {
@@ -286,7 +286,7 @@ int joba_rider_update(unsigned char *moby)
     if (REAL(pvars, 0x20) <= 1.0f) {
         if (POINTER(pvars, 0x29c) != 0) {
             part_spawn_explosion_with_sparks(moby, POINTER(pvars, 0x29c) + 0x10, -1, 0.5f, 3.0f);
-            moby_mark_spawned(POINTER(pvars, 0x29c));
+            DeleteMoby(POINTER(pvars, 0x29c));
             POINTER(pvars, 0x29c) = 0;
         }
         WORD(pvars, 0x290) = 0;
@@ -319,7 +319,7 @@ int joba_rider_update(unsigned char *moby)
             REAL(pvars, 0xf0) = 0.0f;
             if (POINTER(pvars, 0x29c) != 0) {
                 part_spawn_explosion_with_sparks(moby, POINTER(pvars, 0x29c) + 0x10, -1, 0.5f, 3.0f);
-                moby_mark_spawned(POINTER(pvars, 0x29c));
+                DeleteMoby(POINTER(pvars, 0x29c));
                 POINTER(pvars, 0x29c) = 0;
             }
         }
@@ -380,7 +380,7 @@ int joba_rider_update(unsigned char *moby)
         }
         if (POINTER(pvars, 0x29c) != 0) {
             part_spawn_explosion_with_sparks(moby, POINTER(pvars, 0x29c) + 0x10, -1, 0.5f, 3.0f);
-            moby_mark_spawned(POINTER(pvars, 0x29c));
+            DeleteMoby(POINTER(pvars, 0x29c));
             POINTER(pvars, 0x29c) = 0;
         }
         --g_active_rider_count;

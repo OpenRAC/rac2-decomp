@@ -10,7 +10,7 @@ extern u8 *g_moby_record_base __attribute__((sda));
 extern s32 g_endako_boss_forced_behaviour __attribute__((sda));
 extern u32 g_endako_boss_initial_timer __attribute__((sda));
 extern int math_random_int_below(int id);
-extern int math_fast_float_d(void *target);
+extern int fast_dec_word_timer(void *target);
 extern int FastDecTimer(void *target);
 extern void moby_update_eased_node(void *entity, void *target, int a, float f0, float f1);
 extern void vec_transform_by_object_or_given(void *entity, void *out, void *target, int a);
@@ -51,7 +51,7 @@ void part_fire_blend_particles_pal(u8 *moby) {
     u8 *spark_data;
     u8 *spark_data2;
 
-    math_fast_float_d(state + 0x34C);
+    fast_dec_word_timer(state + 0x34C);
     FastDecTimer(state + 0x330);
     FastDecTimer(state + 0x332);
     moby_update_eased_node(moby, state + 0x220, 0, 0.0432f, 0.43200004f);

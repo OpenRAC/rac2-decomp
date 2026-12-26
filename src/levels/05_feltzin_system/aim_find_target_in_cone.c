@@ -17,7 +17,7 @@ extern Collision g_collision_l05_result;
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern int CollLine(void *,void *,int,void *,void *);
 extern char *moby_get_private_value_0(char *);
-extern float mat_fast_helper_a(float,float),FastDiffRots(float,float),math_fabs(float),math_fast_angle_helper(float),IntToFloat(int);
+extern float fast_arc_tan(float,float),FastDiffRots(float,float),math_fabs(float),FastArcSin(float),IntToFloat(int);
 extern float vec_distance_xy(void *,void *),fast_vec_dist(void *,void *),FastVecDot(void *,void *),FastVecLength(void *);
 extern void vec_build_spherical_offset(void *,float,float,float);
 
@@ -48,8 +48,8 @@ char *aim_l05_find_target_in_cone(char *obj,Vec *origin,float *yaw,float *pitch)
         FastVecAdd(&frame.target,&frame.target,&frame.aim);
         if(!candidate || !*(char **)(candidate+0x24) || *(short *)(*(char **)(candidate+0x24)+0x46)!=5) goto next;
         accepted=0;
-        heading=mat_fast_helper_a(frame.target.f[0]-start->f[0],frame.target.f[1]-start->f[1]);
-        elevation=mat_fast_helper_a(vec_distance_xy(start,&frame.target),frame.target.f[2]-start->f[2]);
+        heading=fast_arc_tan(frame.target.f[0]-start->f[0],frame.target.f[1]-start->f[1]);
+        elevation=fast_arc_tan(vec_distance_xy(start,&frame.target),frame.target.f[2]-start->f[2]);
         delta=FastDiffRots(*yaw,heading);
         distance=fast_vec_dist(start,&frame.target);
         if(g_tether_l05_active_flag || g_hero_state.allowed || g_aim_l05_blocked_flag) {
@@ -61,13 +61,13 @@ char *aim_l05_find_target_in_cone(char *obj,Vec *origin,float *yaw,float *pitch)
                 FastVecSub(&frame.ray,&frame.ray,&frame.axis);
                 dot=FastVecDot(&frame.ray,g_hero_state.object+0xC0);
                 { float len=FastVecLength(&frame.ray);
-                if(len!=0.0f && 1.5707964f-math_fast_angle_helper(dot/len)<1.0471977f) accepted=1; }
+                if(len!=0.0f && 1.5707964f-FastArcSin(dot/len)<1.0471977f) accepted=1; }
             }
             }
         } else {
             if(distance<2.5f) {
                 char *pobj=g_hero_state.object;
-                angle=mat_fast_helper_a(*(float *)(candidate+0x10)-g_hero_state.position.f[0],*(float *)(candidate+0x14)-g_hero_state.position.f[1]);
+                angle=fast_arc_tan(*(float *)(candidate+0x10)-g_hero_state.position.f[0],*(float *)(candidate+0x14)-g_hero_state.position.f[1]);
                 if(FastDiffRots(*(float *)(pobj+0xF8),angle)<1.0471977f && math_fabs(start->f[2]-frame.target.f[2])<2.0f) accepted=1;
             }
         }
@@ -76,10 +76,10 @@ char *aim_l05_find_target_in_cone(char *obj,Vec *origin,float *yaw,float *pitch)
         vec_build_spherical_offset(&frame.aim,distance,*yaw,*pitch+g_hero_state.pitch*0.5f);
         FastVecAdd(&frame.aim,&frame.aim,start);
         angle=fast_vec_dist(&frame.aim,&frame.target);
-        angle=math_fast_angle_helper(angle/(distance+distance)); angle+=angle;
+        angle=FastArcSin(angle/(distance+distance)); angle+=angle;
         if(g_aim_l05_cone_angle_deg*0.017453294f<angle && (definition=moby_get_private_value_0(candidate))!=0) {
             radius=IntToFloat((unsigned char)definition[10])*0.125f;
-            length=math_fast_angle_helper(radius/distance);
+            length=FastArcSin(radius/distance);
             if(radius<distance) { angle-=length; if(angle<0.0f) angle=0.0f; }
         }
         if(angle<g_aim_l05_cone_angle_deg*0.017453294f) {

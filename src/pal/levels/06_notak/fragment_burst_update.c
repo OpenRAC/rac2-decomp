@@ -2,9 +2,9 @@
 
 #include "common.h"
 extern void moby_set_state(char *, int, int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void FastVecScale(char *, char *, float);
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 extern void part_spawn_debris_mask_pal(char *, int, void *, int, float, float, float, float);
 extern int PlayMobySound(int, int, char *);
 extern void part_spawn_scaled_bolts_pal(char *, int, float);
@@ -20,7 +20,7 @@ void fragment_burst_update_pal(unsigned char *moby)
         moby_set_state((char *)moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot((char *)moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
             if (*(int *)vars == 0) {
                 moby_set_state((char *)moby, 2, -1);
             }
@@ -34,7 +34,7 @@ void fragment_burst_update_pal(unsigned char *moby)
         part_spawn_debris_mask_pal((char *)moby, 3, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         part_spawn_scaled_bolts_pal((char *)moby, 1, 0.0f);
-        moby_mark_spawned((char *)moby);
+        DeleteMoby((char *)moby);
         break;
     }
     }
@@ -59,7 +59,7 @@ void debris_burst_on_hit_pal(char *moby)
     float local[3];
     int i;
 
-    hit = (char *)part_find_owned_effect_slot(moby, 0x4010001, 0);
+    hit = (char *)moby_get_hit(moby, 0x4010001, 0);
     if (hit != 0 && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
         PlayMobySound(0, 0, moby);
         SpawnExplosionEffects_pal(moby, moby + 0x10, 0, 10, 3, 9, -1, 1, 1, -1, 0, 0x810001,
@@ -80,7 +80,7 @@ void debris_burst_on_hit_pal(char *moby)
         }
         PlayMobySound(1, 0, moby);
         part_spawn_scaled_bolts_pal(moby, 1, 0.0f);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
     *(unsigned char *)(moby + 0xA8) = 0xFF;
 }

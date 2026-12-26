@@ -291,7 +291,7 @@
 #define g_sparkle_l01_speed_max                     D_L01_001B045C
 #define g_glow_ring_jitter_min                      D_L01_001B0460
 #define g_sparkle_jitter_speed_max                  D_L01_001B0464
-#define g_sparkle_l01_alpha                         D_L01_001B0468
+#define g_sparkle_l01_life                          D_L01_001B0468
 #define g_sparkle_particle_sprite                   D_L01_001B046C
 #define g_sparkle_trail_particle_sprite             D_L01_001B0470
 #define g_sparkle_particle_size                     D_L01_001B0474
@@ -507,7 +507,7 @@
 #define g_hint_moby_list                            D_L01_001B2568
 #define g_swamp_monster_thresholds                  D_L01_001B2578
 #define g_swamp_patrol_positions                    D_L01_001B264C
-#define g_falling_l01_part_gravity                  D_L01_001B27A0
+#define g_weather_l01_camera_step                   D_L01_001B27A0
 #define g_falling_part_height_offset                D_L01_001B27A8
 #define g_falling_part_floor_height                 D_L01_001B27B0
 #define g_level_word_unused                         D_L01_001B2AC8
@@ -540,10 +540,10 @@
 #define g_hero_buffer_a                             D_L01_001B4B00
 #define g_hero_buffer_b                             D_L01_001B5100
 #define g_hero_attached_moby_buffers                D_L01_001B7B00
-#define g_drive_settings                            D_L01_001B9380
+#define g_camera_l01_state                          D_L01_001B9380
 #define g_camera_views                              D_L01_001B93C0
-#define g_level_origin_vec                          D_L01_001B94C0
-#define g_hero_matrix_work                          D_L01_001B94D8
+#define g_camera_l01_position                       D_L01_001B94C0
+#define g_camera_l01_yaw                            D_L01_001B94D8
 #define g_vehicle_beam_object                       D_L01_001B9510
 #define g_water_view_matrix                         D_L01_001B96F0
 #define g_view_l01_space_height                     D_L01_001B9748
@@ -571,7 +571,7 @@
 #define g_target_lists                              D_L01_001FB3E0
 #define g_path_l01_table                            D_L01_001FE180
 #define g_particle_l01_texture_table                D_L01_001FF040
-#define g_glow_particle_color                       D_L01_001FF110
+#define g_part_tex_l01_glow                         D_L01_001FF110
 #define g_burst_particle_color_table                D_L01_001FF164
 #define g_trail_flag_byte                           D_L01_001FF19C
 #define g_level_l01_word_table                      D_L01_001FFE80

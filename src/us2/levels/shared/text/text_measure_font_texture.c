@@ -84,14 +84,14 @@ f32 path_find_best_point(void *out, void *origin, void *direction, char *path, f
 extern void protopet_end_action(void *a0, void *a1);
 /* Advances the object's step counter, refreshes the emitter and asks the particle
    system for the new position; the distance test only runs when the flag is set. */
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 
 extern BatchA_A18_s32 protopet_is_in_either_active_state(BatchA_A18_u8 *s);
 
 BatchA_A18_s32 protopet_is_near_pickup_ready(BatchA_A18_u8 *a0, BatchA_A18_u8 *a1);
 
 /* func_L18_003F73B8 */
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 /* The 1.5707964 spelling is load-bearing: this assembler under-rounds by an ulp
    (1.5707964f, 1.57079637f and even 1.5707963705062866f all encode 0x3FC90FDB,
    retail holds 0x3FC90FDC).  Measured by sweeping spellings, COMPILER-NOTES. */
@@ -220,10 +220,10 @@ BatchA_A18_s32 protopet_try_use_counter(BatchA_A18_u8 *s);
 /* store -1 into field 0x74 of the object at s[0x68] */
 /* func_L18_00426E48 lives in L18_00426E48-g8.c. */
 
-extern int math_fast_float_d(void *a0);
+extern int fast_dec_word_timer(void *a0);
 
 /* the object's scale angles are re-submitted in degrees, then the matrix is rebuilt */
-extern int math_fast_float_d(void *a0);
+extern int fast_dec_word_timer(void *a0);
 
 extern BatchA_A18_s32 path_measure_moby_against_entry(BatchA_A18_u8 *a0, BatchA_A18_s32 a1, float f12);
 extern BatchA_A18_s32 path_apply_entry_to_moby(BatchA_A18_u8 *a0, BatchA_A18_s32 a1,

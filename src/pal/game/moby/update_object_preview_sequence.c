@@ -63,8 +63,8 @@ extern int snd_resume_music_stream(void);
 extern void set_identity_rotation_rows(float *);
 extern void UpdateViewContext(void);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern void gfx_register_final_draw_callback(void (*)(void), int);
@@ -112,8 +112,8 @@ void UpdateObjectPreviewSequence_pal(void)
             if (g_object_preview_state.spin)
                 *(float *)(object + 0xF4) = FastAddRotations(*(float *)(object + 0xF4), -1.5707964897155762f);
             angle = 0.5621705651283264f;
-            sine = math_fast_sin_or_cos_b(angle);
-            tangent = sine / math_fast_sin_or_cos_a(angle);
+            sine = FastSin(angle);
+            tangent = sine / FastCos(angle);
             g_fov_tangent = tangent;
             UpdateViewContext();
             *(unsigned short *)(object + 0x34) &= ~0x41;

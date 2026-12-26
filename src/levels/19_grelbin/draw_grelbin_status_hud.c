@@ -76,7 +76,7 @@ extern void thread_call_var_args_worker(void *,void *,int);
 extern int func_001157AC(void *);
 extern void text_draw_medium(int,int,u64,void *,int);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int GetIconFrame(int,int);
 extern void hud_draw_sprite_gradient(int,int,int,int,int,void *);
 extern void radar_draw(void *);
@@ -281,7 +281,7 @@ int DrawGrelbinStatusHud(void)
             } else {
                 float scale;
                 scale = math_wrap_angle_to_pi(IntToFloat(g_frame_l19_counter)*0.1f);
-                scale = math_fast_sin_or_cos_b(scale);
+                scale = FastSin(scale);
                 scale = g_hud_scale_bias + g_hud_scale_factor*scale;
                 str = GetLocalizedString(0x2F58);
                 DrawCenteredScaledText(g_screen_width-g_hud_label_x_inset,g_screen_height-hud_coord(g_hud_scale_mode, (float)g_hud_label_y_inset, 0.5f, 1, -6.0f),

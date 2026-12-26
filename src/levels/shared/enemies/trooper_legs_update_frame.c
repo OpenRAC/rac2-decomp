@@ -19,7 +19,7 @@ extern void trooper_legs_init(void *),enemy_apply_stored_values_helper(void *);
 extern void TransferStateToNearestEligibleObject(void *),part_spawn_small_burst(void *,float),moby_destroy_linked(void *);
 extern void trooper_compute_aim_target(void *),shared_counter_release(void *);
 extern void moby_update_ground_check(void *),anim_start_blended(void *,int,int,int),moby_set_state(void *,int,int);
-extern void FastVecScale(void *,void *,float),SetDeathBits(void *,int,int),moby_mark_spawned(void *);
+extern void FastVecScale(void *,void *,float),SetDeathBits(void *,int,int),DeleteMoby(void *);
 
 /* Mirrors the parent's measured 48-byte animation parameter block into its child,
  * releases detached effects and propagates the live target slot.
@@ -119,6 +119,6 @@ void trooper_legs_update_frame(u8 *object)
     }
     if (remove) {
         shared_counter_release(object); moby_destroy_linked(object); TransferStateToNearestEligibleObject(object);
-        SetDeathBits(object,0,3); moby_mark_spawned(object);
+        SetDeathBits(object,0,3); DeleteMoby(object);
     }
 }

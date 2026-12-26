@@ -26,7 +26,7 @@ extern int game_is_either_mode_two(void);
 extern void SetDeathBits(char *, int, int);
 extern void mothership_destroy_parts(void);
 extern void moby_set_flag_bit(unsigned char *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern int PlayMobySound(int, int, char *);
 extern void moby_transform_joint_point(char *, int, char *);
@@ -74,7 +74,7 @@ void boss_update_damage_phases(char *object) {
         cursor.parts = cursor.state->parts + 5;
         for (i = 5; i < 10; i++, cursor.parts++) {
             if (!g_boss_debris_countdown) {
-                moby_mark_spawned(*cursor.parts);
+                DeleteMoby(*cursor.parts);
                 *cursor.parts = 0;
                 *(unsigned short *)(object + 0x34) |= 0x41;
                 SpawnExplosion(object + 16, 1, 135, 120, 120, 115, 125, 1, 6.5f, 20.0f, 1, 1, 1, 0);
@@ -114,7 +114,7 @@ void boss_update_damage_phases(char *object) {
                 *(unsigned short *)(replacement + 0x34) &= 0xFFF9;
                 *(unsigned short *)(cursor.parts[5] + 0x34) |= 0x4000;
                 *(unsigned short *)(cursor.parts[5] + 0x34) &= 0xFFBE;
-                moby_mark_spawned(*cursor.parts);
+                DeleteMoby(*cursor.parts);
                 *cursor.parts = 0;
             }
         }

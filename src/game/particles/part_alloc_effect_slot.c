@@ -1,5 +1,6 @@
 /* KEPT: built with -frac2-qcopy, because retail keeps the addresses of the 16-byte copies in registers. */
 #include "structs/effect_slot.h"
+#include "names.h"
 
 typedef int Quad __attribute__((mode(TI)));
 
@@ -13,7 +14,7 @@ typedef struct {
 
 extern HeroState g_hero_state;
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
-extern void cam_compute_view_direction(void *position, void *out, int mode);
+extern void gravity_get_up_direction(void *position, void *out, int mode);
 
 /* Takes the first free effect slot for an owner and keeps the up direction at a position in it, or at the owner's own
    when position is 0. Returns the slot's index, or -1 when all are used. */
@@ -42,7 +43,7 @@ int part_alloc_effect_slot(Moby *owner, Quad *position, float ground_weight, flo
             if (hero->attached != 0) {
                 qcopy(up, hero->moby->rot_rows[2]);
             } else {
-                cam_compute_view_direction(&source_position, slot, 1);
+                gravity_get_up_direction(&source_position, slot, 1);
             }
             return i;
         }

@@ -28,10 +28,10 @@ typedef struct {
     unsigned char pad10[0x220];
     float matrix[16];
 } SceneEffectTransform;
-extern SceneEffectTransform g_scene_origin_transform;
+extern SceneEffectTransform g_camera_l16_position;
 extern char g_particle_template[] __attribute__((sda));
 typedef struct { unsigned char prefix[0xD4]; u8 *material; } SceneEffectMaterial;
-extern SceneEffectMaterial g_scene_effect_material;
+extern SceneEffectMaterial g_part_tex_l16_by_type;
 extern void anim_start_startup_animations(void);
 extern void UpdateEquipmentPieces(char *);
 extern void math_store_angle_update_result(char *, float *, int, int, float);
@@ -48,7 +48,7 @@ extern void moby_init_child_from_parent(char *, char *);
 extern void moby_set_light_color(void *, int);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, u8);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 /* Snivelak room scene update (USA v2.00): patches the scene objects and, on map 0x10, plays
    the room fade, the particle burst and the debris spawn at the scripted frames. */
@@ -104,7 +104,7 @@ void snivelak_room_scene_update_us2(void)
                 part_spawn_gravity_fade(random_position, g_particle_template, 20, 0x808080, random, 127, 0, scale, scale, 0.0f, 0);
                 scale = 273000.0f;
                 particle = part_spawn_gravity_fade(&position, g_particle_template, 30, 0x406080, random, 16, 0, scale, scale, 0.0f, 0);
-                if (particle) particle[2] = *g_scene_effect_material.material;
+                if (particle) particle[2] = *g_part_tex_l16_by_type.material;
                 FastVecAdd(&position, &position, step);
                 particle_index--;
             } while (particle_index >= 0);
@@ -117,12 +117,12 @@ void snivelak_room_scene_update_us2(void)
                 position.q = 0;
                 position.f[0] = -3.0f;
                 position.f[1] = 2.0f;
-                matrix_mul_vec3(&position, &position, g_scene_origin_transform.matrix);
-                FastVecAdd(&position, &position, g_scene_origin_transform.position);
+                matrix_mul_vec3(&position, &position, g_camera_l16_position.matrix);
+                FastVecAdd(&position, &position, g_camera_l16_position.position);
                 *(Quadword *)(object + 0x10) = position.q;
                 part_spawn_masked_debris(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
                 part_spawn_masked_debris(object, 0xfff, g_particle_template, 3.0f, 9.0f, -3.0f, 3.0f, 255);
-                moby_mark_spawned(object);
+                DeleteMoby(object);
             }
         }
     }

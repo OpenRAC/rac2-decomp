@@ -33,7 +33,7 @@ s32 flag_is_third_pending_set(u8 *moby) {
 
 extern float vec_distance_xy(char *, float *);
 extern float fast_vec_dist(char *, char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern int g_ground_check_inhibit __attribute__((sda));
 extern int g_hero_moby;
@@ -49,7 +49,7 @@ float weapon_rate_aim_target(char *object, char *target)
         value = fast_vec_dist(position, destination);
     distance = value;
     if (g_ground_check_inhibit == 0) {
-        float angle = mat_fast_helper_a(*(float *)(target + 0x10) - *(float *)(object + 0x10),
+        float angle = fast_arc_tan(*(float *)(target + 0x10) - *(float *)(object + 0x10),
                                   *(float *)(target + 0x14) - *(float *)(object + 0x14));
         angle = FastDiffRots(angle, *(float *)(object + 0xF8));
         distance = distance + angle * distance;
@@ -167,7 +167,7 @@ int moby_turn_toward_target_and_step(char *self, float *target, float amount)
     float angle;
     if (data == 0)
         return 8;
-    angle = mat_fast_helper_a(target[0] - *(float *)(self + 0x10),
+    angle = fast_arc_tan(target[0] - *(float *)(self + 0x10),
                          target[1] - *(float *)(self + 0x14));
     angle = FastAddRotations(angle, amount);
     if (*(float *)(data + 0xDC) != 0.0f) {

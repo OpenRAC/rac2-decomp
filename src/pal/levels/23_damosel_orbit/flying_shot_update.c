@@ -6,7 +6,7 @@ typedef int s32;
 typedef int TI16 __attribute__((mode(TI)));
 extern void moby_set_state(void *, s32, s32);
 extern s32 snd_start_in_slot(s32, s32, s32);
-extern void moby_mark_spawned(u8 *object);
+extern void DeleteMoby(u8 *object);
 typedef struct {
     u8 pad0[0x18];
     u8 b18;
@@ -133,7 +133,7 @@ void flying_l23_shot_update_pal(u8 *moby) {
         }
         case 1:
             part_create_flash(moby + 0x10, 0, 0x19, 0x19, 0x19, 0x19, 0, 0, 4.5f, 1, 0);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }

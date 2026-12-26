@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 extern int g_trace_current_game_mode[] __attribute__((sda));
 typedef struct { char pad[0x1C]; int count; float point[4]; char rest[0x20]; } CollisionE5;
 extern CollisionE5 g_trace_collision_hit;
@@ -13,7 +13,7 @@ extern void part_steer_effect_direction(int, float *, int);
 extern void vec_add_object_direction_scaled(void *, float *, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern int GetCollHitMaterial(void);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern void FastVecAdd(float *, float *, float *);
 extern void FastVecSub(float *, float *, float *);
 extern void FastVecScale(float *, float *, float);
@@ -32,14 +32,14 @@ int coll_trace_projectile_to_impact_pal(float *start, float *motion, float *dest
     int count;
     int result = 0;
     int slot, i, type;
-    if (g_game_mode == 111 || g_trace_current_game_mode[0]) return 0;
+    if (g_hero_current_state == 111 || g_trace_current_game_mode[0]) return 0;
     qcopy(effect.last, start);
     slot = part_alloc_effect_slot(&effect, 0, 1.0f, 1.0f, 1.0f);
     qcopy(previous, start);
     qcopy(current, start);
     qcopy(step, motion);
     count = 250;
-    while (!math_fast_float_d(&count)) {
+    while (!fast_dec_word_timer(&count)) {
         qcopy(previous, current);
         for (i = 9; i >= 0; i--) {
             part_steer_effect_direction(slot, step, 0);

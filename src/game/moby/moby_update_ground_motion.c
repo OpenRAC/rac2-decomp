@@ -1,7 +1,7 @@
 #include "common.h"
 extern float vec_length_xy(void *);
 extern f32 ApproachValue(float *,float,float);
-extern void vec_fast_normalize_helper(void *,void *,float);
+extern void vec_set_length_xy(void *,void *,float);
 extern void vec_clear_128(void *);
 extern void matrix_mul_vec3(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
@@ -22,7 +22,7 @@ extern float math_approach_target_with_direction_mode(void *,void *,int,float,fl
 extern int coll_sweep_from_object(void *,float,void *,int,float,float,int,int,int);
 extern int coll_test_point(void *,float,int,void *);
 extern char *moby_get_private_value_0(void *);
-extern void part_start_effect_default_table(void *,int,int,void *,float);
+extern void moby_queue_hit_default_push(void *,int,int,void *,float);
 extern int path_push_point_away(int,void *,void *,float);
 extern void euler_rotation_basis(void *,void *);
 extern void multiply_matrix3x3(void *,void *,void *);
@@ -60,7 +60,7 @@ int moby_update_ground_motion(char *object,char *state)
       ApproachValue(&speed,target,BF(state,0x2c));
     }
 
-    vec_fast_normalize_helper((state+0x80),(state+0x80),speed);
+    vec_set_length_xy((state+0x80),(state+0x80),speed);
     vec_clear_128(offset);
     offset[2]=BF(state,0x34);
     matrix_mul_vec3(offset,offset,(object+0xc0));
@@ -152,7 +152,7 @@ int moby_update_ground_motion(char *object,char *state)
                         record=moby_get_private_value_0(object);
                         if (record) {
                             FastVecAdd(impact,(object+0xc0),(object+0x10));
-                            part_start_effect_default_table(object,0,0x110000,impact,(float)*(short *)(record+4));
+                            moby_queue_hit_default_push(object,0,0x110000,impact,(float)*(short *)(record+4));
                         }
                     }
                 }

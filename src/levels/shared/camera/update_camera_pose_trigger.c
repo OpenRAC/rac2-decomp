@@ -11,7 +11,7 @@ typedef int MotionQuad __attribute__((mode(TI)));
 typedef union { float v[4]; MotionQuad q; } MotionVec;
 typedef struct { MotionVec forward[4]; MotionVec inverse[4]; } MotionPath;
 extern MotionPath *g_swamp_patrol_positions[] __attribute__((sda));
-extern char g_level_origin_vec[];
+extern char g_camera_l01_position[];
 extern char g_hero_position[];
 extern void part_flash_matching_things(void *); /* the parameter is unused */
 
@@ -40,12 +40,12 @@ extern struct {
 extern int g_camera_reset_flag NOT_SDA;
 extern char g_str_moby_debug_format[];
 extern void STUB_printf(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int IsPointInCuboid(void *, int);
 extern void hero_reset_position_and_direction(void *, void *, int, int);
 extern void SetCamera5Pose(void *, void *, int, int, int);
 extern int flag_is_third_pending_set(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void cam_set_mode_state(int);
 extern void ref_L01_00394240_01(int);
 extern void object_copy_vector_to_selected(void *);
@@ -62,10 +62,10 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
     switch (moby->state) {
     case 0:
         if (vars->requireEnabled && (g_moby_group_flags[moby->index + (ref_L01_00394240_00 << 4)] & 0x80)) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else if (vars->camera == -1) {
             STUB_printf(g_str_moby_debug_format, moby->id, moby->group);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             moby->field30 = moby->field32 = 255;
             moby->state = 1;
@@ -85,8 +85,8 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
         }
         if ((IsPointInCuboid(g_hero_position, vars->trigger) || moby->active == 1) &&
             (!vars->requireHero || *(int *)(g_hero_position + 0x2C0))) {
-            qcopy(&position, g_level_origin_vec);
-            qcopy(&rotation, g_level_origin_vec + 16);
+            qcopy(&position, g_camera_l01_position);
+            qcopy(&rotation, g_camera_l01_position + 16);
             if (vars->source == -1) hero_reset_position_and_direction(g_hero_position, g_hero_position + 0x10, 0x6F, 1);
             else hero_reset_position_and_direction(&g_swamp_patrol_positions[0][vars->source].forward[3],
                                   &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
@@ -104,8 +104,8 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
         if (g_current_map_index[0] == 19 &&
             (IsPointInCuboid(g_hero_position, vars->trigger) || moby->active == 1 || flag_is_third_pending_set(moby)) &&
             (!vars->requireHero || g_controller_active)) {
-            qcopy(&position, g_level_origin_vec);
-            qcopy(&rotation, g_level_origin_vec + 16);
+            qcopy(&position, g_camera_l01_position);
+            qcopy(&rotation, g_camera_l01_position + 16);
             if (vars->source == -1) hero_reset_position_and_direction(g_hero_position, g_hero_position + 0x10, 0x6F, 1);
             else hero_reset_position_and_direction(&g_swamp_patrol_positions[0][vars->source].forward[3],
                                   &g_swamp_patrol_positions[0][vars->source].inverse[3], 0x6F, 1);
@@ -136,7 +136,7 @@ void UpdateCameraPoseTrigger(CamMoby *moby)
         }
         break;
     case 2:
-        if (math_fast_float_d(&vars->timer) || moby->active != 1) {
+        if (fast_dec_word_timer(&vars->timer) || moby->active != 1) {
             if (vars->mode) cam_set_mode_state(2);
             else cam_set_mode_state(0);
             ref_L01_00394240_01(0);

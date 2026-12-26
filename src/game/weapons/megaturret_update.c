@@ -28,7 +28,7 @@ typedef struct { Vec from,to,velocity; ProjectileObject *object; int *filter; in
 extern int g_megaturret_slot_counter;
 extern float g_megaturret_speed __attribute__((sda)), g_megaturret_sweep_step __attribute__((sda));
 extern ProjectileObject *g_turret_target_moby;
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 extern int g_surface_height_tiles __attribute__((sda));
 extern int g_surface_box_count;
 typedef struct { int owners[64]; int active[64]; int extra[8]; int count, flag, limit; } ProjectileManager;
@@ -40,7 +40,7 @@ extern void moby_get_facing_direction(void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecCross(void *,void *,void *);
 extern float FastVecDot(void *,void *);
-extern float math_fast_sin_or_cos_b(float),math_fast_sin_or_cos_a(float);
+extern float FastSin(float),FastCos(float);
 extern void FastVecScale(void *,void *,float);
 extern void quaternion_to_rotation_basis(void *,void *),multiply_matrix3x3(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
@@ -62,10 +62,10 @@ extern void megaturret_find_target(void *),megaturret_aim_at_target(void *),mega
 extern int part_alloc_effect_slot(void *,int,float,float,float),slot_alloc_for_object(void *,int);
 extern void megaturret_update_fall(void *),projectile_apply_random_push_2(void *);
 extern void part_spawn_explosion_with_sparks(void *,void *,int,float,float);
-extern void slot_free(int),slot_list_remove(void *,int),moby_mark_spawned(void *);
+extern void slot_free(int),slot_list_remove(void *,int),DeleteMoby(void *);
 extern void matrix_mul_vec3(void *,void *,void *), part_advance_grow_effect_2(void *);
-extern int vec_fast_helper_b(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_float_timer(void *);
+extern int fast_dec_word_timer(void *);
 extern void projectile_check_hit_break_2(void *),moby_follow_attached_motion_2(void *),projectile_draw_effects_2(void *);
 extern void gfx_register_overlay_draw_callback(void (*)(void *),void *);
 /* The state machine of an object fired at a surface: flies and sweeps for a hit, sticks or
@@ -97,8 +97,8 @@ void megaturret_update(ProjectileObject *self)
         vec_scale_to_length(&velocity, &self->transform[8], 1.0f);
         FastVecCross(&axis, &velocity, &direction);
         angle = FastVecDot(&velocity, &direction) / 2.0f;
-        FastVecScale(&quaternion, &axis, math_fast_sin_or_cos_b(angle));
-        quaternion.w = math_fast_sin_or_cos_a(angle);
+        FastVecScale(&quaternion, &axis, FastSin(angle));
+        quaternion.w = FastCos(angle);
         quaternion_to_rotation_basis(&quaternion, matrix);
         multiply_matrix3x3(self->transform, matrix, self->transform);
         qcopy(&old_pos, &self->position);
@@ -240,7 +240,7 @@ void megaturret_update(ProjectileObject *self)
             slot_free(vars->effect48);
         if (vars->managerIndex != invalid)
             slot_list_remove(&g_megaturret_list, vars->managerIndex);
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
     }
@@ -258,8 +258,8 @@ void megaturret_update(ProjectileObject *self)
     }
     if (self->state == 3 || self->state == 4)
         part_advance_grow_effect_2(self);
-    vec_fast_helper_b(&vars->timer5c);
-    if (math_fast_float_d(&vars->timer40) || g_game_mode == 0x6f)
+    fast_dec_float_timer(&vars->timer5c);
+    if (fast_dec_word_timer(&vars->timer40) || g_hero_current_state == 0x6f)
         if (self->state != 9)
             self->state = 8;
     if (self->state == 3 || self->state == 4) {

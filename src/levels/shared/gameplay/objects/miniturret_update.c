@@ -27,9 +27,9 @@ extern void moby_get_facing_direction(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void FastVecScale(void *, void *, float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -59,11 +59,11 @@ extern void part_l00_spawn_object_effect_burst(void *);
 extern void part_spawn_explosion_with_sparks(float, float, void *, void *, int);
 extern void slot_free(int);
 extern void slot_list_remove(void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void moby_l00_advance_child_blend(void *);
-extern int vec_fast_helper_b(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_float_timer(void *);
+extern int fast_dec_word_timer(void *);
 extern void UpdateOwnedParticleTrails(void *);
 extern void projectile_check_hit_break(void *);
 extern void moby_l00_follow_source_position(void *);
@@ -100,8 +100,8 @@ void miniturret_update(unsigned char *object) {
         vec_scale_to_length(&forward, object + 0xE0, 1.0f);
         FastVecCross(&cross, &forward, &normal);
         halfAngle = FastVecDot(&forward, &normal) * 0.5f;
-        FastVecScale(&quaternion, &cross, math_fast_sin_or_cos_b(halfAngle));
-        quaternion.v.w = math_fast_sin_or_cos_a(halfAngle);
+        FastVecScale(&quaternion, &cross, FastSin(halfAngle));
+        quaternion.v.w = FastCos(halfAngle);
         quaternion_to_rotation_basis(&quaternion, matrix);
         multiply_matrix3x3(object + 0xC0, matrix, object + 0xC0);
         qcopy(&oldPosition, object + 0x10);
@@ -237,7 +237,7 @@ checkAttached:
                 slot_free(PI(state, 0x48));
             if ((signed char)state[0x4E] != -1)
                 slot_list_remove(&g_miniturret_projectile_pool, (signed char)state[0x4E]);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         break;
@@ -255,8 +255,8 @@ checkAttached:
     }
     if ((unsigned int)(object[0x20] - 3) < 2)
         moby_l00_advance_child_blend(object);
-    vec_fast_helper_b(state + 0x5C);
-    if ((math_fast_float_d(state + 0x40) || PI(g_hero_l03_state_block, 0x2294) == 0x6F) && object[0x20] != 9)
+    fast_dec_float_timer(state + 0x5C);
+    if ((fast_dec_word_timer(state + 0x40) || PI(g_hero_l03_state_block, 0x2294) == 0x6F) && object[0x20] != 9)
         object[0x20] = 8;
     UpdateOwnedParticleTrails(object);
     if ((unsigned int)(object[0x20] - 3) < 2) {

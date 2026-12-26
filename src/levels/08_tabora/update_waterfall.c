@@ -53,8 +53,8 @@ extern float IntToFloat(int);
 extern float moby_get_height(int);
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 extern int moby_is_linked_switched_on(int);
 extern int math_random_int_below(int);
@@ -65,11 +65,11 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void mat_fast_helper_c(void *, void *);
+extern void invert_rotation_matrix(void *, void *);
 extern void add_vectors(void *, void *, void *);
 extern void snd_stop_voice(int);
 extern void water_stop_effect(float, float, float, float);
-extern void *part_spawn_drifting(void *, int, int, float, float);
+extern void *part_spawn_ripple(void *, int, int, float, float);
 extern void *part_spawn_trail(void *, void *, void *, int, int, int, int, int, int);
 
 /* Waterfall: opens and closes with its linked switch, spins its texture, and sprays mist and drops while flowing. */
@@ -140,7 +140,7 @@ void UpdateWaterfall(char * moby) {
             size_min = math_random_float_range(g_waterfall_size_min_low, g_waterfall_size_min_high);
             size_max = math_random_float_range(g_waterfall_size_max_low, g_waterfall_size_max_high);
             water_stop_effect(velocity[0], velocity[1], size_min, size_max);
-            part_spawn_drifting(velocity, 0, -1, math_random_float_range(g_waterfall_drift_time_low, g_waterfall_drift_time_high), g_waterfall_drift_param);
+            part_spawn_ripple(velocity, 0, -1, math_random_float_range(g_waterfall_drift_time_low, g_waterfall_drift_time_high), g_waterfall_drift_param);
         }
     }
     if (!FIELD(vars, u8, 0x1C)) {
@@ -164,7 +164,7 @@ void UpdateWaterfall(char * moby) {
                     FastVecSub(position, g_hero_position_vec, moby + 0x10);
                     vec_scale_to_length(position, position, 1);
                     position[2] = 0;
-                    mat_fast_helper_c(inverseBasis, moby + 0xC0);
+                    invert_rotation_matrix(inverseBasis, moby + 0xC0);
                     matrix_mul_vec3(position, position, inverseBasis);
                     position[0] *= math_random_float_range(g_waterfall_position_x_scale_low, g_waterfall_position_x_scale_high);
                     position[1] *= math_random_float_range(0, g_waterfall_position_y_range);
@@ -172,18 +172,18 @@ void UpdateWaterfall(char * moby) {
                     matrix_mul_vec3(position, position, moby + 0xC0);
                     add_vectors(delta, position, moby + 0x10);
                 }
-                velocityX = math_fast_sin_or_cos_a(math_random_angle());
+                velocityX = FastCos(math_random_angle());
                 velocityX *= math_random_float_range(0, g_waterfall_velocity_xy_range * 0.016666668f);
                 velocity[0] = velocityX;
-                velocityY = math_fast_sin_or_cos_b(math_random_angle());
+                velocityY = FastSin(math_random_angle());
                 velocityY *= math_random_float_range(0, g_waterfall_velocity_xy_range * 0.016666668f);
                 velocity[1] = velocityY;
                 velocity[2] = 0;
                 velocity[2] = math_random_float_range(g_waterfall_velocity_z_low, g_waterfall_velocity_z_high) * 0.016666668f;
-                accelerationX = math_fast_sin_or_cos_a(math_random_angle());
+                accelerationX = FastCos(math_random_angle());
                 accelerationX *= math_random_float_range(0, g_waterfall_accel_xy_range * 0.016666668f);
                 acceleration[0] = accelerationX;
-                accelerationY = math_fast_sin_or_cos_b(math_random_angle());
+                accelerationY = FastSin(math_random_angle());
                 accelerationY *= math_random_float_range(0, g_waterfall_accel_xy_range * 0.016666668f);
                 acceleration[1] = accelerationY;
                 acceleration[2] = 0;

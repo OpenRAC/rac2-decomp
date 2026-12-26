@@ -1,5 +1,5 @@
 #include "common.h"
-extern float g_tether_zero_vec[4];
+extern float g_camera_l04_position[4];
 extern unsigned char *g_ambient_sound_table __attribute__((sda));
 extern unsigned char *g_moby_l04_pool __attribute__((sda));
 extern unsigned char g_sound_state[];
@@ -10,7 +10,7 @@ extern float math_fabs(float);
 extern int snd_compute_falloff(void *, float, float, float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int snd_start_from_table_entry(int,int,void *,int);
 extern int math_random_int_below(int);
 extern int snd_set_slot_field(int,int);
@@ -26,7 +26,7 @@ void snd_update_ambient_volume(unsigned char *obj)
     int volume, flags;
     unsigned char *slot;
     scale[2] = scale[1] = scale[0] = *(float *)(obj+12);
-    FastVecSub(pos,g_tether_zero_vec,obj+0x40);
+    FastVecSub(pos,g_camera_l04_position,obj+0x40);
     pos[3] = 0;
     matrix_mul_vec3(delta,pos,obj+0x50);
     matrix_mul_vec3(extent,scale,obj+0x50);
@@ -59,7 +59,7 @@ void snd_update_ambient_volume(unsigned char *obj)
         slot=g_sound_state+ambient->handle*0x70;
         if(g_ambient_sound_table[ambient->sound*32+24]) flags=20;
         if(*(unsigned char **)(slot+0x8C)!=obj || !slot[0x74]) {
-            if(math_fast_float_d(&ambient->timer)) {
+            if(fast_dec_word_timer(&ambient->timer)) {
                 ambient->handle=snd_start_from_table_entry(ambient->sound,flags,obj,volume);
                 if(ambient->maxTime>0) ambient->timer=(ambient->minTime+math_random_int_below(ambient->maxTime-ambient->minTime))*60.0f;
             } else ambient->handle=-1;

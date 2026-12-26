@@ -18,7 +18,7 @@ extern float g_hero_scalar_transition_value;
 extern CameraBasisPrefix g_camera_l00_position;
 extern float g_pair_game_update_pull __attribute__((sda));
 extern int g_pair_game_timer_limit __attribute__((sda));
-extern void moby_set_state(unsigned char *,unsigned char,int),moby_mark_spawned(void *);
+extern void moby_set_state(unsigned char *,unsigned char,int),DeleteMoby(void *);
 extern int request_begin_slot(int,int,int,int,unsigned char *),request_end_slot(int,int);
 extern int InitializePairedObjects(void *);
 extern void UpdatePairedObjects(void *),moby_update_same_class(void *),part_spawn_camera_sparkles(void *),pair_game_spawn_background_particles(void *);
@@ -48,7 +48,7 @@ void pair_game_update(unsigned char *object)
         }
         { unsigned timer=U(object,0x96),old=timer++;
           U(object,0x96)=timer; if(old<6)return; }
-        moby_mark_spawned(object);return;
+        DeleteMoby(object);return;
     break; } case 1: {
         g_cinematic_phase_flag=1;
         UpdatePairedObjects(object);
@@ -71,7 +71,7 @@ void pair_game_update(unsigned char *object)
         }
         if(mode!=7) {
             pair_game_destroy_objects((NODE *)object);
-            moby_mark_spawned(object);return;
+            DeleteMoby(object);return;
         } else {
             if(!(g_pad_held_flags[0]&0x10))return;
             request_end_slot(1,0);return;
@@ -88,7 +88,7 @@ void pair_game_update(unsigned char *object)
         matrix_mul_vec3(object+0x10,&point,g_camera_l00_position.basis);
         FastVecAdd(object+0x10,object+0x10,g_camera_l00_position.position);
         matrix_mul_vec3(context,&velocity,g_camera_l00_position.basis);
-        if(point.v[1]*point.v[1]+point.v[2]*point.v[2]<0.09f) {moby_mark_spawned(object);return;} else {
+        if(point.v[1]*point.v[1]+point.v[2]*point.v[2]<0.09f) {DeleteMoby(object);return;} else {
             part_spawn_two_colored_sparkles(object,object+0x10);
             vec_scale_to_length(&offset,g_camera_l00_position.basis,-0.1f);
             FastVecAdd(&spawn,object+0x10,&offset);
@@ -102,5 +102,5 @@ void pair_game_update(unsigned char *object)
         }
     }
     break; default: return; }
-    moby_mark_spawned(object);
+    DeleteMoby(object);
 }

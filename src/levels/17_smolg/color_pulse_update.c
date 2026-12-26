@@ -12,7 +12,7 @@ extern f32 func_2EF0B0(s32, s32);
 
 extern s32 g_flash_frame_counter __attribute__((sda));
 extern s32 func_2F0108(u32, u32, f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 
 extern s32 g_moby_l17_pool __attribute__((sda));
 
@@ -30,7 +30,7 @@ void color_pulse_update(s32 moby)
     if (ang > 3.1415927f)
         ang = ang - 6.2831855f;
     *(s32 *)(moby + 0x78) = func_2F0108(0x80464646u, 0x80828282u,
-                                      (math_fast_sin_or_cos_b(ang) + 1.0f) * 0.5f);
+                                      (FastSin(ang) + 1.0f) * 0.5f);
 }
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -84,9 +84,9 @@ typedef struct {
 
 extern L17Player g_hero_state;
 extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastDiffRots(f32, f32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastCos(f32);
 extern f32 ApproachValue(void *, f32, f32);
 extern void add_vectors(void *, void *, void *);
 
@@ -112,7 +112,7 @@ void fan_l17_update(u8 *moby)
             break;
         }
         if (!(FastDiffRots(*(f32 *)(moby + 0xF8),
-                          mat_fast_helper_a(g_hero_state.x - *(f32 *)(moby + 0x10),
+                          fast_arc_tan(g_hero_state.x - *(f32 *)(moby + 0x10),
                                       g_hero_state.y - *(f32 *)(moby + 0x14))) < 1.5707965f)) {
             break;
         }
@@ -133,8 +133,8 @@ void fan_l17_update(u8 *moby)
         } else {
             ApproachValue(vars + 3, 0.0f, vars[2] * 0.0005555556272156537f);
         }
-        dir[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * vars[3];
-        dir[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * vars[3];
+        dir[0] = FastCos(*(f32 *)(moby + 0xF8)) * vars[3];
+        dir[1] = FastSin(*(f32 *)(moby + 0xF8)) * vars[3];
         dir[2] = 0;
         add_vectors(&here, (u8 *)&g_hero_state + 0x100, dir);
         break;
@@ -320,7 +320,7 @@ extern int math_random_int_below(int);
 extern void vec_build_spherical_offset(void *,float,float,float);
 extern void *part_spawn_ground_effect(void *,int,unsigned,int,int,void *,float,float,float,int);
 extern float vec_distance_xy(void *,void *);
-extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),moby_mark_spawned(void *),value_set_entry_by_index(int,int);
+extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),value_set_entry_by_index(int,int);
 extern int subtitle_request_voice_line(int,int);
 /* Spins and sparkles an uncollected pickup; when the player comes within 1.5 units it bumps the
    pickup's saved count and triggers its linked entity, and when inactive it removes itself once
@@ -383,7 +383,7 @@ void UpdateProximityPickup(unsigned char *moby)
         }
     }
 remove_self:
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
     return;
 inactive:
     if(*(int *)vars!=-1) {
@@ -398,7 +398,7 @@ dead:
         count=g_game_flag_table[0x86]?1:2;
         if(g_game_flag_table[0x89])--count;
         if(count>0)subtitle_request_voice_line(0xa0f,0x66);else subtitle_request_voice_line(0xa10,0x67);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 done:;
 }

@@ -12,7 +12,7 @@ extern L02Pair2 g_glow_turn_pair;
 extern L02Pair g_glow_low_pair;
 extern L02Pair g_glow_high_pair;
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
 typedef struct {
     char pad0[0x20];
@@ -46,13 +46,13 @@ void part_update_pulsing_glow_tint_pal(L02Owner *self)
         step++;
     }
     if (self->kind == 5) {
-        t = math_fast_sin_or_cos_b(*(float *)(state + 0x128));
-        t = t + math_fast_sin_or_cos_b(*(float *)(state + 0x12C));
+        t = FastSin(*(float *)(state + 0x128));
+        t = t + FastSin(*(float *)(state + 0x12C));
         t = t * 0.25f;
         self->tint = FastTweenColor(high.a, high.b, t + 0.5f);
     } else {
-        a = math_fast_sin_or_cos_b(*(float *)(state + 0x128)) * 0.5f + 0.5f;
-        b = math_fast_sin_or_cos_b(*(float *)(state + 0x12C)) * 0.5f + 0.5f;
+        a = FastSin(*(float *)(state + 0x128)) * 0.5f + 0.5f;
+        b = FastSin(*(float *)(state + 0x12C)) * 0.5f + 0.5f;
         if (a < b)
             a = b;
         {

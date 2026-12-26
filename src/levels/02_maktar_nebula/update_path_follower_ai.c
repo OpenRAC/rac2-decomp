@@ -9,14 +9,14 @@ extern float g_controller_scale __attribute__((sda)), g_controller_rotate_rate _
 extern float g_controller_speed_limit_b __attribute__((sda)), g_controller_spin_rate __attribute__((sda));
 extern int g_pulse_color_pair[2];
 extern int g_frame_l02_counter[] MACRO_ADDR;
-extern float fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), FastVecDot(void *, void *), vec_length_xy(void *), mat_fast_helper_a(float, float), FastAddRotations(float, float);
+extern float fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), FastVecDot(void *, void *), vec_length_xy(void *), fast_arc_tan(float, float), FastAddRotations(float, float);
 extern void moby_update_ground_check(char *), moby_set_state(u8 *, int, int), anim_start_blended(char *, int, int, int);
 extern int flag_set_first_pending(u8 *), flag_is_third_pending_set(u8 *), math_random_int_below(int), moby_start_effect_from_entry(int, float);
 extern int path_build_route_nodes(void *, int, void *, int), path_find_route_node_containing_point(void *, void *, int, int *), enemy_follow_path_toward_point(char *, int), IsPointInCuboid(void *, int), coll_test_point(void *, int, float, void *);
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void path_enemy_pick_patrol_point(char *, void *), path_enemy_refresh_timer(char *);
 extern void pushable_moby_update(char *, void *, float, float, float, int);
-extern void FastVecAdd(void *, void *, void *), vec_clear_128(Quad *), vec_fast_normalize_helper(void *, void *, float), vec_scale_to_length(void *, void *, float), vec_fast_normalize(void *, void *, void *), FastVecScale(void *, void *, float);
+extern void FastVecAdd(void *, void *, void *), vec_clear_128(Quad *), vec_set_length_xy(void *, void *, float), vec_scale_to_length(void *, void *, float), reflect_vector(void *, void *, void *), FastVecScale(void *, void *, float);
 extern int PulseColor(int, int, float);
 /* Updates a path-following enemy through idle, patrol, pursuit and falling states. */
 /* Measured field-at-use prefix; no whole resident allocation size is inferred. */
@@ -95,7 +95,7 @@ void UpdatePathFollowerAI(char *self) {
         if (slope < -0.033333335f) { if (((u8 *)self)[0x43] != 10) anim_start_blended(self, 10, 0, 10); }
         else if (slope > 0.033333335f) { if (((u8 *)self)[0x43] != 9) anim_start_blended(self, 9, 0, 10); }
         else if (((u8 *)self)[0x43] != 7) anim_start_blended(self, 7, 0, 10);
-        moby_start_effect_from_entry((int)self, mat_fast_helper_a(g_hero_state.position_80.f[0] - *(float *)(self + 0x10), g_hero_state.position_80.f[1] - *(float *)(self + 0x14)));
+        moby_start_effect_from_entry((int)self, fast_arc_tan(g_hero_state.position_80.f[0] - *(float *)(self + 0x10), g_hero_state.position_80.f[1] - *(float *)(self + 0x14)));
         pushable_moby_update(self, state + 0x140, 0.7f, 0.5f, 0.1f, *(int *)(state + 0x394));
         path_enemy_refresh_timer(self);
         if (flag_is_third_pending_set((u8 *)self)) {
@@ -106,7 +106,7 @@ void UpdatePathFollowerAI(char *self) {
         break;
     case 6:
         if (flag_set_first_pending((u8 *)self) && ((u8 *)self)[0x43] != 13) anim_start_blended(self, 13, 0, 10);
-        moby_start_effect_from_entry((int)self, mat_fast_helper_a(g_hero_state.position_80.f[0] - *(float *)(self + 0x10), g_hero_state.position_80.f[1] - *(float *)(self + 0x14)));
+        moby_start_effect_from_entry((int)self, fast_arc_tan(g_hero_state.position_80.f[0] - *(float *)(self + 0x10), g_hero_state.position_80.f[1] - *(float *)(self + 0x14)));
         path_enemy_refresh_timer(self);
         break;
     case 7:
@@ -115,14 +115,14 @@ void UpdatePathFollowerAI(char *self) {
         path_enemy_refresh_timer(self);
         if (IsPointInCuboid(self + 0x10, *(int *)(state + 0x398))) {
             length = vec_length_xy(state + 0xF0); if (length > 0.016666668f) length = 0.016666668f;
-            vec_fast_normalize_helper(state + 0xF0, state + 0xF0, length);
+            vec_set_length_xy(state + 0xF0, state + 0xF0, length);
         }
         qcopy(&point,self + 0x10); point.f[2] += 0.5f;
         if (coll_test_point(&point, 0, 0.5f, self)) {
             qcopy(self + 0x10,&g_surface_hit.point); *(float *)(self + 0x18) -= 0.5f;
             vec_scale_to_length(&g_surface_hit.normal, &g_surface_hit.normal, 1);
             if (FastVecDot(&g_surface_hit.normal, state + 0xF0) < 0) {
-                vec_fast_normalize(state + 0xF0, state + 0xF0, &g_surface_hit.normal);
+                reflect_vector(state + 0xF0, state + 0xF0, &g_surface_hit.normal);
                 FastVecScale(state + 0xF0, state + 0xF0, 0.5f);
             }
             if (g_surface_hit.normal.f[2] >= 0.95f) {

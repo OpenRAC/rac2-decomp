@@ -22,7 +22,7 @@ extern void stub_empty_11(void);
 extern void stub_empty_11(void);
 extern char *part_spawn_flying_chunk_b(int, void *, void *);
 extern char *part_spawn_flying_chunk_a(int, void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float FastVecLength(void *);
 extern float math_random_float_range(float, float);
 extern void vec_scale_to_length(void *, void *, float);
@@ -143,7 +143,7 @@ void thermanator_update_us2(Target *moby)
         if (!(g_pad_pressed_flags & g_hero_state.input) || !vars->hit || !vars->valid || vars->disabled) {
             stub_empty_11();
             moby->state = 2;
-        } else if (math_fast_float_d(&vars->countdown)) {
+        } else if (fast_dec_word_timer(&vars->countdown)) {
             qcopy(spread, dir);
             length = FastVecLength(spread);
             spread[0] += math_random_float_range(-0.005f, 0.005f);

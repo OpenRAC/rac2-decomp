@@ -3,6 +3,8 @@
  * functions stay together because they are one compiled object.
  */
 #include "structs/camera_view.h"
+#include "names.h"
+#include "names.h"
 #include "structs/explosion.h"
 #include "structs/glow_rings.h"
 #include "structs/moby.h"
@@ -14,8 +16,8 @@ typedef int Quad __attribute__((mode(TI)));
 
 extern int func_001163B0(void); /* rand */
 extern int func_332AB8(int below); /* math_random_int_below (assumed) */
-extern int math_fast_float_d(void *timer); /* FastDecTimer for a 32-bit timer */
-extern void moby_mark_spawned(void *moby); /* deletes it (assumed) */
+extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
+extern void DeleteMoby(void *moby);
 extern void func_002A10E8(void *moby); /* called after a moby has moved; what it does is not known */
 
 /* ---- Burst of points ---- */
@@ -344,8 +346,8 @@ void part_register_draw_if_enabled(Moby *moby)
 extern void ref_L05_004247C8_00(void *a, void *b); /* fast_vec_dist or alike: its result is not used */
 extern char ref_L05_004247C8_01[]; /* the position of the camera */
 extern float ref_L05_004247C8_02(void); /* math_random_angle */
-extern float ref_L05_004247C8_03(float angle); /* math_fast_sin_or_cos_a */
-extern float ref_L05_004247C8_04(float angle); /* math_fast_sin_or_cos_b */
+extern float ref_L05_004247C8_03(float angle); /* FastCos */
+extern float ref_L05_004247C8_04(float angle); /* FastSin */
 extern void ref_L05_004247C8_05(void *out, void *vector, void *matrix); /* matrix_mul_vec3 */
 extern void ref_L05_004247C8_06(void *out, void *a, void *b); /* FastVecAdd */
 extern int ref_L05_004247C8_07(float value); /* FloatToInt */
@@ -414,14 +416,14 @@ void effect_set_enabled(Moby *moby, int enabled)
 
 #define EXPLOSION_CLASS 4458
 
-extern char g_origin_vec[]; /* the position of the camera */
-extern void cam_compute_view_direction(void *position, void *out, int);
-extern int math_fast_helper_a(void *sphere, float distance); /* 1: it is wholly in view and near enough (assumed) */
-extern float math_fast_angle_helper(float cosine); /* gives the arc sine */
+extern char g_camera_l05_position[];
+extern void gravity_get_up_direction(void *position, void *out, int);
+extern int fast_bsphere_check(void *sphere, float distance); /* 1: it is wholly in view and near enough (assumed) */
+extern float FastArcSin(float cosine); /* gives the arc sine */
 /* KEPT: called with two arguments; the function itself takes only the moby. */
 extern void part_spawn_large_explosion(void *moby, void *up);
 
-#define CAMERA ((CameraState *)(g_origin_vec - 0x140))
+#define CAMERA ((CameraState *)(D_L05_001B96C0 - 0x140))
 
 /* Makes an explosion that faces the camera, with a flash when it is in view within 128 units. With shake the camera
    shakes within 48 units. Returns the moby, or 0 when there is none left. */
@@ -440,9 +442,9 @@ Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int 
         moby->state = 0;
         qcopy(moby->position, position);
         moby->position[3] = 1.0f;
-        FastVecSub(to_camera, g_origin_vec, moby->position);
+        FastVecSub(to_camera, g_camera_l05_position, moby->position);
         vec_scale_to_length(to_camera, to_camera, 1.0f);
-        cam_compute_view_direction(moby->position, up, 1);
+        gravity_get_up_direction(moby->position, up, 1);
         qcopy(moby->rot_rows[0], to_camera);
         FastVecCross(moby->rot_rows[1], moby->rot_rows[0], up);
         vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
@@ -464,10 +466,10 @@ Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int 
         vars->has_flash = 0;
         qcopy(sphere, moby->position);
         sphere[3] = scale * 3.0f;
-        if (math_fast_helper_a(sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(sphere, 128.0f) == 1) {
             vars->flash_frames = 10;
             vars->flash_step = 0.1f;
-            if ((fast_vec_dist(position, g_origin_vec) < 48.0f) && shake) {
+            if ((fast_vec_dist(position, g_camera_l05_position) < 48.0f) && shake) {
                 CameraState *camera = CAMERA;
 
                 camera->view.shake_timer = 0;
@@ -476,10 +478,10 @@ Moby *part_spawn_shockwave_burst(void *position, int shake, int puff_count, int 
             }
             /* BUG: has_flash was set to 0 just above, so this never runs. */
             if (vars->has_flash) {
-                FastVecSub(from_camera, moby->position, g_origin_vec);
+                FastVecSub(from_camera, moby->position, g_camera_l05_position);
                 vec_scale_to_length(from_camera, from_camera, 1.0f);
                 /* Whether it is within 26 degrees of the middle of the screen. */
-                if (1.5707964f - math_fast_angle_helper(FastVecDot(from_camera, CAMERA->forward)) < 0.45378566f) {
+                if (1.5707964f - FastArcSin(FastVecDot(from_camera, CAMERA->forward)) < 0.45378566f) {
                     vars->has_flash = 1;
                 } else {
                     vars->has_flash = 0;
@@ -513,7 +515,7 @@ void timed_effect_update(Moby *moby)
         FastDecTimer(&effect->timer_2);
         ref_L05_00424C88_01(&ref_L05_00424C88_00, moby);
     } else {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }
 
@@ -584,7 +586,7 @@ void glow_ring_draw_sprites(Moby *moby)
         } else if (value <= 0.0f) {
             rings->spin[i] = value + GLOW_RING_TURN;
         }
-        if (math_fast_float_d(&rings->timer[i])) {
+        if (fast_dec_word_timer(&rings->timer[i])) {
             rings->timer[i] = GLOW_RING_PERIOD;
         }
         /* From 0.5 down to 0 and back again. */
@@ -657,7 +659,7 @@ void glow_l05_ring_draw(Moby *moby)
         } else if (value <= 0.0f) {
             rings->spin[i] = value + GLOW_RING_TURN;
         }
-        if (math_fast_float_d(&rings->timer[i])) {
+        if (fast_dec_word_timer(&rings->timer[i])) {
             rings->timer[i] = GLOW_RING_PERIOD;
         }
         /* From 0.5 down to 0 and back again. */

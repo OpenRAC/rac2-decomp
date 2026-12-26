@@ -15,7 +15,7 @@ extern void vec_build_spherical_offset(float *, float, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void vec_fast_divide_helper(void *, void *, float);
+extern void clamp_vector_length(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern float math_random_angle(void);
 extern int math_random_int_range(int, int);
@@ -44,7 +44,7 @@ void part_spawn_blast_sparks_pal(char *object, float *position)
     vec_scale_to_length(velocity, velocity, distance * 0.004f);
     vec_scale_to_length(delta, delta, (distance + distance) * 0.020000001f);
     FastVecAdd(velocity, velocity, delta);
-    vec_fast_divide_helper(velocity, velocity, 0.20000002f);
+    clamp_vector_length(velocity, velocity, 0.20000002f);
     ref_L00_003E5340_00(position, velocity, math_random_int_range(50, 75), 0, 0);
     for (; i >= 0; i--) {
         float pitch, yaw, speed;

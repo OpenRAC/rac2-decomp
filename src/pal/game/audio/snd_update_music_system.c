@@ -5,7 +5,7 @@ typedef struct { unsigned int handle; short track,volume,flags,state,fade_flags,
 typedef struct { int unknown0; short read_state; unsigned char break_requested,updates_suspended; int read_sector,unknownC,read_sector_count,read_dst; void (*callback)(int,int); int callback_data,unknown20,queued_secondary_track,queued_volume; short crossfade_state,pad2E; int crossfade_remaining_time,crossfade_interval,retry_timer; short requested_track,requested_transition_track; int mode; Channel primary,secondary,transition; } State;
 extern unsigned char g_music_state[];
 #define S (*(State *)D_001A63A8)
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void snd_start_music_stream_no_loop(int,int,int),snd_queue_music_transition_stream(int,int,int),snd_start_music_stream(int,int,int);
 extern int snd_start_music_transition(int,int,int,int);
 extern void snd_play_stream_by_id(int,int,int,int);
@@ -37,7 +37,7 @@ void snd_update_music_system_pal(void) {
             }
         }
     }
-    if (math_fast_float_d(&S.retry_timer) != 0) {
+    if (fast_dec_word_timer(&S.retry_timer) != 0) {
         requested_track = S.requested_track;
         if (requested_track != -1 && S.crossfade_state == 0) {
             if (S.primary.track != requested_track) {
@@ -79,7 +79,7 @@ void snd_update_music_system_pal(void) {
             handle=S.primary.handle;
             S.primary.handle=0xFFFFFFFF;
             snd_send_cmd21_callback(handle,5,fade_volume,0,0,0,request_store_result_once,(long)&S.primary.handle);
-            if(math_fast_float_d(&S.transition.remaining_time)) { S.crossfade_state=3; S.primary.state=5; }
+            if(fast_dec_word_timer(&S.transition.remaining_time)) { S.crossfade_state=3; S.primary.state=5; }
             break;
         case 2:
             /* Fade the primary stream against the transition's remaining time. */

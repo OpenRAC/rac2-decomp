@@ -8,7 +8,7 @@ extern float math_random_float_range(float, float);
 extern float IntToFloat(int);
 extern void moby_set_state(unsigned char *, int, int);
 extern void anim_start_blended_pal(unsigned char *, int, int, int);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern void vec_add_random_offset(void *, float);
 extern int math_random_int_below(int);
 extern void FastVecSub(float *, const float *, const float *);
@@ -23,7 +23,7 @@ extern char g_beam_basis_vector[] MACRO_ADDR;
 extern void *g_collision_hit_object NOT_SDA;
 extern char *g_hero_moby NOT_SDA;
 extern float math_square(float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int ReleaseRecordSlot(void *);
 extern int UpdateBeamLinkRecord(void *, void *);
 extern void moby_blend_pos_toward_target(unsigned char *, float);
@@ -131,7 +131,7 @@ void UpdateBeamLink_pal(DobboMoby *moby)
         }
         moby_blend_pos_toward_target((unsigned char *)moby,
             g_beam_l09_scale_factor * math_square(1.0f - IntToFloat(state->timer) / state->duration_f));
-        if (math_fast_float_d((char *)&state->timer))
+        if (fast_dec_word_timer((char *)&state->timer))
             moby_set_state((unsigned char *)moby, 2, -1);
         if (!state->owner || state->owner->state == 254 || state->owner->state == 253)
             moby_set_state((unsigned char *)moby, 3, -1);
@@ -153,7 +153,7 @@ void UpdateBeamLink_pal(DobboMoby *moby)
             if (moby->alpha < g_beam_alpha_min) {
             destroy:
                 ReleaseRecordSlot(moby);
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 return;
             }
             moby->scale *= g_beam_scale_multiplier;
@@ -185,7 +185,7 @@ void UpdateBeamLink_pal(DobboMoby *moby)
                     if (g_collision_hit_object == g_hero_moby)
                         hit = 1;
                 }
-                if (math_fast_float_d((char *)&state->hit_timer) && hit)
+                if (fast_dec_word_timer((char *)&state->hit_timer) && hit)
                     state->hit_timer = 50;
             }
         }

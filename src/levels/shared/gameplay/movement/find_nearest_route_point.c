@@ -386,8 +386,8 @@ void UpdateRacerRanks(RankObject *object) {
 
 
 
-float math_fast_sin_or_cos_a(float);
-float math_fast_sin_or_cos_b(float);
+float FastCos(float);
+float FastSin(float);
 float FastAddRotations(float, float);
 
 /* Turns a stored angle by a step and moves the object sideways by a short distance in that direction. */
@@ -398,8 +398,8 @@ void math_step_angle_offset(void *moby, void *vars, float angleStep, float radiu
 
     angle = FastAddRotations((*(float *)((unsigned char *)vars + 0x38C)), angleStep);
     *(float *)((unsigned char *)vars + 0x38C) = angle;
-    stepX = math_fast_sin_or_cos_a(angle) * radius;
-    newY = (*(float *)((unsigned char *)moby + 0xF4)) + (math_fast_sin_or_cos_b((*(float *)((unsigned char *)vars + 0x38C))) * radius);
+    stepX = FastCos(angle) * radius;
+    newY = (*(float *)((unsigned char *)moby + 0xF4)) + (FastSin((*(float *)((unsigned char *)vars + 0x38C))) * radius);
     *(float *)((unsigned char *)moby + 0xF0) = (float) ((*(float *)((unsigned char *)moby + 0xF0)) + stepX);
     *(float *)((unsigned char *)moby + 0xF4) = newY;
 }

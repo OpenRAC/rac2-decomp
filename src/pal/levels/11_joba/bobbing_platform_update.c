@@ -3,10 +3,10 @@
 
 typedef unsigned char u8;
 typedef int Quadword __attribute__((mode(TI)));
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int PlayMobySound(int, int, char *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecAdd(float *, float *, float *);
 
@@ -15,7 +15,7 @@ void bobbing_l11_platform_update_pal(u8 *object) {
     float movement[4];
     u8 *vars = *(u8 **)(object + 0x68);
     if (vars == 0) {
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     switch (object[0x20]) {
@@ -32,7 +32,7 @@ void bobbing_l11_platform_update_pal(u8 *object) {
         if (*(float *)(vars + 0x10) >= 3.1415927f) {
             object[0x20] = 4;
         } else {
-            vec_scale_to_length(movement, (float *)(object + 0xC0), math_fast_sin_or_cos_a(*(float *)(vars + 0xC)) + 1.0f);
+            vec_scale_to_length(movement, (float *)(object + 0xC0), FastCos(*(float *)(vars + 0xC)) + 1.0f);
             FastVecAdd((float *)(object + 0x10), movement, (float *)(vars + 0x20));
         }
         break;
@@ -46,7 +46,7 @@ void bobbing_l11_platform_update_pal(u8 *object) {
             *(float *)(vars + 0x10) = 0;
             *(Quadword *)(object + 0x10) = *(Quadword *)(vars + 0x20);
         } else {
-            vec_scale_to_length(movement, (float *)(object + 0xC0), math_fast_sin_or_cos_a(*(float *)(vars + 0xC)) + 1.0f);
+            vec_scale_to_length(movement, (float *)(object + 0xC0), FastCos(*(float *)(vars + 0xC)) + 1.0f);
             FastVecAdd((float *)(object + 0x10), movement, (float *)(vars + 0x20));
         }
         break;

@@ -41,7 +41,7 @@ extern void FastVecAdd(float *, float *, void *);
 extern void gfx_project_world_point_to_screen(float *, float *);
 extern float IntToFloat(int);
 extern float fast_vec_dist(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern long GetEffectTextureDescriptor(int);
 extern int FastTweenColor(unsigned int, unsigned int, float);
 extern int FloatToInt(float);
@@ -117,7 +117,7 @@ void DrawTargetReticle(void)
     if (radius > 2.0f) {
         radius = 2.0f;
     }
-    scale = mat_fast_helper_a(fast_vec_dist(g_camera_eye_state, obj + 0x10), radius) * g_target_scale_factor;
+    scale = fast_arc_tan(fast_vec_dist(g_camera_eye_state, obj + 0x10), radius) * g_target_scale_factor;
     if (scale > g_target_scale_max) {
         scale = g_target_scale_max;
     } else if (scale < g_target_scale_min) {
@@ -157,7 +157,7 @@ void DrawTargetReticle(void)
             FastTweenColor(g_target_color_a & 0xFFFFFF, g_target_color_a, g_hero_state.fade);
         x = FloatToInt(screen[0]);
         y = FloatToInt(screen[1]);
-        bar = g_target_bar_scale_b * mat_fast_helper_a(g_target_bar_scale_a, maxHealth);
+        bar = g_target_bar_scale_b * fast_arc_tan(g_target_bar_scale_a, maxHealth);
         edge = -bar;
         width = FloatToInt(scale * (float)g_target_width);
         height = FloatToInt(scale * (float)g_target_height);

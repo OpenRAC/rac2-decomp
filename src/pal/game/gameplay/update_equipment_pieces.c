@@ -59,7 +59,7 @@ extern void SpawnEquipmentPieces(void *);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void moby_init_controller_params_pal(void *, void *, int, int, void *, void *, void *, void *, void *, void *, void *);
 extern void scale_vector(void *, void *, float);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float vec_distance_xy(void *, void *);
 extern int CollLine(void *, void *, int, int, int);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
@@ -92,7 +92,7 @@ void update_equipment_pieces_pal(Object *object)
     if (!g_current_game_mode[0]) {
         scale_vector(point, object, 0.0009765625f);
         point[3] += 1.0f;
-        if (math_fast_helper_a(point, 50.0f) == -1)
+        if (fast_bsphere_check(point, 50.0f) == -1)
             return;
         if (!D_001A8BB0_gp) {
             blocked = 0;

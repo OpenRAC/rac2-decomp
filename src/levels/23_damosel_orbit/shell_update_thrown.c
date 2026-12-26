@@ -47,7 +47,7 @@ extern Material g_item_l23_material_table[];
 
 extern int CollLine(void *, void *, int, void *, void *);
 
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 
 extern void FastVecAdd(char *, char *, char *);
 
@@ -55,11 +55,11 @@ extern void FastVecScale(void *, void *, float);
 
 extern void vec_scale_to_length(void *, void *, float);
 
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 
 extern void table_clear_entry_flag(int);
 
@@ -67,7 +67,7 @@ extern void part_spawn_big_explosion(void *, void *, void *);
 
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 
-extern void part_spawn_spark_puff(void *);
+extern void part_spawn_random_bubble(void *);
 
 
 /* Moves a thrown shell one step, checks what it hits, and on impact makes it bounce or burst. */
@@ -95,9 +95,9 @@ void shell_update_thrown(char *shell) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, position, pvars);
-    cam_compute_view_direction(position, &frame.surface, 0);
+    gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
-    part_spawn_spark_puff(shell);
+    part_spawn_random_bubble(shell);
     frame.packet.moby = shell;
     frame.packet.flags = 0x830000;
     /* +0x18 is probably a lifetime countdown: below 290 the shot can also strike the hero and
@@ -107,7 +107,7 @@ void shell_update_thrown(char *shell) {
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_item_l23_material_table)->material;
     qcopy(&frame.packet.vector, pvars);
-    vec_fast_normalize_helper(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.class_id = *(unsigned short *)(shell + 0xAA);
@@ -132,7 +132,7 @@ void shell_update_thrown(char *shell) {
                 void *dest = shell + 0x10;
                 qcopy(dest, source);
             }
-            vec_fast_normalize(&frame.velocity, pvars, &reread->normal);
+            reflect_vector(&frame.velocity, pvars, &reread->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
@@ -141,11 +141,11 @@ void shell_update_thrown(char *shell) {
                 goto finish;
             shell[0xBC] = 1;
             qcopy(position, &collision->point);
-            vec_fast_normalize(&frame.velocity, pvars, &collision->normal);
+            reflect_vector(&frame.velocity, pvars, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (math_fast_float_d(pvars + 0x18)) {
+    } else if (fast_dec_word_timer(pvars + 0x18)) {
         shell[0xBC] = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, pvars);
     }

@@ -15,7 +15,7 @@ extern u8 *g_path_list_table[];
 extern u8 *g_collision_box_table __attribute__((sda));
 extern float g_spawner_speed_divisor __attribute__((sda));
 extern u8 g_normalize_length_vec[] MACRO_ADDR;
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int GetFirstMobyInGroup(void **,int,int,int);
 extern int FastDecTimer(void *);
 extern int math_random_int_below(int);
@@ -24,7 +24,7 @@ extern int list_count_entries(void *,void *);
 extern void anim_start_blended(void *,int,int,int);
 extern float moby_get_anim_value(void *);
 extern float FastVecLength(void *);
-extern void vec_fast_divide_helper(void *,void *,float);
+extern void clamp_vector_length(void *,void *,float);
 extern void vec_scale_to_length(void *,void *,float);
 extern int math_random_int_range(int,int);
 extern void math_random_planar_offset(void *,float);
@@ -58,7 +58,7 @@ void spawner_l08_update(u8 *moby)
             int i;
             found_child=0;
             for(i=0;i<2;i++) {
-                while(!GetFirstMobyInGroup(&found_child,((FVars *)vars)->children[i],0,0)) moby_mark_spawned(found_child);
+                while(!GetFirstMobyInGroup(&found_child,((FVars *)vars)->children[i],0,0)) DeleteMoby(found_child);
             }
             moby[0x20]=1;
         }
@@ -107,7 +107,7 @@ void spawner_l08_update(u8 *moby)
             if(!chosen_target) {
                 FastVecSub(&frame.target,vars+0xc0,(moby+0x10));
                 FastVecScale(&frame.target,&frame.target,0.5f);
-                if(E_F(vars,0x120)>3.0f) vec_fast_divide_helper(&frame.target,&frame.target,3.0f);
+                if(E_F(vars,0x120)>3.0f) clamp_vector_length(&frame.target,&frame.target,3.0f);
                 if(FastVecLength(&frame.target)<3.0f) vec_scale_to_length(&frame.target,&frame.target,3.0f);
                 FastVecAdd(&frame.target,&frame.target,(moby+0x10));
             } else qcopy(&frame.target,chosen_target+0x30);
@@ -159,7 +159,7 @@ void spawner_l08_update(u8 *moby)
         if(mine_fall(moby,vars+0x60)&0x40) {
             vec_scale_to_length(&frame.target,g_normalize_length_vec,0.1666666716f);
             SpawnExplosionEffects(moby,&frame.target,0,0.0f,0.0f,30,8,20,8.0f,4.0f,18.0f,1.0f,1,15.0f,1,1,-1,0,0x810001);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         break;
     }

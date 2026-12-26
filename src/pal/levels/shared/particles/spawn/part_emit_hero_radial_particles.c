@@ -13,8 +13,8 @@ extern int g_current_map_index __attribute__((sda));
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
 extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char *part_spawn_scaling(void *, void *, unsigned, int, int, int, int, int);
 
 /* Emit ten particles radially around the hero, using the saved height outside level 6. */
@@ -40,8 +40,8 @@ void part_emit_hero_radial_particles_pal(void)
         elevation = math_random_float_range(0.349065899848938f, 1.396263599395752f);
         radius = math_random_float_range(0.05f, state->f264 + 0.2f);
         vec_build_spherical_offset((char *)vec, speed, angle, elevation);
-        pos[0] += math_fast_sin_or_cos_a(angle) * radius;
-        pos[1] += math_fast_sin_or_cos_b(angle) * radius;
+        pos[0] += FastCos(angle) * radius;
+        pos[1] += FastSin(angle) * radius;
         part_spawn_scaling(pos, vec, 0x7000c0f0, 0x70f0, 33, life, fade, 1);
     } while (i >= 0);
 }

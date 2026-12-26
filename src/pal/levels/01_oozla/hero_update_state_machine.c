@@ -27,8 +27,8 @@ extern s32 g_str_swamp_monster_hold_debug MACRO_ADDR;
 extern s32 g_level_word_unused MACRO_ADDR;
 extern s32 g_level_word_unused_a MACRO_ADDR;
 extern s32 g_level_word_unused_b MACRO_ADDR;
-extern u8 g_drive_settings[];
-extern u8 g_hero_matrix_work[];
+extern u8 g_camera_l01_state[];
+extern u8 g_camera_l01_yaw[];
 extern u8 g_view_l01_space_height[];
 extern u8 g_contact_moby_list[];
 extern u8 g_hero_l01_state_copy[];
@@ -39,7 +39,7 @@ extern u8 g_level_data_buffer[];
 extern u8 g_item_l16_record_table[];
 extern s32 CollLine(s32, s32, s32, s32, s32);
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
-extern s32 math_fast_float_d(s32);
+extern s32 fast_dec_word_timer(s32);
 extern s32 FastDecTimer(s32);
 extern f32 square_root(f32);
 extern f32 math_fabs(f32);
@@ -55,9 +55,9 @@ extern f32 fast_vec_dist(s32, s32);
 extern f32 vec_distance_xy(s32, s32);
 extern void vec_scale_to_length(s32, s32, f32);
 extern void matrix_mul_vec3(s32, s32, s32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
 extern f32 FastDiffRots(f32, f32);
@@ -70,7 +70,7 @@ extern f32 math_random_float_range(f32, f32);
 extern f32 math_random_signed_float_range(f32, f32);
 extern s32 math_solve_quadratic(s32, s32, f32, f32, f32);
 extern void make_hit_descriptor(s32, s32, s32, f32, s32);
-extern void part_queue_impact_effect(s32, s32, s32, s32, s32, f32);
+extern void moby_queue_hit(s32, s32, s32, s32, s32, f32);
 extern f32 ApproachValue(s32, f32, f32);
 extern f32 math_spring_float_to_goal(s32, s32, f32, f32, f32, f32);
 extern f32 vec_spring_to_target(s32, s32, s32, f32, f32, f32);
@@ -542,8 +542,8 @@ void hero_l01_update_state_machine_pal(void) {
             if (((Hero *)g_hero_state)->b[0x22B5] != 0) {
                 (*(TI128*)work_vec0) = 0;
                 work_vec0[0] = 1.0f;
-                matrix_mul_vec3((s32) (((void*)g_hero_state) + 0x190), (s32)((TI128*)work_vec0), (s32)&g_hero_matrix_work[0x218]);
-                ((Hero *)g_hero_state)->f[0x1A0/4] = ((Hero *)g_hero_matrix_work)->f[0];
+                matrix_mul_vec3((s32) (((void*)g_hero_state) + 0x190), (s32)((TI128*)work_vec0), (s32)&g_camera_l01_yaw[0x218]);
+                ((Hero *)g_hero_state)->f[0x1A0/4] = ((Hero *)g_camera_l01_yaw)->f[0];
                 hero_steer_heading(0, 1.44f, 0.0f, 3.4906592f);
                 if ((((Hero *)g_hero_state)->b[0x22BB] != 0) && (((Hero *)g_hero_state)->i[0x1B8/4] == 0x64)) {
                     if (((Hero *)g_progress_statistics)->uh[0xD8/2] < 0xFFFF) {
@@ -727,10 +727,10 @@ void hero_l01_update_state_machine_pal(void) {
             actuator_play_pattern(0x19);
             ((Hero *)g_hero_state)->h[0x1FA/2] = 0x2a;
             if (g_hero_override_flag != 0) {
-                ((Hero *)g_drive_settings)->f[0x180/4] = 0.1f;
-                ((Hero *)g_drive_settings)->i[0x188/4] = 0x19;
+                ((Hero *)g_camera_l01_state)->f[0x180/4] = 0.1f;
+                ((Hero *)g_camera_l01_state)->i[0x188/4] = 0x19;
                 ((Hero *)g_hero_state)->h[0x224/2] = 0x1d;
-                ((Hero *)g_drive_settings)->i[0x16C/4] = 0;
+                ((Hero *)g_camera_l01_state)->i[0x16C/4] = 0;
             }
         }
         temp_v1_18 = ((Hero *)g_hero_state)->i[0x1B8/4];
@@ -935,8 +935,8 @@ void hero_l01_update_state_machine_pal(void) {
             }
             FastVecScale((s32)(g_hero_state + 0x190), (s32)(g_hero_state + 0xBD0), -1.0f);
         } else {
-            ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (math_fast_sin_or_cos_a(((Hero *)g_hero_state)->f[0xBF0/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
-            ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (math_fast_sin_or_cos_b(((Hero *)g_hero_state)->f[0xBF0/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
+            ((Hero *)g_hero_state)->f[0xF0/4] = (f32) (FastCos(((Hero *)g_hero_state)->f[0xBF0/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
+            ((Hero *)g_hero_state)->f[0xF4/4] = (f32) (FastSin(((Hero *)g_hero_state)->f[0xBF0/4]) * ((Hero *)g_hero_state)->f[0x1B4/4]);
             if (((Hero *)g_hero_state)->f[0x31C/4] > 0.0f) {
                 ((Hero *)g_hero_state)->f[0xF8/4] = (f32) (((Hero *)g_hero_state)->f[0x128/4] - 0.010000001f);
             } else {
@@ -985,8 +985,8 @@ void hero_l01_update_state_machine_pal(void) {
                 temp_s2_4 = ((Hero *)g_hero_state)->ptr[0x1220/4];
                 if (temp_s2_4 != 0) {
                     temp_s1_6 = ((void*)g_hero_state) + 0x80;
-                    work_vec2[4] = 2.0f * math_fast_sin_or_cos_a(((Hero *)g_hero_state)->f[0x98/4]);
-                    work_vec2[5] = 2.0f * math_fast_sin_or_cos_b(((Hero *)g_hero_state)->f[0x98/4]);
+                    work_vec2[4] = 2.0f * FastCos(((Hero *)g_hero_state)->f[0x98/4]);
+                    work_vec2[5] = 2.0f * FastSin(((Hero *)g_hero_state)->f[0x98/4]);
                     work_vec2[6] = 1.3f;
                     make_hit_descriptor((s32)((TI128*)work_vec0), (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x30000, 3.0f, (s32) ((TI128*)&work_vec2[4]));
                     (*(u8*)((u8*)work_vec1+9)) = 3;
@@ -994,22 +994,22 @@ void hero_l01_update_state_machine_pal(void) {
                     (*(u8*)((u8*)work_vec1+8)) = 0;
                     temp_f22_2 = ((Hero *)g_hero_state)->f[0x98/4];
                     (*(u16*)((u8*)work_vec1+10)) = M2C_FIELD(temp_s2_4, u16* , 0xAA);
-                    work_vec3[0] = math_fast_sin_or_cos_a(temp_f22_2) * 0.8f;
-                    temp_f0_15 = math_fast_sin_or_cos_b(temp_f22_2) * 0.8f;
+                    work_vec3[0] = FastCos(temp_f22_2) * 0.8f;
+                    temp_f0_15 = FastSin(temp_f22_2) * 0.8f;
                     work_vec3[2] = 0.55f;
                     work_vec3[1] = temp_f0_15;
                     FastVecAdd((s32) &work_vec3[0], (s32) &work_vec3[0], (s32) temp_s1_6);
                     part_emit_effects_at_nearby_mobys_pal((s32) temp_s2_4, coll_process_hit(0.8f, (s32) &work_vec3[0], 0, (s32) temp_s2_4, (s32)((TI128*)work_vec0)));
                     temp_f22_2 = FastAddRotations(((Hero *)g_hero_state)->f[0x98/4], -0.8726647f);
-                    work_vec3[0] = math_fast_sin_or_cos_a(temp_f22_2) * 0.8f;
-                    temp_f0_17 = math_fast_sin_or_cos_b(temp_f22_2) * 0.8f;
+                    work_vec3[0] = FastCos(temp_f22_2) * 0.8f;
+                    temp_f0_17 = FastSin(temp_f22_2) * 0.8f;
                     work_vec3[2] = 0.55f;
                     work_vec3[1] = temp_f0_17;
                     FastVecAdd((s32) &work_vec3[0], (s32) &work_vec3[0], (s32) temp_s1_6);
                     part_emit_effects_at_nearby_mobys_pal((s32) temp_s2_4, coll_process_hit(0.8f, (s32) &work_vec3[0], 0, (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], (s32)((TI128*)work_vec0)));
                     temp_f22_2 = FastAddRotations(((Hero *)g_hero_state)->f[0x98/4], 0.8726647f);
-                    work_vec3[0] = math_fast_sin_or_cos_a(temp_f22_2) * 0.8f;
-                    temp_f0_19 = math_fast_sin_or_cos_b(temp_f22_2) * 0.8f;
+                    work_vec3[0] = FastCos(temp_f22_2) * 0.8f;
+                    temp_f0_19 = FastSin(temp_f22_2) * 0.8f;
                     work_vec3[2] = 0.55f;
                     work_vec3[1] = temp_f0_19;
                     FastVecAdd((s32) &work_vec3[0], (s32) &work_vec3[0], (s32) temp_s1_6);
@@ -1202,7 +1202,7 @@ void hero_l01_update_state_machine_pal(void) {
             FastVecScale((s32) ((TI128*)work_vec2), (s32)(g_hero_state + 0x110), 7.0f);
             for (var_s0 = 0; var_s0 < temp_v0_12; var_s0++) {
                 if (moby_is_in_special_class_range(((s32 *)g_contact_moby_list)[var_s0]) != 0) {
-                    part_queue_impact_effect(((s32 *)g_contact_moby_list)[var_s0], (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0x80), (s32) ((TI128*)work_vec2), 1.0f);
+                    moby_queue_hit(((s32 *)g_contact_moby_list)[var_s0], (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0x80), (s32) ((TI128*)work_vec2), 1.0f);
                 }
             }
         }
@@ -1265,7 +1265,7 @@ void hero_l01_update_state_machine_pal(void) {
     case 0x17:                                      /* switch 1 */
     case 0x18:                                      /* switch 1 */
         FastVecSub((s32)(g_hero_state + 0x190), (s32)(g_hero_state + 0x560), (s32)(g_hero_state + 0x550));
-        ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
+        ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
         hero_steer_heading(0, 0.057600003f, 0.28800002f, 0.12566373f);
         if (((Hero *)g_hero_state)->b[0x22C3] != 2) {
             StepAngleTowardTarget((s32)(g_hero_state + 0x94), 0, 0.0f, 0.094247796f);
@@ -1277,7 +1277,7 @@ void hero_l01_update_state_machine_pal(void) {
     case 0x19:                                      /* switch 1 */
     case 0x1A:                                      /* switch 1 */
         FastVecSub((s32)(g_hero_state + 0x190), (s32)(g_hero_state + 0x560), (s32)(g_hero_state + 0x550));
-        ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
+        ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(((Hero *)g_hero_state)->f[0x190/4], ((Hero *)g_hero_state)->f[0x194/4]);
         hero_steer_heading(0, 0.028800001f, 0.28800002f, 0.094247796f);
         FastVecSub((s32) ((TI128*)work_vec5), (s32)(g_hero_state + 0x560), (s32)(g_hero_state + 0x550));
         vec_clear_128((s32)(g_hero_state + 0xF0));
@@ -1557,7 +1557,7 @@ void hero_l01_update_state_machine_pal(void) {
                         FastVecScale((s32) ((TI128*)work_vec1), (s32) (((void*)g_hero_state) + 0x110), 7.0f);
                         for (var_s0_2 = 0; var_s0_2 < temp_v0_17; var_s0_2++) {
                             if (moby_is_in_special_class_range(((s32 *)g_contact_moby_list)[var_s0_2]) != 0) {
-                                part_queue_impact_effect(((s32 *)g_contact_moby_list)[var_s0_2], (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0x80), (s32) ((TI128*)work_vec1), 1.0f);
+                                moby_queue_hit(((s32 *)g_contact_moby_list)[var_s0_2], (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0x80), (s32) ((TI128*)work_vec1), 1.0f);
                             }
                         }
                     }
@@ -1590,12 +1590,12 @@ void hero_l01_update_state_machine_pal(void) {
         break;
     case 0x62:                                      /* switch 1 */
         FastVecSub((s32)((TI128*)work_vec0), (s32)(g_hero_state + 0x18A0), (s32)(g_hero_state + 0x80));
-        ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(work_vec0[0], work_vec0[1]);
+        ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(work_vec0[0], work_vec0[1]);
         temp_f0_30 = vec_length_xy((s32)((TI128*)work_vec0));
         if (temp_f0_30 > 0.2f) {
             hp32 = (Hero *)g_hero_state;
             hp32->f[0x24B8/4] = 1.0f;
-            ((Hero *)g_hero_state)->f[0x1A0/4] = mat_fast_helper_a(work_vec0[0], work_vec0[1]);
+            ((Hero *)g_hero_state)->f[0x1A0/4] = fast_arc_tan(work_vec0[0], work_vec0[1]);
             ((Hero *)g_hero_state)->f[0x1B0/4] = temp_f0_30;
             if (temp_f0_30 < g_hero_speed_param_table[0][2]) {
                 ((Hero *)g_hero_state)->f[0x1B0/4] = g_hero_speed_param_table[0][1] * 0.020000001f;
@@ -1641,7 +1641,7 @@ void hero_l01_update_state_machine_pal(void) {
                 if (m != 0) {
                     switch (*(s16 *)(m + 0xAA)) {
                     case 0xCB:
-                        part_queue_impact_effect(m, (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0xE0), (s32) g_impact_effect_data_alt, 100.0f);
+                        moby_queue_hit(m, (s32) ((Hero *)g_hero_state)->ptr[0x2290/4], 0x10000, (s32) (((void*)g_hero_state) + 0xE0), (s32) g_impact_effect_data_alt, 100.0f);
                         break;
                     case MOBY_CLASS_MINITURRET:
                         moby_l00_raise_state_to_8();

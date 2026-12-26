@@ -14,8 +14,8 @@ extern int g_ripple_grid_fade_start;
 extern float g_ripple_phase_speed __attribute__((sda));
 extern float g_ripple_grid_size __attribute__((sda));
 extern float g_ripple_random_speed __attribute__((sda));
-extern void moby_mark_spawned(void *);
-extern int math_fast_float_d(int *);
+extern void DeleteMoby(void *);
+extern int fast_dec_word_timer(int *);
 extern void vec_clear_128(void *);
 extern void vec_random_direction(void *, float, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -30,7 +30,7 @@ void ripple_grid_update(u8 *moby)
     switch (moby[0x20]) {
     case 0:
         if (g_current_map_index == 10 && g_screen_mode_flag[0] == 1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
         g_ripple_grid_fade_start = 22;
@@ -54,7 +54,7 @@ void ripple_grid_update(u8 *moby)
         if (grid->phase > 1.0f) grid->phase -= 1.0f;
         for (group = 0; group < 4; group++) {
             for (col = 0; col < 10; col++) {
-                int hit = math_fast_float_d(&grid->timer[group][col]);
+                int hit = fast_dec_word_timer(&grid->timer[group][col]);
                 int base = group * 0x2580;
                 L06GridVector (*points)[20] = (L06GridVector (*)[20])((char *)grid + base);
                 L06GridVector (*velocities)[20] = (L06GridVector (*)[20])((char *)grid + (base + 0x9600));

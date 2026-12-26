@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "structs/particle.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
@@ -24,8 +25,8 @@ typedef struct {
 
 extern void vec_transform_or_copy(void *out, void *position);
 extern void cam_update_screen_fade(void);
-extern int math_fast_float_d(void *timer); /* FastDecTimer for a 32-bit timer */
-extern void moby_mark_spawned(void *moby); /* deletes it (assumed) */
+extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
+extern void DeleteMoby(void *moby);
 extern void gfx_register_final_draw_callback(void *draw, void *moby);
 extern void draw_moby_glow_sprites(void);
 extern void math_build_axis_angle_quat(void *out, void *axis, float angle);
@@ -45,8 +46,8 @@ extern float g_effect_spin_speed_c __attribute__((sda));
 extern float g_effect_spin_speed_d __attribute__((sda));
 extern int g_effect_timer_limit __attribute__((sda));
 extern int g_screen_fade_timer __attribute__((sda));
-extern int g_effect_id_min __attribute__((sda)); /* these two: the life of a trail */
-extern int g_effect_id_max __attribute__((sda));
+extern int g_emitter_trail_life_min __attribute__((sda)); /* these two: the life of a trail */
+extern int g_emitter_trail_life_max __attribute__((sda));
 extern float g_effect_dir_speed_min __attribute__((sda)); /* these two: units per second */
 extern float g_effect_dir_speed_max __attribute__((sda));
 extern float g_effect_trail_speed_scale __attribute__((sda)); /* the gravity of a trail, units per second squared */
@@ -73,10 +74,10 @@ void UpdateTimedParticleEmitter(Moby *moby)
     emitter->angles[5] = FastAddRotations(emitter->angles[5], g_effect_spin_speed_d * DEGREE);
     FastDecTimer(&emitter->effect_timer);
     FastDecTimer(&emitter->timer_3);
-    math_fast_float_d(&emitter->timer_4);
+    fast_dec_word_timer(&emitter->timer_4);
     if (FastDecTimer(&emitter->timer) && (emitter->effect_timer == 0)) {
         if (!g_screen_fade_timer) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         return;
     }
@@ -98,7 +99,7 @@ void UpdateTimedParticleEmitter(Moby *moby)
             vec_rotate_by_quaternion(b, a, c);
             math_build_axis_angle_quat(c, moby->rot_rows[0], roll);
             vec_rotate_by_quaternion(b, b, c);
-            life = math_random_int_range(g_effect_id_min, g_effect_id_max);
+            life = math_random_int_range(g_emitter_trail_life_min, g_emitter_trail_life_max);
             vec_add_transformed_or_copy(b, b, moby->position);
             part_spawn_trail_2(moby->position, b, life, g_effect_trail_speed_scale * 0.00027777778f /* 1 / 3600 */);
         }

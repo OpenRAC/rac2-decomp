@@ -17,7 +17,7 @@ extern u8 g_moby_group_flags[];
 extern u8 g_game_flag_table[];
 extern u8 g_hero_position[];
 extern u8 g_request_l18_queue[];
-extern s32 g_game_mode[];
+extern s32 g_hero_current_state[];
 extern u8 g_map_overlay_flag[] __attribute__((sda));
 extern u8 g_trigger_event_flags[] __attribute__((sda));
 extern int math_random_int_below(int);
@@ -166,7 +166,7 @@ void UpdateDamoselGroupTriggerController_us2(u8 *object)
                 MemcardSave(0, -1);
             }
         }
-        if (g_game_mode[0] != 0x6F) {
+        if (g_hero_current_state[0] != 0x6F) {
             for (i = 0; i < 4; i++) {
                 if (!*StreamFlag(state, i)) {
                     if (IsPointInCuboid(g_hero_position, *StateSlot(state, i, 0x30)))

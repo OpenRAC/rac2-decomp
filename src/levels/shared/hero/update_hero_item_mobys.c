@@ -42,14 +42,14 @@ extern void FilterTransformHistory(void *, void *, int);
 extern int hero_is_slot_item_wrench(int), hero_is_slot_item_special(int), hero_is_slot_item_one_of_four(int);
 extern void copy_matrix3x4(void *, void *), mat_normalize_columns(void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float vec_length_xy(void *), mat_fast_helper_a(float, float);
+extern float vec_length_xy(void *), fast_arc_tan(float, float);
 extern void PackPose(void *, void *, int, int, int);
 extern float math_step_value_toward_target(float *, float *, float, float, float, float);
 extern void FastVecAdd(void *, void *, void *), lerp_vector(void *, void *, void *, float);
-extern void mat_build_rotation_from_angles(void *, void *), vec_fast_normalize3(void *, void *, void *, float), quaternion_to_rotation_basis(void *, void *);
+extern void mat_build_rotation_from_angles(void *, void *), quaternion_nlerp(void *, void *, void *, float), quaternion_to_rotation_basis(void *, void *);
 extern u8 *CreateMoby(int);
 extern void moby_transform_joint_point(void *, int, void *), hero_queue_glow_draw_routine(void);
-extern float IntToFloat(int), math_fast_sin_or_cos_b(float);
+extern float IntToFloat(int), FastSin(float);
 extern int FloatToInt(float);
 
 typedef int ItemQuad __attribute__((mode(TI)));
@@ -125,8 +125,8 @@ void update_hero_item_mobys(int value)
                             scratch.direction[2] = 0;
                             matrix_mul_vec3(scratch.direction, scratch.direction, moby + 0xC0);
                             *(float *)(moby + 0xF4) =
-                                -mat_fast_helper_a(vec_length_xy(scratch.direction), scratch.direction[2]);
-                            *(float *)(moby + 0xF8) = mat_fast_helper_a(scratch.direction[0], scratch.direction[1]);
+                                -fast_arc_tan(vec_length_xy(scratch.direction), scratch.direction[2]);
+                            *(float *)(moby + 0xF8) = fast_arc_tan(scratch.direction[0], scratch.direction[1]);
                             func_002A10E8(moby);
                             *(u16 *)(moby + 0x34) |= 6;
                             if (first) {
@@ -200,7 +200,7 @@ void update_hero_item_mobys(int value)
                                 FastVecAdd(scratch.direction, scratch.direction, p + 0x80);
                                 lerp_vector(moby + 0x10, moby + 0x10, scratch.direction, *(float *)(p + 0x14F8));
                                 mat_build_rotation_from_angles(&scratch.saved[1], moby + 0xF0);
-                                vec_fast_normalize3(quaternion, &scratch.saved[1], p + 0x14C0, *(float *)(p + 0x14F8));
+                                quaternion_nlerp(quaternion, &scratch.saved[1], p + 0x14C0, *(float *)(p + 0x14F8));
                                 quaternion_to_rotation_basis(quaternion, moby + 0xC0);
                                 mat_get_euler_angles(moby + 0xC0, moby + 0xF0);
                             }
@@ -245,7 +245,7 @@ void update_hero_item_mobys(int value)
                         copy_matrix3x4(effect + 0xC0, matrix);
                         func_002A0F48(effect);
                         *(u64 *)(effect + 0x38) = *(u64 *)(*(u8 **)(p + 0x2290) + 0x38);
-                        angle = math_fast_sin_or_cos_b(((float)(g_frame_l00_counter[0] % random_range) / IntToFloat(random_range)
+                        angle = FastSin(((float)(g_frame_l00_counter[0] % random_range) / IntToFloat(random_range)
                                                * 2.0f) * 3.1415927f + (-3.1415927f));
                         color_red = FloatToInt(angle * 90.0f);
                         green = FloatToInt(angle * 50.0f);

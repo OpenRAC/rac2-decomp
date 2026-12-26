@@ -72,8 +72,8 @@ extern void FastVecAdd(float *, float *, float *);
 extern void FastVecSub(float *, float *, float *);
 extern void FastVecCross(float *, float *, float *);
 extern void vec_scale_to_length(float *, float *, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern float math_random_angle(void);
 extern void gfx_draw_billboard_quad(u8 *, s32, u32, s32, float, float, float);
@@ -180,8 +180,8 @@ void gfx_draw_fading_glowing_beam(s32 unused0, s32 unused1, s32 unused2, s32 unu
     q.uv[3][0] = 1.0f;
     q.uv[3][1] = 1.0f;
     angle = vars->spin;
-    sin_angle = math_fast_sin_or_cos_a(angle);
-    cos_angle = math_fast_sin_or_cos_b(angle);
+    sin_angle = FastCos(angle);
+    cos_angle = FastSin(angle);
     for (j = 0; j < 4; j++) {
         uv_offset[0] = q.uv[j][0] - 0.5f;
         uv_offset[1] = q.uv[j][1] - 0.5f;

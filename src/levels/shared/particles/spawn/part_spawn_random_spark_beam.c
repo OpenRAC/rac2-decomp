@@ -1,5 +1,6 @@
 /* KEPT: built with the qcopy options (config/cflags.txt), for retail's 16-byte copies. */
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 typedef int Quadword __attribute__((mode(TI)));
@@ -31,7 +32,7 @@ extern int func_001163B0(void); /* rand */
 extern unsigned long GetEffectTextureDescriptor(int texture);
 extern void draw_world_quad(void *quad, void *matrix, int flags);
 extern void gfx_init_square_packet(void *quad);
-extern Vector4 g_hero_l11_position; /* the position of the camera (assumed) */
+extern Vector4 g_camera_l11_position;
 extern unsigned int g_spark_beam_color_a __attribute__((sda));
 extern unsigned int g_spark_beam_color_b __attribute__((sda));
 
@@ -116,7 +117,7 @@ void part_spawn_random_spark_beam(Moby *moby, Vector4 *start)
     /* The basis: along the spark, towards the camera, and across the two. */
     FastVecSub(&basis[0], &end, start);
     vec_scale_to_length(&basis[0], &basis[0], 1);
-    FastVecSub(&basis[1], &g_hero_l11_position, start);
+    FastVecSub(&basis[1], &g_camera_l11_position, start);
     FastVecCross(&basis[2], &basis[1], &basis[0]);
     vec_scale_to_length(&basis[2], &basis[2], 1);
     FastVecCross(&basis[1], &basis[0], &basis[2]);

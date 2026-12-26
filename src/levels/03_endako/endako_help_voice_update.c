@@ -46,14 +46,14 @@ extern u8 g_help_voice_suppress_flags[] __attribute__((sda));
 extern void state_set_flag_one(void);
 extern void hero_reset_position_and_direction(void *,void *,int,int);
 extern int moby_handle_request_slot_state(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *,int,int);
 extern int IsPointInCuboid(void *,int);
 extern int req_push_queue(void *,int);
 extern int req_launch_queued(void *);
 extern void game_set_stored_value_pair(void *,void *);
 extern void endako_boss_start_area_objects(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int subtitle_request_voice_line(int,int);
 extern void subtitle_begin_close(void);
 extern void TriggerSubtitleInCuboid(int,int,int,int,int);
@@ -87,7 +87,7 @@ void endako_help_voice_update(u8 *moby) {
                     ((id_cursor != 0 && (short)id_cursor[-1]>=0) || id_cursor==g_entity_id_lists[I(vars,0x80)]); id_cursor++) {
                     record = g_moby_record_base[0] + ((*id_cursor&0x7fff)<<8);
                     if(!record) break;
-                    moby_mark_spawned(record);
+                    DeleteMoby(record);
                 }
             }
         }
@@ -102,7 +102,7 @@ void endako_help_voice_update(u8 *moby) {
             game_set_stored_value_pair(endako_boss_start_area_objects,moby);
         }
         if (!g_hero_state.field22B4 && IsPointInCuboid(g_hero_state.position,I(vars,8))) {
-            if (math_fast_float_d(vars+0x60)) {
+            if (fast_dec_word_timer(vars+0x60)) {
                 subtitle_request_voice_line(0x9CB,0x22);
                 I(vars,0x60)=600;
             }

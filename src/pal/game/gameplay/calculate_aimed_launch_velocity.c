@@ -11,13 +11,13 @@ extern unsigned int g_pad_pressed_flags __attribute__((section(".data")));
 extern float g_camera_eye_state[];
 #define CAMERA_BASIS (&D_001B5340[0x230 / 4])
 extern void FastVecScale(void *,void *,float);
-extern void cam_compute_view_direction(char *,char *,int);
+extern void gravity_get_up_direction(char *,char *,int);
 extern unsigned int stub_empty_8(int,int);
 extern void vec_scale_to_length(void *,void *,float);
 extern float FastVecDot(void *,void *);
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecCross(void *,void *,void *);
-extern float math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float);
+extern float FastSin(float), FastCos(float);
 extern void quaternion_to_rotation_basis(void *,void *);
 extern void multiply_matrix3x3(void *,void *,void *);
 extern float FastVecLength(void *);
@@ -55,7 +55,7 @@ void CalculateAimedLaunchVelocity_pal(Vector *output, Vector *origin, char *targ
     output->f[0]=1.0f; output->f[1]=0.0f; output->f[2]=0.0f; output->f[3]=0.0f;
     if(H->h[0x348/2]!=0 && g_hero_effect_inhibit==0)
         FastVecScale(&normal,H->ptr[0x2290/4]+0xe0,-1.0f);
-    else cam_compute_view_direction((char *)&sourcePosition,(char *)&normal,0);
+    else gravity_get_up_direction((char *)&sourcePosition,(char *)&normal,0);
     reach=maximum;
     if(!targetObject) {
         if(H->i[0x2294/4]==1) stub_empty_8(29,1);
@@ -67,8 +67,8 @@ void CalculateAimedLaunchVelocity_pal(Vector *output, Vector *origin, char *targ
             vec_scale_to_length(&projected,&projected,1.0f);
             FastVecCross(&axis,&forward,&projected);
             angle=FastVecDot(&forward,&projected)*0.5f;
-            FastVecScale(&quaternion,&axis,math_fast_sin_or_cos_b(angle));
-            quaternion.f[3]=math_fast_sin_or_cos_a(angle);
+            FastVecScale(&quaternion,&axis,FastSin(angle));
+            quaternion.f[3]=FastCos(angle);
             quaternion_to_rotation_basis(&quaternion,rotation);
             multiply_matrix3x3(orientedBasis,rotation,CAMERA_BASIS);
             planeOffset=-FastVecDot(&sourcePosition,&normal);

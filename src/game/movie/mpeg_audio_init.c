@@ -24,7 +24,7 @@
  */
 #include "common.h"
 
-extern void mem_fast_helper_b(void *decoder, s32 a1);
+extern void FastMemZero16(void *decoder, s32 a1);
 extern s32 func_00133850(s32 decoder, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1);
 extern s32 g_movie_audio_buffer;
 
@@ -52,7 +52,7 @@ s32 mpeg_audio_init(struct S0 *decoder, s32 buffer, s32 buffer_size, s32 send_bu
     s32 spu_address;
     s32 failed;
 
-    mem_fast_helper_b(decoder->p08, 0x20);
+    FastMemZero16(decoder->p08, 0x20);
     decoder->buffer = buffer;
     decoder->buffer_size = buffer_size;
     decoder->stream_state = 3;

@@ -18,7 +18,7 @@ extern void chainblade_pick_idle_anim(char *, int);
 
 extern void chainblade_spawn_chain_links(char *);
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 typedef struct {
     char pad0[0x80];
@@ -62,7 +62,7 @@ void chainblade_reset_to_start(char *self, int hitCooldown) {
         *dst = *(TI128 *)&g_chainblade_start_waypoint;
     }
     hero = &g_hero_state;
-    *(float *)(self + 0xF8) = mat_fast_helper_a(hero->x - *(float *)(self + 0x10),
+    *(float *)(self + 0xF8) = fast_arc_tan(hero->x - *(float *)(self + 0x10),
                                             hero->y - *(float *)(self + 0x14));
     *(int *)(state + 0x310) = 0;
     *(short *)(state + 0x318) = 0;

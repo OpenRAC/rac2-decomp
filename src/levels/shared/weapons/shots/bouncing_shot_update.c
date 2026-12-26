@@ -1,8 +1,8 @@
 #include "common.h"
 
 extern void vec_transform_or_copy(void *, void *);
-extern int math_fast_float_d(void *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(void *);
+extern void DeleteMoby(void *);
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern float IntToFloat(int);
@@ -26,7 +26,7 @@ extern EffectParticle *SpawnSpinningSparkParticle(void *, float, float, float, i
 extern float g_default_vector[4] MACRO_ADDR;
 
 
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void moby_forward_position_call(void *, void *, int);
 extern void part_steer_effect_direction(int, void *, void *);
 extern void vec_add_object_direction_scaled(void *, void *, float);
@@ -103,7 +103,7 @@ void bouncing_l00_shot_update(char *self)
     float fadeRadius;
     int remaining;
     void **targets;
-    cam_compute_view_direction(self + 0x10, work.normal.f, 1);
+    gravity_get_up_direction(self + 0x10, work.normal.f, 1);
     vec_transform_or_copy(self + 0x10, self + 0x10);
     switch ((unsigned char)self[0x20]) {
     case 0:
@@ -111,7 +111,7 @@ void bouncing_l00_shot_update(char *self)
         FastVecAdd(self + 0x10, self + 0x10, shot);
         part_steer_effect_direction(shot->rotation, shot, 0);
         vec_add_object_direction_scaled(self + 0x10, shot, 0.004055555909872055f);
-        math_fast_float_d(&shot->trail);
+        fast_dec_word_timer(&shot->trail);
         if (shot->trail) {
             for (i = 0; i < 3; i++) {
                 int id;
@@ -163,7 +163,7 @@ void bouncing_l00_shot_update(char *self)
         kind = weapon_get_group(work.query.hit);
         if (swept > 0 && (unsigned)(kind - 1) < 2) {
             shot_spawn_fragments(self);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         qcopy(self + 0x10, work.query.end.f);
@@ -203,7 +203,7 @@ void bouncing_l00_shot_update(char *self)
                 }
             }
             shot_spawn_fragments(self);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         if (swept > 0) {
@@ -241,9 +241,9 @@ void bouncing_l00_shot_update(char *self)
         scale = (g_bouncing_shot_scale - 1.0f) + 1.0f;
         shot->axis.f[3] *= scale;
         FastVecScale(shot, shot, scale);
-        if (math_fast_float_d(&shot->timer)) {
+        if (fast_dec_word_timer(&shot->timer)) {
             shot_spawn_fragments(self);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         break;

@@ -8,7 +8,7 @@ extern int func_2F6C50(char *a0, char *a1, int a2, char *a3, int a4);
 extern void func_329960(char *object, int a1, char *out);
 extern void func_37AC80(float value);
 extern char g_collision_l05_result[];
-extern char g_hero_l05_state[];
+extern char g_camera_l05_state[];
 
 /* Builds the sub-record's three planes and blends them onto the object's transform. */
 
@@ -36,7 +36,7 @@ void feltzin_helper_check_hit_attach_pal(char *object, char *arg1)
     func_306630(object + 0x10, buf2, hit_result + 0x20);
     func_37AC80(2.0f);
     {
-        char *hero_state = g_hero_l05_state;
+        char *hero_state = g_camera_l05_state;
 
         *(float *)(hero_state + 0x160) = 0.05f;
         *(int *)(hero_state + 0x168) = 0x19;

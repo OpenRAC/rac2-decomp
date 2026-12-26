@@ -10,7 +10,7 @@ extern char *g_hit_l02_result NOT_SDA;
 extern char g_hero_state[] NOT_SDA;
 typedef struct { float amount; int unk4; int time; int phase; char pad[0x10]; } ShakeSlot;
 typedef struct { char pad[0x160]; ShakeSlot slot[2]; } Shake;
-extern Shake g_hero_effect_state;
+extern Shake g_camera_l02_state;
 extern u16 g_moby_link_id NOT_SDA;
 extern Vector g_camera_l02_position;
 extern int g_actor_stop_flag __attribute__((sda));
@@ -19,7 +19,7 @@ extern int g_platform_pulse_colors[] __attribute__((sda));
 extern float g_explosion_scale __attribute__((sda));
 extern float coll_probe_ground_height_below(void *, int, float), fast_vec_dist(void *, void *), FastAddRotations(float, float), math_step_int_toward_target(int *, int, int);
 extern void pushable_moby_update_pal(char *, void *, int, float, float, float), moby_set_state(u8 *, int, int), platform_respawn_timed(char *), grab_target_update_highlight_pal(char *);
-extern int FloatToInt(float), flag_set_first_pending(u8 *), flag_is_third_pending_set(u8 *), math_fast_float_d(int *), PlayMobySound(int, int, char *), snd_play_from_class_bank(int, int, char *, int);
+extern int FloatToInt(float), flag_set_first_pending(u8 *), flag_is_third_pending_set(u8 *), fast_dec_word_timer(int *), PlayMobySound(int, int, char *), snd_play_from_class_bank(int, int, char *, int);
 extern int PulseColor(int, int, float), coll_test_point(void *, int, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
@@ -56,7 +56,7 @@ void UpdateCountdownExplosive_pal(char *self) {
         if (*(int *)(state + 0xC4) != -1 && *(char **)(g_hero_state + 0x5C0) == self) grab_target_update_highlight_pal(self);
         timer = *(int *)(state + 0xD4);
         if (timer % 50 == 8 || (timer < 100 && timer % 25 == 8)) snd_play_from_class_bank(1, 0, self, 0x1F9);
-        if (math_fast_float_d((int *)(state + 0xD4))) { moby_set_state((u8 *)self, 5, -1); break; }
+        if (fast_dec_word_timer((int *)(state + 0xD4))) { moby_set_state((u8 *)self, 5, -1); break; }
         if (flag_is_third_pending_set((u8 *)self)) moby_set_state((u8 *)self, 3, -1);
         break;
     case 4:
@@ -81,9 +81,9 @@ void UpdateCountdownExplosive_pal(char *self) {
             shake = (24.0f - fast_vec_dist(&g_camera_l02_position, (self + 0x10))) * 0.0062500006f;
             if (shake > 0.15f) shake = 0.15f; else if (shake < 0) shake = 0;
             if (shake != 0) {
-                g_hero_effect_state.slot[1].time = 75;
-                g_hero_effect_state.slot[0].phase = 0;
-                g_hero_effect_state.slot[1].amount = shake;
+                g_camera_l02_state.slot[1].time = 75;
+                g_camera_l02_state.slot[0].phase = 0;
+                g_camera_l02_state.slot[1].amount = shake;
             }
         }
         coll_sweep_from_object(self, (float)*(u16 *)(self + 0x96) * 0.6f, (float *)((self + 0x10)), 0x830000, 5.0f, 1.0f, 0, 1, 0);

@@ -9,7 +9,7 @@ extern void glow_l04_ring_init_pal(unsigned char *);
 extern void *moby_create_at_parent_pose(unsigned char *,void *,float);
 extern float FastAddRotations(float,float);
 extern void math_update_wrapped_angle_offset(void *,void *,void *,float,float,float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void glow_ring_update_pal(void *);
 #define EFFECT_WORD(p,o) (*(int *)((p)+(o)))
 #define EFFECT_PTR(p,o) (*(unsigned char **)((p)+(o)))
@@ -51,7 +51,7 @@ void rotating_effect_update_pal(unsigned char *moby) {
     case 2: EFFECT_WORD(EFFECT_PTR(vars,4),0x78)=0x80000040;EFFECT_WORD(EFFECT_PTR(vars,8),0x78)=0x80000040;EFFECT_WORD(EFFECT_PTR(vars,12),0x78)=0x804040FF;break;
     case 3: EFFECT_WORD(EFFECT_PTR(vars,4),0x78)=0x80000040;EFFECT_WORD(EFFECT_PTR(vars,8),0x78)=0x80000040;EFFECT_WORD(EFFECT_PTR(vars,12),0x78)=0x80000040;break;
     }
-    if(math_fast_float_d(vars)) {
+    if(fast_dec_word_timer(vars)) {
         EFFECT_FLAGS(moby,0x34)&=0xFFBE; EFFECT_FLAGS(EFFECT_PTR(vars,4),0x34)&=0xFFBE;
         EFFECT_FLAGS(EFFECT_PTR(vars,8),0x34)&=0xFFBE; EFFECT_FLAGS(EFFECT_PTR(vars,12),0x34)&=0xFFBE;
         glow_ring_update_pal(moby);

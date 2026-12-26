@@ -5,7 +5,7 @@
 
 /* Particle.data of PARTICLE_FADING_EFFECT. */
 typedef struct {
-    s32 velocity_start; /* packed in bytes (vec_decode_byte_color) */
+    s32 velocity_start; /* packed in bytes (vec_unpack_from_word) */
     s32 velocity_end; /* of the last phase */
     s32 color_start;
     s32 color_end;

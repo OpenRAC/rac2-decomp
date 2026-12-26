@@ -9,7 +9,7 @@ typedef struct { u8 pad[0x1220]; s32 word; } HeroRec50;
 typedef struct { u8 pad[0x22E4]; s32 word[1]; } HeroTable;
 extern s32 g_menu_choice_table[] MACRO_ADDR;
 extern void shop_setup_preview_object(void);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern s32 load_is_class_cached(s32);
 extern void LoadClassIntoFreeCacheSlot(s32);
 extern s16 snd_pump_music_and_disc_read_pal(s32);
@@ -36,7 +36,7 @@ char *part_spawn_mode_effect_object_pal(char *obj)
         shop_setup_preview_object();
         mode = 1;
     } else {
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         rec = g_weapon_table + id * 0xE0;
         if (load_is_class_cached(*(s32 *)(rec + 0x14)) == 0) {
             LoadClassIntoFreeCacheSlot(*(s32 *)(rec + 0x14));

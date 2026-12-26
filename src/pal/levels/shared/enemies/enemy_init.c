@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float math_random_angle(void);
 extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -19,7 +19,7 @@ extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void chickenbot_alert_group(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 
 /* Sets up an enemy when it first appears, with its speed, size and turn limits. Then it checks
    hits and plays its starting animation. */
@@ -40,7 +40,7 @@ void enemy_init_pal(char *obj) {
             *(float *)(vars + 0x90) = *(float *)(obj + 0x18) - 1.0f;
         }
         if (*(int *)(vars + 0x210) == -1) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         entry = g_enemy_init_table + *(int *)(vars + 0x210) * 0x30;
@@ -96,7 +96,7 @@ void enemy_init_pal(char *obj) {
     }
     if ((unsigned int)(*(unsigned char *)(obj + 0x95) - 3) >= 2)
         *(short *)(vars + 0x314) = weapon_select_aim_target(obj, *(int *)(vars + 0x210), 16.0f, 0.0f, 0, 0);
-    if (*(short *)(vars + 0x338)) cam_compute_view_direction(obj + 0x10, vars + 0x300, 0);
+    if (*(short *)(vars + 0x338)) gravity_get_up_direction(obj + 0x10, vars + 0x300, 0);
 }
 
 extern int FastDecTimer(void *);

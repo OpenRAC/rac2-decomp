@@ -5,7 +5,7 @@
 /* The 128-bit integer mode is what reaches retail's lq/sq copies. */
 typedef union { int q __attribute__((mode(TI))); float f[4]; } TI128;
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void surface_grid_random_point(void *, void *);
 extern float coll_get_distance_if_in_field(void *, float);
 extern char *part_spawn_size_changing(void *, void *, int, int, float, int, int, float, float, int, int);
@@ -22,7 +22,7 @@ void surface_grid_spawn_effect_pal(void *obj)
     float distance;
 
     if (!(*(int *)((char *)state + 0x4C) & 8)) {
-        if (math_fast_float_d((char *)state + 0x8C) != 0) {
+        if (fast_dec_word_timer((char *)state + 0x8C) != 0) {
             surface_grid_random_point(obj, &position);
             qcopy(&parameters, ref_00304128_00);
             parameters.f[2] = *(float *)((char *)state + 8);

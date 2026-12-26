@@ -169,7 +169,7 @@ extern int g_space_ship_lane_count, g_pickup_message_kind, g_pickup_message_time
 extern short g_space_ship_mode;
 extern char *g_space_ship_pickup_slots;
 extern float g_planet_radius;
-extern char g_ship_pickup_table[], g_tether_origin[];
+extern char g_ship_pickup_table[], g_camera_l22_position[];
 extern char g_ship_init_params_template[] MACRO_ADDR;
 extern char *g_ship_slot_array_start, *g_ship_slot_array_end;
 extern void anim_choose_next(void *);
@@ -186,7 +186,7 @@ extern int level_call_helper_return_true(void);
 extern int DrawSpaceCombatHud(void);
 extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *),func_002A0F48(void *);
-extern void cam_compute_view_direction(void *,void *,int), vec_negate_and_forward(void *,void *,int);
+extern void gravity_get_up_direction(void *,void *,int), vec_negate_and_forward(void *,void *,int);
 extern int moby_apply_damage_to_object(void *,void *,int);
 extern void moby_set_state(void *,int,int), cancel_hero_item_animation(void), release_moby_animation_slot(void *,void *);
 extern s32 hero_l22_set_move_state_us2(int,int);
@@ -297,7 +297,7 @@ health_done:
         p->f440->f31=1;
         it=p->f440; it->f2C=it->f24->f24*g_space_ship_part_scale_b;
         it=p->f440;
-        if(it->f31 && fast_vec_dist((char *)it+0x10,g_tether_origin)<24.0f) {
+        if(it->f31 && fast_vec_dist((char *)it+0x10,g_camera_l22_position)<24.0f) {
             moby_update_ground_check(p->f440); p->f440->f6F=22;
         }
     }
@@ -316,7 +316,7 @@ health_done:
         it=p->f448; it->f2C=it->f24->f24*g_space_ship_part_scale_a;
         func_002A0F48(p->f448);
     }
-    cam_compute_view_direction((char *)obj+0x10,(char *)p+0x200,0); vec_negate_and_forward((char *)obj+0xC0,(char *)p+0x200,0); moby_apply_damage_to_object(obj,(char *)p+0x60,0);
+    gravity_get_up_direction((char *)obj+0x10,(char *)p+0x200,0); vec_negate_and_forward((char *)obj+0xC0,(char *)p+0x200,0); moby_apply_damage_to_object(obj,(char *)p+0x60,0);
     obj->f2C=obj->f24->f24*g_space_ship_part_scale_b;
     if(g_space_ship_timer) {
         if(++g_space_ship_timer>32000) g_space_ship_timer=1;
@@ -335,7 +335,7 @@ health_done:
         p->f350=0; p->f3E4=p->f3E8=0.0f;
         moby_set_state(obj,2,1); p->f384=30;
     }
-    if(obj->f31 && fast_vec_dist((char *)obj+0x10,g_tether_origin)<24.0f) {
+    if(obj->f31 && fast_vec_dist((char *)obj+0x10,g_camera_l22_position)<24.0f) {
         moby_update_ground_check(obj); obj->f6F=22;
     }
 }

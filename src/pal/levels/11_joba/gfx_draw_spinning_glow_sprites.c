@@ -19,7 +19,7 @@ extern L11RenderQuad g_glow_render_quads_b[4] __attribute__((sda));
 extern float IntToFloat(int);
 extern void euler_to_matrix(void *, void *);
 extern void transform_vector(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern void multiply_matrix(void *, void *, void *);
 extern void FillQuadPacket(void *, int, int, void *, void *, int);
 extern void vec_clear_128(void *);
@@ -51,7 +51,7 @@ void gfx_draw_spinning_glow_sprites_pal(char *moby)
     matrix[15] = 1.0f;
     transform_vector(temp, vector, matrix);
     temp[3] = 30.0f;
-    if (math_fast_helper_a(temp, 512.0f) != -1)
+    if (fast_bsphere_check(temp, 512.0f) != -1)
         multiply_matrix(matrix, matrix, rotation);
     FillQuadPacket(&packets[0], g_glow_quad_param_a, g_glow_quad_param_c,
                       g_glow_l11_quad_uvs, g_glow_render_quads_a, 1);

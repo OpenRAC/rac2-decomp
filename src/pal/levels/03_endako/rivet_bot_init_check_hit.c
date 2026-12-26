@@ -7,7 +7,7 @@ extern float g_rivet_bot_rate_c __attribute__((sda));
 extern float g_rivet_bot_rate_a __attribute__((sda));
 extern float g_rivet_bot_rate_b __attribute__((sda));
 extern u8 g_camera_pose_buffer[];
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void moby_update_ground_check(void *);
 extern float fast_vec_dist(void *, void *);
@@ -42,7 +42,7 @@ void rivet_bot_init_check_hit_pal(u8 *moby) {
         *(s32 *)(state + 0x1D8) = -1;
         *(s32 *)(state + 0x350) = -1;
         if (*(s32 *)(state + 0x210) == -1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         moby_set_state(moby, 1, 0);

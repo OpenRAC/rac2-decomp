@@ -2,7 +2,7 @@
 
 typedef int TI128 __attribute__((mode(TI)));
 extern char *g_route_polygons[];
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern int g_route_node_count __attribute__((sda));
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
@@ -39,7 +39,7 @@ int path_build_route_nodes(void *unused, int start, L02RegionLink *regions, int 
     char *polygon;
     float distance;
     unsigned char *vis;
-    mem_fast_helper_b(visited, 256);
+    FastMemZero16(visited, 256);
     visited[start] = depth;
     vis = visited;
     for (;;) {

@@ -10,7 +10,7 @@ extern void snd_set_current_buffer_flag(void);
 extern void snd_clear_flag_and_update(void);
 extern int snd_Pump(void);
 extern void func_00132A10(int, int, int, int, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void update_moby_animation_state(void *);
 extern void moby_transform_joint_point(void *, int, void *);
 extern void func_002A0F48(void *);
@@ -23,7 +23,7 @@ extern int func_001163B0(void);
 extern void snd_send_cmd6(int);
 extern void func_00132828(void);
 extern void scene_load_texture_block(void);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void load_select_segment_update_world(int);
 extern int cam_set_from_selected_record(void);
 extern void UpdateViewContext(void);
@@ -119,7 +119,7 @@ int transition_update_scene(void)
         if (anim_object != 0) {
             anim_object->definition->count--;
             anim_object->definition->animations[anim_object->definition->count] = 0;
-            moby_mark_spawned(anim_object);
+            DeleteMoby(anim_object);
         }
     }
     if (g_transition_pending_sound != 0) {
@@ -153,7 +153,7 @@ int transition_update_scene(void)
         }
         g_hero_moby_default.phase = g_hero_moby_default.phase + 1;
         qcopy(g_transition_vec_b, g_transition_vec_a);
-        mem_clear(&g_scene_playback_state, 0, 0x1D0);
+        FastMemSet(&g_scene_playback_state, 0, 0x1D0);
         {
             int workspace_offset = g_packet_buffer_size;
             TransitionHeader *header;

@@ -7,7 +7,7 @@ extern u8 *g_path_l01_table[];
 extern f32 g_l01_moby_scale_factor __attribute__((sda));
 extern s32 AdvancePointAlongPolyline(u8 *object, u8 *entry, void *out, s32 current, s32 direction, f32 step);
 extern s32 PlayMobySound(s32 a0, s32 a1, void *a2);
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 extern void FastVecSub(void *a0, void *a1, void *a2);
 extern void mat_combine_and_store(void *a0, void *a1, void *a2, void *a3);
 
@@ -38,7 +38,7 @@ void launched_projectile_update_pal(u8 *moby)
         *(s16 *)(vars + 0x7E) = PlayMobySound(0, 4, moby);
     if (*(s32 *)(vars + 0x78) == *(s32 *)path - 1) {
         g_moby_l01_table[(*(s32 *)(*(u8 **)(*(u8 **)(vars + 0x70) + 0x68) + 0xC) << 8) + 0xBC] = 0;
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     } else {
         FastVecSub(delta, moby + 0x10, vars + 0x60);
         mat_combine_and_store(vars + 0x20, delta, moby + 0xF0, moby + 0xF0);

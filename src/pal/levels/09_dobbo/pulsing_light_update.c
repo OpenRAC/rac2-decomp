@@ -5,15 +5,15 @@
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 extern int FastDecTimer(unsigned short *);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern float IntToFloat(int);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float math_random_float_range(float, float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern unsigned char *g_moby_record_table MACRO_ADDR;
 extern void gfx_free_point_light(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern int part_l00_alloc_effect_slot_2(void *, float, float, float, float, float);
 extern unsigned char g_sound_effect_table[];
@@ -41,7 +41,7 @@ void pulsing_l09_light_update_pal(unsigned char *moby)
             gfx_free_point_light(S(vars, 0x2E));
             S(vars, 0x2E) = -1;
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     switch (moby[0x20]) {
@@ -57,7 +57,7 @@ void pulsing_l09_light_update_pal(unsigned char *moby)
         moby[0x20] = 1;
         break;
     case 1:
-        if (math_fast_float_d((char *)(vars + 0x30)))
+        if (fast_dec_word_timer((char *)(vars + 0x30)))
             moby[0x20] = 2;
         break;
     case 2:
@@ -86,7 +86,7 @@ void pulsing_l09_light_update_pal(unsigned char *moby)
         pitch2 = pitch + (np - pitch) * t;
         qcopy(&pos, moby + 0x10);
         pos.f[3] = pitch2;
-        if (math_fast_helper_a(&pos, 255.0f) != -1) {
+        if (fast_bsphere_check(&pos, 255.0f) != -1) {
             target = *(unsigned char **)(vars + 0x34);
             if ((I(vars, 0x24) & 0x1000000) && target && !((*(unsigned short *)(target + 0x34) ^ 1) & 1))
                 goto stop;
@@ -150,7 +150,7 @@ void pulsing_l09_light_update_pal(unsigned char *moby)
         if (S(vars, 0x2E) != -1) {
             gfx_free_point_light(S(vars, 0x2E));
             S(vars, 0x2E) = -1;
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         break;
     }

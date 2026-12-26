@@ -10,13 +10,13 @@ extern void rivet_bot_init_check_hit_pal(void *), rivet_bot_move_along_path_pal(
 extern int flag_set_second_pending(void *), flag_set_first_pending(void *);
 extern int math_random_int_range(int, int), FastDecTimer(void *);
 extern void moby_set_state(void *, int, int), anim_start_blended_pal(void *, int, int, int);
-extern float vec_distance_xy(void *, void *), mat_fast_helper_a(float, float), math_random_float_range(float, float), math_random_signed_float_range(float, float);
+extern float vec_distance_xy(void *, void *), fast_arc_tan(float, float), math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern int moby_dispatch_action_by_kind(void *, void *), math_is_value_within_step_pal(void *, float);
 extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
 extern void part_spawn_effect_burst(void *, int, int, int, int, int, int, void *);
 extern int PlayMobySound(int, int, void *);
-extern void snd_stop_voice(int), SetDeathBits_pal(void *, int, int), moby_mark_spawned(void *);
+extern void snd_stop_voice(int), SetDeathBits_pal(void *, int, int), DeleteMoby(void *);
 /* Integer and FP arguments retain their independent EE register-bank order. */
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void moby_compute_local_point(void *, void *, float, float, float);
@@ -101,7 +101,7 @@ void UpdateEndakoPathActor_pal(u8 *moby)
             }
             *(int *)(state + 0x350) = -1;
             SetDeathBits_pal(moby, 0, 3);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         if (flags & 2) {
@@ -119,7 +119,7 @@ void UpdateEndakoPathActor_pal(u8 *moby)
     case 3:
         {
             u8 *rotation = moby + 0xF8;
-            float angle = mat_fast_helper_a(*(float *)(state + 0x1F0) - *(float *)(moby + 0x10),
+            float angle = fast_arc_tan(*(float *)(state + 0x1F0) - *(float *)(moby + 0x10),
                                         *(float *)(state + 0x1F4) - *(float *)(moby + 0x14));
 
             math_approach_target_with_direction_mode(rotation, angle, state + 0x1B4,
@@ -132,7 +132,7 @@ void UpdateEndakoPathActor_pal(u8 *moby)
     case 4:
         {
             u8 *rotation = moby + 0xF8;
-            float angle = mat_fast_helper_a(*(float *)(state + 0x1F0) - *(float *)(moby + 0x10),
+            float angle = fast_arc_tan(*(float *)(state + 0x1F0) - *(float *)(moby + 0x10),
                                         *(float *)(state + 0x1F4) - *(float *)(moby + 0x14));
 
             math_approach_target_with_direction_mode(rotation, angle, state + 0x1B4,
@@ -154,7 +154,7 @@ void UpdateEndakoPathActor_pal(u8 *moby)
         }
         {
             u8 *rotation = moby + 0xF8;
-            float angle = mat_fast_helper_a(*(float *)(state + 0x1F0) - *(float *)(moby + 0x10),
+            float angle = fast_arc_tan(*(float *)(state + 0x1F0) - *(float *)(moby + 0x10),
                                         *(float *)(state + 0x1F4) - *(float *)(moby + 0x14));
 
             math_approach_target_with_direction_mode(rotation, angle, state + 0x1B4,
@@ -162,12 +162,12 @@ void UpdateEndakoPathActor_pal(u8 *moby)
         }
         rivet_bot_move_along_path_pal(moby);
         {
-            float first = mat_fast_helper_a(*(float *)(state + 0x33C), g_rivet_bot_helper_arg);
+            float first = fast_arc_tan(*(float *)(state + 0x33C), g_rivet_bot_helper_arg);
             float second = g_rivet_bot_second_value;
             float value;
 
             *(float *)(state + 0x280) = first;
-            value = mat_fast_helper_a(*(float *)(state + 0x33C), second);
+            value = fast_arc_tan(*(float *)(state + 0x33C), second);
             *(float *)(state + 0x308) = value;
             *(float *)(state + 0x288) = -value;
             *(float *)(state + 0x300) = -*(float *)(state + 0x280);
@@ -210,7 +210,7 @@ void UpdateEndakoPathActor_pal(u8 *moby)
     case 6:
         {
             u8 *rotation = moby + 0xF8;
-            float angle = mat_fast_helper_a(*(float *)(state + 0x1F0) - *(float *)(moby + 0x10),
+            float angle = fast_arc_tan(*(float *)(state + 0x1F0) - *(float *)(moby + 0x10),
                                         *(float *)(state + 0x1F4) - *(float *)(moby + 0x14));
 
             math_approach_target_with_direction_mode(rotation, angle, state + 0x1B4,

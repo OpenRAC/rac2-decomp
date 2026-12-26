@@ -28,10 +28,10 @@ extern void FastVecSub(float *, float *, float *);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecAdd(float *, float *, float *);
 extern float vec_distance_xy(float *, float *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float square_root(float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 
 /* Writes the velocity that throws an item from start to destination, never aiming farther than
    limit. gravity is per frame squared, and throws shorter than min_range are treated as that
@@ -54,7 +54,7 @@ void moby_compute_throw_velocity(float *start, float *destination, float *veloci
     }
     range = vec_distance_xy(start, end_point);
     rise = end_point[2] - start[2];
-    yaw = mat_fast_helper_a(end_point[0] - start[0], end_point[1] - start[1]);
+    yaw = fast_arc_tan(end_point[0] - start[0], end_point[1] - start[1]);
     if (range < min_range) {
         range = min_range;
     }
@@ -66,7 +66,7 @@ void moby_compute_throw_velocity(float *start, float *destination, float *veloci
         speed_squared = max_speed_squared;
     }
     speed = square_root(speed_squared);
-    velocity[0] = math_fast_sin_or_cos_a(yaw) * speed;
-    velocity[1] = math_fast_sin_or_cos_b(yaw) * speed;
+    velocity[0] = FastCos(yaw) * speed;
+    velocity[1] = FastSin(yaw) * speed;
     velocity[2] = speed;
 }

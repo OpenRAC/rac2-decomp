@@ -9,7 +9,7 @@ extern void anim_start_blended(void *,int,int,int);
 extern float coll_get_ground_distance_below(void *,void *,void *);
 extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *);
-extern char *part_find_owned_effect_slot(void *,int,int);
+extern char *moby_get_hit(void *,int,int);
 extern int CollLine(void *,void *,int,void *,void *);
 extern int moby_apply_damage_to_object(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,float,float,int,int);
@@ -85,7 +85,7 @@ int shooter_entity_base_update(unsigned char *moby)
         moby_update_ground_check(moby);
         moby[0x6F]=22;
     }
-    hit_record=part_find_owned_effect_slot(moby,0x10000,0);
+    hit_record=moby_get_hit(moby,0x10000,0);
     if (hit_record && *(char **)(hit_record+0x20) && fast_vec_dist(*(char **)(hit_record+0x20)+0x10,moby+0x10)<32.0f) {
         qcopy(from,*(char **)(hit_record+0x20)+0x10);
         from[2]+=0.5f;

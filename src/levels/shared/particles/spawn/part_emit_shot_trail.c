@@ -1,3 +1,4 @@
+#include "names.h"
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "structs/particle.h"
 #include "structs/moby.h"
@@ -31,8 +32,8 @@ typedef struct {
 #define ALPHA_DARK 32
 
 extern char g_hero_state_block[]; /* a vector that points up (assumed) */
-extern EffectDefinitions g_effect_definitions;
-extern Particle *part_spawn_burst(void *position, void *velocity, int life, int alpha, int rgb, int spin_speed,
+extern EffectDefinitions g_part_tex_l00_by_type;
+extern Particle *part_spawn_cloud(void *position, void *velocity, int life, int alpha, int rgb, int spin_speed,
                                   float size, float size_step, float velocity_scale, float up_speed, float carry);
 
 /* Leaves a line of light and dark clouds that sink, from the last position of a shot towards the one it has now. The
@@ -71,11 +72,11 @@ void part_emit_shot_trail(Moby *moby, void *previous_position)
                 color = 0x7F7F7F;
             }
             velocity_in = velocity;
-            particle = part_spawn_burst(place, velocity_in, life, alpha, color, spin_speed, PARTICLE_SIZE_ONE * 0.1f,
+            particle = part_spawn_cloud(place, velocity_in, life, alpha, color, spin_speed, PARTICLE_SIZE_ONE * 0.1f,
                                         size_step, 1.0f, 0, 0);
             FastVecAdd(place, place, step);
             if (particle) {
-                particle->texture = g_effect_definitions.trail_pictures[0];
+                particle->texture = g_part_tex_l00_by_type.trail_pictures[0];
                 particle->blend = alpha == ALPHA_LIGHT ? PARTICLE_ADDS : PARTICLE_BLENDS;
             }
             clouds_left--;

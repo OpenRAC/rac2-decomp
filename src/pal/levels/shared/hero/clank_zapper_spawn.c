@@ -37,7 +37,7 @@ extern s16 g_strand_timers[3];
 extern s16 g_strand_periods[3];
 extern MobyView *CreateMoby(int);
 extern Link *moby_get_private_value_0(void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecScale(void *, void *, f32);
 extern void FastVecAdd(void *, void *, void *);
 extern f32 IntToFloat(int);
@@ -69,7 +69,7 @@ MobyView *clank_zapper_spawn_pal(f32 *pos, int param, f32 *parent, int extra)
             qcopy(attach_position, parent + 4);
             link = moby_get_private_value_0(parent);
             if (link != 0) {
-                cam_compute_view_direction(parent + 4, view_direction, 1);
+                gravity_get_up_direction(parent + 4, view_direction, 1);
                 FastVecScale(view_direction, view_direction, link->f10);
                 FastVecAdd(attach_position, attach_position, view_direction);
             }

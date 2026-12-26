@@ -43,13 +43,13 @@ typedef struct AranosMoby {
 extern AranosMoby *cam_moby_create(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern char g_hero_position[];
 extern int IsPointInCuboid(char *, unsigned int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int PlayMobySound(int, int, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern AranosMoby *g_launch_moby_list[];
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 typedef struct {
     unsigned int flag;
     int frames;
@@ -74,22 +74,22 @@ void aranos_drift_update_pal(AranosMoby *obj) {
     if (obj->state != 1)
         return;
     angle = obj->rotation.f[2];
-    point[0] = math_fast_sin_or_cos_a(angle) * 0.50000006f;
+    point[0] = FastCos(angle) * 0.50000006f;
     angle = obj->rotation.f[2];
-    point[1] = math_fast_sin_or_cos_b(angle) * 0.50000006f;
+    point[1] = FastSin(angle) * 0.50000006f;
     point[2] = 0.0f;
     FastVecAdd(&obj->position, &obj->position, point);
     ctx->frames += 1;
     if (ctx->frames < 0x65)
         return;
-    moby_mark_spawned(obj);
+    DeleteMoby(obj);
 }
 
 
 
 extern void euler_rotation_basis(void *, void *);
 extern int math_random_int_range(int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_random_signed_float_range(float, float);
 extern float math_spring_float_to_goal(float *, float *, float, float, float, float);
 
@@ -114,7 +114,7 @@ void random_turner_update_pal(char *obj) {
     math_spring_float_to_goal((float *)(obj + 0xF0), (float *)ctx, limit,
         0.0010471977f, 0.0010471977f, 0.0052359886f);
     euler_rotation_basis(obj + 0xC0, obj + 0xF0);
-    if (math_fast_float_d(ctx + 0x0C) != 0) {
+    if (fast_dec_word_timer(ctx + 0x0C) != 0) {
         *(unsigned char *)(obj + 0x20) = 0;
     } else if (*(float *)(obj + 0xF0) == *(float *)(ctx + 8) * 0.017453294f) {
         *(unsigned char *)(obj + 0x20) = 0;
@@ -130,7 +130,7 @@ typedef struct {
 } AranosChildCtx;
 extern float g_effect_fade_value_a __attribute__((sda));
 extern float g_effect_fade_value_b __attribute__((sda));
-extern void *part_find_owned_effect_slot(void *, unsigned int, int);
+extern void *moby_get_hit(void *, unsigned int, int);
 extern int flag_set_first_pending(void *);
 extern void moby_set_state(void *, int, int);
 extern void vec_random_direction(void *, float, float);
@@ -171,7 +171,7 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(obj, 0x10000, 0) && ctx->hold == 0)
+        if (moby_get_hit(obj, 0x10000, 0) && ctx->hold == 0)
             moby_set_state(obj, 2, -1);
         obj->fA8 = 0xFF;
         return;
@@ -248,13 +248,13 @@ void aranos_spark_burst_update_pal(AranosMoby *obj) {
             obj->f98 = 0;
             ctx->timer = 250;
         }
-        if (!math_fast_float_d(&ctx->timer)) {
+        if (!fast_dec_word_timer(&ctx->timer)) {
             for (i = 0; i < 16; i++) {
                 if (ctx->sparks[i])
                     ((AranosChildCtx *)ctx->sparks[i]->ctx)->f04 -= ctx->decay[i];
             }
         } else if (!(obj->f7C & 0x8000)) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
         }
         return;
     default:

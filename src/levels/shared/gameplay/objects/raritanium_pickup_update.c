@@ -28,10 +28,10 @@ extern float coll_probe_ground_height_below(void *position, int flags, float dis
 extern float vec_distance_xy(void *a, void *b);
 extern void FastVecSub(void *out, void *a, void *b);
 extern void FastVecScale(void *out, void *a, float scale);
-extern void vec_fast_divide_helper(void *out, void *a, float magnitude);
+extern void clamp_vector_length(void *out, void *a, float magnitude);
 extern void FastVecAdd(void *out, void *a, void *b);
-extern int math_fast_float_d(int *timer);
-extern void moby_mark_spawned(void *object);
+extern int fast_dec_word_timer(int *timer);
+extern void DeleteMoby(void *object);
 extern void SpawnParticlesAndDrawGlowRings(u8 *object);
 
 typedef struct { u8 p[0x464]; u8 x[1]; } Hist;
@@ -95,9 +95,9 @@ void raritanium_pickup_update(u8 *object)
         FastVecSub(pull, &g_hero_state.position, object + 0x10);
         FastVecScale(pull, pull, 0.1f);
         pull[2] = 0;
-        vec_fast_divide_helper(pull, pull, g_pickup_pull_scale * 0.0166666675f);
+        clamp_vector_length(pull, pull, g_pickup_pull_scale * 0.0166666675f);
         FastVecAdd(object + 0x10, object + 0x10, pull);
-        if (!math_fast_float_d(&vars->timer))
+        if (!fast_dec_word_timer(&vars->timer))
             return;
         ((VData *)vehicle_vars)->lock = 180;
         vars->timer = g_raritanium_pickup_timer;
@@ -118,7 +118,7 @@ void raritanium_pickup_update(u8 *object)
         vars->progress = value;
         *(float *)(object + 0x48) = value * 2.0f;
         qcopy(object + 0x10, &g_hero_state.position);
-        if (math_fast_float_d(&vars->timer) || *(float *)(object + 0x2c) <= 0.0f) {
+        if (fast_dec_word_timer(&vars->timer) || *(float *)(object + 0x2c) <= 0.0f) {
             drain_step = g_raritanium_pickup_drain_scale * *(float *)(*(u8 **)(object + 0x24) + 0x24);
             if (drain_step < *(float *)(object + 0x2c) || g_hero_state.world == 20 ||
                 g_hero_state.world == 25 ||
@@ -138,7 +138,7 @@ void raritanium_pickup_update(u8 *object)
                         (*saved_byte)++;
                 } }
 kill:
-                moby_mark_spawned(object);
+                DeleteMoby(object);
                 return;
             }
         }

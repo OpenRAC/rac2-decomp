@@ -217,7 +217,7 @@ f32 g_falling_part_hero_range DATA_SECTION(D_L09_001B0C40) = {
 #include "data_inc/D_L09_001B0C40.inc"
 };
 
-f32 g_falling_l09_part_gravity DATA_SECTION(D_L09_001B0C44) = {
+f32 g_falling_l09_part_drop DATA_SECTION(D_L09_001B0C44) = {
 #include "data_inc/D_L09_001B0C44.inc"
 };
 

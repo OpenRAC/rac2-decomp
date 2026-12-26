@@ -80,13 +80,13 @@ extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
 extern void transform_vector(void *, void *, void *);
 extern float FastVecDot(void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void vec_transform_or_copy(void *, void *);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern char *moby_get_private_value_0(char *);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern int CollLine(void *, void *, int, void *, void *);
 
 /* Moves and bends the Sheepinator beam toward its target, adds sparks along it, and moves three travelling sparks. */
@@ -193,8 +193,8 @@ void sheepinator_update_beam_shape(char *object)
         FastVecCross(ring_basis[2], ring_basis[1], ring_basis[0]);
         radius = g_sheepinator_beam_radius_start + (g_sheepinator_beam_radius_end - g_sheepinator_beam_radius_start) * progress;
         angle = math_wrap_angle_to_pi(g_sheepinator_spin_angle + g_sheepinator_beam_twist_step * IntToFloat(i));
-        ring_offset[1] = radius * math_fast_sin_or_cos_b(angle);
-        ring_offset[2] = radius * math_fast_sin_or_cos_a(angle);
+        ring_offset[1] = radius * FastSin(angle);
+        ring_offset[2] = radius * FastCos(angle);
         transform_vector(&g_sheepinator_ribbon_inner_points[i], ring_offset, ring_basis);
         ring_offset[2] = -ring_offset[2];
         transform_vector(&g_sheepinator_ribbon_outer_points[i], ring_offset, ring_basis);
@@ -245,7 +245,7 @@ void sheepinator_update_beam_shape(char *object)
         if (particle) particle->b2 = g_lightning_particle_bytes[0][6];
         }
     }
-    if (math_fast_float_d(&g_sheepinator_spark_cooldown)) {
+    if (fast_dec_word_timer(&g_sheepinator_spark_cooldown)) {
         g_sheepinator_spark_cooldown = g_sheepinator_beam_particle_init;
         for (k = 0; k < 3; k++) {
             if (g_sheepinator_spark_active[k] == 0) {
@@ -264,7 +264,7 @@ void sheepinator_update_beam_shape(char *object)
     {
     for (kk = 0; kk < 3; kk++) {
         if (g_sheepinator_spark_active[kk] != 0) {
-            if (math_fast_float_d(&g_sheepinator_spark_timers[kk]) != 0) {
+            if (fast_dec_word_timer(&g_sheepinator_spark_timers[kk]) != 0) {
                 g_sheepinator_spark_active[kk] = 0;
             } else {
                 float step, travel_fraction, rem, inv;

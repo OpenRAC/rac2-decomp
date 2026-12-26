@@ -10,8 +10,8 @@
  */
 #include "common.h"
 
-extern void mem_clear(void *, unsigned int, int);
-extern void mem_fast_helper_c(void *, const void *, int);
+extern void FastMemSet(void *, unsigned int, int);
+extern void FastMemCopy(void *, const void *, int);
 
 
 /* Expands the compressed occlusion map into 0x8000 bytes at `dst`, 0x400 at a time, using
@@ -39,7 +39,7 @@ void map_decode_compressed_occlusion(void *dst, const unsigned char *run_lengths
     span = spans;
     run_left = *run_lengths >> 1;
     run_lengths++;
-    mem_clear((void *)0x70000000, 0, 0x2400);
+    FastMemSet((void *)0x70000000, 0, 0x2400);
     run_value = 1;
     cursor = (unsigned char *)0x70000000;
     for (;;) {
@@ -76,12 +76,12 @@ void map_decode_compressed_occlusion(void *dst, const unsigned char *run_lengths
             *packed |= *expanded++ << 7;
             packed++;
         } while (expanded < end);
-        mem_fast_helper_c(dst, (void *)0x70000000, 0x400);
+        FastMemCopy(dst, (void *)0x70000000, 0x400);
         dst = next_dst;
         if (next_dst == dst_end) {
             return;
         }
-        mem_clear((void *)0x70000000, 0, 0x2000);
+        FastMemSet((void *)0x70000000, 0, 0x2000);
         wrapped = cursor - 0x2000;
         from = (unsigned char *)0x70002000;
         to = (unsigned char *)0x70000000;
@@ -90,7 +90,7 @@ void map_decode_compressed_occlusion(void *dst, const unsigned char *run_lengths
                 *to++ = *from++;
             } while (from < cursor);
         }
-        mem_clear((void *)0x70002000, 0, 0x400);
+        FastMemSet((void *)0x70002000, 0, 0x400);
         cursor = wrapped;
     }
 }

@@ -12,7 +12,7 @@ typedef int Quad __attribute__((mode(TI)));
 extern u8 *g_moby_l04_pool __attribute__((sda));
 extern float g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_barlow_enemy_data_block[8] __attribute__((sda));
-extern u8 g_tether_zero_vec[];
+extern u8 g_camera_l04_position[];
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int FloatToInt(float);
 extern void MoveCtl_Init(void *);
@@ -22,7 +22,7 @@ extern void moby_set_state(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object(void *, void *, int);
 extern void gadgetron_hound_flag_group(void *);
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
@@ -178,11 +178,11 @@ void barlow_enemy_update_common(u8 *obj)
         if (obj[0x43])
             anim_start_blended(obj, 0, 0, 0);
     }
-    if (obj[0x31] && fast_vec_dist(obj + 0x10, g_tether_zero_vec) < 24.0f) {
+    if (obj[0x31] && fast_vec_dist(obj + 0x10, g_camera_l04_position) < 24.0f) {
         moby_update_ground_check(obj);
         obj[0x6F] = 22;
     }
-    hit = (u8 *)part_find_owned_effect_slot(obj, 0x230000, 0);
+    hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
         obj[0x20] = 8;
         obj[0xBC] = 4;

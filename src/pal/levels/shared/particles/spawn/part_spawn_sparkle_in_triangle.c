@@ -13,7 +13,7 @@ extern float g_sparkle_l16_speed_min __attribute__((sda));
 extern float g_sparkle_l16_speed_max[] __attribute__((sda));
 extern int g_sparkle_lifetime_min __attribute__((sda));
 extern int g_sparkle_lifetime_max[] __attribute__((sda));
-extern int g_sparkle_field_a __attribute__((sda));
+extern int g_sparkle_l16_color __attribute__((sda));
 extern int g_sparkle_field_b[] __attribute__((sda));
 extern Triangle g_sparkle_triangle;
 extern char g_particle_template[] __attribute__((sda));
@@ -54,7 +54,7 @@ void part_spawn_sparkle_in_triangle_pal(char *object)
     FastVecAdd(point,point,translation);
     effect=part_spawn_trail_2_pal(point,g_particle_template,lifetime,amount);
     if(effect!=0) {
-        *(int *)(effect+4)=g_sparkle_field_a;
+        *(int *)(effect+4)=g_sparkle_l16_color;
         *(int *)(effect+12)=g_sparkle_field_b[0];
     }
 }

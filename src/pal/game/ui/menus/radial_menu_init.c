@@ -19,8 +19,8 @@ extern void object_set_helper_result(void *, char *, int);
 extern void object_set_flag_value(void *, int);
 extern int sprintf(char *, char *, ...);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char *GetLocalizedString(int);
 extern void hud_set_widget_field_b(void *, unsigned int);
 extern void object_init_derived_b(void *, int, int, char *, void *);
@@ -140,9 +140,9 @@ void radial_menu_init_pal(char *self, void *owner)
         object_init_derived_c(icon, name, owner);
         object_set_flag_value(icon, 0);
         angle = FastAddRotations(((float)i + (float)i) * 0.3926990926f - 3.141592741f, 1.570796371f);
-        x = (float)((int)(math_fast_sin_or_cos_a(angle) * 82.13999939f) + 348);
+        x = (float)((int)(FastCos(angle) * 82.13999939f) + 348);
         object_set_first_float4(icon, x,
-            (float)((int)(math_fast_sin_or_cos_b(angle) * 76.44200134f) + 109), 0.0f, 0.0f);
+            (float)((int)(FastSin(angle) * 76.44200134f) + 109), 0.0f, 0.0f);
         object_set_second_float4(icon, 32.0f, 32.0f, 0.0f, 0.0f);
         *object_get_fourth_field(icon) = icon_color;
     }

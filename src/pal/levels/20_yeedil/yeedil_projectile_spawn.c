@@ -60,7 +60,7 @@ char *yeedil_projectile_spawn_pal(char *parent, char *position, char *direction,
 
 extern float g_turret_small_turn_step __attribute__((sda));
 extern float g_turret_turn_step __attribute__((sda));
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(char *a, char *b, int c, float d, float e, float f,
                             float g);
 extern float ApproachValue(float *, float, float);
@@ -75,7 +75,7 @@ void turret_turn_toward_target_pal(char *moby) {
     float d = g_turret_turn_step * 0.0003490659f;
     float r;
 
-    r = mat_fast_helper_a(a, b);
+    r = fast_arc_tan(a, b);
     math_approach_target_with_direction_mode(p, state + 0x1A4, 0, r, c, c, d);
     d = d * 4.0f;
     ApproachValue(moby + 0xF0, *(float *)(state + 0x1A8), d);

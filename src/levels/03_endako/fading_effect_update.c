@@ -8,7 +8,7 @@ extern void moby_update_transform_history_followers(char *, s32);
 extern void level_release_slot_list(char *);
 extern void moby_set_state(u8 *, s32, s32);
 extern s32 cam_moby_update(u8 *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Runs a short effect that starts up, lingers, then fades out and removes itself. */
 void fading_effect_update(u8 *obj)
@@ -45,7 +45,7 @@ void fading_effect_update(u8 *obj)
         tbl = &g_barrel_entry_groups[*(s16 *)(p + 0x36) * 0x150];
         level_release_slot_list(tbl);
         if (obj[0x23] < 2) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
         } else {
             obj[0x23] -= 2;
         }

@@ -10,7 +10,7 @@ typedef struct {
 
 extern Slot g_menu_chunk_table[] __attribute__((sda));
 extern int menu_stream_chunk_get_size(int key);
-extern void mem_clear(void *data, unsigned int tag, int size);
+extern void FastMemSet(void *data, unsigned int tag, int size);
 
 int menu_stream_chunk_claim_free_us2(int mode)
 {
@@ -26,7 +26,7 @@ int menu_stream_chunk_claim_free_us2(int mode)
             continue;
         g_menu_chunk_table[i].flags |= 2;
         size = menu_stream_chunk_get_size(g_menu_chunk_table[i].key);
-        mem_clear((void *)g_menu_chunk_table[i].key, 0xDEADBEEF, size);
+        FastMemSet((void *)g_menu_chunk_table[i].key, 0xDEADBEEF, size);
         return g_menu_chunk_table[i].key;
     }
     return 0;

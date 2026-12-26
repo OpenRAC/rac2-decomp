@@ -33,13 +33,13 @@ extern int game_is_either_mode_two(void);
 extern void hero_reset_position_and_direction(s32, s32, s32, s32);
 extern int hero_is_reachable_for_count(s32, s32, float);
 extern void module_call_table_handler(s32), text_print_localized_formatted(s32, s32, s32);
-extern void moby_mark_flag_and_append_to_list(s32), snd_play_indexed_us2(s32), moby_mark_spawned(s32);
+extern void moby_mark_flag_and_append_to_list(s32), snd_play_indexed_us2(s32), DeleteMoby(s32);
 extern int MemcardSave(s32, s32);
-extern int FastDecTimer(s32), math_fast_float_d(s32);
+extern int FastDecTimer(s32), fast_dec_word_timer(s32);
 extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
 extern void anim_start_blended(s32, s32, s32, s32);
-extern float vec_distance_xy(s32, void *), mat_fast_helper_a(float, float), FastDiffRots(float, float);
+extern float vec_distance_xy(s32, void *), fast_arc_tan(float, float), FastDiffRots(float, float);
 extern float FastVecLength(void *), FastAddRotations(float, float);
 extern void vec_build_spherical_offset(s32, float, float, float), FastVecAdd(s32, s32, s32);
 extern void FastVecSub(void *, void *, void *);
@@ -154,7 +154,7 @@ void UpdateBoltPurchaseMoby_us2(s32 obj) {
                 if (I(data, 0x124) != -1) B((I(data, 0x124) << 8) + g_moby_l17_pool, 0xbc) = 1;
                 MemcardSave(0, -1);
 destroy:
-                moby_mark_spawned(obj);
+                DeleteMoby(obj);
                 return;
             }
         }
@@ -173,15 +173,15 @@ destroy:
     if (!B(obj, 0x43)) {
         active = 1;
         if (vec_distance_xy(obj + 0x10, g_hero_state.obj) < 8.f
-            && FastDiffRots(F(obj, 0xf8), mat_fast_helper_a(g_hero_state.pos.f[0] - F(obj, 0x10),
+            && FastDiffRots(F(obj, 0xf8), fast_arc_tan(g_hero_state.pos.f[0] - F(obj, 0x10),
                                                          g_hero_state.pos.f[1] - F(obj, 0x14))) < 1.5707964897155762f) {
             if (FastVecLength(g_hero_state.obj + 0x90) > .01f) I(data, 0x114) = 120;
-            else math_fast_float_d(data + 0x114);
+            else fast_dec_word_timer(data + 0x114);
         } else if (I(data, 0x114)) {
             I(data, 0x114) = 0;
             qcopy((void *)(data + 0x100), &g_hero_state.pos);
         }
-        if (math_fast_float_d(data + 0x118)) {
+        if (fast_dec_word_timer(data + 0x118)) {
             I(data, 0x118) = FloatToInt(math_random_float_range(180.f, 300.f));
             ang = FastAddRotations(F(obj, 0xf8), math_random_float_range(-90.f, 90.f) * 0.01745329424738884f);
             pitch = math_random_float_range(0.f, 30.f) * 0.01745329424738884f;
@@ -200,8 +200,8 @@ destroy:
         qcopy(&raised, (void *)(obj + 0x10));
         raised.f[2] += 2.f;
         FastVecSub(&delta, &target, &raised);
-        yaw = fast_subtract_rotations(mat_fast_helper_a(delta.f[0], delta.f[1]), F(obj, 0xf8));
-        pitch = -mat_fast_helper_a(vec_length_xy(&delta), delta.f[2]);
+        yaw = fast_subtract_rotations(fast_arc_tan(delta.f[0], delta.f[1]), F(obj, 0xf8));
+        pitch = -fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
         if (yaw > 1.5707964897155762f) yaw = 1.5707964897155762f;
         else if (yaw < -1.5707964897155762f) yaw = -1.5707964897155762f;
         if (pitch > .52359885f) pitch = .52359885f;

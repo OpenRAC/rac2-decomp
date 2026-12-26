@@ -14,7 +14,7 @@ extern int flag_set_first_pending(unsigned char *);
 
 extern void moby_set_state(unsigned char *, int, int);
 
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 
 extern void FastVecSub(void *, const void *, const void *);
 
@@ -42,7 +42,7 @@ void bobbing_l20_platform_update(unsigned char *object) {
         break;
     case 1:
         if (flag_set_first_pending(object)) *(int *)(state + 0x7C) = *(int *)(state + 0x78);
-        if (math_fast_float_d((int *)(state + 0x7C))) moby_set_state(object, 1, -1);
+        if (fast_dec_word_timer((int *)(state + 0x7C))) moby_set_state(object, 1, -1);
         *(TI128 *)(object + 0x10) = *(TI128 *)(state + 0x60);
         phase = (float)*(int *)(state + 0x7C) / (float)*(int *)(state + 0x78) + *(float *)(state + 0x80);
         high = *(float *)(state + 0x70);

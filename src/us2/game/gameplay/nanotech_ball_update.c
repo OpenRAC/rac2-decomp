@@ -95,7 +95,7 @@ extern void FastVecCross(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern float math_random_signed_float_range(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern float fast_vec_dist(void *, void *);
 extern int is_nanotech_ball_target_line_clear(void *);
@@ -103,7 +103,7 @@ extern void FastVecScale(void *, void *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, float, void *);
 extern int math_random_int_range(int, int);
 extern void update_nanotech_ball_slot_offsets(void);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern void gfx_register_world_draw_callback(void (*)(unsigned char *), Moby *);
 extern void draw_nanotech_ball(unsigned char *);
 extern float vec_distance_xy(void *, void *);
@@ -114,7 +114,7 @@ extern int EmitFourTimedParticlePairs(void *);
 extern void moby_ground_snapped_update(void *);
 extern int FastDecTimer(void *);
 extern void part_kill(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int snd_play_from_class_bank(int, int, void *, int);
 extern float IntToFloat(int);
 extern float cubic_hermite_scalar(float, float, float, float, float);
@@ -199,7 +199,7 @@ void nanotech_ball_update_us2(Moby *moby) {
             for (i = 0; i < 8; i++) {
                 if (vars->slots[i] != 0) {
                     Ext *ext = (Ext *)(vars->slots[i] + 1);
-                    ext->u.s.scale = g_nanotech_scale_wobble * math_fast_sin_or_cos_b(ext->u.s.ang) + g_nanotech_base_length;
+                    ext->u.s.scale = g_nanotech_scale_wobble * FastSin(ext->u.s.ang) + g_nanotech_base_length;
                     ext->u.s.ang = FastAddRotations(ext->u.s.ang, D_001AF180_gp[i]);
                 }
             }
@@ -251,13 +251,13 @@ void nanotech_ball_update_us2(Moby *moby) {
                 }
             }
         }
-        vars->f0 = g_nanotech_pulse_amp * math_fast_sin_or_cos_b(vars->f4);
+        vars->f0 = g_nanotech_pulse_amp * FastSin(vars->f4);
         vars->f4 = FastAddRotations(vars->f4, g_nanotech_spin_step);
         if (g_nanotech_ball_moby == moby) update_nanotech_ball_slot_offsets();
         qcopy(&vec_a, &moby->pos);
         gravity_offset_position(&moby->pos, &vec_a, &vec_a, -0.5f);
         vec_a.w = 1.0f;
-        if (math_fast_helper_a(&vec_a, 64.0f) >= 0) {
+        if (fast_bsphere_check(&vec_a, 64.0f) >= 0) {
             int i;
             int spawn_rate = 5;
             gfx_register_world_draw_callback(draw_nanotech_ball, moby);
@@ -338,7 +338,7 @@ void nanotech_ball_update_us2(Moby *moby) {
                 }
             }
             if (g_nanotech_ball_moby == moby) moby->state = 4;
-            else moby_mark_spawned(moby);
+            else DeleteMoby(moby);
         } else {
             int i;
             FastVecScale(&vec_c, g_hero_state + 0x2C0, -g_nanotech_hero_offset);

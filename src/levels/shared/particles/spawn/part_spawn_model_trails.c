@@ -63,16 +63,16 @@ void part_spawn_model_trails(u8 *moby, const TrailColors *colors, float opacity)
     for (i = 0; i < count; i++) {
         angle = math_random_angle();
         speed = math_random_float_range(D_L00_001B0670_gp, g_trail_l00_speed_max) * PER_FRAME;
-        start_velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
-        start_velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
+        start_velocity[0] = FastCos(angle) * speed;
+        start_velocity[1] = FastSin(angle) * speed;
         /* KEPT: the 0 and the two random sizes below are stored and then replaced, as in retail. */
         start_velocity[2] = 0.0f;
         start_velocity[2] = math_random_float_range(D_L00_001B0680_gp, g_trail_from_height_max) * PER_FRAME;
         start_velocity[3] = math_random_float_range(0.1f, 0.2f);
         angle = FastAddRotations(angle, math_random_float_range(120.0f, 240.0f) * TO_RADIANS);
         speed = math_random_float_range(g_trail_speed_alt_min, g_trail_speed_alt_max) * PER_FRAME;
-        end_velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
-        end_velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
+        end_velocity[0] = FastCos(angle) * speed;
+        end_velocity[1] = FastSin(angle) * speed;
         end_velocity[2] = 0.0f;
         end_velocity[2] = math_random_float_range(g_trail_to_height_min, g_trail_to_height_max) * PER_FRAME;
         end_velocity[3] = math_random_float_range(0.1f, 0.2f);

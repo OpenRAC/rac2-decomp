@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 extern int IsPointInCuboid(char *, int);
 
@@ -26,7 +26,7 @@ void UpdateRegionTriggeredObject(char *moby)
     int vars = *(int *)(moby + 0x68);
 
     if (vars == 0) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     switch (*(unsigned char *)(moby + 0x20)) {

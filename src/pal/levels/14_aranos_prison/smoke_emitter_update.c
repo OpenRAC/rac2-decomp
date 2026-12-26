@@ -7,7 +7,7 @@ typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
 
 extern float math_random_float_range(float, float);
-extern int math_fast_float_d(int *counter);
+extern int fast_dec_word_timer(int *counter);
 extern void matrix_mul_vec3(void *dst, void *a, void *mtx);
 extern void FastVecAdd(void *dst, void *a, void *b);
 extern void moby_set_state(char *object, int state, int arg);
@@ -105,7 +105,7 @@ void smoke_emitter_update_pal(char *self)
             }
         }
         emitter->entry = -1;
-        if (math_fast_float_d(&emitter->remaining) == 0) {
+        if (fast_dec_word_timer(&emitter->remaining) == 0) {
             rate = (emitter->rate_end - emitter->rate_start) / (float)emitter->total;
             rate = emitter->rate_start + rate * (((float)emitter->total - (float)emitter->remaining) - 0.01f);
             rate *= 0.02f;

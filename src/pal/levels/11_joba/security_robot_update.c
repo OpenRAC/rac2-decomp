@@ -23,7 +23,7 @@ extern void moby_set_anim_type_three_pal(char *,int,int);
 extern void part_queue_moby_for_glow(char *,int,void *);
 extern void FastVecSub(void *,void *,void *);
 extern float vec_get_heading_angle(char *,void *,void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float FastDiffRots(float,float);
 extern float fast_vec_dist(void *,void *);
 extern float vec_distance_squared_xy(void *,void *);
@@ -38,7 +38,7 @@ extern int moby_turn_toward_target_and_step_pal(char *,void *,float);
 extern int coll_check_move_to_point_pal(char *,void *);
 extern int moby_step_at_own_position_factor_pal(char *,float);
 extern int moby_dispatch_action_by_kind(char *,void *);
-extern void mem_clear(void *,int,int);
+extern void FastMemSet(void *,int,int);
 extern void AttachManipulator(char *,int,void *);
 extern void vec_random_direction(void *,float,float);
 extern void part_spawn_masked_debris_pal(char *,int,void *,float,float,float,float,int);
@@ -87,7 +87,7 @@ void security_robot_update_pal(char *self)
         point=self+0x10;
         x-=*(float *)(self+0x10);
         y-=*(float *)(self+0x14);
-        angle=mat_fast_helper_a(x,y);
+        angle=fast_arc_tan(x,y);
         difference=FastDiffRots(angle,*(float *)(self+0xF8));
     }
     distance=fast_vec_dist(point,target);
@@ -149,7 +149,7 @@ void security_robot_update_pal(char *self)
             security_robot_destroy_held_item_pal(self,temp);
         }
         if (*(float *)(state+0x20)<=0.0f && !*(u8 *)(state+0x2B1)) {
-            mem_clear(state+0x2B0,0,0x40);
+            FastMemSet(state+0x2B0,0,0x40);
             AttachManipulator(self,3,state+0x2B0);
             *(u8 *)(state+0x2B2)=1;
             *(float *)(state+0x2D8)=0.0001f;

@@ -15,7 +15,7 @@ extern float g_ground_quad_offset_scale __attribute__((sda));
 extern float g_ground_quad_vertex_scale __attribute__((sda));
 extern int g_ground_quad_texture __attribute__((sda));
 extern DrawVector g_ground_quad_vertices[4];
-extern char g_origin_vec[];
+extern char g_camera_l05_position[];
 extern void VU1_addGSregister(int, unsigned long);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -61,7 +61,7 @@ void gfx_draw_tiled_ground_quad(char *object)
     packet.extra.v[2] = 1.0f;
     packet.extra.v[3] = 1.0f;
     qcopy(&frame.position, &position);
-    FastVecSub(&frame.row[0], g_origin_vec, &frame.position);
+    FastVecSub(&frame.row[0], g_camera_l05_position, &frame.position);
     vec_scale_to_length(&frame.row[0], &frame.row[0], 1.0f);
     FastVecCross(&frame.row[1], &frame.row[0], &packet.extra);
     vec_scale_to_length(&frame.row[1], &frame.row[1], 1.0f);

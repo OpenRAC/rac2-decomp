@@ -51,8 +51,8 @@ extern void moby_init_child_from_parent(void *, void *);
 extern void BuildObjectAttachmentTransforms(void *, void *, s32, s32, s32, s32, s32, s32);
 extern void level_set_record_payload_by_key(void *, int, int, void *);
 extern void vec_clear_128(void *);
-extern float mat_fast_helper_a(float, float);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern float fast_arc_tan(float, float);
+extern void *moby_get_hit(void *, s32, s32);
 extern void euler_rotation_basis(void *, void *);
 extern float math_fabs(float);
 extern void ScatterObjectPieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
@@ -62,8 +62,8 @@ extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
 extern void part_spawn_random_spark_rays(char *, char *, float, float);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern s32 PlayMobySound(s32, s32, void *);
-extern void moby_mark_spawned(void *);
-extern s32 math_fast_helper_a(void *, float);
+extern void DeleteMoby(void *);
+extern s32 fast_bsphere_check(void *, float);
 extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
 extern void moby_scale_owner_words_by_angles(void *, void *, void *, float, float, float);
 extern float FastAddRotations(float, float);
@@ -137,8 +137,8 @@ void target_l00_follower_update(u8 *self)
     case 1:
         if (st->moby != 0 && (entry = st->target) != 0) {
             qcopy_nc(st->moby + 0x10, entry + 0x30);
-            *(f32 *)(st->moby + 0xF8) = mat_fast_helper_a(*(f32 *)entry, *(f32 *)(entry + 4));
-            if (part_find_owned_effect_slot(st->moby, 0x10000, 0) != 0) {
+            *(f32 *)(st->moby + 0xF8) = fast_arc_tan(*(f32 *)entry, *(f32 *)(entry + 4));
+            if (moby_get_hit(st->moby, 0x10000, 0) != 0) {
                 *(f32 *)(st->moby + 0x2C) = *(f32 *)(*(u8 **)(st->moby + 0x24) + 0x24) * 1.35f;
                 euler_rotation_basis(st->moby + 0xC0, st->moby + 0xF0);
                 if (math_fabs(*(f32 *)(st->moby + 0xF8)) > 1.6f) {
@@ -172,12 +172,12 @@ void target_l00_follower_update(u8 *self)
                     }
                 }
                 PlayMobySound(0, 0, st->moby);
-                moby_mark_spawned(st->moby);
-                moby_mark_spawned(self);
+                DeleteMoby(st->moby);
+                DeleteMoby(self);
                 return;
             }
         }
-        if (math_fast_helper_a(st, 500.0f) == -1)
+        if (fast_bsphere_check(st, 500.0f) == -1)
             return;
         if (st->x34 > 0.0f)
             math_update_wrapped_angle_offset(self, &st->x20, &st->x24, st->x30, st->x34 * 0.000290888245f, -1.0f);

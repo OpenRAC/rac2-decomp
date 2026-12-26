@@ -25,9 +25,9 @@ extern s32 g_tribe_group_limit __attribute__((sda));
 extern float g_enemy_aim_range_a __attribute__((sda));
 extern float g_enemy_aim_cone_deg_a __attribute__((sda));
 extern float g_enemy_aim_turn_deg_a __attribute__((sda));
-extern int math_fast_helper_a(void *v, float r);
+extern int fast_bsphere_check(void *v, float r);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void FastVecSub(void *, void *, void *);
@@ -54,7 +54,7 @@ s32 AimAtGroupEntityInCone_pal(AimObject *obj)
     vec[2] = obj->position[2];
     vec[3] = 2.0f;
     *(TI128 *)copy = *(TI128 *)vec;
-    if (math_fast_helper_a(copy, 128.0f) <= 0)
+    if (fast_bsphere_check(copy, 128.0f) <= 0)
         return 0;
     if (state->group == -1)
         return 0;
@@ -69,14 +69,14 @@ s32 AimAtGroupEntityInCone_pal(AimObject *obj)
             continue;
         if (!(vec_distance_xy(obj->position, e->position) < g_enemy_aim_range_a))
             continue;
-        a = mat_fast_helper_a(e->position[0] - obj->position[0], e->position[1] - obj->position[1]);
+        a = fast_arc_tan(e->position[0] - obj->position[0], e->position[1] - obj->position[1]);
         if (!(FastDiffRots(obj->heading, a) < g_enemy_aim_cone_deg_a * 0.017453294f))
             continue;
         if (p == 0)
             return 0;
         FastVecSub(vec, obj->position, e->position);
         b = g_enemy_aim_turn_deg_a * 0.017453294f;
-        a = mat_fast_helper_a(e->position[0] - obj->position[0], e->position[1] - obj->position[1]);
+        a = fast_arc_tan(e->position[0] - obj->position[0], e->position[1] - obj->position[1]);
         math_apply_axis_rotation_to_quat(vec, vec, obj->orientation,
                       fast_subtract_rotations(obj->heading, a) >= 0.0f ? -b : b);
         FastVecAdd(vec, vec, e->position);

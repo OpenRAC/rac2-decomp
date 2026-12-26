@@ -23,7 +23,7 @@ extern float g_yeedil_small_speed_c __attribute__((sda));
 extern float g_yeedil_small_accel_b __attribute__((sda));
 extern float g_yeedil_small_far_distance;
 extern Vector g_yeedil_small_local_vec SDATA(D_L20_001B2010);
-extern void yeedil_small_enemy_init_damage(char *), moby_mark_spawned(char *);
+extern void yeedil_small_enemy_init_damage(char *), DeleteMoby(char *);
 extern int flag_set_second_pending(char *), math_random_int_below(int), moby_dispatch_action_by_kind(char *, void *);
 extern void SetDeathBits(char *, int, int), part_queue_moby_for_glow(char *, int, void (*)(char *));
 extern void moby_enter_state_six(char *), moby_set_state(char *, int, int);
@@ -34,7 +34,7 @@ extern int moby_turn_toward_target_and_step(char *, void *, float);
 extern int yeedil_small_enemy_can_attack(char *);
 extern float moby_get_anim_value(char *);
 extern int moby_l01_turn_toward_target(char *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_start_effect_from_entry(char *, float);
 extern int math_is_value_within_step(char *, float);
 extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
@@ -42,7 +42,7 @@ extern int coll_sweep_from_object(void *, void *, int, int, float, float, float,
 extern void euler_rotation_basis(void *, void *);
 extern s32 cam_moby_update(char *);
 extern float vec_length_xy(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern f32 ApproachValue(void *, float, float);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void moby_advance_frame_counter(char *);
@@ -57,7 +57,7 @@ void yeedil_small_enemy_update(char *moby) {
 
     yeedil_small_enemy_init_damage(moby);
     if (g_hero_vehicle_mode == 2) {
-        if (g_level_l20_progress_stage[0] >= 5) moby_mark_spawned(moby);
+        if (g_level_l20_progress_stage[0] >= 5) DeleteMoby(moby);
         return;
     }
     switch (*(u8 *)(moby + 0x95)) {
@@ -119,7 +119,7 @@ void yeedil_small_enemy_update(char *moby) {
             *(float *)(st + 0x70) = accel;
             moby_l01_turn_toward_target(moby, g_hero_position);
         } else {
-            moby_start_effect_from_entry(moby, mat_fast_helper_a(
+            moby_start_effect_from_entry(moby, fast_arc_tan(
                 g_hero_state.pos[0] - *(float *)(moby + 0x10),
                 g_hero_state.pos[1] - *(float *)(moby + 0x14)));
         }
@@ -151,7 +151,7 @@ void yeedil_small_enemy_update(char *moby) {
         if (length < 0.0500000045f) {
             ApproachValue(&length, 0.0f, 0.0027777778f);
             if (length <= 0.0f) moby_set_state(moby, 1, 1);
-            else vec_fast_normalize_helper(st + 0x210, st + 0x210, length);
+            else vec_set_length_xy(st + 0x210, st + 0x210, length);
         }
         if (*(float *)(moby + 0x18) < *(float *)(st + 0x180)) {
             *(int *)(moby + 0x98) = 0;
@@ -170,7 +170,7 @@ void yeedil_small_enemy_update(char *moby) {
             FastVecAdd(moby + 0x10, &point, moby + 0x10);
             *(float *)(moby + 0x18) = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
             qzero(moby + 0xF0);
-            *(float *)(moby + 0xF8) = mat_fast_helper_a(
+            *(float *)(moby + 0xF8) = fast_arc_tan(
                 g_hero_state.pos[0] - *(float *)(moby + 0x10),
                 g_hero_state.pos[1] - *(float *)(moby + 0x14));
             if (*(u8 *)(moby + 0x43) != 3) anim_start_blended(moby, 3, 0, 5);
@@ -187,7 +187,7 @@ void yeedil_small_enemy_update(char *moby) {
 extern float g_level_shared_float;
 extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength(char *, char *);
 extern void FastVecSub(void *, void *, void *);
 extern int moby_apply_damage_to_object(char *, char *, int);
@@ -252,7 +252,7 @@ void yeedil_small_enemy_init_damage(char *moby) {
     *(unsigned char *)(st + 0x2E) = 1;
 
     if (*(unsigned char *)(moby + 0x20) == 7 && *(float *)(st + 0x20) > 0.0f) {
-        char *hit = part_find_owned_effect_slot(moby, 0x10000, 0);
+        char *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength(moby, hit);
 
         ApproachValue(st + 0x20, 0.0f, damage);

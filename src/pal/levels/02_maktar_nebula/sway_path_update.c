@@ -4,12 +4,12 @@
 extern char g_hero_position[];
 extern void moby_set_state(char *,int,int);
 extern float ApproachValue(float *,float,float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern char *g_route_polygons[];
 extern char g_zero_l02_vector[] MACRO_ADDR, g_camera_l02_position[];
 extern float fast_vec_dist(void *, void *);
 extern int FloatToInt(float);
-extern float mat_fast_helper_a(float,float), FastDiffRots(float,float);
+extern float fast_arc_tan(float,float), FastDiffRots(float,float);
 extern int IsPointInCuboid(void *,int);
 extern void *group_find_entity_in_state(int);
 extern float math_step_value_toward_target(float *,float *,float,float,float,float);
@@ -18,10 +18,10 @@ extern float coll_probe_ground_height_below(void *,int,float);
 extern int PlayMobySound(int,int,void *);
 extern void actor_reset_pose_register_child(void *,void *);
 extern int moby_count_group_not_in_state(int,int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void sway_apply_wobble_pal(char *),part_spawn_spark_bursts_pal(char *,void *);
 extern void FastVecSub(void *,void *,void *);
-extern void *part_find_owned_effect_slot(void *,u32,s32);
+extern void *moby_get_hit(void *,u32,s32);
 extern float moby_update_aim_target_strength_pal(void *,void *);
 extern void part_spawn_masked_debris_pal(char *,int,void *,u8,float,float,float,float);
 extern void vec_scale_to_length(void *,void *,float);
@@ -57,7 +57,7 @@ void sway_path_update_pal(char *moby) {
         break; }
     case 1:
         if (IsPointInCuboid(g_hero_position,*(int *)(vars+0x104))) {
-            if (!group_find_entity_in_state(*(int *)(vars+0x110))) {moby_mark_spawned(moby);return;}
+            if (!group_find_entity_in_state(*(int *)(vars+0x110))) {DeleteMoby(moby);return;}
             math_step_value_toward_target((float *)(vars+0x14c),(float *)(vars+0x150),(float)**(int **)(vars+0x164)-1.0f,*(float *)(vars+0x15c),*(float *)(vars+0x158),*(float *)(vars+0x15c));
             *(int *)(vars+0x14c)=0; moby_set_state(moby,2,-1);
             *(u16 *)(moby+0x34)=(*(u16 *)(moby+0x34)&0xffbe)|0x1000;
@@ -84,7 +84,7 @@ void sway_path_update_pal(char *moby) {
             char *lo=path+low_index*16;
             path+=high_index*16;
             t=*(float *)(path+0x14);
-            t=mat_fast_helper_a(z,t-*(float *)(lo+0x14));
+            t=fast_arc_tan(z,t-*(float *)(lo+0x14));
         }
         t=1.0f-FastDiffRots(t,*(float *)(vars+0x138)); if(t<0.1f)t=0.1f;
         math_step_value_toward_target((float *)(vars+0x14c),(float *)(vars+0x150),(float)**(int **)(vars+0x164)-1.0f,*(float *)(vars+0x154),*(float *)(vars+0x158),t**(float *)(vars+0x15c));
@@ -92,7 +92,7 @@ void sway_path_update_pal(char *moby) {
         if(*(float *)(vars+0x14c)>=(float)**(int **)(vars+0x164)-1.0f)moby_set_state(moby,3,-1);
         break;
     case 3:
-        if(*(int *)(vars+0x110)!=-1 && math_fast_float_d(vars+0x168)) {
+        if(*(int *)(vars+0x110)!=-1 && fast_dec_word_timer(vars+0x168)) {
             obj=group_find_entity_in_state(*(int *)(vars+0x110));
             if(obj){ qcopy(&temp,moby+0x10); temp[2]=coll_probe_ground_height_below(&temp,0,0.5f);PlayMobySound(0,0,moby);actor_reset_pose_register_child(obj,&temp);*(int *)(vars+0x168)=100; }
             else if(!moby_count_group_not_in_state(*(int *)(vars+0x110),-1))moby_set_state(moby,4,-1);
@@ -101,7 +101,7 @@ void sway_path_update_pal(char *moby) {
     case 4:
         ApproachValue((float *)(vars+0x11c),0.20000002f,0.002f);
         *(float *)(vars+0x128)+=*(float *)(vars+0x11c);
-        if(!*(u8 *)(moby+0x31)){moby_mark_spawned(moby);return;}
+        if(!*(u8 *)(moby+0x31)){DeleteMoby(moby);return;}
     }
     *(float *)(moby+0x2c)=*(float *)(*(char **)(moby+0x24)+0x24)*1.5f;
     if(*(u8 *)(moby+0x31)||*(u8 *)(moby+0x20)==2||*(u8 *)(moby+0x20)==4)sway_apply_wobble_pal(moby);
@@ -110,8 +110,8 @@ void sway_path_update_pal(char *moby) {
         if(*(u8 *)(moby+0x20)<5){FastVecSub(&temp,moby+0x10,&old);part_spawn_spark_bursts_pal(moby,&temp);}
     }
     if(*(u8 *)(moby+0x20)>=2){
-        void *hit=part_find_owned_effect_slot(moby,0x10000,0); x=moby_update_aim_target_strength_pal(moby,hit);
+        void *hit=moby_get_hit(moby,0x10000,0); x=moby_update_aim_target_strength_pal(moby,hit);
         ApproachValue((float *)(vars+0x20),0.0f,x); *(u8 *)(moby+0xa8)=255;
-        if(*(float *)(vars+0x20)==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris_pal(moby,0x7f7,g_zero_l02_vector,255,5.0f,10.0f,5.0f,10.0f);FastVecSub(&temp,g_camera_l02_position,moby+0x10);vec_scale_to_length(&temp,&temp,1.0f);part_spawn_blast_effect_moby_pal(moby,moby+0x10,&temp,0.0f);moby_mark_spawned(moby);}
+        if(*(float *)(vars+0x20)==0.0f){PlayMobySound(2,0,moby);part_spawn_masked_debris_pal(moby,0x7f7,g_zero_l02_vector,255,5.0f,10.0f,5.0f,10.0f);FastVecSub(&temp,g_camera_l02_position,moby+0x10);vec_scale_to_length(&temp,&temp,1.0f);part_spawn_blast_effect_moby_pal(moby,moby+0x10,&temp,0.0f);DeleteMoby(moby);}
     }
 }

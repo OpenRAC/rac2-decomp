@@ -5,7 +5,7 @@ typedef int TI __attribute__((mode(TI)));
 extern int FastDecTimer(short *p);
 extern void part_kill(void *p);
 extern float IntToFloat(int n);
-extern int moby_forward_two_values_and_amount(int a, int b, float f);
+extern int color_tween(int a, int b, float f);
 extern void FastVecAdd(void *out, void *a, void *b);
 extern float math_random_float_range(float lo, float hi);
 extern int math_random_int_range(int lo, int hi);
@@ -31,7 +31,7 @@ void part_update_trailing_spark_pal(char *p)
     }
     inv = 1.0f / IntToFloat(*(short *)(s + 0x18));
     *(float *)(p + 0xC) = IntToFloat(*(short *)(p + 0xA)) * *(float *)(s + 0x1C) * inv;
-    *(int *)(p + 4) = moby_forward_two_values_and_amount(*(int *)(s + 0x14), *(int *)(s + 0x10), IntToFloat(*(short *)(p + 0xA)) * inv);
+    *(int *)(p + 4) = color_tween(*(int *)(s + 0x14), *(int *)(s + 0x10), IntToFloat(*(short *)(p + 0xA)) * inv);
     FastVecAdd((p + 0x10), (p + 0x10), s);
     *(float *)(s + 8) -= 0.0014400001f;
     qcopy(keep, p + 0x10);

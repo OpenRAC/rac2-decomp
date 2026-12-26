@@ -7,10 +7,10 @@ extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern int PlayMobySound(int,int,void *);
 extern f32 ApproachValue(void *,float,float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastAddRotations(float,float);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float fast_subtract_rotations(float,float);
 extern f32 math_approach_target_with_direction_mode(void *,void *,float,float,float,float,int);
 extern u8 g_sound_l03_slot_table[] NOT_SDA;
@@ -60,22 +60,22 @@ void endako_boss_move_along_path(u8 *entity) {
         ApproachValue(state+0x304,g_endako_boss_path_tilt_target,0.025000002f);
     }
     qcopy(entity+0x10,state+0x290);
-    wave=math_fast_sin_or_cos_b(*(float *)(state+0x2C0));
+    wave=FastSin(*(float *)(state+0x2C0));
     step=g_endako_boss_path_step_rate*0.00029088825f;
     *(float *)(entity+0x18)+=*(float *)(state+0x300)*wave+*(float *)(state+0x304);
     *(float *)(state+0x2C0)=FastAddRotations(*(float *)(state+0x2C0),step);
     if(entity[0x95]==0 && vec_length_xy(delta)>0.016666668f) {
         tilt=0.17453295f;
-        target=mat_fast_helper_a(delta[0],delta[1]);
+        target=fast_arc_tan(delta[0],delta[1]);
     } else {
-        target=mat_fast_helper_a(*(float *)(state+0x50)-*(float *)(entity+0x10),*(float *)(state+0x54)-*(float *)(entity+0x14));
+        target=fast_arc_tan(*(float *)(state+0x50)-*(float *)(entity+0x10),*(float *)(state+0x54)-*(float *)(entity+0x14));
         tilt=0;
         blend=*(float *)(state+0x2D0)*6.0f-0.1f;
         if(blend>1) blend=1;
         else if(blend<0) blend=0;
         if(blend!=0) {
             if(entity[0x95]!=4) {
-                if(fast_subtract_rotations(mat_fast_helper_a(delta[0],delta[1]),*(float *)(entity+0xF8))<0)
+                if(fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),*(float *)(entity+0xF8))<0)
                     speed=-(g_endako_boss_path_turn_speed*0.017453294f);
                 else speed=g_endako_boss_path_turn_speed*0.017453294f;
                 target=FastAddRotations(target,speed*blend);

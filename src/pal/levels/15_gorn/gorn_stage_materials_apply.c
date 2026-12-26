@@ -5,7 +5,7 @@ typedef unsigned char u8;
 typedef signed int s32;
 typedef float f32;
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void music_Unpause(void);
 extern void entry_init_all_registered(void);
 extern void hero_set_state_value_a(s32 a0);
@@ -57,11 +57,11 @@ void gorn_stage_materials_apply_pal(u8 *moby) {
             } while (remaining);
         }
         if (g_gorn_path_first_node != 0) {
-            moby_mark_spawned(g_gorn_path_first_node);
+            DeleteMoby(g_gorn_path_first_node);
             g_gorn_path_first_node = 0;
         }
         if (g_gorn_path_next_node != 0) {
-            moby_mark_spawned(g_gorn_path_next_node);
+            DeleteMoby(g_gorn_path_next_node);
             g_gorn_path_next_node = 0;
         }
     }

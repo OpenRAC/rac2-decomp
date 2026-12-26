@@ -11,8 +11,8 @@ extern float *arena_get_center_point(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char *joba_swirl_effect_create(void *, void *, void *, float, float, float, float);
 extern TI128 g_hero_position;
 extern u16 g_timed_effect_duration __attribute__((sda));
@@ -212,9 +212,9 @@ void part_spawn_timed_effect_near_anchor(JobObject *object)
         } else {
             angle = math_random_float_range(-3.1415927410125732f, 3.1415927410125732f);
             base = arena_get_center_point(object);
-            position[0] = base[0] + g_timed_effect_radius * math_fast_sin_or_cos_a(angle);
+            position[0] = base[0] + g_timed_effect_radius * FastCos(angle);
             base = arena_get_center_point(object);
-            position[1] = base[1] + g_timed_effect_radius * math_fast_sin_or_cos_b(angle);
+            position[1] = base[1] + g_timed_effect_radius * FastSin(angle);
             position[2] = arena_get_center_point(object)[2] + 5.0f;
         }
         *(TI128 *)acceleration = 0;
@@ -228,13 +228,13 @@ void part_spawn_timed_effect_near_anchor(JobObject *object)
 extern s32 FloatToInt(float);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern s32 moby_apply_damage_to_object(void *, void *, s32);
 extern void matrix_from_basis_rows(void *, void *);
-extern void cam_compute_view_direction(void *, void *, s32);
+extern void gravity_get_up_direction(void *, void *, s32);
 extern s32 arena_is_point_in_inner_zone(s32, void *);
 extern void moby_set_state(void *, s32, s32);
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern s32 g_enemy_ai_frozen;
 extern void security_robot_deactivate(void *);
 extern void security_robot_update_pairing(void *);
@@ -289,7 +289,7 @@ void turret_enemy_update(JobObject *object)
     }
     if (state->f36E == 0 && object->stage != 18 && !g_enemy_ai_frozen) {
         object->flags |= 0x400;
-        if (object->f31 && fast_vec_dist(object->position, g_hero_l11_position) < 24.0f) {
+        if (object->f31 && fast_vec_dist(object->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
             object->f6F = 22;
         }
@@ -298,7 +298,7 @@ void turret_enemy_update(JobObject *object)
     }
     if (object->stage >= 3) {
         state->fFC = 1.0f;
-        hit = part_find_owned_effect_slot(object, 0x10000, 1);
+        hit = moby_get_hit(object, 0x10000, 1);
         if (hit) {
             state->fFC = 1.0f;
             if (security_robot_is_holding_item_attacking(object, hit)) {
@@ -319,7 +319,7 @@ void turret_enemy_update(JobObject *object)
             security_robot_kill(object, 1, 0);
         if (state->f36E) {
             matrix_from_basis_rows(state->basis, object->rotation);
-            cam_compute_view_direction(object->position, state->anchor, 0);
+            gravity_get_up_direction(object->position, state->anchor, 0);
             if (!arena_is_point_in_inner_zone(object->fB8, object->position) && object->f95 != 8) {
                 state->health = 0;
                 moby_set_state(object, 18, 8);
@@ -379,7 +379,7 @@ void turret_enemy_update_b(char *object)
     }
     if (*(s16 *)(state + 0x2D8) == 0 && *(u8 *)(object + 0x20) != 0xC && g_enemy_ai_frozen == 0) {
         *(u16 *)(object + 0x34) |= 0x400;
-        if (*(u8 *)(object + 0x31) != 0 && fast_vec_dist(object + 0x10, g_hero_l11_position) < 24.0f) {
+        if (*(u8 *)(object + 0x31) != 0 && fast_vec_dist(object + 0x10, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(object);
             *(u8 *)(object + 0x6F) = 0x16;
         }
@@ -396,7 +396,7 @@ void turret_enemy_update_b(char *object)
     transform_vector(aim, aim, matrix);
     FastVecAdd(aim, aim, matrix + 12);
     if (*(u8 *)(object + 0x20) >= 3) {
-        hit = (char *)part_find_owned_effect_slot(object, 0x10000, 1);
+        hit = (char *)moby_get_hit(object, 0x10000, 1);
         if (hit != 0) {
             source = *(char **)(hit + 0x20);
             if (source != 0 && *(u8 *)(object + 0x31) == 0) {
@@ -413,7 +413,7 @@ void turret_enemy_update_b(char *object)
             char *pos;
             matrix_from_basis_rows(state + 0x230, object + 0xC0);
             pos = object + 0x10;
-            cam_compute_view_direction(pos, state + 0x260, 0);
+            gravity_get_up_direction(pos, state + 0x260, 0);
             if (arena_is_point_in_inner_zone(*(s32 *)(object + 0xB8), pos) == 0) {
                 *(s32 *)(state + 0x20) = 0;
                 moby_set_state(object, 0xC, 4);

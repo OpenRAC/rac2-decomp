@@ -35,7 +35,7 @@ extern s32 level_get_saved_value(void);
 extern void entry_spawn_list_objects_with_flag(u8 *a0, s32 a1);
 extern void *level_find_object_by_class_id(int);
 extern int group_count_alive(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void effect_remove_family_mobys(void);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -45,7 +45,7 @@ extern void FastVecCross(void *, void *, void *);
 extern void mat_get_euler_angles(void *, void *);
 extern void ship_start_transition(void *, void *, int);
 extern void snd_stop_voice(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_flag_bit(void *, int);
 extern void hero_set_state_value_c(int);
 extern void moby_mark_flag_and_append_to_list(int);
@@ -89,11 +89,11 @@ void gorn_cutscene_update_us2(u8 *moby)
                 entry_spawn_list_objects_with_flag(list[i], 1);
         }
         if (g_gorn_path_first_node != 0 && *(unsigned short *)(g_gorn_path_first_node + 0x34) != 0) {
-            moby_mark_spawned(g_gorn_path_first_node);
+            DeleteMoby(g_gorn_path_first_node);
             g_gorn_path_first_node = 0;
         }
         if (g_gorn_path_next_node != 0 && *(unsigned short *)(g_gorn_path_next_node + 0x34) != 0) {
-            moby_mark_spawned(g_gorn_path_next_node);
+            DeleteMoby(g_gorn_path_next_node);
             g_gorn_path_next_node = 0;
         }
     }
@@ -106,7 +106,7 @@ void gorn_cutscene_update_us2(u8 *moby)
         u8 *pos;
         float dist;
 
-        if (math_fast_float_d(vars + 0x6C) == 0)
+        if (fast_dec_word_timer(vars + 0x6C) == 0)
             return;
         *(int *)(vars + 0x6C) = 60;
         effect_remove_family_mobys();
@@ -140,7 +140,7 @@ void gorn_cutscene_update_us2(u8 *moby)
         moby[0x20] = 3;
         g_gorn_cutscene_started_flag = 1;
     } else if (g_gorn_cutscene_active_flag != 0) {
-        if (math_fast_float_d(vars + 0x6C) == 0)
+        if (fast_dec_word_timer(vars + 0x6C) == 0)
             return;
         *(int *)(vars + 0x6C) = 10;
         moby_mark_flag_and_append_to_list(0x10);
@@ -148,7 +148,7 @@ void gorn_cutscene_update_us2(u8 *moby)
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
         hero_set_state_value_c(1);
-    } else if (math_fast_float_d(vars + 0x6C) != 0) {
+    } else if (fast_dec_word_timer(vars + 0x6C) != 0) {
         entry_init_all_registered();
         gorn_finish_challenge_stage_us2(moby, 0);
     }

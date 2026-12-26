@@ -190,14 +190,14 @@
 #define g_ring_inner_scale                           D_L22_001B0CEC
 #define g_ring_color_rgb                             D_L22_001B0CF4
 #define g_ring_scale_factor                          D_L22_001B0D00
-#define g_spray_burst_arg                            D_L22_001B0D08
+#define g_spray_burst_gravity                        D_L22_001B0D08
 #define g_spray_burst_dist_min                       D_L22_001B0D0C
 #define g_spray_burst_dist_max                       D_L22_001B0D10
 #define g_spray_burst_life_min                       D_L22_001B0D1C
 #define g_spray_burst_life_max                       D_L22_001B0D20
 #define g_spray_ground_effect_left                   D_L22_001B0D2C
 #define g_spray_ground_effect_right                  D_L22_001B0D30
-#define g_spray_ground_effect_type                   D_L22_001B0D34
+#define g_spray_ground_effect_life                   D_L22_001B0D34
 #define g_spin_effect_rate                           D_L22_001B0D44
 #define g_spin_effect_offset_a                       D_L22_001B0D48
 #define g_spin_effect_spark_count                    D_L22_001B0D54
@@ -295,8 +295,8 @@
 #define g_pickup_message_timer                       D_L22_001B2AD0
 #define g_space_ship_lane_count                      D_L22_001B2AD4
 #define g_carry_anim_buffer                          D_L22_001B8EC0
-#define g_hero_l22_state_block                       D_L22_001B9B40
-#define g_tether_origin                              D_L22_001B9C80
+#define g_camera_l22_state                           D_L22_001B9B40
+#define g_camera_l22_position                        D_L22_001B9C80
 #define g_space_ship_scratch_vectors                 D_L22_001B9EB0
 #define g_request_l22_queue                          D_L22_001BFE80
 #define g_collision_l22_result                       D_L22_001C00C0
@@ -613,5 +613,5 @@
 #define g_spark_burst_alt_speed_max                  ref_L22_003FD958_03
 #define g_spark_burst_alt_long_color                 ref_L22_003FD958_04
 #define g_spark_burst_alt_short_color                ref_L22_003FD958_05
-#define g_spark_burst_alt_effect_arg                 ref_L22_003FD958_06
-#define g_spark_burst_alt_effect_type                ref_L22_003FD958_07
+#define g_spark_burst_alt_gravity                    ref_L22_003FD958_06
+#define g_spark_burst_alt_life                       ref_L22_003FD958_07

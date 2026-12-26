@@ -11,7 +11,7 @@ extern float g_cam_eye_turn_spring_stiffness __attribute__((sda)), g_cam_eye_tur
 extern void FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *);
 extern void FastVecScale(void *,void *,float),FastVecCross(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),math_apply_axis_rotation_to_quat(void *,void *,void *,float);
-extern float FastVecLength(void *),FastVecDot(void *,void *),math_fabs(float),math_fast_angle_helper(float);
+extern float FastVecLength(void *),FastVecDot(void *,void *),math_fabs(float),FastArcSin(float);
 extern float math_step_spring_damper_clamped(void *,float,float,float,float,float),math_step_spring_damper_stored(void *,float,float,float,float,float);
 extern int coll_test_point(void *,int,int,float);
 extern void cam_follow_get_ease_speeds_pal(char *,float *,float *);
@@ -39,7 +39,7 @@ void cam_follow_move_eye_pal(char *moby)
         ratio=vert1/len1;
         if(ratio>1.0f) ratio=1.0f;
         else if(ratio< -1.0f) ratio= -1.0f;
-        angle1=math_fast_angle_helper(ratio);
+        angle1=FastArcSin(ratio);
     }
     len1=FastVecDot(move+16,camera+32);
     if(math_fabs(len2)<0.0001f) angle2=0.0f;
@@ -47,7 +47,7 @@ void cam_follow_move_eye_pal(char *moby)
         ratio=len1/len2;
         if(ratio>1.0f) ratio=1.0f;
         else if(ratio< -1.0f) ratio= -1.0f;
-        angle2=math_fast_angle_helper(ratio);
+        angle2=FastArcSin(ratio);
     }
     turn=math_step_spring_damper_stored(move+36,angle2,angle1,g_cam_eye_turn_spring_stiffness,g_cam_eye_turn_spring_damping,0.0f);
     FastVecScale(along1,camera+32,vert1);
@@ -60,7 +60,7 @@ void cam_follow_move_eye_pal(char *moby)
     {
         float raw;
         if(len<0.0001f) raw=0.0f;
-        else raw=1.5707963705062866f-math_fast_angle_helper(vert1/len);
+        else raw=1.5707963705062866f-FastArcSin(vert1/len);
         angle=math_step_spring_damper_stored(move+32,0.0f,raw,g_cam_eye_spring_stiffness,g_cam_eye_spring_damping,0.0f);
     }
     FastVecCross(cross,flat2,camera+32);

@@ -26,8 +26,8 @@ extern float FastAddRotations(float, float);
 extern void get_moby_color(void *, int *, int *, int *);
 extern float square_root(float);
 extern float fast_fmod(float, float);
-extern float math_fast_float_g(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastNormalizeAngle(float);
+extern float FastSin(float);
 extern void font_queue_vu_state(void);
 extern void part_draw_glint_effect(int, void *, void *, void *, int);
 /* Draws the second water surface variant: a ring of ripple vertices that wave up and down, with scrolling textures (PAL: 50 Hz timing). */
@@ -58,8 +58,8 @@ void water_draw_ripple_surface_second_pal(char *moby)
     for (group = 0; group < 2; group++) {
         for (i = 0; i < g_water_second_ripple_vertex_counts[group]; i++) {
             float *v = &g_water_second_ripple_base_vertices[group][i * 3];
-            float wave = math_fast_sin_or_cos_b(FastAddRotations(
-                math_fast_float_g((fast_fmod(
+            float wave = FastSin(FastAddRotations(
+                FastNormalizeAngle((fast_fmod(
                     square_root(v[0] * v[0] + v[1] * v[1]),
                     g_water_second_wave_segment_count) * 6.28318596f) / g_water_second_wave_segment_count),
                 ripple_state[1]));

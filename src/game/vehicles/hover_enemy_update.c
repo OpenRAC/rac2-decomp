@@ -23,13 +23,13 @@ extern char g_default_effect_vector[16] MACRO_ADDR;
 extern char g_str_hover_enemy_debug[];
 extern void STUB_printf(const char *, ...);
 extern void gfx_register_overlay_draw_callback(void (*)(char *), char *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecCross(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void euler_rotation_basis(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void SetDeathBits(void *, int, int);
 extern int math_random_int_below(int);
@@ -92,10 +92,10 @@ typedef struct {
 extern unsigned char g_item_slot_to_record[];
 extern Class g_weapon_table[];
 extern float FastAddRotations(float angle, float step);
-extern float math_fast_sin_or_cos_a(float angle);
-extern float math_fast_sin_or_cos_b(float angle);
+extern float FastCos(float angle);
+extern float FastSin(float angle);
 extern float IntToFloat(int ticks);
-extern int math_fast_float_d(void *timer);
+extern int fast_dec_word_timer(void *timer);
 extern void lerp_vector(void *out, void *from, void *to, float t);
 extern void make_hit_descriptor(void *packet, char *owner, int flags, void *direction, float amount);
 extern void QueueMobyImpact(char *target, void *packet);
@@ -220,7 +220,7 @@ extern void snd_stop_voice(int);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern int PlayMobySound(int, int, void *);
 extern void SetDeathBits(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float vec_distance_xy(void *, void *);
@@ -289,7 +289,7 @@ void hover_enemy_update(char *moby)
             moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
         alert_when_waiting = *(s32 *)(pvars + 0x34);
         if (alert_when_waiting == 1 && *(s32 *)(pvars + 0x2A4) != 0) {
-            if (math_fast_float_d(pvars + 0x2D0) != 0) {
+            if (fast_dec_word_timer(pvars + 0x2D0) != 0) {
                 moby_set_state(moby, 9, 3);
                 if (*(u8 *)(moby + 0x43) != alert_when_waiting)
                     anim_start_blended(moby, 1, 0, 4);
@@ -321,7 +321,7 @@ void hover_enemy_update(char *moby)
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0022222223f, 0.06666667f, 0.001163553f, 0.10471977f);
         if (*(s32 *)(pvars + 0x34) == 1 && *(s32 *)(pvars + 0x2A4) != 0) {
-            if (math_fast_float_d(pvars + 0x2D0) == 0)
+            if (fast_dec_word_timer(pvars + 0x2D0) == 0)
                 break;
         } else {
             if (*(s16 *)(pvars + 0x286) == 0 || *(s32 *)(pvars + 0x2A4) == 0)
@@ -356,7 +356,7 @@ void hover_enemy_update(char *moby)
         if ((hit_flags & 1) || *(f32 *)(pvars + 0x40) <= 0.0f) {
             part_spawn_explosion_with_sparks(moby, moby + 0x10, -1, 1.0f, 13.0f);
             SetDeathBits(moby, 0, 3);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         if (hit_flags & 2) {

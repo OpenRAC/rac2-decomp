@@ -8,7 +8,7 @@ extern int g_moby_l11_table __attribute__((sda));
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern float vec_distance_xy(void *, void *);
 extern char g_hero_position[];
 /* Stops the object's sound if its slot still belongs to it, then forgets the slot. */
@@ -65,7 +65,7 @@ void sliding_part_update_pal(char *moby)
             stop_owned_sound(state, moby);
             *(unsigned char *)(moby + 0x20) = 3;
         } else {
-            vec_scale_to_length((char *)offset, moby + 0xE0, (math_fast_sin_or_cos_a(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
+            vec_scale_to_length((char *)offset, moby + 0xE0, (FastCos(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
             FastVecAdd(moby + 0x10, (char *)offset, state + 0x20);
         }
         break;
@@ -91,7 +91,7 @@ void sliding_part_update_pal(char *moby)
                 *(float *)(state + 0x10) = 0;
                 qcopy(moby + 0x10, state + 0x20);
             } else {
-                vec_scale_to_length((char *)offset, moby + 0xE0, (math_fast_sin_or_cos_a(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
+                vec_scale_to_length((char *)offset, moby + 0xE0, (FastCos(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
                 FastVecAdd(moby + 0x10, (char *)offset, state + 0x20);
             }
         }

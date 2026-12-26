@@ -17,7 +17,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void FastVecCross(void *, void *, void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void FastVecScale(void *, void *, float);
@@ -52,7 +52,7 @@ void math_compute_aim_direction(char *result, char *target, float blend, float l
     FastVecSub(result, probe, target);
     vec_scale_to_length(result, result, 1.0f);
     alignment = FastVecDot(result, g_hero_state.f760);
-    if (alignment < math_fast_sin_or_cos_a(maxAngle)) {
+    if (alignment < FastCos(maxAngle)) {
         FastVecCross(axis, result, g_hero_state.f760);
         math_apply_axis_rotation_to_quat(result, g_hero_state.f760, axis, maxAngle);
         vec_scale_to_length(result, result, blend);

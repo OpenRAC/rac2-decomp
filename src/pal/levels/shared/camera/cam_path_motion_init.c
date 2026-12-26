@@ -9,8 +9,8 @@ typedef struct { u8 pad[0xB0]; float scale; } PathView;
 extern PathView g_hud_float_params;
 extern u8 *g_launch_path_table[];
 typedef struct { u8 pad[0x194]; InitQuad *transform; } PathCamera;
-extern PathCamera g_scalar_transition_state;
-extern float mat_fast_helper_a(float x, float y);
+extern PathCamera g_camera_l00_state;
+extern float fast_arc_tan(float x, float y);
 extern void vec_clear_128(InitQuad *v);
 extern int hero_l00_set_move_state(int event, int value);
 extern float fast_vec_dist(char *a, char *b);
@@ -75,7 +75,7 @@ void cam_path_motion_init_pal(u8 *object)
     }
     accepted = 0;
     position = object + 0x30;
-    *(float *)(pathState + 0x30) = mat_fast_helper_a(1.0f, g_hud_float_params.scale) * 2.0f;
+    *(float *)(pathState + 0x30) = fast_arc_tan(1.0f, g_hud_float_params.scale) * 2.0f;
     if (data->initialized == 0 && data->pathIndex >= 0) {
         int i;
         u8 *path = g_launch_path_table[data->pathIndex];
@@ -117,7 +117,7 @@ void cam_path_motion_init_pal(u8 *object)
     *(float *)(saved + 0x24) = 0.2f;
     vec_clear_128((InitQuad *)(saved + 0x30));
     }
-    transform = g_scalar_transition_state.transform;
+    transform = g_camera_l00_state.transform;
     qcopy(position, transform + 3);
     qcopy(object, transform);
     qcopy(object + 0x10, transform + 1);

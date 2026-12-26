@@ -13,7 +13,7 @@ typedef unsigned int NotakQuad __attribute__((mode(TI)));
 extern char g_sound_state[];
 extern char g_effect_vector[] __attribute__((sda));
 extern void snd_stop_voice(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern char g_hero_l06_position[];
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
@@ -76,7 +76,7 @@ void trail_l06_projectile_update_pal(char *moby) {
         make_hit_descriptor(collision, moby, 1, vars, *(float *)(vars + 0x40));
         *(unsigned short *)(collision + 0x1A) = *(unsigned short *)(moby + 0xAA);
         if (CollLine(moby + 0x10, pos, 0, moby, collision) ||
-            func_0031EBF8(0.3f, moby + 0x10, 0, moby) || math_fast_float_d(vars + 0x38)) {
+            func_0031EBF8(0.3f, moby + 0x10, 0, moby) || fast_dec_word_timer(vars + 0x38)) {
             hit = g_collision_l06_result.hit;
             if (hit) {
                 if (hit == *(char **)(vars + 0x3C)) goto update_position;

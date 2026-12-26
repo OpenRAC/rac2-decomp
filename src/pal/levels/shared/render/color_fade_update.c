@@ -8,11 +8,11 @@ typedef struct {
     float y_144;
     float z_148;
 } Aimvec_F0b10;
-extern Aimvec_F0b10 g_scalar_transition_state;
-extern Aimvec_F0b10 g_scalar_transition_state;
-extern void moby_mark_spawned(char *);
+extern Aimvec_F0b10 g_camera_l00_state;
+extern Aimvec_F0b10 g_camera_l00_state;
+extern void DeleteMoby(char *);
 extern int IsPointInCuboid(void *, int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
 extern void func_L00_0036EF68(char *, int, int, int);
 extern void ref_L00_003F3160_00(void *, void *);
@@ -20,7 +20,7 @@ extern void gfx_draw_lit_group_points(char *);
 extern int g_tie_group_count __attribute__((sda));
 extern unsigned short **g_level_reloc_record __attribute__((sda));
 extern unsigned char *g_tie_table __attribute__((sda));
-extern void moby_mark_spawned(char *a0);
+extern void DeleteMoby(char *a0);
 
 /* A three-state object whose record (the pointer at +0x68) carries a group index at +0, two
    RGB triples and two RGBA quadruples as separate bytes, a packed colour at +0x10 and a few
@@ -49,7 +49,7 @@ void color_l00_fade_update_pal(char *obj)
     case 0:
         group = *(int *)vars;
         if (group >= g_tie_group_count || g_level_reloc_record[group] == 0 || group == -1) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         *(float *)(vars + 8) = *(float *)(vars + 8) * 0.017453294f;
@@ -83,7 +83,7 @@ void color_l00_fade_update_pal(char *obj)
         return;
     case 1:
         if (*(int *)(vars + 0x64) != -1) {
-            if (IsPointInCuboid(&g_scalar_transition_state.x_140, *(int *)(vars + 0x64)) == 0)
+            if (IsPointInCuboid(&g_camera_l00_state.x_140, *(int *)(vars + 0x64)) == 0)
                 return;
         }
         angle = FastAddRotations(*(float *)(vars + 0xC), *(float *)(vars + 4));
@@ -96,7 +96,7 @@ void color_l00_fade_update_pal(char *obj)
             *(int *)(vars + 0x10) = FastTweenColor(prev_color, target, 0.120000005f);
         } else {
             *(int *)(vars + 0x10) = FastTweenColor(*(int *)(vars + 0x14), *(int *)(vars + 0x18),
-                                                math_fast_sin_or_cos_b(angle) * 0.5f + 0.5f);
+                                                FastSin(angle) * 0.5f + 0.5f);
         }
         if (*(int *)(vars + 0x10) == prev_color)
             return;
@@ -111,7 +111,7 @@ void color_l00_fade_update_pal(char *obj)
         return;
     case 2:
         if (*(int *)(vars + 0x64) == -1 ||
-            IsPointInCuboid(&g_scalar_transition_state.x_140, *(int *)(vars + 0x64)) != 0)
+            IsPointInCuboid(&g_camera_l00_state.x_140, *(int *)(vars + 0x64)) != 0)
             ref_L00_003F3160_00((void *)gfx_draw_lit_group_points, obj);
         return;
     }

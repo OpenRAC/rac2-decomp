@@ -11,26 +11,26 @@ extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 typedef struct { float v[4]; void *owner; int flags; unsigned char mode, enabled; unsigned short kind; float radius; int active; } SweepProbe;
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern float fast_arc_tan(float, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern char g_spark_origin_quad[];
 extern char g_scratch_direction_quad[];
 extern char g_effect_default_params[];
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern float FastVecLength(void *);
 extern int math_random_int_range(int, int);
 extern u8 *part_spawn_velocity_particle(void *, void *, unsigned int, int, float);
 extern void *SpawnJointFollowParticle(void *, unsigned int, int, int, float);
 extern unsigned char *part_spawn_random_effect_record(void *, void *, int, float);
 extern void moby_destroy_effects_with_burst(void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float cubic_hermite_scalar(float, float, float, float, float);
 extern char g_homing_turn_record[];
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern char g_homing_cross_vec[];
 extern float vec_distance_xy(void *, void *);
 extern int GetCollHitMaterial(void);
@@ -53,9 +53,9 @@ void homing_l04_shot_update(unsigned char *moby)
     qcopy(prev_pos, (moby + 0x10));
     FastVecAdd(moby + 0x10, moby + 0x10, vars);
     if (*(float *)(moby + 0x10) < 0 || *(float *)(moby + 0x14) < 0 ||
-        *(float *)(moby + 0x18) < 0 || 64.0f < vec_distance_xy(moby + 0x10, g_tether_zero_vec)) {
+        *(float *)(moby + 0x18) < 0 || 64.0f < vec_distance_xy(moby + 0x10, g_camera_l04_position)) {
         moby_destroy_effects_with_burst(moby, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     probe.owner = *(void **)(vars + 0x18);
@@ -63,15 +63,15 @@ void homing_l04_shot_update(unsigned char *moby)
     probe.radius = 13;
     probe.active = 1;
     *(QuadWord *)probe.v = *(QuadWord *)vars;
-    vec_fast_normalize_helper(&probe, &probe, 1);
+    vec_set_length_xy(&probe, &probe, 1);
     probe.v[2] = 1;
     probe.v[3] = 5627.9248046875f;
     probe.mode = 1;
     probe.enabled = 1;
     probe.kind = *(unsigned short *)(moby + 0xAA);
-    if (math_fast_float_d(vars + 0x10)) {
+    if (fast_dec_word_timer(vars + 0x10)) {
         moby_destroy_effects_with_burst(moby, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (CollLine(prev_pos, moby + 0x10, 0, *(void **)(vars + 0x18), &probe)) {
@@ -85,14 +85,14 @@ void homing_l04_shot_update(unsigned char *moby)
                 spark_dir[1] = math_random_float_range(-1, 1);
                 spark_dir[2] = math_random_float_range(-1, 1);
                 *(QuadWord *)delta = *(QuadWord *)spark_dir;
-                vec_fast_normalize(spark_dir, vars, g_scratch_direction_quad);
+                reflect_vector(spark_dir, vars, g_scratch_direction_quad);
                 vec_scale_to_length((char *)delta, (char *)delta, FastVecLength(spark_dir) * 0.5f);
                 FastVecAdd(spark_dir, spark_dir, delta);
                 vec_scale_to_length((char *)spark_dir, (char *)spark_dir, math_random_float_range(0.050000004f, 0.10000001f));
                 part_spawn_velocity_particle(moby + 0x10, spark_dir, 0x7F2F4F6F, math_random_int_range(10, 15), 30000);
             }
             moby_destroy_effects_with_burst(moby, 0);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }

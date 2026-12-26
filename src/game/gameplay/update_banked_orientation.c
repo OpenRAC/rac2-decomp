@@ -18,11 +18,11 @@ typedef struct {
 
 extern int follower_get_state(unsigned char *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float FastDiffRots(float, float);
 extern void mat_build_rotation_from_angles(void *, void *);
-extern void vec_fast_normalize3(void *, void *, void *, float);
+extern void quaternion_nlerp(void *, void *, void *, float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern float g_follower_max_scale __attribute__((sda));
 extern char *g_camera_state_ptr NOT_SDA;
@@ -43,8 +43,8 @@ void UpdateBankedOrientation(unsigned char *owner)
         qcopy(old, obj->rot);
         speed = vec_length_xy(obj->velocity);
         sign = 1.0f;
-        obj->rot[1] = -mat_fast_helper_a(speed, obj->velocity[2]);
-        obj->rot[2] = mat_fast_helper_a(obj->velocity[0], obj->velocity[1]);
+        obj->rot[1] = -fast_arc_tan(speed, obj->velocity[2]);
+        obj->rot[2] = fast_arc_tan(obj->velocity[0], obj->velocity[1]);
         if (fast_subtract_rotations(obj->rot[2], old[2]) < 0.0f)
             sign = -1.0f;
         turn_amount = FastDiffRots(old[2], obj->rot[2]);
@@ -59,7 +59,7 @@ void UpdateBankedOrientation(unsigned char *owner)
             quaternion_to_rotation_basis(temp, owner + 0xC0);
         } else {
             mat_build_rotation_from_angles(temp, obj->rot);
-            vec_fast_normalize3(obj->smooth_rot, obj->smooth_rot, temp, 0.0125f);
+            quaternion_nlerp(obj->smooth_rot, obj->smooth_rot, temp, 0.0125f);
             quaternion_to_rotation_basis(obj->smooth_rot, owner + 0xC0);
         }
     } else {

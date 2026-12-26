@@ -74,12 +74,12 @@ extern int g_flying_target_tick_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_flying_path_mode;
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float fast_vec_dist(void *,void *);
 extern float math_fabs(float);
 extern void path_sample_position(float,void *,int,void *,void *,int);
 extern void anim_start_blended(void *,int,int,int);
-extern void *part_find_owned_effect_slot(void *,int,int);
+extern void *moby_get_hit(void *,int,int);
 extern void matrix_mul_vec3(void *,void *,void *);
 extern int snd_play_from_global_bank(int,int,int);
 extern void value_set_entry_by_index(int,int);
@@ -91,7 +91,7 @@ extern float coll_probe_ground_height_below(void *,int,float);
 extern void moby_set_state(void *,int,int);
 extern void OozlaSpawnSplashParticles(void *);
 extern void part_spawn_scaled_bolts(void *,int,float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 /* Flies a target along its path. When it is shot it falls into the water, makes a splash and disappears. */
 void path_flying_target_update(u8 *object)
 {
@@ -101,7 +101,7 @@ void path_flying_target_update(u8 *object)
     int mode, count;
     switch (object[0x20]) {
     case 0:
-        if (I(state,0x50) == -1) { moby_mark_spawned(object); return; }
+        if (I(state,0x50) == -1) { DeleteMoby(object); return; }
         g_flying_target_tick_count = 0;
         first = fast_vec_dist(path + 0x10,path + 0x20);
         last = fast_vec_dist(path + 0x10,path + I(path,0)*16);
@@ -123,7 +123,7 @@ void path_flying_target_update(u8 *object)
                 if (object[0x43] != 0) anim_start_blended(object,0,0,10);
             } else if (object[0x43] != 1) anim_start_blended(object,1,0,10);
         }
-        if (!part_find_owned_effect_slot(object,0x10000,0)) return;
+        if (!moby_get_hit(object,0x10000,0)) return;
         F(state,0x60) = g_flying_target_speed_scale * 0.008333334f;
         matrix_mul_vec3(state+0x60,state+0x60,object+0xC0);
         count = g_flying_target_tick_count + 1;
@@ -159,7 +159,7 @@ void path_flying_target_update(u8 *object)
             part_spawn_scaled_bolts(object,1,0.0f);
         }
         F(object,0x18) += F(state,0x68);
-        if (math_fast_float_d(state+0x78)) moby_mark_spawned(object);
+        if (fast_dec_word_timer(state+0x78)) DeleteMoby(object);
         return;
     default:
         return;
@@ -169,7 +169,7 @@ void path_flying_target_update(u8 *object)
 #define P(p,o) (*(int **)((u8 *)(p)+(o)))
 #define C(p,o) (*(u8 **)((u8 *)(p)+(o)))
 typedef int OozlaQuad __attribute__((mode(TI)));
-extern float g_level_origin_vec[];
+extern float g_camera_l01_position[];
 typedef struct { u8 pad[0x2290]; u8 *target; } OozlaHero;
 extern OozlaHero g_hero_state;
 extern float g_hero_position[];
@@ -180,7 +180,7 @@ extern float vec_distance_xy(void *,void *);
 extern char *moby_get_private_value_0(u8 *);
 extern int moby_apply_damage_to_object(void *,void *,int);
 extern void swamp_beast_release_group_slot(void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float fast_subtract_rotations(float,float);
 extern void moby_update_eased_node(void *,void *,int,float,float);
 extern int math_random_int_below(int);
@@ -196,7 +196,7 @@ void swamp_beast_update_awareness(u8 *object)
     u8 *state = C(object,0x68);
     u8 *target, *detail;
     float angle, distance, best;
-    if (object[0x31] && fast_vec_dist(object+0x10,g_level_origin_vec) < 24.0f) {
+    if (object[0x31] && fast_vec_dist(object+0x10,g_camera_l01_position) < 24.0f) {
         moby_update_ground_check(object);
         object[0x6F] = 22;
     }
@@ -232,7 +232,7 @@ void swamp_beast_update_awareness(u8 *object)
     }
     if (object[0x31]) {
         u8 *goal = C(state,0x240);
-        angle = mat_fast_helper_a(F(goal,0x10)-F(object,0x10),F(goal,0x14)-F(object,0x14));
+        angle = fast_arc_tan(F(goal,0x10)-F(object,0x10),F(goal,0x14)-F(object,0x14));
         F(state,0x2B8) = fast_subtract_rotations(angle,F(object,0xF8));
         moby_update_eased_node(object,state+0x250,4,0.03f,0.3f);
         if (F(object,0x18) <= level_get_water_height()+0.3f && (object[0x95] >= 2 || math_random_int_below(9) == 0))

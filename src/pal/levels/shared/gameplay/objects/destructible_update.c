@@ -4,7 +4,7 @@
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef int TI128 __attribute__((mode(TI)));
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength_pal(char *, void *);
 extern void vec_resolve_direction(char *, char *, char *, char *);
 extern void moby_init_launched_object_pal(char *, char *, int, int, int, float);
@@ -24,7 +24,7 @@ void destructible_update_pal(char *moby, char *vars_in)
 
     if (*(u8 *)(moby + 0x20) == 4)
         return;
-    hit = part_find_owned_effect_slot(moby, 0xC30000, 0);
+    hit = moby_get_hit(moby, 0xC30000, 0);
     strength = moby_update_aim_target_strength_pal(moby, hit);
     if (0.0f < strength) {
         health = *(float *)(vars + 0x20) - *(float *)(hit + 0x2C);

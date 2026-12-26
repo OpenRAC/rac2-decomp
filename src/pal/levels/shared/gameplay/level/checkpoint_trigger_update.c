@@ -2,7 +2,7 @@
 extern int g_frame_l00_counter;
 extern unsigned char g_screen_mode_flag NOT_SDA;
 extern u32 g_hero_mode NOT_SDA;
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 typedef struct { char pad[0x464]; u8 disabled[1]; } TriggerTable;
@@ -10,7 +10,7 @@ extern TriggerTable g_level_work_area, g_controller_level_state;
 extern float g_hero_position[4];
 extern char *g_last_checkpoint_actor __attribute__((sda));
 extern void cam_reset_entry(int arg0);
-extern int math_fast_float_d(int *), IsPointInCuboid(void *, int);
+extern int fast_dec_word_timer(int *), IsPointInCuboid(void *, int);
 extern void moby_mark_table_entry_flagged(unsigned int);
 extern float coll_probe_ground_height_below(void *, int, float), math_fabs(float);
 extern void level_capture_checkpoint_state(void *, void *), value_set_entry_by_index(int, int);
@@ -41,8 +41,8 @@ void checkpoint_trigger_update_pal(char *actor) {
     if ((flags & 2) && g_screen_mode_flag != 1) return;
     if ((flags & 4) && g_screen_mode_flag != 3 && g_screen_mode_flag != 0) return;
     if ((flags & 16) && g_hero_mode > 1 && g_hero_mode != 9) return;
-    if ((flags & 32) && g_game_mode == 49) return;
-    if (state[3] == 2 && math_fast_float_d(state + 8)) state[3] = 0;
+    if ((flags & 32) && g_hero_current_state == 49) return;
+    if (state[3] == 2 && fast_dec_word_timer(state + 8)) state[3] = 0;
     active = IsPointInCuboid(g_hero_position, state[0]);
     if (active) goto activate;
     {

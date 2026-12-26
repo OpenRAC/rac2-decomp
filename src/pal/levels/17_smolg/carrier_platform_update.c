@@ -49,11 +49,11 @@ extern float g_carrier_height_offset_c __attribute__((sda));
 extern float g_carrier_z_step_a __attribute__((sda));
 extern float g_carrier_z_step_b __attribute__((sda));
 extern void moby_set_state(void *, int, int);
-extern float math_random_float_range(float, float), IntToFloat(int), math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
-extern int math_random_int_below(int), math_random_int_range(int, int), FloatToInt(float), math_fast_float_d(int *);
-extern void moby_mark_spawned(void *), math_update_wrapped_angle_offset(void *,void *,void *,float,float,float);
+extern float math_random_float_range(float, float), IntToFloat(int), FastCos(float), FastSin(float);
+extern int math_random_int_below(int), math_random_int_range(int, int), FloatToInt(float), fast_dec_word_timer(int *);
+extern void DeleteMoby(void *), math_update_wrapped_angle_offset(void *,void *,void *,float,float,float);
 extern void moby_scale_owner_words_by_angles(void *,void *,void *,float,float,float);
-extern float FastAddRotations(float,float), fast_vec_dist(void *,void *), vec_distance_xy(void *,void *), mat_fast_helper_a(float,float);
+extern float FastAddRotations(float,float), fast_vec_dist(void *,void *), vec_distance_xy(void *,void *), fast_arc_tan(float,float);
 extern void matrix_mul_vec3(void *,void *,void *), FastVecAdd(void *,void *,void *), add_vectors(void *,void *,void *);
 extern void snd_stop_voice(int);
 extern int PlayMobySound(int,int,void *), flag_set_first_pending(void *), platform_is_waiting(void *);
@@ -122,30 +122,30 @@ void carrier_platform_update_pal(CarrierMoby *moby)
             vars->motion_timer=math_random_int_range(0,vars->motion_timer);
             break;
         case 1:
-            if (math_fast_float_d(&vars->motion_timer)) { vars->motion_timer=FloatToInt((vars->rise_time*300.0f+2.0f)*0.16666667f); vars->motion_state=2; }
+            if (fast_dec_word_timer(&vars->motion_timer)) { vars->motion_timer=FloatToInt((vars->rise_time*300.0f+2.0f)*0.16666667f); vars->motion_state=2; }
             moby->position.f[2]=vars->base_z; break;
         case 2:
-            if (math_fast_float_d(&vars->motion_timer)) {
+            if (fast_dec_word_timer(&vars->motion_timer)) {
                 moby->position.f[2]=vars->base_z+vars->rise; vars->motion_state=3;
                 lo=FloatToInt((vars->min_wait*300.0f+2.0f)*0.16666667f); hi=FloatToInt((vars->max_wait*300.0f+2.0f)*0.16666667f);
                 vars->motion_timer=math_random_int_range(lo,hi);
             } else {
                 ratio=IntToFloat(vars->motion_timer)/((vars->rise_time*300.0f+2.0f)*0.16666667f);
-                wave=math_fast_sin_or_cos_a(ratio*3.141593f);
+                wave=FastCos(ratio*3.141593f);
                 half=0.5f;
                 moby->position.f[2]=vars->base_z+vars->rise*(wave*half)+vars->rise*half;
             } break;
         case 3:
-            if (math_fast_float_d(&vars->motion_timer)) { vars->motion_timer=FloatToInt((vars->fall_time*300.0f+2.0f)*0.16666667f); vars->motion_state=4; }
+            if (fast_dec_word_timer(&vars->motion_timer)) { vars->motion_timer=FloatToInt((vars->fall_time*300.0f+2.0f)*0.16666667f); vars->motion_state=4; }
             moby->position.f[2]=vars->base_z+vars->rise; break;
         case 4:
-            if (math_fast_float_d(&vars->motion_timer)) {
+            if (fast_dec_word_timer(&vars->motion_timer)) {
                 moby->position.f[2]=vars->base_z; vars->motion_state=1;
                 lo=FloatToInt((vars->min_wait*300.0f+2.0f)*0.16666667f); hi=FloatToInt((vars->max_wait*300.0f+2.0f)*0.16666667f);
                 vars->motion_timer=math_random_int_range(lo,hi);
             } else {
                 ratio=IntToFloat(vars->motion_timer)/((vars->fall_time*300.0f+2.0f)*0.16666667f);
-                wave=math_fast_sin_or_cos_a((1.0f-ratio)*3.141593f);
+                wave=FastCos((1.0f-ratio)*3.141593f);
                 half=0.5f;
                 moby->position.f[2]=vars->base_z+vars->rise*(wave*half)+vars->rise*half;
             } break;
@@ -177,10 +177,10 @@ void carrier_platform_update_pal(CarrierMoby *moby)
         platform->position.f[2]=height; vars->stopped=0; break;
     case 2:
         ratio=IntToFloat(vars->timer)/((g_carrier_hit_seconds*300.0f+2.0f)*0.16666667f);
-        platform->position.f[2]=height-height_delta*math_fast_sin_or_cos_b((1.0f-ratio)*1.5707965f);
+        platform->position.f[2]=height-height_delta*FastSin((1.0f-ratio)*1.5707965f);
         if (((CarrierVoice *)&g_sound_state[vars->sound])->owner!=moby || !((CarrierVoice *)&g_sound_state[vars->sound])->active) vars->sound=PlayMobySound(0,4,moby);
         STUB_printf(g_str_carrier_debug_a); vars->stopped=0;
-        if (math_fast_float_d(&vars->timer)) { moby_set_state(moby,3,-1); vars->timer=FloatToInt((g_carrier_wait_seconds*300.0f+2.0f)*0.16666667f); }
+        if (fast_dec_word_timer(&vars->timer)) { moby_set_state(moby,3,-1); vars->timer=FloatToInt((g_carrier_wait_seconds*300.0f+2.0f)*0.16666667f); }
         break;
     case 3:
         if (flag_set_first_pending(moby)) PlayMobySound(0,0,platform);
@@ -194,17 +194,17 @@ void carrier_platform_update_pal(CarrierMoby *moby)
                 ready=1; platform->position.q=target.q; vars->timer=0;
             } else if (*(int *)((char *)destination_vars+0xAC)==1 && fast_vec_dist(&platform->position,&target)<1.0f) { vars->timer=0; ready=1; }
         }
-        if (!ready && math_fast_float_d(&vars->timer)) {
+        if (!ready && fast_dec_word_timer(&vars->timer)) {
             if (vars->sound != -1 && ((CarrierVoice *)&g_sound_state[vars->sound])->owner==moby && ((CarrierVoice *)&g_sound_state[vars->sound])->active) snd_stop_voice(vars->sound);
             vars->sound=-1; moby_set_state(moby,4,-1); snd_play_from_class_bank(1,0,moby,0x93B); vars->timer=FloatToInt((g_carrier_move_seconds*300.0f+2.0f)*0.16666667f);
         } break;
     case 4:
         ratio=IntToFloat(vars->timer)/((g_carrier_move_seconds*300.0f+2.0f)*0.16666667f);
-        platform->position.f[2]=height-height_delta*math_fast_sin_or_cos_b(ratio*1.5707965f);
+        platform->position.f[2]=height-height_delta*FastSin(ratio*1.5707965f);
         passenger->hit=0;
         if (((CarrierVoice *)&g_sound_state[vars->sound])->owner!=moby || !((CarrierVoice *)&g_sound_state[vars->sound])->active) vars->sound=PlayMobySound(1,4,moby);
         STUB_printf(g_str_carrier_debug_b);
-        if (math_fast_float_d(&vars->timer)) moby_set_state(moby,1,-1);
+        if (fast_dec_word_timer(&vars->timer)) moby_set_state(moby,1,-1);
         break;
     }
     distance=fast_vec_dist(&target,&platform->position);
@@ -212,10 +212,10 @@ void carrier_platform_update_pal(CarrierMoby *moby)
         blend=1.0f-distance/g_carrier_snap_distance;
         travel_distance=offset.f[2]-platform->position.f[2];
         angle=vec_distance_xy(&offset,&target);
-        pitch=-mat_fast_helper_a(angle,target.f[2]-offset.f[2]);
+        pitch=-fast_arc_tan(angle,target.f[2]-offset.f[2]);
         pitch=1.5707965f-(1.5707965f-pitch)*blend;
         rotation_ptr=&rotation;
-        angle=mat_fast_helper_a(target.f[0]-offset.f[0],target.f[1]-offset.f[1]);
+        angle=fast_arc_tan(target.f[0]-offset.f[0],target.f[1]-offset.f[1]);
         pitch=-pitch;
         vec_build_spherical_offset(rotation_ptr,travel_distance,angle,pitch);
         FastVecAdd(&result,&offset,rotation_ptr);

@@ -16,7 +16,7 @@ extern int g_pad_held_flags NOT_SDA;
 /* Absolute suffix view shared with func_L15_00432008. */
 extern int D_L15_001B1520_4[] MACRO_ADDR;
 extern void snd_stop_voice(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FadeToBlack(int);
 extern void level_store_value_pair(int, void *);
 extern s32 gorn_reward_panel_draw(void);
@@ -41,7 +41,7 @@ void gorn_finish_challenge_stage(char *moby, int stage_num)
     if (g_challenge_mode == 2) {
         return;
     }
-    if (!math_fast_float_d(vars + 0x6C)) {
+    if (!fast_dec_word_timer(vars + 0x6C)) {
         return;
     }
     if (g_challenge_menu_data && !g_gorn_stage_finished_flag) {
@@ -61,7 +61,7 @@ void gorn_finish_challenge_stage(char *moby, int stage_num)
         MemcardSave(0, -1);
     }
     hero_set_state_value_c(1);
-    if (!math_fast_float_d(vars + 0x50)) {
+    if (!fast_dec_word_timer(vars + 0x50)) {
         if (g_pad_held_flags & 0x40) {
             g_gorn_stage_finished_flag = 0;
             *(int *)(vars + 0x50) = 5400;

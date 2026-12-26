@@ -28,7 +28,7 @@ extern s32 GetFirstMobyInGroup(u32 *out, s32 kind, s32 arg2, s32 arg3);
 extern s32 GetNextMobyInGroup(u32 *out, u32 value, s32 arg2, s32 arg3);
 extern f32 FastVecDot(void *a, void *b);
 extern f32 square_root(f32 x);
-extern f32 mat_fast_helper_a(f32 a, f32 b);
+extern f32 fast_arc_tan(f32 a, f32 b);
 extern s32 func_001163B0(void);
 extern u8 *g_part_tex_joint_follow[];
 extern s32 FloatToInt(f32);
@@ -44,9 +44,9 @@ extern f32 func_30FE40(f32 a, f32 b);
 extern u32 FastDecTimer(u8 *ptr);
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
-extern void part_spawn_spark_puff(void *);
+extern void part_spawn_random_bubble(void *);
 typedef unsigned int B352Quad __attribute__((mode(TI)));
 typedef union { B352Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
@@ -55,10 +55,10 @@ extern char *g_hero_moby NOT_SDA;
 extern int g_debris_l04_model_id __attribute__((sda));
 extern Collision g_probe_hit;
 extern Material g_item_l04_record_table[];
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
-extern int math_fast_float_d(char *);
+extern void reflect_vector(void *, void *, void *);
+extern int fast_dec_word_timer(char *);
 extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion(void *, void *, void *);
 extern f32 g_particle_speeds[];
@@ -113,9 +113,9 @@ void falling_l04_debris_update_us2(char *obj) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, position, ctx);
-    cam_compute_view_direction(position, &frame.surface, 0);
+    gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
-    part_spawn_spark_puff(obj);
+    part_spawn_random_bubble(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
     if (*(int *)(ctx + 0x18) < 0x122)
@@ -123,7 +123,7 @@ void falling_l04_debris_update_us2(char *obj) {
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_item_l04_record_table)->material;
     qcopy(&frame.packet.vector, ctx);
-    vec_fast_normalize_helper(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
@@ -148,7 +148,7 @@ void falling_l04_debris_update_us2(char *obj) {
                 void *dest = obj + 0x10;
                 qcopy(dest, source);
             }
-            vec_fast_normalize(&frame.velocity, ctx, &reread->normal);
+            reflect_vector(&frame.velocity, ctx, &reread->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
@@ -157,11 +157,11 @@ void falling_l04_debris_update_us2(char *obj) {
                 goto finish;
             obj[0xBC] = 1;
             qcopy(position, &collision->point);
-            vec_fast_normalize(&frame.velocity, ctx, &collision->normal);
+            reflect_vector(&frame.velocity, ctx, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (math_fast_float_d(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(ctx + 0x18)) {
         obj[0xBC] = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }

@@ -174,7 +174,7 @@ extern s32 g_arena_saved_value;
 extern u8 *g_arena_camera_table;
 extern s32 g_arena_sound_handles[2];
 extern JobaLight *g_joba_lights;
-extern JobaFlags g_hero_l11_state_block;
+extern JobaFlags g_camera_l11_state;
 extern s32 g_enemy_freeze_flag[];
 extern u8 g_enemy_damage_accum[];
 /* One 0xE0-byte record of the level's selection table. */
@@ -187,9 +187,9 @@ typedef struct {
 extern JobaChoice g_item_l11_record_table[];
 
 extern int sprintf(char *, const char *, ...);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern f32 vec_distance_xy(void *, void *);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 extern f32 IntToFloat(s32);
 extern s32 flag_is_byte_set(void);
@@ -580,8 +580,8 @@ void arena_controller_update_pal(u8 *obj) {
                 vars->counts[count_i] = 0;
             }
             vars->lost = 0;
-            if (g_hero_l11_state_block.owner == vars->owner) {
-                g_hero_l11_state_block.owner = 0;
+            if (g_camera_l11_state.owner == vars->owner) {
+                g_camera_l11_state.owner = 0;
             }
             class_index_a = vars->cls;
             class_index_u16 = (u16)vars->cls;
@@ -690,14 +690,14 @@ void arena_controller_update_pal(u8 *obj) {
                 boss_a = arena_activate_boss_of_class(obj, 0xD4A, 0);
                 vars->sound = boss_a;
                 vars->owner = boss_a;
-                if (g_hero_l11_state_block.owner == 0) {
-                    g_hero_l11_state_block.owner = boss_a;
-                    g_hero_l11_state_block.timer = 0;
+                if (g_camera_l11_state.owner == 0) {
+                    g_camera_l11_state.owner = boss_a;
+                    g_camera_l11_state.timer = 0;
                 }
                 sound_a = vars->sound;
                 if (g_arena_sound_handles[0] == 0) {
                     g_arena_sound_handles[0] = sound_a;
-                    mem_clear(g_enemy_damage_accum, 0, 0xE0);
+                    FastMemSet(g_enemy_damage_accum, 0, 0xE0);
                 }
                 arena_queue_voice_line(obj, 10);
                 script_queue_keyed_request(vars->track, vars->track_volume);
@@ -738,15 +738,15 @@ void arena_controller_update_pal(u8 *obj) {
                     boss_b = arena_activate_boss_of_class(obj, MOBY_CLASS_ARACHNOID, 0);
                     vars->sound = boss_b;
                     vars->owner = boss_b;
-                    if (g_hero_l11_state_block.owner == 0) {
-                        g_hero_l11_state_block.owner = boss_b;
-                        g_hero_l11_state_block.timer = 0;
+                    if (g_camera_l11_state.owner == 0) {
+                        g_camera_l11_state.owner = boss_b;
+                        g_camera_l11_state.timer = 0;
                     }
                     sound_b = vars->sound;
                     if (g_arena_sound_handles[1] == 0) {
                         g_arena_sound_handles[1] = sound_b;
                         damage_accum_a = g_enemy_damage_accum;
-                        mem_clear(damage_accum_a + 0xE0, 0, 0xE0);
+                        FastMemSet(damage_accum_a + 0xE0, 0, 0xE0);
                     }
                     arena_queue_voice_line(obj, 4);
                     script_queue_keyed_request(vars->track, vars->track_volume);
@@ -830,7 +830,7 @@ void arena_controller_update_pal(u8 *obj) {
                 for (clear_i = 0; clear_i < 6; clear_i++) {
                     vars->counts[clear_i] = 0;
                 }
-                vars->heading = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - ((f32 *)arena_get_center_point(obj))[0],
+                vars->heading = fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - ((f32 *)arena_get_center_point(obj))[0],
                                            ((Hero *)g_hero_state)->f[0x84 / 4] - ((f32 *)arena_get_center_point(obj))[1]);
                 vars->heading = FastAddRotations(vars->heading, -1.5707965f);
                 for (top_i = vars->counts[3]; top_i < boss_wave_record->h[3]; top_i++) {
@@ -865,7 +865,7 @@ void arena_controller_update_pal(u8 *obj) {
                 wave_index = vars->wave;
                 next_record = &challenge_class->records[wave_index + 1];
                 if (wave_index + 1 < challenge_class->count && next_record->b[3] != 0) {
-                    vars->heading = mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - ((f32 *)arena_get_center_point(obj))[0],
+                    vars->heading = fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - ((f32 *)arena_get_center_point(obj))[0],
                                                ((Hero *)g_hero_state)->f[0x84 / 4] - ((f32 *)arena_get_center_point(obj))[1]);
                     vars->heading = FastAddRotations(vars->heading, -1.5707965f);
                     vars->wave++;
@@ -889,15 +889,15 @@ void arena_controller_update_pal(u8 *obj) {
                         boss_c = arena_activate_boss_of_class(obj, MOBY_CLASS_ARACHNOID, 0);
                         vars->sound = boss_c;
                         vars->owner = boss_c;
-                        if (g_hero_l11_state_block.owner == 0) {
-                            g_hero_l11_state_block.owner = boss_c;
-                            g_hero_l11_state_block.timer = 0;
+                        if (g_camera_l11_state.owner == 0) {
+                            g_camera_l11_state.owner = boss_c;
+                            g_camera_l11_state.timer = 0;
                         }
                         sound_c = vars->sound;
                         if (g_arena_sound_handles[1] == 0) {
                             g_arena_sound_handles[1] = sound_c;
                             damage_accum_b = g_enemy_damage_accum;
-                            mem_clear(damage_accum_b + 0xE0, 0, 0xE0);
+                            FastMemSet(damage_accum_b + 0xE0, 0, 0xE0);
                         }
                         arena_queue_voice_line(obj, 4);
                     }
@@ -960,8 +960,8 @@ void arena_controller_update_pal(u8 *obj) {
                     vars->counts[reset_i] = 0;
                 }
                 vars->lost = 0;
-                if (g_hero_l11_state_block.owner == vars->owner) {
-                    g_hero_l11_state_block.owner = 0;
+                if (g_camera_l11_state.owner == vars->owner) {
+                    g_camera_l11_state.owner = 0;
                 }
                 class_index_b = vars->cls;
                 vars->sound = 0;

@@ -7,11 +7,11 @@ typedef struct HrugisEffectCamera {
     float position[4];
 } HrugisEffectCamera;
 
-extern HrugisEffectCamera g_hero_l22_state_block;
+extern HrugisEffectCamera g_camera_l22_state;
 extern int g_scatter_particle_value_min __attribute__((sda));
 extern int g_scatter_particle_value_max __attribute__((sda));
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
 extern float FastAddRotations(float, float);
@@ -37,8 +37,8 @@ void part_spawn_scatter_pal(char *moby, int joint, int position_arg, float radiu
         else
             qcopy(initial, moby + 0x10);
     }
-    heading = mat_fast_helper_a(g_hero_l22_state_block.position[0] - *(float *)(moby + 0x10),
-                            g_hero_l22_state_block.position[1] - *(float *)(moby + 0x14));
+    heading = fast_arc_tan(g_camera_l22_state.position[0] - *(float *)(moby + 0x10),
+                            g_camera_l22_state.position[1] - *(float *)(moby + 0x14));
     point[0] = initial[0] + math_random_signed_float_range(0, radius);
     point[1] = initial[1] + math_random_signed_float_range(0, radius);
     point[2] = initial[2] + math_random_signed_float_range(0, radius);

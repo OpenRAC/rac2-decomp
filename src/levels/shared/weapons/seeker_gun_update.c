@@ -19,8 +19,8 @@ extern void ReleaseDeadOrExpiredSlots(void *);
 extern s32 hero_l00_set_move_state(int, int);
 extern int get_ammo(int);
 extern void hud_add_moby_marker(void *, unsigned int, int, int, int, int, float, float, float);
-extern int math_fast_float_d(void *);
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_word_timer(void *);
+extern int fast_dec_float_timer(void *);
 extern int weapon_spend_ammo(int, int);
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern int PlayMobySound(int, int, char *);
@@ -55,11 +55,11 @@ void seeker_gun_update(char *moby)
         H->ptr[0xBF8 / 4] = H->ptr[0x1450 / 4];
     ready = 1;
     if (H->i[0x2294 / 4] == 29) {
-        if (math_fast_float_d(&H->i[0x2534 / 4]) == 0)
+        if (fast_dec_word_timer(&H->i[0x2534 / 4]) == 0)
             ready = 0;
     } else
         H->i[0x2534 / 4] = 40;
-    if (vec_fast_helper_b(cooldown) && !H->b[0x22BC] &&
+    if (fast_dec_float_timer(cooldown) && !H->b[0x22BC] &&
         (PAD->u[0x1A0 / 4] & H->u[0x1230 / 4]) && H->i[0x1240 / 4] > 22 && ready) {
         if (weapon_spend_ammo(-1, 1)) {
             char *effect;

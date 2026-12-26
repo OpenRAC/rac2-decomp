@@ -29,8 +29,8 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float FastAddRotations(float, float);
 extern int math_random_int_range(int, int);
-extern int math_fast_float_d(void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern int fast_dec_word_timer(void *);
+extern void gravity_get_up_direction(void *, void *, int);
 
 /* Updates every effect record owned by an object: fades, moves and spins them, then frees them when they are done (PAL: 50 Hz timings). */
 void part_update_owned_effect_pal(char *owner)
@@ -67,7 +67,7 @@ interpolate:
                     vec_scale_to_length(&displacement, &record->direction, record->scale);
                 }
             }
-            cam_compute_view_direction(*(char **)(owner + 0x30) + 0x10, &axis, 1);
+            gravity_get_up_direction(*(char **)(owner + 0x30) + 0x10, &axis, 1);
             vec_scale_to_length(&velocity, &axis, record->offset);
             FastVecAdd(record, record, &velocity);
             if (record->kind != 1)
@@ -84,7 +84,7 @@ interpolate:
                 record->initialCount = record->count;
                 record->spinStart = record->spin;
             }
-            if (math_fast_float_d(&record->remaining) != 0) {
+            if (fast_dec_word_timer(&record->remaining) != 0) {
                 if (record->state == 0) {
                     record->state = 1;
                     if (record->kind == 1) {

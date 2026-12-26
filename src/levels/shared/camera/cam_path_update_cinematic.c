@@ -20,8 +20,8 @@ void FastVecSub(void *,void *,void *);
 void FastVecScale(void *,void *,float);
 void vec_scale_to_length(void *,void *,float);
 void FastVecCross(void *,void *,void *);
-float math_fast_sin_or_cos_b(float);
-float math_fast_sin_or_cos_a(float);
+float FastSin(float);
+float FastCos(float);
 void UpdateViewContext(void);
 s32 hero_l00_set_move_state(int,int);
 int Spline_AdvanceByDistance(void *,void *,int *,float *,float,int);
@@ -101,8 +101,8 @@ void cam_path_update_cinematic(char *camera) {
             *(short *)(follow + 0x14) = 3;
             g_hero_scalar_transition_value = 1.0f;
             x = k->vals[8] * 0.5f;
-            sine = math_fast_sin_or_cos_b(x);
-            cosine = math_fast_sin_or_cos_a(x); g_fast_math_ratio = sine / cosine;
+            sine = FastSin(x);
+            cosine = FastCos(x); g_fast_math_ratio = sine / cosine;
             UpdateViewContext();
             *(unsigned char *)(settings + 0x39) = 1;
             func_L00_002D99A0(15.0f);
@@ -177,8 +177,8 @@ void cam_path_update_cinematic(char *camera) {
                 }
                 fov_degrees = math_cosine_blend(fov_keys->vals[i], fov_keys->vals[i + 1], distance_into_span / span_length);
                 half_fov = fov_degrees * 0.00872664712369442f;
-                sine = math_fast_sin_or_cos_b(half_fov);
-                cosine = math_fast_sin_or_cos_a(half_fov); view_params = g_hud_float_params; *(float *)(view_params + 0xB0) = sine / cosine;
+                sine = FastSin(half_fov);
+                cosine = FastCos(half_fov); view_params = g_hud_float_params; *(float *)(view_params + 0xB0) = sine / cosine;
                 UpdateViewContext();
             }
             i++;

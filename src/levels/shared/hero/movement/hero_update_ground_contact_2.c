@@ -24,7 +24,7 @@ extern float gravity_get_center_distance(char *);
 extern float fast_vec_dist(void *, void *);
 extern void func_001290E0(void *, void *);
 extern float cam_get_view_space_angle(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_compute_flat_direction_from_point(char *, char *, int);
 extern void hero_compute_angles_to_local_dir(void *, float *);
@@ -191,7 +191,7 @@ void hero_l07_update_ground_contact(void)
                 g_hero_state.ground_object = (int)g_collision_l07_result.object;
                 func_001290E0(&g_hero_state.vector_2a0, g_collision_l07_result.normal);
                 g_hero_state.slope_angle = cam_get_view_space_angle(g_collision_l07_result.normal);
-                g_hero_state.slope_direction = mat_fast_helper_a(g_collision_l07_result.normal[0], g_collision_l07_result.normal[1]);
+                g_hero_state.slope_direction = fast_arc_tan(g_collision_l07_result.normal[0], g_collision_l07_result.normal[1]);
                 FastVecSub(difference, &g_hero_state.vector_2d0, &g_hero_state.vector_80);
                 if (FastVecDot(difference, &g_hero_state.vector_2a0) > 0.0f)
                     g_hero_state.ground_distance = -g_hero_state.ground_distance;

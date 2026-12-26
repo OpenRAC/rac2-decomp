@@ -16,16 +16,16 @@ extern u8 g_particle_mirror_flags[];
 extern s16 g_particle_fade_in_timers[];
 extern float g_spark_bound_radius __attribute__((sda));
 extern int g_spark_particle_count __attribute__((sda));
-extern int g_spark_kind_min __attribute__((sda));
-extern int g_spark_kind_max __attribute__((sda));
+extern int g_spark_spin_speed_min __attribute__((sda));
+extern int g_spark_spin_speed_max __attribute__((sda));
 extern int g_spark_color_rgb __attribute__((sda));
 extern float g_spark_particle_param_a __attribute__((sda));
 extern float g_spark_particle_param_b __attribute__((sda));
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern float FastVecLength(void *);
-extern int math_fast_helper_a(void *,float);
+extern int fast_bsphere_check(void *,float);
 extern float vec_distance_xy(void *,void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int,int);
 extern float math_random_float_range(float,float);
@@ -48,7 +48,7 @@ void particle_l04_emitter_update_pal(char *moby) {
     switch (EB(moby,0x20)) {
     case 0:
         EB(moby,0x20)=1; EB(moby,0x30)=255;
-        if (((EmitterView *)vars)->matrix==-1) { moby_mark_spawned(moby); return; }
+        if (((EmitterView *)vars)->matrix==-1) { DeleteMoby(moby); return; }
         ((EmitterView *)vars)->radius=FastVecLength(g_linked_record_table+((EmitterView *)vars)->matrix*128+0x10);
         link_radius=FastVecLength(g_linked_record_table+((EmitterView *)vars)->matrix*128);
         if (((EmitterView *)vars)->radius<link_radius) ((EmitterView *)vars)->radius=link_radius;
@@ -77,8 +77,8 @@ void particle_l04_emitter_update_pal(char *moby) {
         matrix=g_linked_record_table+((EmitterView *)vars)->matrix*128;
         qcopy(&bound,matrix+0x30);
         bound.f[2]+=9.0f; bound.f[3]=10.0f;
-        if (math_fast_helper_a(&bound,g_spark_bound_radius)<0) return;
-        if (EH(vars,0x42) && vec_distance_xy(g_tether_zero_vec,moby+0x10)<128.0f) {
+        if (fast_bsphere_check(&bound,g_spark_bound_radius)<0) return;
+        if (EH(vars,0x42) && vec_distance_xy(g_camera_l04_position,moby+0x10)<128.0f) {
             for(j=0;j<g_spark_particle_count;j++) {
                 velocity.f[0]=math_random_signed_float_range(0.0f,1.0f);
                 velocity.f[1]=math_random_signed_float_range(0.0f,1.0f);
@@ -90,7 +90,7 @@ void particle_l04_emitter_update_pal(char *moby) {
                 velocity.f[2]=EF(vars,0x20)*0.020000001f;
                 size=math_random_float_range(EF(vars,0x24),EF(vars,0x28));
                 color=(math_random_int_range(EH(vars,0x2C),EH(vars,0x2E))<<24)|g_spark_color_rgb;
-                kind=math_random_int_range(g_spark_kind_min,g_spark_kind_max);
+                kind=math_random_int_range(g_spark_spin_speed_min,g_spark_spin_speed_max);
                 particle=part_spawn_spinning_spark_pal(g_spark_particle_param_a,&position,kind,1.0f,&velocity,g_spark_particle_param_b,color,size,0);
                 if (particle) {
                     data=particle+0x20;

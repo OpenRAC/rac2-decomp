@@ -14,7 +14,7 @@ extern void make_hit_descriptor(char *, int, int, void *, float);
 
 extern int CollLine(void *, void *, int, int, void *);
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern int snd_play_from_class_bank(int, int, void *, int);
 
@@ -102,7 +102,7 @@ void trooper_play_anim_with_torso(char *moby, int anim_id, int blend_time, float
 
 /* func_L20_0039DBC8 is defined in L20_0039DBC8-g8.c (it needs the -G8 profile). */
 
-extern void moby_mark_spawned(int);
+extern void DeleteMoby(int);
 
 extern void moby_set_state(char *, int, int);
 
@@ -116,13 +116,13 @@ void trooper_destroy_parts(char *moby) {
     *(unsigned short *)(moby + 0x34) = (*(unsigned short *)(moby + 0x34) | 0x41) & 0xEFFF;
     *(int *)(moby + 0x98) = 0;
     if (*(int *)(state + 0x254) != 0) {
-        moby_mark_spawned(*(int *)(state + 0x254));
+        DeleteMoby(*(int *)(state + 0x254));
         *(int *)(state + 0x254) = 0;
     }
     slot_ptr = (char **)(state + 0x258);
     for (i = 1; i >= 0; i--) {
         if (*slot_ptr != 0) {
-            moby_mark_spawned(*slot_ptr);
+            DeleteMoby(*slot_ptr);
             *slot_ptr = 0;
         }
         slot_ptr++;
@@ -217,11 +217,11 @@ extern char *FindLastGroupMemberInRange(char *, char *);
 
 extern f32 math_random_float_range(f32, f32);
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern void FastVecSub(void *, void *, void *);
 extern f32 FastVecLength(void *);
-extern void vec_fast_normalize_helper(char *, char *, f32);
+extern void vec_set_length_xy(char *, char *, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern char g_hero_state[];
 extern float g_hero_aim_data;
@@ -245,14 +245,14 @@ void trooper_choose_stand_point(char *moby) {
     if (*(char **)(state + 0x200) == *(char **)(hero + 0x2290)) {
         angle = math_random_float_range(-45.0f, 45.0f);
         angle = FastAddRotations(angle * 0.017453294f, g_hero_aim_data);
-        *(f32 *)(state + 0x260) = math_fast_sin_or_cos_a(angle) * dist;
-        *(f32 *)(state + 0x264) = math_fast_sin_or_cos_b(angle) * dist;
+        *(f32 *)(state + 0x260) = FastCos(angle) * dist;
+        *(f32 *)(state + 0x264) = FastSin(angle) * dist;
         *(int *)(state + 0x268) = 0;
         FastVecAdd(state + 0x260, state + 0x260, hero + 0x80);
     } else {
         FastVecSub(state + 0x260, moby + 0x10, *(char **)(state + 0x200) + 0x10);
         if (dist < FastVecLength(state + 0x260)) {
-            vec_fast_normalize_helper(state + 0x260, state + 0x260, dist);
+            vec_set_length_xy(state + 0x260, state + 0x260, dist);
         }
         FastVecAdd(state + 0x260, state + 0x260, *(char **)(state + 0x200) + 0x10);
     }

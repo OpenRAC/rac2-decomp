@@ -21,7 +21,7 @@ typedef struct {
 } ClassEntry;
 extern ClassEntry g_weapon_l00_table[];
 extern Blk g_collision_result;
-extern Blk g_effect_definitions;
+extern Blk g_part_tex_l00_by_type;
 extern char g_default_vector[] __attribute__((sda));
 extern unsigned char *g_effect_param_pointer_a[];
 extern float g_clank_zapper_aim_drop __attribute__((sda));
@@ -33,23 +33,23 @@ extern int g_clank_zapper_particle_kind __attribute__((sda));
 extern int g_clank_zapper_particle_color __attribute__((sda));
 extern int g_frame_l00_counter __attribute__((sda));
 
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void moby_transform_joint_to_world(int, int, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
 extern float FastVecLength(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern int math_random_int_below(int);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern char *moby_get_private_value_0(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void gfx_free_point_light(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int snd_play_from_class_bank(int, int, void *, int);
 extern int CollLine(void *, void *, int, int, void *);
 extern void part_spawn_smoke_and_sparks_pal(void *, int, int);
@@ -119,14 +119,14 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
     ClassEntry *weapons;
 
     qcopy(old_position, self->pos);
-    cam_compute_view_direction(self->pos, mtx, 1);
+    gravity_get_up_direction(self->pos, mtx, 1);
     hero_node = g_hero_state.i[0x1314 / 4];
     moby_transform_joint_to_world(hero_node, 6, vars->left);
     moby_transform_joint_to_world(hero_node, 7, vars->right);
     qcopy(start_position, self->pos);
     FastVecSub(dir, vars->end, &g_hero_state.b[0x2010]);
     vec_scale_to_length(dir, dir, 1.0f);
-    angle = mat_fast_helper_a(*(float *)(g_hero_state.ptr[0x18D0 / 4] + 0x10) - g_hero_state.f[0x80 / 4],
+    angle = fast_arc_tan(*(float *)(g_hero_state.ptr[0x18D0 / 4] + 0x10) - g_hero_state.f[0x80 / 4],
                         *(float *)(g_hero_state.ptr[0x18D0 / 4] + 0x14) - g_hero_state.f[0x84 / 4]);
     if (angle < 1.5707964897155762f)
         tilt = math_random_float_range(0.0f, -0.7853982448577881f);
@@ -157,7 +157,7 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
             }
         }
     }
-    angle = FastDiffRots(mat_fast_helper_a(*(float *)(g_hero_state.ptr[0x18D0 / 4] + 0x10) - g_hero_state.f[0x80 / 4],
+    angle = FastDiffRots(fast_arc_tan(*(float *)(g_hero_state.ptr[0x18D0 / 4] + 0x10) - g_hero_state.f[0x80 / 4],
                                       *(float *)(g_hero_state.ptr[0x18D0 / 4] + 0x14) - g_hero_state.f[0x84 / 4]),
                         g_hero_state.f[0x98 / 4]);
     switch (self->state) {
@@ -189,11 +189,11 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
         }
         if (g_clank_zapper_cone_angle * 0.01745329424738884f < angle) {
             if (vars->enabled == 0)
-                { moby_mark_spawned(self); return; }
+                { DeleteMoby(self); return; }
             if (CollLine(&g_hero_aim_vector, vars->end, 0, g_hero_aim_vector.i[0x280 / 4], &hit) == 0)
-                { moby_mark_spawned(self); return; }
+                { DeleteMoby(self); return; }
             if (g_collision_result.i[0x1C / 4] > 0)
-                { moby_mark_spawned(self); return; }
+                { DeleteMoby(self); return; }
             if (g_collision_result.p[0x18 / 4] == 0)
                 part_spawn_smoke_and_sparks_pal(&g_collision_result.b[0x20], 0xF, 1);
             else if (*(int *)(g_collision_result.p[0x18 / 4] + 0x98) != 0)
@@ -204,9 +204,9 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
             vars->timer = ((s32)(g_clank_zapper_timer) * 5 + 2) / 6;
         } else {
             if (CollLine(&g_hero_aim_vector, vars->end, 0, g_hero_aim_vector.i[0x280 / 4], &hit) == 0)
-                { moby_mark_spawned(self); return; }
+                { DeleteMoby(self); return; }
             if (g_collision_result.i[0x1C / 4] > 0)
-                { moby_mark_spawned(self); return; }
+                { DeleteMoby(self); return; }
             if (g_collision_result.p[0x18 / 4] == 0)
                 part_spawn_smoke_and_sparks_pal(&g_collision_result.b[0x20], 0xF, 0);
             else if (*(int *)(g_collision_result.p[0x18 / 4] + 0x98) != 0)
@@ -228,11 +228,11 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
         }
         break;
     case 1:
-        if (math_fast_float_d(&vars->timer) != 0) {
+        if (fast_dec_word_timer(&vars->timer) != 0) {
             vars->target = 0;
             if (vars->effect != -1)
                 gfx_free_point_light(vars->effect);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         if (g_clank_zapper_cone_angle * 0.01745329424738884f < angle) {
@@ -252,11 +252,11 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
                     particle = part_spawn_gravity_fade(scratch_a, g_default_vector, ((s32)(g_clank_zapper_particle_param_a) * 5 + 2) / 6, g_clank_zapper_particle_param_b, n, 0x30, 0,
                                       scale_3 * 210000.0f, scale_3 * 42000.0f, 0.0f, 0);
                     if (particle != 0)
-                        particle[2] = (g_effect_definitions.p[0x184 / 4])[7];
+                        particle[2] = (g_part_tex_l00_by_type.p[0x184 / 4])[7];
                     particle = part_spawn_gravity_fade(scratch_b, g_default_vector, ((s32)(g_clank_zapper_particle_param_a) * 5 + 2) / 6, g_clank_zapper_particle_param_b, n, 0x30, 0,
                                       scale_3 * 210000.0f, scale_3 * 42000.0f, 0.0f, 0);
                     if (particle != 0)
-                        particle[2] = (g_effect_definitions.p[0x184 / 4])[7];
+                        particle[2] = (g_part_tex_l00_by_type.p[0x184 / 4])[7];
                 }
                 {
                     int j;
@@ -280,24 +280,24 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
                     particle = part_spawn_gravity_fade(scratch_a, g_default_vector, ((s32)(g_clank_zapper_particle_kind) * 5 + 2) / 6, g_clank_zapper_particle_color, n2, 0x30, 0,
                                       scale_6 * 210000.0f, scale_6 * 42000.0f, 0.0f, 0);
                     if (particle != 0)
-                        particle[2] = (g_effect_definitions.p[0x184 / 4])[6];
+                        particle[2] = (g_part_tex_l00_by_type.p[0x184 / 4])[6];
                     scale_6 *= 0.5f;
                     particle = part_spawn_gravity_fade(scratch_a, g_default_vector, ((s32)(g_clank_zapper_particle_kind) * 5 + 2) / 6, 0x808080, n2, 0x30, 0,
                                       scale_6 * 210000.0f, scale_6 * 42000.0f, 0.0f, 0);
                     if (particle != 0)
-                        particle[2] = (g_effect_definitions.p[0x184 / 4])[6];
+                        particle[2] = (g_part_tex_l00_by_type.p[0x184 / 4])[6];
                     scratch_b[0] += math_random_signed_float_range(0.0f, 0.02f);
                     scratch_b[1] += math_random_signed_float_range(0.0f, 0.02f);
                     scratch_b[2] += math_random_signed_float_range(0.0f, 0.02f);
                     particle = part_spawn_gravity_fade(scratch_b, g_default_vector, ((s32)(g_clank_zapper_particle_kind) * 5 + 2) / 6, g_clank_zapper_particle_color, n2, 0x30, 0,
                                       scale_6 * 210000.0f, scale_6 * 42000.0f, 0.0f, 0);
                     if (particle != 0)
-                        particle[2] = (g_effect_definitions.p[0x184 / 4])[6];
+                        particle[2] = (g_part_tex_l00_by_type.p[0x184 / 4])[6];
                     scale_6 *= 0.5f;
                     particle = part_spawn_gravity_fade(scratch_b, g_default_vector, ((s32)(g_clank_zapper_particle_kind) * 5 + 2) / 6, 0x808080, n2, 0x30, 0,
                                       scale_6 * 210000.0f, scale_6 * 42000.0f, 0.0f, 0);
                     if (particle != 0)
-                        particle[2] = (g_effect_definitions.p[0x184 / 4])[6];
+                        particle[2] = (g_part_tex_l00_by_type.p[0x184 / 4])[6];
                 }
                 }
                 if (vars->target != 0 && g_frame_l00_counter % 5 == 0) {
@@ -327,11 +327,11 @@ void beam_damage_and_particles_update_pal(BeamMoby *self)
                 particle = part_spawn_gravity_fade(&g_hero_state.b[0x2010], g_default_vector, 2, 0x108010, 2, 0x7F, 0x10,
                                   scale_9, scale_9, 0.0f, 0);
                 if (particle != 0)
-                    particle[2] = *g_effect_definitions.p[0x64 / 4];
+                    particle[2] = *g_part_tex_l00_by_type.p[0x64 / 4];
                 particle = part_spawn_gravity_fade(&g_hero_state.b[0x2010], g_default_vector, 2, 0x208020, -1, 0x7F, 0x10,
                                   scale_9, scale_9, 0.0f, 0);
                 if (particle != 0)
-                    particle[2] = *g_effect_definitions.p[0x64 / 4];
+                    particle[2] = *g_part_tex_l00_by_type.p[0x64 / 4];
             }
         }
         lightning_strands_update_pal(self);
@@ -342,5 +342,5 @@ bounds:
     if (self->pos[0] < 2.0f || self->pos[0] > 1021.0f ||
         self->pos[1] < 2.0f || self->pos[1] > 1021.0f ||
         self->pos[2] < 2.0f || self->pos[2] > 1021.0f)
-        moby_mark_spawned(self);
+        DeleteMoby(self);
 }

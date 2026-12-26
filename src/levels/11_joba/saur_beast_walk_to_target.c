@@ -16,9 +16,9 @@ extern u8 *g_moby_l11_table[] __attribute__((sda));
 
 extern void moby_transform_joint_to_world(u32 a0, s32 a1, f32 *a2);
 
-extern f32 math_fast_sin_or_cos_a(f32 a0);
+extern f32 FastCos(f32 a0);
 
-extern f32 math_fast_sin_or_cos_b(f32 a0);
+extern f32 FastSin(f32 a0);
 
 extern void FastVecAdd(f32 *a0, f32 *a1, f32 *a2);
 
@@ -132,7 +132,7 @@ void MarkGroupClassCF5CF6Members(u8 *object) {
     } while (*(s16 *)id_ptr++ >= 0);
 }
 
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern float func_002A7878_range(float, float) __asm__("func_002A7878");
 extern int math_random_int_below(int);
 extern float math_random_signed_float_range(float, float);
@@ -147,7 +147,7 @@ void part_l11_spawn_paired_sparks(float *pos, int count) {
     int i;
     int sign;
     char *particle;
-    FastVecSub(direction, (float *)g_hero_l11_position, pos);
+    FastVecSub(direction, (float *)g_camera_l11_position, pos);
     vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
     direction[2] = 0;
     axis[0] = 0;
@@ -218,8 +218,8 @@ void saur_beast_draw_beam(u8 *moby) {
         return;
     owner_vars = *(u8 **)(owner + 0x68);
     moby_transform_joint_to_world(*(u32 *)(owner_vars + 0x278), 0, follow_pos);
-    offset[0] = math_fast_sin_or_cos_a(*(f32 *)(self + 0xF8)) * 0.1f;
-    offset[1] = math_fast_sin_or_cos_b(*(f32 *)(self + 0xF8)) * 0.1f;
+    offset[0] = FastCos(*(f32 *)(self + 0xF8)) * 0.1f;
+    offset[1] = FastSin(*(f32 *)(self + 0xF8)) * 0.1f;
     offset[2] = 0.0f;
     FastVecAdd(follow_pos, follow_pos, offset);
     follow_pos[2] = follow_pos[2] - 0.05f;

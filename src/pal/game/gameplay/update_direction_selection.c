@@ -4,7 +4,7 @@
 extern char g_pad_state[];
 extern float g_list_menu_input_threshold __attribute__((sda));
 extern float square_root(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 #define RANGES (*(float (**)[2])(object + 0x144))
 
 /* Picks the selected direction from the stick angle (or the d-pad when the stick is idle), with a short delay between changes, and returns it. (PAL) */
@@ -26,7 +26,7 @@ int UpdateDirectionSelection_pal(char *object)
             x /= magnitude;
             y /= magnitude;
         }
-        angle = mat_fast_helper_a(x, y);
+        angle = fast_arc_tan(x, y);
         i = 0;
         if (*(int *)(object + 0x150) == 0)
             *(int *)(object + 0x14C) = -1;

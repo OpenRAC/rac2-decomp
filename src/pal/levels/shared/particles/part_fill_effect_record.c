@@ -13,7 +13,7 @@ extern u8 *g_moby_array __attribute__((sda));
 extern u8 *g_moby_array_end __attribute__((sda));
 extern u8 *g_moby_array __attribute__((sda));
 extern u32 g_moby_l08_group_lists[];
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 vec_length_xy(void *);
 extern u8 *g_hero_moby;
 

@@ -25,7 +25,7 @@ extern int g_frame_l00_counter MACRO_ADDR;
 extern void ref_L00_002C2DE8_00(void);
 extern int hero_test_reach_blend(float *, float, float);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_is_in_special_class_range(void *);
 extern void hero_build_relative_point(float *, float, float, int, float);
 extern int CollLine(void *, void *, int, void *, int);
@@ -44,7 +44,7 @@ void hero_probe_ground_and_ledge(void)
         g_hero_state.first_flag = 0;
         g_hero_state.second_flag = 0;
         if (hero_test_reach_blend(&g_hero_state.height, 0.7f, 4.0f)) {
-            g_hero_state.angle = mat_fast_helper_a(g_collision_result.direction[2], vec_length_xy(g_collision_result.direction));
+            g_hero_state.angle = fast_arc_tan(g_collision_result.direction[2], vec_length_xy(g_collision_result.direction));
             if (g_collision_result.object) {
                 g_hero_state.second_flag = 1;
                 if (moby_is_in_special_class_range(g_collision_result.object)) g_hero_state.first_flag = 1;

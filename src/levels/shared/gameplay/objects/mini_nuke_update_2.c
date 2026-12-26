@@ -28,7 +28,7 @@ extern int g_nuke_pressed_flag;
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
 extern char *moby_get_private_value_0(unsigned char *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern unsigned char *SelectBestTargetInCone(void *, void *, void *, float, float, int, int, int, float, float, float, int, AimQueryConfig *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, int, float, float, float, float);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, void *, int, int, float);
@@ -40,7 +40,7 @@ extern int PlayMobySound(int, int, char *);
 extern char *mini_nuke_projectile_spawn(int, char *, char *);
 extern int get_ammo(int);
 extern void actuator_end_looping_waves(int);
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_float_timer(void *);
 extern void moby_apply_active_effect(void *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 
@@ -64,7 +64,7 @@ void mini_l04_nuke_update(unsigned char *moby) {
     }
     allowed = 1;
     if (H->i[0x2294 / 4] == 0x1D || H->i[0x2294 / 4] == 1) {
-        if (math_fast_float_d(&H->i[0x2534 / 4]) == 0)
+        if (fast_dec_word_timer(&H->i[0x2534 / 4]) == 0)
             allowed = 0;
     } else {
         H->i[0x2534 / 4] = 0x28;
@@ -111,6 +111,6 @@ void mini_l04_nuke_update(unsigned char *moby) {
             }
         }
     }
-    vec_fast_helper_b(vars + 0x20);
+    fast_dec_float_timer(vars + 0x20);
     gfx_add_draw_callback_third(moby_apply_active_effect, moby);
 }

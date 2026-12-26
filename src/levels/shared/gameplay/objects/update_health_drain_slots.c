@@ -17,9 +17,9 @@ extern void FastVecScale(void *, void *, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern void QueueMobyImpact(void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void part_copy_color_to_linked_record(void *);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern int FastTweenColor(int, int, float);
 extern void set_moby_color(void *, int, int, int);
 extern void ref_L00_003F87B0_00(void (*)(char *), char *);
@@ -69,14 +69,14 @@ void UpdateHealthDrainSlots(char *object)
             } else {
                 remove = 1;
             }
-            if (math_fast_float_d(record) != 0)
+            if (fast_dec_word_timer(record) != 0)
                 remove = 1;
             if (remove) {
                 part_copy_color_to_linked_record(record);
                 record->object = 0;
             } else if (record->hold == 0) {
                 int color = FastTweenColor(record->first, record->second,
-                                          (math_fast_sin_or_cos_a(record->phase) + 1.0f) * 0.5f);
+                                          (FastCos(record->phase) + 1.0f) * 0.5f);
 
                 set_moby_color(record->object, color & 255, (color >> 8) & 255, (color >> 16) & 255);
             } else {

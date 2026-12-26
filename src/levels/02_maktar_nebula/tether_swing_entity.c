@@ -17,7 +17,7 @@ extern float g_tether_swing_tilts[2];
 
 extern float g_tether_swing_velocity_limit __attribute__((sda));
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 extern float FastDiffRots(float, float);
 
@@ -58,7 +58,7 @@ int tether_swing_entity(char *actor) {
     heading = *(float *)(actor + 0xF8);
     hero = g_hero_state;
     if (FastDiffRots(*(float *)(actor + 0xF8),
-                      mat_fast_helper_a(*(float *)(hero + 0x80) - *(float *)(actor + 0x10),
+                      fast_arc_tan(*(float *)(hero + 0x80) - *(float *)(actor + 0x10),
                                     *(float *)(hero + 0x84) - *(float *)(actor + 0x14))) < 1.5707964f)
         heading = FastAddRotations(heading, 3.1415927f);
     point = state + 0x10;

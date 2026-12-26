@@ -87,12 +87,12 @@ void museum_explosion_tweak_update_pal(char *obj) {
 extern char *CreateMoby(int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecCross(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern void EmitMuseumExplosionParticles_pal(void *, void *);
 extern struct Player153 {
     char pad[0x140];
@@ -127,7 +127,7 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
         *(float *)(obj + 0x1C) = 1.0f;
         FastVecSub(direction, g_camera_l30_state.position, obj + 0x10);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(obj + 0x10, normal, 1);
+        gravity_get_up_direction(obj + 0x10, normal, 1);
         qcopy(obj + 0xC0, direction);
         FastVecCross(obj + 0xD0, obj + 0xC0, normal);
         vec_scale_to_length(obj + 0xD0, obj + 0xD0, 1.0f);
@@ -148,7 +148,7 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
         state->scale = scale;
         qcopy(sphere, obj + 0x10);
         sphere[3] = scale * 3.0f;
-        if (math_fast_helper_a(sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->duration = 8;
             state->strength = 0.125f;
             if (fast_vec_dist(pos, g_camera_l30_state.position) < 48.0f && shake) {
@@ -159,7 +159,7 @@ char *museum_explosion_spawn_pal(void *pos, float scale, int shake, int a2, int 
             if (state->sound) {
                 FastVecSub(toward_player, obj + 0x10, g_camera_l30_state.position);
                 vec_scale_to_length(toward_player, toward_player, 1.0f);
-                if (1.5707963705062866f - math_fast_angle_helper(FastVecDot(toward_player, g_camera_l30_state.forward)) < 0.45378565788269043f)
+                if (1.5707963705062866f - FastArcSin(FastVecDot(toward_player, g_camera_l30_state.forward)) < 0.45378565788269043f)
                     state->sound = 1;
                 else
                     state->sound = 0;

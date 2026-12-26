@@ -14,7 +14,7 @@ extern s32 D_L12_001B1E00_gp SDATA(D_L12_001B1E00);
 extern s32 D_L12_001B1E08_gp SDATA(D_L12_001B1E08);
 extern s32 D_L12_001B1E10_gp SDATA(D_L12_001B1E10);
 extern s32 g_pulse_color_a0, g_pulse_color_a1, g_pulse_color_b0, g_pulse_color_b1, g_pulse_color_c0, g_pulse_color_c1;
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 /* Typed interleaving preserves the three GPR and three FP inputs. */
 extern void pushable_moby_update(void *, void *, f32, f32, f32, s32);
 extern f32 vec_distance_xy(void *, void *), FastVecLength(void *), IntToFloat(s32);
@@ -34,7 +34,7 @@ void UpdateTodanoPathMover(u8 *self) {
     if (g_object_flags.flags[(s16)flag] ||
         ((saved_bits = g_moby_nibble_table[((s16)flag >> 1) + (g_current_map_index << 10)]),
          (flag & 1) ? ((saved_bits >> 4) & 7) : (saved_bits & 7))) {
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
     qcopy(oldpos, self + 0x10);

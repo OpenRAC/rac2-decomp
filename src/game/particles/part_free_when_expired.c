@@ -1,20 +1,21 @@
 /* Update functions of many particle types, and three functions that make particles. */
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "structs/particles/attached_spark_emitter.h"
 #include "structs/particles/burst_effect.h"
 #include "structs/particles/burst_ember.h"
-#include "structs/particles/color_packed.h"
-#include "structs/particles/falling_spark.h"
+#include "structs/particles/cloud.h"
+#include "structs/particles/water_drop.h"
 #include "structs/particles/growing_step_fade.h"
 #include "structs/particles/size_alpha_tween.h"
 #include "structs/particles/size_fade.h"
-#include "structs/particles/smoke_wisp.h"
+#include "structs/particles/bubble.h"
 #include "structs/particles/spark_trail.h"
 #include "structs/particles/splitting_spark.h"
 #include "structs/particles/size_tween.h"
 #include "structs/particles/attached_rotating.h"
-#include "structs/particles/spinning_spark.h"
+#include "structs/particles/splash.h"
 #include "structs/particles/spinning_frame.h"
 #include "structs/particles/delayed_size_alpha.h"
 #include "vector_math.h"
@@ -105,7 +106,7 @@ extern int Fc3cb9262_FUN_00283CF0(float value); /* FloatToInt */
 extern int func_00283D38_3(int from, int to, float amount); /* FastTweenColor */
 extern int func_00283D38_6(int from, int to, float amount); /* FastTweenColor */
 extern int F7cacd225_FUN_00283D38(int from, int to, float amount); /* FastTweenColor */
-extern int moby_forward_two_values_and_amount(int from, int to, float amount); /* FastTweenColor */
+extern int color_tween(int from, int to, float amount); /* FastTweenColor */
 extern void func_00300190_2(void *out, void *position); /* vec_transform_or_copy */
 extern void func_00300190_4(void *out, void *position); /* vec_transform_or_copy */
 extern void Fccb147a4_FUN_00300190(void *out, void *position); /* vec_transform_or_copy */
@@ -117,18 +118,18 @@ extern u8 *r1_D_L00_001B2400[]; /* the pictures of each particle type */
 
 extern int func_001163B0(void); /* rand */
 extern int math_lerp_int_fraction(int from, int to, float amount);
-extern int math_fast_float_d(void *timer); /* FastDecTimer for a 32-bit timer */
+extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
 extern int abs(int value);
 extern void ApproachValue(float *value, float target, float step);
-extern void vec_fast_normalize_helper(void *out, void *vector, float length); /* vec_scale_to_length without z */
-extern void vec_fast_normalize(void *out, void *vector, void *normal); /* bounces the vector off a surface */
+extern void vec_set_length_xy(void *out, void *vector, float length); /* vec_scale_to_length without z */
+extern void reflect_vector(void *out, void *vector, void *normal); /* bounces the vector off a surface */
 /* A direction in 32 bits, and back. */
-extern void vec_pack_direction(void *vector, void *packed);
-extern void vec_decode_byte_color(void *out, void *packed);
+extern void vec_pack_to_word(void *vector, void *packed);
+extern void vec_unpack_from_word(void *out, void *packed);
 extern void lerp_vector(void *out, void *from, void *to, float amount);
 extern void euler_to_matrix(void *matrix, void *angles);
 /* Takes step off the alpha of a colour; true when none is left. */
-extern int moby_decrement_top_byte(void *color, int step);
+extern int color_decrease_alpha(void *color, int step);
 /* A point at a distance along a path. */
 extern void anim_sample_key_track(float distance, float spacing, void *path, int *point, float *along, void *out);
 
@@ -137,7 +138,7 @@ extern int CollLine(void *from, void *to, int what, void *ignored_moby, void *hi
 extern int GetCollHitMaterial(void); /* COLL_WATER or something else */
 /* Finds the mobys in a sphere, into g_nearby_mobys, and hits them when there is a hit; returns their number. */
 extern int coll_process_hit(float radius, void *center, int what, void *ignored_moby, void *hit);
-extern void part_queue_impact_effect(void *moby, int hit_kind, int flags, void *place, void *push,
+extern void moby_queue_hit(void *moby, int hit_kind, int flags, void *place, void *push,
                                      float damage);
 extern void moby_queue_knockback_for_nodes(void *source, void *place, int *mobys, int count, int unk_10, int flags,
                                            int kind, int strength, float damage, float unk_0C, float unk_10f);
@@ -156,7 +157,7 @@ extern Particle *part_spawn_scaled_smoke(void *position, void *velocity, int fla
 extern Particle *part_spawn_smoke(void *position, void *velocity, int flags, void *owner);
 extern Particle *part_spawn_smoke_alt(void *position, void *velocity, int flags, void *owner);
 extern void *part_spawn_puff(void *position, int color, float size, float size_step);
-void *part_spawn_drifting(void *position, float size, void *surface_z, float size_step, int color);
+void *part_spawn_ripple(void *position, float size, void *surface_z, float size_step, int color);
 
 extern int g_game_time[] __attribute__((sda));
 extern char *g_particle_pool_base[] __attribute__((sda));
@@ -167,7 +168,7 @@ extern f32 g_hero_position[]; /* HeroState.position */
 extern f32 g_hero_up_vector[];
 extern f32 g_hero_target_point[];
 extern f32 g_camera_eye_state[];
-extern f32 g_rotation_base_angle[]; /* the yaw of the camera (assumed). KEPT: an array, for the order of a load. */
+extern f32 g_camera_yaw[]; /* the yaw of the camera (assumed). KEPT: an array, for the order of a load. */
 extern f32 g_coll_hit_position[]; /* where CollLine hit */
 extern f32 g_coll_hit_normal[]; /* 8 floats after g_coll_hit_position */
 extern f32 g_collision_hit[]; /* the whole result: the position is at 8 */
@@ -201,7 +202,7 @@ void part_free_when_expired(Particle *particle)
 
 /* Moves a bubble: it grows, rises and sways to the sides of the screen. It fades out at the surface, or now and then
    shortly before it. */
-void part_update_smoke_wisp(Particle *particle)
+void part_update_bubble(Particle *particle)
 {
     Bubble *bubble = (Bubble *)particle->data;
     float step[3];
@@ -238,26 +239,26 @@ void part_update_smoke_wisp(Particle *particle)
     step[0] = bubble->velocity[0];
     step[1] = bubble->velocity[1];
     step[2] = bubble->velocity[2];
-    vec_fast_normalize_helper(step, step, vec_length_xy(step) * 0.97f);
+    vec_set_length_xy(step, step, vec_length_xy(step) * 0.97f);
     FastVecAdd(particle->position, particle->position, step);
     ApproachValue(&step[2], 0.021666666f, 0.0013888889f);
     bubble->velocity[1] = step[1];
     bubble->velocity[0] = step[0];
     bubble->velocity[2] = step[2];
     bubble->angle = FastAddRotations(bubble->angle, bubble->turn_speed);
-    side = FastAddRotations(g_rotation_base_angle[0], 1.5707965f /* 90 degrees */);
-    sway = math_fast_sin_or_cos_b(bubble->angle) * bubble->sway;
-    step[0] = math_fast_sin_or_cos_a(side) * sway;
-    step[1] = math_fast_sin_or_cos_b(side) * sway;
+    side = FastAddRotations(g_camera_yaw[0], 1.5707965f /* 90 degrees */);
+    sway = FastSin(bubble->angle) * bubble->sway;
+    step[0] = FastCos(side) * sway;
+    step[1] = FastSin(side) * sway;
     step[2] = 0.0f;
     FastVecAdd(particle->position, particle->position, step);
 }
 
 /* Moves a falling drop. By its mode it leaves a ring on water or a splat on other ground and is gone; else it fades
    out when its frames are over or it is below its floor. */
-void part_update_falling_spark(Particle *particle)
+void part_update_water_drop(Particle *particle)
 {
-    FallingDrop *drop = (FallingDrop *)particle->data;
+    WaterDrop *drop = (WaterDrop *)particle->data;
     float next[4] __attribute__((aligned(16)));
     int mode = drop->mode;
 
@@ -269,7 +270,7 @@ void part_update_falling_spark(Particle *particle)
             goto move;
         }
         if (GetCollHitMaterial() == COLL_WATER) {
-            part_spawn_drifting(g_coll_hit_position, 0.2f, g_particle_drift_target, 5250.0f, -1);
+            part_spawn_ripple(g_coll_hit_position, 0.2f, g_particle_drift_target, 5250.0f, -1);
         }
         part_kill(particle);
         return;
@@ -279,7 +280,7 @@ void part_update_falling_spark(Particle *particle)
             void *surface_z = g_particle_drift_target;
 
             particle->position[2] = g_hero_state.water_z;
-            part_spawn_drifting(particle->position, 0.2f, surface_z, 5250.0f, -1);
+            part_spawn_ripple(particle->position, 0.2f, surface_z, 5250.0f, -1);
             part_kill(particle);
             return;
         }
@@ -307,7 +308,7 @@ move:
     }
 }
 
-/* PARTICLE_SMOOTHED_DRIFT: Particle.data. */
+/* PARTICLE_CAMERA_GLOW: Particle.data. */
 typedef struct {
     /* 0x00 */ f32 place[4];
     /* 0x10 */ s32 max_color;
@@ -315,7 +316,7 @@ typedef struct {
 } CameraGlow;
 
 /* Keeps a light at its place, a little towards the camera. It gets brighter for half of its life and then darker. */
-void part_update_smoothed_drift(Particle *particle)
+void part_update_camera_glow(Particle *particle)
 {
     CameraGlow *glow = (CameraGlow *)particle->data;
     float to_camera[4];
@@ -430,7 +431,7 @@ void part_update_splitting_spark(Particle *particle)
     }
     if (hit) {
         vec_scale_to_length(off, g_coll_hit_normal, 1.0f);
-        vec_fast_normalize(spark, spark, g_coll_hit_normal);
+        reflect_vector(spark, spark, g_coll_hit_normal);
         func_00282D30_12(spark, spark, 0.02f);
         vec_scale_to_length(off, g_coll_hit_normal, 0.055f);
         FastVecAdd(particle->position, g_coll_hit_normal - 8 /* g_coll_hit_position */, off);
@@ -625,7 +626,7 @@ kill:
 
 /* Updates a cloud: it drifts and slows down, moves along with what the hero stands on, and gets clearer until its time
    is over. */
-void part_update_color_packed(Particle *particle)
+void part_update_cloud(Particle *particle)
 {
     float velocity[4];
     float up[4];
@@ -668,7 +669,7 @@ void part_update_color_packed(Particle *particle)
     particle->size += cloud->size_step;
 }
 
-/* PARTICLE_BOUNDED_FADE: Particle.data. */
+/* PARTICLE_RIPPLE: Particle.data. */
 typedef struct {
     /* 0x00 */ f32 velocity[3];
     /* 0x0C */ u8 unk_0C[4];
@@ -677,9 +678,9 @@ typedef struct {
 } Ripple;
 
 /* Creates a flat ring at a position that drifts slowly in a random direction. Color -1: a faint grey. */
-void *part_spawn_drifting(void *position, float size, void *surface_z, float size_step, int color)
+void *part_spawn_ripple(void *position, float size, void *surface_z, float size_step, int color)
 {
-    Particle *particle = part_alloc(PARTICLE_BOUNDED_FADE);
+    Particle *particle = part_alloc(PARTICLE_RIPPLE);
     Ripple *ripple;
     float angle;
     float speed;
@@ -703,8 +704,8 @@ void *part_spawn_drifting(void *position, float size, void *surface_z, float siz
         particle->size = size * PARTICLE_SIZE_ONE;
         angle = math_random_angle();
         speed = math_random_float_range(0.0015f, 0.0025f);
-        ripple->velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
-        ripple->velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
+        ripple->velocity[0] = FastCos(angle) * speed;
+        ripple->velocity[1] = FastSin(angle) * speed;
         ripple->surface_z = surface_z;
         ripple->size_step = size_step;
         *(int *)&ripple->velocity[2] = 0;
@@ -714,7 +715,7 @@ void *part_spawn_drifting(void *position, float size, void *surface_z, float siz
 
 /* Moves a splash: it grows, spins slower and slower, sticks to a water surface when it is near one, and fades out from
    the end of its timer on. */
-void part_update_spinning_spark(Particle *particle)
+void part_update_splash(Particle *particle)
 {
     SplashMotion *splash = (SplashMotion *)particle->data;
 
@@ -867,7 +868,7 @@ void part_update_size_alpha_tween(Particle *particle)
     }
 }
 
-/* PARTICLE_TRAIL_EMITTER: Particle.data. */
+/* PARTICLE_PATH_FIRE: Particle.data. */
 typedef struct {
     /* 0x00 */ void *path;
     /* 0x04 */ f32 distance; /* along the path */
@@ -878,7 +879,7 @@ typedef struct {
 } PathFire;
 
 /* Moves fire along a path, fades it out in its last 7 frames, and hits the mobys near it. */
-void part_update_trail_emitter(Particle *particle)
+void part_update_path_fire(Particle *particle)
 {
     PathFire *fire = (PathFire *)particle->data;
     TI128 place[2]; /* the first is only written */
@@ -1003,7 +1004,7 @@ void part_update_burst_effect(Particle *particle)
                     FastVecSub(&place, hero_position, particle->position);
                     vec_scale_to_length(&place, &place, 1.0f);
                     place.f[2] = 1.0f;
-                    part_queue_impact_effect(hero->moby, burst->hit_kind, 1, particle->position, &place,
+                    moby_queue_hit(hero->moby, burst->hit_kind, 1, particle->position, &place,
                                              burst->hit_strength);
                 }
             }
@@ -1257,7 +1258,7 @@ void part_update_attached_spark_emitter(Particle *particle)
     Particle *tail;
 
     if (spark->kind == ORBIT_SPARK_TAIL) {
-        if (moby_decrement_top_byte(&particle->color, spark->alpha_step)) {
+        if (color_decrease_alpha(&particle->color, spark->alpha_step)) {
             part_kill(particle);
             return;
         }
@@ -1271,7 +1272,7 @@ void part_update_attached_spark_emitter(Particle *particle)
         return;
     }
     if (FastDecTimer(&particle->timer) ||
-        ((particle->timer < 10) && moby_decrement_top_byte(&particle->color, 16))) {
+        ((particle->timer < 10) && color_decrease_alpha(&particle->color, 16))) {
         part_kill(particle);
         return;
     }
@@ -1289,12 +1290,12 @@ void part_update_attached_spark_emitter(Particle *particle)
     }
     if (spark->kind == ORBIT_SPARK_HEAD) {
         qcopy(particle->position, spark->owner->position);
-        offset[0] = math_fast_sin_or_cos_a(spark->yaw) * 2.25f;
-        offset[1] = math_fast_sin_or_cos_b(spark->yaw) * 2.25f;
+        offset[0] = FastCos(spark->yaw) * 2.25f;
+        offset[1] = FastSin(spark->yaw) * 2.25f;
         offset[2] = offset[0];
         offset[0] = 0;
-        circle[0] = math_fast_sin_or_cos_a(spark->angle) * 0.28f;
-        circle[1] = math_fast_sin_or_cos_b(spark->angle) * 0.28f;
+        circle[0] = FastCos(spark->angle) * 0.28f;
+        circle[1] = FastSin(spark->angle) * 0.28f;
         circle[2] = circle[0];
         circle[0] = 0;
         vec_clear_128(angles);
@@ -1375,7 +1376,7 @@ void part_step_fade_timer(Particle *particle)
 
 /* PARTICLE_ATTRACTED: Particle.data. */
 typedef struct {
-    /* 0x00 */ s32 velocity_start; /* packed (vec_pack_direction) */
+    /* 0x00 */ s32 velocity_start; /* packed (vec_pack_to_word) */
     /* 0x04 */ s32 velocity_end; /* the same */
     /* 0x08 */ s32 color_far; /* its colour depends on how near the hero is */
     /* 0x0C */ s32 color_near;
@@ -1409,7 +1410,7 @@ void part_update_attracted(Particle *particle)
             FastVecAdd(particle->position, particle->position, to_target);
         } else {
             vec_scale_to_length(to_target, to_target, 0.005f);
-            vec_pack_direction(to_target, &motion->velocity_end);
+            vec_pack_to_word(to_target, &motion->velocity_end);
         }
     }
     /* From here on `distance` is how near it is: 1 up to 0.5 units, 0 from 3 units on. */
@@ -1423,7 +1424,7 @@ void part_update_attracted(Particle *particle)
     if (motion->in_time) {
         /* KEPT: retail clears timer 0 of the machine here. */
         T0_COUNT = 0;
-        vec_decode_byte_color(velocity, &motion->velocity_start);
+        vec_unpack_from_word(velocity, &motion->velocity_start);
         FastVecAdd(particle->position, particle->position, velocity);
         distance = func_00283CE0_2(particle->timer) / func_00283CE0_2(motion->in_time);
         particle->color = FastTweenColor(particle->color & PARTICLE_RGB, particle->color, 1.0f - distance);
@@ -1432,8 +1433,8 @@ void part_update_attracted(Particle *particle)
             particle->timer = motion->middle_time;
         }
     } else if (motion->middle_time) {
-        vec_decode_byte_color(start_velocity, &motion->velocity_start);
-        vec_decode_byte_color(end_velocity, &motion->velocity_end);
+        vec_unpack_from_word(start_velocity, &motion->velocity_start);
+        vec_unpack_from_word(end_velocity, &motion->velocity_end);
         lerp_vector(velocity, end_velocity, start_velocity,
                     func_00283CE0_2(particle->timer) / func_00283CE0_2(motion->middle_time));
         FastVecAdd(particle->position, particle->position, velocity);
@@ -1444,7 +1445,7 @@ void part_update_attracted(Particle *particle)
     } else {
         int clear_color;
 
-        vec_decode_byte_color(velocity, &motion->velocity_end);
+        vec_unpack_from_word(velocity, &motion->velocity_end);
         FastVecAdd(particle->position, particle->position, velocity);
         clear_color = particle->color & PARTICLE_RGB;
         particle->color = FastTweenColor(clear_color, particle->color,
@@ -1502,7 +1503,7 @@ void part_update_dragged_falling(Particle *particle)
             particle->size = 15000.0f;
         }
     } else {
-        if (moby_decrement_top_byte(&particle->color, motion->alpha_step)) {
+        if (color_decrease_alpha(&particle->color, motion->alpha_step)) {
             *(int *)&particle->size = 0;
             part_kill(particle);
         }
@@ -1782,7 +1783,7 @@ void part_update_pulsing_2(Particle *particle)
         return;
     }
     left = IntToFloat(pulse->timer) / IntToFloat(pulse->life);
-    wave = math_fast_sin_or_cos_b(left * 6.283186f /* 360 degrees */);
+    wave = FastSin(left * 6.283186f /* 360 degrees */);
     particle->color = (particle->color & PARTICLE_RGB)
                       + (FloatToInt(math_fabs(IntToFloat(pulse->max_alpha) * wave)) << 24);
 }
@@ -1872,7 +1873,7 @@ void part_update_keyframed(Particle *particle)
     duration = func_00283CE0_2(keys->times[motion->index + 1] - keys->times[motion->index]);
     progress = (float)(elapsed - keys->times[motion->index]) / duration;
     particle->color =
-        moby_forward_two_values_and_amount(keys->colors[motion->index], keys->colors[motion->index + 1], progress);
+        color_tween(keys->colors[motion->index], keys->colors[motion->index + 1], progress);
     particle->size = ((float)keys->sizes[motion->index]
                       + progress * (float)(keys->sizes[motion->index + 1] - keys->sizes[motion->index])) * 1000.0f;
     if (FastDecTimer(&particle->timer)) {
@@ -1909,7 +1910,7 @@ void part_update_moby_following_emitter(Particle *particle)
     glow = (FollowingGlow *)particle->data;
     target = glow->target;
     if ((target == 0) || (target->state == MOBY_FREE) || (target->state == MOBY_DELETED)) {
-        if (moby_decrement_top_byte(&particle->color, 4)) {
+        if (color_decrease_alpha(&particle->color, 4)) {
             part_kill(particle);
         }
         return;
@@ -1981,7 +1982,7 @@ void part_update_delayed_size_alpha(Particle *particle)
     int elapsed, alpha;
 
     particle->spin += tween->spin_speed;
-    if (math_fast_float_d(&tween->delay)) {
+    if (fast_dec_word_timer(&tween->delay)) {
         elapsed = tween->life - particle->timer;
         if (elapsed < tween->first_part) {
             progress = (float)elapsed * 0.2f;

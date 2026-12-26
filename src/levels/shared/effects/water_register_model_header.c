@@ -7,7 +7,7 @@ typedef struct { unsigned int unknown; int data_offset, length, extra; } PackedH
 extern int gfx_get_packed_header_block_count(const PackedHeaderCountView *);
 extern void water_select_table_slot(void *, int, int);
 extern void STUB_printf(void *, ...);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern char g_str_water_header_msg[], g_str_water_header_fmt[], g_str_water_header_register[];
 extern char g_str_water_header_count_fmt[], g_str_water_header_register_b[], g_str_water_header_size_fmt[];
 extern void water_set_tag_bits(void *, int);
@@ -27,13 +27,13 @@ int water_register_model_header(char *obj, int *count, int *used, WaterHeaderSlo
     if (!WPTR(obj, 0x98)) {
         STUB_printf(g_str_water_header_msg);
         STUB_printf(g_str_water_header_fmt, WSHORT(obj, 0xB2), WSHORT(obj, 0xAA));
-        math_trap_always();
+        raise_kernel_trap();
     }
     if (*count >= 6) {
         STUB_printf(g_str_water_header_register);
         STUB_printf(g_str_water_header_fmt, WSHORT(obj, 0xB2), WSHORT(obj, 0xAA));
         STUB_printf(g_str_water_header_count_fmt, *count, *used, 0x2000);
-        math_trap_always();
+        raise_kernel_trap();
     }
     i = *count;
     WINT(state, 0x1C) = i;
@@ -43,7 +43,7 @@ int water_register_model_header(char *obj, int *count, int *used, WaterHeaderSlo
         STUB_printf(g_str_water_header_register_b);
         STUB_printf(g_str_water_header_size_fmt, WSHORT(obj, 0xB2), WSHORT(obj, 0xAA), size);
         STUB_printf(g_str_water_header_count_fmt, *count, *used, 0x2000);
-        math_trap_always();
+        raise_kernel_trap();
     }
     slots[i].id = WSHORT(obj, 0xAA);
     slots[i].offsets[0] = *used;

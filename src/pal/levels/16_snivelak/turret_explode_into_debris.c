@@ -18,7 +18,7 @@ extern void vec_random_direction(char *, f32, f32);
 extern char g_turret_debris_vectors[];
 extern f32 FastAddRotations(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
-extern s32 vec_fast_helper_b(char *);
+extern s32 fast_dec_float_timer(char *);
 extern void FastVecSub(char *, char *, char *);
 extern s32 func_00313EE0(s32, s32);
 extern s32 func_00313EA0(s32);

@@ -93,14 +93,14 @@ extern char g_train_draw_callback_a[];
 extern char g_train_draw_callback_first[];
 
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern float fast_vec_dist(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void mat_fast_helper_c(float *, float *);
+extern void invert_rotation_matrix(float *, float *);
 extern float FastAddRotations(float, float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
@@ -108,7 +108,7 @@ extern int FastTweenColor(float, int, int);
 extern void moby_set_state(char *, int, int);
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
-extern void part_queue_impact_effect(void *, void *, int, void *, void *, float);
+extern void moby_queue_hit(void *, void *, int, void *, void *, float);
 extern int IsPointInCuboid(void *, int);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 extern int flag_set_first_pending(char *);
@@ -158,7 +158,7 @@ void train_l18_update(char *moby)
         protopet_start_enter_anim(moby, 0);
     }
     if (vars->hero_hit_timer > 0) {
-        math_fast_float_d(&vars->hero_hit_timer);
+        fast_dec_word_timer(&vars->hero_hit_timer);
         if (vars->hero_hit_timer < 2) {
             hero_record_play_counters();
         }
@@ -180,7 +180,7 @@ void train_l18_update(char *moby)
         }
         if (vars->parent_index != -1) {
             FastVecSub(vars->parent_offset, moby + 0x10, g_moby_l18_table[0][vars->parent_index].pos);
-            mat_fast_helper_c(vm[0], (float *)g_moby_l18_table[0][vars->parent_index].mat);
+            invert_rotation_matrix(vm[0], (float *)g_moby_l18_table[0][vars->parent_index].mat);
             matrix_mul_vec3(vars->parent_offset, vars->parent_offset, vm[0]);
         }
         if (vars->start_cuboid != -1) {
@@ -262,14 +262,14 @@ void train_l18_update(char *moby)
                         vm[1][3] = 5627.9248f;
                         hero_l18_set_move_state(0, 1);
                         hit_strength = (f32)g_player_stats[0] * 30.0f;
-                        part_queue_impact_effect(target, moby, 0x10001, g_hero_state + 0x80, vm[1], hit_strength > 100.0f ? hit_strength : 100.0f);
+                        moby_queue_hit(target, moby, 0x10001, g_hero_state + 0x80, vm[1], hit_strength > 100.0f ? hit_strength : 100.0f);
                         vars->hero_hit_timer = g_train_timer_start;
                         SpawnExplosion(g_hero_state + 0x80, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
                     } else {
                         FastVecScale(vm[1], moby + 0xC0, g_train_push_speed_forward);
                         vm[1][3] = 5627.9248f;
                         vm[1][2] = g_train_push_speed_forward * 4.0f;
-                        part_queue_impact_effect(target, moby, 0x10001, target + 0x10, vm[1], 50.0f);
+                        moby_queue_hit(target, moby, 0x10001, target + 0x10, vm[1], 50.0f);
                     }
                 }
             }

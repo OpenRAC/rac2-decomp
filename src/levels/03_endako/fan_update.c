@@ -280,7 +280,7 @@ typedef struct {
 
 extern L03_22C8Entry *g_path_l03_entry_table[];
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
-extern void moby_mark_spawned(char *a0);
+extern void DeleteMoby(char *a0);
 extern s32  point_in_path_xy(char *a0, void *a1, u32 a2);
 extern void SetCamera5Pose(char *a0, char *a1, s32 a2, s32 a3, s32 a4);
 extern void cam_compute_aim_and_angles(char *a0, f32 *a1, f32 *a2);
@@ -313,7 +313,7 @@ void camera_trigger_area_update(char *moby)
     case 0:
         moby_set_state(moby, 1, -1);
         if (vars->index == -1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         break;
     case 1:

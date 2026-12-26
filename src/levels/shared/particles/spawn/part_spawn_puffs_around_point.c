@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* The moby's own data, as far as this function reads it. */
@@ -25,8 +26,8 @@ void part_spawn_puffs_around_point(Moby *moby, int count)
         start_size = math_random_float_range(0.0f, 1.5f);
         end_size = math_random_float_range(1.5f, 5.5f);
         life = math_random_int_range(100, 160);
-        position[0] = math_fast_sin_or_cos_a(angle) * radius;
-        position[1] = math_fast_sin_or_cos_b(angle) * radius;
+        position[0] = FastCos(angle) * radius;
+        position[1] = FastSin(angle) * radius;
         position[2] = 0.0f;
         FastVecAdd(position, position, vars->puff_center);
         part_l01_spawn_glow(position, 0x30305020, 0x182810, start_size, end_size, life);

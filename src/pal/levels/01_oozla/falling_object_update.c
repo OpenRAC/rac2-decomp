@@ -16,7 +16,7 @@ extern s32 coll_test_point(void *, s32, f32, s32);
 extern void part_l01_spawn_explosion_particles_pal(void *, void *);
 extern int coll_cast_object_line(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void vec_scale_to_length(void *, void *, f32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void part_queue_ground_shadow(void *, f32);
 
 /* Updates a falling object. It drifts down while spinning and casts a shadow, then bursts into particles when it hits the ground or the water (PAL: 50 Hz rates). */
@@ -42,12 +42,12 @@ void falling_l01_object_update_pal(u8 *moby) {
         FastVecAdd(moby + 0x10, moby + 0x10, state);
         FastVecAdd(bottom, bottom, state);
         coll_cast_object_line(g_hero_state.collision, moby + 0x10, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     } else {
         *(f32 *)(state + 8) -= g_falling_object_spin_rate * 0.00040000002f;
         if (*(f32 *)(moby + 0x10) < 2.0f || *(f32 *)(moby + 0x10) > 1021.0f ||
             *(f32 *)(moby + 0x14) < 2.0f || *(f32 *)(moby + 0x14) > 1021.0f ||
-            *(f32 *)(moby + 0x18) < 2.0f || *(f32 *)(moby + 0x18) > 1021.0f) { moby_mark_spawned(moby); return; }
+            *(f32 *)(moby + 0x18) < 2.0f || *(f32 *)(moby + 0x18) > 1021.0f) { DeleteMoby(moby); return; }
         part_queue_ground_shadow(moby, *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24));
     }
 }

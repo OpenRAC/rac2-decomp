@@ -4,7 +4,7 @@
 typedef int MovingEffectWord128 __attribute__((mode(TI)));
 typedef union { MovingEffectWord128 word; float values[4]; } MovingEffectVector;
 extern int save_is_record_value(int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_transform_or_copy(void *, void *);
 extern void vaporizer_update_passes(char *);
 extern void FastVecAdd(void *, void *, void *);
@@ -13,7 +13,7 @@ extern void lerp_vector(void *, void *, void *, float);
 extern void vaporizer_add_chain_joint(char *, void *);
 extern void vaporizer_bolt_spawn_spark(char *, void *);
 extern int vaporizer_bolt_test_hit(char *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* Updates a Vaporizer bolt moby (class 3319). It moves each frame, leaves a trail and sparks
    behind it, and ends when it hits something, leaves the map, or runs out of time. */
@@ -23,7 +23,7 @@ void vaporizer_bolt_update(unsigned char *object) {
     int i;
     float *position;
     if (!save_is_record_value(MOBY_CLASS_VAPORIZER, *(short *)(state + 0x1A))) {
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     switch ((unsigned char)object[0x20]) {
@@ -62,7 +62,7 @@ void vaporizer_bolt_update(unsigned char *object) {
             if (*(float *)(object + 0x18) > hi) *(float *)(object + 0x18) = hi;
         }
         object[0x20] = 2;
-    } else if (vaporizer_bolt_test_hit(object, &previous) || math_fast_float_d(state + 0x10)) {
+    } else if (vaporizer_bolt_test_hit(object, &previous) || fast_dec_word_timer(state + 0x10)) {
         object[0x20] = 2;
     } else {
         vaporizer_update_passes(object);

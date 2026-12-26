@@ -22,7 +22,7 @@ typedef struct {
 extern float IntToFloat(int value);
 extern unsigned int FastTweenColor(int from, int to, float amount);
 extern u64 GetEffectTextureDescriptor(int texture);
-extern void mat_from_rotation(void *rotation, void *out);
+extern void quaternion_to_matrix(void *rotation, void *out);
 extern void transform_vector(void *out, void *vector, void *matrix);
 extern void draw_world_quad(void *quad, int matrix, int unk_mode);
 extern int g_trail_texture_id __attribute__((sda));
@@ -67,7 +67,7 @@ void part_draw_trail_ribbon(Vector *points, int point_count, Vector *positions, 
         }
     }
     pose_index = newest;
-    mat_from_rotation(&rotations[pose_index], pose);
+    quaternion_to_matrix(&rotations[pose_index], pose);
     translation->bits = positions[pose_index].bits;
     matrix[3].f[3] = 1.0f;
     for (k = 0; k < point_count; k++) {
@@ -77,7 +77,7 @@ void part_draw_trail_ribbon(Vector *points, int point_count, Vector *positions, 
         unsigned int step_color;
 
         pose_index = (pose_index + step_count - 1) % step_count;
-        mat_from_rotation(&rotations[pose_index], pose);
+        quaternion_to_matrix(&rotations[pose_index], pose);
         translation->bits = positions[pose_index].bits;
         matrix[3].f[3] = 1.0f;
         step_color = FastTweenColor(first_color, last_color, amount);

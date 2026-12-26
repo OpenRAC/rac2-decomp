@@ -7,16 +7,16 @@ typedef union { Quadword whole; float f[4] __attribute__((aligned(16))); } Vecto
 typedef struct { unsigned char prefix[0x18]; char *object; int polygon; Vector point, offset, normal; } CollisionView;
 extern unsigned char g_collision_l06_result[];
 #define COLLISION (*(CollisionView *)D_L06_001BFC80)
-extern int vec_fast_helper_a(unsigned char *);
+extern int fast_dec_byte_timer(unsigned char *);
 extern int FastDecTimer(unsigned char *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern float vec_length_xy(void *);
 extern float FastVecLength(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_test_point(void *, int, void *, float);
 extern int GetCollHitMaterial(void);
@@ -40,7 +40,7 @@ void flock_second_member_update(char *object)
     int i;
     float distance;
     *(unsigned int *)(object + 0x78) = 0x80808080;
-    vec_fast_helper_a((unsigned char *)state + 0x1b);
+    fast_dec_byte_timer((unsigned char *)state + 0x1b);
     qcopy(&work.old_position, object + 0x10);
     switch (*(unsigned char *)(object + 0x20)) {
     case 0:
@@ -55,16 +55,16 @@ void flock_second_member_update(char *object)
             vec_scale_to_length(&work.probe, &work.probe, 0.215f);
             FastVecAdd(object + 0x10, object + 0x10, &work.probe);
             if (COLLISION.polygon >= 0) {
-                vec_fast_normalize(state, state, &COLLISION.normal);
-                if (mat_fast_helper_a(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
+                reflect_vector(state, state, &COLLISION.normal);
+                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
                     FastVecScale(state, state, 0.5f);
                     if (FastVecLength(state) < 0.025f)
                         *(unsigned char *)(object + 0x20) = 1;
                 }
             } else {
                 if (*(short *)(COLLISION.object + 0xaa) != 0xb66 /* moby class 2918 */) {
-                    vec_fast_normalize(state, state, &COLLISION.normal);
-                    if (mat_fast_helper_a(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
+                    reflect_vector(state, state, &COLLISION.normal);
+                    if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
                         FastVecScale(state, state, 1.2f);
                 } else {
                     state->velocity.f[2] *= math_random_float_range(0.9f, 1.1f);
@@ -80,15 +80,15 @@ void flock_second_member_update(char *object)
             vec_scale_to_length(&work.probe, &work.probe, 0.015f);
             FastVecAdd((object + 0x10), &COLLISION.offset, &work.probe);
             if (COLLISION.object == 0) {
-                vec_fast_normalize(state, state, &COLLISION.normal);
-                if (mat_fast_helper_a(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
+                reflect_vector(state, state, &COLLISION.normal);
+                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1) {
                     FastVecScale(state, state, 0.5f);
                     if (FastVecLength(state) < 0.025f)
                         *(unsigned char *)(object + 0x20) = 1;
                 }
             } else if (*(short *)(COLLISION.object + 0xaa) != 0xb66 /* moby class 2918 */) {
-                vec_fast_normalize(state, state, &COLLISION.normal);
-                if (mat_fast_helper_a(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
+                reflect_vector(state, state, &COLLISION.normal);
+                if (fast_arc_tan(COLLISION.normal.f[2], vec_length_xy(&COLLISION.normal)) < 0.69813179969787597656f && GetCollHitMaterial() == -1)
                     FastVecScale(state, state, 1.2f);
             } else {
                 state->velocity.f[2] *= math_random_float_range(0.9f, 1.1f);

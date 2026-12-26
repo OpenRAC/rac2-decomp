@@ -22,9 +22,9 @@ extern void gfx_draw_two_layer_glow_sprite(void *, void *, float, int, int, int)
 extern void moby_set_controller_speed_limits(u8 *, float, float, float, float);
 extern void anim_start_blended(void *, int, int, int);
 extern float math_random_float_range(float, float);
-extern float mat_fast_helper_a(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float fast_arc_tan(float, float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void func_31E6A0(void *, int, int);
 extern char g_sound_l02_record_table[];
 extern void func_41F230(void *, int, int, int, int, int, int, int, int, int,
@@ -61,7 +61,7 @@ extern void moby_transform_joint_to_world(void *, int, void *);
 extern void moby_transform_joint_point(void *, int, void *);
 extern void vec_clear_128(void *);
 extern void transform_vector(void *, void *, void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object(void *, void *, int);
 extern char g_camera_l02_position[];
 extern void flamethrower_robot_knock_out(u8 *);
@@ -130,7 +130,7 @@ void flamethrower_robot_update_common(u8 *moby) {
     transform_vector(glowPoint, glowPoint, matrix);
     FastVecAdd(glowPoint, glowPoint, matrix + 12);
     if (moby[0x31] != 0 && moby[0x20] >= 3) {
-        hitRecord = part_find_owned_effect_slot(moby, 0x10000, 1);
+        hitRecord = moby_get_hit(moby, 0x10000, 1);
         if (hitRecord != 0) {
             hitOwner = *(u8 **)(hitRecord + 0x20);
             if (hitOwner != 0 && moby[0x31] == 0) {
@@ -368,7 +368,7 @@ extern s32 req_launch_queued(u8 *);
 extern int game_is_either_mode_two(void);
 extern void moby_mark_flag_and_append_to_list(int);
 extern void snd_play_indexed(int);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 
 /* Steps the actor by its kind byte (+0x20). Kind 0 hands it to func_0029F338 when it holds no
    record at +0x68 and calls func_002A7750 with 1 otherwise. Kind 1 waits for D_001A7BCB and the
@@ -383,7 +383,7 @@ void message_sequence_update(u8 *moby) {
     switch (moby[0x20]) {
     case 0:
         if (state == 0)
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         else
             moby_set_state(moby, 1, -1);
         break;
@@ -421,7 +421,7 @@ extern float ApproachValue(float *, float, float);
 extern float vec_distance_xy(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern float FastAddRotations(float, float);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int PlayMobySound(int, int, void *);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void part_throw_front_sparks(u8 *);
@@ -450,7 +450,7 @@ void beam_emitter_update(u8 *moby) {
     switch (moby[0x20]) {
     case 0:
         if (g_moby_group_flags[moby[0xB0] + g_current_map_index * 16] & 0x80) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * 2.0f;
@@ -479,7 +479,7 @@ void beam_emitter_update(u8 *moby) {
             ApproachValue((float *)(vars + 0xC), 1.0f, 0.016666668f);
         if (*(float *)(vars + 0xC) != 0.0f)
             gfx_add_draw_callback_first((void *)DrawWavyBeamToTarget, moby);
-        hitRecord = part_find_owned_effect_slot(moby, 0x10000, 0);
+        hitRecord = moby_get_hit(moby, 0x10000, 0);
         if (hitRecord != 0) {
             hitOwner = *(u8 **)(hitRecord + 0x20);
             if (hitOwner != 0 && *(s16 *)(hitOwner + 0xAA) == 0x9C8 /* moby class 2504 */ &&
@@ -505,7 +505,7 @@ void beam_emitter_update(u8 *moby) {
     }
     *(float *)(vars + 4) = FastAddRotations(*(float *)(vars + 4), 0.05817765f);
     *(float *)(vars + 0x14) = FastAddRotations(*(float *)(vars + 0x14), -0.10471977f);
-    *(float *)(moby + 0x18) = math_fast_sin_or_cos_b(*(float *)(vars + 4)) * 0.5f + *(float *)(vars + 8);
+    *(float *)(moby + 0x18) = FastSin(*(float *)(vars + 4)) * 0.5f + *(float *)(vars + 8);
     value = *(float *)(vars + 0x10) + -0.06666667f;
     *(float *)(vars + 0x10) = value;
     if (value > 1.0f)
@@ -659,7 +659,7 @@ void spark_pod_update(u8 *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) != 0 && *(s32 *)state == 0) {
+        if (moby_get_hit(moby, 0x4010000, 0) != 0 && *(s32 *)state == 0) {
             g_hovering_object_count = g_hovering_object_count - 1;
             moby_set_state(moby, 2, -1);
         }
@@ -684,7 +684,7 @@ void spark_pod_update(u8 *moby) {
         matrix_mul_vec3(flashStep, flashStep, moby + 0xC0);
         SpawnTintedEffects(moby,flashPoint,4,1,flashStep,0x50404040,0,0.25f,5.0f,0.5f,1.0f);
         part_throw_spark_fan(moby, 0.016666668f, 0.23333335f);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }
@@ -853,10 +853,10 @@ void breakable_l02_update(u8 *moby) {
                 break;
             }
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     case 1:
-        hitRecord = part_find_owned_effect_slot(moby, 0x10000, 0);
+        hitRecord = moby_get_hit(moby, 0x10000, 0);
         if (hitRecord != 0 && (hitOwner = *(u8 **)(hitRecord + 0x20)) != 0 && *(s16 *)(hitOwner + 0xAA) == 0x9C8 /* moby class 2504 */) {
             breakEffect = CreateMoby(0xE43 /* moby class 3651 */);
             if (breakEffect != 0)
@@ -871,7 +871,7 @@ void breakable_l02_update(u8 *moby) {
                 if ((g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] & 7) != 7)
                     g_moby_nibble_table[((s16)id2 >> 1) + (g_current_map_index << 10)] += 1;
             }
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             moby[0xA8] = 0xFF;
         }

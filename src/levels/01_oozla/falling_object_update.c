@@ -15,7 +15,7 @@ extern s32 coll_test_point(void *, s32, f32, s32);
 extern void part_l01_spawn_explosion_particles(void *, void *);
 extern int coll_cast_object_line(s32, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void vec_scale_to_length(void *, void *, f32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void part_queue_ground_shadow(void *, f32);
 /* Moves a falling object each frame and removes it when it lands or leaves the level. */
 void falling_l01_object_update(u8 *obj) {
@@ -40,12 +40,12 @@ void falling_l01_object_update(u8 *obj) {
         FastVecAdd(obj + 0x10, obj + 0x10, state);
         FastVecAdd(bottom, bottom, state);
         coll_cast_object_line(g_hero_state.collision, obj + 0x10, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
     } else {
         *(f32 *)(state + 8) -= g_falling_object_spin_rate * 0.00027777778450399637f;
         if (*(f32 *)(obj + 0x10) < 2.0f || *(f32 *)(obj + 0x10) > 1021.0f ||
             *(f32 *)(obj + 0x14) < 2.0f || *(f32 *)(obj + 0x14) > 1021.0f ||
-            *(f32 *)(obj + 0x18) < 2.0f || *(f32 *)(obj + 0x18) > 1021.0f) { moby_mark_spawned(obj); return; }
+            *(f32 *)(obj + 0x18) < 2.0f || *(f32 *)(obj + 0x18) > 1021.0f) { DeleteMoby(obj); return; }
         part_queue_ground_shadow(obj, *(f32 *)(obj + 0x2C) / *(f32 *)(*(u8 **)(obj + 0x24) + 0x24));
     }
 }

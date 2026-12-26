@@ -9,11 +9,11 @@ extern int g_tutorial_points;
 
 extern void BuildObjectAttachmentTransforms(char *, void *, int, int, int, int, int, int);
 
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 extern void euler_rotation_basis(void *, void *);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern void math_update_wrapped_angle_offset(char *, void *, void *, float, float, float);
 
@@ -67,7 +67,7 @@ void rotating_parts_update_us2(char *moby)
         }
         BuildObjectAttachmentTransforms(moby, vars->entries, 0x4F, *((int *)&vars->id + 1), *(int *)&vars->id, vars->flags, 7, 0);
         if (!vars->present) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
         if (!vars->mode) {
@@ -78,7 +78,7 @@ void rotating_parts_update_us2(char *moby)
         vars->start_z = *(float *)(moby + 0x18);
         if (vars->first_angle != 0.0f)
             vars->first_angle *= 0.01745329424738884f;
-        vars->first_velocity = math_fast_sin_or_cos_b(vars->first_angle) * vars->first_speed;
+        vars->first_velocity = FastSin(vars->first_angle) * vars->first_speed;
         moby[0x20] = 1;
         break;
     case 1:

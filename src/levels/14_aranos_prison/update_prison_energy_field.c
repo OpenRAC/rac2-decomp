@@ -38,7 +38,7 @@ extern void get_moby_color(void *, int *, int *, int *);
 extern void set_moby_color(void *, int, int, int);
 extern void moby_set_state(void *, int, int);
 extern int flag_set_first_pending(void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FastTweenColor(int, int, float);
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern int hero_is_current_selected_id(void *);
@@ -100,10 +100,10 @@ void UpdatePrisonEnergyField(FieldMob *self) {
             field->timer = field->closeTime;
             field->requested = 0;
         }
-        if (math_fast_float_d(&field->timer)) {
+        if (fast_dec_word_timer(&field->timer)) {
             moby_set_state(self, 1, -1);
         }
-        if (math_fast_float_d(&field->emitTimer)) {
+        if (fast_dec_word_timer(&field->emitTimer)) {
             part_l14_spawn_flash(self);
             field->emitTimer = g_emitter_emit_timer;
         }
@@ -133,10 +133,10 @@ void UpdatePrisonEnergyField(FieldMob *self) {
             field->emitTimer = g_emitter_emit_timer;
             field->timer = field->openTime;
         }
-        if (math_fast_float_d(&field->timer)) {
+        if (fast_dec_word_timer(&field->timer)) {
             moby_set_state(self, 3, -1);
         }
-        if (math_fast_float_d(&field->emitTimer)) {
+        if (fast_dec_word_timer(&field->emitTimer)) {
             part_l14_spawn_flash(self);
             field->emitTimer = g_emitter_emit_timer;
         }
@@ -168,7 +168,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         if (field->proximity && self->position[2] > g_hero_height_limit) {
             field->timer = field->activeTime;
         }
-        if (math_fast_float_d(&field->timer)) {
+        if (fast_dec_word_timer(&field->timer)) {
             moby_set_state(self, 4, -1);
         }
         break;

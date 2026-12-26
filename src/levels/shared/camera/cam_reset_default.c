@@ -13,7 +13,7 @@ typedef struct {
     char pad292[0x172];
     int flags;
 } CameraState;
-extern CameraState g_scalar_transition_state;
+extern CameraState g_camera_l00_state;
 extern char g_cam_default_params[];
 extern float g_hero_position[3];
 extern char *moby_find_record_by_handle_id(int);
@@ -28,7 +28,7 @@ extern void cam_l00_init_blend_values(void);
    blend values are set up. */
 void cam_reset_default(void)
 {
-    CameraState *camera = &g_scalar_transition_state;
+    CameraState *camera = &g_camera_l00_state;
     if (camera->active) {
         *(short *)(camera->active+0x8e)=0;
         camera->active[0x7d]=0;

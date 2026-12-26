@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern int math_random_int_below(int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void moby_set_state(char *, int, int);
 extern float g_effect_fade_value_b;
 extern char g_cam_follow_matrix[];
@@ -31,7 +31,7 @@ void glow_fade_update(char *obj)
     case 1:
         cam_moby_update(obj);
         if (*(u8 *)(obj + 0x23) < 2) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         *(u8 *)(obj + 0x23) -= 2;

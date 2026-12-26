@@ -1,17 +1,17 @@
 #include "include_asm.h"
 #include "common.h"
-extern void *part_find_owned_effect_slot(void *a0, s32 a1, s32 a2);
+extern void *moby_get_hit(void *a0, s32 a1, s32 a2);
 extern s32 math_random_int_below(s32 a0);
 extern s32 snd_play_from_class_bank(s32 a0, s32 a1, char *a2, s32 a3);
 extern void part_spawn_explosion_with_sparks(u8 *a0, void *a1, s32 a2, f32 f12, f32 f13);
 extern s32 PlayMobySound(s32 a0, s32 a1, char *a2);
 extern void part_spawn_masked_debris(char *a0, s32 a1, f32 *a2, u8 a3, f32 f12, f32 f13, f32 f14,
                         f32 f15);
-extern void moby_mark_spawned(char *a0);
+extern void DeleteMoby(char *a0);
 
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
-extern void part_spawn_spark_puff(void *);
+extern void part_spawn_random_bubble(void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
@@ -27,24 +27,24 @@ extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
 extern void vec_add_object_direction_scaled(void *, void *, float);
 extern void part_emit_sparkle(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern int GetCollHitMaterial(void);
 extern void RippleDisturb(int, int, int, float, float, float, float);
 extern void vec_clear_128(void *);
 extern char *moby_spawn_scaled_effect(void *, float);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int math_random_int_range(int, int);
 extern int math_random_int_below(int);
-extern void *part_spawn_spark_2(void *, void *, int, int);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void *part_spawn_water_drop(void *, void *, int, int);
+extern void reflect_vector(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion(void *, void *, void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecCross(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern struct { char pad[0x18]; char *target; } g_collision_l22_result;
@@ -120,7 +120,7 @@ void projectile_l22_update_bouncing(unsigned char *moby) {
     work.packet.material =
         ((Material *)((u32)g_weapon_l22_table + g_item_slot_to_record[12] * sizeof(Material)))->material;
     qcopy(&work.packet.vector, vars);
-    vec_fast_normalize_helper(&work.packet.vector, &work.packet.vector, 1.0f);
+    vec_set_length_xy(&work.packet.vector, &work.packet.vector, 1.0f);
     work.packet.vector.f[2] = 1.0f;
     work.packet.vector.f[3] = 5627.925f;
     work.packet.kind = 2;
@@ -147,11 +147,11 @@ void projectile_l22_update_bouncing(unsigned char *moby) {
                 --spark_count;
                 angle = math_random_angle();
                 speed = math_random_float_range(0.0f, 0.050000004f);
-                work.spread.f[0] = math_fast_sin_or_cos_a(angle) * speed;
-                work.spread.f[1] = math_fast_sin_or_cos_b(angle) * speed;
+                work.spread.f[0] = FastCos(angle) * speed;
+                work.spread.f[1] = FastSin(angle) * speed;
                 work.spread.f[2] = math_random_float_range(0.050000004f, 0.10833334f);
                 spark_life = math_random_int_range(90, 120);
-                part_spawn_spark_2(&work.position, spread, math_random_int_below(2), spark_life);
+                part_spawn_water_drop(&work.position, spread, math_random_int_below(2), spark_life);
             } while (spark_count >= 0);
         } else {
             /* The hit branch re-reads the collision record through its own pointer and has its
@@ -170,7 +170,7 @@ void projectile_l22_update_bouncing(unsigned char *moby) {
                     goto finish;
                 moby[0xBC] = 1;
                 qcopy(moby + 0x10, &reread->point);
-                vec_fast_normalize(&work.velocity, vars, &reread->normal);
+                reflect_vector(&work.velocity, vars, &reread->normal);
                 vec_scale_to_length(&work.velocity, &work.velocity, 0.033333335f);
                 vec_scale_to_length(&work.normal, &reread->normal, 1.0f);
             } else {
@@ -178,12 +178,12 @@ void projectile_l22_update_bouncing(unsigned char *moby) {
                     goto finish;
                 moby[0xBC] = 1;
                 qcopy(moby + 0x10, &collision->point);
-                vec_fast_normalize(&work.velocity, vars, &collision->normal);
+                reflect_vector(&work.velocity, vars, &collision->normal);
                 vec_scale_to_length(&work.velocity, &work.velocity, 0.033333335f);
                 vec_scale_to_length(&work.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (math_fast_float_d(vars + 0x18)) {
+    } else if (fast_dec_word_timer(vars + 0x18)) {
         moby[0xBC] = 1;
         FastVecAdd((char *)&work.velocity, (char *)&work.velocity, vars);
     }
@@ -220,9 +220,9 @@ void projectile_update_motion(char *moby) {
     work.normal.f[2] = 1.0f;
     qcopy(&work.old, position);
     FastVecAdd(position, position, vars);
-    cam_compute_view_direction(position, &work.surface, 0);
+    gravity_get_up_direction(position, &work.surface, 0);
     FastVecScale(&work.surface, &work.surface, 0.0003055556f);
-    part_spawn_spark_puff(moby);
+    part_spawn_random_bubble(moby);
     work.packet.moby = moby;
     work.packet.flags = 0x830000;
     if (*(int *)(vars + 0x18) < 0x122)
@@ -230,7 +230,7 @@ void projectile_update_motion(char *moby) {
     work.packet.enabled = 1;
     work.packet.material = ((Material *)g_weapon_l22_table + g_bouncing_weapon_index)->material;
     qcopy(&work.packet.vector, vars);
-    vec_fast_normalize_helper(&work.packet.vector, &work.packet.vector, 1.0f);
+    vec_set_length_xy(&work.packet.vector, &work.packet.vector, 1.0f);
     work.packet.kind = 2;
     work.packet.vector.f[3] = 5627.925f;
     work.packet.class_id = *(unsigned short *)(moby + 0xAA);
@@ -255,7 +255,7 @@ void projectile_update_motion(char *moby) {
                 void *dest = moby + 0x10;
                 qcopy(dest, source);
             }
-            vec_fast_normalize(&work.velocity, vars, &reread->normal);
+            reflect_vector(&work.velocity, vars, &reread->normal);
             vec_scale_to_length(&work.velocity, &work.velocity, 0.033333335f);
             vec_scale_to_length(&work.normal, &reread->normal, 1.0f);
         } else {
@@ -264,11 +264,11 @@ void projectile_update_motion(char *moby) {
                 goto finish;
             moby[0xBC] = 1;
             qcopy(position, &collision->point);
-            vec_fast_normalize(&work.velocity, vars, &collision->normal);
+            reflect_vector(&work.velocity, vars, &collision->normal);
             vec_scale_to_length(&work.velocity, &work.velocity, 0.033333335f);
             vec_scale_to_length(&work.normal, &collision->normal, 1.0f);
         }
-    } else if (math_fast_float_d(vars + 0x18)) {
+    } else if (fast_dec_word_timer(vars + 0x18)) {
         moby[0xBC] = 1;
         FastVecAdd((char *)&work.velocity, (char *)&work.velocity, vars);
     }
@@ -304,7 +304,7 @@ void text_show_message_clear_flag(s32 moby) {
 void text_show_message_with_sound(s32 moby_addr, s32 unused1, s32 unused2)
 {
     char *moby = (char *)moby_addr;
-    char *target = part_find_owned_effect_slot(moby, -1, 0);
+    char *target = moby_get_hit(moby, -1, 0);
     char offset[0x10];
 
     if (target == 0)
@@ -314,7 +314,7 @@ void text_show_message_with_sound(s32 moby_addr, s32 unused1, s32 unused2)
     PlayMobySound(0, 0, moby);
     func_2F3D60(offset, target + 0x10, 0.25f);
     part_spawn_masked_debris(moby, 3, (f32 *)offset, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }
 
 
@@ -393,7 +393,7 @@ typedef struct {
     float p1[4];
     float p2[4];
 } TrailMoby;
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern TrailMoby *CreateMoby(int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
@@ -406,7 +406,7 @@ TrailMoby *part_spawn_trail_effect(float *pos, float *vel, float *scale)
     TrailMoby *moby;
     TrailVars *vars;
 
-    cam_compute_view_direction(pos, ref, 1);
+    gravity_get_up_direction(pos, ref, 1);
     moby = CreateMoby(0xF5D /* moby class 3933 */);
     if (moby != 0) {
         vars = moby->vars;

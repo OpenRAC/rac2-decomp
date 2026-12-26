@@ -18,7 +18,7 @@ extern u8 g_extras_unlocked_flag;
 extern u32 g_pad_held_flags;
 extern s32 g_selected_mission_index __attribute__((sda));
 extern void snd_stop_voice(s32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern void FadeToBlack(s32);
 extern void level_store_value_pair_us2(s32, void *);
 extern s32 menu_draw_reward_panel_us2(void);
@@ -52,7 +52,7 @@ void hrugis_finish_mission_reward_us2(u8 *obj, s32 kind) {
     tmp = g_mission_reward_state;
     if (tmp == 2)
         return;
-    if (!math_fast_float_d(s + 0x58))
+    if (!fast_dec_word_timer(s + 0x58))
         return;
     if (g_hud_sprite_table_base && !g_reward_active_flag) {
         FadeToBlack(30);
@@ -73,7 +73,7 @@ void hrugis_finish_mission_reward_us2(u8 *obj, s32 kind) {
         MemcardSave(0, -1);
     }
     hero_set_state_value_c(1);
-    if (!math_fast_float_d(s + 0x40)) {
+    if (!fast_dec_word_timer(s + 0x40)) {
         tmp = g_pad_held_flags & 0x40;
         if (tmp) {
             g_reward_active_flag = 0;

@@ -6,7 +6,7 @@ extern u8 *g_moby_l11_table;
 extern u8 g_sound_l11_slot_table[];
 extern void *g_group_id_lists[];
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastCos(f32);
 extern void vec_scale_to_length(void *, void *, f32);
 extern void FastVecAdd(void *, void *, void *);
 extern s32 PlayMobySound(s32, s32, u8 *);
@@ -68,7 +68,7 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
             *(f32 *)(vars+0xC) = 3.1415927410125732f;
             qcopy(self+0x10,vars+0x20);
         } else {
-            vec_scale_to_length(offset,self+0xD0,-(math_fast_sin_or_cos_a(*(f32 *)(vars+0xC))+1.0f)*2.2f);
+            vec_scale_to_length(offset,self+0xD0,-(FastCos(*(f32 *)(vars+0xC))+1.0f)*2.2f);
             FastVecAdd(self+0x10,offset,vars+0x20);
         }
         break;
@@ -115,7 +115,7 @@ void pulsing_platform_trigger_update_pal(u8 *moby) {
 
 extern void trigger_subtitle_in_cuboid_pal(s32, s32, s32, s32, s32);
 extern s32 IsPointInCuboid(void *, s32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern s32 subtitle_request_voice_line_pal(s32, s32);
 extern u16 g_level_id_word NOT_SDA;
 extern u16 g_level_flag_word NOT_SDA;
@@ -145,7 +145,7 @@ void joba_subtitle_triggers_update_pal(u8 *object) {
         g_level_id_word = 0xFFFF;
     }
     if (IsPointInCuboid(g_hero_position, *(s32 *)(state + 0x0)) != 0) {
-        if (math_fast_float_d(state + 0x8) != 0) {
+        if (fast_dec_word_timer(state + 0x8) != 0) {
             if (g_level_flag_word == 0) {
                 subtitle_request_voice_line_pal(0xA00, 0x57);
                 *(s32 *)(state + 0x8) = 0x15E;
@@ -157,7 +157,7 @@ void joba_subtitle_triggers_update_pal(u8 *object) {
     }
     if (g_inventory_have_flags[0xB]) {
         if (g_arena_flag_word == 0) {
-            if (math_fast_float_d(state + 0x10) != 0) {
+            if (fast_dec_word_timer(state + 0x10) != 0) {
                 subtitle_request_voice_line_pal(0xA3D, 0x94);
             }
         }

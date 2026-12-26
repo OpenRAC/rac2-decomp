@@ -1,7 +1,7 @@
 #include "common.h"
 typedef int SpawnQuad __attribute__((mode(TI)));
 extern int GetFirstMobyInGroup(u8 **out, int index, int activate, int reset);
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 extern char *moby_get_private_value_4(u8 *object);
 extern char *moby_get_private_value_0(u8 *object);
 extern void STUB_printf(const char *format, ...);
@@ -70,7 +70,7 @@ u8 *pool_alloc_owned_object(u8 *owner, SpawnQuad *position, float *direction)
         child[0x7f] = 0;
         *(int *)(child + 0xf0) = 0;
         *(int *)(child + 0xf4) = 0;
-        *(float *)(child + 0xf8) = mat_fast_helper_a(direction[0], direction[1]);
+        *(float *)(child + 0xf8) = fast_arc_tan(direction[0], direction[1]);
         head_part = (u8 *)moby_get_private_value_4(child);
         if (head_part != 0)
             *(SpawnQuad *)(head_part + 0x80) = *(SpawnQuad *)direction;

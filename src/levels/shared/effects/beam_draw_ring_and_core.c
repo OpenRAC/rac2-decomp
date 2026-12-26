@@ -13,7 +13,7 @@ extern float g_beam_ring_first_angle_deg __attribute__((sda));
 extern float g_beam_ring_step_angle_deg __attribute__((sda));
 extern float g_beam_ring_quad_length __attribute__((sda));
 extern float g_beam_l00_ring_alpha_scale __attribute__((sda));
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float IntToFloat(int);
@@ -40,7 +40,7 @@ void beam_draw_ring_and_core(char *moby)
     unsigned int color;
     int i;
     qcopy(position, state + 0x10);
-    cam_compute_view_direction((char *)position, (char *)normal, 1);
+    gravity_get_up_direction((char *)position, (char *)normal, 1);
     FastVecSub(view, g_camera_l00_position, position);
     vec_scale_to_length(view, view, 1.0f);
     if (*(short *)(state + 8)) {

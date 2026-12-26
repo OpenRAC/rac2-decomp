@@ -44,8 +44,8 @@ extern void FastVecScale(void *, void *, f32);
 extern void FastVecAdd(void *, void *, void *);
 extern f32 FastVecLength(void *);
 extern f32 IntToFloat(int);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern void cam_set_strength_and_steer(void *, f32, f32);
 extern void cam_set_input_flags(void);
 extern void cam_set_snap_flag(void);
@@ -195,8 +195,8 @@ stop:
             params->timer = 167;
         }
     }
-    dir[0] = math_fast_sin_or_cos_a(((CamDesc *)g_swing_camera_def_table)[cam->descriptor_index].yaw);
-    dir[1] = math_fast_sin_or_cos_b(((CamDesc *)g_swing_camera_def_table)[cam->descriptor_index].yaw);
+    dir[0] = FastCos(((CamDesc *)g_swing_camera_def_table)[cam->descriptor_index].yaw);
+    dir[1] = FastSin(((CamDesc *)g_swing_camera_def_table)[cam->descriptor_index].yaw);
     *(s32 *)&dir[2] = 0;
     swing = params->swing * ((params->timer / total) * 0.01745329424738884f);
     if ((params->type != 1 && params->type != 7 && params->type != 9) || at_end == 0) {

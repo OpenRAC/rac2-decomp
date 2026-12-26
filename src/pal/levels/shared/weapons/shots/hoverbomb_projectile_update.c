@@ -4,19 +4,19 @@ typedef int Quadword __attribute__((mode(TI)));
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 #define H(p,o) (*(short *)((char *)(p)+(o)))
 #define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
-extern void cam_compute_view_direction(void *,void *,int);
+extern void gravity_get_up_direction(void *,void *,int);
 extern void part_steer_effect_direction(int,void *,int);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern void FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
-extern void lerp_vector(void *,void *,void *,float),vec_fast_normalize(void *,void *,void *);
+extern void lerp_vector(void *,void *,void *,float),reflect_vector(void *,void *,void *);
 extern float FastVecLength(void *),FastVecDot(void *,void *);
-extern float IntToFloat(int),FastAddRotations(float,float),math_fast_sin_or_cos_b(float),math_fabs(float);
-extern int FastDecTimer(void *),math_fast_float_d(void *),math_random_int_below(int);
+extern float IntToFloat(int),FastAddRotations(float,float),FastSin(float),math_fabs(float);
+extern int FastDecTimer(void *),fast_dec_word_timer(void *),math_random_int_below(int);
 extern void LerpVector4(void *,void *,void *,float);
 extern char *SpawnSpinningSparkParticle(void *,float,float,float,int,void *,float,unsigned int,int);
 extern int CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,int,float);
 extern int PlayMobySound(int,int,void *);
-extern void snd_stop_voice(int),cam_flag_entry_for_hero_mode(void),table_clear_entry_flag(int),moby_mark_spawned(void *),vec_transform_or_copy(void *,void *),part_queue_ground_shadow(void *,float);
+extern void snd_stop_voice(int),cam_flag_entry_for_hero_mode(void),table_clear_entry_flag(int),DeleteMoby(void *),vec_transform_or_copy(void *,void *),part_queue_ground_shadow(void *,float);
 extern void projectile_damage_nearby_on_hit(void *,void *,void *,int);
 extern char *SpawnExplosion(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
 typedef struct { char pad0[10]; union { short lifetime; unsigned char bytes[2]; } age; } Particle9C58;
@@ -45,7 +45,7 @@ void hoverbomb_projectile_update_pal(char *moby)
  float old[4],direction[4],vec_a[4],vec_b[4],vec_c[4];
  char *vars=*(char **)(moby+0x68),*sound_entry;
  int i,n,prior;float scale,speed,t,bounce;
- cam_compute_view_direction(moby+0x10,direction,1);
+ gravity_get_up_direction(moby+0x10,direction,1);
  H(vars,0x14)++;
  qcopy(old,moby+0x10);
  part_steer_effect_direction(I(vars,0x48),vars,0);
@@ -77,12 +77,12 @@ void hoverbomb_projectile_update_pal(char *moby)
  }
  F(vars,0x24)=FastAddRotations(F(vars,0x24),0.025f);
  FastVecScale(vec_a,direction,F(vars,0x28));FastVecSub(moby+0x10,moby+0x10,vec_a);
- F(vars,0x28)=math_fast_sin_or_cos_b(F(vars,0x24))*0.25f;
+ F(vars,0x28)=FastSin(F(vars,0x24))*0.25f;
  FastVecScale(vec_a,direction,F(vars,0x28));FastVecAdd(moby+0x10,moby+0x10,vec_a);
  F(moby,0xF0)=FastAddRotations(F(moby,0xF0),F(vars,0x30));
  F(moby,0xF4)=FastAddRotations(F(moby,0xF4),F(vars,0x34));
  F(moby,0xF8)=FastAddRotations(F(moby,0xF8),F(vars,0x38));
- math_fast_float_d(vars+0x44);
+ fast_dec_word_timer(vars+0x44);
  if(coll_test_point(moby+0x10,0,g_hero_state.collision_flags,scale)) {
    qcopy(moby+0x10,g_collision_result.position);
    speed=FastVecLength(vars);bounce=speed*0.25f;if(bounce<0.04000000283122063f)bounce=0.04000000283122063f;
@@ -90,11 +90,11 @@ void hoverbomb_projectile_update_pal(char *moby)
      FastVecSub(vec_a,moby+0x10,g_collision_result.hit+0x10);
      t=FastVecDot(direction,vec_a);FastVecScale(vec_b,direction,t);
      FastVecAdd(vec_c,g_collision_result.hit+0x10,vec_b);
-     FastVecSub(vec_a,moby+0x10,vec_c);vec_fast_normalize(vars,vars,vec_a);
+     FastVecSub(vec_a,moby+0x10,vec_c);reflect_vector(vars,vars,vec_a);
    } else {
      FastVecScale(vec_a,g_collision_result.normal,0.0009765625f);vec_scale_to_length(vec_a,vec_a,1.0f);
      t=FastVecDot(vec_a,direction);t=math_fabs(t);if(t>=0.8f)bounce=speed;
-     vec_fast_normalize(vars,vars,vec_a);
+     reflect_vector(vars,vars,vec_a);
    }
    if(!I(vars,0x44)) {PlayMobySound(2,0,moby);I(vars,0x44)=12;}
    vec_scale_to_length(vars,vars,bounce);
@@ -130,6 +130,6 @@ steer:
  }
  if(F(moby,0x10)<2 || F(moby,0x10)>1021 || F(moby,0x14)<2 || F(moby,0x14)>1021 || F(moby,0x18)<2 || F(moby,0x18)>1021) {
 destroy:
-   table_clear_entry_flag(I(vars,0x48));moby_mark_spawned(moby);
+   table_clear_entry_flag(I(vars,0x48));DeleteMoby(moby);
  } else {vec_transform_or_copy(moby+0x10,moby+0x10);part_queue_ground_shadow(moby,0.5f);}
 }

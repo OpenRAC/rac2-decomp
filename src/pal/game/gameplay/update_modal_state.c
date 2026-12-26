@@ -144,7 +144,7 @@ extern void matrix_from_basis_rows(void *, const void *);
 extern void mat_get_euler_angles(float *, float *);
 extern void lerp_vector(void *, const void *, const void *, float);
 extern void mat_build_rotation_from_angles(void *, float *);
-extern void vec_fast_normalize3(void *, const void *, const void *, float);
+extern void quaternion_nlerp(void *, const void *, const void *, float);
 extern void quaternion_to_rotation_basis(const void *, void *);
 extern void level_hook_hero_button_hold_timers(void);
 extern void hud_request_letterbox_bars(void);
@@ -572,7 +572,7 @@ accept_reload:
                     g_modal_state.camera_position, g_modal_state.fraction);
             mat_build_rotation_from_angles(delta, g_modal_state.return_angles);
             mat_build_rotation_from_angles(target, g_modal_state.camera_angles);
-            vec_fast_normalize3(transform, delta, target, g_modal_state.fraction);
+            quaternion_nlerp(transform, delta, target, g_modal_state.fraction);
             quaternion_to_rotation_basis(transform, g_camera_eye_state.matrix);
             if (g_cheat_flags)
                 FastVecScale(g_camera_eye_state.matrix + 4, g_camera_eye_state.matrix + 4, -1.0f);

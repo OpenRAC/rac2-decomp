@@ -7,7 +7,7 @@ extern int math_random_int_below(int);
 extern float math_random_signed_float_range(float, float);
 extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int, int, float, float, float, int);
 typedef struct { char prefix[0xD4]; unsigned char *material; } SceneMaterialPrefix;
-extern SceneMaterialPrefix g_effect_definitions;
+extern SceneMaterialPrefix g_part_tex_l00_by_type;
 extern char g_default_vector[] __attribute__((sda));
 
 /* Emit the two layers of a short particle trail. */
@@ -38,7 +38,7 @@ void EmitParticleTrailLayers_pal(char *moby)
         particle = part_spawn_gravity_fade(point, g_default_vector, 3, 0x203080, rotation, 16, 16,
                                  262500.0f, 262500.0f, 0.0f, 1);
         if (particle)
-            *(unsigned char *)(particle + 2) = *g_effect_definitions.material;
+            *(unsigned char *)(particle + 2) = *g_part_tex_l00_by_type.material;
         FastVecAdd(point, point, step);
     }
 }

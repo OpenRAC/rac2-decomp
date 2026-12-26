@@ -19,7 +19,7 @@ typedef struct DobboAnimation {
 } DobboAnimation;
 extern float math_random_float_range(float, float);
 extern void moby_set_state(char *, int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void part_spawn_death_sparks(char *);
 
 typedef struct DobboPath {
@@ -36,7 +36,7 @@ typedef struct DobboPathEffect {
 extern DobboPathEffect g_sound_effect_table[];
 extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float FastAddRotations(float, float);
 extern float FastDiffRots(float, float);
@@ -49,7 +49,7 @@ extern void path_sample_position(void *, int, void *, void *, int, float);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void gfx_free_point_light(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 #define F(p,o) (*(float *)((p)+(o)))
 #define I(p,o) (*(int *)((p)+(o)))
 #define B(p,o) (*(unsigned char *)((p)+(o)))
@@ -83,20 +83,20 @@ void path_guide_update(char *obj)
             }
         }
     case 3:
-        if(((DobboAnimation *)obj)->animation==0 && math_fast_float_d(vars+0x298)) {
+        if(((DobboAnimation *)obj)->animation==0 && fast_dec_word_timer(vars+0x298)) {
                 I(vars,0x298)=FloatToInt(math_random_float_range(1200.0f,2400.0f));
                 { int state=(func_001163B0()&1)+1;
                   if(((DobboAnimation *)obj)->animation!=state) anim_start_blended(obj,state,0,10); }
         } else if(B(obj,0x60)&2) {
             if(((DobboAnimation *)obj)->animation!=0) anim_start_blended(obj,0,0,10);
         }
-        angle=mat_fast_helper_a(g_hero_state.position[0]-F(obj,0x10),g_hero_state.position[1]-F(obj,0x14));
+        angle=fast_arc_tan(g_hero_state.position[0]-F(obj,0x10),g_hero_state.position[1]-F(obj,0x14));
         F(obj,0xf8)=FastAddRotations(F(obj,0xf8),fast_subtract_rotations(angle,F(obj,0xf8))*0.01f);
         break;
     case 1: {
         DobboPath *path;
         DobboPathEffect *effect;
-        if(((DobboAnimation *)obj)->animation==4 && math_fast_float_d(vars+0x298)) {
+        if(((DobboAnimation *)obj)->animation==4 && fast_dec_word_timer(vars+0x298)) {
                 I(vars,0x298)=FloatToInt(math_random_float_range(1200.0f,2400.0f));
                 if(((DobboAnimation *)obj)->animation!=2) anim_start_blended(obj,2,0,10);
         } else if(B(obj,0x60)&2) {
@@ -127,11 +127,11 @@ void path_guide_update(char *obj)
     }
     if(((DobboAnimation *)obj)->animation==0) {
         if(vec_distance_xy(obj+0x10,g_hero_state.position)<8.0f &&
-           FastDiffRots(F(obj,0xf8),mat_fast_helper_a(g_hero_state.aim[0]-F(obj,0x10),g_hero_state.aim[1]-F(obj,0x14)))<1.5707965f) {
+           FastDiffRots(F(obj,0xf8),fast_arc_tan(g_hero_state.aim[0]-F(obj,0x10),g_hero_state.aim[1]-F(obj,0x14)))<1.5707965f) {
             if(FastVecLength(g_hero_state.velocity)>0.01f) I(vars,0x290)=120;
-            else math_fast_float_d(vars+0x290);
+            else fast_dec_word_timer(vars+0x290);
         } else if(I(vars,0x290)) { I(vars,0x290)=0; qcopy(vars+0x250,g_hero_state.aim); }
-        if(math_fast_float_d(vars+0x294)) {
+        if(fast_dec_word_timer(vars+0x294)) {
             I(vars,0x294)=FloatToInt(math_random_float_range(180.0f,300.0f));
             angle=FastAddRotations(F(obj,0xf8),math_random_float_range(-90.0f,90.0f)*0.017453294f);
             distance=math_random_float_range(0.0f,30.0f)*0.017453294f;
@@ -143,7 +143,7 @@ void path_guide_update(char *obj)
         else
             qcopy(&target,vars+0x250);
     }
-    if(B(obj,0xbc)) { gfx_free_point_light(I(vars,0x274)); moby_mark_spawned(obj); }
+    if(B(obj,0xbc)) { gfx_free_point_light(I(vars,0x274)); DeleteMoby(obj); }
     else part_spawn_death_sparks(obj);
 }
 #undef F

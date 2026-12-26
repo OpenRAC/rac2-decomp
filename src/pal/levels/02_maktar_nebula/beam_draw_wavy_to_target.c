@@ -32,7 +32,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float IntToFloat(int);
 extern void FastVecScale(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern int FastTweenColor(int, int, float);
 extern void DrawTwoLayerPolylineRibbon(void *, int, int, int, int, int, float, float, float);
@@ -95,8 +95,8 @@ void beam_draw_wavy_to_target_pal(u8 *moby) {
     for (j = 1; j < 13; j++) {
         Vec4 *point = &pts[j];
 
-        t = math_fast_sin_or_cos_b(phase);
-        point->z += amp * t * math_fast_sin_or_cos_b((float)j * step);
+        t = FastSin(phase);
+        point->z += amp * t * FastSin((float)j * step);
         phase = FastAddRotations(phase, step + step);
     }
     col0 = FastTweenColor(beam.rgba[0] & 0xFFFFFF, beam.rgba[0], *(float *)(state + 0xC));

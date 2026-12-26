@@ -85,8 +85,8 @@ extern void FastVecAdd(char *, char *, char *);
 extern void FastVecScale(char *, char *, float);
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int,
                           int);
-extern int math_fast_float_d(char *);
-extern void moby_mark_spawned(char *);
+extern int fast_dec_word_timer(char *);
+extern void DeleteMoby(char *);
 
 /* Moves the debris, applies gravity and damping, then sweeps for collisions. Marks the moby as
    spawned when its timer expires. */
@@ -99,8 +99,8 @@ void falling_l20_debris_update(char *moby) {
     FastVecScale(state, state, *(float *)(state + 0x10));
     coll_sweep_from_object(*(char **)(moby + 0xB8), position, 0x10001, 0,
                   *(float *)(state + 0x18), 3.0f, 1.0f, 1, 0);
-    if (math_fast_float_d(state + 0x1C) != 0) {
-        moby_mark_spawned(moby);
+    if (fast_dec_word_timer(state + 0x1C) != 0) {
+        DeleteMoby(moby);
     }
 }
 
@@ -293,8 +293,8 @@ void tumbling_debris_update(char *moby) {
     matrix_mul_vec3(&work[1], &work[2], moby + 0xC0);
     FastVecSub(&work[2], &work[0], &work[1]);
     FastVecAdd(moby + 0x10, moby + 0x10, (char *)&work[2]);
-    if (math_fast_float_d(state + 0x24) != 0) {
-        moby_mark_spawned(moby);
+    if (fast_dec_word_timer(state + 0x24) != 0) {
+        DeleteMoby(moby);
     }
 }
 
@@ -351,7 +351,7 @@ char *enemy_fire_projectile_along_aim(char *moby) {
 
 /* func_L20_004448A8 is defined in L20_004448A8-g8.c (it needs the -G8 profile with split addresses). */
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 extern float fast_subtract_rotations(float, float);
 
@@ -360,7 +360,7 @@ void enemy_compute_aim_turn_angle(char *moby, float *target_pos) {
     char *state = *(char **)(moby + 0x68);
     float angle;
 
-    angle = mat_fast_helper_a(target_pos[0] - *(float *)(moby + 0x10),
+    angle = fast_arc_tan(target_pos[0] - *(float *)(moby + 0x10),
                       target_pos[1] - *(float *)(moby + 0x14));
     angle = fast_subtract_rotations(angle, *(float *)(moby + 0xF8));
     if (angle > 1.0471977f) {
@@ -621,7 +621,7 @@ void cycling_platform_update(char *moby) {
             *(int *)(state + 0x88) = 0;
             *(int *)(state + 0x84) = *(int *)(state + 0x74);
         }
-        if (math_fast_float_d(state + 0x84) != 0) {
+        if (fast_dec_word_timer(state + 0x84) != 0) {
             moby_set_state((int)moby, 2, -1);
         }
         {
@@ -637,7 +637,7 @@ void cycling_platform_update(char *moby) {
         if (flag_set_first_pending(moby) != 0) {
             *(int *)(state + 0x84) = *(int *)(state + 0x78);
         }
-        if (math_fast_float_d(state + 0x84) != 0) {
+        if (fast_dec_word_timer(state + 0x84) != 0) {
             moby_set_state((int)moby, 3, -1);
         }
         break;
@@ -646,7 +646,7 @@ void cycling_platform_update(char *moby) {
             *(int *)(state + 0x88) = 0;
             *(int *)(state + 0x84) = *(int *)(state + 0x7C);
         }
-        if (math_fast_float_d(state + 0x84) != 0) {
+        if (fast_dec_word_timer(state + 0x84) != 0) {
             moby_set_state((int)moby, 4, -1);
         }
         {
@@ -662,7 +662,7 @@ void cycling_platform_update(char *moby) {
         if (flag_set_first_pending(moby) != 0) {
             *(int *)(state + 0x84) = *(int *)(state + 0x80);
         }
-        if (math_fast_float_d(state + 0x84) != 0) {
+        if (fast_dec_word_timer(state + 0x84) != 0) {
             moby_set_state((int)moby, 1, -1);
         }
         break;
@@ -731,9 +731,9 @@ void debris_l20_update(char *moby) {
         }
     }
 
-    if (math_fast_float_d(state + 0x24) != 0) {
+    if (fast_dec_word_timer(state + 0x24) != 0) {
         if ((unsigned char)moby[0x23] < 5) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             moby[0x23] = moby[0x23] - 4;
         }

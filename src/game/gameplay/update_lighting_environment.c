@@ -25,13 +25,13 @@ typedef struct {
 } LightEnvironment;
 
 extern float g_ambient_color[4] __attribute__((sda));
-extern float g_rotation_base_angle __attribute__((nosda));
+extern float g_camera_yaw __attribute__((nosda));
 extern LightEnvironment g_light_environment;
 extern DynamicLight g_dynamic_lights[8];
 extern DynamicLightState g_dynamic_light_states[8];
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float fast_vec_dist(void *, void *);
 extern float math_fabs(float);
 extern void CreatePointLight(int);
@@ -47,9 +47,9 @@ void UpdateLightingEnvironment(void)
     DynamicLightState *state;
 
     qcopy(g_light_environment.ambient, g_ambient_color);
-    angle = FastAddRotations(g_rotation_base_angle, -0.8f);
-    g_light_environment.direction[0] = math_fast_sin_or_cos_a(angle) * 0.866f;
-    g_light_environment.direction[1] = math_fast_sin_or_cos_b(angle) * 0.866f;
+    angle = FastAddRotations(g_camera_yaw, -0.8f);
+    g_light_environment.direction[0] = FastCos(angle) * 0.866f;
+    g_light_environment.direction[1] = FastSin(angle) * 0.866f;
     g_light_environment.direction[2] = -0.5f;
     g_light_environment.flags = 0;
     for (i = 0; i < 8; i++) {

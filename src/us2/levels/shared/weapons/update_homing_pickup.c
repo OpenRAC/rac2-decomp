@@ -10,7 +10,7 @@ extern float fast_vec_dist(void *, void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern float FastAddRotations(float, float);
 extern int snd_play_from_class_bank(int, int, char *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void glow_l05_ring_draw_2(char *);
 extern int subtitle_request_voice_line_us2(int, int);
 extern char *GetLocalizedString(int);
@@ -52,7 +52,7 @@ void UpdateHomingPickup_us2(char *object)
             }
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             g_player_bolts.counter = g_player_bolts.counter + 1;
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     }

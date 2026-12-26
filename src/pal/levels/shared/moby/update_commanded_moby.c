@@ -114,7 +114,7 @@ extern float fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern void moby_update_ground_check(void *);
 extern void moby_add_id_to_frame_list(int);
-extern void *part_find_owned_effect_slot(void *, u32, int);
+extern void *moby_get_hit(void *, u32, int);
 extern int subtract_integer_with_clamp(int);
 extern u8 *SpawnExplosion(void *,int,int,int,int,int,int,int,float,float,int,int,int,void *);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
@@ -230,7 +230,7 @@ void update_commanded_moby_pal(u8 *object)
         mob->event = 0x16;
     }
     if (mob->state > 1 && mob->mode != 4) moby_add_id_to_frame_list((int)object);
-    if (part_find_owned_effect_slot(object, 1, 0) ||
+    if (moby_get_hit(object, 1, 0) ||
         (mob->position[2] < vars->initial_height - 10.0f &&
          mob->position[2] - 10.0f < vars->floor_height)) {
         if (subtract_integer_with_clamp(g_bot_last_frame - g_frame_l03_counter) > ((s32)(g_bot_frame_threshold) * 5 + 2) / 6) {

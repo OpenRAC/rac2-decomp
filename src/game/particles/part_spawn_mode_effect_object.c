@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 
 typedef float AlignedVec4[4] __attribute__((aligned(16)));
 
@@ -27,7 +28,7 @@ extern char g_hero_state[];
 extern s32 g_menu_choice_table[] MACRO_ADDR;
 
 extern void shop_setup_preview_object(void);
-extern void moby_mark_spawned(void *moby);
+extern void DeleteMoby(void *moby);
 extern s32 load_is_class_cached(s32 oclass);
 extern void LoadClassIntoFreeCacheSlot(s32 oclass);
 extern s16 snd_pump_music_and_disc_read(s32 unk_mode);
@@ -55,7 +56,7 @@ Moby *part_spawn_mode_effect_object(Moby *old_moby)
         shop_setup_preview_object();
         seq = 1;
     } else {
-        moby_mark_spawned(old_moby);
+        DeleteMoby(old_moby);
         weapon = &g_weapon_table[id];
         if (load_is_class_cached(weapon->oclass) == 0) {
             LoadClassIntoFreeCacheSlot(weapon->oclass);

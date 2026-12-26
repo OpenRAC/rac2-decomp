@@ -6,7 +6,7 @@
 
 typedef int Quad __attribute__((mode(TI)));
 extern float g_large_explosion_inner_scale __attribute__((sda)), g_large_explosion_outer_scale __attribute__((sda));
-extern int g_large_explosion_fade_param __attribute__((sda));
+extern int g_large_explosion_flash_life __attribute__((sda));
 /* Keep the full vector size: sda selects symbolic address formation in cc1,
  * while the assembler keeps this 16 - byte object absolute under -G8. */
 extern float g_effect_direction_vec[4] __attribute__((sda));
@@ -17,11 +17,11 @@ typedef struct CameraManager {
     u8 pad150[0x40];
     Cam_00435CE8 *cam;
 } CameraManager;
-extern CameraManager g_hero_l05_state;
-extern u8 *g_particle_params_table[] NOT_SDA;
+extern CameraManager g_camera_l05_state;
+extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 /* Integer and FP arguments retain their respective EE ABI bank order. */
 extern u8 *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
 extern int math_random_int_range(int, int);
@@ -83,21 +83,21 @@ void part_spawn_large_explosion_pal(BurstObject *object)
         u8 *effect;
         inner = g_large_explosion_inner_scale * state->scale * 210000.0f;
         outer = g_large_explosion_outer_scale * state->scale * 210000.0f;
-        effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_fade_param * 5 + 2) / 6, 0x388EF7,
+        effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_flash_life * 5 + 2) / 6, 0x388EF7,
             0, 100, 0, inner, outer, 0.0f, 0);
-        if (effect) effect[2] = g_particle_params_table[92][0];
-        effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_fade_param * 5 + 2) / 6, 0x63F7,
+        if (effect) effect[2] = g_part_tex_l05_by_type[92][0];
+        effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_flash_life * 5 + 2) / 6, 0x63F7,
             0, 100, 0, inner, outer, 0.0f, 0);
-        if (effect) effect[2] = g_particle_params_table[92][0];
+        if (effect) effect[2] = g_part_tex_l05_by_type[92][0];
         for (i = 0; i < 2; i++) {
-            effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_fade_param * 5 + 2) / 6,
+            effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_flash_life * 5 + 2) / 6,
                 0x388EF7, 0, 127, 0, inner, outer, 0.0f, 0);
-            if (effect) effect[2] = g_particle_params_table[92][5];
+            if (effect) effect[2] = g_part_tex_l05_by_type[92][5];
         }
         for (i = 0; i < 2; i++) {
-            effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_fade_param * 5 + 2) / 6,
+            effect = part_spawn_gravity_fade(object->position, g_effect_direction_vec, (g_large_explosion_flash_life * 5 + 2) / 6,
                 0x388EF7, 0, 127, 0, inner, outer, 0.0f, 0);
-            if (effect) effect[2] = g_particle_params_table[92][6];
+            if (effect) effect[2] = g_part_tex_l05_by_type[92][6];
         }
     }
     {
@@ -120,7 +120,7 @@ void part_spawn_large_explosion_pal(BurstObject *object)
             phase *= 2;
             effect = part_spawn_fading_drift(position, velocity, (lifetime * 5 + 2) / 6, 0x20FF, -phase, 48, 48,
                 size * 1260000.0f, state->scale * 4200.0f, 0.00584f, 0);
-            if (effect) effect[2] = g_particle_params_table[53][0];
+            if (effect) effect[2] = g_part_tex_l05_by_type[53][0];
         }
     }
     {
@@ -183,8 +183,8 @@ void part_spawn_large_explosion_pal(BurstObject *object)
     {
         int sign = 1, i;
         float angle;
-        angle = mat_fast_helper_a(g_hero_l05_state.f140[0] - object->position[0],
-            g_hero_l05_state.f140[1] - object->position[1]);
+        angle = fast_arc_tan(g_camera_l05_state.f140[0] - object->position[0],
+            g_camera_l05_state.f140[1] - object->position[1]);
         for (i = 0; i < state->count2C; i++) {
             float radius, roll, turn;
             u8 *effect;

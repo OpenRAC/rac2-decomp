@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 #define PER_SECOND (1.0f / 60.0f)
@@ -36,7 +37,7 @@ extern char g_collision_start_point[]; /* where the last ray hit (assumed) */
 extern char g_sound_state[];
 extern float g_vars_drift_rate_a __attribute__((sda)); /* these two: turns of the scroll per second */
 extern float g_vars_drift_rate_b __attribute__((sda));
-extern void moby_mark_spawned(void *moby); /* deletes it (assumed) */
+extern void DeleteMoby(void *moby);
 extern int moby_transform_point_and_rotation_by_parent(void *moby, void *parent, void *position, void *rotation,
                                                        void *out_position, void *out_rotation);
 extern void vec_transform_by_object_or_given(void *moby, void *out, void *vector, int);
@@ -47,7 +48,7 @@ extern void make_hit_descriptor(void *hit, void *source, int flags, void *vector
 extern int CollLine(void *start, void *end, int, void *moby, void *hit);
 extern void part_spawn_emitter_pair(void *moby, void *position, void *velocity);
 extern int PlayMobySound(int sound, int, void *moby);
-extern int math_fast_float_d(void *timer); /* FastDecTimer for a 32-bit timer */
+extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
 extern void snd_stop_voice(int slot);
 extern void gfx_add_draw_callback_first(void *draw, void *moby);
 extern void gfx_l03_draw_glowing_beam(void *moby);
@@ -63,7 +64,7 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
     float angle, speed;
 
     if (g_hero_l03_mode == 2) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
 
@@ -96,8 +97,8 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
         if (CollLine(ray_start, ray_end, 0, moby, hit) && !beam->parent) {
             angle = math_random_angle();
             speed = math_random_float_range(0, 0.5f) * PER_SECOND;
-            spawn_vector[0] = math_fast_sin_or_cos_a(angle) * speed;
-            spawn_vector[1] = math_fast_sin_or_cos_b(angle) * speed;
+            spawn_vector[0] = FastCos(angle) * speed;
+            spawn_vector[1] = FastSin(angle) * speed;
             spawn_vector[2] = 0;
             spawn_vector[2] = math_random_float_range(1, 2) * PER_SECOND;
             part_spawn_emitter_pair(moby, g_collision_start_point, spawn_vector);
@@ -117,7 +118,7 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
         if (beam->strength < 1) {
             ApproachValue(&beam->strength, 1, 1.0f / 15.0f);
         }
-        if (math_fast_float_d(&beam->timer)) {
+        if (fast_dec_word_timer(&beam->timer)) {
             moby_set_state(moby, BEAM_FADES, -1);
         }
         break;
@@ -135,7 +136,7 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
                 }
             }
             beam->sound = -1;
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;

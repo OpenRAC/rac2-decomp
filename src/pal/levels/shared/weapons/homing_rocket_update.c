@@ -11,22 +11,22 @@ typedef union { HomingUpdateColors colors; HomingUpdateVector vectors[2]; } Homi
 extern HomingUpdateTemplate g_homing_update_template;
 extern unsigned char *g_homing_rocket_particle_color;
 extern float g_camera_alignment_value MACRO_ADDR;
-extern unsigned char g_hero_l04_state[];
+extern unsigned char g_camera_l04_state[];
 extern unsigned char g_special_moby_list[];
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern HomingUpdateColors g_homing_rocket_colors_a, g_homing_rocket_colors_b;
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void add_vectors(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern float vec_length_xy(void *);
 extern float FastVecDot(void *, void *);
 extern float FastVecLength(void *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
@@ -35,11 +35,11 @@ extern int math_random_int_range(int, int);
 extern float math_approach_with_velocity(void *, float, void *, float, float, float, int);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern void vec_scale_to_length(void *, void *, float);
-extern void vec_fast_divide_helper(void *, void *, float);
+extern void clamp_vector_length(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void * part_spawn_trailing_spark(void *, void *, int, int, int, int, float);
-extern unsigned char *part_spawn_burst_pal(void *, void *, int, int, int, int, float, float, float, float, float);
+extern unsigned char *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, float, float, float, float);
 extern unsigned char *bike_find_aim_target(void *, void *, void *, void *, void *, void *, float, float);
 extern void projectile_steer_around_walls_pal(void *, void *, void *);
 extern void racer_update_event_streak(void);
@@ -48,8 +48,8 @@ extern int snd_play_from_class_bank(int, int, void *, int);
 extern int coll_process_hit(void *, int, void *, float, int);
 extern void moby_queue_knockback_for_nodes(void *, void *, void *, int, int, int, int, int, float, float, float);
 extern void multiply_matrix(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void func_L03_002EFB60(void *, void *, float);
 extern void level_draw_helper(void *, void *, void *);
 extern void set_identity_matrix(void *);
@@ -61,7 +61,7 @@ extern void part_spawn_color_blend(void *, void *, int, int, int, float);
 extern void * part_spawn_shockwave_ring_pal(void *, void *, void *, float, int, unsigned char, unsigned char, unsigned char, unsigned char);
 extern void *moby_spawn_template_effect(void *, void *, int, void *);
 extern void * part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 typedef struct {
     unsigned char pad0[0x140];
     float focus[4];
@@ -114,8 +114,8 @@ void homing_rocket_update_pal(unsigned char *moby) {
             FastVecScale(&steering_temp,target+0xC0,1.0f);
             FastVecAdd(&target_pos,&target_pos,&steering_temp);
         }
-        yaw = mat_fast_helper_a(target_pos.v[0]-BF(moby,0x10),target_pos.v[1]-BF(moby,0x14));
-        pitch = -mat_fast_helper_a(vec_distance_xy(moby+0x10,&target_pos),target_pos.v[2]-BF(moby,0x18));
+        yaw = fast_arc_tan(target_pos.v[0]-BF(moby,0x10),target_pos.v[1]-BF(moby,0x14));
+        pitch = -fast_arc_tan(vec_distance_xy(moby+0x10,&target_pos),target_pos.v[2]-BF(moby,0x18));
     } else {
         if (!target) {
             *(HomingUpdateQuad *)&temp = *(HomingUpdateQuad *)(moby+0x10);
@@ -143,8 +143,8 @@ void homing_rocket_update_pal(unsigned char *moby) {
             qcopy(&target_pos,target+0x10);
             target_pos.v[2]+=BF(state,0x2C);
             FastVecSub(&motion,&target_pos,moby+0x10);
-            yaw=mat_fast_helper_a(motion.v[0],motion.v[1]);
-            pitch=-mat_fast_helper_a(vec_length_xy(&motion),motion.v[2]);
+            yaw=fast_arc_tan(motion.v[0],motion.v[1]);
+            pitch=-fast_arc_tan(vec_length_xy(&motion),motion.v[2]);
         } else if (BI(state,0x24)<250) {
             yaw=BF(state,0x3C); pitch=BF(state,0x40);
         } else { yaw=BF(moby,0xF8); pitch=BF(moby,0xF4); }
@@ -172,9 +172,9 @@ void homing_rocket_update_pal(unsigned char *moby) {
     FastVecAdd(&temp,&temp,&trail_motion);
     vec_scale_to_length(&trail_motion,&direction,math_random_float_range(0,1)*BF(state,0x30));
     FastVecAdd(&trail_motion,&trail_motion,moby+0x10);
-    particle=part_spawn_burst_pal(&trail_motion,&temp,50,127,0x606060,3,40000,1000,1,-0.0002f,0);
+    particle=part_spawn_cloud_pal(&trail_motion,&temp,50,127,0x606060,3,40000,1000,1,-0.0002f,0);
     if(particle) { unsigned char b=*g_homing_rocket_particle_color; particle[3]=0x44; particle[2]=b; }
-    part_spawn_burst_pal(moby+0x10,&temp,5,127,0xB0B0B0,3,40000,1000,1,-0.0004f,0);
+    part_spawn_cloud_pal(moby+0x10,&temp,5,127,0xB0B0B0,3,40000,1000,1,-0.0004f,0);
     random.q = 0; random.v[2]=0.02f;
     matrix_mul_vec3(&random,&random,moby+0xC0);
     math_apply_axis_rotation_to_quat(&random,&random,moby+0xC0,math_random_angle());
@@ -205,8 +205,8 @@ void homing_rocket_update_pal(unsigned char *moby) {
     multiply_matrix(cross_squared,cross,cross);
     for(i=0;i<10;i++) {
         angle=math_random_angle();
-        func_L03_002EFB60(matA,cross_squared,1-math_fast_sin_or_cos_a(angle));
-        func_L03_002EFB60(matB,cross,math_fast_sin_or_cos_b(angle));
+        func_L03_002EFB60(matA,cross_squared,1-FastCos(angle));
+        func_L03_002EFB60(matB,cross,FastSin(angle));
         level_draw_helper(matB,matB,matA);
         set_identity_matrix(matA);
         level_draw_helper(matC,matB,matA);
@@ -219,13 +219,13 @@ void homing_rocket_update_pal(unsigned char *moby) {
     random.q = 0;
     random.v[0]=math_random_float_range(-1,1); random.v[1]=math_random_float_range(-1,1); random.v[2]=math_random_float_range(-1,1);
     *(HomingUpdateQuad *)&temp = *(HomingUpdateQuad *)(&random);
-    FastVecSub(&camera_motion,g_tether_zero_vec,moby+0x10);
+    FastVecSub(&camera_motion,g_camera_l04_position,moby+0x10);
     cam_dist=FastVecLength(&camera_motion);
     camera_motion.v[2]+=cam_dist*0.5f;
     vec_scale_to_length(&temp,&temp,cam_dist*0.004f);
     vec_scale_to_length(&camera_motion,&camera_motion,(cam_dist+cam_dist)*0.020000001f);
     FastVecAdd(&temp,&temp,&camera_motion);
-    vec_fast_divide_helper(&temp,&temp,0.20000002f);
+    clamp_vector_length(&temp,&temp,0.20000002f);
     part_spawn_spinning_debris_pal(moby+0x10,&temp,math_random_int_range(50,75),0,0);
     if(cam_dist<6) count=FloatToInt(cam_dist)/2;
     else count=3;
@@ -265,11 +265,11 @@ void homing_rocket_update_pal(unsigned char *moby) {
     direction.v[0]=0;
     moby[0xBC]=0;
     {
-        HomingCamera *shake=(HomingCamera *)g_hero_l04_state;
+        HomingCamera *shake=(HomingCamera *)g_camera_l04_state;
         if(cam_dist<20) shake->shakeA=0.4f-cam_dist*0.0175f;
         else shake->shakeA=0.050000012f;
     }
-    camera=(HomingCamera *)g_hero_l04_state;
+    camera=(HomingCamera *)g_camera_l04_state;
     camera->shakeTimeA=21; camera->shakeClockA=0;
     moby_spawn_template_effect(&settings,moby+0x10,0,0);
     FastVecSub(&random,moby+0x10,camera->focus);
@@ -281,11 +281,11 @@ void homing_rocket_update_pal(unsigned char *moby) {
         camera->shakeA=0.2f; camera->shakeTimeA=50; camera->shakeClockA=0;
     }
 destroy:
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
     return;
 finish:
     if(target && *(short *)(target+0xAA)==0xBBC) return;
-    if(math_fast_float_d(state+0x24) || !BP(state,0x20) || vec_distance_xy(moby+0x10,BP(state,0x20)+0x10)>260) moby_mark_spawned(moby);
+    if(fast_dec_word_timer(state+0x24) || !BP(state,0x20) || vec_distance_xy(moby+0x10,BP(state,0x20)+0x10)>260) DeleteMoby(moby);
 }
 #undef BF
 #undef BI

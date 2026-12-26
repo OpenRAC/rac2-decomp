@@ -64,7 +64,7 @@ extern Weapon g_weapon_l00_table[];
 extern void vec_clear_128(void *);
 extern void copy_matrix_rotation(void *, void *);
 extern MobyView *CreateMoby(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern void SetDeathBits(void *, int, int);
 extern int math_random_int_range(int, int);
@@ -124,7 +124,7 @@ MobyView *sheep_spawn_from_object_us2(MobyView *source) {
         if ((link != 0 && link->mode == 1) || link->mode == 2) {
             link->mode = 2;
         } else {
-            moby_mark_spawned(source);
+            DeleteMoby(source);
         }
         func_002A0F48(sheep);
     }

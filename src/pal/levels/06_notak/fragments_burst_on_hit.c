@@ -7,9 +7,9 @@ extern void SpawnExplosionEffects_pal(char *, char *, int, float, float, int, in
 extern void vec_random_direction(float *, float, float);
 extern float math_fabs(float);
 extern void part_spawn_masked_debris_pal(char *, int, float *, float, float, float, float, int);
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern int PlayMobySound(int, int, char *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void FastVecAdd(char *, char *, char *);
 extern char g_effect_vector[] __attribute__((sda));
 
@@ -17,7 +17,7 @@ extern char g_effect_vector[] __attribute__((sda));
 void fragments_burst_on_hit_pal(char *moby)
 {
     float fragment_vel[4];
-    char *hit = (char *)part_find_owned_effect_slot(moby, 0x4010000, 0);
+    char *hit = (char *)moby_get_hit(moby, 0x4010000, 0);
     if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
         PlayMobySound(0, 0, moby);
         SpawnExplosionEffects_pal(moby, moby + 0x10, 0, 0.0f, 0.0f, 10, 3, 9,
@@ -46,7 +46,7 @@ void fragments_burst_on_hit_pal(char *moby)
         fragment_vel[2] = math_fabs(fragment_vel[2]) * 1.5f;
         FastVecAdd((char *)fragment_vel, (char *)fragment_vel, g_effect_vector);
         part_spawn_masked_debris_pal(moby, 64, fragment_vel, 3.0f, 6.0f, 3.0f, 6.0f, 255);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
     *(unsigned char *)(moby + 0xA8) = 255;
 }

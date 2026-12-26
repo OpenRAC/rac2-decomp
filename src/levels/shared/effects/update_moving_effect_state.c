@@ -63,7 +63,7 @@ extern int pair_is_owner_key_free(void *, void *);
 extern void KeyOwnerTableInsert(void *, void *, int);
 extern void spark_spawn_orbiting_record(void *, void *, int);
 extern int PlayMobySound(int, int, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float IntToFloat(int);
 extern float math_random_float_range(float, float);
 extern void vec_clear_128(void *);
@@ -74,7 +74,7 @@ extern void part_l00_spawn_spark_burst_2(void *, void *, int, int);
 extern void table_clear_entry_flag(int);
 extern void pair_clear_owner_key_entries(void *);
 extern void gfx_free_point_light(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void effect_update_spark_slots(void *);
 extern void spark_update_orbit(void *);
 extern void ref_L00_003BAC30_00(void *, EffectObject *);
@@ -127,7 +127,7 @@ void UpdateMovingEffectState(EffectObject *self)
                 PlayMobySound(0, 0, self);
             }
         }
-        if (math_fast_float_d(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
             self->phase = 2;
             state->timer = 40;
         }
@@ -142,7 +142,7 @@ void UpdateMovingEffectState(EffectObject *self)
         vec_clear_128(vector);
         part_spawn_ground_effect(self->position, 0.15f, 1.5f, 60, 0x4FFF0000, 0, 2, vector, 0.0013888889225199819f, 1);
         part_spawn_ground_effect(self->position, 0.125f, 1.25f, 60, 0x7FFFFFFF, 0, 2, vector, 0.0013888889225199819f, 1);
-        if (math_fast_float_d(&state->timer))
+        if (fast_dec_word_timer(&state->timer))
             self->phase = 3;
         break;
     case 3:
@@ -156,7 +156,7 @@ void UpdateMovingEffectState(EffectObject *self)
             g_effect_moby_count--;
             if (light_handle != -1)
                 gfx_free_point_light(light_handle);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         break;

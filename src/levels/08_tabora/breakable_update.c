@@ -2,7 +2,7 @@
 typedef unsigned int u128 __attribute__((mode(TI)));
 extern void moby_set_state(void *,int,int);
 extern float FastAddRotations(float,float);
-extern char *part_find_owned_effect_slot(void *,int,int);
+extern char *moby_get_hit(void *,int,int);
 extern float moby_update_aim_target_strength(void *,void *);
 extern void gfx_start_color_fade(void *,void *);
 extern void gfx_update_color_fade(void *,void *);
@@ -13,7 +13,7 @@ extern int math_random_int_range(int,int);
 extern void part_spawn_bolt_pickups(void *,int,int,int,int,int,float);
 extern void matrix_mul_vec3(void *,void *,void *);
 extern void part_spawn_masked_debris(void *,int,void *,float,float,float,float,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int g_active_emitter_count __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
 extern int g_breakable_effect_ids[];
@@ -31,7 +31,7 @@ void breakable_l08_update(char *moby) {
         break;
     case 1:
         *(float *)(moby+0xF8)=FastAddRotations(*(float *)(moby+0xF8),*(float *)(vars+0x64)*0.0002908882452175021f);
-        hit=moby_update_aim_target_strength(moby,part_find_owned_effect_slot(moby,0x230000,0));
+        hit=moby_update_aim_target_strength(moby,moby_get_hit(moby,0x230000,0));
         if(hit>0.0f) {
             *(u8 *)(vars+0x57)=255;
             *(u8 *)(vars+0x58)=128;
@@ -57,7 +57,7 @@ void breakable_l08_update(char *moby) {
         matrix_mul_vec3(offset,offset,moby+0xC0);
         if(*(u8 *)(moby+0x31)) part_spawn_masked_debris(moby,255,offset,3.0f,6.0f,3.0f,6.0f,255);
         else part_spawn_masked_debris(moby,170,offset,3.0f,6.0f,3.0f,6.0f,255);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

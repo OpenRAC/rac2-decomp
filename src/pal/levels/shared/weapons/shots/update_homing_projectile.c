@@ -12,14 +12,14 @@ extern char g_hero_state[];
 extern CollResult g_collision_result __attribute__((aligned(16)));
 extern u8 g_sound_state[];
 extern void vec_transform_or_copy(void *, void *);
-extern void mem_fast_helper_b(void *, int);
-extern int math_fast_float_d(void *);
+extern void FastMemZero16(void *, int);
+extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
 extern char *SelectBestTargetInCone(void *, void *, int *, float, float, void *, int, int, float, float, float, int, int);
 extern char *pair_choose_owner_for_key(char *, char **, int, int *, int);
 extern void KeyOwnerTableInsert(char *, char *, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void part_steer_effect_direction(int, void *, int);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -43,7 +43,7 @@ extern int FloatToInt(float);
 extern float math_cosine_blend(float, float, float);
 extern float *moby_get_private_value_0(char *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, float, float);
 extern void math_build_axis_angle_quat(void *, void *, float);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
@@ -51,7 +51,7 @@ extern void part_queue_ground_shadow(char *, float);
 extern f32 coll_project_point_on_segment(void *, void *, void *, void *);
 extern int coll_test_point(void *, int, void *, float);
 extern void table_clear_entry_flag(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 #define HERO_PLAYER (*(char **)(D_00189E20 + 0x2290))
 #define F(p, o) (*(float *)((char *)(p) + (o)))
 #define I(p, o) (*(int *)((char *)(p) + (o)))
@@ -79,9 +79,9 @@ void UpdateHomingProjectile_pal(char *moby)
     qcopy(work.saved, moby + 0x10);
     if (!P(state, 0x14)) {
         work.phase.search.count = 0;
-        mem_fast_helper_b(work.phase.search.list, 0x80);
+        FastMemZero16(work.phase.search.list, 0x80);
         if (P(state, 0x74)) {
-            if (math_fast_float_d(state + 0x78)) {
+            if (fast_dec_word_timer(state + 0x78)) {
                 P(state, 0x14) = P(state, 0x74);
                 P(state, 0x74) = 0;
             }
@@ -106,7 +106,7 @@ void UpdateHomingProjectile_pal(char *moby)
         }
     }
 acquired:
-    cam_compute_view_direction(moby + 0x10, work.phase.flight.dir, 1);
+    gravity_get_up_direction(moby + 0x10, work.phase.flight.dir, 1);
     part_steer_effect_direction(I(state, 0x70), state, 0);
     switch (B(moby, 0x20)) {
     case 0: {
@@ -141,7 +141,7 @@ acquired:
             g_collision_result.moby = 0;
             seeker_apply_projectile_hit_pal(moby, state, moby + 0x10);
             table_clear_entry_flag(I(state, 0x70));
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;
@@ -152,7 +152,7 @@ acquired:
             g_collision_result.moby = 0;
             seeker_apply_projectile_hit_pal(moby, state, moby + 0x10);
             table_clear_entry_flag(I(state, 0x70));
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         {
@@ -214,7 +214,7 @@ acquired:
             vec_scale_to_length(state, state, 1.2f);
             if (P(state, 0x14)) {
                 float targetScale;
-                cam_compute_view_direction(moby + 0x10, work.phase.flight.a, 1);
+                gravity_get_up_direction(moby + 0x10, work.phase.flight.a, 1);
                 targetScale = moby_get_private_value_0(P(state, 0x14))[4];
                 FastVecScale(work.phase.flight.b, work.phase.flight.a, targetScale);
                 FastVecAdd(work.phase.flight.c, P(state, 0x14) + 0x10, work.phase.flight.b);
@@ -236,7 +236,7 @@ acquired:
     if (F(moby, 0x10) < 2.0f || F(moby, 0x10) > 1021.0f || F(moby, 0x14) < 2.0f || F(moby, 0x14) > 1021.0f
         || F(moby, 0x18) < 2.0f || F(moby, 0x18) > 1021.0f) {
         table_clear_entry_flag(I(state, 0x70));
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     qcopy(work.phase.flight.a, moby + 0x10);
@@ -250,7 +250,7 @@ acquired:
             g_collision_result.moby = 0;
             seeker_apply_projectile_hit_pal(moby, state, moby + 0x10);
             table_clear_entry_flag(I(state, 0x70));
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         limit = 0.030000001f;
@@ -273,7 +273,7 @@ acquired:
     F(state, 0x20) = FastAddRotations(F(state, 0x20), 0.06f);
     FastVecScale(work.phase.flight.c, work.phase.flight.dir, F(state, 0x24));
     FastVecSub(moby + 0x10, moby + 0x10, work.phase.flight.c);
-    F(state, 0x24) = math_fast_sin_or_cos_b(F(state, 0x20)) * 0.15f;
+    F(state, 0x24) = FastSin(F(state, 0x20)) * 0.15f;
     FastVecScale(work.phase.flight.c, work.phase.flight.dir, F(state, 0x24));
     FastVecAdd(moby + 0x10, moby + 0x10, work.phase.flight.c);
     moby_scale_owner_words_by_angles(moby, state + 0x28, state + 0x2C, 0.5f, 0.1f, 0.025f);
@@ -309,13 +309,13 @@ acquired:
     if (moved || work.hitPlayer) {
         seeker_apply_projectile_hit_pal(moby, state, moby + 0x10);
         table_clear_entry_flag(I(state, 0x70));
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (F(moby, 0x10) < 2.0f || F(moby, 0x10) > 1021.0f || F(moby, 0x14) < 2.0f || F(moby, 0x14) > 1021.0f
         || F(moby, 0x18) < 2.0f || F(moby, 0x18) > 1021.0f) {
         table_clear_entry_flag(I(state, 0x70));
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     FastVecScale(work.phase.flight.c, moby + 0xC0, -0.25f);

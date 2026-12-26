@@ -146,7 +146,7 @@ extern s32 math_random_int_below(s32);
 extern s32 IsPointInCuboid(void *, s32);
 extern s32 moby_is_state_one(void *);
 extern s32 level_get_table_entry_short(s32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern f32 fast_vec_dist(void *, void *);
 extern void hero_reset_position_and_direction_pal(void *, void *, s32, s32);
 extern void state_set_flag_one(void);
@@ -256,7 +256,7 @@ void hint_message_controller_update_pal(HintMoby *moby) {
     if (IsPointInCuboid(g_hero_state.position, vars->weaponArea) &&
         (!g_progress_statistics.f1bc || (u32)(((s32)g_frame_counter * 5 + 2) / 6 - g_progress_statistics.f1c0) > 60000U) &&
         g_hero_state.weapon != 0x6f && g_hero_state.weapon != 0x39 &&
-        ((g_game_flag_table.flags7b.value ^ 1) & 1) && math_fast_float_d(&vars->messageTimer) &&
+        ((g_game_flag_table.flags7b.value ^ 1) & 1) && fast_dec_word_timer(&vars->messageTimer) &&
         g_subtitle_history.f2c0 >= 0)
         subtitle_request_voice_line_pal(0x9e3, 0x3a);
     if (IsPointInCuboid(g_hero_state.position, vars->weaponArea) && g_hero_state.field220)
@@ -299,7 +299,7 @@ void hint_message_controller_update_pal(HintMoby *moby) {
             vars->dialogueActive = 1;
         }
     } else if (in_dialogue_area && !g_music_state.busy && g_music_state.key == -1 && g_hero_state.weapon != 0x6f &&
-               math_fast_float_d(&vars->dialogueTimer)) {
+               fast_dec_word_timer(&vars->dialogueTimer)) {
         s32 key = vars->dialogues[vars->dialogueIndex];
         g_music_state.selection = 0;
         g_music_state.key = (key & 0x3fff) + 2000;

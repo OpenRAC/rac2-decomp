@@ -98,12 +98,12 @@ extern char *g_moby_l17_pool;
 extern float g_snapper_init_value __attribute__((sda)),g_snapper_float_param_c __attribute__((sda)),g_snapper_init_value_b __attribute__((sda));
 extern char g_tether_origin_pos[];
 extern int FloatToInt(float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *,int,int);
 extern int path_build_route_nodes(void *,int,void *,int);
 extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *);
-extern char *part_find_owned_effect_slot(void *,u32,int);
+extern char *moby_get_hit(void *,u32,int);
 extern int moby_apply_damage_to_object(void *,void *,int);
 extern int weapon_select_aim_target(void *,int,void *,int,float,float);
 /* Sets up the snapper's pvars and starting state on its first run. On every run it then updates
@@ -199,7 +199,7 @@ pvars->f30=o6; /* FAKEMATCH: end of the 1.0 chain */
 pvars->f118=e48;
 pvars->f98=0;
 /*END*/
-        if(pvars->f680==-1 || pvars->path_index==-1) {moby_mark_spawned(moby);return;}
+        if(pvars->f680==-1 || pvars->path_index==-1) {DeleteMoby(moby);return;}
         
         if((unsigned)(pvars->platform_index+1)<2) moby_set_state(moby,3,0);else moby_set_state(moby,1,5);
         pvars->f730=1;pvars->claim_slot=pvars->f744;
@@ -207,7 +207,7 @@ pvars->f98=0;
         pvars->route_node_count=path_build_route_nodes(moby,pvars->path_index,(char *)pvars+0x280,32);
     }
     if(U(moby,0x31) && fast_vec_dist(moby+16,g_tether_origin_pos)<24.0f) {moby_update_ground_check(moby);U(moby,0x6f)=22;}
-    hit_record=part_find_owned_effect_slot(moby,0x10000,1);
+    hit_record=moby_get_hit(moby,0x10000,1);
     if(hit_record && P(hit_record,0x20) && (H(P(hit_record,0x20),0xaa)==0x31a /* moby class 794 */ || H(P(hit_record,0x20),0xaa)==0x1256 /* moby class 4694 */ || H(P(hit_record,0x20),0xaa)==0x1305 /* moby class 4869 */)) goto impact;
     if(U(moby,0x20)!=1) moby_apply_damage_to_object(moby,(char *)pvars+0x60,0);
     goto damage;

@@ -46,7 +46,7 @@ extern AttachObject *g_moby_l01_table __attribute__((sda));
 extern PoseRecord *g_swamp_patrol_positions MACRO_ADDR;
 extern unsigned char g_hero_input_enabled[];
 extern unsigned char g_hero_override_flag[];
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -85,7 +85,7 @@ void move_to_pose_update(PoseMoby *moby)
     case 2:
         p->t += 1.0f / p->duration;
         if (p->t > 1.0f) p->t = 1.0f;
-        blend = (1.0f - math_fast_sin_or_cos_a(p->t * 3.1415927f)) * 0.5f;
+        blend = (1.0f - FastCos(p->t * 3.1415927f)) * 0.5f;
         FastVecSub(delta, g_swamp_patrol_positions[p->index].position, p->start_position);
         FastVecScale(delta, delta, blend);
         FastVecAdd(moby->position, p->start_position, delta);

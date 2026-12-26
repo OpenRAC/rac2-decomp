@@ -7,14 +7,14 @@ extern u8 *moby_create_configured(void *, void *, int, void *, int, int);
 extern void FastVecScale(void *, void *, float);
 extern void *part_spawn_object_following_effect(void *, void *, int, int, int, int, int, int, float, float);
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, int, int, int, int, float, float, float, float, int, int, int, int, int, float, float, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_glow_fade_effects_pal(void *, void *, int, int, void *, float, float, float, float, int, int);
 extern void part_l00_spawn_spark_burst_pal(void *, void *, void *, int, int, float, float, float, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int g_break_group_index __attribute__((sda));
 extern float g_break_piece_params_b[2] __attribute__((sda));
 extern float g_break_piece_params_c[2] __attribute__((sda));
@@ -38,7 +38,7 @@ void breakable_l09_object_update_pal(char *obj) {
         moby_set_state(obj,1,-1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(obj,0x4010000,0) && !*(int *)data) moby_set_state(obj,2,-1);
+        if (moby_get_hit(obj,0x4010000,0) && !*(int *)data) moby_set_state(obj,2,-1);
         *(unsigned char *)(obj+0xA8) = 0xFF;
         break;
     case 2:
@@ -57,7 +57,7 @@ void breakable_l09_object_update_pal(char *obj) {
         if (g_break_group_index >= 0) {
             *(short *)(obj+0x7C) = (1 << g_break_group_index) | 0x8000;
             moby_set_state(obj,3,-1);
-        } else moby_mark_spawned(obj);
+        } else DeleteMoby(obj);
         break;
     }
 }

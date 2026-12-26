@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float);
 extern void FastVecAdd(void *, void *, void *), vec_clear_128(void *);
 extern void FadeToBlack(int), hero_reset_for_area_start(int), hero_reset_position_and_direction_pal(void *, void *, int, int);
@@ -25,8 +25,8 @@ extern TransitionPlayerState g_hero_state;
 void hero_enter_from_pad_pal(unsigned char *moby) {
     float spawn_pos[4], spawn_rot[4], camera_pos[4], camera_rot[4];
     char *vars = *(char **)(moby + 0x68);
-    spawn_pos[0] = math_fast_sin_or_cos_a(*(float *)(vars + 0x1C))*2.5f;
-    spawn_pos[1] = math_fast_sin_or_cos_b(*(float *)(vars + 0x1C))*2.5f;
+    spawn_pos[0] = FastCos(*(float *)(vars + 0x1C))*2.5f;
+    spawn_pos[1] = FastSin(*(float *)(vars + 0x1C))*2.5f;
     spawn_pos[2] = 0;
     FastVecAdd(spawn_pos, spawn_pos, vars + 0x10);
     vec_clear_128(spawn_rot);
@@ -35,11 +35,11 @@ void hero_enter_from_pad_pal(unsigned char *moby) {
     if (g_hero_state.state == 3) hero_reset_for_area_start(0);
     hero_reset_position_and_direction_pal(spawn_pos, spawn_rot, 0x6F, 0);
     PlayMobySound(0, 0, moby);
-    camera_pos[0] = math_fast_sin_or_cos_a(*(float *)(vars + 0x1C))*1.25f;
-    camera_pos[1] = math_fast_sin_or_cos_b(*(float *)(vars + 0x1C))*1.25f;
+    camera_pos[0] = FastCos(*(float *)(vars + 0x1C))*1.25f;
+    camera_pos[1] = FastSin(*(float *)(vars + 0x1C))*1.25f;
     camera_pos[2] = 0;
-    camera_pos[0] += math_fast_sin_or_cos_a(FastAddRotations(*(float *)(vars + 0x1C), 1.5707964897155762f))*4.0f;
-    camera_pos[1] += math_fast_sin_or_cos_b(FastAddRotations(*(float *)(vars + 0x1C), 1.5707964897155762f))*4.0f;
+    camera_pos[0] += FastCos(FastAddRotations(*(float *)(vars + 0x1C), 1.5707964897155762f))*4.0f;
+    camera_pos[1] += FastSin(FastAddRotations(*(float *)(vars + 0x1C), 1.5707964897155762f))*4.0f;
     FastVecAdd(camera_pos, camera_pos, vars + 0x10);
     camera_pos[2] += 1;
     vec_clear_128(camera_rot);
@@ -93,7 +93,7 @@ extern float g_bob_base_height __attribute__((sda));
 extern float g_bob_l01_amplitude __attribute__((sda));
 extern float g_bolt_bob_spin_speed __attribute__((sda));
 extern int g_sparkle_chance __attribute__((sda));
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern int math_random_int_below(int);
 extern void gold_bolt_glow_rings_update_pal(ObjectView *);
@@ -107,7 +107,7 @@ void gold_bolt_update_pal(ObjectView *moby)
     moby->f2C = moby->cls->f24 * g_collectible_height_scale;
 
     if (moby->b20 == 1) {
-        bob = math_fast_sin_or_cos_b(moby->fFC);
+        bob = FastSin(moby->fFC);
         moby->f18 = vars->f18 + g_bob_base_height + g_bob_l01_amplitude * bob;
         moby->fF0 = FastAddRotations(moby->fF0, vars->f68);
         moby->fF4 = FastAddRotations(moby->fF4, vars->f64);

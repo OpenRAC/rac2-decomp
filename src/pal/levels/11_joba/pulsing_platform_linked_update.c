@@ -7,7 +7,7 @@ extern u8 g_sound_state[];
 extern Vector128 g_identity_l11_matrix __attribute__((sda));
 extern s32 g_pulsing_platform_linked_counter __attribute__((sda));
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastCos(f32);
 extern void vec_scale_to_length(void *, void *, f32);
 extern void FastVecAdd(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
@@ -60,7 +60,7 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
             *(s32 *)(state + 0x74) = -1;
             *(u8 *)(platform + 0x20) = 3;
         } else {
-            vec_scale_to_length(offset, platform + 0xD0, -(math_fast_sin_or_cos_a(*(f32 *)(state + 0x6C)) + 1.0f) * 4.0f);
+            vec_scale_to_length(offset, platform + 0xD0, -(FastCos(*(f32 *)(state + 0x6C)) + 1.0f) * 4.0f);
             FastVecAdd(platform + 0x10, offset, state + 0x80);
         }
         break;
@@ -95,7 +95,7 @@ void pulsing_platform_linked_update_pal(u8 *moby) {
             *(s32 *)(state + 0x70) = 0;
             qcopy(platform + 0x10, state + 0x80);
         } else {
-            vec_scale_to_length(offset, platform + 0xD0, -(math_fast_sin_or_cos_a(*(f32 *)(state + 0x6C)) + 1.0f) * 4.0f);
+            vec_scale_to_length(offset, platform + 0xD0, -(FastCos(*(f32 *)(state + 0x6C)) + 1.0f) * 4.0f);
             FastVecAdd(platform + 0x10, offset, state + 0x80);
         }
         break;

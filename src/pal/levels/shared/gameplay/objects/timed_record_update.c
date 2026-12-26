@@ -4,8 +4,8 @@
 extern void part_update_scrolling_effect(char *object);
 extern void FastVecAdd(char *out, char *first, char *second);
 extern void projectile_check_hit_explode_pal(char *a0, char *a1);
-extern int math_fast_float_d(char *a0);
-extern void moby_mark_spawned(char *a0);
+extern int fast_dec_word_timer(char *a0);
+extern void DeleteMoby(char *a0);
 extern void gfx_add_draw_callback_third(void (*callback)(char *), char *object);
 
 /* Three-state gate on the record's byte 0x20. State 0 stamps itself state 1 and falls into the
@@ -26,12 +26,12 @@ void timed_record_update_pal(char *moby)
         qcopy(local, p);
         FastVecAdd(p, handle, p);
         projectile_check_hit_explode_pal(moby, local);
-        if (math_fast_float_d(handle + 0x10) != 0)
+        if (fast_dec_word_timer(handle + 0x10) != 0)
             *(unsigned char *)(moby + 0x20) = 2;
         break;
     }
     case 2:
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     default:
         break;

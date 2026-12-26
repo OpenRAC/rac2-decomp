@@ -13,7 +13,7 @@ extern void gfx_run_level_render_step(void);
 extern void func_002F35B0(void);
 extern void func_002F1E88(void);
 extern void func_002F2A38(void);
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 
 /* Starts the display list for the level, moves the resident chain cursor and
    appends the 0x20-byte packet at D_001ACA60. */
@@ -29,6 +29,6 @@ void gfx_draw_level_render_passes(void)
     func_002F35B0();
     func_002F1E88();
     func_002F2A38();
-    mem_fast_helper_c(g_dma_packet_cursor, g_level_render_pass_packet, 0x20);
+    FastMemCopy(g_dma_packet_cursor, g_level_render_pass_packet, 0x20);
     g_dma_packet_cursor += 0x20;
 }

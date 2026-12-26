@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* The part of the player's numbers that this file reads. */
@@ -206,9 +207,9 @@ void part_spawn_bolt_pickups(Moby *moby, int low, int high, int flags, int path,
         /* The middle of the bounding sphere, which is in units of 1 / 1024. */
         FastVecScale(position, moby->bsphere, 0.0009765625f);
         angle = math_random_angle();
-        x = math_fast_sin_or_cos_a(angle) * PER_FRAME * math_random_float_range(0, 3);
+        x = FastCos(angle) * PER_FRAME * math_random_float_range(0, 3);
         velocity[0] = x;
-        y = math_fast_sin_or_cos_b(angle) * PER_FRAME * math_random_float_range(0, 3);
+        y = FastSin(angle) * PER_FRAME * math_random_float_range(0, 3);
         velocity[1] = y;
         velocity[2] = 0;
         velocity[2] = math_random_float_range(3.7f, 6) * PER_FRAME;

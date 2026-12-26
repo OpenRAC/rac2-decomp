@@ -11,7 +11,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecLength(void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern float math_random_angle(void);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern void *part_spawn_ground_effect(void *, unsigned int, unsigned int, unsigned int, s32, float *, float, float, float, s32);
@@ -45,7 +45,7 @@ void follower_clamp_range_spawn_sparks_pal(u8 *a0)
             FastVecAdd(a0 + 0x10, v, s3);
         }
         if (*(int *)(s2 + 0x15C) >= 7) {
-            vec_fast_normalize(s2 + 0x90, s2 + 0x90, s2 + 0xD0);
+            reflect_vector(s2 + 0x90, s2 + 0x90, s2 + 0xD0);
             *(int *)(s2 + 0x15C) = 0;
             for (i = 0x13; i >= 0; i--) {
                 float a = math_random_angle();

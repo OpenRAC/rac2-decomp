@@ -1,7 +1,7 @@
 #include "common.h"
 typedef unsigned int AimTargetQuad __attribute__((mode(TI)));
 extern unsigned char *g_moby_list[];
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_length_xy(void *);
 extern float vec_distance_xy(void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
@@ -19,8 +19,8 @@ unsigned char *bike_find_aim_target(unsigned char *shooter, AimTargetQuad *origi
     float distance, dot;
     *(AimTargetQuad *)startp=*origin;
     *(AimTargetQuad *)dir=*direction;
-    *yaw=mat_fast_helper_a(dirp[0],dirp[1]);
-    *pitch=-mat_fast_helper_a(vec_length_xy(dirp),dirp[2]);
+    *yaw=fast_arc_tan(dirp[0],dirp[1]);
+    *pitch=-fast_arc_tan(vec_length_xy(dirp),dirp[2]);
     { int index;
     for(index=0;(candidate=g_moby_list[index])!=0;index++) {
         int type;
@@ -40,8 +40,8 @@ unsigned char *bike_find_aim_target(unsigned char *shooter, AimTargetQuad *origi
             if(CollLine(target,startp,2,shooter,0))continue;
             range=distance;
             best_target=candidate;
-            *yaw=mat_fast_helper_a(target[0]-startp[0],target[1]-startp[1]);
-            *pitch=-mat_fast_helper_a(vec_distance_xy(startp,target),target[2]-startp[2]);
+            *yaw=fast_arc_tan(target[0]-startp[0],target[1]-startp[1]);
+            *pitch=-fast_arc_tan(vec_distance_xy(startp,target),target[2]-startp[2]);
             *height=0.5f;
         }
     }

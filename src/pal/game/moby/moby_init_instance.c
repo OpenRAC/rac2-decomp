@@ -81,7 +81,7 @@ extern MobyUpdate g_moby_class_updates[];
 extern MobyUpdate g_moby_class_updates_second[];
 extern InitialClass *g_class_cache_objects[];
 extern u8 *g_moby_pool_start __attribute__((sda));
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void update_moby_animation_state(u8 *);
 
 void moby_init_instance_pal(void *object, int classId)
@@ -91,7 +91,7 @@ void moby_init_instance_pal(void *object, int classId)
     int index;
     InitialClass *resource;
 
-    mem_clear(m, 0, 0x100);
+    FastMemSet(m, 0, 0x100);
     slot = g_class_slot_lookup[classId];
     m->unknown23 = 0x80;
     m->classSlot = slot;

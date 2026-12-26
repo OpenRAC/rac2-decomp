@@ -10,9 +10,9 @@ extern int math_random_int_below(int),math_random_int_range(int,int),func_001163
 extern int moby_l08_is_linked_running(int),moby_l08_is_linked_gone_2(int),moby_l08_is_linked_gone(int),moby_l08_is_linked_running_or_gone(int);
 extern void STUB_printf(void *,int,int),anim_start_blended(void *,int,int,int),moby_set_state(void *,int,int);
 extern int SelectNearestListedMoby(void *,void *,float,float,int,int,int,int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int moby_step_at_own_position(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void part_spawn_radial_dust_puffs(void *,void *,int,float,float,float,float,float,float);
 extern int crawler_move_toward_goal(void *,float,float,float,float,float,float,float);
@@ -21,8 +21,8 @@ extern int moby_l01_turn_toward_target(void *,void *);
 extern int moby_step_at_own_position_factor(void *,float);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float);
 extern int CollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float);
-extern void vec_fast_normalize(void *,void *,void *),FastVecScale(void *,void *,float);
-extern float vec_distance_xy(void *,void *),mat_fast_helper_a(float,float),FastDiffRots(float,float);
+extern void reflect_vector(void *,void *,void *),FastVecScale(void *,void *,float);
+extern float vec_distance_xy(void *,void *),fast_arc_tan(float,float),FastDiffRots(float,float);
 extern s32 math_closest_point_on_polygon_edge(void *,void *,void *,int);
 extern u8 g_str_debug_object_ids[];
 typedef struct { u8 pad[0x18]; u8 *moby; u32 pad1C; float point[4], adjusted[4], normal[4]; } Collision;
@@ -38,7 +38,7 @@ typedef struct {
 } GroundMoby;
 extern u8 *g_path_list_table[];
 extern u8 g_hero_position[];
-extern int g_game_mode[];
+extern int g_hero_current_state[];
 extern void part_spawn_sparks_around(void *),part_spawn_yellow_spark_burst(void *,void *);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void SetDeathBits(void *,int,int);
@@ -87,7 +87,7 @@ void UpdateTaboraChaseEnemyAI(u8 *object)
         break;
     }
     case 3:
-        if(math_fast_float_d(state+0x440)) {
+        if(fast_dec_word_timer(state+0x440)) {
             if(B(object,0x43)!=4) anim_start_blended(object,4,0,10);
             B(object,0x31)=1; H(object,0x34)&=0xFFFE;moby_set_state(object,2,0);
         }
@@ -140,7 +140,7 @@ void UpdateTaboraChaseEnemyAI(u8 *object)
                 }
             }
             qcopy_nc(object+0x10,g_collision_l08_result.adjusted);
-            vec_fast_normalize(state+0xD0,state+0xD0,g_collision_l08_result.normal);
+            reflect_vector(state+0xD0,state+0xD0,g_collision_l08_result.normal);
             FastVecScale(state+0xD0,state+0xD0,0.8f);
         }
         no_overlap_response:
@@ -225,7 +225,7 @@ void UpdateTaboraChaseEnemyAI(u8 *object)
         if(math_random_int_below(7))break;
         if(!I(state,0x48C)) {
             result=SelectNearestListedMoby(object,state+0x210,(float)S(object,0x32),(float)S(state,0x40E),I(state,0x41C),I(state,0x424),I(state,0x420),-1);
-            if(result==2 || g_game_mode[0]==49) {
+            if(result==2 || g_hero_current_state[0]==49) {
                 I(state,0x254)=2;
                 if(!math_random_int_below(4)) {
                     if(B(object,0x43)!=6)anim_start_blended(object,6,0,math_random_int_range(3,6));
@@ -251,13 +251,13 @@ void UpdateTaboraChaseEnemyAI(u8 *object)
         case 0:
             if(crawler_move_toward_goal(object,360,180,180,16,0.2f,4,0.5f))I(state,0x480)++;
             if(I(state,0x480)>60) {
-                if(vec_distance_xy(object+0x10,state+0x230)<6 && FastDiffRots(F(object,0xF8),mat_fast_helper_a(F(state,0x230)-F(object,0x10),F(state,0x234)-F(object,0x14)))<1.5707964897155762f) {
+                if(vec_distance_xy(object+0x10,state+0x230)<6 && FastDiffRots(F(object,0xF8),fast_arc_tan(F(state,0x230)-F(object,0x10),F(state,0x234)-F(object,0x14)))<1.5707964897155762f) {
                     if(B(object,0x43)!=6)anim_start_blended(object,6,0,math_random_int_range(3,6));
                     moby_set_state(object,8,1);
                 } else { I(state,0x480)=0; blocked=1; }
             }
             if(vec_distance_xy(object+0x10,state+0x230)<4.2f) {
-                if(FastDiffRots(F(object,0xF8),mat_fast_helper_a(F(state,0x230)-F(object,0x10),F(state,0x234)-F(object,0x14)))<1.5707964897155762f) {
+                if(FastDiffRots(F(object,0xF8),fast_arc_tan(F(state,0x230)-F(object,0x10),F(state,0x234)-F(object,0x14)))<1.5707964897155762f) {
                     if(B(object,0x43)!=6)anim_start_blended(object,6,0,math_random_int_range(3,6));
                     moby_set_state(object,8,1);
                 }
@@ -287,8 +287,8 @@ void UpdateTaboraChaseEnemyAI(u8 *object)
             break;
         case 2:
             {u8 *hit=P(state,0x250);
-            if(hit)moby_step_at_own_position_factor(object,mat_fast_helper_a(F(hit,0x10)-F(object,0x10),F(hit,0x14)-F(object,0x14)));
-            else moby_step_at_own_position_factor(object,mat_fast_helper_a(F(state,0x210)-F(object,0x10),F(state,0x214)-F(object,0x14)));}
+            if(hit)moby_step_at_own_position_factor(object,fast_arc_tan(F(hit,0x10)-F(object,0x10),F(hit,0x14)-F(object,0x14)));
+            else moby_step_at_own_position_factor(object,fast_arc_tan(F(state,0x210)-F(object,0x10),F(state,0x214)-F(object,0x14)));}
             if(B(object,0x42)==7 && moby_get_anim_value(object)>24) {
                 crawler_spawn_spit_effect(object);
                 if(B(object,0x60)&2) {
@@ -343,11 +343,11 @@ void UpdateTaboraChaseEnemyAI(u8 *object)
             u8 *flag=g_moby_nibble_table+((S(object,0xB2)>>1)+(g_current_map_index<<10));
             if((*flag&7)!=7)++*flag;
         }
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     }
     update_timers:
     crawler_tick_timers(object);
-    if(F(object,0x10)<30 || F(object,0x10)>993 || F(object,0x14)<30 || F(object,0x14)>993 || F(object,0x18)<30 || F(object,0x18)>993)moby_mark_spawned(object);
+    if(F(object,0x10)<30 || F(object,0x10)>993 || F(object,0x14)<30 || F(object,0x14)>993 || F(object,0x18)<30 || F(object,0x18)>993)DeleteMoby(object);
 }

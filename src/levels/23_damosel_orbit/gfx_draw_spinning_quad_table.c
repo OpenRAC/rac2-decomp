@@ -38,7 +38,7 @@ extern float g_spinning_quad_uvs[][2];
 extern Pair g_spinning_quad_corner_pairs[][4];
 
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern u64 GetEffectTextureDescriptor(s32);
 extern void VU1_addGSregister(u16, u64);
 extern void func_L22_002F3B38(void *, void *, void *);
@@ -72,7 +72,7 @@ void gfx_draw_spinning_quad_table(u8 *moby) {
         g_spinning_quad_scale = g_mothership_scale_factor * 1.1f;
         pvars->angle = FastAddRotations(pvars->angle, (float)g_spinning_quad_turn_speed * 0.00029088825f);
         period = g_spinning_quad_period;
-        wave = math_fast_sin_or_cos_b((float)(s32)(*(u16 *)(moby + 0x96) % period) * (1.0f / (float)period) * 3.1415927f);
+        wave = FastSin((float)(s32)(*(u16 *)(moby + 0x96) % period) * (1.0f / (float)period) * 3.1415927f);
         alpha_value = g_spinning_quad_alpha_base;
         base_alpha = alpha_value;
         alpha_value = (s32)(wave * g_spinning_quad_alpha_scale) + base_alpha;

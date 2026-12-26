@@ -28,7 +28,7 @@ extern void moby_reset_action_state(char *object);
 
 extern void moby_init_spawned_sub_object(char *object, int flag);
 
-extern void moby_mark_spawned(void *object);
+extern void DeleteMoby(void *object);
 
 extern /* Sets up one effect entry: calls the callbacks of matching registered objects, then spawns each object in its list. */
 void entry_spawn_list_objects(int entry);

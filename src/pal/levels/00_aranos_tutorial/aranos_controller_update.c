@@ -11,7 +11,7 @@ extern char g_default_vector[] __attribute__((sda));
 extern char g_str_aranos_debug_message[];
 typedef struct { char pad[0x30]; int phase, frame; char pad2[0x15c]; int first, second; } Controller10;
 extern Controller10 g_tutorial_probe_context;
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void enemy_spawn_child_parts(int, void *, int, int);
 extern void enemy_attach_turn_child_parts_pal(int, float, void *, int, void *);
 extern float FastAddRotations(float, float);
@@ -41,10 +41,10 @@ void aranos_controller_update_pal(unsigned char *object)
             }
         }
         if (state[17] != -1) {
-            moby_mark_spawned(g_moby_array_base + (state[17] << 8));
+            DeleteMoby(g_moby_array_base + (state[17] << 8));
         }
         if (state[16] != -1) {
-            moby_mark_spawned(g_moby_array_base + (state[16] << 8));
+            DeleteMoby(g_moby_array_base + (state[16] << 8));
         }
         break;
     case 1:
@@ -59,10 +59,10 @@ void aranos_controller_update_pal(unsigned char *object)
                 other->field98 = 0;
                 other->flags = (other->flags | 0x41) & 0xefff;
                 if (state[17] != -1) {
-                    moby_mark_spawned(g_moby_array_base + (state[17] << 8));
+                    DeleteMoby(g_moby_array_base + (state[17] << 8));
                 }
                 if (state[16] != -1) {
-                    moby_mark_spawned(g_moby_array_base + (state[16] << 8));
+                    DeleteMoby(g_moby_array_base + (state[16] << 8));
                 }
                 if (*(unsigned short *)(object + 0xb2) & 1) {
                     counter = g_moby_nibble_table + (((short)*(unsigned short *)(object + 0xb2) >> 1) + (g_current_map_index << 10));
@@ -101,14 +101,14 @@ void aranos_controller_update_pal(unsigned char *object)
         }
         if (g_game_l00_mode != 2) {
             if (state[9]) {
-                moby_mark_spawned((void *)state[9]);
-                moby_mark_spawned((void *)state[10]);
+                DeleteMoby((void *)state[9]);
+                DeleteMoby((void *)state[10]);
                 state[9] = 0;
                 state[10] = 0;
             }
             if (state[12]) {
-                moby_mark_spawned((void *)state[12]);
-                moby_mark_spawned((void *)state[13]);
+                DeleteMoby((void *)state[12]);
+                DeleteMoby((void *)state[13]);
                 state[12] = 0;
                 state[13] = 0;
             }

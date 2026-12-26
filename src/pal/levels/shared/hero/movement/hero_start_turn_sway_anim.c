@@ -33,7 +33,7 @@ extern s32 GetFirstMobyInGroup(u32 *out, s32 kind, s32 arg2, s32 arg3);
 extern s32 GetNextMobyInGroup(u32 *out, u32 value, s32 arg2, s32 arg3);
 extern f32 FastVecDot(void *a, void *b);
 extern f32 square_root(f32 x);
-extern f32 mat_fast_helper_a(f32 a, f32 b);
+extern f32 fast_arc_tan(f32 a, f32 b);
 extern s32 func_001163B0(void);
 extern u8 *g_part_tex_joint_follow[];
 extern s32 FloatToInt(f32);

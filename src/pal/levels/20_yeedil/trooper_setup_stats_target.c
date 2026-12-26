@@ -9,9 +9,9 @@ extern void moby_set_controller_speed_limits(void *, float, float, float, float)
 extern void moby_change_class_from_tables(void *, int);
 extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void *part_find_owned_effect_slot(void *, u32, s32);
+extern void *moby_get_hit(void *, u32, s32);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int weapon_select_aim_target(void *, int, int, int, float, float);
 typedef struct {
     char pad0[0x10];
@@ -119,7 +119,7 @@ void trooper_setup_stats_target_pal(Object *object) {
         if (object->b43) anim_start_blended_pal(object, 0, 0, 0);
         object->h34 = (object->h34 | 0x4000) & 0xFFFB;
     }
-    event = part_find_owned_effect_slot(object, 0x10000, 0);
+    event = moby_get_hit(object, 0x10000, 0);
     if (event && *(unsigned char **)(event + 0x20) && *(short *)(*(unsigned char **)(event + 0x20) + 0xAA) == 0xD0F)
         object->bA8 = 255;
     moby_apply_damage_to_object_pal(object, &st->damage, 0);
@@ -130,12 +130,12 @@ void trooper_setup_stats_target_pal(Object *object) {
         child = st->children;
         for (count = 0; count < 2; count++) {
             if (*child) {
-                moby_mark_spawned(*child);
+                DeleteMoby(*child);
                 *child = 0;
             }
             ++child;
         }
-        if (st->p254) moby_mark_spawned(st->p254);
+        if (st->p254) DeleteMoby(st->p254);
         st->p254 = 0;
     }
     st->b2E = 1;

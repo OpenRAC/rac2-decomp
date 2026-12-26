@@ -25,13 +25,13 @@ extern u8 *g_moby_instance_table;
 extern float g_follow_speed __attribute__((sda));
 extern float g_follow_speed_alt __attribute__((sda));
 extern float g_follow_ground_height __attribute__((sda));
-extern void cam_compute_view_direction(char *,char *,int);
+extern void gravity_get_up_direction(char *,char *,int);
 extern void vec_negate_and_forward(void *,void *,void *);
 extern void mat_get_euler_angles(float *,float *);
 extern void moby_set_state(u8 *,s32,s32);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float fast_vec_dist(void *,void *);
 extern int subtitle_request_voice_line(int,int);
 extern int PadPressedWithin(int,int,int);
@@ -64,7 +64,7 @@ void follow_player_update_pal(u8 *object)
     case 0:
         if (!g_hero_l16_block_flag) return;
         F(object,0x2C)=F(*(u8 **)(object+0x24),0x24);
-        cam_compute_view_direction((char *)object+0x10,(char *)position,0);
+        gravity_get_up_direction((char *)object+0x10,(char *)position,0);
         *(u16 *)(object+0x34)|=0x100;
         vec_negate_and_forward(object+0xC0,position,0);
         vec_negate_and_forward(object+0xC0,position,0);
@@ -78,7 +78,7 @@ void follow_player_update_pal(u8 *object)
     case 1:
         vec_scale_to_length(position,object+0xE0,g_follow_speed);
         FastVecAdd(object+0x10,position,vars+0x10);
-        if (math_fast_float_d((int *)(vars+0x3C)) && fast_vec_dist(object+0x10,R+0x80)<1.75f) {
+        if (fast_dec_word_timer((int *)(vars+0x3C)) && fast_vec_dist(object+0x10,R+0x80)<1.75f) {
             if (g_hero_state.field123a || g_hero_state.field22b4) goto decay;
             if (g_subtitle_history.sentinel<65535 && I(g_follow_state_words,0)==0 && I(g_follow_state_words,0x24)==-1) {
                 subtitle_request_voice_line(0x9C7,30);

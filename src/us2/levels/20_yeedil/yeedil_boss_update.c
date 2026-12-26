@@ -3,21 +3,21 @@
    0x325E and 0x3210 become 0x30F4 and 0x30A6, and state 5's spawn is guarded by a test of the saved
    object pointer against the word after D_L20_001B2F9C (the object table's base). */
 #include "common.h"
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern float vec_distance_xy(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern f32 FastDiffRots(f32, f32);
 extern void menu_set_size_limits(int, int);
 extern void settings_store_four(int, int, int, int);
 extern s32 req_push_queue(u8 *, s32);
 extern s32 req_launch_queued(u8 *);
 extern char *GetLocalizedString(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float moby_get_anim_value(char *);
 extern void SetDeathBits_us2(void *, int, int);
 extern void anim_start_blended(void *, int, int, int);
@@ -112,7 +112,7 @@ extern s8 g_effect_color_table[] __attribute__((sda));
 /* Lane 3 of the D_L20_001B2100 vector, read absolutely. */
 extern f32 g_yeedil_boss_vector_tail[] MACRO_ADDR;
 extern char * g_hero_moby[];
-extern s32 g_game_mode[];
+extern s32 g_hero_current_state[];
 #define AT(T, p, o) (*(T *)((char *)(p) + (o)))
 
 /* Runs the Yeedil boss each frame (moby class 4576): the main state machine that picks attacks, lobs shots, spawns minions and handles its death (USA v2.00). */
@@ -159,7 +159,7 @@ void yeedil_boss_update_us2(char *moby) {
                 anim_start_blended(moby, 0x13, 0, 0x14);
             }
             hero_moby = g_hero_moby[0];
-            moby_start_effect_from_entry(moby, mat_fast_helper_a(AT(f32, hero_moby, 0x10) - AT(f32, moby, 0x10), AT(f32, hero_moby, 0x14) - AT(f32, moby, 0x14)));
+            moby_start_effect_from_entry(moby, fast_arc_tan(AT(f32, hero_moby, 0x10) - AT(f32, moby, 0x10), AT(f32, hero_moby, 0x14) - AT(f32, moby, 0x14)));
             if (AT(u8, moby, 0x60) & 2) {
                 enemy_choose_next_state(moby);
             }
@@ -212,7 +212,7 @@ void yeedil_boss_update_us2(char *moby) {
             }
             StepAngleTowardTarget((float *)(vars + 0x1804), 0, 0.0f, 0.10471977f);
             if (UpdateBouncingMoby(moby) != 0) {
-                if (g_game_mode[0] != 0x8C && (math_fast_float_d(vars + 0x17F8) == 1 || g_yeedil_boss_debug_flag != 0)) {
+                if (g_hero_current_state[0] != 0x8C && (fast_dec_word_timer(vars + 0x17F8) == 1 || g_yeedil_boss_debug_flag != 0)) {
                     if (AT(s32, vars, 0x1810) > 0) {
                         AT(s32, vars, 0x1810) = -1;
                         yeedil_boss_spawn_minion_at_point(moby);
@@ -232,7 +232,7 @@ void yeedil_boss_update_us2(char *moby) {
                 }
             }
             { char *p = AT(char *, vars, 0x17FC);
-            moby_chase_target_update(moby, p + 0x10, mat_fast_helper_a(AT(f32, p, 0x10) - AT(f32, moby, 0x10), AT(f32, p, 0x14) - AT(f32, moby, 0x14))); }
+            moby_chase_target_update(moby, p + 0x10, fast_arc_tan(AT(f32, p, 0x10) - AT(f32, moby, 0x10), AT(f32, p, 0x14) - AT(f32, moby, 0x14))); }
             if (enemy_is_valid_target(moby, AT(char *, vars, 0x17FC)) == 0) {
                 moby_set_state(moby, 1, -1);
             } else {
@@ -247,7 +247,7 @@ void yeedil_boss_update_us2(char *moby) {
             }
             if (moby_get_anim_value(moby) < 31.0f) {
                 { char *p = AT(char *, vars, 0x17FC);
-                moby_start_effect_from_entry(moby, mat_fast_helper_a(AT(f32, p, 0x10) - AT(f32, moby, 0x10), AT(f32, p, 0x14) - AT(f32, moby, 0x14))); }
+                moby_start_effect_from_entry(moby, fast_arc_tan(AT(f32, p, 0x10) - AT(f32, moby, 0x10), AT(f32, p, 0x14) - AT(f32, moby, 0x14))); }
                 if (enemy_is_valid_target(moby, AT(char *, vars, 0x17FC)) == 0) {
                     moby_set_state(moby, 1, -1);
                 }
@@ -278,8 +278,8 @@ void yeedil_boss_update_us2(char *moby) {
                 moby_set_motion_limits_range(moby, AT(f32, vars, 0x1838) * 0.5f);
             }
             hero_pos_a = (char *)(&((Hero *)g_hero_state)->b[0x80]);
-            moby_chase_target_update(moby, hero_pos_a, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14)));
-            if (AT(f32, vars, 0x11C) < AT(f32, vars, 0x1838) && FastDiffRots(AT(f32, moby, 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14))) < 0.087266475f) {
+            moby_chase_target_update(moby, hero_pos_a, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14)));
+            if (AT(f32, vars, 0x11C) < AT(f32, vars, 0x1838) && FastDiffRots(AT(f32, moby, 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14))) < 0.087266475f) {
                 moby_set_state(moby, AT(s32, vars, 0x1834), -1);
             }
             break;
@@ -291,7 +291,7 @@ void yeedil_boss_update_us2(char *moby) {
                 }
                 AT(s32, vars, 0x180C) = 0;
             }
-            moby_start_effect_from_entry(moby, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14)));
+            moby_start_effect_from_entry(moby, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14)));
             AT(s32, vars, 0x1808) = g_frame_l20_counter[0];
             matrix_mul_vec3(scratch, g_yeedil_boss_local_vec, moby + 0xC0);
             FastVecAdd(scratch, scratch, moby + 0x10);
@@ -301,7 +301,7 @@ void yeedil_boss_update_us2(char *moby) {
                 scratch[2] -= 0.5f;
                 part_spawn_growing_puff((char *)&scratch[4], g_effect_color_table, 0x60309030, 0x107090, 0x2D, math_random_float_range(2.0f, 3.0f) * 210000.0f);
             }
-            if (AT(u8, moby, 0x42) == AT(u8, moby, 0x43) && math_fast_float_d(vars + 0x180C) != 0) {
+            if (AT(u8, moby, 0x42) == AT(u8, moby, 0x43) && fast_dec_word_timer(vars + 0x180C) != 0) {
                 AT(s32, vars, 0x180C) = g_yeedil_boss_state_value;
                 yeedil_boss_compute_shot_launch(moby, (char *)&scratch[4], (char *)&scratch[8], &scratch[12]);
                 scratch[6] += 1.5f;
@@ -322,7 +322,7 @@ void yeedil_boss_update_us2(char *moby) {
             enemy_compute_aim_turn_angle(moby, (float *)(&((Hero *)g_hero_state)->b[0x80]));
             if (AT(u8, moby, 0x42) == AT(u8, moby, 0x43) && (AT(u16, moby, 0x96) % 60U) == 0x1E) {
                 yeedil_boss_launch_damage_shot(moby);
-                math_fast_float_d(vars + 0x1840);
+                fast_dec_word_timer(vars + 0x1840);
             }
             if (AT(s32, vars, 0x1840) == 0) {
                 moby_set_state(moby, 1, -1);
@@ -337,7 +337,7 @@ void yeedil_boss_update_us2(char *moby) {
             }
             if (AT(u8, moby, 0x42) == AT(u8, moby, 0x43) && (g_frame_l20_counter[0] & 7) == (((s32)moby >> 8) & 7)) {
                 enemy_fire_projectile_along_aim(moby);
-                math_fast_float_d(vars + 0x1840);
+                fast_dec_word_timer(vars + 0x1840);
             }
             if (AT(s32, vars, 0x1840) == 0) {
                 moby_set_state(moby, 1, -1);
@@ -352,7 +352,7 @@ void yeedil_boss_update_us2(char *moby) {
             }
             if (AT(u8, moby, 0x42) == AT(u8, moby, 0x43) && (g_frame_l20_counter[0] & 0x1F) == (((s32)moby >> 8) & 0x1F)) {
                 yeedil_boss_fire_lobbed_projectile(moby);
-                math_fast_float_d(vars + 0x1840);
+                fast_dec_word_timer(vars + 0x1840);
             }
             if (AT(s32, vars, 0x1840) == 0) {
                 moby_set_state(moby, 1, -1);
@@ -367,7 +367,7 @@ void yeedil_boss_update_us2(char *moby) {
             }
             if (AT(u8, moby, 0x42) == AT(u8, moby, 0x43) && (g_frame_l20_counter[0] & 0x1F) == (((s32)moby >> 8) & 0x1F)) {
                 if (yeedil_boss_launch_group_shot(moby) != 0) {
-                    math_fast_float_d(vars + 0x1840);
+                    fast_dec_word_timer(vars + 0x1840);
                 } else {
                     AT(s32, vars, 0x1840) = 0;
                 }
@@ -398,8 +398,8 @@ void yeedil_boss_update_us2(char *moby) {
                 yeedil_boss_compute_side_step(moby, side_vec_a);
                 moby_set_motion_limits_range(moby, 1.0f);
             }
-            moby_chase_target_update(moby, side_vec_a, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14)));
-            if (AT(f32, vars, 0x11C) < 1.0f && FastDiffRots(AT(f32, moby, 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14))) < 0.087266475f) {
+            moby_chase_target_update(moby, side_vec_a, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14)));
+            if (AT(f32, vars, 0x11C) < 1.0f && FastDiffRots(AT(f32, moby, 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14))) < 0.087266475f) {
                 moby_set_state(moby, 0xE, -1);
             } else if (group_count_active_members(AT(s32, vars, 0x21C)) < 3) {
                 moby_set_state(moby, 1, -1);
@@ -464,7 +464,7 @@ void yeedil_boss_update_us2(char *moby) {
             if (AT(u8, moby, 0x42) == AT(u8, moby, 0x43)) {
                 if ((AT(u8, moby, 0x42) == 8 && dist < 9.0f) || (AT(u8, moby, 0x42) == 9 && dist > 12.0f && dist < 30.0f)) {
                     hero_pos_b = (char *)(&((Hero *)g_hero_state)->b[0x80]);
-                    moby_chase_target_update(moby, hero_pos_b, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14)));
+                    moby_chase_target_update(moby, hero_pos_b, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14)));
                     if (AT(u8, moby, 0x42) == AT(u8, moby, 0x43)) {
                         if ((AT(u8, moby, 0x42) == 8 && dist < 9.0f && dist > 7.0f) || (AT(u8, moby, 0x43) == 9 && dist > 25.0f && dist < 30.0f)) {
                             qcopy(scratch, moby + 0x10);
@@ -508,7 +508,7 @@ void yeedil_boss_update_us2(char *moby) {
                         if (id == class_removed && list_moby != 0) {
                             u8 k = AT(u8, list_moby, 0x20);
                             if (k != state_dead && k != state_dying) {
-                                moby_mark_spawned(list_moby);
+                                DeleteMoby(list_moby);
                             }
                             id = AT(s16, list_moby, 0xAA);
                         }
@@ -595,8 +595,8 @@ void yeedil_boss_update_us2(char *moby) {
                 f32 ang = math_random_angle();
                 char *target;
                 f32 y;
-                AT(f32, vars, 0x17D0) = math_fast_sin_or_cos_a(ang) * mag;
-                y = math_fast_sin_or_cos_b(ang) * mag;
+                AT(f32, vars, 0x17D0) = FastCos(ang) * mag;
+                y = FastSin(ang) * mag;
                 target = g_linked_moby_table[0] + (AT(s32, vars, 0x230) << 7);
                 AT(s32, vars, 0x17D8) = 0;
                 AT(f32, vars, 0x17D4) = y;
@@ -606,8 +606,8 @@ void yeedil_boss_update_us2(char *moby) {
                 }
                 moby_set_motion_limits_range(moby, 1.5f);
             }
-            moby_chase_target_update(moby, side_vec_b, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14)));
-            if (AT(f32, vars, 0x11C) <= 1.5f && FastDiffRots(AT(f32, moby, 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14))) < 0.087266475f) {
+            moby_chase_target_update(moby, side_vec_b, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14)));
+            if (AT(f32, vars, 0x11C) <= 1.5f && FastDiffRots(AT(f32, moby, 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - AT(f32, moby, 0x10), ((Hero *)g_hero_state)->f[0x84 / 4] - AT(f32, moby, 0x14))) < 0.087266475f) {
                 moby_set_state(moby, 0x19, -1);
             }
             break;

@@ -6,7 +6,7 @@
 extern int g_mission_initialized __attribute__((sda));
 typedef struct { char pad[0x34]; unsigned short flags; } GateObject;
 extern GateObject *g_gate_first __attribute__((sda)), *g_gate_second __attribute__((sda));
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int g_mission_progress_flag __attribute__((section(".data")));
 extern void music_Unpause(void);
 extern void entry_init_all_registered(void);
@@ -40,11 +40,11 @@ void mission_third_update_us2(void *object)
         cloud_destroy_leftover_objects();
         cloud_spawn_objects(0x32, (void *)0xC);
         if (g_gate_first && g_gate_first->flags) {
-            moby_mark_spawned(g_gate_first);
+            DeleteMoby(g_gate_first);
             g_gate_first = 0;
         }
         if (g_gate_second && g_gate_second->flags) {
-            moby_mark_spawned(g_gate_second);
+            DeleteMoby(g_gate_second);
             g_gate_second = 0;
         }
     }

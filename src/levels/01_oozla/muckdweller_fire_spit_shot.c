@@ -10,10 +10,10 @@ extern void vec_scale_to_length(void *, void *, f32);
 extern void matrix_from_basis_rows(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void vec_fast_divide_helper(void *, void *, f32);
+extern void clamp_vector_length(void *, void *, f32);
 extern s32 point_in_path_xy(void *, void *, s32);
 extern f32 math_random_float_range(f32,f32);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 extern void moby_transform_joint_to_world(void *, s32, void *);
@@ -78,7 +78,7 @@ void muckdweller_fire_spit_shot(u8 *obj, s32 skip) {
 
     distance = vec_distance_xy(obj + 0x10, *(u8 **)(state + 0x2F0) + 0x10);
     height = *(f32 *)(*(u8 **)(state + 0x2F0) + 0x18) - *(f32 *)(obj + 0x18);
-    angle = fast_subtract_rotations(mat_fast_helper_a(distance, height), *(f32 *)(obj + 0xF4));
+    angle = fast_subtract_rotations(fast_arc_tan(distance, height), *(f32 *)(obj + 0xF4));
     if (angle > 0.3490659f) angle = 0.3490659f;
     else if (angle < -0.3490659f) angle = -0.3490659f;
     angle = FastAddRotations(angle, *(f32 *)(obj + 0xF4));
@@ -255,7 +255,7 @@ void moby_follow_attached(void *moby_arg, void *fallback) {
             FastVecAdd(pos,target+0x10,delta);
         } else qcopy(pos,obj+0x10);
         FastVecSub(delta,pos,obj+0x10);
-        vec_fast_divide_helper(delta,delta,0.10000000894069671631f);
+        clamp_vector_length(delta,delta,0.10000000894069671631f);
         FastVecAdd(obj+0x10,obj+0x10,delta);
         if (*(f32 *)(obj+0x18)<pos[2]) *(f32 *)(obj+0x18)=pos[2]+0.001f;
     } else {
@@ -285,7 +285,7 @@ extern void gfx_update_color_fade(void *, void *);
 
 extern int FastDecTimer(void *);
 
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 
 extern void value_set_and_smooth(void *, void *, s32, s32, f32);
 
@@ -301,7 +301,7 @@ void muckdweller_tick_timers(u8 *moby)
         *(u16 *)(moby + 0x96) = value + 1;
     }
     FastDecTimer(vars + 0x3D8);
-    math_fast_float_d(vars + 0x404);
+    fast_dec_word_timer(vars + 0x404);
     FastDecTimer(vars + 0x3D6);
     value = *(s16 *)(vars + 0x3DA);
     if (value != 0) {
@@ -354,7 +354,7 @@ typedef struct {
 } PoseMoby;
 extern PoseRecord *g_swamp_patrol_positions MACRO_ADDR;
 extern unsigned char g_sound_state[];
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void FastVecScale(void *, void *, float);
 extern float math_move_angle_toward_target(float, float, float);
 extern void moby_set_state(void *, int, int);
@@ -392,7 +392,7 @@ void pose_ease_update(PoseMoby *m)
     case 2:
         p->t += 1.0f / p->duration;
         if (p->t > 1.0f) p->t = 1.0f;
-        blend = (1.0f - math_fast_sin_or_cos_a(p->t * 3.1415927f)) * 0.5f;
+        blend = (1.0f - FastCos(p->t * 3.1415927f)) * 0.5f;
         FastVecSub(delta, g_swamp_patrol_positions[p->index].position, p->start_position);
         FastVecScale(delta, delta, blend);
         FastVecAdd(m->position, p->start_position, delta);
@@ -421,7 +421,7 @@ void pose_ease_update(PoseMoby *m)
 /* func_L01_003ECCF8 */
 extern f32 FastAddRotations(f32, f32);
 extern void moby_transform_joint_to_world(void *, s32, void *);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 extern s32 FloatToInt(f32);
 extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
 typedef struct { u8 pad[0x80]; f32 pos[4]; u8 pad90[0x2AC]; u8 *object; s32 active; } PlayerECC;
@@ -470,7 +470,7 @@ activate:
                 if (*(s32 *)state != -1) g_moby_l01_table[*(s32 *)state].data[0xBC] = 1;
             }
         }
-        shade = FloatToInt((math_fast_sin_or_cos_b(*(f32 *)(state + 4)) * 4.0f - 3.0f) * 128.0f);
+        shade = FloatToInt((FastSin(*(f32 *)(state + 4)) * 4.0f - 3.0f) * 128.0f);
         if (shade > 128) shade = 128;
         else if (shade < 32) shade = 32;
         color = (shade << 8) | 0x80000000;

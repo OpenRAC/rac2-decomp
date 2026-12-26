@@ -12,9 +12,9 @@ extern char g_drift_particle_desc_c __attribute__((sda));
 
 extern char g_hero_state[] __attribute__((nosda));
 extern float IntToFloat(int value);
-extern float math_fast_sin_or_cos_a(float angle);
-extern float math_fast_sin_or_cos_b(float angle);
-extern float math_fast_angle_helper(float value);
+extern float FastCos(float angle);
+extern float FastSin(float angle);
+extern float FastArcSin(float value);
 extern void vec_scale_to_length(void *out, void *vector, float scale);
 extern void FastVecAdd(void *out, void *left, void *right);
 extern void FastVecSub(void *out, void *left, void *right);
@@ -48,7 +48,7 @@ void moby_l00_turn_toward_target(char *object, void *target, float *velocity, fl
     angle = FastVecDot(&difference, *(char **)(base + 0x2290) + 0xc0);
     magnitude = FastVecLength(&difference);
     if (magnitude != zero) {
-        angle = math_fast_angle_helper(angle / magnitude);
+        angle = FastArcSin(angle / magnitude);
         angle = 1.5707964f - angle;
         if (FastVecDot(&difference, *(char **)(base + 0x2290) + 0xd0) < zero)
             angle = -angle;

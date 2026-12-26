@@ -68,17 +68,17 @@ extern int ForceClaimNotice(int, void *, int);
 extern void tether_release(Moby *, TetherState *), level_restore_lighting(Moby *, int), tether_attach_to_parent(Moby *, TetherState *);
 extern int cam_follow_update_target_us2(Moby *, Moby *);
 extern int FloatToInt(float), snd_set_voice_pitch_bend(int, int);
-extern float math_fabs(float), fast_subtract_rotations(float, float), coll_probe_ground_height_below(void *, int, float), ApproachValue(float *, float, float), mat_fast_helper_a(float, float);
+extern float math_fabs(float), fast_subtract_rotations(float, float), coll_probe_ground_height_below(void *, int, float), ApproachValue(float *, float, float), fast_arc_tan(float, float);
 extern void math_build_axis_angle_quat(void *, void *, float), vec_rotate_by_quaternion(void *, void *, void *), part_steer_effect_direction(int, void *, void *), part_queue_ground_shadow(Moby *, float);
 extern void FastVecScale(void *, void *, float), vec_build_spherical_offset(float *, float, float, float), FastVecAdd(void *, void *, void *), vec_transform_or_copy(void *, void *);
-extern void build_axis_rotation_quaternion(void *, int, float), vec_fast_normalize_helper(void *, void *, float);
+extern void build_axis_rotation_quaternion(void *, int, float), vec_set_length_xy(void *, void *, float);
 extern int moby_find_accepting_table_object(Vector *), CollLine(void *, void *, int, Moby *, DamageRecord *);
-extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), vec_fast_normalize(void *, void *, void *), snd_stop_voice(int);
+extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), reflect_vector(void *, void *, void *), snd_stop_voice(int);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(float, void *, int, Moby *, int);
 extern void moby_queue_knockback_for_nodes(void *, Vector *, int *, int, int, int, int, int, float, float, float);
-extern void vec_add_random_offset(float *, float), tether_spawn_impact_effects(Moby *, int), cam_compute_view_direction(Vector *, Vector *, int), FastVecCross(void *, void *, void *);
+extern void vec_add_random_offset(float *, float), tether_spawn_impact_effects(Moby *, int), gravity_get_up_direction(Vector *, Vector *, int), FastVecCross(void *, void *, void *);
 extern float ref_US2_L00_00392CE0_01;
 
 /* Moves the Visibomb missile each frame (US2 copy of visibomb_missile_update): steers it from the stick, sweeps for hits, bursts on impact and drives the attached fins. */
@@ -154,7 +154,7 @@ void visibomb_missile_update_us2(Moby *missile) {
         height = coll_probe_ground_height_below(&missile->position, 0, 0.5f) + state->hover;
         if (missile->position.f[2] < height && (!g_collision_result.hit ||
             (g_collision_result.hit->owner && g_collision_result.hit->owner->kind == 5))) {
-            turn = mat_fast_helper_a(state->speed, ApproachValue(&missile->position.f[2], height, 0.10000001f));
+            turn = fast_arc_tan(state->speed, ApproachValue(&missile->position.f[2], height, 0.10000001f));
             if (turn > 0.026179943f) turn = 0.026179943f;
             missile->yaw -= turn;
         }
@@ -171,7 +171,7 @@ void visibomb_missile_update_us2(Moby *missile) {
     build_axis_rotation_quaternion(fin, 1, ((state->input_x - missile->pitch) * 1.1f - roll) * 0.7f);
     damage.flags = 0x830000; damage.direction.quad = velocity.quad; damage.owner = missile;
     damage.mode = 1; damage.power = (g_weapon_l00_table + g_item_slot_to_record[0xE])->power;
-    vec_fast_normalize_helper(&damage.direction, &damage.direction, 1);
+    vec_set_length_xy(&damage.direction, &damage.direction, 1);
     damage.kind = 3; damage.direction.f[3] = 5627.925f;
     damage.object_class = missile->object_class; damage.direction.f[2] = 1; damage.response = 2;
     ignore = missile;
@@ -180,7 +180,7 @@ void visibomb_missile_update_us2(Moby *missile) {
         missile->hit = 2;
         qcopy(&contact_edge, &g_cam_follow_matrix);
         temp.quad = 0; temp.f[2] = 1; temp.f[3] = 1;
-        vec_fast_normalize(&blast, &velocity, &temp); vec_scale_to_length(&blast, &blast, 0.033333335f);
+        reflect_vector(&blast, &velocity, &temp); vec_scale_to_length(&blast, &blast, 0.033333335f);
         vec_scale_to_length(&blast_normal, &temp, 1);
         if (state->sound != -1) {
             sound = g_sound_state + state->sound * 0x70;
@@ -196,7 +196,7 @@ void visibomb_missile_update_us2(Moby *missile) {
             qcopy(&missile->position, &col->position);
             FastVecSub(&contact_edge, &col->edgeStart, &col->edgeEnd);
             vec_scale_to_length(&contact_edge, &contact_edge, 1);
-            vec_fast_normalize(&blast, &velocity, &col->normal); vec_scale_to_length(&blast, &blast, 0.033333335f);
+            reflect_vector(&blast, &velocity, &col->normal); vec_scale_to_length(&blast, &blast, 0.033333335f);
             vec_scale_to_length(&blast_normal, &col->normal, 1);
             if (state->sound != -1) {
                 sound = g_sound_state + state->sound * 0x70;
@@ -207,7 +207,7 @@ void visibomb_missile_update_us2(Moby *missile) {
             missile->hit = 1; qcopy(&missile->position, &col->position);
             FastVecSub(&contact_edge, &col->edgeStart, &col->edgeEnd);
             vec_scale_to_length(&contact_edge, &contact_edge, 1);
-            vec_fast_normalize(&blast, &velocity, &col->normal); vec_scale_to_length(&blast, &blast, 0.033333335f);
+            reflect_vector(&blast, &velocity, &col->normal); vec_scale_to_length(&blast, &blast, 0.033333335f);
             vec_scale_to_length(&blast_normal, &col->normal, 1);
             if (state->sound != -1) {
                 sound = g_sound_state + state->sound * 0x70;
@@ -246,7 +246,7 @@ after_rebound:
     }
     if (state->attached) cam_follow_update_target_us2(state->attached, missile);
     if (!g_hero_locked_flag) return;
-    cam_compute_view_direction(&missile->position, &missile->forward, 1);
+    gravity_get_up_direction(&missile->position, &missile->forward, 1);
     FastVecCross(&temp, &missile->right, &missile->forward); vec_scale_to_length(&missile->up, &temp, 1);
     FastVecCross(&missile->forward, &missile->up, &missile->right);
     missile->right.f[3] = missile->up.f[3] = missile->forward.f[3] = 0;

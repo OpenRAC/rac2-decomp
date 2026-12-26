@@ -36,8 +36,8 @@ extern void FastVecScale(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float IntToFloat(int);
@@ -50,7 +50,7 @@ extern float math_wrap_angle_to_pi(float);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 extern float FastVecLength(void *);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern unsigned int beam_get_glow_color(void);
 
 /* Moves the twenty points of the beam chain so they trail from the start toward the locked target. The chain waves about and sheds spark particles. */
@@ -120,7 +120,7 @@ void beam_update_chain_points(Actor *actor)
         byte_offset = i * 4;
         weight = IntToFloat(i) * 0.05f;
         wave = g_chain_amp_start + (g_chain_amp_end - g_chain_amp_start) * weight;
-        wave = wave * math_fast_sin_or_cos_b(math_wrap_angle_to_pi(g_chain_wave_phase + fi * g_chain_wave_phase_step));
+        wave = wave * FastSin(math_wrap_angle_to_pi(g_chain_wave_phase + fi * g_chain_wave_phase_step));
         wave = wave + math_random_signed_float_range(g_chain_jitter_min, g_chain_jitter_max);
         wave_offset = (float *)(byte_offset + (char *)g_chain_wave_offsets);
         previous_wave = *wave_offset;
@@ -160,16 +160,16 @@ void beam_update_chain_points(Actor *actor)
             }
         }
         angle = math_wrap_angle_to_pi(g_chain_swirl_phase + (float)i * g_chain_swirl_phase_step);
-        wave = g_chain_wave2_amp * math_fast_sin_or_cos_b(math_wrap_angle_to_pi(g_chain_wave2_phase + (float)i * g_chain_wave2_phase_step));
+        wave = g_chain_wave2_amp * FastSin(math_wrap_angle_to_pi(g_chain_wave2_phase + (float)i * g_chain_wave2_phase_step));
         qcopy(&g_chain_beam_points[1][i], &g_chain_beam_points[0][i]);
-        wave = wave * math_fast_sin_or_cos_b(angle);
+        wave = wave * FastSin(angle);
         g_chain_wave_values[i] = wave;
         g_chain_beam_points[1][i].f[2] += wave;
-        wave = FastAddRotations(mat_fast_helper_a(side.f[0], side.f[1]), 1.5707965f);
+        wave = FastAddRotations(fast_arc_tan(side.f[0], side.f[1]), 1.5707965f);
         {
-            float r2 = g_chain_radial_scale * math_fast_sin_or_cos_a(angle);
-            delta.f[0] = math_fast_sin_or_cos_a(wave) * r2;
-            delta.f[1] = math_fast_sin_or_cos_b(wave) * r2;
+            float r2 = g_chain_radial_scale * FastCos(angle);
+            delta.f[0] = FastCos(wave) * r2;
+            delta.f[1] = FastSin(wave) * r2;
         }
         delta.f[2] = 0.0f;
         qcopy(&g_chain_beam_deltas[i], &delta);

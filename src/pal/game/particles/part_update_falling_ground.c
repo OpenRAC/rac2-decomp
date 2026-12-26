@@ -59,7 +59,7 @@ typedef struct {
 extern float IntToFloat(int);
 extern void FastVecScale(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern int moby_forward_two_values_and_amount(int, int, float);
+extern int color_tween(int, int, float);
 extern int FastDecTimer(short *);
 
 /* The velocity decays by 0.98 per frame. While D_001A8BB0 is clear the spark
@@ -102,7 +102,7 @@ void part_update_owner_following_spark_pal(char *self)
         FastVecAdd(self + 0x10, self + 0x10, v);
     }
     *(unsigned char *)(self + 8) = *(unsigned char *)(self + 8) + 1;
-    *(int *)(self + 4) = moby_forward_two_values_and_amount(rec[1], rec[0], (float)*(short *)(self + 0xA) / IntToFloat(rec[3]));
+    *(int *)(self + 4) = color_tween(rec[1], rec[0], (float)*(short *)(self + 0xA) / IntToFloat(rec[3]));
     if (FastDecTimer((short *)(self + 0xA)) != 0)
         part_kill(self);
 }

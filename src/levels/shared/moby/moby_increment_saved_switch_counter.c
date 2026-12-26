@@ -2,8 +2,8 @@
 
 
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -84,9 +84,9 @@ void part_spawn_radial_dust_puffs(char *moby, void *position, int count,
         int i;
         for (i = 0; i < count; i++) {
             float x, y;
-            x = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            x = FastCos(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
             offset[0] = x * math_random_float_range(minRadius, maxRadius);
-            y = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            y = FastSin(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
             y *= math_random_float_range(minRadius, maxRadius);
             offset[1] = y;
             offset[2] = 0;
@@ -127,8 +127,8 @@ void part_l01_spawn_ring_of_sparks(char *object, int count, float low, float hig
     velocity.whole = 0;
     for (i = 0; i < count; i++) {
         angle = math_random_float_range(-3.1415927410125732f, 3.1415927410125732f);
-        position.f[0] = radius * math_fast_sin_or_cos_a(angle);
-        position.f[1] = radius * math_fast_sin_or_cos_b(angle);
+        position.f[0] = radius * FastCos(angle);
+        position.f[1] = radius * FastSin(angle);
         position.f[2] = math_random_float_range(0.0f, 1.0f);
         vec_scale_to_length(&velocity, &position, math_random_float_range(speed * 0.75f, speed * 1.25f));
         position.f[2] = math_random_float_range(low, high);
@@ -139,14 +139,14 @@ void part_l01_spawn_ring_of_sparks(char *object, int count, float low, float hig
 }
 
 
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 
 extern void moby_set_byte_on_group(int, int);
 
 /* revives the round a moby belongs to and drops what it was carrying */
 void moby_release_and_reset_impact_slot(char *moby)
 {
-    char *owner = (char *)part_find_owned_effect_slot(moby, 0x10000, 0);
+    char *owner = (char *)moby_get_hit(moby, 0x10000, 0);
 
     if (owner != 0) {
         char *owner_target = *(char **)(owner + 0x20);
@@ -163,7 +163,7 @@ void moby_release_and_reset_impact_slot(char *moby)
 }
 
 extern void STUB_printf(void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int coll_point_inside_region(void *, int);
 extern void FadeToBlack(int);
 extern void hero_reset_position_and_direction(void *, void *, int, int);
@@ -210,7 +210,7 @@ void activation_trigger_update(char *moby)
             STUB_printf(g_str_activation_trigger_no_scene_chunk, *(short *)(moby + 0xB2));
         if (*(unsigned char *)(moby + 0xB0) != 255) {
             if (g_moby_group_flags[*(unsigned char *)(moby + 0xB0) + (g_current_map_index << 4)] & 128) {
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 break;
             }
         } else
@@ -274,7 +274,7 @@ void activation_trigger_update(char *moby)
         SetHeroMoveState(0, 1);
         script_queue_keyed_request(*(int *)(vars + 0x14), *(int *)(vars + 0x10));
         MemcardSave(0, -1);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }
@@ -313,7 +313,7 @@ extern void ref_L01_004132D8_00(void (*)(void *), void *);
 extern void tumbling_pieces_update(void *);
 extern void set_moby_color(void *, int, int, int);
 extern int FastTweenColor(int, int, float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void target_apply_slot_color(void *);
 extern void vec_clear_128(void *);
 extern void tumbling_piece_spawn(void *, void *, void *, void *, void *, int, int, int, void *, float);
@@ -323,8 +323,8 @@ extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern int vec_fast_helper_b(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_float_timer(void *);
+extern int fast_dec_word_timer(void *);
 extern float FastAddRotations(float, float);
 typedef struct {
     char data[0x18];
@@ -355,9 +355,9 @@ void part_update_attached_glow_effects(char *moby) {
             dead = 1;
         if (!*(int *)(*(char **)(slot + 0x18) + 0x98))
             dead = 1;
-        if (math_fast_float_d(slot))
+        if (fast_dec_word_timer(slot))
             dead = 1;
-        if (vec_fast_helper_b(slot + 0x1C)) {
+        if (fast_dec_float_timer(slot + 0x1C)) {
             int count, j;
             char *target = *(char **)(slot + 0x18);
 
@@ -409,7 +409,7 @@ void part_update_attached_glow_effects(char *moby) {
     timer:
         if (*(int *)(slot + 0x24) == 0) {
             int c = FastTweenColor(*(int *)(slot + 4), *(int *)(slot + 8),
-                                  (math_fast_sin_or_cos_a(*(float *)(slot + 0xC)) + 1.0f) * 0.5f);
+                                  (FastCos(*(float *)(slot + 0xC)) + 1.0f) * 0.5f);
 
             set_moby_color(*(char **)(slot + 0x18), c & 255, (c >> 8) & 255, (c >> 16) & 255);
         } else

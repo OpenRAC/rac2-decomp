@@ -1,6 +1,6 @@
 #include "common.h"
-extern int math_fast_float_d(int *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(int *);
+extern void DeleteMoby(void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern char *g_moby_l06_table[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
@@ -79,12 +79,12 @@ void link_watcher_update(unsigned char *moby) {
             target[0x23]=FloatToInt(F14(vars,0x44)*remaining/total);
         }
         if(!(I14(vars,8)&4) && target && (signed char)vars[0x17]!=-1 && (unsigned char)target[0x20]==(signed char)vars[0x17]) moby[0x20]=3;
-        if(!(I14(vars,8)&8) && math_fast_float_d((int *)(vars+0x40))) moby[0x20]=3;
+        if(!(I14(vars,8)&8) && fast_dec_word_timer((int *)(vars+0x40))) moby[0x20]=3;
         moby_hit_inside_rectangle(moby,vars);
         break;
     case 3:
-        if(target && !(I14(vars,8)&1)) moby_mark_spawned(target);
-        moby_mark_spawned(moby);
+        if(target && !(I14(vars,8)&1)) DeleteMoby(target);
+        DeleteMoby(moby);
         return;
     case 4:
         break;

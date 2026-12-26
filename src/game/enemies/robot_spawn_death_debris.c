@@ -31,8 +31,8 @@ extern void *cam_moby_create(void *, s32, s16, s32, void *, void *, void *, s32,
 extern void FastVecAdd(struct Vec3 *, struct Vec3 *, struct Vec4 *);
 extern void vec_scale_to_length(struct Vec4 *, void *, f32);
 extern void matrix_mul_vec3(struct Vec3 *, struct Vec3 *, void *);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern f32 math_random_float_range(f32, f32);
 extern f32 math_random_angle(void);
 extern void part_update_fading_debris(void);
@@ -56,8 +56,8 @@ void robot_spawn_death_debris(void *moby) {
         if (!(((0x7F8 >> i) ^ 1) & 1)) {
             angle = math_random_angle();
             speed = math_random_float_range(3.0f, 5.0f) * 0.016666668f;
-            velocity.x = math_fast_sin_or_cos_a(angle) * speed;
-            value = math_fast_sin_or_cos_b(angle) * speed;
+            velocity.x = FastCos(angle) * speed;
+            value = FastSin(angle) * speed;
             velocity.z = 0.0f;
             velocity.y = value;
             velocity.z = math_random_float_range(3.0f, 5.0f) * 0.016666668f;

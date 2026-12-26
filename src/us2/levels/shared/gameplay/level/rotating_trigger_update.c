@@ -6,7 +6,7 @@ extern u8 g_hero_state[], g_hero_position[], g_moby_nibble_table[], g_moby_group
 typedef struct { u8 p[0x464]; u8 x[1]; } Hist;
 extern u8 g_trigger_l18_flags[];
 extern int g_current_map_index;
-extern float FastAddRotations(float, float), vec_distance_xy(void *, void *), math_fast_sin_or_cos_b(float);
+extern float FastAddRotations(float, float), vec_distance_xy(void *, void *), FastSin(float);
 extern int FloatToInt(float);
 extern void moby_mark_table_entry_flagged(int), moby_set_flag_bit(void *, int);
 extern void moby_transform_joint_to_world(void *, int, void *);
@@ -76,7 +76,7 @@ activate:
                 } else level_capture_checkpoint_state(g_hero_state + 0x80, g_hero_state + 0x90);
             }
         }
-        value = FloatToInt((math_fast_sin_or_cos_b(*(float *)(state + 4)) * 4.0f - 3.0f) * 128.0f);
+        value = FloatToInt((FastSin(*(float *)(state + 4)) * 4.0f - 3.0f) * 128.0f);
         if (value > 128) value = 128;
         else if (value < 32) value = 32;
         { u32 color = ((u32)value << 8) | 0x80000000U;

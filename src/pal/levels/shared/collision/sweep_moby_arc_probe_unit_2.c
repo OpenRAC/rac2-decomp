@@ -23,7 +23,7 @@ extern int GetCollHitMaterial(void);
 extern int weapon_get_group(int);
 extern int subtract_integer_with_clamp(int);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float);
+extern float FastSin(float), FastCos(float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 

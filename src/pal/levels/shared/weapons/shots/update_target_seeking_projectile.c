@@ -115,18 +115,18 @@ extern int func_001163B0(void);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_test_point(void *, int, void *, float);
 extern int coll_process_hit(float, void *, int, void *, int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float math_random_float_range(float, float);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
 extern void QueueMobyImpact(void *, void *);
@@ -234,7 +234,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         FastVecCross(&self->m[2], &self->m[1], &self->m[0]);
         FastVecAdd(&self->pos, &self->pos, &vars->vel);
         life = vars->life;
-        if (math_fast_float_d(&life) != 0) {
+        if (fast_dec_word_timer(&life) != 0) {
             self->state = 2;
             self->flags.h.mode |= 0x41;
         }
@@ -315,9 +315,9 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
             if (n == 0)
                 n = g_hero_action_blocked_flag;
             if (n == 0 && g_hero_busy_flag == 0) {
-                info.v.b.y += math_fast_sin_or_cos_b(vars->wobble) * (dist * 0.749f < 0.749f ? dist * 0.749f : 0.749f);
-                info.v.b.x -= math_fast_sin_or_cos_a(vars->wobble) * (dist * 0.751f < 0.751f ? dist * 0.751f : 0.751f);
-                info.v.b.z += (math_fast_sin_or_cos_b(vars->wobble_z) + 1.0f) * (dist * 0.5f < 0.5f ? dist * 0.5f : 0.5f);
+                info.v.b.y += FastSin(vars->wobble) * (dist * 0.749f < 0.749f ? dist * 0.749f : 0.749f);
+                info.v.b.x -= FastCos(vars->wobble) * (dist * 0.751f < 0.751f ? dist * 0.751f : 0.751f);
+                info.v.b.z += (FastSin(vars->wobble_z) + 1.0f) * (dist * 0.5f < 0.5f ? dist * 0.5f : 0.5f);
             }
             if (vars->fast != 0)
                 vec_turn_toward_target(&self->pos, vars, &info.v.b, &vars->f54, &info, 0, 0.036000002f, 0.24000001f, 0.0f, 1.0f);
@@ -328,7 +328,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
         travelled = fast_vec_dist(&self->pos, &saved);
         info.v.a.w = -1.0f;
         spark = vars->spark;
-        if (math_fast_float_d(&spark) != 0 || vars->spark == 0) {
+        if (fast_dec_word_timer(&spark) != 0 || vars->spark == 0) {
             info.t.pair = g_seeker_info_pair;
             part_spawn_owner_forward_pal(self, &info, info.t.pair.p[vars->flip % 2], vars->b78, vars->b79, travelled * 0.5f);
             vars->flip++;
@@ -344,7 +344,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
                 vec_transform_or_copy(&vars->trail[i], &vars->trail[i]);
             }
             qcopy(&vars->trail[0], &off);
-        } else if (math_fast_float_d(&trail_timer) != 0) {
+        } else if (fast_dec_word_timer(&trail_timer) != 0) {
             for (i = 3; i > 0; i--)
                 qcopy(&vars->trail[i], &vars->trail[i - 1]);
             qcopy(&vars->trail[0], &off);
@@ -357,7 +357,7 @@ void UpdateTargetSeekingProjectile_pal(MobyView *self)
     }
     case 2:
         table_clear_entry_flag(vars->effect);
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
 

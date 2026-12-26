@@ -24,12 +24,12 @@ extern int math_random_int_below(int);
 /* Integer and FP arguments retain their respective EE register-bank order. */
 extern int coll_sweep_from_object(void *, void *, float, float, int, float, int, int, int);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float moby_get_anim_value(void *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void climbing_enemy_die_pal(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int moby_step_at_own_position_pal(void *);
@@ -61,7 +61,7 @@ void climbing_enemy_update_pal(char *moby)
     } scratch;
 
     if (enemy_update_common_pal(moby)) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     {
@@ -86,7 +86,7 @@ void climbing_enemy_update_pal(char *moby)
             result = moby_dispatch_action_by_kind(moby, vars + 0x140);
             if (result & 1) {
                 climbing_enemy_die_pal(moby);
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 return;
             }
             if (result & 2) {
@@ -124,7 +124,7 @@ void climbing_enemy_update_pal(char *moby)
                 vec_distance_xy(moby + 0x10, (((Hero *)g_hero_state)->position)) < 8.0f)
                 moby_set_state(moby, 3, -1);
         } else {
-            angle = mat_fast_helper_a(((Hero *)g_hero_state)->position[0] - F(moby, 0x10),
+            angle = fast_arc_tan(((Hero *)g_hero_state)->position[0] - F(moby, 0x10),
                                  ((Hero *)g_hero_state)->position[1] - F(moby, 0x14));
             if (FastDiffRots(F(moby, 0xF8), angle) > 0.7853982449f)
                 moby_set_state(moby, 4, -1);
@@ -133,7 +133,7 @@ void climbing_enemy_update_pal(char *moby)
     case 4:
         if (flag_set_first_pending(moby) && B(moby, 0x43) != 8)
             anim_start_blended_pal(moby, 8, 0, 17);
-        angle = mat_fast_helper_a(((Hero *)g_hero_state)->position[0] - F(moby, 0x10),
+        angle = fast_arc_tan(((Hero *)g_hero_state)->position[0] - F(moby, 0x10),
                              ((Hero *)g_hero_state)->position[1] - F(moby, 0x14));
         moby_start_effect_from_entry(moby, angle);
         if (FastDiffRots(F(moby, 0xF8), angle) < 0.05235988274f)
@@ -167,7 +167,7 @@ void climbing_enemy_update_pal(char *moby)
             anim_start_blended_pal(moby, 16, 7, 6);
         anim_frame = moby_get_anim_value(moby);
         if (anim_frame < 19.0f) {
-            angle = mat_fast_helper_a(F(vars, 0x210) - F(moby, 0x10),
+            angle = fast_arc_tan(F(vars, 0x210) - F(moby, 0x10),
                                  F(vars, 0x214) - F(moby, 0x14));
             moby_start_effect_from_entry(moby, angle);
             W(vars, 0x320) = 1;

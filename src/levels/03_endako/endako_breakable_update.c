@@ -4,7 +4,7 @@ typedef int Quad __attribute__((mode(TI)));
 extern void vec_scale_to_length(void *, void *, float);
 extern void *part_spawn_object_following_effect(void *, void *, u32, int, int, int, int, int, float, float);
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, u32, int);
+extern void *moby_get_hit(void *, u32, int);
 extern void part_explode_object_into_pieces(void *, float *, float *, float *, int, int, int, int, int, u8, void *);
 extern void part_spawn_scaled_bolts(void *, int, float);
 extern void moby_compute_local_point(void *, void *, float, float, float);
@@ -12,7 +12,7 @@ extern void *SpawnExplosion(void *, float, int, int, int, int, int, int, int, in
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, int, int, int, int, int, int, float, float, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void SpawnTintedEffects(float, void *, void *, int, int, void *, u32, int, float, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* At -G0, the assembler emits GP accesses in delay slots and absolute
  * accesses elsewhere for this counter. The settings below use explicit GP views. */
@@ -41,7 +41,7 @@ void endako_breakable_update(u8 *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) && !*(int *)vars) {
+        if (moby_get_hit(moby, 0x4010000, 0) && !*(int *)vars) {
             --g_arc_effect_count;
             moby_set_state(moby, 2, -1);
         }
@@ -67,7 +67,7 @@ void endako_breakable_update(u8 *moby) {
             *(u16 *)(moby+0x7C)=(1<<g_breakable_flag_bit)|0x8000;
             moby_set_state(moby, 3, -1);
         } else {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         break;
     }

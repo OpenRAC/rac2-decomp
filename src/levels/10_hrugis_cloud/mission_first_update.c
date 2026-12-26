@@ -29,7 +29,7 @@ extern int g_mission_completion_counts __attribute__((sda));
 extern int g_state_frame_count __attribute__((sda));
 extern char *g_moby_base_table;
 extern void *CreateEnergyStrip(void *, void *, int, int, int, int, int, int, float, float, float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void mission_store_completion_counts(void);
 extern int MemcardSave(int, int);
 extern void moby_set_flag_bit(void *, int);
@@ -95,7 +95,7 @@ void mission_first_update(char *object)
     if (!result) {
         entry_init_all_registered();
         if (g_no_first_completion_flag) {
-            if (math_fast_float_d(vars + 0x58)) {
+            if (fast_dec_word_timer(vars + 0x58)) {
                 *(int *)(vars + 0x58) = 10;
                 g_mission_completion_counts++;
                 mission_store_completion_counts();
@@ -107,7 +107,7 @@ void mission_first_update(char *object)
                 hero_set_state_value_c(1);
                 moby_mark_flag_and_append_to_list(12);
             }
-        } else if (math_fast_float_d(vars + 0x58)) {
+        } else if (fast_dec_word_timer(vars + 0x58)) {
             hrugis_finish_mission_reward(object,0);
             g_hud_blink_timer_first = 0;
             g_hud_blink_timer_second = 0;

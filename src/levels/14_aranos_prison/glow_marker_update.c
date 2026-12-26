@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float vec_distance_xy(void *, void *);
 extern int FloatToInt(float);
 extern int PlayMobySound(int, int, void *);
@@ -37,7 +37,7 @@ void glow_marker_update(unsigned char *object)
     if (!state)
         return;
     *(float *)(state + 8) = FastAddRotations(*(float *)(state + 8), 0.10471977293491364f);
-    glow = FloatToInt((math_fast_sin_or_cos_b(*(float *)(state + 8)) * 4.0f - 3.0f) * 128.0f);
+    glow = FloatToInt((FastSin(*(float *)(state + 8)) * 4.0f - 3.0f) * 128.0f);
     if (glow > 128)
         glow = 128;
     else if (glow < 32)

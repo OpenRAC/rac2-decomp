@@ -27,7 +27,7 @@ extern MotionAnchor *g_path_l17_table[];
 extern char *g_moby_l17_pool MACRO_ADDR;
 extern float g_anchor_move_seconds __attribute__((sda)), g_anchor_delay_seconds __attribute__((sda));
 extern MotionQuad g_hero_position[];
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void platform_place_on_path_by_timer_pal(void *, void *, void *);
 extern int platform_is_point_below(void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -43,7 +43,7 @@ void triggered_anchor_mover_update_pal(unsigned char *obj)
     MotionAnchor *anchor;
 
     frame.old.q = *(MotionQuad *)(obj + 0x10);
-    math_fast_float_d(&vars->cooldown);
+    fast_dec_word_timer(&vars->cooldown);
     switch (obj[0x20]) {
     case 0:
         vars->speed = 0;

@@ -18,11 +18,11 @@ extern s32 g_turret_aim_init_word __attribute__((sda));
 extern u32 g_pad_pressed_flags __attribute__((nosda));
 extern u8 g_extras_unlocked_flag[] __attribute__((sda));
 extern char g_hero_state[];
-extern char g_scene_origin_transform[];
+extern char g_camera_l16_position[];
 extern char *g_aim_target_moby __attribute__((nosda));
 extern char g_aim_target_position[];
 
-extern s32 math_fast_float_d(char *);
+extern s32 fast_dec_word_timer(char *);
 extern void matrix_mul_vec3(char *, f32 *, char *);
 extern void FastVecAdd(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, f32);
@@ -39,16 +39,16 @@ void FireAlternatingMuzzleShot(char *self) {
     char *vars = *(char **)(self + 0x68);
     f32 speed;
 
-    if (!math_fast_float_d(vars + 0x8C)) return;
+    if (!fast_dec_word_timer(vars + 0x8C)) return;
     if (!(g_pad_pressed_flags & 0xA0)) return;
     matrix_mul_vec3(muzzle, D_L16_001B1AD0_gp[*(s32 *)(vars + 0x88)], self + 0xC0);
     FastVecAdd(muzzle, muzzle, self + 0x10);
     matrix_mul_vec3(aim, D_L16_001B1AF0_gp, self + 0xC0);
     FastVecAdd(aim, aim, self + 0x10);
-    vec_scale_to_length(near, g_scene_origin_transform + 0x230, 2.0f);
-    FastVecAdd(near, near, g_scene_origin_transform);
-    vec_scale_to_length(far, g_scene_origin_transform + 0x230, 120.0f);
-    FastVecAdd(far, far, g_scene_origin_transform);
+    vec_scale_to_length(near, g_camera_l16_position + 0x230, 2.0f);
+    FastVecAdd(near, near, g_camera_l16_position);
+    vec_scale_to_length(far, g_camera_l16_position + 0x230, 120.0f);
+    FastVecAdd(far, far, g_camera_l16_position);
     *(s32 *)(self + 0x98) = 0;
     if (coll_process_hit(aim, 0, ((Hero *)g_hero_state)->ptr[0x2290 / 4], 0, g_turret_aim_params[3]) && g_aim_target_moby)
         FastVecSub(velocity, g_aim_target_moby + 0x10, muzzle);

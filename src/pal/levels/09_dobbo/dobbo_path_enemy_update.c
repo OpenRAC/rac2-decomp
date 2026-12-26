@@ -46,7 +46,7 @@ extern void vec_transform_and_set_height(char *, void *, void *, void *, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_masked_debris(char *, int, void *, u8, float, float, float, float);
 extern void SetDeathBits(char *, int, int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void dobbo_tick_timers_age_pal(char *);
 extern void dobbo_update_height_separation_pal(char *);
 extern void part_spawn_bone_sparks(char *);
@@ -179,7 +179,7 @@ void dobbo_path_enemy_update_pal(char *obj)
             part_spawn_masked_debris(obj, 0x3F, away, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
             PlayMobySound(0, 0, obj);
             SetDeathBits(obj, 0, 3);
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         } else if (flags & 2) {
             *(u16 *)(vars + 0x26C) = ((s32)(g_dobbo_timer_value) * 5 + 2) / 6;

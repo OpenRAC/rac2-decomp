@@ -2,8 +2,8 @@
 #include "common.h"
 
 /* func_PAL_L00_0039BE70, level 00's copy of func_PAL_0030FB38: the same C. */
-extern char *part_find_owned_effect_slot(char *, int, int);
-extern int math_fast_float_d(int *);
+extern char *moby_get_hit(char *, int, int);
+extern int fast_dec_word_timer(int *);
 extern int PlayMobySound(int, int, char *);
 extern void gfx_start_color_fade_pal(char *, char *);
 extern void vec_add_random_offset(float *, float);
@@ -15,11 +15,11 @@ extern void gfx_update_color_fade_pal(char *, char *);
 void moby_apply_hit_damage_pal(char *moby)
 {
     char *vars = *(char **)(moby + 0x68);
-    char *hit_effect = part_find_owned_effect_slot(moby, 0x30001, 0);
+    char *hit_effect = moby_get_hit(moby, 0x30001, 0);
     float blast_dir[4];
 
-    math_fast_float_d((int *)(vars + 0x28));
-    math_fast_float_d((int *)(vars + 0x2C));
+    fast_dec_word_timer((int *)(vars + 0x28));
+    fast_dec_word_timer((int *)(vars + 0x2C));
     if (hit_effect != 0 && (*(int *)(hit_effect + 0x20) != *(int *)(vars + 0x34) ||
                      *(int *)(vars + 0x28) == 0)) {
         *(int *)(vars + 0x34) = *(int *)(hit_effect + 0x20);

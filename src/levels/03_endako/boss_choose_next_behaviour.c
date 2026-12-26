@@ -22,7 +22,7 @@ extern void moby_set_state(void *entity, int a, int b);
 extern int math_random_int_below(int id);
 
 /* The engine's particle and light helpers, called with the level's own copies. */
-extern int math_fast_float_d(void *target);
+extern int fast_dec_word_timer(void *target);
 extern int FastDecTimer(void *target);
 extern void moby_update_eased_node(void *entity, void *target, int a, float f0, float f1);
 extern void vec_transform_by_object_or_given(void *entity, void *out, void *target, int a);
@@ -179,7 +179,7 @@ void part_fire_blend_particles(u8 *moby) {
     u8 *particle_data;
     u8 *particle2_data;
 
-    math_fast_float_d(vars + 0x34C);
+    fast_dec_word_timer(vars + 0x34C);
     FastDecTimer(vars + 0x330);
     FastDecTimer(vars + 0x332);
     moby_update_eased_node(moby, vars + 0x220, 0, 0.03f, 0.3f);

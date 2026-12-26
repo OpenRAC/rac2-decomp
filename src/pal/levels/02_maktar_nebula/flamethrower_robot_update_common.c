@@ -16,7 +16,7 @@ extern void moby_transform_joint_to_world(void *, int, void *);
 extern void moby_transform_joint_point(void *, int, void *);
 extern void vec_clear_128(void *);
 extern void transform_vector(void *, void *, void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern char g_camera_l02_position[];
 extern void flamethrower_robot_knock_out_pal(u8 *);
@@ -28,7 +28,7 @@ extern u8 g_moby_group_flags[];
 extern u16 g_beam_emitter_id;
 extern int math_random_int_below(int);
 extern float fast_vec_dist(void *, void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int math_random_int_below(int);
 extern void vec_clear_128(void *);
 extern u8 g_moby_nibble_table[];
@@ -95,7 +95,7 @@ void flamethrower_robot_update_common_pal(u8 *moby) {
     transform_vector(track, track, matrix);
     FastVecAdd(track, track, matrix + 12);
     if (moby[0x31] != 0 && moby[0x20] >= 3) {
-        hit = part_find_owned_effect_slot(moby, 0x10000, 1);
+        hit = moby_get_hit(moby, 0x10000, 1);
         if (hit != 0) {
             target = *(u8 **)(hit + 0x20);
             if (target != 0 && moby[0x31] == 0) {

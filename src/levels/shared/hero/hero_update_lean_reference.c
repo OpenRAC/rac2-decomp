@@ -117,8 +117,8 @@ extern void hero_resolve_stick_direction(int, float);
 extern void hero_steer_heading(int, float, float, float);
 extern void hero_build_move_impulse(float, float);
 extern void ref_L00_002B9598_0(int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastVecDot(void *, void *);
 extern float FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -205,8 +205,8 @@ void hero_steer_reference_point(void)
         if (g_hero_steer_state.f24b8 < 0.2f) g_hero_steer_state.f1a0 = g_hero_steer_state.f98;
         g_hero_steer_state.f1b0 = 0.4f;
     } else if (g_hero_steer_state.f2294 == 21) g_hero_steer_state.f1b0 = 0.0f;
-    desired[0] = math_fast_sin_or_cos_a(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.09833333641290665f;
-    desired[1] = math_fast_sin_or_cos_b(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.09833333641290665f;
+    desired[0] = FastCos(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.09833333641290665f;
+    desired[1] = FastSin(g_hero_steer_state.f1a0) * g_hero_steer_state.f1b0 * 0.09833333641290665f;
     desired[2] = 0.0f;
     qcopy_nc(original, desired);
     if (g_hero_steer_state.fa70 > 0.0f) {
@@ -245,8 +245,8 @@ void hero_steer_reference_point(void)
         angle = func_00283248_5(g_hero_steer_state.v2a0[0], g_hero_steer_state.v2a0[1]);
         scale = g_hero_steer_state.f320 * 0.16976526f;
         step = g_hero_steer_state.f320 * 0.0030062596779316664f;
-        delta[0] = math_fast_sin_or_cos_a(angle) * scale;
-        delta[1] = math_fast_sin_or_cos_b(angle) * scale;
+        delta[0] = FastCos(angle) * scale;
+        delta[1] = FastSin(angle) * scale;
         delta[2] = 0.0f;
         func_00282CF0_3(correction, delta, g_hero_steer_state.vf0);
         correction[2] = 0.0f;
@@ -260,7 +260,7 @@ void hero_steer_reference_point(void)
     if (desired_length > 0.0f) g_hero_steer_state.f400 /= desired_length * 0.09833333641290665f;
     ref_L00_002B9598_0(0);
     if (g_hero_steer_state.f404 < 0.017453294f && g_hero_steer_state.f324 > 0.087266475f)
-        func_00282D30_4(g_hero_steer_state.vf0, g_hero_steer_state.vf0, math_fast_sin_or_cos_a(g_hero_steer_state.f324));
+        func_00282D30_4(g_hero_steer_state.vf0, g_hero_steer_state.vf0, FastCos(g_hero_steer_state.f324));
     g_hero_steer_state.f404 = g_hero_steer_state.f324;
     if (math_fabs(g_hero_steer_state.f88 - g_hero_steer_state.f318) < 0.15f) g_hero_steer_state.f88 = g_hero_steer_state.f318;
 }
@@ -273,7 +273,7 @@ extern char g_hero_direction_matrix[];
 
 extern void transform_vector(void *a0, void *a1, void *a2);
 
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 
 extern float math_shortest_angle_delta(float from, int selector, float to);
 
@@ -283,7 +283,7 @@ float hero_get_direction_angle_delta(void *direction, int selector)
     float local_direction[4];
 
     transform_vector(local_direction, direction, g_hero_direction_matrix);
-    return math_shortest_angle_delta(mat_fast_helper_a(local_direction[0], local_direction[1]), selector, 0.0f);
+    return math_shortest_angle_delta(fast_arc_tan(local_direction[0], local_direction[1]), selector, 0.0f);
 }
 
 /* The resident id this forwards, and the helper it calls. */

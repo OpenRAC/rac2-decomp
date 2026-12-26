@@ -17,7 +17,7 @@ extern void FastVecSub(void *,void *,void *);
 extern float FastVecDot(void *,void *);
 extern float square_root(float);
 extern void FastVecScale(void *,void *,float);
-extern void vec_fast_normalize(void *,void *,void *);
+extern void reflect_vector(void *,void *,void *);
 extern float FastVecLength(void *);
 
 /* Recomputes the 24-by-24 water grid's per-point rendering data: a surface normal from
@@ -67,7 +67,7 @@ void UpdateMuseumWaterGridOptics(GridVec *origin)
             else if(g_museum_water_refract_uv[i][j][1]<-4.0f) g_museum_water_refract_uv[i][j][1]=-4.0f;
             vec_scale_to_length(&to_camera,&to_camera,g_museum_water_vector_length);
             FastVecScale(&back_normal,&normal,-1.0f);
-            vec_fast_normalize(&ray,&to_camera,&back_normal);
+            reflect_vector(&ray,&to_camera,&back_normal);
             t=1.0f/(FastVecLength(&ray)*2.0f);
             g_museum_water_reflect_uv[i][j][0]=ray.x*g_museum_water_uv_scale*t+0.5f;
             g_museum_water_reflect_uv[i][j][1]=ray.y*g_museum_water_uv_scale*t+0.5f;

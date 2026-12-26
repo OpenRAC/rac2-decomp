@@ -37,7 +37,7 @@ extern char g_str_gorn_hud_format[] MACRO_ADDR;
 
 extern void *table_find_by_id(void *, s32);
 extern void gfx_draw_scaled_object_two_axes(void *, s32, f32, f32, f32, f32, f32);
-extern s32 math_fast_float_d(s32 *);
+extern s32 fast_dec_word_timer(s32 *);
 extern f32 IntToFloat(s32);
 extern s32 GetIconFrame(s32, s32);
 extern void hud_draw_sprite_gradient(s32, s32, s32, s32, s32, Block *);
@@ -104,7 +104,7 @@ void gorn_hud_draw_sprites_pal(s32 first, s32 timed, s32 third, s32 fourth)
         HUD_SPRITE(0xBE, 0x55F0C070, g_gorn_hud_icon_x, g_gorn_hud_icon_y, -1.0f, 1.0f, 0.0f);
     }
     if (timed && g_gorn_hud_last_time < g_current_map_index[3]) {
-        if (!math_fast_float_d(&vars->timer)) {
+        if (!fast_dec_word_timer(&vars->timer)) {
             if (vars->timer >= 291) {
                 fade = IntToFloat(250 - vars->timer) * 0.1f;
                 if (fade > 1.0f)

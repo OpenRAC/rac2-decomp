@@ -11,7 +11,7 @@ extern float g_snivelak_hover_height_offset __attribute__((sda));
 extern float g_snivelak_hover_limit __attribute__((nosda));
 extern void anim_start_blended(void *, s32, s32, void *);
 extern s32 FloatToInt(float);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern s32 FastDecTimer(void *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern s32 math_random_int_range(s32, s32);

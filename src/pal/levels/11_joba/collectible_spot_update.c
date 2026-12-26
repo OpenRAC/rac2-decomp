@@ -19,7 +19,7 @@ extern float vec_distance_xy(void *, void *);
 extern int snd_start_in_slot(int, int, int);
 extern void snd_stop_voice(int);
 extern int flag_is_third_pending_set(u8 *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Updates a collectible spot (moby class 4478): when it is taken it frees its child mobys, counts it in the save data and removes itself (PAL: 50 Hz timings). */
 void collectible_spot_update_pal(u8 *moby) {
@@ -78,7 +78,7 @@ void collectible_spot_update_pal(u8 *moby) {
     }
 cleanup:
     for (count = 0; count < 8; count++) {
-        if (vars[count] != -1) moby_mark_spawned(g_moby_l11_table + vars[count] * 0x100);
+        if (vars[count] != -1) DeleteMoby(g_moby_l11_table + vars[count] * 0x100);
     }
     {
         int counter_id = *(u16 *)(moby + 0xB2);
@@ -97,6 +97,6 @@ cleanup:
             if (*(int *)(record + 0x88) == *(int *)(g_hero_position + 0x2210) && record[0x74]) snd_stop_voice(final_slot);
         }
         vars[8] = -1;
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }

@@ -81,7 +81,7 @@ extern u8 g_moby_group_flags[];
 extern char g_hero_position[];
 extern char g_request_l19_queue[];
 extern void moby_reset_matching_effects(char *a0);
-extern void moby_mark_spawned(char *a0);
+extern void DeleteMoby(char *a0);
 extern void moby_set_state(char *a0, s32 a1, s32 a2);
 extern void moby_reset_vars_defaults(char *a0);
 extern s32 IsPointInCuboid(char *a0, s32 a1);
@@ -108,7 +108,7 @@ void warp_trigger_update_pal(char *moby)
         *(s32 *)(moby + 0x98) = 0;
         *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
         if (g_warp_trigger_flags[0] != 0) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             moby_set_state(moby, 1, -1);
             moby_reset_vars_defaults(moby);
@@ -148,7 +148,7 @@ void warp_trigger_update_pal(char *moby)
             } else {
                 MemcardSave(0, -1);
             }
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         break;
     }

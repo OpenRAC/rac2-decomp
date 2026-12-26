@@ -3,7 +3,7 @@
 
 extern void part_kill(char *);
 extern int FloatToInt(float);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern float FastAddRotations(float, float);
 extern int g_particle_fade_lifetime __attribute__((sda));
 
@@ -14,7 +14,7 @@ void part_update_fade_in_out_pal(char *particle)
     int alpha;
     unsigned int shifted;
     int color;
-    if (math_fast_float_d(state)) {
+    if (fast_dec_word_timer(state)) {
         part_kill(particle);
     } else {
         *(float *)(state + 12) = FastAddRotations(*(float *)(state + 12), *(float *)(state + 8));

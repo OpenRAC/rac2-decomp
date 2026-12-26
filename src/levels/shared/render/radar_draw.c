@@ -23,7 +23,7 @@ extern u64 GetEffectTextureDescriptor(s32);
 extern void AppendSubpixelTexturedScreenQuad(f32, f32, f32, f32, s32, s32, s32, s32, u64, u64);
 extern f32 fast_vec_dist(void *, void *);
 extern void euler_rotation_basis(void *, void *), FastVecSub(void *, void *, void *);
-extern void vec_scale_to_length(void *, void *, f32), mat_fast_helper_c(void *, void *);
+extern void vec_scale_to_length(void *, void *, f32), invert_rotation_matrix(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern s32 FloatToInt(f32);
 
@@ -112,7 +112,7 @@ void radar_draw(u8 *vehicle)
             euler_rotation_basis(rotation, &euler);
             FastVecSub(&offset, blip + 0x10, vehicle + 0x10);
             vec_scale_to_length(&offset, &offset, dot_y);
-            mat_fast_helper_c(inverse, g_hero_l08_matrix);
+            invert_rotation_matrix(inverse, g_hero_l08_matrix);
             matrix_mul_vec3(&offset, &offset, inverse);
             matrix_mul_vec3(&offset, &offset, rotation);
             dot_alpha = FloatToInt((1.0f - distance / g_radar_max_range) * 128.0f);

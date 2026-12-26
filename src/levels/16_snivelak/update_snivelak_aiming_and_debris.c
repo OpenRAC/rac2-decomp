@@ -10,12 +10,12 @@ extern float math_fabs(float), math_random_signed_float_range(float, float), mat
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern u8 *cam_moby_create(void *, int, int, int, void *, void *, void *, u8, float, float);
-extern void moby_fade_out_update(void *), hero_copy_field_to_moby(void *), moby_mark_spawned(void *);
+extern void moby_fade_out_update(void *), hero_copy_field_to_moby(void *), DeleteMoby(void *);
 extern int PlayMobySound(int, int, void *);
 extern void *part_create_flash(void *, int, int, int, int, int, int, int, float, int, int);
 extern int moby_start_effect_from_entry(int, float), path_check_entry_for_moby(char *, int);
 extern int path_follow_points(void *, void *, float, float);
-extern float mat_fast_helper_a(float, float), vec_distance_xy(void *, void *), FastDiffRots(float, float);
+extern float fast_arc_tan(float, float), vec_distance_xy(void *, void *), FastDiffRots(float, float);
 extern float math_approach_target_with_direction_mode(float *, float *, float, float, float, float, int);
 extern int math_is_value_within_step(void *, float);
 extern void moby_transform_joint_to_world(char *, int, char *);
@@ -59,7 +59,7 @@ void UpdateSnivelakAimingAndDebris(u8 *moby)
     float angle, pitch;
     float *pitchField3, *pitchField6, *pitchField7, *pitchField5;
     if (snivelak_boss_update(moby)) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     switch (moby[0x95]) {
@@ -111,12 +111,12 @@ void UpdateSnivelakAimingAndDebris(u8 *moby)
             PlayMobySound(0, 0, moby);
             part_create_flash(moby + 0x10, 0, 15, 10, 10, 10, 15, 1, 2.0f, 1, 1);
             part_create_flash(moby + 0x10, 0, 15, 10, 10, 10, 15, 1, 1.0f, 1, 1);
-            g_snivelak_hero_state.damping = 0.1f;
-            g_snivelak_hero_state.lifetime = 90;
-            g_snivelak_hero_state.strength = 0.2f;
-            g_snivelak_hero_state.duration = 60;
-            g_snivelak_hero_state.timer = 0;
-            moby_mark_spawned(*(void **)(state + 0x274));
+            g_camera_l16_state.damping = 0.1f;
+            g_camera_l16_state.lifetime = 90;
+            g_camera_l16_state.strength = 0.2f;
+            g_camera_l16_state.duration = 60;
+            g_camera_l16_state.timer = 0;
+            DeleteMoby(*(void **)(state + 0x274));
             position[0] = math_random_signed_float_range(0.5f, 4.0f) * 0.016666668f;
             position[1] = math_random_signed_float_range(0.0f, 4.0f) * 0.016666668f;
             position[2] = math_random_float_range(7.0f, 9.0f) * 0.016666668f;
@@ -126,7 +126,7 @@ void UpdateSnivelakAimingAndDebris(u8 *moby)
             child = cam_moby_create(moby, 3, 0xecb, 0, moby + 0x10,
                 moby + 0xf0, position, 255, 180.0f, 25.0f);
             hero_copy_field_to_moby(child);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         if (!(moby[0x60] & 2)) break;
@@ -154,7 +154,7 @@ void UpdateSnivelakAimingAndDebris(u8 *moby)
         break;
     case 3:
         if (!*(int *)(state + 0x2ac))
-            moby_start_effect_from_entry((int)moby, mat_fast_helper_a(g_hero_state.position80[0] - *(float *)(moby + 0x10),
+            moby_start_effect_from_entry((int)moby, fast_arc_tan(g_hero_state.position80[0] - *(float *)(moby + 0x10),
                 g_hero_state.position80[1] - *(float *)(moby + 0x14)));
         if (path_follow_points(moby, moby + 0x10, 0.0f, 0.0f)) {
             if (*(int *)(state + 0x298) != -1) {
@@ -172,13 +172,13 @@ void UpdateSnivelakAimingAndDebris(u8 *moby)
         }
         if (!*(int *)(state + 0x2ac)) {
             pitchField3 = (float *)(moby + 0xf4);
-            pitch = mat_fast_helper_a(vec_distance_xy(moby + 0x10, g_hero_state.target2290 + 0x10),
+            pitch = fast_arc_tan(vec_distance_xy(moby + 0x10, g_hero_state.target2290 + 0x10),
                 *(float *)(g_hero_state.target2290 + 0x18) - *(float *)(moby + 0x18));
             math_approach_target_with_direction_mode(pitchField3, (float *)(state + 0x270),
                 -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         }
         if (!math_is_value_within_step(moby, 1.5f)) break;
-        angle = mat_fast_helper_a(g_hero_state.position80[0] - *(float *)(moby + 0x10),
+        angle = fast_arc_tan(g_hero_state.position80[0] - *(float *)(moby + 0x10),
             g_hero_state.position80[1] - *(float *)(moby + 0x14));
         if (!(FastDiffRots(*(float *)(moby + 0xf8), angle) < 1.5707965f)) break;
         moby_transform_joint_to_world((char *)moby, 2, (char *)position);
@@ -191,17 +191,17 @@ void UpdateSnivelakAimingAndDebris(u8 *moby)
         snivelak_spawn_aimed_shot(moby, aim, position, 0, (float)state[0x34]);
         break;
     case 6:
-        moby_start_effect_from_entry((int)moby, mat_fast_helper_a(g_hero_state.position80[0] - *(float *)(moby + 0x10),
+        moby_start_effect_from_entry((int)moby, fast_arc_tan(g_hero_state.position80[0] - *(float *)(moby + 0x10),
             g_hero_state.position80[1] - *(float *)(moby + 0x14)));
         if (path_check_entry_for_moby((char *)moby, *(int *)(state + 0x298)) &&
             *(int *)(state + 0x29c) != -1) moby_set_state(moby, 7, -1);
         pitchField6 = (float *)(moby + 0xf4);
-        pitch = mat_fast_helper_a(vec_distance_xy(moby + 0x10, g_hero_state.target2290 + 0x10),
+        pitch = fast_arc_tan(vec_distance_xy(moby + 0x10, g_hero_state.target2290 + 0x10),
             *(float *)(g_hero_state.target2290 + 0x18) - *(float *)(moby + 0x18));
         math_approach_target_with_direction_mode(pitchField6, (float *)(state + 0x270),
             -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         if (!math_is_value_within_step(moby, 1.5f)) break;
-        angle = mat_fast_helper_a(g_hero_state.position80[0] - *(float *)(moby + 0x10),
+        angle = fast_arc_tan(g_hero_state.position80[0] - *(float *)(moby + 0x10),
             g_hero_state.position80[1] - *(float *)(moby + 0x14));
         if (!(FastDiffRots(*(float *)(moby + 0xf8), angle) < 1.5707965f)) break;
         moby_transform_joint_to_world((char *)moby, 2, (char *)position);
@@ -224,17 +224,17 @@ void UpdateSnivelakAimingAndDebris(u8 *moby)
         }
         break;
     case 7:
-        moby_start_effect_from_entry((int)moby, mat_fast_helper_a(g_hero_state.position80[0] - *(float *)(moby + 0x10),
+        moby_start_effect_from_entry((int)moby, fast_arc_tan(g_hero_state.position80[0] - *(float *)(moby + 0x10),
             g_hero_state.position80[1] - *(float *)(moby + 0x14)));
         if (path_check_entry_for_moby((char *)moby, *(int *)(state + 0x29c)) &&
             *(int *)(state + 0x298) != -1) moby_set_state(moby, 6, -1);
         pitchField7 = (float *)(moby + 0xf4);
-        pitch = mat_fast_helper_a(vec_distance_xy(moby + 0x10, g_hero_state.target2290 + 0x10),
+        pitch = fast_arc_tan(vec_distance_xy(moby + 0x10, g_hero_state.target2290 + 0x10),
             *(float *)(g_hero_state.target2290 + 0x18) - *(float *)(moby + 0x18));
         math_approach_target_with_direction_mode(pitchField7, (float *)(state + 0x270),
             -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         if (!math_is_value_within_step(moby, 1.5f)) break;
-        angle = mat_fast_helper_a(g_hero_state.position80[0] - *(float *)(moby + 0x10),
+        angle = fast_arc_tan(g_hero_state.position80[0] - *(float *)(moby + 0x10),
             g_hero_state.position80[1] - *(float *)(moby + 0x14));
         if (!(FastDiffRots(*(float *)(moby + 0xf8), angle) < 1.5707965f)) break;
         moby_transform_joint_to_world((char *)moby, 2, (char *)position);
@@ -266,15 +266,15 @@ void UpdateSnivelakAimingAndDebris(u8 *moby)
         if (*(int *)(state + 0x298) != -1) moby_set_state(moby, 6, -1);
         break;
     case 5:
-        moby_start_effect_from_entry((int)moby, mat_fast_helper_a(g_hero_state.position80[0] - *(float *)(moby + 0x10),
+        moby_start_effect_from_entry((int)moby, fast_arc_tan(g_hero_state.position80[0] - *(float *)(moby + 0x10),
             g_hero_state.position80[1] - *(float *)(moby + 0x14)));
         pitchField5 = (float *)(moby + 0xf4);
-        pitch = mat_fast_helper_a(vec_distance_xy(moby + 0x10, g_hero_state.target2290 + 0x10),
+        pitch = fast_arc_tan(vec_distance_xy(moby + 0x10, g_hero_state.target2290 + 0x10),
             *(float *)(g_hero_state.target2290 + 0x18) - *(float *)(moby + 0x18));
         math_approach_target_with_direction_mode(pitchField5, (float *)(state + 0x270),
             -pitch, 0.00349065894f, 0.00349065894f, 0.20943955f, 0);
         if (!math_is_value_within_step(moby, 1.5f)) break;
-        angle = mat_fast_helper_a(g_hero_state.position80[0] - *(float *)(moby + 0x10),
+        angle = fast_arc_tan(g_hero_state.position80[0] - *(float *)(moby + 0x10),
             g_hero_state.position80[1] - *(float *)(moby + 0x14));
         if (!(FastDiffRots(*(float *)(moby + 0xf8), angle) < 1.5707965f)) break;
         moby_transform_joint_to_world((char *)moby, 2, (char *)position);

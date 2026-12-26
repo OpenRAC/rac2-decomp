@@ -8,7 +8,7 @@ extern void euler_rotation_basis(void *,void *), moby_set_state(void *,int,int),
 extern int FastDecTimer(void *);
 extern f32 coll_project_point_on_segment(void *,void *,void *,void *);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
-extern int math_fast_helper_a(void *,float),snd_is_voice_playing_for_owner(void *,int),snd_start_in_slot(int,int,void *);
+extern int fast_bsphere_check(void *,float),snd_is_voice_playing_for_owner(void *,int),snd_start_in_slot(int,int,void *);
 extern float vec_distance_squared_xy(void *,void *),FastVecLength(void *);
 struct State { char pad[0x30]; short timer30, timer32, timer34, sound; };
 /* Runs a timed hazard that waits, warns, then fires a harmful beam at the player when close, with sound and sparks. */
@@ -46,7 +46,7 @@ void beam_hazard_update(char *moby) {
             beam_start.q=0;
             beam_start.f[0]=*(float *)(moby+0x10); beam_start.f[1]=*(float *)(moby+0x14); beam_start.f[2]=*(float *)(moby+0x18); beam_start.f[3]=1;
             center.q=beam_start.q;
-            if(math_fast_helper_a(&center,128.0f)>0) {
+            if(fast_bsphere_check(&center,128.0f)>0) {
                 if(vec_distance_squared_xy(moby+0x10,g_hero_position)<4.0f) {
                     qcopy(&beam_start,moby+0x10); qcopy(&beam_end,moby+0x10); beam_end.f[2]+=g_beam_hazard_height_offset;
                     coll_project_point_on_segment(&closest_point,&beam_start,&beam_end,g_hero_position);

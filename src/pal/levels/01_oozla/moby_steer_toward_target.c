@@ -4,11 +4,11 @@
 
 #define I32(p,o) (*(int *)((p)+(o)))
 #define F32(p,o) (*(float *)((p)+(o)))
-extern float mat_fast_helper_a(float,float),vec_length_xy(void *),vec_distance_xy(void *,void *);
+extern float fast_arc_tan(float,float),vec_length_xy(void *),vec_distance_xy(void *,void *);
 extern void FastVecSub(void *,void *,void *),FastVecAdd(void *,void *,void *);
 struct family_27f9_object;
 extern float MobySpringTurn(struct family_27f9_object *,float,float *,float,float,float);
-extern float math_fast_sin_or_cos_a(float),math_fast_sin_or_cos_b(float);
+extern float FastCos(float),FastSin(float);
 extern float coll_get_ground_height_with_limit(void *,float,float,float,float);
 extern float g_hero_position[];
 /* Scalar view of D_00189EA0[2] (its z): retail addresses it on its own. */
@@ -30,7 +30,7 @@ int moby_l01_steer_toward_target_pal(u8 *moby,float turn,float turn2,float rate,
     float proposed[4] __attribute__((aligned(16)));
     float angle, distance, step, cap, limit, pitch, height;
     int flags=0;
-    angle=mat_fast_helper_a(F32(state,0x1e0)-F32(moby,0x10),F32(state,0x1e4)-F32(moby,0x14));
+    angle=fast_arc_tan(F32(state,0x1e0)-F32(moby,0x10),F32(state,0x1e4)-F32(moby,0x14));
     FastVecSub(direction,state+0x1e0,moby+0x10);
     distance=vec_length_xy(direction)-deadzone;
     if(distance<0.0f) distance=0.0f;
@@ -46,8 +46,8 @@ int moby_l01_steer_toward_target_pal(u8 *moby,float turn,float turn2,float rate,
     else if(F32(state,0x240)<-limit) F32(state,0x240)=-limit;
     MobySpringTurn((struct family_27f9_object *)moby,angle,(float *)(state+0x244),
         turn*6.981318e-06f,turn2*6.981318e-06f,rate*0.0003490659f);
-    proposed[0]=math_fast_sin_or_cos_a(angle)*F32(state,0x240)*10.0f;
-    proposed[1]=math_fast_sin_or_cos_b(angle)*F32(state,0x240)*10.0f;
+    proposed[0]=FastCos(angle)*F32(state,0x240)*10.0f;
+    proposed[1]=FastSin(angle)*F32(state,0x240)*10.0f;
     proposed[2]=0.0f;
     FastVecAdd(proposed,proposed,moby+0x10);
     height=F32(state,0x27c);
@@ -55,7 +55,7 @@ int moby_l01_steer_toward_target_pal(u8 *moby,float turn,float turn2,float rate,
     proposed[2]=coll_get_ground_height_with_limit(proposed,F32(state,0x1d8)+2.0f,F32(state,0x1d8)-3.0f,height,F32(state,0x288));
     if(vec_distance_xy(moby+0x10,g_hero_position)<5.0f && g_hero_position[2]<proposed[2]) proposed[2]=g_hero_position[2];
     proposed[2]+=altitude;
-    pitch=mat_fast_helper_a(vec_distance_xy(moby+0x10,proposed),proposed[2]-F32(moby,0x18));
+    pitch=fast_arc_tan(vec_distance_xy(moby+0x10,proposed),proposed[2]-F32(moby,0x18));
     vec_build_spherical_offset((float *)(state+0x1f0),F32(state,0x240),F32(moby,0xf8),pitch);
     if(moby[0x20]!=8) F32(state,0x1f8)*=0.4f;
     else if((unsigned int)(moby[0x95]-1)<2) {

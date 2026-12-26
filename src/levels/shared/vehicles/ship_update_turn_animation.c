@@ -2,7 +2,7 @@
 typedef unsigned int TurnQuad __attribute__((mode(TI)));
 typedef union { TurnQuad q; float f[4]; } TurnVector;
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern float math_fabs(float);
 extern float IntToFloat(int);
 extern float math_cosine_blend(float,float,float);
@@ -10,7 +10,7 @@ extern void mat_transform_via_copy(void *,void *);
 extern void FastVecCross(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern int FastDecTimer(void *);
-extern void vec_fast_normalize3(void *,void *,void *,float);
+extern void quaternion_nlerp(void *,void *,void *,float);
 extern void quaternion_to_rotation_basis(void *,void *);
 extern short g_ship_turn_anim_early __attribute__((sda)), g_ship_turn_anim_default __attribute__((sda));
 /* Smoothly turns the ship toward a new heading over a short time. Returns 1 while the turn is in progress. */
@@ -22,7 +22,7 @@ int ship_update_turn_animation(char *object)
  {
  float angle = FastVecDot(&up,object+0x20);
  if ((*(unsigned long *)(state+0x18)&0xFFFFFF00000000UL)==0x2000000000000UL) {
- *(float *)(state+0x24)=1.5707963705062866f-math_fast_angle_helper(angle);
+ *(float *)(state+0x24)=1.5707963705062866f-FastArcSin(angle);
  if (*(float *)(state+0x24)<1.5707964897155762f) *(short *)(state+0x1c)=g_ship_turn_anim_early;
  else *(short *)(state+0x1c)=g_ship_turn_anim_default;
  *(float *)(state+0x20)=1.0f/IntToFloat(*(short *)(state+0x1c));
@@ -39,7 +39,7 @@ int ship_update_turn_animation(char *object)
  else if (math_fabs(FastVecDot(&up,object))>=0.75f) {*(unsigned char *)(state+0x1e)=0;return 1;}
  else {
  float amount=math_cosine_blend(0.0f,1.0f,IntToFloat(*(short *)(state+0x1c))* *(float *)(state+0x20));
- vec_fast_normalize3(&result,state+0x40,state+0x30,amount);
+ quaternion_nlerp(&result,state+0x40,state+0x30,amount);
  quaternion_to_rotation_basis(&result,object);
  }
  return 1;

@@ -8,7 +8,7 @@ extern u8 *g_moby_pointer_list_2[];
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void part_queue_impact_effect(void *, void *, int, void *, void *, float);
+extern void moby_queue_hit(void *, void *, int, void *, void *, float);
 
 /* Pushes every nearby object (and the player) sideways around this object, like a whirl. Some objects are skipped. */
 void moby_push_nearby_sideways(u8 *self)
@@ -59,6 +59,6 @@ void moby_push_nearby_sideways(u8 *self)
         vec_scale_to_length(push, push, g_sideways_push_length);
         push[2] = 1.0f;
         push[3] = 5627.9248046875f;
-        part_queue_impact_effect(obj, self, 0x10001, pos, push, (float)state[0x14]);
+        moby_queue_hit(obj, self, 0x10001, pos, push, (float)state[0x14]);
     }
 }

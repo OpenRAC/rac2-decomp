@@ -60,7 +60,7 @@ extern void moby_store_ground_height(void *);
 extern void euler_to_matrix(void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
 extern float coll_probe_ground_height_below(void *, int, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
 extern float fast_subtract_rotations(float, float);
 extern void moby_update_eased_node(void *, void *, int, float, float);
@@ -117,10 +117,10 @@ void crawler_update_hits_aim_pal(u8 *object)
         coll_probe_ground_height_below(object + 0x10, 0, 0.5f);
         func_2FA0B8(angles, g_collision_aim_vector, 1.0f);
         matrix_mul_vec3(angles, angles, inverse);
-        target = mat_fast_helper_a(angles[2], angles[0]);
+        target = fast_arc_tan(angles[2], angles[0]);
         math_approach_target_with_direction_mode(pitch_angle, state + 0x460, target, 0.0025132746f,
                       0.0025132746f, 0.12566373f, 0);
-        target = -mat_fast_helper_a(angles[2], angles[1]);
+        target = -fast_arc_tan(angles[2], angles[1]);
         math_approach_target_with_direction_mode(roll_angle, state + 0x464, target, 0.0025132746f,
                       0.0025132746f, 0.12566373f, 0);
     }
@@ -132,8 +132,8 @@ void crawler_update_hits_aim_pal(u8 *object)
         }
         point_y = point[1];
         point_x = point[0];
-        yaw = mat_fast_helper_a(*(float *)(state + 0x230) - point_x, *(float *)(state + 0x234) - point_y);
-        pitch = mat_fast_helper_a(vec_distance_xy(point, state + 0x230), *(float *)(state + 0x238) - point[2]);
+        yaw = fast_arc_tan(*(float *)(state + 0x230) - point_x, *(float *)(state + 0x234) - point_y);
+        pitch = fast_arc_tan(vec_distance_xy(point, state + 0x230), *(float *)(state + 0x238) - point[2]);
         yaw = fast_subtract_rotations(yaw, *(float *)(object + 0xF8)) * 0.5f;
         pitch = fast_subtract_rotations(-pitch, *(float *)(object + 0xF4)) * 0.3333333432674408f;
         {

@@ -11,7 +11,7 @@ extern int FloatToInt(float);
 extern float math_square(float);
 extern float math_ease_out_quad(float);
 extern void DrawQuadFaces(void *);
-extern void part_draw_ring_piece_flashes(void *);
+extern void part_draw_lightning_bolts(void *);
 extern void part_draw_trail_nodes(void *);
 extern short g_screen_adjust_offsets[];
 extern unsigned long g_screen_fade_texture_desc[] __attribute__((sda));
@@ -34,7 +34,7 @@ void gfx_update_screen_fade(unsigned char *object)
             t = IntToFloat(*(int *)(vars + 4)) / IntToFloat(0x3C);
             v = FloatToInt(math_square(1.0f - t) * 128.0f);
             gfx_draw_colored_rectangle(0, g_screen_adjust_offsets[0xA9], 0, g_screen_adjust_offsets[0xA8], (v << 24) | 0xFFFFFF);
-            part_draw_ring_piece_flashes(object);
+            part_draw_lightning_bolts(object);
             goto done;
         }
     }

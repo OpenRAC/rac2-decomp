@@ -28,7 +28,7 @@ extern int CountActiveLinkedListObjects(int);
 extern void gorn_finish_challenge_stage_us2(void *, int);
 extern void ResetGroupToPathStart(void *);
 extern void gorn_ship_start_falling(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 typedef struct {
     u8 pad00[0x34];
@@ -67,11 +67,11 @@ void scene_trigger_update_us2(void *moby) {
             gorn_ship_start_falling(ship);
         }
         if (g_gorn_path_first_node != 0 && g_gorn_path_first_node->flags != 0) {
-            moby_mark_spawned(g_gorn_path_first_node);
+            DeleteMoby(g_gorn_path_first_node);
             g_gorn_path_first_node = 0;
         }
         if (g_gorn_path_next_node != 0 && g_gorn_path_next_node->flags != 0) {
-            moby_mark_spawned(g_gorn_path_next_node);
+            DeleteMoby(g_gorn_path_next_node);
             g_gorn_path_next_node = 0;
         }
     }

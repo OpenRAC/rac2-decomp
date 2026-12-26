@@ -95,7 +95,7 @@ extern int g_frame_l00_counter;
 
 extern void hud_load_banks(void);
 extern void table_reset_entries(void);
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 extern void mem_copy_aligned(void *, void *, int);
 extern void UploadTextureImages(void *, int, int, void *);
 extern void FlushCache(int);
@@ -155,7 +155,7 @@ int LoadLevelArchiveResources_pal(int load, int resume)
     if (load) {
         table_reset_entries();
         g_tutorial_points.i[0] = 0;
-        mem_fast_helper_c(h, (char *)(f[2] + (int)f), f[3]);
+        FastMemCopy(h, (char *)(f[2] + (int)f), f[3]);
         mem_copy_aligned(g_class_l00_flags_table, g_moby_group_flags + g_current_map_index * 16, 16);
         UploadTextureImages((char *)(f[4] + (int)f), h->i[0], h->i[0x84 / 4], (char *)h + h->i[1]);
         FlushCache(0);
@@ -336,7 +336,7 @@ int LoadLevelArchiveResources_pal(int load, int resume)
             dst = base;
             size *= 16;
             base += size;
-            mem_fast_helper_c(dst, (char *)h + h->i[0x34 / 4], size);
+            FastMemCopy(dst, (char *)h + h->i[0x34 / 4], size);
             g_tutorial_points.p[0x14 / 4] = base;
             base = (char *)(((unsigned int)(base + g_tutorial_points.i[0x18 / 4] * 2) + 0x7F) & ~0x3F);
         }

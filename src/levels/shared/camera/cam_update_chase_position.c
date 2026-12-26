@@ -26,7 +26,7 @@ extern float g_ship_forward_offset __attribute__((sda));
 extern int hero_get_state_value_b(void);
 extern float math_step_spring_damper_clamped(float *velocity, float current, float goal, float a, float b, float c);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastVecLength(void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -109,7 +109,7 @@ void cam_update_chase_position(char *camera)
         char *roll = *(char **)(camera + 0x70) + 0xD4;
         if (*(short *)(roll + 4)) {
             float amount = IntToFloat(*(short *)(roll + 6));
-            amount = g_cam_roll_amount_scale * math_fast_sin_or_cos_b(amount * *(float *)(roll + 8) * 3.1415927f);
+            amount = g_cam_roll_amount_scale * FastSin(amount * *(float *)(roll + 8) * 3.1415927f);
             if (*(short *)(roll + 4) == 1)
                 amount = -amount;
             FastVecScale(&delta, camera + 0x10, amount);

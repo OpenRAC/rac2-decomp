@@ -52,7 +52,7 @@ extern float g_glow_angle_a __attribute__((sda));
 extern float g_glow_scale __attribute__((sda));
 extern float ApproachValue(float *, float, float);
 extern int math_random_int_range(int, int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_lerp_float(float, float, float);
@@ -116,7 +116,7 @@ void UpdateHeroPitchAndYawEasingTargets(void)
         return;
     if ((unsigned)(kind - 1) < 2)
         g_hero_state_base.f11a0 = math_random_int_range(40, 70);
-    if (math_fast_float_d(&g_hero_state_base.f11a0)) {
+    if (fast_dec_word_timer(&g_hero_state_base.f11a0)) {
         g_hero_state_base.f1194 = -math_random_float_range((-9.0f * 0.017453294f),
                                          (25.0f * 0.017453294f));
         if (g_hero_state_base.f278 < 1.5f)

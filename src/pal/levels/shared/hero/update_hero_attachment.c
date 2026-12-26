@@ -52,8 +52,8 @@ typedef struct {
 extern PlatformObject *moby_get_private_value_2(int);
 extern float FastVecLength(void *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int moby_transform_point_and_rotation_by_parent(int, int, void *, void *, void *, void *);
 extern int moby_get_attachment_rotation_angles(int, int, void *, void *, void *, void *);
 extern int coll_apply_push_to_object(int, int, void *, void *, void *, void *);
@@ -62,10 +62,10 @@ extern float vec_length_xy(void *);
 extern f32 ApproachValue(float *, float, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 typedef int Quadword __attribute__((mode(TI)));
-extern void vec_fast_normalize_helper(char *a, int b, float f);
+extern void vec_set_length_xy(char *a, int b, float f);
 
 /* Carry the hero with the supporting platform, including ledge anchors,
  * rotation and the displacement retained while the hero leaves the platform.
@@ -122,9 +122,9 @@ void UpdateHeroAttachment_pal(void)
         if (((g_hero_state_platform_view.platform_flags ^ 1) & 1)) {
             if ((unsigned)(g_hero_state_platform_view.state - 23) < 2) {
                 qcopy(delta, &g_hero_state_platform_view.ledge_offset);
-                delta[0] += math_fast_sin_or_cos_a(FastAddRotations(g_hero_state_platform_view.ledge_angle,
+                delta[0] += FastCos(FastAddRotations(g_hero_state_platform_view.ledge_angle,
                         3.1415925f)) * 0.45f;
-                delta[1] += math_fast_sin_or_cos_b(FastAddRotations(g_hero_state_platform_view.ledge_angle,
+                delta[1] += FastSin(FastAddRotations(g_hero_state_platform_view.ledge_angle,
                         3.1415925f)) * 0.45f;
                 delta[2] -= -1.43f;
                 moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform,
@@ -180,7 +180,7 @@ void UpdateHeroAttachment_pal(void)
             rate *= 0.00040000002f;
             ApproachValue(&height, 0.0f, blend * 0.010000001f);
             ApproachValue(&length, 0.0f, rate * blend);
-            vec_fast_normalize_helper((char *)delta, (int)&g_hero_state_platform_view.platform_delta, length);
+            vec_set_length_xy((char *)delta, (int)&g_hero_state_platform_view.platform_delta, length);
             delta[2] = height;
         } else if (g_hero_state_platform_view.platform) {
             moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.f2290, g_hero_state_platform_view.platform, &g_hero_state_platform_view.pos,
@@ -216,14 +216,14 @@ void UpdateHeroAttachment_pal(void)
         }
         if (g_hero_state_platform_view.platform_flags & 1) {
             if ((unsigned)(g_hero_state_platform_view.state - 23) < 2) {
-                offset[0] = math_fast_sin_or_cos_a(g_hero_state_platform_view.ledge_angle) * 0.45f;
-                offset[1] = math_fast_sin_or_cos_b(g_hero_state_platform_view.ledge_angle) * 0.45f;
+                offset[0] = FastCos(g_hero_state_platform_view.ledge_angle) * 0.45f;
+                offset[1] = FastSin(g_hero_state_platform_view.ledge_angle) * 0.45f;
                 offset[2] = 0;
                 FastVecAdd(offset, offset, anchor2_pos);
                 offset[2] += -1.43f;
                 FastVecSub(delta, hero_pos, &g_hero_state_platform_view.pos);
                 qcopy(&g_hero_state_platform_view.ledge_offset, offset);
-                g_hero_state_platform_view.ledge_angle = mat_fast_helper_a(anchor_pos[0] - anchor2_pos[0],
+                g_hero_state_platform_view.ledge_angle = fast_arc_tan(anchor_pos[0] - anchor2_pos[0],
                         anchor_pos[1] - anchor2_pos[1]);
             } else {
                 float distance;

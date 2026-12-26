@@ -15,7 +15,7 @@ extern void vec_transform_and_set_height(void *, void *, void *, int, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern int math_random_int_below(int);
 extern void part_spawn_masked_debris(void *, int, void *, int, float, float, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -322,7 +322,7 @@ void hopping_enemy_play_death_blast(char *obj) {
     vec_scale_to_length(dir, dir, 0.10000000894069672f);
     color = g_hero_l12_lock_flag ? math_random_int_below(0xFF) : 0xFF;
     part_spawn_masked_debris(obj, color & 0x1F, dir, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
-    moby_mark_spawned(obj);
+    DeleteMoby(obj);
 }
 
 /* func_L12_00428040 is defined in L12_003E1CB0-g8.c (it reads the group count through $gp). */

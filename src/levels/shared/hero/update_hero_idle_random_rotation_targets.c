@@ -1,7 +1,7 @@
 #include "names.h"
 extern unsigned char g_hero_state[];
 extern unsigned char g_hero_item_attach_records[];
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
 extern int math_random_int_range(int, int);
@@ -24,7 +24,7 @@ void UpdateHeroIdleRandomRotationTargets(void) {
     jointTable = g_hero_item_attach_records;
     for (i = 0; i < 4; i++) {
         char *targetBase;
-        if (math_fast_float_d(&timers[i])) {
+        if (fast_dec_word_timer(&timers[i])) {
             if (i == 0) {
                 int *firstTimer;
                 *(float *)(heroBase + 0x11B8) = math_random_signed_float_range(0.174532949924469f, 0.523598849773407f);

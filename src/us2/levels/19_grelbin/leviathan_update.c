@@ -38,13 +38,13 @@ extern void moby_set_state(void *,int,int);
 extern void anim_start_blended(void *,int,int,int);
 extern int FastDecTimer(void *);
 extern int math_random_int_range(int,int);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern int moby_start_effect_from_entry(void *,float);
 extern char *cam_alloc_override_slot(int);
 extern float math_step_value_toward_target(void *,void *,float,float,float,float);
 extern float vec_distance_xy(void *,void *);
 extern void SetDeathBits_us2(void *,int,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int math_is_value_within_step_us2(void *,float);
 extern char *CreateMoby(int);
 extern void func_002A0F48(void *);
@@ -103,7 +103,7 @@ void leviathan_update_us2(char *obj)
     }
     if (leviathan_update_helper(obj)) {
         if (W(vars,0x310)) {cam_end_override(P(vars,0x314)); W(vars,0x310)=0;}
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
     switch (B(obj,0x95)) {
@@ -129,7 +129,7 @@ void leviathan_update_us2(char *obj)
             }
         }
         idle_target=P(vars,0x200);
-        moby_start_effect_from_entry(obj,mat_fast_helper_a(F(idle_target,0x10)-F(obj,0x10),F(idle_target,0x14)-F(obj,0x14)));
+        moby_start_effect_from_entry(obj,fast_arc_tan(F(idle_target,0x10)-F(obj,0x10),F(idle_target,0x14)-F(obj,0x14)));
         break;
     }
     case 1:
@@ -149,7 +149,7 @@ void leviathan_update_us2(char *obj)
             W(vars,0x310)=1;
         }
         attack_target=P(vars,0x200);
-        moby_start_effect_from_entry(obj,mat_fast_helper_a(F(attack_target,0x10)-F(obj,0x10),F(attack_target,0x14)-F(obj,0x14)));
+        moby_start_effect_from_entry(obj,fast_arc_tan(F(attack_target,0x10)-F(obj,0x10),F(attack_target,0x14)-F(obj,0x14)));
         if (B(obj,0x20)!=4) math_step_value_toward_target(obj+0x18,vars+0x2D4,F(vars,0x2D0),0.003888888983f,0.003888888983f,0.7000000477f);
         if (B(obj,0x20)!=4 && B(obj,0x20)!=11) {
             if (vec_distance_xy(obj+0x10,((GrelbinContext *)g_hero_state)->position)<12.0f) F(vars,0x2D0)=F(vars,0x2D8)-10.0f;
@@ -166,12 +166,12 @@ void leviathan_update_us2(char *obj)
     {
         char *dying_target;
         dying_target=P(vars,0x200);
-        moby_start_effect_from_entry(obj,mat_fast_helper_a(F(dying_target,0x10)-F(obj,0x10),F(dying_target,0x14)-F(obj,0x14)));
+        moby_start_effect_from_entry(obj,fast_arc_tan(F(dying_target,0x10)-F(obj,0x10),F(dying_target,0x14)-F(obj,0x14)));
         if (B(obj,0x20)!=4) math_step_value_toward_target(obj+0x18,vars+0x2D4,F(vars,0x2D0),0.3888888955f,0.3888888955f,0.7000000477f);
         /* fall through */
     }
     case 3:
-        if (B(obj,0x60)&2) {SetDeathBits_us2(obj,0,3);moby_mark_spawned(obj);return;}
+        if (B(obj,0x60)&2) {SetDeathBits_us2(obj,0,3);DeleteMoby(obj);return;}
     {
     char *child_state;
     if (F(vars,0x20)<=0.0f && math_is_value_within_step_us2(obj,45.0f) && !(g_trigger_active_table.entries[(s16)(flags=H(obj,0xB2))])) {
@@ -233,7 +233,7 @@ void leviathan_update_us2(char *obj)
                     int row;
                     for (row=0;row<4;row++) qcopy_nc(new_actor+0xC0+row*16,other_moby+0xC0+row*16);
                 }
-                moby_mark_spawned(P(vars,0x2F0));P(vars,0x2F0)=new_actor;
+                DeleteMoby(P(vars,0x2F0));P(vars,0x2F0)=new_actor;
             }
         }
         if (B(obj,0x60)&2) {
@@ -328,7 +328,7 @@ void leviathan_update_us2(char *obj)
     {
         char *final_target;
         final_target=P(vars,0x200);
-        if (final_target && S(final_target,0xAA)== MOBY_CLASS_YETI) moby_start_effect_from_entry(P(vars,0x200),mat_fast_helper_a(F(obj,0x10)-F(final_target,0x10),F(obj,0x14)-F(final_target,0x14)));
+        if (final_target && S(final_target,0xAA)== MOBY_CLASS_YETI) moby_start_effect_from_entry(P(vars,0x200),fast_arc_tan(F(obj,0x10)-F(final_target,0x10),F(obj,0x14)-F(final_target,0x14)));
         if (B(obj,0x60)&2) {
             F(vars,0x2D0)=F(vars,0x2D8)-4.0f;
             if (W(vars,0x2FC)!=1 && W(vars,0x2F8)!=1) {
@@ -344,7 +344,7 @@ void leviathan_update_us2(char *obj)
             char *next;
             char *dead=P(vars,0x200);
             --g_active_yeti_count;
-            moby_mark_spawned(dead);
+            DeleteMoby(dead);
             ctx=(GrelbinContext *)g_hero_state;
             next=ctx->target;
             W(vars,0x204)=1;

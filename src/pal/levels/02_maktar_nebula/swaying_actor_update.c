@@ -14,7 +14,7 @@ extern float FastAddRotations(float, float);
 extern void enemy_spawn_child_parts(void *, void *, int, int);
 extern void enemy_attach_turn_child_parts_pal(float, void *, void *, int, void *);
 extern void group_sync_counter(void *, void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void actor_tear_down_pal(char *);
 extern void actor_update_loop_effect(char *);
@@ -112,7 +112,7 @@ void swaying_actor_update_pal(char *moby) {
     enemy_attach_turn_child_parts_pal(state->f4BC, moby, state->x4C0, 1, g_zero_l02_vector);
     group_sync_counter(moby, state->x4DC);
     if (*(u8 *)(moby + 0x31) != 0 && *(u8 *)(moby + 0x20) >= 3) {
-        char *hit_slot = part_find_owned_effect_slot(moby, 0x10000, 1);
+        char *hit_slot = moby_get_hit(moby, 0x10000, 1);
 
         if (hit_slot != 0 && *(char **)(hit_slot + 0x20) != 0 && *(u8 *)(moby + 0x31) == 0 &&
             (*(short *)(*(char **)(hit_slot + 0x20) + 0xAA) == 0xA03 ||

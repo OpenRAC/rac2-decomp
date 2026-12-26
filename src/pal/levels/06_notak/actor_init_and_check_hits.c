@@ -38,7 +38,7 @@ extern void actor_alert_group(u8 *);
 extern s32 weapon_select_aim_target(void *, s32, float, float, s32, s32);
 extern void SetDeathBits_pal(void *, int, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* A Notak enemy's update, the same shape as func_L06_00443A38: spawn-time setup, then the
    distance, target and ground checks. The fields are indexed through typed pointers (in-struct
@@ -124,7 +124,7 @@ void actor_init_and_check_hits_pal(u8 *moby)
     if (*(float *)(moby + 0x18) < 48.0f) {
         SetDeathBits_pal(moby, 0, 3);
         part_spawn_explosion_with_sparks_pal(moby, moby + 0x10, -1, 1.0f, 13.0f);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }
 

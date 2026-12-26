@@ -11,7 +11,7 @@ extern s32 coll_process_hit(f32 radius, void *pos, s32 flag, void *obj, s32 arg)
 extern u32 g_contact_moby_list[];
 extern void gfx_update_color_fade(void *, void *);
 extern int FastDecTimer(void *);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern void value_set_and_smooth(void *, void *, s32, s32, f32);
 extern u8 *g_camera_path_configs __attribute__((sda));
 extern s32 cam_is_hero_in_trigger(void *);
@@ -28,7 +28,7 @@ void muckdweller_tick_timers_pal(u8 *moby)
         *(u16 *)(moby + 0x96) = value + 1;
     }
     FastDecTimer(p + 0x3D8);
-    math_fast_float_d(p + 0x404);
+    fast_dec_word_timer(p + 0x404);
     FastDecTimer(p + 0x3D6);
     value = *(s16 *)(p + 0x3DA);
     if (value != 0) {

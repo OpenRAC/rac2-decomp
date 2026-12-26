@@ -17,7 +17,7 @@ extern f32 g_spark_origin_vector[] SDATA(D_L02_001AFE60);
 extern f32 D_L02_001AFE70_gp[] SDATA(D_L02_001AFE70);
 extern f32 g_spark_dir_a[] __attribute__((sda));
 extern f32 g_spark_dir_b[] __attribute__((sda));
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_spark_burst_line_pal(void *, void *, void *, int, int, int, int, float);
 extern int math_random_int_range(int, int);
@@ -33,7 +33,7 @@ void spark_emitter_update_pal(u8 *self)
     f32 dir1[4] __attribute__((aligned(16)));
     u8 *state = *(u8 **)(self + 0x68);
 
-    if (math_fast_float_d(state + 0x124) == 0)
+    if (fast_dec_word_timer(state + 0x124) == 0)
         return;
     if (*(s32 *)(state + 0x18) != 0) {
         qcopy(origin, self + 0x10);

@@ -35,9 +35,9 @@ extern int math_random_int_range(int low, int high);
 extern int math_random_int_below(int limit); /* 0 to limit - 1 */
 extern float math_random_signed_float_range(float low, float high); /* low to high, or the same below 0 */
 extern float math_random_angle(void); /* -pi to pi */
-extern float math_fast_sin_or_cos_a(float angle); /* the cosine (rac1-decomp's meaning, assumed) */
-extern float math_fast_sin_or_cos_b(float angle); /* the sine (the same) */
-extern float mat_fast_helper_a(float x, float y); /* the angle of a direction, like atan2(y, x) (assumed) */
+extern float FastCos(float angle);
+extern float FastSin(float angle);
+extern float fast_arc_tan(float x, float y); /* the angle of a direction, like atan2(y, x) (assumed) */
 extern float math_fabs(float value);
 extern int gfx_pack_color_floats(float red, float green, float blue, float alpha); /* each 0 to 1 */
 /* A colour between two; amount 0 is from, 1 is to. */

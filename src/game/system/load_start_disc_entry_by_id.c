@@ -244,13 +244,13 @@ int map_find_free_slot(int reverse)
 void map_move_cache_slot(int dstSlot, int srcSlot)
 {
     extern int g_map_overlay_state[];
-    extern void mem_fast_helper_c(void *, void *, int);
+    extern void FastMemCopy(void *, void *, int);
     int *base = g_map_overlay_state;
     int *bufferPtrs = (int *)((char *)base + 0x288);
     int *sizes = (int *)((char *)base + 0x2B4);
     int *ids;
 
-    mem_fast_helper_c((void *)bufferPtrs[dstSlot], (void *)bufferPtrs[srcSlot], sizes[srcSlot] << 4);
+    FastMemCopy((void *)bufferPtrs[dstSlot], (void *)bufferPtrs[srcSlot], sizes[srcSlot] << 4);
     ids = (int *)((char *)base + 0x29C);
     ids[dstSlot] = ids[srcSlot];
     sizes[dstSlot] = sizes[srcSlot];
@@ -524,9 +524,9 @@ extern int g_current_map_index_elements[] __attribute__((sda));
 
 extern int g_map_fill_max_counts[];
 
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 
-extern int math_fast_helper_c(void *, int, int, int);
+extern int compress_map_coverage(void *, int, int, int);
 
 extern void map_build_occlusion_from_image(void *);
 
@@ -542,11 +542,11 @@ void map_fill_buffer(void *buffer)
     if (table[0x10 / 4] == 0)
         return;
     if (table[0x28 / 4] == 0 || table[0x238 / 4] < 0) {
-        mem_clear(buffer, 0, 0x800);
+        FastMemSet(buffer, 0, 0x800);
         return;
     }
     save_test_and_set_flag_bit(g_current_map_index_elements[0]);
-    count = math_fast_helper_c(buffer, 0x800, table[0x14 / 4], table[0xC / 4]);
+    count = compress_map_coverage(buffer, 0x800, table[0x14 / 4], table[0xC / 4]);
     if (count == -1)
         map_build_occlusion_from_image(buffer);
     if (g_map_fill_max_counts[g_current_map_index_elements[0]] < count)

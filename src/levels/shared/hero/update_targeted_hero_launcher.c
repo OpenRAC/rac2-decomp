@@ -25,8 +25,8 @@ extern float g_effect_field_a __attribute__((sda)),g_effect_field_b __attribute_
 extern float g_effect_angle_degrees __attribute__((sda));
 extern Quad g_effect_quad_pad __attribute__((sda));
 typedef struct { s32 targetIndex, objectIndex, pad8; float rate; float velocity[4], position[4]; s32 sound, pad34, active, pad3C; PoolRecord64 *effect; } LaunchState;
-extern void moby_mark_spawned(void *);
-extern float mat_fast_helper_a(float,float);
+extern void DeleteMoby(void *);
+extern float fast_arc_tan(float,float);
 extern void moby_set_state(u8 *,s32,s32);
 extern void moby_get_launch_target_pos(u8 *,void *);
 extern int PlayMobySound(int,int,char *);
@@ -34,7 +34,7 @@ extern float vec_distance_xy(void *,void *);
 extern float vec_length_xy(void *);
 extern float square_root(float);
 extern void FastVecSub(void *,void *,void *);
-extern void vec_fast_normalize_helper(void *,void *,float);
+extern void vec_set_length_xy(void *,void *,float);
 extern float FastVecDot(void *,void *);
 extern PoolRecord64 *cam_alloc_override_slot(int);
 extern void cam_end_override(u8 *);
@@ -56,11 +56,11 @@ void UpdateTargetedHeroLauncher(u8 *object)
         if (level_gp==16) g_hero_speed_param_b[0]=g_effect_float_param;
         if (state->targetIndex!=-1) {
             target=(u8 *)((state->targetIndex<<7)+(u32)g_beam_definition_table);
-            F(object,0xF8)=mat_fast_helper_a(F(object,0x10)-F(target,0x30),F(object,0x14)-F(target,0x34));
+            F(object,0xF8)=fast_arc_tan(F(object,0x10)-F(target,0x30),F(object,0x14)-F(target,0x34));
         } else {
-            if (state->objectIndex==-1) { moby_mark_spawned(object); return; }
+            if (state->objectIndex==-1) { DeleteMoby(object); return; }
             target=(u8 *)((state->objectIndex<<8)+(u32)objects_gp);
-            F(object,0xF8)=mat_fast_helper_a(F(object,0x10)-F(target,0x10),F(object,0x14)-F(target,0x14));
+            F(object,0xF8)=fast_arc_tan(F(object,0x10)-F(target,0x10),F(object,0x14)-F(target,0x14));
         }
         state->sound=-1;
         object[0x30]=255;
@@ -83,8 +83,8 @@ void UpdateTargetedHeroLauncher(u8 *object)
                 value=square_root((rate+rate)*distance);
                 FastVecSub(difference,state->position,(u8 *)&g_hero_state+0x80);
                 difference[2]=0.0f;
-                vec_fast_normalize_helper(state->velocity,difference,value);
-                vec_fast_normalize_helper((u8 *)&g_hero_state+0xF0,(u8 *)&g_hero_state+0xF0,0.0f);
+                vec_set_length_xy(state->velocity,difference,value);
+                vec_set_length_xy((u8 *)&g_hero_state+0xF0,(u8 *)&g_hero_state+0xF0,0.0f);
                 state->rate=rate;
                 moby_set_state(object,2,-1);
             }
@@ -103,11 +103,11 @@ void UpdateTargetedHeroLauncher(u8 *object)
                 if (FastVecDot(difference,state->velocity)<0.0f) value=0.0f;
             }
             value-=state->rate;
-            vec_fast_normalize_helper(state->velocity,state->velocity,value);
-            vec_fast_normalize_helper((u8 *)&g_hero_state+0xF0,(u8 *)&g_hero_state+0xF0,0.0f);
+            vec_set_length_xy(state->velocity,state->velocity,value);
+            vec_set_length_xy((u8 *)&g_hero_state+0xF0,(u8 *)&g_hero_state+0xF0,0.0f);
             qcopy((u8 *)&g_hero_state+0x100,state->velocity);
             g_hero_state.velocityW=0.0f;
-            if (value!=0.0f) g_hero_state.heading=mat_fast_helper_a(state->velocity[0],state->velocity[1]);
+            if (value!=0.0f) g_hero_state.heading=fast_arc_tan(state->velocity[0],state->velocity[1]);
             g_hero_state.timer=10;
             if (g_current_map_index[0]==17 && !state->active) {
                 effect=cam_alloc_override_slot(5);

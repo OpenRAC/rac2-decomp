@@ -88,7 +88,7 @@ extern short g_current_music_id NOT_SDA;
 extern unsigned char g_map_occlusion_data[];
 
 /* The callees' prototypes, as their definitions in src/ declare them. */
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern void STUB_printf(const char *, ...);
 extern void gfx_reset_buffer_slot_table(void), level_init_systems(void);
 extern void tex_load_pack_to_vram_pal(int), LoadPackSingleTexture_pal(int), LoadDiscTableTexture_pal(int), load_disc_table_entry_for_draw_pal(int);
@@ -114,7 +114,7 @@ extern void menu_update_pause_pal(void), gfx_call_engine_routine_zero_pal(void),
 extern void update_purchase_menu_and_preview_pal(void), shop_draw_purchase_menu_scene_pal(void), transition_draw_background_pal(void);
 extern int update_playback_scene_pal(void);
 extern void level_call_seq_update_disc_player_pal(void), level_call_text_draw_screen_wipe_pal(void);
-extern void math_trap_always(void), level_decrement_counter_clamped(void), actuator_update(void);
+extern void raise_kernel_trap(void), level_decrement_counter_clamped(void), actuator_update(void);
 extern void mc_update_state_pal(void), map_update_state_machine(void), SetupGifPaging(int);
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 extern int GetIconFrame(int, int);
@@ -136,7 +136,7 @@ void RunLevelLoop_pal(void)
     float sprite_size;
     float elapsed, angle;
     if (!(((unsigned int)g_level_bss_end_marker - (unsigned int)&D_L00_001B1680_1) & 15) && !((unsigned int)&D_L00_001B1680_1 & 15)) {
-        mem_fast_helper_b(&D_L00_001B1680_1, (unsigned int)g_level_bss_end_marker - (unsigned int)&D_L00_001B1680_1);
+        FastMemZero16(&D_L00_001B1680_1, (unsigned int)g_level_bss_end_marker - (unsigned int)&D_L00_001B1680_1);
     } else {
         STUB_printf(g_str_l00_debug_message);
         for (i = 0; i < (int)((unsigned int)g_level_bss_end_marker - (unsigned int)&D_L00_001B1680_1); i++) ((unsigned char *)&D_L00_001B1680_1)[i] = 0;
@@ -265,7 +265,7 @@ void RunLevelLoop_pal(void)
             level_call_text_draw_screen_wipe_pal();
             break;
         case -2: case 10: default:
-            math_trap_always();
+            raise_kernel_trap();
             break;
         }
         g_pad_hold_frame_count[0]++;

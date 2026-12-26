@@ -138,8 +138,8 @@ extern char g_str_guard_debug_b[];
 extern void STUB_printf(const char *, ...);
 extern int moby_fuse_linked_objects(void *, void *, void *, void *, int);
 extern float vec_distance_xy(void *, void *);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern float IntToFloat(int);
 extern void set_moby_color(void *, int, int, int);
 extern void get_moby_color(void *, s32 *, s32 *, s32 *);
@@ -158,7 +158,7 @@ extern int func_001163B0(void);
 extern s32 FastDecTimer(s16 *);
 extern float FastAddRotations(float, float);
 extern float FastDiffRots(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, int, int);
 extern int math_random_int_range(int, int);
 extern void shared_counter_release(void *);
@@ -211,7 +211,7 @@ void todano_guard_update_pal(GuardMoby *moby)
         moby_destroy_linked(moby);
         SpawnExplosionEffects(moby, (char *)vars + 0xD0, 0, 0.0f, 0.0f, 4, 0, 0,
                       2.0f, 1.0f, 9.0f, 1.0f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (g_hero_l12_control_mode == 2)
@@ -384,7 +384,7 @@ void todano_guard_update_pal(GuardMoby *moby)
         }
         break;
     case 5:
-        vars->f2EC = mat_fast_helper_a(vars->f200->x - moby->x, vars->f200->y - moby->y);
+        vars->f2EC = fast_arc_tan(vars->f200->x - moby->x, vars->f200->y - moby->y);
         if (vars->f302 & 2) {
             int side = func_001163B0() & 1;
             guard_switch_animation(moby, side, 0, math_random_int_range(0xA, 0x14));
@@ -418,11 +418,11 @@ void todano_guard_update_pal(GuardMoby *moby)
         }
         break;
     case 7:
-        vars->f2EC = mat_fast_helper_a(vars->f200->x - moby->x, vars->f200->y - moby->y);
+        vars->f2EC = fast_arc_tan(vars->f200->x - moby->x, vars->f200->y - moby->y);
         break;
     case 8:
         vars->f2EC = FastAddRotations(vars->f2EC,
-            (math_fast_sin_or_cos_b(math_wrap_angle_to_pi(IntToFloat(g_frame_l12_counter) * 0.02f)) + 2.0f) * 0.027925273f);
+            (FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l12_counter) * 0.02f)) + 2.0f) * 0.027925273f);
         break;
     case 9: {
         s32 hit;
@@ -510,7 +510,7 @@ void todano_guard_update_pal(GuardMoby *moby)
         }
         break;
     case 8: {
-        f32 yaw = mat_fast_helper_a(vars->f1F0 - moby->x, vars->f1F4 - moby->y);
+        f32 yaw = fast_arc_tan(vars->f1F0 - moby->x, vars->f1F4 - moby->y);
 
         moby_step_at_own_position_factor(moby, yaw);
         if (FastDiffRots(yaw, moby->fF8) < 0.17453295f) {
@@ -611,7 +611,7 @@ void todano_guard_update_pal(GuardMoby *moby)
         SetDeathBits(moby, 0, 3);
         SpawnExplosionEffects(moby, (char *)vars + 0xD0, 0, 0.0f, 0.0f, 4, 0, 0,
                       2.0f, 1.0f, 9.0f, 1.0f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     guard_aim_partner_hands(moby);

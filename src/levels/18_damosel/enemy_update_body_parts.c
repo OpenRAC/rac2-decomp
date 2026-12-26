@@ -274,13 +274,13 @@ void extermibot_update_subsystems(u8 *moby) {
 
 /* func_L18_00432310 is in L18_00432310.c. */
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 /* Picks the aim mode (1 or 2) and stores the angle from the object to the given point. */
 void extermibot_set_aim_toward_point(u8 *moby, float *target, s32 flag) {
     u8 *vars = *(u8 **)(moby + 0x68);
     *(u16 *)(vars + 0x808) = (flag != 0) ? 2 : 1;
-    *(float *)(vars + 0x7A4) = mat_fast_helper_a(target[0] - *(float *)(moby + 0x10),
+    *(float *)(vars + 0x7A4) = fast_arc_tan(target[0] - *(float *)(moby + 0x10),
                                            target[1] - *(float *)(moby + 0x14));
 }
 
@@ -422,7 +422,7 @@ void extermibot_set_fast_limits(u8 *moby) {
 extern u8 g_data_block_base[];
 extern void snd_stop_voice(s32 arg0);
 extern int PlayMobySound(s32 arg0, s32 arg1, u8 *arg2);
-extern void moby_mark_spawned(void *arg0);
+extern void DeleteMoby(void *arg0);
 extern char *SpawnExplosion(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
                            s32 arg6, s32 arg7, float arg8, float arg9, s32 arg10, s32 arg11,
                            s32 arg12, s32 arg13);
@@ -444,18 +444,18 @@ end:
     SpawnExplosion(moby + 0x10, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
     PlayMobySound(6, 0, moby);
     if (*(u32 *)(vars + 0x7C0)) {
-        moby_mark_spawned(*(void **)(vars + 0x7C0));
+        DeleteMoby(*(void **)(vars + 0x7C0));
         *(u32 *)(vars + 0x7C0) = 0;
     }
     if (*(u32 *)(vars + 0x7C4)) {
-        moby_mark_spawned(*(void **)(vars + 0x7C4));
+        DeleteMoby(*(void **)(vars + 0x7C4));
         *(u32 *)(vars + 0x7C4) = 0;
     }
     if (*(u32 *)(vars + 0x7C8)) {
-        moby_mark_spawned(*(void **)(vars + 0x7C8));
+        DeleteMoby(*(void **)(vars + 0x7C8));
         *(u32 *)(vars + 0x7C8) = 0;
     }
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }
 
 /* If the piece is in state 4, changes it to its next states and clears its counter. */

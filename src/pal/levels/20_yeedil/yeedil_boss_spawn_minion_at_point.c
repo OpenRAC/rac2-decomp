@@ -9,7 +9,7 @@ extern Camera g_hero_l20_extra_state;
 extern char g_hero_position[];
 extern int g_yeedil_force_minion_spawn __attribute__((sda));
 extern float vec_distance_xy(void *,void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float FastDiffRots(float,float);
 extern float coll_probe_ground_height_below(void *,int,float);
 extern int coll_test_point(void *,float,int,int);
@@ -29,7 +29,7 @@ char *yeedil_boss_spawn_minion_at_point_pal(char *moby) {
         if (*(int *)(state+0x182C)==0 && i!=0 && i!=3) continue;
         if (*(int *)(state+0x182C)==1 && (i==0 || i==3)) continue;
         if (vec_distance_xy(point,g_hero_position)>3.0f && vec_distance_xy(point,moby+0x10)>6.0f) {
-            angle=mat_fast_helper_a(*(float *)point-g_hero_l20_extra_state.x,*(float *)(point+4)-g_hero_l20_extra_state.y);
+            angle=fast_arc_tan(*(float *)point-g_hero_l20_extra_state.x,*(float *)(point+4)-g_hero_l20_extra_state.y);
             angle=FastDiffRots(g_hero_l20_extra_state.yaw,angle);
             if (angle<limit) {
                 qcopy(&pos,point);

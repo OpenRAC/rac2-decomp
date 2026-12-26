@@ -8,13 +8,13 @@ extern s32 g_spray_piece_table_b __attribute__((sda));
 extern s32 g_spray_piece_table_c __attribute__((sda));
 extern s32 g_spray_piece_param __attribute__((sda));
 extern void moby_set_state(char *, s32, s32);
-extern void *part_find_owned_effect_slot(char *, s32, s32);
+extern void *moby_get_hit(char *, s32, s32);
 extern void vec_local_to_world(char *, void *, float, float, float);
 extern void *part_spawn_object_following_effect(void *, char *, s32, s32, float, float, s32, s32, s32, s32);
 extern void part_explode_object_into_pieces_pal(char *, s32 *, s32 *, s32 *, s32, s32, s32, s32, s32, s32, s32);
 extern void vec_local_offset_to_world(char *, void *, float, float, float);
 extern char *SpawnExplosion_pal(void *, s32, s32, s32, float, float, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 /* The func_L20_00449178 three-state effect for level 17: the start point is taken from the
    object (func_L17_00326F38) and the closing spray is sized by the object's scale.
@@ -33,7 +33,7 @@ void spray_effect_update_pal(char *obj)
         moby_set_state(obj, 1, -1);
         return;
     case 1:
-        if (part_find_owned_effect_slot(obj, 0x04010000, 0) != 0 && *rec == 0)
+        if (moby_get_hit(obj, 0x04010000, 0) != 0 && *rec == 0)
             moby_set_state(obj, 2, -1);
         *(u8 *)(obj + 0xA8) = 0xFF;
         return;
@@ -41,7 +41,7 @@ void spray_effect_update_pal(char *obj)
         part_explode_object_into_pieces_pal(obj, &g_spray_piece_table_c, &g_spray_piece_table_b, &g_spray_piece_table_a, 0xFFFF, 0, g_spray_piece_param, 0, 0xFFFF, 0xFF, 0);
         vec_local_offset_to_world(obj, &v, 0.0f, 0.0f, 20.0f);
         SpawnExplosion_pal(&v, 0, 0xC, 0xA, *(float *)(obj + 0x2C) * 10.0f, 20.0f, 0xA, 0xA, 0, 0, 1, 0, 0, 0);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
 }

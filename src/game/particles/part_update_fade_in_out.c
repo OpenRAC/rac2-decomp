@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* The type's own data, at Particle.data. */
@@ -11,7 +12,7 @@ typedef struct {
 } FadeInOut;
 
 /* Counts a frame off a 32-bit timer; true when it has run out. */
-extern int math_fast_float_d(void *timer);
+extern int fast_dec_word_timer(void *timer);
 extern int g_particle_fade_lifetime __attribute__((sda));
 
 /* Updates a spinning grey particle that fades in over the first quarter of its life and out over the last. */
@@ -22,7 +23,7 @@ void part_update_fade_in_out(Particle *particle)
     u32 shifted_alpha;
     int color;
 
-    if (math_fast_float_d(&data->timer)) {
+    if (fast_dec_word_timer(&data->timer)) {
         part_kill(particle);
     } else {
         data->angle = FastAddRotations(data->angle, data->spin_speed);

@@ -18,15 +18,15 @@ extern void copy_matrix_rotation(void *,void *);
 extern void mat_get_euler_angles(void *,void *);
 extern int moby_transform_point_and_rotation_by_parent(void *,int,void *,void *,void *,void *);
 extern void euler_rotation_basis(void *,void *);
-extern void *part_find_owned_effect_slot(void *,int,int);
+extern void *moby_get_hit(void *,int,int);
 extern void explosion_effect_update_pal(void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern void part_queue_ground_shadow(void *,float);
 extern void moby_set_state(void *,int,int);
 extern void anim_start_blended_pal(void *,int,int,int);
 extern float math_random_float_range(float,float);
 extern float vec_distance_xy(void *,void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int,int);
 extern float FastAddRotations(float,float);
@@ -64,8 +64,8 @@ void sheep_update_l11_pal(char *moby)
         euler_rotation_basis(moby+0xc0,temp);
         qcopy(moby+0xf0,temp);
     }
-    if (part_find_owned_effect_slot(moby,0x4010000,0)) explosion_effect_update_pal(moby);
-    mat_fast_helper_a(AI_F(moby,0x10)-g_hero_state.pos[0],AI_F(moby,0x14)-g_hero_state.pos[1]);
+    if (moby_get_hit(moby,0x4010000,0)) explosion_effect_update_pal(moby);
+    fast_arc_tan(AI_F(moby,0x10)-g_hero_state.pos[0],AI_F(moby,0x14)-g_hero_state.pos[1]);
     part_queue_ground_shadow(moby,0.5f);
     switch (AI_B(moby,0x20)) {
     case 0:
@@ -83,7 +83,7 @@ void sheep_update_l11_pal(char *moby)
             anim_start_blended_pal(moby,2,0,8);
             AI_F(moby,0x48)=0.75f;
         }
-        if (math_fast_float_d(vars+0x70)) {
+        if (fast_dec_word_timer(vars+0x70)) {
             if (g_hero_action_blocked_flag) return;
             if (!g_hero_locked_flag) {
                 if (math_random_int_below(2)) {
@@ -101,7 +101,7 @@ void sheep_update_l11_pal(char *moby)
         break;
     case 6:
         if (AI_B(moby,0x60)&2) anim_start_blended_pal(moby,3,0,8);
-        if (math_fast_float_d(vars+0x70)) {
+        if (fast_dec_word_timer(vars+0x70)) {
             moby_set_state(moby,1,-1);
             AI_I(vars,0x70)=(((int)(math_random_int_range(120,600)) * 5 + 2) / 6);
             anim_start_blended_pal(moby,math_random_int_below(2),0,8);
@@ -118,7 +118,7 @@ void sheep_update_l11_pal(char *moby)
             AI_F(moby,0x48)=0.1f;
             anim_start_blended_pal(moby,2,0,8);
         }
-        if (math_fast_float_d(vars+0x70)) {
+        if (fast_dec_word_timer(vars+0x70)) {
             moby_set_state(moby,1,-1);
             AI_I(vars,0x70)=(((int)(math_random_int_range(400,600)) * 5 + 2) / 6);
         }

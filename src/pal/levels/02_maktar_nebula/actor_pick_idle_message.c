@@ -101,7 +101,7 @@ extern float g_actor_message_hero_scale __attribute__((sda));
 extern s32 g_actor_message_delay_base __attribute__((sda));
 extern s32 g_player_stats;
 extern char g_music_state[];
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 
 /* Picks an idle message for the object. Nothing happens while the message system at D_001A63A8
    is busy (+0x68 set, +0x24 not -1) or while the countdown at +0xE4 of the state runs. A float
@@ -163,7 +163,7 @@ void actor_pick_idle_message_pal(char *moby, s32 count_step, float time_step, fl
         *(s32 *)(state + 0xEC) = 0;
         *(s32 *)(state + 0xE8) = 0;
     }
-    if (math_fast_float_d(state + 0x100) != 0) {
+    if (fast_dec_word_timer(state + 0x100) != 0) {
         *(s32 *)(state + 0xEC) = 0;
         *(s32 *)(state + 0x100) = 250;
         *(s32 *)(state + 0xE8) = 0;

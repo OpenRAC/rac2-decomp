@@ -9,9 +9,9 @@ extern f32 func_00282C48_1(f32 v);
 extern char g_hero_state[];
 extern float FastVecLength(char *arg0);
 extern float vec_distance_xy(char *arg0, char *arg1);
-extern float mat_fast_helper_a(float arg0, float arg1);
-extern float math_fast_sin_or_cos_a(float arg0);
-extern float math_fast_sin_or_cos_b(float arg0);
+extern float fast_arc_tan(float arg0, float arg1);
+extern float FastCos(float arg0);
+extern float FastSin(float arg0);
 
 /* Walks the resident player block: when the player is moving, has a short range and a
  * small health, the state word selects a new sub-state. The sub-state then drives a turn
@@ -53,13 +53,13 @@ void hero_update_landing_slide_pal(void)
             f32 dx = *(f32 *)(p + 0x80) - *(f32 *)(p + 0x240);
             f32 dy = *(f32 *)(p + 0x84) - *(f32 *)(p + 0x244);
 
-            ang = mat_fast_helper_a(dx, dy);
+            ang = fast_arc_tan(dx, dy);
             if (dist < *(f32 *)(p + 0x264) * 0.05f)
                 ang = *(f32 *)(p + 0x98);
             v = dist - range;
             math_spring_float_to_goal(&v, (f32 *)(p + 0x274), 0.0f, 0.0432f, 0.43200004f, 0.056f);
-            *(f32 *)(p + 0x100) = math_fast_sin_or_cos_a(ang) * *(f32 *)(p + 0x274);
-            *(f32 *)(p + 0x104) = math_fast_sin_or_cos_b(ang) * *(f32 *)(p + 0x274);
+            *(f32 *)(p + 0x100) = FastCos(ang) * *(f32 *)(p + 0x274);
+            *(f32 *)(p + 0x104) = FastSin(ang) * *(f32 *)(p + 0x274);
             *(f32 *)(p + 0x108) = 0.0f;
         }
     } else {

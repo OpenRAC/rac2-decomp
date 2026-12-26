@@ -16,8 +16,8 @@ extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern char g_hero_state_block[];
 typedef struct {char pad[0x5C]; unsigned char *data;} ParticleGlobals;
-extern ParticleGlobals g_effect_definitions;
-extern char *part_spawn_burst_pal(void *,void *,int,int,int,int,float,float,float,float,float);
+extern ParticleGlobals g_part_tex_l00_by_type;
+extern char *part_spawn_cloud_pal(void *,void *,int,int,int,int,float,float,float,float,float);
 /* Emits randomized smoke particles along the moby's motion since its previous position (PAL: lifetimes at 50 Hz). */
 void part_emit_shot_trail_pal(char *moby,void *previous)
 {
@@ -47,9 +47,9 @@ void part_emit_shot_trail_pal(char *moby,void *previous)
  else {flags=64;color=0x7F7F7F;}
  vel=velocity;
  cursor=position;
- particle=part_spawn_burst_pal(cursor,vel,(time*5+2)/6,flags,color,type,21000.0f,speed,1.0f,0,0);
+ particle=part_spawn_cloud_pal(cursor,vel,(time*5+2)/6,flags,color,type,21000.0f,speed,1.0f,0,0);
  FastVecAdd(cursor,cursor,step);
- if(particle) {particle[2]=g_effect_definitions.data[0];particle[3]=flags==64?0x48:0x44;}
+ if(particle) {particle[2]=g_part_tex_l00_by_type.data[0];particle[3]=flags==64?0x48:0x44;}
  n--;
  } while(n);
 }

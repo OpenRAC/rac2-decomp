@@ -37,7 +37,7 @@ extern int g_receiver_targeting_frames __attribute__((sda));
 extern float g_receiver_targeting_distance __attribute__((sda));
 extern float g_enemy_smooth_time;
 extern int shooter_init_pal(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
 extern void moby_update_eased_node(void *,void *,int,float,float);
@@ -67,7 +67,7 @@ void receiver_bot_update_targeting_pal(u8 *moby) {
     if (!moby[0x95]) {
         vars->i[0x3F0/4] = -1;
         if (shooter_init_pal(moby)) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }

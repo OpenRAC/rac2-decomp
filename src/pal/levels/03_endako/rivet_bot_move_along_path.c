@@ -4,7 +4,7 @@
 
 typedef unsigned char u8;
 typedef unsigned int u32;
-extern void vec_copy_helper_a(void *);
+extern void set_vector_unit_z(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -37,7 +37,7 @@ void rivet_bot_move_along_path_pal(u8 *moby) {
     float delta[4], along[4], across[4], axis[4], point[4], scaled[4];
     float distance;
     float side;
-    vec_copy_helper_a(axis);
+    set_vector_unit_z(axis);
     FastVecSub(along, entry + 0x20, entry + 0x10);
     along[2] = 0;
     FastVecCross(across, along, axis);

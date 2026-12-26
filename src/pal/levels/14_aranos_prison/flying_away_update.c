@@ -7,13 +7,13 @@ extern void moby_forward_transform_to_handler();
 extern int flag_is_third_pending_set();
 extern int flag_set_first_pending();
 extern int PlayMobySound();
-extern void vec_copy_helper_a();
+extern void set_vector_unit_z();
 extern void FastVecAdd(void *dst, void *src, void *src2);
 extern void FastVecCross(void *dst, void *src, void *mtx);
 extern void vec_scale_to_length(void *dst, void *src, float s);
 extern float FastAddRotations(float a, float b);
 extern float math_fabs(float a);
-extern void moby_mark_spawned();
+extern void DeleteMoby();
 extern void gfx_add_draw_callback_first();
 extern void gfx_draw_flipbook_billboard();
 extern float g_flying_away_speed __attribute__((sda));
@@ -56,7 +56,7 @@ void flying_away_update_pal(char *moby) {
             if (flag_set_first_pending(moby) != 0) {
                 PlayMobySound(0, 0, moby);
             }
-            vec_copy_helper_a(b);
+            set_vector_unit_z(b);
             FastVecCross(a, moby + 0xC0, b);
             vec_scale_to_length(a, a, *(float *)(vars + 0xC));
             FastVecAdd(moby + 0x10, moby + 0x10, a);
@@ -78,7 +78,7 @@ void flying_away_update_pal(char *moby) {
                 }
             }
             if (math_fabs(*(float *)(vars + 0x10)) > 4.0f) {
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 return;
             }
         }

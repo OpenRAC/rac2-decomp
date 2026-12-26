@@ -24,15 +24,15 @@ extern int g_oozla_intro_timer MACRO_ADDR;
 extern float g_breakable_alpha_check_a, g_breakable_alpha_check_b;
 extern int g_breakable_count MACRO_ADDR;
 extern int g_breakable_active_limit MACRO_ADDR;
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void moby_set_state(void *, int, int);
 extern void part_l01_spawn_ring_of_sparks(void *, int, float, float, float, float);
 extern int PlayMobySound(int, int, void *);
 extern void part_spawn_scaled_bolts(void *, int, float);
 extern char *moby_l00_spawn_child(void *, int, int);
 extern int flag_set_first_pending(void *);
-extern int math_fast_float_d(void *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(void *);
+extern void DeleteMoby(void *);
 
 /* Breakable object. When something hits it, it breaks into pieces, hides, and removes itself after a short wait. */
 void breakable_l01_object_update(OozlaStateMoby *moby)
@@ -47,7 +47,7 @@ void breakable_l01_object_update(OozlaStateMoby *moby)
         break;
     }
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) && !vars->active) {
+        if (moby_get_hit(moby, 0x4010000, 0) && !vars->active) {
             g_oozla_intro_timer = g_oozla_intro_timer - 1;
             moby_set_state(moby, 2, -1);
         }
@@ -72,9 +72,9 @@ void breakable_l01_object_update(OozlaStateMoby *moby)
             vars->timer = 120;
             g_breakable_count++;
         }
-        if (math_fast_float_d(&vars->timer)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             g_breakable_count--;
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
         break;
     }

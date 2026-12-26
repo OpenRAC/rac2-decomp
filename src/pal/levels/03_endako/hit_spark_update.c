@@ -2,16 +2,16 @@
 
 #include "common.h"
 extern void moby_set_state(void *, int, int);
-extern char *part_find_owned_effect_slot(void *, int, int);
+extern char *moby_get_hit(void *, int, int);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern void *moby_spawn_bolt_pickup_pal(void *, void *, void *, int, int, int);
 extern int g_hit_spark_init_flag __attribute__((sda));
 extern char g_hit_spark_piece_params_c[8] __attribute__((sda)), g_hit_spark_piece_params_b[8] __attribute__((sda)), g_hit_spark_piece_params_a[8] __attribute__((sda));
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int flag_set_first_pending(void *);
 extern void timer_start_countdown(int, float);
 extern float g_hit_spark_threshold;
@@ -32,7 +32,7 @@ void hit_spark_update_pal(char *moby)
         break;
     case 1: {
         char *hit;
-        hit = part_find_owned_effect_slot(moby, 0x4010000, 0);
+        hit = moby_get_hit(moby, 0x4010000, 0);
         if (hit) {
             hit = *(char **)(hit + 0x20);
             if (hit && *(short *)(hit + 0xAA) == 0x825)
@@ -54,8 +54,8 @@ void hit_spark_update_pal(char *moby)
                 i--;
                 angle = math_random_angle();
                 speed = math_random_float_range(0, 1) * (0.020000001f);
-                vel[0] = math_fast_sin_or_cos_a(angle) * speed;
-                vel[1] = math_fast_sin_or_cos_b(angle) * speed;
+                vel[0] = FastCos(angle) * speed;
+                vel[1] = FastSin(angle) * speed;
                 vel[2] = 0;
                 vel[2] = math_random_float_range(5, 10) * (0.020000001f);
                 moby_spawn_bolt_pickup_pal(moby, pos, vel, 0, 100, 0);
@@ -63,7 +63,7 @@ void hit_spark_update_pal(char *moby)
         }
         part_explode_object_into_pieces_pal(moby, g_hit_spark_piece_params_c, g_hit_spark_piece_params_b, g_hit_spark_piece_params_a, 65535, 0, -1, 6, 65535, 255, 0);
         SpawnExplosion_pal(position, 0, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 0.5f, 20);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
     case 3:

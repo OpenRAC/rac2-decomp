@@ -21,8 +21,8 @@ extern float FastVecDot(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern void reflect_vector(void *, void *, void *);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern int coll_test_point(void *, float, int, void *);
 extern int CollLine(void *, void *, int, void *, int);
@@ -119,7 +119,7 @@ int resolve_vehicle_movement_collisions_pal(u8 *object, Vec *pos, Vec *vel, Vec 
                         FastVecScale(a + 0x100, &horizontal, 0.04f);
                         if (I(b, 0x1DC) != -1) {
                             anim = g_moby_l04_pool + (I(b, 0x1DC) << 8);
-                            angle = mat_fast_helper_a(g_probe_hit.point.f[0] - F(object, 0x10),
+                            angle = fast_arc_tan(g_probe_hit.point.f[0] - F(object, 0x10),
                                                   g_probe_hit.point.f[1] - F(object, 0x14));
                             angle = fast_subtract_rotations(F(P(a, 0x164), 0xF8), angle);
                             if (angle > 0.52359885f && angle < 2.61799407f) {
@@ -194,7 +194,7 @@ int resolve_vehicle_movement_collisions_pal(u8 *object, Vec *pos, Vec *vel, Vec 
                 else *wall = 0;
                 if ((slope_limit < slope && dot < -0.866f) || GetCollHitMaterial() == 1 || GetCollHitMaterial() == 3) {
                     cur.q = ((Vec *)(&g_probe_hit.position))->q;
-                    vec_fast_normalize(bounce, vel, &normal);
+                    reflect_vector(bounce, vel, &normal);
                     result = 2;
                     ground = 0;
                     break;
@@ -242,7 +242,7 @@ int resolve_vehicle_movement_collisions_pal(u8 *object, Vec *pos, Vec *vel, Vec 
         if (coll_test_point(pos, radius, 4, object)) {
             if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 3) result = 2;
             pos->q = ((Vec *)(&g_probe_hit.position))->q;
-            angle = mat_fast_helper_a(g_probe_hit.normal.f[2], vec_length_xy(&g_probe_hit.normal));
+            angle = fast_arc_tan(g_probe_hit.normal.f[2], vec_length_xy(&g_probe_hit.normal));
             if (angle < 0.785398245f) {
                 old_vertical = vel->f[2];
                 vec_scale_to_length(normal_out, &g_probe_hit.normal, 1.0f);

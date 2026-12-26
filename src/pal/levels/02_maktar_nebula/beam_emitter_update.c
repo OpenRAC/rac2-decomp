@@ -7,19 +7,19 @@ typedef unsigned int u32;
 typedef signed short s16;
 typedef signed int s32;
 extern void moby_set_state();
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern char g_sound_l02_record_table[];
 extern void snd_stop_voice(int);
 extern int math_random_int_below(int);
 extern float fast_vec_dist(void *, void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern char g_camera_l02_position[];
 extern u8 g_unlock_flag_c __attribute__((sda));
 extern u8 g_message_sequence_flags[];
 extern u8 g_message_queue[];
 extern s32 req_push_queue(u8 *, s32);
 extern s32 req_launch_queued(u8 *);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern s32 g_current_map_index __attribute__((sda));
 extern u8 g_moby_group_flags[];
 extern u16 g_beam_emitter_id;
@@ -29,7 +29,7 @@ extern float ApproachValue(float *, float, float);
 extern float vec_distance_xy(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern float FastAddRotations(float, float);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern int PlayMobySound(int, int, void *);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void part_throw_front_sparks_pal(u8 *);
@@ -63,7 +63,7 @@ void beam_emitter_update_pal(u8 *moby) {
     switch (moby[0x20]) {
     case 0:
         if (g_moby_group_flags[moby[0xB0] + g_current_map_index * 16] & 0x80) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         *(float *)(moby + 0x2C) = *(float *)(*(u8 **)(moby + 0x24) + 0x24) * 2.0f;
@@ -92,7 +92,7 @@ void beam_emitter_update_pal(u8 *moby) {
             ApproachValue((float *)(vars + 0xC), 1.0f, 0.020000001f);
         if (*(float *)(vars + 0xC) != 0.0f)
             gfx_add_draw_callback_first((void *)beam_draw_wavy_to_target_pal, moby);
-        contact = part_find_owned_effect_slot(moby, 0x10000, 0);
+        contact = moby_get_hit(moby, 0x10000, 0);
         if (contact != 0) {
             target = *(u8 **)(contact + 0x20);
             if (target != 0 && *(s16 *)(target + 0xAA) == 0x9C8 &&
@@ -118,7 +118,7 @@ void beam_emitter_update_pal(u8 *moby) {
     }
     *(float *)(vars + 4) = FastAddRotations(*(float *)(vars + 4), 0.06981318f);
     *(float *)(vars + 0x14) = FastAddRotations(*(float *)(vars + 0x14), -0.12566373f);
-    *(float *)(moby + 0x18) = math_fast_sin_or_cos_b(*(float *)(vars + 4)) * 0.5f + *(float *)(vars + 8);
+    *(float *)(moby + 0x18) = FastSin(*(float *)(vars + 4)) * 0.5f + *(float *)(vars + 8);
     value = *(float *)(vars + 0x10) + -0.080000006f;
     *(float *)(vars + 0x10) = value;
     if (value > 1.0f)

@@ -7,7 +7,7 @@ extern int flag_is_third_pending_set(void *);
 extern void moby_set_state(void *, int, int);
 extern int flag_set_first_pending(void *);
 extern void anim_start_blended(void *, int, int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern unsigned char *entity_find_last_idle_member(int, int *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -22,8 +22,8 @@ extern void entity_draw_glow_disc(char *);
 extern int math_random_int_below(int);
 extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float math_random_float_range(float, float);
 extern int FastTweenColor(int, int, float);
 extern int math_random_int_range(int, int);
@@ -72,7 +72,7 @@ void entity_sender_update(unsigned char *moby)
         break;
     case 2:
         if (flag_set_first_pending(moby) && moby[0x43]!=1) anim_start_blended(moby,1,0,20);
-        if (math_fast_float_d(vars+0x14)) {
+        if (fast_dec_word_timer(vars+0x14)) {
             target=entity_find_last_idle_member(*(int *)vars,&count);
             if (target) {
                 *(u128 *)probe_pos=0;
@@ -103,8 +103,8 @@ void entity_sender_update(unsigned char *moby)
                 FastVecSub(aim_pos,aim_pos,moby+0x10);
             }
             angle=math_random_angle();
-            spark_pos[0]=math_fast_sin_or_cos_a(angle)*0.4f;
-            spark_pos[1]=math_fast_sin_or_cos_b(angle)*0.4f;
+            spark_pos[0]=FastCos(angle)*0.4f;
+            spark_pos[1]=FastSin(angle)*0.4f;
             spark_pos[2]=0;
             FastVecAdd(spark_pos,spark_pos,moby+0x10);
             size=math_random_float_range(g_sender_size_range[0],g_sender_size_range[1]);

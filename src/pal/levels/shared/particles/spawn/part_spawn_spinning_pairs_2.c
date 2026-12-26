@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -19,7 +19,7 @@ void part_l04_spawn_spinning_pairs_pal(float *pos, int count) {
     int i;
     int sign;
     char *particle;
-    FastVecSub(direction, (float *)g_tether_zero_vec, pos);
+    FastVecSub(direction, (float *)g_camera_l04_position, pos);
     vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
     direction[2] = 0;
     axis[0] = 0;

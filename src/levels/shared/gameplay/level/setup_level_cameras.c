@@ -42,7 +42,7 @@ typedef struct {
     char pad90[8]; float yaw;
     char pad9c[0x2290-0x9c]; char *object;
 } CameraHero9E;
-extern CameraState9E g_scalar_transition_state;
+extern CameraState9E g_camera_l00_state;
 extern CameraSlot9E g_camera_slot_table[];
 extern int g_camera_slot_flags[];
 extern CameraHero9E g_hero_state;
@@ -62,7 +62,7 @@ extern void func_L00_002EE0D0(void *);
    first, which is the operand order retail's addu has without RAC1's -fno-force-mem. */
 /* Resets all level cameras when a level starts. */
 void SetupLevelCameras(void) {
-    CameraState9E *cam_state = &g_scalar_transition_state;
+    CameraState9E *cam_state = &g_camera_l00_state;
     CameraState9E *cam_state2;
     CameraFollow9E *follow;
     CameraVec9E *up;
@@ -78,11 +78,11 @@ void SetupLevelCameras(void) {
     }
     cam_clear_override_slots();
     cam_l00_init_blend_values();
-    cam_state2=&g_scalar_transition_state;
+    cam_state2=&g_camera_l00_state;
     cam_state2->previous=0;
     cam_state2->blend.phase=0;
     qzero_nc(&cam_state2->clear);
-    follow=&g_scalar_transition_state.follow;
+    follow=&g_camera_l00_state.follow;
     hero=&g_hero_state;
     up=&follow->up;
     func_L00_002EE3D0(up,hero->object+0xe0,1.0f);
@@ -130,7 +130,7 @@ void SetupLevelCameras(void) {
     } while(i<g_camera_def_count);
     cam_reset_default();
     {
-        CameraBlend9E *b=&g_scalar_transition_state.blend;
+        CameraBlend9E *b=&g_camera_l00_state.blend;
         int *u=b->unknown;
         b->phase=0;
         u[0]=0;

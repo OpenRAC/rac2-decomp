@@ -53,7 +53,7 @@ extern void InitFileLoadSystem(void);
 extern void load_clear_class_cache_table(void);
 extern int console_get_region_pal(void);
 extern int console_get_region(void);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern int func_00126288(void *, int, int, int, int, int, int, int);
 extern int sceGsExecLoadImage(void *, void *);
 extern int gfx_wait_paths_idle(int, int);
@@ -206,7 +206,7 @@ void InitOnce_pal(void)
         g_language_settings[1] = 0;
         break;
     }
-    mem_clear(g_gs_transfer_buffer, 0x80808080, 0x100);
+    FastMemSet(g_gs_transfer_buffer, 0x80808080, 0x100);
     func_00126288(buffer, 0x3FFB, 1, 0, 0, 0, 8, 8);
     FlushCache(0);
     sceGsExecLoadImage(buffer, g_gs_transfer_buffer);

@@ -13,7 +13,7 @@ extern void VU1_addGSregister(int, unsigned long long);
 extern void gfx_append_vectors_to_packet(int, int, unsigned long, int, unsigned long);
 extern void scale_vector_xyz_in_place(void *, void *, float);
 extern float fast_vec_dist(void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern int level_is_resident_flag_clear(void);
 extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;
 extern char g_beam_strip_buffers[][0x60];
@@ -51,7 +51,7 @@ void DrawBeamLinks_pal(char *moby)
         sphere.q = midpoint.q;
         scale_vector_xyz_in_place(&midpoint, &sphere, 0.5f);
         sphere.f[3] = fast_vec_dist(g_sound_slot_ptrs[i][0] + 0x10, g_sound_slot_ptrs[i][1] + 0x10) * 0.5263158f;
-        if (math_fast_helper_a(&sphere, 64.0f) == -1)
+        if (fast_bsphere_check(&sphere, 64.0f) == -1)
             continue;
 
         big = i * 2;

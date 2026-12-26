@@ -7,11 +7,11 @@ typedef u8 ActorSlot[0x100];
 extern ActorSlot *g_group_l20_member_table __attribute__((sda));
 typedef struct { u8 prefix[0x80]; float position[4]; } ResidentPoseView;
 extern ResidentPoseView g_hero_state;
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void anim_start_immediate(s8 *, int, int);
 extern void moby_set_state(void *, int, int);
 extern void func_002A0F48(void *);
-extern void vec_copy_helper_a(void *);
+extern void set_vector_unit_z(void *);
 extern void FastVecCross(void *, const void *, const void *);
 extern void vec_set_direction_with_complement(float *, float *, float);
 extern void cam_moby_init_tracking_pal(void *, int, int, const void *, const void *, unsigned char, float);
@@ -35,7 +35,7 @@ u8 *ActivateGroupMemberAt_pal(int group, const float position[4], const float ve
             break;
         if (actor[0x20] == 6) {
             qcopy(actor + 0x10, position);
-            *(float *)(actor + 0xF8) = mat_fast_helper_a(
+            *(float *)(actor + 0xF8) = fast_arc_tan(
                 g_hero_state.position[0] - *(float *)(actor + 0x10),
                 g_hero_state.position[1] - *(float *)(actor + 0x14));
             flags = *(u16 *)(actor + 0x34);
@@ -46,7 +46,7 @@ u8 *ActivateGroupMemberAt_pal(int group, const float position[4], const float ve
             anim_start_immediate((s8 *)actor, 7, 0);
             moby_set_state(actor, 7, 3);
             func_002A0F48(actor);
-            vec_copy_helper_a(origin);
+            set_vector_unit_z(origin);
             FastVecCross(delta, origin, velocity);
             vec_set_direction_with_complement(delta, delta, 0.12566373f);
             state = *(u8 **)(actor + 0x68);

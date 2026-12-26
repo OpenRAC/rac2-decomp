@@ -12,8 +12,8 @@ extern void matrix_mul_vec3(float *, float *, void *);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 extern float g_explosion_l00_speed_min __attribute__((sda));
 extern float g_explosion_l00_speed_max;
-extern float g_sparkle_hero_param_a __attribute__((sda));
-extern float g_sparkle_hero_param_b;
+extern float g_sparkle_size_a __attribute__((sda));
+extern float g_sparkle_size_b;
 extern int g_sparkle_color_a __attribute__((sda));
 extern int g_sparkle_color_b;
 extern int g_sparkle_kind_min __attribute__((sda));
@@ -33,7 +33,7 @@ void part_spawn_camera_sparkles_pal(void)
     FastVecAdd(point, point, (float *)g_camera_l00_position);
     kind = ((int)math_random_int_range(g_sparkle_kind_min, g_sparkle_kind_ranges[0]) * 5 + 2) / 6;
     random = math_random_int_below(255);
-    part_spawn_hero_relative(point, g_default_vector, g_sparkle_color_a, kind, random, 0, g_sparkle_hero_param_a);
+    part_spawn_hero_relative(point, g_default_vector, g_sparkle_color_a, kind, random, 0, g_sparkle_size_a);
     vec_random_direction(velocity, g_explosion_l00_speed_min * 0.020000001f, g_explosion_l00_speed_max * 0.020000001f);
     while (i < g_sparkle_count) {
         i++;
@@ -41,6 +41,6 @@ void part_spawn_camera_sparkles_pal(void)
         FastVecAdd(scatter, scatter, point);
         kind2 = ((int)math_random_int_range(g_sparkle_kind_ranges[1], g_sparkle_kind_ranges[2]) * 5 + 2) / 6;
         random = math_random_int_below(255);
-        part_spawn_hero_relative(scatter, velocity, g_sparkle_color_b, kind2, random, 0, g_sparkle_hero_param_b);
+        part_spawn_hero_relative(scatter, velocity, g_sparkle_color_b, kind2, random, 0, g_sparkle_size_b);
     }
 }

@@ -8,7 +8,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 typedef struct {
     char pad0[0x20];
     char x20[0x3C];
@@ -73,7 +73,7 @@ void platform_rider_update_pal(Actor *moby) {
         break;
     case 2:
         state->angle = FastAddRotations(state->angle, g_platform_rider_angle_speed * 0.0003490659f);
-        state->local_y = g_platform_rider_amplitude * math_fast_sin_or_cos_b(state->angle);
+        state->local_y = g_platform_rider_amplitude * FastSin(state->angle);
         sound_slot = g_sound_state + state->slot * 0x70;
         if (*(int *)(sound_slot + 0x88) != (int)moby || *(unsigned char *)(sound_slot + 0x74) == 0)
             state->slot = PlayMobySound(0, 4, moby);

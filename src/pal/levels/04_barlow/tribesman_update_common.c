@@ -10,7 +10,7 @@ extern u8 *g_moby_l04_pool;
 extern u16 *g_moby_l04_group_lists[] NOT_SDA;
 struct Resident502D0 { u8 pad[0x2290]; u8 *target; };
 extern struct Resident502D0 g_hero_state NOT_SDA;
-extern u8 g_str_tribesman_debug_format[] NOT_SDA, g_str_tribesman_update[] NOT_SDA, g_tether_zero_vec[] NOT_SDA;
+extern u8 g_str_tribesman_debug_format[] NOT_SDA, g_str_tribesman_update[] NOT_SDA, g_camera_l04_position[] NOT_SDA;
 extern int g_tribesman_group_limit;
 extern float coll_probe_ground_height_below(void *, int, float);
 extern int path_build_route_nodes(void *, int, void *, int);
@@ -20,7 +20,7 @@ extern int math_random_int_below(int), FloatToInt(float), math_random_int_range(
 extern void moby_set_flag_bit(void *, int), moby_set_controller_speed_limits(void *,float,float,float,float);
 extern void moby_set_state(void *,int,int), anim_start_blended_pal(void *,int,int,int);
 extern u8 *CreateMoby(int);
-extern void func_002A0F48(void *), moby_copy_joint_transform_to_object(void *,void *,int,int),moby_mark_spawned(void *);
+extern void func_002A0F48(void *), moby_copy_joint_transform_to_object(void *,void *,int,int),DeleteMoby(void *);
 extern float fast_vec_dist(void *,void *);
 extern void moby_update_ground_check(void *),linked_children_free(void *),part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
@@ -112,13 +112,13 @@ int tribesman_update_common_pal(u8 *moby) {
         F(vars,0x120)=1.0f; F(vars,0x12C)=F(vars,0x298); F(vars,0x130)=10.0f;
         I(vars,0x294)=math_random_int_range(100,583);
     }
-        if (moby[0x31] && fast_vec_dist(moby+0x10,g_tether_zero_vec)<24.0f) { moby_update_ground_check(moby); moby[0x6F]=22; }
+        if (moby[0x31] && fast_vec_dist(moby+0x10,g_camera_l04_position)<24.0f) { moby_update_ground_check(moby); moby[0x6F]=22; }
     if (vars[0x2E]==2) { linked_children_free(moby); return 1; }
     if (P(vars,0x2AC)) moby_copy_joint_transform_to_object(moby,P(vars,0x2AC),3,0);
     if (F(vars,0x20)<=1.0f) {
         if (P(vars,0x2AC)) {
             part_spawn_explosion_with_sparks_pal(moby,P(vars,0x2AC)+0x10,-1,0.5f,3.0f);
-            moby_mark_spawned(P(vars,0x2AC)); P(vars,0x2AC)=0;
+            DeleteMoby(P(vars,0x2AC)); P(vars,0x2AC)=0;
         }
         I(vars,0x2A0)=0;
     }
@@ -158,10 +158,10 @@ int tribesman_update_common_pal(u8 *moby) {
     }
     if (F(moby,0x18)<40.0f) {
         SetDeathBits_pal(moby,0,3);
-        if (P(vars,0x288)) { moby_mark_spawned(P(vars,0x288)); P(vars,0x288)=0; }
+        if (P(vars,0x288)) { DeleteMoby(P(vars,0x288)); P(vars,0x288)=0; }
         if (P(vars,0x2AC)) {
             part_spawn_explosion_with_sparks_pal(moby,P(vars,0x2AC)+0x10,-1,0.5f,3.0f);
-            moby_mark_spawned(P(vars,0x2AC)); P(vars,0x2AC)=0;
+            DeleteMoby(P(vars,0x2AC)); P(vars,0x2AC)=0;
         }
         return 1;
     }

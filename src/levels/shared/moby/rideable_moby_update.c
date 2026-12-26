@@ -97,8 +97,8 @@ typedef struct {
     RideVector rot;
 } RideMoby;
 
-extern s32 vec_fast_helper_a(void *);
-extern void *part_find_owned_effect_slot(void *, u32, s32);
+extern s32 fast_dec_byte_timer(void *);
+extern void *moby_get_hit(void *, u32, s32);
 extern void gfx_start_color_fade(void *, void *);
 extern void gfx_update_color_fade(void *, void *);
 extern f32 func_002A0558(void *, void *);
@@ -106,14 +106,14 @@ extern s32 TryClaimNotice(s32, s32, s32);
 extern s32 hero_l08_set_move_state(s32, s32);
 extern void set_hero_animation(int, int, f32);
 extern int FastDecTimer(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int math_random_int_below(int);
 extern void moby_mark_nearby_creatures_active(char *);
 extern void hero_read_aim_input_values(f32 *, f32 *, f32 *, f32 *, f32 *, f32 *);
 extern f32 FastVecLength(void *);
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern f32 math_fabs(f32);
 extern f32 IntegerPower(s32, f32);
 extern void FastVecAdd(void *, void *, void *);
@@ -135,7 +135,7 @@ extern s32 coll_test_point(void *, s32, void *, f32);
 extern f32 FastVecDot(void *, void *);
 extern void part_emit_disk_particles(void *, void *, s32, f32, f32, f32, f32, f32, f32);
 extern s32 coll_process_hit(f32, void *, s32, void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
 extern f32 IntToFloat(s32);
 extern s32 FloatToInt(f32);
@@ -259,12 +259,12 @@ void RideableMobyUpdate(RideMoby *moby)
     u8 *attacker;
 
     vars = (RideVars *)moby->pvars;
-    if (vec_fast_helper_a((u8 *)vars + 0x8B) != 0) {
+    if (fast_dec_byte_timer((u8 *)vars + 0x8B) != 0) {
         vars->last_attacker = 0;
     }
     if (moby->state != 0) {
         moby->pos.f[2] = vars->base_z;
-        hit = part_find_owned_effect_slot(moby, 1, 0);
+        hit = moby_get_hit(moby, 1, 0);
         if (hit != 0 && (attacker = *(u8 **)(hit + 0x20)) != 0) {
             s16 kind = *(s16 *)(attacker + 0xAA);
             if (kind != 0x85C && kind != 0x942 && kind != 0xFFF) {
@@ -381,7 +381,7 @@ void RideableMobyUpdate(RideMoby *moby)
 
         moby->collision = 0;
         FastDecTimer((u8 *)vars + 0x7C);
-        math_fast_float_d((u8 *)vars + 0xAC);
+        fast_dec_word_timer((u8 *)vars + 0xAC);
         {
             f32 zero = 0.0f;
             turn = zero;
@@ -448,8 +448,8 @@ void RideableMobyUpdate(RideMoby *moby)
             rad = turn * 0.017453294f;
             target = g_hover_roll_target_scale * rad * vars->engine_power;
             vars->roll += (target * gain - moby->rot.f[0]) * g_hover_roll_gain;
-            dir[0] = math_fast_sin_or_cos_a(vars->heading);
-            dir[1] = math_fast_sin_or_cos_b(vars->heading);
+            dir[0] = FastCos(vars->heading);
+            dir[1] = FastSin(vars->heading);
             dir[2] = 0.0f;
             {
                 f32 zero = dir[2];
@@ -622,7 +622,7 @@ void RideableMobyUpdate(RideMoby *moby)
         ((Hero *)g_hero_state)->ptr[0x1830 / 4] = 0;
         ((Hero *)g_hero_state)->f[0x88 / 4] += 1.0f;
         if (vars->target_marker != 0) {
-            moby_mark_spawned(vars->target_marker);
+            DeleteMoby(vars->target_marker);
         }
         vars->target_marker = 0;
         vars->indicator_frames = 0;
@@ -640,7 +640,7 @@ void RideableMobyUpdate(RideMoby *moby)
         ((Hero *)g_hero_state)->h[0x1834 / 2] = -1;
         ((Hero *)g_hero_state)->ptr[0x1830 / 4] = 0;
         if (vars->target_marker != 0) {
-            moby_mark_spawned(vars->target_marker);
+            DeleteMoby(vars->target_marker);
         }
         vars->target_marker = 0;
         vars->indicator_frames = 0;
@@ -657,7 +657,7 @@ void RideableMobyUpdate(RideMoby *moby)
     }
     {
         f32 t;
-        vars->bob_offset = math_fast_sin_or_cos_b(vars->bob_phase) * g_hover_sway_scale * vars->engine_power;
+        vars->bob_offset = FastSin(vars->bob_phase) * g_hover_sway_scale * vars->engine_power;
         moby->pos.f[2] += vars->bob_offset * vars->engine_power;
         t = vars->engine_power * 0.000290888245f;
         moby_scale_owner_words_by_angles(moby, (u8 *)vars + 0x50, (u8 *)vars + 0x54, g_hover_tilt_degrees * 0.017453294f,
@@ -716,7 +716,7 @@ void RideableMobyUpdate(RideMoby *moby)
                     moby_store_position_private(vars->target_marker, vars->target + 0x10);
                 }
             } else if (vars->target_marker != 0) {
-                moby_mark_spawned(vars->target_marker);
+                DeleteMoby(vars->target_marker);
                 vars->target_marker = 0;
             }
         }

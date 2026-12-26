@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
@@ -38,9 +39,9 @@ void part_spawn_weapon_impact_sparks(Moby *owner)
     int i;
 
     FastVecSub(&velocity, &g_camera_l00_position, &g_collision_result.position);
-    tilt = -mat_fast_helper_a(vec_length_xy(&velocity), velocity.f[2]);
+    tilt = -fast_arc_tan(vec_length_xy(&velocity), velocity.f[2]);
     /* BUG: nothing uses the heading; the yaws below are turned by the tilt instead (assumed). */
-    unused_heading = mat_fast_helper_a(velocity.f[0], velocity.f[1]);
+    unused_heading = fast_arc_tan(velocity.f[0], velocity.f[1]);
     for (i = 19; i >= 0; --i) {
         pitch = FastAddRotations(math_random_signed_float_range(0.0f, 3.1415927f), tilt);
         vec_build_spherical_offset(velocity.f, 0.2f,

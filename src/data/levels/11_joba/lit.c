@@ -1855,7 +1855,7 @@ Words128 g_glow_render_quads_b[4] DATA_SECTION(D_L11_001B20E0) = {
 #include "data_inc/D_L11_001B20E0.inc"
 };
 
-s32 g_spark_particle_texture DATA_SECTION(D_L11_001B22C0) = {
+s32 g_spark_l11_puff_color DATA_SECTION(D_L11_001B22C0) = {
 #include "data_inc/D_L11_001B22C0.inc"
 };
 

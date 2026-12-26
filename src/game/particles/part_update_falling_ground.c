@@ -1,6 +1,7 @@
 /* A drop that falls to the ground and a spark that follows a moby. */
 /* KEPT: built with -mno-split-addresses, because retail reads the game mode with one lui/lw macro. */
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "structs/particles/owner_following_spark.h"
 #include "vector_math.h"
@@ -65,7 +66,7 @@ update:
 
 extern int g_current_game_mode;
 /* FastTweenColor */
-extern int moby_forward_two_values_and_amount(int from, int to, float amount);
+extern int color_tween(int from, int to, float amount);
 
 /* Updates a spark that slows down, grows and changes colour. In normal play it moves with its owner and goes when
    the owner does; in the other game modes (assumed) it drifts freely. */
@@ -104,7 +105,7 @@ void UpdateOwnerFollowingSpark(Particle *particle)
         FastVecAdd(particle->position, particle->position, velocity);
     }
     particle->spin++;
-    particle->color = moby_forward_two_values_and_amount(def->color_end, def->color_start,
+    particle->color = color_tween(def->color_end, def->color_start,
                                                          (float)particle->timer / IntToFloat(def->life));
     if (FastDecTimer(&particle->timer)) {
         part_kill(particle);

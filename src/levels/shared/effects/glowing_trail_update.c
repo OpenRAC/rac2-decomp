@@ -6,7 +6,7 @@
 typedef int Quad128 __attribute__((mode(TI)));
 extern u8 *level_get_slot_body(int,int);
 extern void table_clear_entry_flag(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_transform_or_copy(void *,void *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
@@ -21,7 +21,7 @@ void glowing_trail_update(void *self)
     unsigned int color,edge;
     float fraction;
     table=(Quad128 **)level_get_slot_body(*(int *)(state+0x18),*(int *)(state+0x14));
-    if(!table) { table_clear_entry_flag(*(int *)(state+0x34)); moby_mark_spawned(object); return; }
+    if(!table) { table_clear_entry_flag(*(int *)(state+0x34)); DeleteMoby(object); return; }
     for(index=0;index<*(int *)(state+0x10);index++) vec_transform_or_copy(table[bank]+index,table[bank]+index);
     if(*(unsigned char *)(object+0x20)==0) {
         *(int *)(state+0x10)+=1;

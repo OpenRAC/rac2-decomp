@@ -1,5 +1,6 @@
 /* Sparkles at a moby, a flag of a linked moby, and the sprites of a lock-on. */
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -14,10 +15,10 @@ typedef struct {
 extern char g_camera_eye_state[];
 extern float g_sparkle_time_min __attribute__((sda)); /* factors of the speed, a second */
 extern float g_sparkle_time_max __attribute__((sda));
-extern u8 g_sparkle_kind __attribute__((sda)); /* its life in frames, whatever the name says */
-extern int g_sparkle_effect_default __attribute__((sda)); /* these three are colours */
+extern u8 g_sparkle_life __attribute__((sda)); /* in frames */
+extern int g_sparkle_default_color __attribute__((sda)); /* these three are colours */
 extern int g_sparkle_effect_third __attribute__((sda));
-extern int g_sparkle_effect_alt __attribute__((sda));
+extern int g_sparkle_other_color __attribute__((sda));
 extern float g_sparkle_scale __attribute__((sda));
 extern float g_sparkle_scale_third __attribute__((sda));
 extern char g_hero_state_block[];
@@ -43,12 +44,12 @@ void part_spawn_sparkles(Moby *moby)
                  math_random_float_range(g_sparkle_time_min * 0.016666668f, g_sparkle_time_max * 0.016666668f));
     math_apply_axis_rotation_to_quat(velocity, speed, to_camera, math_random_angle());
 
-    color = (vars->other_color != 0) ? g_sparkle_effect_alt : g_sparkle_effect_default;
-    life = g_sparkle_kind;
+    color = (vars->other_color != 0) ? g_sparkle_other_color : g_sparkle_default_color;
+    life = g_sparkle_life;
     spin = math_random_int_below(255);
     part_spawn_hero_relative(moby->position, velocity, color, life, spin, 1, g_sparkle_scale);
 
-    life = g_sparkle_kind;
+    life = g_sparkle_life;
     spin = math_random_int_below(255);
     part_spawn_hero_relative(moby->position, velocity, g_sparkle_effect_third, life, spin, 1, g_sparkle_scale_third);
 }
@@ -95,7 +96,7 @@ void lock_on_draw_sprites(void *owner)
     int glow;
 
     g_lock_on_sprite_angle = angle;
-    pulse = math_fast_sin_or_cos_a(angle);
+    pulse = FastCos(angle);
     pulse = (pulse + 1.0f) * 0.5f;
     white_size = pulse * 0.0625f + 0.0625f;
     glow_size = pulse * 0.19999999f + 0.15f;

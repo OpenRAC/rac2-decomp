@@ -97,7 +97,7 @@ extern float math_fabs(float);
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float ApproachValue(void *, float, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern float FastAddRotations(float, float);
 extern void mat_combine_and_store(void *, void *, void *, void *);
@@ -263,8 +263,8 @@ void siberius_ship_update(ShipObject *ship)
         qzero_nc(&w);
         x.q = *(TI128 *)ship->pos;
         x.f[2] += 6.0f;
-        w.f[2] = mat_fast_helper_a(ship->pos[0] - g_hero_l07_state_block.pos[0], ship->pos[1] - g_hero_l07_state_block.pos[1]);
-        w.f[1] = mat_fast_helper_a(vec_distance_xy(&x, g_hero_l07_state_block.pos), g_hero_l07_state_block.pos[2] - x.f[2]);
+        w.f[2] = fast_arc_tan(ship->pos[0] - g_hero_l07_state_block.pos[0], ship->pos[1] - g_hero_l07_state_block.pos[1]);
+        w.f[1] = fast_arc_tan(vec_distance_xy(&x, g_hero_l07_state_block.pos), g_hero_l07_state_block.pos[2] - x.f[2]);
         w.f[0] = g_ship_angular_speed_deg * 0.017453294f;
         func_L07_00423B80(&w);
 

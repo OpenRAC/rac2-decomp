@@ -17,18 +17,18 @@ extern int math_random_int_range(int,int);
 extern int moby_dispatch_action_by_kind(u8 *,void *);
 extern void FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
-extern void part_queue_impact_effect(u8 *,u8 *,int,void *,void *,float);
+extern void moby_queue_hit(u8 *,u8 *,int,void *,void *,float);
 extern void SetDeathBits(u8 *,int,int);
 extern void part_queue_moby_for_glow(u8 *,int,int);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern float math_random_angle(void);
 extern float math_random_float_range(float,float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *,void *,void *);
 extern int moby_l01_turn_toward_target(u8 *,void *);
 extern int math_random_int_below(int);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern int moby_step_controller(u8 *,void *,float);
 extern void squirrel_alert_group(u8 *);
 extern void StepAngleTowardTarget(void *,int,float,float);
@@ -106,14 +106,14 @@ void mutant_squirrel_update(u8 *moby) {
         if(target && *(short *)(target+0xAA)==0xFAB /* moby class 4011 */) {
             FastVecSub(temp,moby+0x10,target+0x10);
             vec_scale_to_length(temp,temp,1.0f);
-            part_queue_impact_effect(moby,g_hero_moby,0x10000,*(u8 **)(vars+0x38)+0x10,temp,50.0f);
+            moby_queue_hit(moby,g_hero_moby,0x10000,*(u8 **)(vars+0x38)+0x10,temp,50.0f);
         }
         if(hit&1) {
             SetDeathBits(moby,0,3);
             qcopy(temp,moby+0x10);
             temp[2]+=0.25f;
             part_queue_moby_for_glow(moby,0,0);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         if(hit&2) {
@@ -137,8 +137,8 @@ void mutant_squirrel_update(u8 *moby) {
             moby_set_state(moby,2,-1);
             angle=math_random_angle();
             speed=math_random_float_range(3.0f,5.0f);
-            *(float *)(vars+0x350)=math_fast_sin_or_cos_a(angle)*speed;
-            *(float *)(vars+0x354)=math_fast_sin_or_cos_b(angle)*speed;
+            *(float *)(vars+0x350)=FastCos(angle)*speed;
+            *(float *)(vars+0x354)=FastSin(angle)*speed;
             *(int *)(vars+0x358)=0;
             FastVecAdd(vars+0x350,vars+0x350,vars+0x340);
             if(moby[0x43]!=15) anim_start_blended(moby,15,0,10);
@@ -159,7 +159,7 @@ void mutant_squirrel_update(u8 *moby) {
         u8 *position=moby+0x10;
         u8 *target=*(u8 **)(vars+0x368);
         int anim_flags;
-        angle=mat_fast_helper_a(g_hero_state.position[0]-*(float *)(target+0x10),g_hero_state.position[1]-*(float *)(target+0x14));
+        angle=fast_arc_tan(g_hero_state.position[0]-*(float *)(target+0x10),g_hero_state.position[1]-*(float *)(target+0x14));
         moby_step_controller(moby,position,angle);
         anim_flags=moby[0x60];
         anim_flags&=2;
@@ -185,7 +185,7 @@ void mutant_squirrel_update(u8 *moby) {
             float anim_time;
             u8 *yaw_field=moby+0xF8;
             u8 *target=*(u8 **)(vars+0x368);
-            angle=mat_fast_helper_a(*(float *)(target+0x10)-*(float *)(moby+0x10),*(float *)(target+0x14)-*(float *)(moby+0x14));
+            angle=fast_arc_tan(*(float *)(target+0x10)-*(float *)(moby+0x10),*(float *)(target+0x14)-*(float *)(moby+0x14));
             StepAngleTowardTarget(yaw_field,0,angle,0.058177649974823f);
             anim_time=moby_get_anim_value(moby);
             if(12.0f<=anim_time && anim_time<=14.0f) coll_test_hit_at_bone(moby,2,1,0,1,0,0.25f,vars[0x34],1.0f);
@@ -195,7 +195,7 @@ void mutant_squirrel_update(u8 *moby) {
     case 10: {
         u8 *position=moby+0x10;
         u8 *target=*(u8 **)(vars+0x374);
-        angle=mat_fast_helper_a(*(float *)(target+0x10)-*(float *)(moby+0x10),*(float *)(target+0x14)-*(float *)(moby+0x14));
+        angle=fast_arc_tan(*(float *)(target+0x10)-*(float *)(moby+0x10),*(float *)(target+0x14)-*(float *)(moby+0x14));
         moby_step_controller(moby,position,angle);
         if(moby[0x43]==5 && *(float *)(moby+0x18)<*(float *)(vars+0x348)+*(float *)(vars+0x1F8)*10.0f) anim_start_blended(moby,6,0,10);
         if(moby[0x43]==6 && (moby[0x60]&2)) {

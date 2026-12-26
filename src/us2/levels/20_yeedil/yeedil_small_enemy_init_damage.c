@@ -11,7 +11,7 @@ extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended(char *, int, int, int);
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength(char *, char *);
 extern float ApproachValue(float *, float, float);
 extern void SetDeathBits_us2(char *, int, int), part_queue_moby_for_glow(char *, int, void (*)(char *));
@@ -76,7 +76,7 @@ void yeedil_small_enemy_init_damage_us2(char *moby) {
     *(unsigned char *)(vars + 0x2E) = 1;
 
     if (*(unsigned char *)(moby + 0x20) == 7 && *(float *)(vars + 0x20) > 0.0f) {
-        char *hit = part_find_owned_effect_slot(moby, 0x10000, 0);
+        char *hit = moby_get_hit(moby, 0x10000, 0);
         float damage = moby_update_aim_target_strength(moby, hit);
 
         ApproachValue((float *)(vars + 0x20), 0.0f, damage);

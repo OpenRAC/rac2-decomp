@@ -1,5 +1,5 @@
 #include "common.h"
-extern float math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float);
+extern float FastSin(float), FastCos(float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern int FloatToInt(float);
 typedef union { int address; unsigned long *words; } SpriteCursor;
@@ -46,10 +46,10 @@ void gfx_draw_rotated_screen_sprite(float center_x, float center_y, float width,
 
     center[0] = center_x;
     center[1] = center_y;
-    vertical[0] = height * math_fast_sin_or_cos_b(angle);
-    vertical[1] = height * math_fast_sin_or_cos_a(angle);
-    horizontal[0] = width * math_fast_sin_or_cos_a(angle);
-    horizontal[1] = -width * math_fast_sin_or_cos_b(angle);
+    vertical[0] = height * FastSin(angle);
+    vertical[1] = height * FastCos(angle);
+    horizontal[0] = width * FastCos(angle);
+    horizontal[1] = -width * FastSin(angle);
     FastVecAdd(upper_left, center, vertical);
     FastVecSub(upper_left, upper_left, horizontal);
     FastVecAdd(upper_right, center, vertical);

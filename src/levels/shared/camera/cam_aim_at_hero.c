@@ -5,7 +5,7 @@ extern char g_hero_position[];
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern float math_step_spring_damper_stored(char *, float, float, float, float, float);
 extern void FastVecCross(void *, void *, void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
@@ -25,7 +25,7 @@ void cam_aim_at_hero(char *camera) {
     aim_point[2] += *(float *)(a40 + 0x4C);
     FastVecSub(aim_dir, aim_point, camera + 0x30);
     vec_scale_to_length(aim_dir, aim_dir, 1.0f);
-    aim_angle = 1.5707964f - math_fast_angle_helper(FastVecDot(aim_dir, camera));
+    aim_angle = 1.5707964f - FastArcSin(FastVecDot(aim_dir, camera));
     if (*(int *)(g_hero_position + 0x2214) == 0x24) {
         *(float *)a30 = *(float *)a30 + 0.017f;
         if (1.0f < *(float *)a30)

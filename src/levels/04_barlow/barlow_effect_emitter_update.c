@@ -4,12 +4,12 @@ typedef union { BarlowEffectQuad q; float f[4]; } BarlowEffectVector;
 extern void FastVecScale(void *, void *, float);
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, int, float, float);
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, int, int, int, int, int, unsigned char, void *);
 extern void SpawnParticleBurst(void *, void *, void *, void *, void *, int, unsigned char);
 extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float g_barlow_emitter_pieces_a[] SDATA(D_L04_001B1830);
 extern float g_barlow_emitter_pieces_b[] SDATA(D_L04_001B1828);
 extern float g_barlow_emitter_pieces_c[] SDATA(D_L04_001B1820);
@@ -30,7 +30,7 @@ void barlow_effect_emitter_update(unsigned char *object)
         moby_set_state(object, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(object, 0x4010000, 0) && !*(int *)state) moby_set_state(object, 2, -1);
+        if (moby_get_hit(object, 0x4010000, 0) && !*(int *)state) moby_set_state(object, 2, -1);
         object[0xa8] = 255;
         break;
     case 2:
@@ -49,7 +49,7 @@ void barlow_effect_emitter_update(unsigned char *object)
         vec_local_offset_to_world(object, &velocity, -21.5f, 0.0f, 0.0f);
         SpawnExplosion(object + 0x10, 0, 25, 20, 20, 20, 45, 1,
                      *(float *)(object + 0x2c) * 5.0f, 20.0f, 1, 1, 0, 0);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         break;
     }
 }

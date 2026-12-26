@@ -45,7 +45,7 @@ typedef struct {
 } HeroGroundFlags;
 extern HeroGroundFlags g_hero_state;
 extern unsigned char g_hero_input_enabled __attribute__((sda));
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern float math_fabs(float);
 extern s32 hero_l04_set_move_state(int, int);
 
@@ -54,7 +54,7 @@ void UpdateHeroGroundMaterialFlags(void)
 {
     short state = g_hero_state.groundType;
     unsigned char saved = g_hero_state.groundSoundClass;
-    mem_fast_helper_b(&g_hero_state.groundType, 16);
+    FastMemZero16(&g_hero_state.groundType, 16);
     g_hero_state.groundSoundClass = saved;
     g_hero_state.groundType = state;
     g_hero_state.wading = 0;

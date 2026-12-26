@@ -7,13 +7,13 @@ extern float moby_get_anim_value(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float IntToFloat(int);
 extern float math_fabs(float);
 extern int FastTweenColor(int, int, float);
 extern int FloatToInt(float);
 extern unsigned char *part_spawn_fading(void *, int, unsigned char, int, int, int, int, float);
-extern char g_level_origin_vec[];
+extern char g_camera_l01_position[];
 extern int g_bolt_glow_ring_color_a __attribute__((sda));
 extern int g_bolt_glow_ring_color_b __attribute__((sda));
 extern int g_bolt_glow_ring_blend_flag __attribute__((sda));
@@ -35,7 +35,7 @@ void gold_bolt_glow_rings_update_pal(char *moby) {
         scale = (160.0f - moby_get_anim_value(moby)) * 0.1f;
         if (scale > 1.0f) scale = 1.0f;
     }
-    FastVecSub(ring_pos, g_level_origin_vec, center);
+    FastVecSub(ring_pos, g_camera_l01_position, center);
     vec_scale_to_length(ring_pos, ring_pos, -0.3f);
     vec_scale_to_length(step, ring_pos, 0.1f);
     FastVecAdd(ring_pos, ring_pos, center);
@@ -50,7 +50,7 @@ void gold_bolt_glow_rings_update_pal(char *moby) {
         phase[i] = value;
         if (255.0f <= value) phase[i] = value - 255.0f;
         else if (value <= 0.0f) phase[i] = value + 255.0f;
-        if (math_fast_float_d((int *)(vars + 0x40) + i)) timer[i] = 212;
+        if (fast_dec_word_timer((int *)(vars + 0x40) + i)) timer[i] = 212;
         pulse = IntToFloat(212 - timer[i]) * 0.004716981f;
         color = FastTweenColor(g_bolt_glow_ring_color_a, g_bolt_glow_ring_color_b,
             math_fabs(0.5f - pulse));

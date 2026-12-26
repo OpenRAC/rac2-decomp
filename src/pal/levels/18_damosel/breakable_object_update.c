@@ -16,9 +16,9 @@ extern void *part_spawn_object_following_effect(void *, void *, int, int, int, i
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, int, int, int, int, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern float math_random_float_range(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Breakable object: lights up its corners, breaks into pieces when its effect slot is hit, then explodes (PAL: 50 Hz speeds). */
 void breakable_l18_object_update_pal(u8 *obj) {
@@ -54,7 +54,7 @@ void breakable_l18_object_update_pal(u8 *obj) {
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        effect = part_find_owned_effect_slot(obj, 0x4010000, 0);
+        effect = moby_get_hit(obj, 0x4010000, 0);
         if (effect && !*(int *)state) {
             *(TI128 *)corner_b = 0;
             corner_b[0] = 3.f;
@@ -76,7 +76,7 @@ void breakable_l18_object_update_pal(u8 *obj) {
         vec_local_offset_to_world(obj, offset, 0, 0, 20.f);
         SpawnExplosion_pal(offset, 0, 5, 5, 5, 5, 5, 0, 1, 0, 1, 0,
                       *(float *)(obj + 0x2C) * 2.f, 20.f);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         break;
     }
 }

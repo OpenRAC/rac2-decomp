@@ -5,7 +5,7 @@ extern float g_mothership_hit_damage_scale __attribute__((sda));
 extern float g_mothership_hit_damage_floor __attribute__((sda));
 extern char *g_mothership_boss_moby __attribute__((sda));
 extern char g_hero_l23_state_block[];
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern int FastDecTimer(char *);
 extern int mothership_is_held(void);
 extern void boss_start_fight_once_pal(void);
@@ -16,8 +16,8 @@ extern void mothership_attach_hit_effect(char *);
 extern float math_random_signed_float_range(float, float);
 extern float FastAddRotations(float, float);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char *cam_moby_create_pal(char *, int, int, int, char *, char *, float *, float, float, int);
 extern void moby_fade_out_update_pal(void);
 
@@ -32,7 +32,7 @@ void enemy_handle_hit_sparks_pal(char *moby) {
     int i;
     float vec[3];
 
-    hit = part_find_owned_effect_slot(moby, 0x30000, 1);
+    hit = moby_get_hit(moby, 0x30000, 1);
     *(unsigned char *)(moby + 0xA8) = 0xFF;
     FastDecTimer(vars + 0x26);
     if (hit != 0) {
@@ -78,8 +78,8 @@ void enemy_handle_hit_sparks_pal(char *moby) {
                     angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,
                                           *(float *)(state_block + 0x158));
                     speed = math_random_float_range(2.0f, 4.0f) * per_tick;
-                    vec[0] = math_fast_sin_or_cos_a(angle) * speed;
-                    vec[1] = math_fast_sin_or_cos_b(angle) * speed;
+                    vec[0] = FastCos(angle) * speed;
+                    vec[1] = FastSin(angle) * speed;
                     vec[2] = 0.0f;
                     vec[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
                     spark = cam_moby_create_pal(moby, 1, *(short *)(moby + 0xAA), i, moby + 0x10, moby + 0xF0,

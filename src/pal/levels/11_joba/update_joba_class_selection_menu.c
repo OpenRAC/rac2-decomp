@@ -16,7 +16,7 @@ extern void pad_clear_port_state(void);
 extern int PadPressedWithin(unsigned int, int, int *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void joba_menu_draw_selection_panel_pal(void *);
-extern int g_game_mode[3], g_hud_flag_triple[3];
+extern int g_hero_current_state[3], g_hud_flag_triple[3];
 typedef struct {
     u8 pad[0x1a0];
     int field1a0, field1a4;
@@ -45,7 +45,7 @@ void UpdateJobaClassSelectionMenu_pal(u8 *object)
     int i, found;
     InputView *input;
     if (mode_get_stack_top()==5) return;
-    if (g_game_mode[0]!=0x6f) hero_l11_set_move_state_pal(0x6f,1);
+    if (g_hero_current_state[0]!=0x6f) hero_l11_set_move_state_pal(0x6f,1);
     if (H(0x1ea)==0) {
         if ((((InputView *)g_pad_state)->field1c4&0x2000) && H(0x1e8)<12) {
             for (i=H(0x1e8)+1;i<13;i++) {

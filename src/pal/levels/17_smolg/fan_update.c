@@ -4,7 +4,7 @@
    0.0007894737f. */
 #include "common.h"
 
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 
 typedef int TI128 __attribute__((mode(TI)));
 
@@ -19,9 +19,9 @@ typedef struct {
 
 extern L17Player g_hero_state;
 extern f32 g_fan_var_value SDATA(D_L17_001B04BC);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastDiffRots(f32, f32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastCos(f32);
 extern f32 ApproachValue(void *, f32, f32);
 extern void add_vectors(void *, void *, void *);
 
@@ -46,7 +46,7 @@ void fan_l17_update_pal(u8 *obj)
             break;
         }
         if (!(FastDiffRots(*(f32 *)(obj + 0xF8),
-                          mat_fast_helper_a(g_hero_state.x - *(f32 *)(obj + 0x10),
+                          fast_arc_tan(g_hero_state.x - *(f32 *)(obj + 0x10),
                                       g_hero_state.y - *(f32 *)(obj + 0x14))) < 1.5707965f)) {
             break;
         }
@@ -67,8 +67,8 @@ void fan_l17_update_pal(u8 *obj)
         } else {
             ApproachValue(vars + 3, 0.0f, vars[2] * 0.0007894737f);
         }
-        dir[0] = math_fast_sin_or_cos_a(*(f32 *)(obj + 0xF8)) * vars[3];
-        dir[1] = math_fast_sin_or_cos_b(*(f32 *)(obj + 0xF8)) * vars[3];
+        dir[0] = FastCos(*(f32 *)(obj + 0xF8)) * vars[3];
+        dir[1] = FastSin(*(f32 *)(obj + 0xF8)) * vars[3];
         dir[2] = 0;
         add_vectors(&here, (u8 *)&g_hero_state + 0x100, dir);
         break;

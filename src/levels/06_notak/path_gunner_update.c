@@ -3,7 +3,7 @@ extern void moby_set_state(char *, int, int);
 extern int IsPointInCuboid(char *, int);
 extern void anim_start_blended(char *, int, int, int);
 extern void STUB_printf(char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 extern int follower_init_and_check_hits(char *);
 extern int moby_dispatch_action_by_kind(char *, char *);
@@ -29,8 +29,8 @@ extern float vec_distance_xy(void *, void *);
 extern float FastVecLength(void *);
 extern float IntToFloat(int);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float FastAddRotations(float, float);
 extern int actor_move_local_axes(char *, int, void *, void *, float, float, float, float,
                             float, float, float, float, float, float);
@@ -47,7 +47,7 @@ extern float math_fabs(float);
 extern char *cam_moby_create(void *, int, int, int, void *, void *, void *, unsigned char, float, float);
 extern void moby_fade_out_update(void);
 extern void SetDeathBits(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void actor_tick_timers_spawn_dust(void *);
 extern char g_up_vector[] MACRO_ADDR;
 extern char g_hero_position[];
@@ -81,7 +81,7 @@ void path_gunner_update(char *moby)
     unsigned int state;
     int hit_flags;
     if (follower_init_and_check_hits(moby)) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     } else {
         switch ((unsigned char)moby[0x95]) {
         case 0:
@@ -147,7 +147,7 @@ void path_gunner_update(char *moby)
         case 2: {
             char *path;
             if (actor_move_toward_goal(moby, 12.0f, 12.0f,
-                                 mat_fast_helper_a(*(float *)(vars + 0x220) - *(float *)(moby + 0x10),
+                                 fast_arc_tan(*(float *)(vars + 0x220) - *(float *)(moby + 0x10),
                                              *(float *)(vars + 0x224) - *(float *)(moby + 0x14)),
                                  0.0f, 0)) {
                 path = g_path_list[*(int *)(vars + 0x274)];
@@ -204,10 +204,10 @@ void path_gunner_update(char *moby)
                 effect_create_timed(path + ((index << 4) + 0x10), moby, 2, 0x80000080, 0x7F, 20, 255, 0.33f);
                 Spline_AdvanceByDistance(path, target, &index, &fraction, 0, distance);
                 effect_create_timed(target, moby, 3, 0x80008000, 0x7F, 20, 255, 1.0f);
-                yaw = mat_fast_helper_a(*(float *)(vars + 0x1C0) - *(float *)(moby + 0x10),
+                yaw = fast_arc_tan(*(float *)(vars + 0x1C0) - *(float *)(moby + 0x10),
                                    *(float *)(vars + 0x1C4) - *(float *)(moby + 0x14));
                 if (vec_distance_xy(moby + 0x10, vars + 0x1C0) > 8.0f)
-                    yaw = FastAddRotations(yaw, math_fast_sin_or_cos_b(math_wrap_angle_to_pi(IntToFloat(g_game_l06_frame_counter) * 0.02f)) * 0.7853982448577881f);
+                    yaw = FastAddRotations(yaw, FastSin(math_wrap_angle_to_pi(IntToFloat(g_game_l06_frame_counter) * 0.02f)) * 0.7853982448577881f);
                 index = vec_find_point_nearest_wanted_distance(target, path, 0.0f);
                 if (actor_move_toward_goal(moby, 12.0f, 6.0f, yaw, 0.0f, 1)) {
                     int desired = index;
@@ -275,8 +275,8 @@ void path_gunner_update(char *moby)
                     qcopy(vars + 0x220, ((L06Path *)path)->points[*(int *)path - 1]);
                 }
                 if (vec_distance_xy(moby + 0x10, *(char **)(vars + 0x1A0) + 0x10) < 13.0f) {
-                    target[0] = math_fast_sin_or_cos_a(*(float *)(record + 0x78)) * 8.0f;
-                    target[1] = math_fast_sin_or_cos_b(*(float *)(record + 0x78)) * 8.0f;
+                    target[0] = FastCos(*(float *)(record + 0x78)) * 8.0f;
+                    target[1] = FastSin(*(float *)(record + 0x78)) * 8.0f;
                     target[2] = 0.0f;
                     FastVecAdd(target, moby + 0x10, target);
                     *(L06Quad *)(vars + 0x220) = *(L06Quad *)target;
@@ -284,10 +284,10 @@ void path_gunner_update(char *moby)
                 if (*(int *)(vars + 0x334)) qcopy(vars + 0x220, moby + 0x10);
                 *(float *)(vars + 0x228) = *(float *)(record + 0x38) + 1.0f;
                 if ((unsigned char)moby[0x20] == 6)
-                    mat_fast_helper_a(*(float *)(vars + 0x190) - *(float *)(moby + 0x10),
+                    fast_arc_tan(*(float *)(vars + 0x190) - *(float *)(moby + 0x10),
                                 *(float *)(vars + 0x194) - *(float *)(moby + 0x14));
                 actor_move_local_axes(moby, 1, basis.direction, basis.inverse,
-                    mat_fast_helper_a(*(float *)(vars + 0x190) - *(float *)(moby + 0x10),
+                    fast_arc_tan(*(float *)(vars + 0x190) - *(float *)(moby + 0x10),
                                 *(float *)(vars + 0x194) - *(float *)(moby + 0x14)),
                     0.0f, 5.0f, 12.0f, 10.0f, 10.0f, 10.0f, 10.0f, 0.02f, 6.0f);
                 distance = vec_distance_xy(moby + 0x10, vars + 0x190);
@@ -295,7 +295,7 @@ void path_gunner_update(char *moby)
                 FastVecSub(offset, vars + 0x190, vars + 0x190);
                 FastVecScale(offset, offset, 0.0f);
                 FastVecAdd(offset, offset, vars + 0x190);
-                *(float *)(vars + 0x314) = mat_fast_helper_a(vec_distance_xy(vars + 0x190, target), target[2] - *(float *)(vars + 0x198));
+                *(float *)(vars + 0x314) = fast_arc_tan(vec_distance_xy(vars + 0x190, target), target[2] - *(float *)(vars + 0x198));
                 moby_update_eased_node(moby, vars + 0x2B0, 1, 0.03f, 0.3f);
                 if (distance < *(float *)(vars + 0x338) * 20.0f) {
                     if (*(unsigned char *)(moby + 0x43) != 4) {
@@ -355,7 +355,7 @@ void path_gunner_update(char *moby)
                 *(void (**)(void))(effect + 0x64) = moby_fade_out_update;
             }
             SetDeathBits(moby, 0, 3);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             goto done;
         }
         default:

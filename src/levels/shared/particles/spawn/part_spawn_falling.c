@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "structs/hit_descriptor.h"
 #include "vector_math.h"
 
@@ -23,7 +24,7 @@ extern void *part_spawn_scaling(void *position, void *velocity, unsigned int col
                                 int size_start, int size_gain, int adds);
 extern f32 g_hero_position[];
 extern float g_falling_part_hero_range __attribute__((sda));
-extern float g_falling_l09_part_gravity __attribute__((sda)); /* how far below a joint it looks, not a gravity */
+extern float g_falling_l09_part_drop __attribute__((sda)); /* how far below a joint it looks */
 extern float g_falling_part_sweep_radius __attribute__((sda));
 /* KEPT: MACRO_ADDR: retail reads these three by their address, and a load in a delay slot through $gp. */
 extern float g_hero_busy_amount_b MACRO_ADDR; /* above 0.95 the level draws less (assumed) */
@@ -43,7 +44,7 @@ void part_spawn_falling(Moby *moby)
         if (vec_distance_xy(&position, g_hero_position) < g_falling_part_hero_range) {
             /* velocity: here the place to look at. */
             qcopy(&velocity, &position);
-            velocity.f[2] -= g_falling_l09_part_gravity;
+            velocity.f[2] -= g_falling_l09_part_drop;
             coll_sweep_from_object(moby, &velocity, 0x10001, 0, 1, 0, g_falling_part_sweep_radius,
                                    (float)vars->damage, 2.0f);
         }
@@ -269,8 +270,8 @@ typedef struct {
 extern Moby *g_collision_hit_object NOT_SDA; /* what the last collision query hit, 0: the level */
 extern float g_default_particle_vec[] MACRO_ADDR;
 extern int func_001163B0(void); /* rand */
-extern int math_fast_float_d(void *timer); /* counts a timer down; not 0 when it is over (assumed) */
-extern void *part_spawn_burst(void *position, void *velocity, int life, int alpha, int rgb, int spin_speed, float size,
+extern int fast_dec_word_timer(void *timer); /* counts a timer down; not 0 when it is over (assumed) */
+extern void *part_spawn_cloud(void *position, void *velocity, int life, int alpha, int rgb, int spin_speed, float size,
                               float size_step, float velocity_scale, float up_speed, float carry);
 extern void *part_spawn_trailing_spark(void *position, void *velocity, int color, int end_color, int life,
                                        int has_trail, float size);
@@ -282,7 +283,7 @@ extern void SpawnExplosionEffects(void *owner, void *direction, void *position, 
                                   int flashes, int smoke, float glow, float white, float cutoff, float scale,
                                   int sound, float blast, int shake, int debris, int quality, int channels, int flags);
 extern int PlayMobySound(int sound, int flags, void *moby);
-extern void moby_mark_spawned(void *moby); /* deletes the moby */
+extern void DeleteMoby(void *moby);
 
 /* Updates a spinning projectile that flies straight on and leaves smoke and sparks behind; when the level is busy only
    every other frame. When it hits something other than its owner, or its time is over, it explodes. */
@@ -325,7 +326,7 @@ void projectile_update_trail_impact(Moby *moby)
         /* The spark starts somewhere on this frame's way and flies off to the side. */
         vec_scale_to_length(f.shared.effects.point.f, vars->velocity, math_random_float_range(0.0f, 1.0f) * speed);
         FastVecAdd(f.shared.effects.point.f, f.shared.effects.point.f, moby->position);
-        part_spawn_burst(moby->position, f.shared.effects.velocity.f, 7, 127, 0xB0B0B0, 3, 40000.0f, 1000.0f, 1.0f,
+        part_spawn_cloud(moby->position, f.shared.effects.velocity.f, 7, 127, 0xB0B0B0, 3, 40000.0f, 1000.0f, 1.0f,
                          -0.0004f, 0.0f);
         f.shared.effects.random.q = 0;
         f.shared.effects.random.f[2] = 0.01f;
@@ -347,7 +348,7 @@ void projectile_update_trail_impact(Moby *moby)
     f.shared.hit.has_push |= 1;
     f.shared.hit.kind = 4;
     has_hit = CollLine(moby->position, f.next_position, 0, moby, &f.shared.hit);
-    if (has_hit || coll_test_point(moby->position, 1, moby, 0.3f) || math_fast_float_d(&vars->timer)) {
+    if (has_hit || coll_test_point(moby->position, 1, moby, 0.3f) || fast_dec_word_timer(&vars->timer)) {
         hit_moby = g_collision_hit_object;
         if (hit_moby) {
             if (hit_moby == vars->owner) {
@@ -361,12 +362,12 @@ void projectile_update_trail_impact(Moby *moby)
             SpawnExplosionEffects(moby, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 10, 0.0f, 0.0f, 9.0f, 0.666f, -1,
                                   0.0f, 0, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, moby);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             SpawnExplosionEffects(moby, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 8, 0.0f, 0.0f, 9.0f, 0.5f, -1,
                                   0.0f, 0, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, moby);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
     } else {
         qcopy(moby->position, f.next_position);

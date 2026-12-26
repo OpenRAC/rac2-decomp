@@ -23,8 +23,8 @@ extern char *part_spawn_fading_drift(void *, void *, int, int, int, int, int, fl
 extern char *part_spawn_trail_2(void *, void *, int, float);
 extern float math_random_float_range(float, float), math_random_signed_float_range(float, float);
 extern int math_random_int_range(int, int), FloatToInt(float);
-extern float IntToFloat(int), mat_fast_helper_a(float, float);
-extern float FastAddRotations(float, float), math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float IntToFloat(int), fast_arc_tan(float, float);
+extern float FastAddRotations(float, float), FastCos(float), FastSin(float);
 extern void FastVecAdd(void *, void *, void *), FastVecScale(void *, void *, float);
 extern void math_build_axis_angle_quat(void *, void *, float), vec_rotate_by_quaternion(void *, void *, void *);
 extern char *part_spawn_shockwave_ring(void *, void *, void *, int, int, int, int, int, float);
@@ -82,7 +82,7 @@ void EmitExplosionParticles(char *object, void *radial, void *attachment, float 
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
-            facing = mat_fast_helper_a(g_active_camera.x - F(object, 0x10), g_active_camera.y - F(object, 0x14));
+            facing = fast_arc_tan(g_active_camera.x - F(object, 0x10), g_active_camera.y - F(object, 0x14));
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = F(object, 0x10) + math_random_signed_float_range(0.0f, 0.1f) * F(state, 0x14);
@@ -91,8 +91,8 @@ void EmitExplosionParticles(char *object, void *radial, void *attachment, float 
             size = math_random_float_range(0.6f, 1.0f) * F(state, 0x14);
             speed = math_random_float_range(9.0f, 12.0f) * F(state, 0x14);
             angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity.x = math_fast_sin_or_cos_a(angle) * 0.01666666753590107f * speed;
-            velocity.y = math_fast_sin_or_cos_b(angle) * 0.01666666753590107f * speed;
+            velocity.x = FastCos(angle) * 0.01666666753590107f * speed;
+            velocity.y = FastSin(angle) * 0.01666666753590107f * speed;
             velocity.z = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f) * F(state, 0x14);
             velocity.z = speed * 0.01666666753590107f;
@@ -108,7 +108,7 @@ void EmitExplosionParticles(char *object, void *radial, void *attachment, float 
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
-            facing = mat_fast_helper_a(g_active_camera.x - F(object, 0x10), g_active_camera.y - F(object, 0x14));
+            facing = fast_arc_tan(g_active_camera.x - F(object, 0x10), g_active_camera.y - F(object, 0x14));
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = F(object, 0x10) + math_random_signed_float_range(0.0f, 0.1f) * F(state, 0x14);
@@ -117,8 +117,8 @@ void EmitExplosionParticles(char *object, void *radial, void *attachment, float 
             size = math_random_float_range(0.75f, 1.5f) * F(state, 0x14);
             speed = math_random_float_range(9.0f, 12.0f) * F(state, 0x14);
             angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity.x = math_fast_sin_or_cos_a(angle) * 0.01666666753590107f * speed;
-            velocity.y = math_fast_sin_or_cos_b(angle) * 0.01666666753590107f * speed;
+            velocity.x = FastCos(angle) * 0.01666666753590107f * speed;
+            velocity.y = FastSin(angle) * 0.01666666753590107f * speed;
             velocity.z = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f) * F(state, 0x14);
             velocity.z = speed * 0.01666666753590107f;
@@ -132,7 +132,7 @@ void EmitExplosionParticles(char *object, void *radial, void *attachment, float 
             int spin, life;
             char *particle;
             float facing, size, speed, angle;
-            facing = mat_fast_helper_a(g_active_camera.x - F(object, 0x10), g_active_camera.y - F(object, 0x14));
+            facing = fast_arc_tan(g_active_camera.x - F(object, 0x10), g_active_camera.y - F(object, 0x14));
             spin = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
             life = math_random_int_range(30, 50);
             pos.x = F(object, 0x10) + math_random_signed_float_range(0.0f, 0.1f) * F(state, 0x14);
@@ -141,8 +141,8 @@ void EmitExplosionParticles(char *object, void *radial, void *attachment, float 
             size = math_random_float_range(0.6f, 1.0f) * F(state, 0x14);
             speed = math_random_float_range(9.0f, 12.0f) * F(state, 0x14);
             angle = FastAddRotations(facing, math_random_signed_float_range(0.0f, 1.396263599395752f));
-            velocity.x = math_fast_sin_or_cos_a(angle) * 0.01666666753590107f * speed;
-            velocity.y = math_fast_sin_or_cos_b(angle) * 0.01666666753590107f * speed;
+            velocity.x = FastCos(angle) * 0.01666666753590107f * speed;
+            velocity.y = FastSin(angle) * 0.01666666753590107f * speed;
             velocity.z = 0.0f;
             speed = math_random_float_range(0.0f, 12.0f) * F(state, 0x14);
             velocity.z = speed * 0.01666666753590107f;
@@ -179,7 +179,7 @@ void EmitExplosionParticles(char *object, void *radial, void *attachment, float 
     {
         float angle;
         sign = 1;
-        angle = mat_fast_helper_a(g_active_camera.x - F(object, 0x10), g_active_camera.y - F(object, 0x14));
+        angle = fast_arc_tan(g_active_camera.x - F(object, 0x10), g_active_camera.y - F(object, 0x14));
         for (i = 0; i < I(state, 0x2C); i++) {
             float size, turn, height;
             char *particle;

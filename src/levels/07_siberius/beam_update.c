@@ -44,7 +44,7 @@ extern f32 ApproachValue(f32 *value, f32 target, f32 step);
 
 extern void moby_set_state(u8 *a, u8 b, s32 c);
 
-extern void moby_mark_spawned(void *a);
+extern void DeleteMoby(void *a);
 
 extern f32 FastAddRotations(f32 a, f32 b);
 
@@ -85,7 +85,7 @@ void beam_update(u8 *moby)
     case 1:
         ApproachValue((f32 *)(vars + 0x24), 0.0f, g_beam_fade_out_rate * (1.0f / 60.0f));
         if (*(f32 *)(vars + 0x24) <= 0.0f) {
-            moby_mark_spawned(beam_moby);
+            DeleteMoby(beam_moby);
             return;
         }
         break;

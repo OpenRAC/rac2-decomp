@@ -450,7 +450,7 @@ void load_request_disc_read_break(void) {
 }
 
 extern u8 g_str_disc_read_message[];
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 
 /* Starts reading disc sectors into memory when no read is running. Returns the number of bytes requested, or 0 if it could not start. */
 int load_start_disc_read(int dest, int sector, int sectorCount)
@@ -467,7 +467,7 @@ int load_start_disc_read(int dest, int sector, int sectorCount)
             return sectorCount << 11;
         }
         STUB_printf(g_str_disc_read_message);
-        math_trap_always();
+        raise_kernel_trap();
     }
     return 0;
 }

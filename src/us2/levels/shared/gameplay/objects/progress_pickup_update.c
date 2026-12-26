@@ -28,7 +28,7 @@ extern int g_pickup_color_b SDATA(D_L02_001B0788);
 extern int D_L02_001B0788_abs[] __asm__("D_L02_001B0788") __attribute__((sda));
 extern int g_frame_l02_counter[] __attribute__((sda));
 extern void moby_set_flag_bit(void *,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *,int,int);
 extern float FastAddRotations(float,float);
 extern void gfx_add_draw_callback_first(void *,void *);
@@ -36,7 +36,7 @@ extern void DrawPulsingRingEffect(void *);
 extern float ApproachValue(void *,float,float);
 extern int math_random_int_below(int);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float),math_fast_sin_or_cos_b(float);
+extern float FastCos(float),FastSin(float);
 extern void FastVecAdd(void *,void *,void *);
 extern float math_random_float_range(float,float);
 extern int FastTweenColor(int,int,float);
@@ -88,7 +88,7 @@ void progress_pickup_update_us2(L02E1A40Object *moby)
             (index&1) ? ((packed_state>>4)&7) : (packed_state&7))) {
             moby_set_flag_bit((g_moby_l02_pool[0]+vars->first),1);
             moby_set_flag_bit((g_moby_l02_pool[0]+vars->second),1);
-            if(vars->auxiliary!=-1) moby_mark_spawned(entityPool_gp+vars->auxiliary);
+            if(vars->auxiliary!=-1) DeleteMoby(entityPool_gp+vars->auxiliary);
             moby_set_state(moby,5,-1);
         } else moby_set_state(moby,1,-1);
         break;
@@ -98,8 +98,8 @@ void progress_pickup_update_us2(L02E1A40Object *moby)
         if(vars->fade!=0.0f) ApproachValue(&vars->fade,0.0f,0.033333335f);
         if(moby->active && !math_random_int_below(5)) {
             angle=math_random_angle();
-            pos[0]=math_fast_sin_or_cos_a(angle)*1.15f;
-            pos[1]=math_fast_sin_or_cos_b(angle)*1.15f;
+            pos[0]=FastCos(angle)*1.15f;
+            pos[1]=FastSin(angle)*1.15f;
             pos[2]=0;
             FastVecAdd(pos,pos,moby->position);
             pos[2]+=0.1f;

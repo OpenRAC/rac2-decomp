@@ -19,18 +19,18 @@ void part_free_when_expired_pal(void *param_1)
 extern int math_random_int_below(int);
 extern void FastVecAdd(char *, char *, char *);
 extern float vec_length_xy(void *);
-extern void vec_fast_normalize_helper(char *, char *, float);
+extern void vec_set_length_xy(char *, char *, float);
 extern void ApproachValue(float *, float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float g_rotation_base_angle;
+extern float FastCos(float);
+extern float FastSin(float);
+extern float g_camera_yaw;
 extern int math_random_int_below(int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(char *, char *, char *);
 extern void FastVecAdd(char *, char *, char *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 /* Advances one object: the halfword at offset 10 is capped at 12 and, when the
    sub-object's float at 0x30 is below the object's float at 0x18, the word at
@@ -39,7 +39,7 @@ extern float math_fast_sin_or_cos_b(float);
    sub-object's float at 0x3C, the object's vector is moved by the sub-object's
    motion triple and the last pair of floats is written back from the angle
    kept in the sub-object. */
-void part_update_smoke_wisp_pal(char *self)
+void part_update_bubble_pal(char *self)
 {
     char *state = self + 0x20;
     float vec[3];
@@ -83,7 +83,7 @@ void part_update_smoke_wisp_pal(char *self)
     vec[1] = *(float *)(state + 4);
     vec[2] = *(float *)(state + 8);
     f0 = vec_length_xy((void *)vec);
-    vec_fast_normalize_helper((char *)vec, (char *)vec, f0 * 0.96400005f);
+    vec_set_length_xy((char *)vec, (char *)vec, f0 * 0.96400005f);
     FastVecAdd(self + 0x10, self + 0x10, (char *)vec);
     ApproachValue(&vec[2], 0.026f, 0.002f);
     *(float *)(state + 4) = vec[1];
@@ -91,12 +91,12 @@ void part_update_smoke_wisp_pal(char *self)
     *(float *)(state + 8) = vec[2];
     f0 = FastAddRotations(*(float *)(state + 0x14), *(float *)(state + 0x18));
     *(float *)(state + 0x14) = f0;
-    angle = FastAddRotations(g_rotation_base_angle, 1.5707964897155761718750e+00f);
-    f3 = math_fast_sin_or_cos_b(*(float *)(state + 0x14));
+    angle = FastAddRotations(g_camera_yaw, 1.5707964897155761718750e+00f);
+    f3 = FastSin(*(float *)(state + 0x14));
     f2 = f3 * *(float *)(state + 0x1C);
-    f0 = math_fast_sin_or_cos_a(angle);
+    f0 = FastCos(angle);
     vec[0] = f0 * f2;
-    vec[1] = math_fast_sin_or_cos_b(angle) * f2;
+    vec[1] = FastSin(angle) * f2;
     vec[2] = 0.0f;
     FastVecAdd(self + 0x10, self + 0x10, (char *)vec);
 }
@@ -127,7 +127,7 @@ extern int FloatToInt(float);
 extern float math_random_float_range(float, float);
 
 /* Spawns a spark particle at pos moving along dir, with a random size and rate. */
-Effect *part_spawn_spark_2_pal(void *pos, void *dir, s32 kind, s32 life) {
+Effect *part_spawn_water_drop_pal(void *pos, void *dir, s32 kind, s32 life) {
     Effect *e;
     Spark *s;
 

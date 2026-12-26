@@ -27,10 +27,10 @@ typedef struct {
     u8 pad24[0x2C - 0x24];
     f32 damage;                  
 } MobyHit;
-extern MobyHit *part_find_owned_effect_slot(Moby *moby, u32 flags, s32 clear);
+extern MobyHit *moby_get_hit(Moby *moby, u32 flags, s32 clear);
 extern void gfx_update_color_fade_pal(Moby *moby, ColorFlash *flash);
 extern void gfx_start_color_fade_pal(Moby *moby, ColorFlash *flash);
-extern s32 math_fast_float_d(s32 *timer);
+extern s32 fast_dec_word_timer(s32 *timer);
 extern f32 math_random_float_range(f32 min, f32 max);
 extern s32 FloatToInt(f32 value);
 extern char *moby_spawn_large_explosion_pal(f32 *position, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5,
@@ -53,7 +53,7 @@ s32 process_object_collision_damage_pal(Moby *moby, s32 keep)
     MobyHit *hit;
     s32 destroyed = 0;
 
-    hit = part_find_owned_effect_slot(moby, 0x230000, 0);
+    hit = moby_get_hit(moby, 0x230000, 0);
     moby->hitSlot = 0xFF;
     flash = moby->vars->flash;
     health = moby->vars->health;
@@ -74,7 +74,7 @@ s32 process_object_collision_damage_pal(Moby *moby, s32 keep)
         *health -= hit->damage;
         if (moby->oClass != 0xB73 && moby->oClass != 0xF8E)
             snd_play_from_class_bank(0xD, 0, moby, 0xFBF);
-        if (math_fast_float_d(&g_collision_effect_timer) != 0 && moby->oClass == 0xF8E) {
+        if (fast_dec_word_timer(&g_collision_effect_timer) != 0 && moby->oClass == 0xF8E) {
             snd_play_from_class_bank(3, 0, moby, 0xF8E);
             g_collision_effect_timer = ((s32)(FloatToInt(math_random_float_range(10.0f, 20.0f))) * 5 + 2) / 6;
         }

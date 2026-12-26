@@ -17,7 +17,7 @@ extern void FastVecScale(void *, void *, float);
 extern void vec_clear_128(void *);
 extern float math_random_float_range(float, float);
 extern void *part_spawn_ground_effect(void *, int, int, int, int, void *, float, float, float, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void gfx_draw_two_layered_sprites(void *);
@@ -55,7 +55,7 @@ void UpdateImpactProjectile_pal(char *object)
         size = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(object + 16, 12, g_ground_effect_texture_a, 0, 10, g_particle_template, size * 0.3f, size, 0.0f, 0);
         part_spawn_ground_effect(object + 16, 12, g_ground_effect_texture_b, 1, -10, g_particle_template, size * 0.04f, size * 0.4f, 0.0f, 0);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     math_apply_axis_rotation_to_quat(object + 224, object + 224, object + 208, g_rotation_step_degrees * 0.017453294f);

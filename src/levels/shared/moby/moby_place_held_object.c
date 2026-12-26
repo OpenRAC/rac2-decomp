@@ -412,7 +412,7 @@ extern void cam_set_mode_state(int);
 
 extern void cam_set_value_target(int, int, f32, f32, f32, f32);
 
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 
 extern s32 g_activeGadgetItem;
 
@@ -436,7 +436,7 @@ void gadget_reset_state(u8 *moby) {
     g_activeGadgetItem = *(s32 *)(vars + 0x64);
     g_gadget_approach_value = zero;
     if (*(u8 **)(vars + 0x58) != 0) {
-        moby_mark_spawned(*(u8 **)(vars + 0x58));
+        DeleteMoby(*(u8 **)(vars + 0x58));
         *(u32 *)(vars + 0x58) = 0;
     }
 }
@@ -487,7 +487,7 @@ void moby_decrement_count_and_finish(u8 *moby, u32 value) {
 }
 
 
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 
 extern u32 path_build_region_link_graph(u8 *, u8 *, u8 *, s32);
 
@@ -497,7 +497,7 @@ void route_init_pool_record(u8 *moby) {
 
     if (*(u8 *)(moby + 0x20) == 0) {
         if (vars == 0) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             *(u32 *)(vars + 0x480) =
                 path_build_region_link_graph(moby, vars, vars + 0x80, 0x20);

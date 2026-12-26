@@ -9,13 +9,13 @@ extern u8 *g_hero_moby;
 /* sda: one `lw` macro instruction at -G0, scheduled as a single load as in retail. */
 extern Collision g_thrown_l08_coll_result;
 extern Material g_thrown_l08_weapon_table[];
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int math_random_int_range(int, int);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(char *, char *, char *);
 
@@ -83,8 +83,8 @@ extern void moby_set_visibility_flags(void *, s32, s32, s32);
    callee-saved register across the call). */
 /* Splits a four-float vector: two components give an angle, 0x45AFDF66 marks an
    already-resolved vector. */
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 /* The float varargs entry: 2.95.3 spills $a2-$a3, $t0-$t3 (eight bytes each)
    and $f12-$f18; the work is done by the shared worker on that save area. */
 /* func_L08_00363320 is in L08_00363320-g8.c. */
@@ -107,7 +107,7 @@ extern int PlayMobySound(int, int, void *);
 extern float vec_distance_xy(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern int FastDecTimer(short *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float FastVecLength(void *);
 extern u8 *part_spawn_velocity_particle(void *, void *, int, int, float);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float, int, float, int, int, int, int, int);
@@ -138,7 +138,7 @@ void bolt_effect_update_pal(char *obj) {
         frame.collision.active = 1;
         qcopy(&frame.collision.vector, state);
         FastVecSub(&frame.collision.vector, obj + 0x10, g_hero_position);
-        vec_fast_normalize_helper(&frame.collision.vector, &frame.collision.vector, 1.0f);
+        vec_set_length_xy(&frame.collision.vector, &frame.collision.vector, 1.0f);
         input = &frame.collision;
         frame.collision.vector.f[2] = 1.0f;
         frame.collision.vector.f[3] = 5627.9248046875f;
@@ -151,7 +151,7 @@ void bolt_effect_update_pal(char *obj) {
         state->h1C = state->h1E / 4;
     } else if (state->h1C <= 0 && *(u8 *)(obj + 0xBC)) {
 destroy:
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
     if (!CollLine(&frame.old, obj + 0x10, 0, (void *)state->owner, input)) return;
@@ -164,7 +164,7 @@ destroy:
             frame.random.f[1] = math_random_float_range(-1.0f, 1.0f);
             frame.random.f[2] = math_random_float_range(-1.0f, 1.0f);
             frame.velocity.q = frame.random.q;
-            vec_fast_normalize(&frame.random, state, &g_bolt_effect_hit_normal);
+            reflect_vector(&frame.random, state, &g_bolt_effect_hit_normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, FastVecLength(&frame.random) * 0.5f);
             FastVecAdd((char *)&frame.velocity, (char *)&frame.random, (char *)&frame.velocity);
             vec_scale_to_length(&frame.velocity, &frame.velocity, math_random_float_range(0.060000002f, 0.120000005f));
@@ -174,7 +174,7 @@ destroy:
     SpawnExplosionEffects_pal(obj, state, 0, 0.0f, 0.0f, 4, 3, 6, 1.1f, 0.6f, 1.0f, 0.9f, -1, 0.0f,
         0, 1, -1, 0, 0x810001);
     coll_process_hit(obj + 0x10, 1.1f, 16, obj, input);
-    moby_mark_spawned(obj);
+    DeleteMoby(obj);
 }
 
 /* Defined in L08_003C63F0-g8.c. */

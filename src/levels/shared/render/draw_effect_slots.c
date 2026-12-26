@@ -35,7 +35,7 @@ extern int FloatToInt(float);
 extern void gfx_draw_directional_glow_sprite(void *, Quad128 *, EffectSlot *, int, float);
 extern long long GetEffectTextureDescriptor(int);
 extern void FastVecSub(void *, void *, void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -111,7 +111,7 @@ void DrawEffectSlots(void *unused)
             }
             point = &slot->point[part];
             FastVecSub(&eye, g_camera_l00_position, point);
-            cam_compute_view_direction(point, &normal, 1);
+            gravity_get_up_direction(point, &normal, 1);
             vec_scale_to_length(&matrix[0], &eye, 1.0f);
             FastVecCross(&matrix[1], &matrix[0], &normal);
             vec_scale_to_length(&matrix[1], &matrix[1], 1.0f);

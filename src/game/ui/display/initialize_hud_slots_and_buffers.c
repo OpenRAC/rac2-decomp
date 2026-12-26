@@ -26,7 +26,7 @@ extern char ref_L00_0028AB70_00[];
 extern char *D_001B18DC_1 __attribute__((sda));
 extern char *hud_alloc_mem(int, int, char *, int);
 extern int hud_set_slot_contents(int, int, int, int, int, int, int);
-extern void mem_fast_helper_b(char *, int);
+extern void FastMemZero16(char *, int);
 extern void weapon_menu_init_slots(void);
 extern void hud_reset_bolt_counter_display(void);
 
@@ -58,7 +58,7 @@ void InitializeHudSlotsAndBuffers(void)
     }
     D_001B18E0_1 = g_moby_context_first + 0x2800;
     D_001B18DC_1 = g_moby_context_first;
-    mem_fast_helper_b(g_moby_context_first, 0x2800);
+    FastMemZero16(g_moby_context_first, 0x2800);
     *((unsigned char *)g_moby_context_first + 0x20) = 0xFF;
     weapon_menu_init_slots();
     hud_reset_bolt_counter_display();

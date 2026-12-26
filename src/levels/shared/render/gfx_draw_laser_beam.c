@@ -43,8 +43,8 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void draw_world_quad(void *, int, int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern float math_random_angle(void);
 extern void gfx_draw_billboard_quad(void *, int, int, int, float, float, float);
@@ -146,8 +146,8 @@ void gfx_draw_laser_beam(int unused0, int unused1, int unused2, int unused3,
     /* The second set of strips uses the same UVs rotated about their middle by the beam's spin
        angle. */
     angle = beam->angle;
-    cosine = math_fast_sin_or_cos_a(angle);
-    sine = math_fast_sin_or_cos_b(angle);
+    cosine = FastCos(angle);
+    sine = FastSin(angle);
     {
         float *v_coord = tex_v;
         float *u_coord = tex_u;

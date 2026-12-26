@@ -4,7 +4,7 @@
 extern u16 *g_moby_l12_group_lists[];
 extern u8 *g_moby_list_start MACRO_ADDR;
 typedef unsigned int u128 __attribute__((mode(TI)));
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 math_random_float_range(f32, f32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern void func_002A0F48(void *);
@@ -30,7 +30,7 @@ s32 space_tourist_launch_pal(s32 group_id, void *start_pos, void *target_pos)
             *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
             qcopy(moby + 0x10, start_ptr);
             qcopy(vars + 0x740, target_ptr);
-            *(f32 *)(moby + 0xF8) = mat_fast_helper_a(target_ptr[0] - *(f32 *)(moby + 0x10), target_ptr[1] - *(f32 *)(moby + 0x14));
+            *(f32 *)(moby + 0xF8) = fast_arc_tan(target_ptr[0] - *(f32 *)(moby + 0x10), target_ptr[1] - *(f32 *)(moby + 0x14));
             *(s32 *)(moby + 0xF0) = 0;
             *(s32 *)(moby + 0xF4) = 0;
             anim_start_blended_pal(moby, 2, 0, 2);

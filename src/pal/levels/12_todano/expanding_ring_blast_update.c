@@ -38,10 +38,10 @@ extern void gfx_add_draw_callback_first(void (*)(void *), void *);
 extern void FastVecAdd(void *, void *, void *);
 extern s32 CollLine(void *, void *, s32, void *, void *);
 extern void make_hit_descriptor(void *, void *, s32, f32, void *);
-extern s32 second_tracked_object_is_open(void), flag_set_first_pending(void *), math_fast_float_d(s32 *);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern s32 second_tracked_object_is_open(void), flag_set_first_pending(void *), fast_dec_word_timer(s32 *);
+extern void *moby_get_hit(void *, s32, s32);
 extern f32 fast_vec_dist(void *, void *), vec_distance_xy(void *, void *), FastAddRotations(f32, f32);
-extern f32 math_random_float_range(f32, f32), math_fast_sin_or_cos_b(f32), math_fast_sin_or_cos_a(f32), math_random_angle(void);
+extern f32 math_random_float_range(f32, f32), FastSin(f32), FastCos(f32), math_random_angle(void);
 extern s32 FloatToInt(f32), FastTweenColor(s32, s32, f32), math_random_int_below(s32);
 extern f32 ApproachValue(f32 *, f32, f32);
 extern int PlayMobySound(s32, s32, void *);
@@ -87,7 +87,7 @@ void expanding_ring_blast_update_pal(Obj *self)
         else if (second_tracked_object_is_open())
             distance = fast_vec_dist(&self->position, g_second_tracked_object + 0x10);
         if (vec_distance_xy(&self->position, &g_hero_position) < g_ring_blast_hero_range ||
-           part_find_owned_effect_slot(self, 0x30000, 0) || distance < g_ring_blast_hero_range * 0.5f) {
+           moby_get_hit(self, 0x30000, 0) || distance < g_ring_blast_hero_range * 0.5f) {
             self->state = 2;
             vars->timer = ((s32)(FloatToInt(g_ring_blast_duration_seconds * 60)) * 5 + 2) / 6;
             vars->radius = g_ring_blast_start_radius;
@@ -109,11 +109,11 @@ void expanding_ring_blast_update_pal(Obj *self)
         step = g_ring_blast_expand_speed * 0.020000001f;
         ratio = g_ring_blast_max_radius / step;
         angle = math_random_float_range(-15, 15) * 0.017453294f;
-        sine = math_fast_sin_or_cos_b(angle);
-        cosine = math_fast_sin_or_cos_a(angle);
+        sine = FastSin(angle);
+        cosine = FastCos(angle);
         angle = math_random_angle();
-        spark_dir.x = math_fast_sin_or_cos_a(angle) * cosine;
-        spark_dir.y = math_fast_sin_or_cos_b(angle) * cosine;
+        spark_dir.x = FastCos(angle) * cosine;
+        spark_dir.y = FastSin(angle) * cosine;
         spark_dir.z = sine;
         vec_scale_to_length(&spark_dir, &spark_dir, step);
         color = FastTweenColor(g_ring_blast_spark_color_a, g_ring_blast_spark_color_b, math_random_float_range(0, 1));
@@ -121,7 +121,7 @@ void expanding_ring_blast_update_pal(Obj *self)
         life = FloatToInt(math_random_float_range(1, 1.5f) * 7) & 255;
         alpha = math_random_int_below(255) & 255;
         part_spawn_hero_relative(&self->position, &spark_dir, color, size, life, alpha, 0);
-        if (math_fast_float_d(&vars->timer)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             self->state = 3;
             vars->timer = 17;
             for (i = 0; i < g_ring_blast_spark_count; i++) {
@@ -129,11 +129,11 @@ void expanding_ring_blast_update_pal(Obj *self)
                 s32 color;
                 u8 life, alpha;
                 angle = math_random_float_range(-g_ring_blast_spark_angle_range, g_ring_blast_spark_angle_range) * 0.017453294f;
-                sine = math_fast_sin_or_cos_b(angle);
-                cosine = math_fast_sin_or_cos_a(angle);
+                sine = FastSin(angle);
+                cosine = FastCos(angle);
                 angle = math_random_angle();
-                spark_dir.x = math_fast_sin_or_cos_a(angle) * cosine;
-                spark_dir.y = math_fast_sin_or_cos_b(angle) * cosine;
+                spark_dir.x = FastCos(angle) * cosine;
+                spark_dir.y = FastSin(angle) * cosine;
                 spark_dir.z = sine;
                 vec_scale_to_length(&spark_dir, &spark_dir, step);
                 color = FastTweenColor(g_ring_blast_spark_color_a, g_ring_blast_spark_color_b, math_random_float_range(0, 1));
@@ -170,14 +170,14 @@ void expanding_ring_blast_update_pal(Obj *self)
         vars->age += step;
         make_hit_descriptor(damage, self, 0x10001, (f32)vars->damage, &g_zero_l12_vec);
         angle = 0;
-        spark_dir.x = math_fast_sin_or_cos_a(angle) * vars->radius;
-        spark_dir.y = math_fast_sin_or_cos_b(angle) * vars->radius;
+        spark_dir.x = FastCos(angle) * vars->radius;
+        spark_dir.y = FastSin(angle) * vars->radius;
         spark_dir.z = 0;
         FastVecAdd(&spark_dir, &spark_dir, &self->position);
         angle = 0.52359885f;
         for (i = 11; i >= 0; i--) {
-            next.x = math_fast_sin_or_cos_a(angle) * vars->radius;
-            next.y = math_fast_sin_or_cos_b(angle) * vars->radius;
+            next.x = FastCos(angle) * vars->radius;
+            next.y = FastSin(angle) * vars->radius;
             next.z = 0;
             FastVecAdd(&next, &next, &self->position);
             CollLine(&next, &spark_dir, 9, self, damage);

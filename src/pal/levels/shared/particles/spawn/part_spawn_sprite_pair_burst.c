@@ -7,11 +7,11 @@ extern float g_sprite_burst_speed_min __attribute__((sda));
 extern float g_sprite_burst_speed_max __attribute__((sda));
 extern float g_sprite_burst_lift_min __attribute__((sda));
 extern float g_sprite_burst_lift_max __attribute__((sda));
-extern float g_sprite_burst_ground_param __attribute__((sda));
+extern float g_sprite_burst_gravity __attribute__((sda));
 extern float g_sprite_burst_size_min __attribute__((sda));
 extern float g_sprite_burst_size_max __attribute__((sda));
-extern char g_origin_vec[];
-extern u8 *g_particle_params_table[] NOT_SDA;
+extern char g_camera_l05_position[];
+extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float math_random_float_range(float, float);
@@ -40,7 +40,7 @@ void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, char *ow
         g_sprite_burst_lift_min = 2.0f;
         g_sprite_burst_lift_max = 10.0f;
     }
-    FastVecSub(toward, g_origin_vec, pos);
+    FastVecSub(toward, g_camera_l05_position, pos);
     vec_scale_to_length(half, toward, 0.5f);
     toward[2] = 0.0f;
     for (i = 0; i < count; i++) {
@@ -56,15 +56,15 @@ void part_spawn_sprite_pair_burst_pal(float *pos, int count, int color, char *ow
         pos[0] += math_random_signed_float_range(0.0f, 0.15f);
         pos[1] += math_random_signed_float_range(0.0f, 0.15f);
         pos[2] += math_random_signed_float_range(0.0f, 0.15f);
-        sprite = part_spawn_ground_effect(pos, 50, size * 0.1f, size, color, 0, sign, dir, g_sprite_burst_ground_param * 1.44f, 0);
+        sprite = part_spawn_ground_effect(pos, 50, size * 0.1f, size, color, 0, sign, dir, g_sprite_burst_gravity * 1.44f, 0);
         if (sprite) {
-            sprite[2] = g_particle_params_table[97][6];
+            sprite[2] = g_part_tex_l05_by_type[97][6];
             sprite[9] = FloatToInt(4.0f) + 0x70;
         }
         sprite = part_spawn_ground_effect(pos, 50, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sign, dir,
-                               g_sprite_burst_ground_param * 1.44f, 0);
+                               g_sprite_burst_gravity * 1.44f, 0);
         if (sprite) {
-            sprite[2] = g_particle_params_table[97][6];
+            sprite[2] = g_part_tex_l05_by_type[97][6];
             sprite[9] = FloatToInt(4.0f) + 0x70;
         }
     }

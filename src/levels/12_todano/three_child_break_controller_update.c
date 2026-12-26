@@ -10,13 +10,13 @@ extern int g_break_controller_duration __attribute__((sda));
 extern int linked_moby_is_finished(void *);
 extern void linked_moby_trigger_burst(void *);
 extern void moby_set_state(void *, int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, u8);
 /* GPR and FP arguments retain their respective EE ABI order. */
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int,
                          int, int, int, int, float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Waits for three linked mobys to be ready, lifts them all, then blows them up together and counts the break as saved progress. */
 void three_child_break_controller_update(u8 *self)
@@ -46,7 +46,7 @@ void three_child_break_controller_update(u8 *self)
             }
         }
 Destroy0:
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         break;
     }
     case 1: {
@@ -89,7 +89,7 @@ Destroy0:
         u8 *child;
         u16 id;
 
-        if (math_fast_float_d(state + 0x14)) {
+        if (fast_dec_word_timer(state + 0x14)) {
             *(int *)(self + 0x98) = 0;
             *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) | 0x41) & 0xEFFF;
             vec_scale_to_length(vec, self + 0xC0, -0.10000000894f);
@@ -101,7 +101,7 @@ Destroy0:
                     linked_moby_trigger_burst(child);
                     SpawnExplosion(child + 0x10, 1, 14, 10, 15, 10, 20, 1,
                                   1, 1, 0, 0, 2.0f, 20.0f);
-                    moby_mark_spawned(g_moby_list_start + (*child_ids << 8));
+                    DeleteMoby(g_moby_list_start + (*child_ids << 8));
                 }
             }
             id = *(u16 *)(self + 0xB2);
@@ -118,7 +118,7 @@ Destroy0:
                 if ((packed & 7) != 7)
                     *counter = packed + 1;
             }
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             break;
         }
         if (*(int *)(state + 0x14) == g_break_controller_duration / 2) {
@@ -143,7 +143,7 @@ Destroy0:
 
                 child = (u8 *)((*(int *)state << 8) + (u32)base);
                 *(u16 *)(child + 0x34) &= 0xEFFF;
-                moby_mark_spawned(base + (*(int *)state << 8));
+                DeleteMoby(base + (*(int *)state << 8));
             }
         }
         id = *(u16 *)(self + 0xB2);
@@ -160,7 +160,7 @@ Destroy0:
             if ((packed & 7) != 7)
                 *counter = packed + 1;
         }
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         break;
     }
     }

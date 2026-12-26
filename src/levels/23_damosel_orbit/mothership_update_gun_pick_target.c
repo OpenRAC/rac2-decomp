@@ -31,9 +31,9 @@ extern void FastVecScale(char *, char *, float);
 
 extern void FastVecAdd(char *, char *, char *);
 
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 
-extern void moby_mark_spawned(int);
+extern void DeleteMoby(int);
 
 extern int weapon_get_targetable_point(char *, float *);
 
@@ -65,18 +65,18 @@ void mothership_update_gun_pick_target(char *moby) {
         moby_transform_joint_point(moby, *(int *)(state + 0x594) + 0x1E, (char *)jointMatrix);
         FastVecScale((char *)backOffset, (char *)(jointMatrix + 8), -16.0f);
         FastVecAdd((char *)jointPos, (char *)jointPos, (char *)backOffset);
-        math_fast_float_d(state + 0x598);
+        fast_dec_word_timer(state + 0x598);
         if (*(int *)(state + 0x598) == 0) {
             *(int *)(state + 0x59C) = 0;
             *(int *)(state + 0x594) = (*(int *)(state + 0x594) + 1) % 4;
             effectA = g_gun_trail_effect_a;
             if (effectA != 0) {
-                moby_mark_spawned(effectA);
+                DeleteMoby(effectA);
                 g_gun_trail_effect_a = 0;
             }
             effectB = g_gun_trail_effect_b;
             if (effectB != 0) {
-                moby_mark_spawned(effectB);
+                DeleteMoby(effectB);
                 g_gun_trail_effect_b = 0;
             }
         }

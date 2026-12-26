@@ -31,14 +31,14 @@ typedef struct {
     unsigned char x22c3;
 } PlayerVelocityState;
 extern PlayerVelocityState g_hero_state;
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float vec_length_xy(void *);
 extern float cam_get_view_space_vector_length(void *);
 extern float FastVecDot(void *,void *);
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
-extern void vec_fast_normalize_helper(void *,void *,float);
+extern void vec_set_length_xy(void *,void *,float);
 extern void vec_scale_to_length(void *,void *,float);
 extern void cam_set_view_space_height(void *,void *,float);
 extern void cam_set_view_space_vector_length(void *,void *,float);
@@ -55,8 +55,8 @@ void hero_approach_velocity_pal(float rate) {
         angle=g_hero_state.x1a0;speed=g_hero_state.x1b0;
         if(g_hero_state.x229c==4 && g_hero_state.x524 && g_hero_state.x287) speed=0.10000001f;
         if(g_hero_state.x34a && g_hero_state.x2294==14 && speed>0.020000001f) speed=0.020000001f;
-        target[0]=math_fast_sin_or_cos_a(angle)*speed;
-        target[1]=math_fast_sin_or_cos_b(angle)*speed;
+        target[0]=FastCos(angle)*speed;
+        target[1]=FastSin(angle)*speed;
         target[2]=g_hero_state.xf8;
         dot=-(g_hero_state.xf0*target[0]+g_hero_state.xf4*target[1]);
         target_length=vec_length_xy(target);velocity_length=vec_length_xy((char *)&g_hero_state+0xf0);
@@ -71,7 +71,7 @@ void hero_approach_velocity_pal(float rate) {
         if(dot<1.0f) dot=1.0f;
         rate*=dot;
         FastVecSub(target,target,(char *)&g_hero_state+0xf0);
-        if(vec_length_xy(target)>rate) vec_fast_normalize_helper(target,target,rate);
+        if(vec_length_xy(target)>rate) vec_set_length_xy(target,target,rate);
         FastVecAdd((char *)&g_hero_state+0xf0,(char *)&g_hero_state+0xf0,target);
         *(VelocityQuad *)temp=*(VelocityQuad *)((char *)&g_hero_state+0xa60);
         g_hero_state.x1b4=g_hero_state.x178-hero_get_speed_along_forward(temp);

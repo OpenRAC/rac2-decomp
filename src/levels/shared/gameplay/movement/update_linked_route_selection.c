@@ -71,7 +71,7 @@ extern s32 FloatToInt(f32);
 extern f32 math_random_float_range(f32, f32);
 extern s32 IsPointInCuboid(void *, s32);
 extern s32 math_random_int_below(s32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern void FastVecSub(void *, void *, void *);
 extern f32 func_L00_002EE290(void *);
 
@@ -138,7 +138,7 @@ void UpdateLinkedRouteSelection(RouteObject *object)
         }
     }
 
-    if (math_fast_float_d(&state->switchTimer) && !state->switching && allowed &&
+    if (fast_dec_word_timer(&state->switchTimer) && !state->switching && allowed &&
         state->route == g_route_path_table[state->homeRoute]) {
         for (i = 0; i < 5; i++) {
             if (state->links[i] != -1) {

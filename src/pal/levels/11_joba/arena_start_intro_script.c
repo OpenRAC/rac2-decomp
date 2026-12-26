@@ -11,7 +11,7 @@ extern void func_4882F0(void *, void *, s32, s32, s32);
 extern void func_488268(s32, s32);
 extern void func_4881A8(void *);
 extern void func_488200(void *);
-extern u8 g_hero_l11_position[];
+extern u8 g_camera_l11_position[];
 extern u8 *g_moby_l11_table[3] __attribute__((sda));
 extern u8 *g_group_id_lists[];
 extern s32 g_tribe_group_limit __attribute__((sda));

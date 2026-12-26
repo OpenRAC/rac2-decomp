@@ -50,7 +50,7 @@ typedef struct Mtx {
     f32 pos[4];         /* 0x30 */
 } Mtx;
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void moby_set_state(void *, int, int);
 extern int IsPointInCuboid(void *, int);
@@ -60,10 +60,10 @@ extern float FastVecDot(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern float SplitFloatFraction(float *, float);
 extern f32 ComputePeriodicLightBlend(void *, f32);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern f32 math_smooth_step(f32);
 extern void func_L00_0036EF68(void *, int, int, int);
 extern void FastVecAdd(void *, void *, void *);
@@ -75,7 +75,7 @@ extern s32 g_light_group_count __attribute__((sda));
 extern u16 **g_light_id_lists __attribute__((sda));
 extern u8 *g_light_record_table __attribute__((sda));
 extern Mtx *g_light_matrix_table __attribute__((sda));
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 
 /* A light controller. State 0 checks its id list (released when the group is out of range or has
    no list), converts its record (bands scaled, colours packed, fade angles to radians, the three
@@ -130,7 +130,7 @@ void light_controller_update(u8 *self)
     case 0:
         group = st->group;
         if (group >= g_light_group_count || group == -1 || g_light_id_lists[group] == 0) {
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         st->time = 0.0f;
@@ -172,14 +172,14 @@ void light_controller_update(u8 *self)
         moby_set_state(self, 1, -1);
     case 1:
         st->time += st->step;
-        if (st->trigger != -1 && IsPointInCuboid(g_tether_zero_vec, st->trigger) == 0)
+        if (st->trigger != -1 && IsPointInCuboid(g_camera_l04_position, st->trigger) == 0)
             return;
         for (p = g_light_id_lists[st->group];
              p != 0 && ((s16)p[-1] >= 0 || p == g_light_id_lists[st->group]); p++) {
             e = &g_light_matrix_table[*p & 0x7FFF];
             if (e == 0)
                 break;
-            vec_subtract_vec4(to_cam, g_tether_zero_vec, e->pos);
+            vec_subtract_vec4(to_cam, g_camera_l04_position, e->pos);
             blend = 0.0f;
             light = g_light_record_table + ((*p & 0x7FFF) << 5);
             if (FastVecLength(to_cam) > 32.0f)
@@ -206,14 +206,14 @@ void light_controller_update(u8 *self)
                 time = st->time;
                 theta = time * half * 3.1415927f;
                 phi = time * quarter;
-                sin_theta = math_fast_sin_or_cos_b(theta);
-                axis[0] = sin_theta * math_fast_sin_or_cos_a(phi);
-                axis[1] = sin_theta * math_fast_sin_or_cos_b(phi);
-                axis[2] = math_fast_sin_or_cos_a(theta);
+                sin_theta = FastSin(theta);
+                axis[0] = sin_theta * FastCos(phi);
+                axis[1] = sin_theta * FastSin(phi);
+                axis[2] = FastCos(theta);
                 matrix_mul_vec3(axis, axis, self + 0xC0);
                 vec_subtract_vec4(probe, e->pos, self + 0x10);
                 vec_scale_to_length(probe, probe, 1.0f);
-                elev = 1.5707964f - math_fast_angle_helper(FastVecDot(probe, axis));
+                elev = 1.5707964f - FastArcSin(FastVecDot(probe, axis));
                 if (elev > rise) {
                     if (elev <= full)
                         blend = math_smooth_step((elev - rise) / (full - rise));
@@ -235,7 +235,7 @@ void light_controller_update(u8 *self)
                 fade = 1.0f;
                 vec_scale_to_length(axis, to_cam, 1.0f);
                 matrix_mul_vec3(probe, st->off, e);
-                angle = 1.5707964f - math_fast_angle_helper(FastVecDot(probe, axis));
+                angle = 1.5707964f - FastArcSin(FastVecDot(probe, axis));
                 if (angle >= st->fade_end)
                     fade = 0.0f;
                 else if (angle > st->fade_start)
@@ -251,7 +251,7 @@ void light_controller_update(u8 *self)
                 size = FastVecLength(e);
                 matrix_mul_vec3(spot, st->off2, e);
                 FastVecAdd(spot, spot, e->pos);
-                FastVecSub(pull, g_tether_zero_vec, spot);
+                FastVecSub(pull, g_camera_l04_position, spot);
                 vec_scale_to_length(pull, pull, st->reach * size);
                 FastVecAdd(spot, spot, pull);
                 part_spawn_effect_record(spot, glow, st->radius * size * 210000.0f);

@@ -21,8 +21,8 @@ typedef struct {
     char pad[0x140];
     float pos[4];
 } ParticleCamera99268;
-extern ParticleCamera99268 g_hero_l05_state;
-extern unsigned char *g_particle_params_table[];
+extern ParticleCamera99268 g_camera_l05_state;
+extern unsigned char *g_part_tex_l05_by_type[];
 typedef struct {
     int v[2];
 } __attribute__((packed)) ParticleColors99268;
@@ -66,7 +66,7 @@ void emit_scaled_particle_burst_pal(char *obj)
         func_352B28(pos, vel, (life * 5 + 2) / 6, 0x8FFF, type, 127, 127, 5, scale * 210000.0f, *(float *)(vars + 0x14) * 2100.0f, 0.00584f);
     }
 
-    angle = func_306CD0(g_hero_l05_state.pos[0] - *(float *)(obj + 0x10), g_hero_l05_state.pos[1] - *(float *)(obj + 0x14));
+    angle = func_306CD0(g_camera_l05_state.pos[0] - *(float *)(obj + 0x10), g_camera_l05_state.pos[1] - *(float *)(obj + 0x14));
     sign = 1;
     for (k = 0; (float)k < (float)*(int *)(vars + 0x2C) * 3.0f + (float)(*(int *)(vars + 0x3C) * 10); k++) {
         float scale, a, b;
@@ -97,9 +97,9 @@ void emit_scaled_particle_burst_pal(char *obj)
             d[0xA] = func_332AF8(64, 128);
             d[0xB] = p[0xA];
             if (func_332AB8(4) != 0)
-                p[2] = g_particle_params_table[34][0];
+                p[2] = g_part_tex_l05_by_type[34][0];
             else
-                p[2] = g_particle_params_table[105][0];
+                p[2] = g_part_tex_l05_by_type[105][0];
         }
     }
 }

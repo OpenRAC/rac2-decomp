@@ -36,7 +36,7 @@ extern void release_moby_animation_slot(void *, void *);
 extern void *allocate_moby_animation_slot(void *, int);
 extern void initialize_moby_animation_blend(void *, void *, int, int, int, int);
 extern void AdvanceAndDecodeAnimationFrames(void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void vec_add_transformed_point(void *, void *, float, float, float);
 /* the two calls whose targets differ between levels 22 and 23 */
@@ -150,7 +150,7 @@ void hero_update_effect_slot_pal(void) {
     ApproachValue(&((Hero *)g_hero_state)->effect->fade, 1, 0.156f);
     ((Hero *)g_hero_state)->effect->unk28 = 2;
     AdvanceAndDecodeAnimationFrames(((Hero *)g_hero_state)->unk2290, ((Hero *)g_hero_state)->effect);
-    math_fast_float_d(&((Hero *)g_hero_state)->timer);
+    fast_dec_word_timer(&((Hero *)g_hero_state)->timer);
     if (((Hero *)g_hero_state)->effect->state == 4 && !((Hero *)g_hero_state)->timer) {
         ((Hero *)g_hero_state)->timer = 4;
         for (i = 0; i < 2; i++) {

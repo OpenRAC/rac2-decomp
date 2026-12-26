@@ -14,13 +14,13 @@ extern V1306Packet g_particle_packet_template;
 extern V1306Table g_big_explosion_table_a, g_big_explosion_table_b;
 extern char g_camera_l00_position[], g_area_hit_targets[];
 typedef struct { char pad[0x160]; float amount; int unused, duration, state; } V1439Camera;
-extern V1439Camera g_scalar_transition_state;
+extern V1439Camera g_camera_l00_state;
 extern float IntToFloat(int);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecSub(char *, char *, char *);
 extern void FastVecAdd(char *, char *, char *);
 extern float FastVecDot(char *, char *);
-extern void vec_fast_divide_helper(char *, char *, float);
+extern void clamp_vector_length(char *, char *, float);
 extern int coll_process_hit(char *, int, char *, int, float);
 extern void moby_queue_knockback_for_nodes(char *, char *, char *, int, int, int, int, int, float, float, float);
 extern int math_random_int_range(int, int);
@@ -212,7 +212,7 @@ void part_spawn_big_explosion_pal(char *object, char *direction, char *axis)
     vec_scale_to_length((char *)&vector, (char *)&vector, length * 0.004f);
     vec_scale_to_length((char *)&delta, (char *)&delta, twice * (0.020000001f));
     FastVecAdd((char *)&vector, (char *)&vector, (char *)&delta);
-    vec_fast_divide_helper((char *)&vector, (char *)&vector, 0.20000002f);
+    clamp_vector_length((char *)&vector, (char *)&vector, 0.20000002f);
     life1 = math_random_int_range(50,75);
     part_spawn_spinning_debris_pal(object+0x10, (char *)&vector, life1, 1, V1306_FLAG);
     if (length < 6.0f) i = FloatToInt(length) + 1;
@@ -255,12 +255,12 @@ void part_spawn_big_explosion_pal(char *object, char *direction, char *axis)
     object[0xBC] = 0;
     if (V1306_FLAG) PlayMobySound(0,0,object);
     else PlayMobySound(0,0,object);
-    { V1439Camera *camera = &g_scalar_transition_state;
+    { V1439Camera *camera = &g_camera_l00_state;
     if (length < 20.0f) camera->amount = 0.4f - length * 0.0175f;
     else camera->amount = 0.050000011920928955f;
     }
-    g_scalar_transition_state.duration=21;
-    g_scalar_transition_state.state=0;
+    g_camera_l00_state.duration=21;
+    g_camera_l00_state.state=0;
     moby_spawn_template_effect(&packet,object+0x10,0,0);
 }
 

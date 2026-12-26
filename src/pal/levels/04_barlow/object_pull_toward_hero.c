@@ -13,14 +13,14 @@ extern f32 g_pull_base_scale __attribute__((sda));
 extern int g_pull_decay_value __attribute__((sda));
 extern f32 g_pull_min_value __attribute__((sda));
 extern void anim_start_blended_pal(void *, int, int, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float FastAddRotations(float, float);
 extern float FastVecLength(void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float IntToFloat(int);
 
 /* Pulls the moby toward the hero while it shrinks. Returns 1 when the hero is gone or can no longer be followed (PAL: 50 Hz timings). */
@@ -33,7 +33,7 @@ int object_pull_toward_hero_pal(u8 *moby) {
     if (moby[0x43] != g_pull_anim_index)
         anim_start_blended_pal(moby, g_pull_anim_index, 0, 8);
     if (g_hero_l04_moby) {
-        heading = mat_fast_helper_a(*(float *)(moby + 0x10) - *(float *)(g_hero_l04_moby + 0x10),
+        heading = fast_arc_tan(*(float *)(moby + 0x10) - *(float *)(g_hero_l04_moby + 0x10),
                                *(float *)(moby + 0x14) - *(float *)(g_hero_l04_moby + 0x14));
         angle = FastAddRotations(*(float *)(moby + 0xF8),
             fast_subtract_rotations(heading, *(float *)(moby + 0xF8)) * 0.1f);
@@ -50,8 +50,8 @@ int object_pull_toward_hero_pal(u8 *moby) {
             fraction = step / length;
             FastVecScale(delta, delta, fraction);
             FastVecAdd(moby + 0x10, moby + 0x10, delta);
-            delta[0] = math_fast_sin_or_cos_a(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_pull_side_speed;
-            delta[1] = math_fast_sin_or_cos_b(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_pull_side_speed;
+            delta[0] = FastCos(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_pull_side_speed;
+            delta[1] = FastSin(FastAddRotations(heading, 1.5707964897155762f)) * 0.020000001f * g_pull_side_speed;
             delta[2] = 0.0f;
             FastVecAdd(moby + 0x10, moby + 0x10, delta);
         }

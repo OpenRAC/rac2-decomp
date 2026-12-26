@@ -9,7 +9,7 @@ extern u8 g_spark_piece_params_b[8] __attribute__((sda));
 extern u8 g_spark_piece_params_c[8] __attribute__((sda));
 extern void *part_spawn_object_following_effect(void *,void *,s32,s32,s32,s32,s32,s32,f32,f32);
 extern void moby_set_state(void *,s32,s32);
-extern void *part_find_owned_effect_slot(void *,s32,s32);
+extern void *moby_get_hit(void *,s32,s32);
 extern void part_explode_object_into_pieces_pal(void *,void *,void *,void *,s32,s32,s32,s32,s32,s32,s32);
 extern void part_spawn_scaled_bolts_pal(void *,s32,f32);
 extern void moby_compute_local_point(void *,void *,f32,f32,f32);
@@ -17,7 +17,7 @@ extern char *SpawnExplosion_pal(void *,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s
 extern void SpawnExplosionEffects_pal(void *,void *,void *,f32,f32,s32,s32,s32,f32,f32,f32,f32,s32,f32,s32,s32,s32,s32,s32);
 extern void matrix_mul_vec3(void *,void *,void *);
 extern void part_spawn_glow_fade_effects_pal(void *,void *,f32,s32,s32,void *,f32,u32,s32,f32,f32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Spark burst object: shows sparkle effects, then on a hit explodes into pieces, bolts and sparks (PAL copy). */
 void spark_l01_burst_update_pal(void *arg) {
@@ -36,7 +36,7 @@ void spark_l01_burst_update_pal(void *arg) {
         moby_set_state(moby,1,-1);
         break;
     case 1:
-        if(part_find_owned_effect_slot(moby,0x4010000,0) && !*(s32 *)vars) moby_set_state(moby,2,-1);
+        if(moby_get_hit(moby,0x4010000,0) && !*(s32 *)vars) moby_set_state(moby,2,-1);
         moby[0xA8]=255;
         break;
     case 2:
@@ -56,7 +56,7 @@ void spark_l01_burst_update_pal(void *arg) {
         if(g_spark_burst_flag_bit>=0) {
             *(u16 *)(moby+0x7C)=(1<<g_spark_burst_flag_bit)|0x8000;
             moby_set_state(moby,3,-1);
-        } else moby_mark_spawned(moby);
+        } else DeleteMoby(moby);
         break;
     }
 }

@@ -13,11 +13,11 @@ extern unsigned int g_beam_l30_quad_color;
 extern float g_beam_l30_spin_degrees;
 extern int math_is_value_within_step_pal(void *, float);
 extern void moby_transform_joint_point(void *, int, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern char *museum_projectile_spawn_pal(void *, void *, void *, int, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern char g_str_museum_tweak_label_a[];
 extern char g_str_museum_tweak_label_b[];
 extern char g_str_museum_tweak_label_c[];
@@ -169,13 +169,13 @@ void museum_beam_tweak_update_pal(char *obj) {
     }
     if (math_is_value_within_step_pal(obj,1.0f)) {
         moby_transform_joint_point(obj,0,matrix);
-        velocity[0] = math_fast_sin_or_cos_a(*(float *)(obj+0xf8));
-        velocity[1] = math_fast_sin_or_cos_b(*(float *)(obj+0xf8));
+        velocity[0] = FastCos(*(float *)(obj+0xf8));
+        velocity[1] = FastSin(*(float *)(obj+0xf8));
         velocity[2] = 0;
         vec_scale_to_length(velocity,velocity,0.70000005f);
         if (*(int *)vars) {
             museum_projectile_spawn_pal(obj,velocity,matrix+12,1,0.0f);
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
         } else museum_projectile_spawn_pal(obj,velocity,matrix+12,0,0.0f);
     }
 }

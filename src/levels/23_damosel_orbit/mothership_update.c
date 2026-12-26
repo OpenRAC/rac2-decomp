@@ -179,7 +179,7 @@ extern L23Moby *g_mothership_crowd_mobys[];
 extern unsigned char g_path_end_masks[0xFE0];
 extern unsigned char g_hero_state[];
 extern unsigned char g_pad_state[];
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern void func_001163A0(unsigned int);
 extern void FastVecSub(void *, void *, void *);
 extern float FastVecLength(void *);
@@ -198,7 +198,7 @@ extern void release_moby_animation_slot(void *, void *);
 extern int hero_l22_set_move_state(int, int);
 extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9(int, int);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_negate_and_forward(void *, void *, void *);
 extern void UpdateShieldHitsAndStrength(L23Moby *);
 
@@ -211,7 +211,7 @@ void mothership_update(L23Moby *moby) {
     int i, j, class_id, crowd_count, part_count, mode;
     float health;
 
-    math_fast_float_d(&g_boss_hud_timer);
+    fast_dec_word_timer(&g_boss_hud_timer);
     if (moby->mode == 0) {
         g_mothership_state_pair[1] = 0;
         g_mothership_state_pair[0] = 0;
@@ -422,7 +422,7 @@ void mothership_update(L23Moby *moby) {
             hero_l22_set_move_state(0, 1);
         }
     }
-    cam_compute_view_direction(&moby->pos, state->m410, 0);
+    gravity_get_up_direction(&moby->pos, state->m410, 0);
     vec_negate_and_forward(&moby->rot, state->m410, 0);
     if (moby->mode != 7) mothership_project_point_onto_surface(&moby->pos, state->f588);
     UpdateShieldHitsAndStrength(moby);

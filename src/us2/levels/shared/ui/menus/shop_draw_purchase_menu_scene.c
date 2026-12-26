@@ -36,7 +36,7 @@ typedef struct {
     char pad388[0x10];
     float z, w;
 } CameraState;
-extern CameraState g_scalar_transition_state;
+extern CameraState g_camera_l00_state;
 extern char g_hero_saved_vector[];
 extern Quad g_shop_quad_buffer[] __attribute__((sda));
 extern char g_scratch_vec_pair[], g_scratch_vec_secondary[];
@@ -71,7 +71,7 @@ extern void RenderFrame_us2();
 extern void SetupGifPaging();
 extern void DoGifPaging();
 extern void gfx_draw_item_with_pass();
-extern void mem_fast_helper_b();
+extern void FastMemZero16();
 extern void copy_matrix3x4();
 extern void gfx_append_draw_list_buffer_tag();
 extern void hud_update_record_handlers();
@@ -164,10 +164,10 @@ void shop_draw_purchase_menu_scene_us2(void)
                 qzero(g_hero_saved_vector + 0x220);
                 qzero(g_scratch_vec_pair);
                 qzero(g_scratch_vec_secondary);
-                g_scalar_transition_state.x = 1;
-                g_scalar_transition_state.y = 1;
-                g_scalar_transition_state.z = 1;
-                g_scalar_transition_state.w = 1;
+                g_camera_l00_state.x = 1;
+                g_camera_l00_state.y = 1;
+                g_camera_l00_state.z = 1;
+                g_camera_l00_state.w = 1;
                 gfx_build_view_matrices();
             }
             {
@@ -176,7 +176,7 @@ void shop_draw_purchase_menu_scene_us2(void)
                 menu->preview0 = base;
                 menu->models = base + 0x1000;
                 menu->text = base + 0x2400;
-                mem_fast_helper_b(base + 0x2400, 0x400);
+                FastMemZero16(base + 0x2400, 0x400);
             }
             menu->field94 = 0;
             menu->field90 = 0;

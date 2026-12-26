@@ -21,12 +21,12 @@ extern int func_001163B0(void);
 extern int math_random_int_below(int n);
 extern void FastVecScale(void *out, void *v, float scale);
 extern void vec_add_random_offset(void *v, float f);
-extern char *part_spawn_burst_pal(void *pos, void *vel, int life, int alpha, unsigned int colour, int n,
+extern char *part_spawn_cloud_pal(void *pos, void *vel, int life, int alpha, unsigned int colour, int n,
                            float a, float b, float c, float d, float e);
 extern char *part_spawn_spark_pal(void *pos, void *vel, unsigned int colour, int a, int life, int b, int c,
                            int d, int e, float f);
 extern Vec g_hero_state_block;
-extern char g_effect_definitions[];
+extern char g_part_tex_l00_by_type[];
 
 /* The alpha is chosen through an out parameter: until purge_addressof the
    variable is a memory reference, so the branch survives cse1 and jump.c only
@@ -59,7 +59,7 @@ void part_spawn_spark_trail_between_points_pal(char *moby, Vec *from_point, Vec 
     FastVecSub(&step, from, to);
     scale = IntToFloat(count);
     vec_scale_to_length(&step, &step, length / scale);
-    effect_defs = g_effect_definitions;
+    effect_defs = g_part_tex_l00_by_type;
     if (count > 0) do {
         n = FloatToInt(math_random_signed_float_range(1.0f, 3.0f));
         drift = -(math_random_float_range(0.1f, 0.2f) * 0.020000001f);
@@ -67,7 +67,7 @@ void part_spawn_spark_trail_between_points_pal(char *moby, Vec *from_point, Vec 
         life = math_random_int_range(30, 45);
         speed = -math_random_float_range(500.0f, 1000.0f);
         pickSegmentAlpha(&alpha);
-        particle = part_spawn_burst_pal(&point, &vel, (life * 5 + 2) / 6, alpha, 0x407fff, n, 42000.0f, speed, 1.0f, 0.0f, 0.0f);
+        particle = part_spawn_cloud_pal(&point, &vel, (life * 5 + 2) / 6, alpha, 0x407fff, n, 42000.0f, speed, 1.0f, 0.0f, 0.0f);
         FastVecAdd(&point, &point, &step);
         if (particle) {
             particle[2] = **(unsigned char **)(effect_defs + 92);
@@ -87,7 +87,7 @@ void part_spawn_spark_trail_between_points_pal(char *moby, Vec *from_point, Vec 
         puff = part_spawn_spark_pal(moby + 16, &extra, 0x7f407fff, 255, life, 0, -1, -1, 0, 31500.002f);
         if (puff) {
             *(float *)(puff + 44) = 0.0024f;
-            puff[2] = **(unsigned char **)(g_effect_definitions + 212);
+            puff[2] = **(unsigned char **)(g_part_tex_l00_by_type + 212);
         }
     }
 }

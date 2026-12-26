@@ -24,12 +24,12 @@ extern char g_str_trooper_debug_msg[];
 extern void STUB_printf(const char *, ...);
 extern int FastDecTimer(void *);
 extern float vec_distance_xy(void *, void *);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float FastDiffRots(float, float);
 extern float IntToFloat(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void SetDeathBits(void *, int, int);
 extern void moby_set_state(void *, int, int);
 extern int math_random_int_below(int);
@@ -126,7 +126,7 @@ void trooper_legs_update(char *moby)
             }
         }
     case 3:
-        *(float *)(pvars + 0x2EC) = mat_fast_helper_a(*(float *)(*(char **)(pvars + 0x200) + 0x10) - *(float *)(moby + 0x10),
+        *(float *)(pvars + 0x2EC) = fast_arc_tan(*(float *)(*(char **)(pvars + 0x200) + 0x10) - *(float *)(moby + 0x10),
                                                  *(float *)(*(char **)(pvars + 0x200) + 0x14) - *(float *)(moby + 0x14));
         if (*(int *)(pvars + 0x204) == 1)
             *(s16 *)(pvars + 0x2E0) = math_random_int_range(g_trooper_spawn_delay_min, g_trooper_spawn_delay_max);
@@ -142,7 +142,7 @@ void trooper_legs_update(char *moby)
         }
         break;
     case 5:
-        *(float *)(pvars + 0x2EC) = mat_fast_helper_a(*(float *)(*(char **)(pvars + 0x200) + 0x10) - *(float *)(moby + 0x10),
+        *(float *)(pvars + 0x2EC) = fast_arc_tan(*(float *)(*(char **)(pvars + 0x200) + 0x10) - *(float *)(moby + 0x10),
                                                  *(float *)(*(char **)(pvars + 0x200) + 0x14) - *(float *)(moby + 0x14));
         if (*(u8 *)(pvars + 0x302) & 2) {
             enemy_set_animation_state(moby, func_001163B0() & 1, 0, math_random_int_range(10, 20));
@@ -172,12 +172,12 @@ void trooper_legs_update(char *moby)
         }
         break;
     case 7:
-        *(float *)(pvars + 0x2EC) = mat_fast_helper_a(*(float *)(*(char **)(pvars + 0x200) + 0x10) - *(float *)(moby + 0x10),
+        *(float *)(pvars + 0x2EC) = fast_arc_tan(*(float *)(*(char **)(pvars + 0x200) + 0x10) - *(float *)(moby + 0x10),
                                                  *(float *)(*(char **)(pvars + 0x200) + 0x14) - *(float *)(moby + 0x14));
         break;
     case 8:
         *(float *)(pvars + 0x2EC) = FastAddRotations(*(float *)(pvars + 0x2EC),
-            (math_fast_sin_or_cos_b(math_wrap_angle_to_pi(IntToFloat(g_frame_l09_counter) * 0.02f)) + 2.0f) * 0.023271061f);
+            (FastSin(math_wrap_angle_to_pi(IntToFloat(g_frame_l09_counter) * 0.02f)) + 2.0f) * 0.023271061f);
         break;
     case 9: {
         int action_flags;
@@ -237,7 +237,7 @@ void trooper_legs_update(char *moby)
     case 4:
         if (*(int *)(pvars + 0x2DC) != -1) {
             char *path_point = g_path_l09_table[*(int *)(pvars + 0x2DC)] + *(s16 *)(pvars + 0x1C8) * 0x10;
-            moby_step_at_own_position_factor(moby, mat_fast_helper_a(*(float *)(path_point + 0x10) - *(float *)(moby + 0x10),
+            moby_step_at_own_position_factor(moby, fast_arc_tan(*(float *)(path_point + 0x10) - *(float *)(moby + 0x10),
                                               *(float *)(path_point + 0x14) - *(float *)(moby + 0x14)));
         }
         if (*(u8 *)(moby + 0x60) & 2) {
@@ -331,7 +331,7 @@ void trooper_legs_update(char *moby)
         }
         break;
     case 8: {
-        float target_heading = mat_fast_helper_a(*(float *)(pvars + 0x1F0) - *(float *)(moby + 0x10),
+        float target_heading = fast_arc_tan(*(float *)(pvars + 0x1F0) - *(float *)(moby + 0x10),
                                 *(float *)(pvars + 0x1F4) - *(float *)(moby + 0x14));
         moby_step_at_own_position_factor(moby, target_heading);
         if (FastDiffRots(target_heading, *(float *)(moby + 0xF8)) < 0.17453295f) {
@@ -439,7 +439,7 @@ void trooper_legs_update(char *moby)
         SetDeathBits(moby, 0, 3);
         part_spawn_small_burst(moby, 0.4f);
         PlayMobySound(3, 0, moby);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     trooper_torso_update_attachment(moby);

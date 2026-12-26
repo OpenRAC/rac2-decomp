@@ -47,8 +47,8 @@ typedef struct {
 } O_4198;
 extern G_4198 g_hero_state;
 extern s32 g_pad_pressed_flags;
-extern s32 stub_empty_29(s32), math_fast_float_d(void *);
-extern void moby_mark_spawned(void *), gfx_register_overlay_draw_callback(void *, void *);
+extern s32 stub_empty_29(s32), fast_dec_word_timer(void *);
+extern void DeleteMoby(void *), gfx_register_overlay_draw_callback(void *, void *);
 extern void draw_joint_aligned_beam_effect(void), beam_spawn_trail_particles(void *);
 
 /* Adapted from RAC1 update_beam_effect_lifecycle (OpenRAC, GPL-3.0). */
@@ -91,7 +91,7 @@ void beam_effect_update_us2(void *object) {
         break;
     case 1:
         if ((stub_empty_29(3) != 3 && stub_empty_29(3) != 8) || !g_hero_state.i1314) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else if (flag != 0) {
             moby->state = 2;
             vars->i0 = 2;
@@ -112,7 +112,7 @@ void beam_effect_update_us2(void *object) {
         vars->f2C += vars->f3C;
         vars->i8 = (&g_hero_state)->i1310;
         gfx_register_overlay_draw_callback(draw_joint_aligned_beam_effect, moby);
-        if (math_fast_float_d(vars) != 0) {
+        if (fast_dec_word_timer(vars) != 0) {
             moby->state = 3;
             vars->f20 = 0.0125f;
             vars->f24 = 0.2f;
@@ -137,7 +137,7 @@ void beam_effect_update_us2(void *object) {
         }
         break;
     case 4:
-        if (math_fast_float_d(vars) != 0) {
+        if (fast_dec_word_timer(vars) != 0) {
             moby->state = 1;
         } else {
             vars->f20 -= vars->f30;

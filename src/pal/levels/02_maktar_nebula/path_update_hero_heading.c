@@ -4,7 +4,7 @@
 extern char g_camera_l02_position;
 extern char *g_route_polygons[];
 extern float math_fabs(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void math_approach_target_with_braking(void *, float, float, float, float);
@@ -61,10 +61,10 @@ void path_update_hero_heading_pal(char *moby) {
         char *from_point = path + from_index * 16;
         char *to_point = path + to_index * 16;
 
-        path_angle = mat_fast_helper_a(*(float *)(to_point + 0x10) - *(float *)(from_point + 0x10),
+        path_angle = fast_arc_tan(*(float *)(to_point + 0x10) - *(float *)(from_point + 0x10),
                            *(float *)(to_point + 0x14) - *(float *)(from_point + 0x14));
     }
-    hero_angle = mat_fast_helper_a(hero_dir[0], hero_dir[1]);
+    hero_angle = fast_arc_tan(hero_dir[0], hero_dir[1]);
     hero_angle = FastAddRotations(hero_angle, 3.1415927f);
     path_angle = fast_subtract_rotations(path_angle, hero_angle);
     if (math_fabs(path_angle) < 0.0017453294713050127f) {

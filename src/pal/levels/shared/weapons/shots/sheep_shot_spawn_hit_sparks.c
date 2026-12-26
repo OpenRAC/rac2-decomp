@@ -51,7 +51,7 @@ void sheep_shot_spawn_hit_sparks_pal(float *pos, int unused, int mode)
 
 typedef int TI128 __attribute__((mode(TI)));
 extern void FastVecAdd(void *,void *,void *),vec_transform_or_copy(char *,char *);
-extern void part_steer_effect_direction(int,int *,int),table_clear_entry_flag(int),moby_mark_spawned(char *);
+extern void part_steer_effect_direction(int,int *,int),table_clear_entry_flag(int),DeleteMoby(char *);
 extern void ref_L00_004045E8_00(void (*)(char *),char *);
 extern void shop_trigger_current_state_effect(void *,void *),vec_add_object_direction_scaled(void *,void *,float);
 extern void shot_handle_impact(void *,void *),part_spawn_spark_trail_between_points_pal(void *,void *,void *),shot_draw_glow_sparks(char *);
@@ -94,7 +94,7 @@ void UpdateExplodingTrailProjectile_pal(char *moby)
             *(float *)(moby+20)<2.0f || *(float *)(moby+20)>1021.0f ||
             *(float *)(moby+24)<2.0f || *(float *)(moby+24)>1021.0f) {
             table_clear_entry_flag(*(int *)(ctx+48));
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;
@@ -130,7 +130,7 @@ void UpdateExplodingTrailProjectile_pal(char *moby)
         /* Fall through to the shared teardown. */
     case 3:
         table_clear_entry_flag(*(int *)(ctx+48));
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     ref_L00_004045E8_00(shot_draw_glow_sparks,moby);

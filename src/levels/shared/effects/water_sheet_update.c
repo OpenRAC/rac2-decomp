@@ -24,7 +24,7 @@ extern int IsPointInCuboid(void *, int);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern int FloatToInt(float);
-extern float IntToFloat(int), math_fast_sin_or_cos_b(float);
+extern float IntToFloat(int), FastSin(float);
 extern void water_sheet_draw(void *);
 extern void gfx_add_draw_callback_second(void (*)(void *), void *);
 extern void gfx_add_draw_callback_first(void (*)(void *), void *);
@@ -104,7 +104,7 @@ void water_sheet_update(u8 *object)
             g_water_layer_uv_offsets[i].v += 1.0f;
     }
     g_water_sheet_z = g_water_sheet_base_z +
-        math_fast_sin_or_cos_b(IntToFloat(g_frame_l09_counter % 360) *
+        FastSin(IntToFloat(g_frame_l09_counter % 360) *
                      0.017444444820284843f - 3.140000104904175f) * F32(state, 0x34);
     for (i = 0; i < 2; i++) {
         g_water_layer_uv_offsets[i].u += g_water_sheet_u_speeds[i * 2] * g_frame_delta_scale;

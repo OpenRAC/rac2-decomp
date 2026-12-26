@@ -12,7 +12,7 @@ extern int PlayMobySound(int, int,char*);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void part_spawn_explosion_with_sparks_pal(char *, void *, int,float, float);
 extern void part_spawn_masked_debris_pal(char *, int, float *,unsigned char,float, float,float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Blows the object up: plays a sound, throws pieces away from the hero and removes the object. */
 void dobbo_destroy_with_debris_pal(char *object)
@@ -32,5 +32,5 @@ void dobbo_destroy_with_debris_pal(char *object)
     impulse.f[2] = zero;
     vec_scale_to_length(&impulse, &impulse, 0.120000005f);
     part_spawn_masked_debris_pal(object, 0x1F, impulse.f, 255, 3.0f, 6.0f, 3.0f, 6.0f);
-    moby_mark_spawned(object);
+    DeleteMoby(object);
 }

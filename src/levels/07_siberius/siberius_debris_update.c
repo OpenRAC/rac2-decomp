@@ -7,12 +7,12 @@ extern float FastVecLength(void *);
 extern float math_random_float_range(float, float);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern void moby_set_state(void *, int, int);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern void moby_compute_local_point(void *, void *, float, float, float);
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern int PlayMobySound(int, int, void *);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Updates a falling Siberius debris piece (moby class 4776): it drifts down, hurts what it touches, then bursts into an effect and disappears. */
 void siberius_debris_update(unsigned char *moby)
@@ -41,7 +41,7 @@ void siberius_debris_update(unsigned char *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) && !*(int *)vars)
+        if (moby_get_hit(moby, 0x4010000, 0) && !*(int *)vars)
             moby_set_state(moby, 2, -1);
         moby[0xa8] = 255;
         break;
@@ -62,7 +62,7 @@ void siberius_debris_update(unsigned char *moby)
             ((float *)&effect)[2] = 0.050000004f;
             part_spawn_masked_debris(moby, 3, &effect, 3.0f, 6.0f, 3.0f, 6.0f, 255);
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

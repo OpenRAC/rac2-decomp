@@ -89,10 +89,10 @@ extern int req_push_queue(void *, int);
 extern int req_launch_queued(void *);
 extern int snd_start_in_slot(int, int, int);
 extern void STUB_printf(const char *, ...);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float vec_distance_xy(void *, void *);
 extern void euler_rotation_basis(char *, char *);
 extern void game_set_slowdown_factor_pal(void);
@@ -131,7 +131,7 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
         child = launch_ctx->child;
         qcopy_nc(&child->position, &initial_path->points[0]);
         child->f32 = 0x28F;
-        launch_ctx->child->rotation.f[2] = mat_fast_helper_a(initial_path->points[1].f[0] - moby->position.f[0],
+        launch_ctx->child->rotation.f[2] = fast_arc_tan(initial_path->points[1].f[0] - moby->position.f[0],
                                                   initial_path->points[1].f[1] - moby->position.f[1]);
         euler_rotation_basis(launch_ctx->child->matrix, (char *)&launch_ctx->child->rotation);
         launch_ctx->point_index = 0;
@@ -166,8 +166,8 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
             g_aranos_launch_state = 0;
         }
         angle = FastAddRotations(launch_ctx->child->rotation.f[2], 3.1415927f);
-        g_scene_vector[0] = math_fast_sin_or_cos_a(angle) * 0.6f;
-        g_scene_vector[1] = math_fast_sin_or_cos_b(angle) * 0.6f;
+        g_scene_vector[0] = FastCos(angle) * 0.6f;
+        g_scene_vector[1] = FastSin(angle) * 0.6f;
         g_scene_vector[2] = 0.0f;
         launch_ctx->child->f95 = 0xFF;
         gfx_add_draw_callback_first(gfx_draw_object_multi_pass, launch_ctx->child);
@@ -180,9 +180,9 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
             launch_ctx->child->flags |= 0x41;
             launch_ctx->child->flags &= 0xEFFF;
             launch_ctx->child->f98 = 0;
-            offset.f[0] = math_fast_sin_or_cos_a(poses[launch_ctx->pose].rotation.f[2]);
+            offset.f[0] = FastCos(poses[launch_ctx->pose].rotation.f[2]);
             offset.f[0] += offset.f[0];
-            offset.f[1] = math_fast_sin_or_cos_b(g_aranos_launch_poses[launch_ctx->pose].rotation.f[2]);
+            offset.f[1] = FastSin(g_aranos_launch_poses[launch_ctx->pose].rotation.f[2]);
             offset.f[1] += offset.f[1];
             offset.f[2] = 0;
             FastVecAdd(&offset, &offset, &g_aranos_launch_poses[launch_ctx->pose].position);
@@ -218,7 +218,7 @@ void aranos_launch_update_pal(LaunchMoby *moby) {
     if (moby->state != 4 && moby->state != 5) {
         path = g_launch_path_table[launch_ctx->path_index];
         SnapMobyListToParent(launch_ctx->child);
-        launch_ctx->child->rotation.f[2] = mat_fast_helper_a(path->points[1].f[0] - launch_ctx->child->position.f[0],
+        launch_ctx->child->rotation.f[2] = fast_arc_tan(path->points[1].f[0] - launch_ctx->child->position.f[0],
                                                   path->points[1].f[1] - launch_ctx->child->position.f[1]);
         euler_rotation_basis(launch_ctx->child->matrix, (char *)&launch_ctx->child->rotation);
     } else {

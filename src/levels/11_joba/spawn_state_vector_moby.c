@@ -133,7 +133,7 @@ void projectile_run_trail_steps(char *moby)
     joba_draw_beam_second_stage(moby, &v);
 }
 
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern void FastVecSub(void *, const void *, const void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -150,7 +150,7 @@ void part_l11_spawn_impact_burst(float *pos, int count) {
     int i;
     int sign;
     char *particle;
-    FastVecSub(direction, (float *)g_hero_l11_position, pos);
+    FastVecSub(direction, (float *)g_camera_l11_position, pos);
     vec_scale_to_length((char *)offset, (char *)direction, 0.3f);
     direction[2] = 0;
     axis[0] = 0;
@@ -178,7 +178,7 @@ void part_l11_spawn_impact_burst(float *pos, int count) {
 
 
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern float vec_distance_xy(void *, void *);
 extern char g_hero_position[];
 
@@ -234,7 +234,7 @@ void sliding_part_update(char *moby)
             stop_owned_sound(state, moby);
             *(unsigned char *)(moby + 0x20) = 3;
         } else {
-            vec_scale_to_length((char *)offset, moby + 0xE0, (math_fast_sin_or_cos_a(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
+            vec_scale_to_length((char *)offset, moby + 0xE0, (FastCos(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
             FastVecAdd(moby + 0x10, (char *)offset, state + 0x20);
         }
         break;
@@ -260,7 +260,7 @@ void sliding_part_update(char *moby)
                 *(float *)(state + 0x10) = 0;
                 qcopy(moby + 0x10, state + 0x20);
             } else {
-                vec_scale_to_length((char *)offset, moby + 0xE0, (math_fast_sin_or_cos_a(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
+                vec_scale_to_length((char *)offset, moby + 0xE0, (FastCos(*(float *)(state + 0xC)) + 1.0f) * 5.0f);
                 FastVecAdd(moby + 0x10, (char *)offset, state + 0x20);
             }
         }
@@ -874,7 +874,7 @@ extern int moby_apply_damage_to_object(char *, char *, int);
 extern int weapon_select_aim_target(char *, int, int, int, float, float);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(char *);
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 
 /* Sets up the flying drone on its first frame, then each frame handles hits and checks whether the hero is very close. */
 void drone_setup_and_hits(char *object) {
@@ -915,7 +915,7 @@ void drone_setup_and_hits(char *object) {
     *(int *)(state + 0x2D8) = weapon_select_aim_target(object, *(int *)(state + 0x2E8),
                                          0, 0, 255.0f, 255.0f);
     if (*(unsigned char *)(object + 0x31) != 0) {
-        if (fast_vec_dist(object + 0x10, g_hero_l11_position) < 48.0f) {
+        if (fast_vec_dist(object + 0x10, g_camera_l11_position) < 48.0f) {
             moby_update_ground_check(object);
             *(unsigned char *)(object + 0x6F) = 45;
         }
@@ -987,8 +987,8 @@ void drone_kill_with_effects(char *obj)
         moby_detach_manipulator(obj, state + 0x260);
 }
 
-extern float mat_fast_helper_a(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float fast_arc_tan(float, float);
+extern float FastSin(float);
 
 /* Places out at src plus dist along the heading from src to out's old position, the heading
    and the distance each jittered at random; z comes from src. */
@@ -998,13 +998,13 @@ void PlacePointWithPolarJitterFlat(float *out, TI128 *src, float distance, float
     float *v = (float *)&vec;
     float angle;
 
-    angle = mat_fast_helper_a(out[0] - v[0], out[1] - v[1]);
+    angle = fast_arc_tan(out[0] - v[0], out[1] - v[1]);
     angle_jitter *= 0.017453294f;
     angle += math_random_float_range(-angle_jitter, angle_jitter);
     distance += math_random_float_range(-dist_jitter, dist_jitter);
     qcopy(out, p);
-    out[0] += distance * math_fast_sin_or_cos_a(angle);
-    out[1] += distance * math_fast_sin_or_cos_b(angle);
+    out[0] += distance * FastCos(angle);
+    out[1] += distance * FastSin(angle);
     out[2] = v[2];
 }
 

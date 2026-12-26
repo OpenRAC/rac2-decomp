@@ -6,7 +6,7 @@ extern unsigned char ref_L03_00425108_00[];
 extern void FastVecSub(float *, void *, float *);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecAdd(float *, float *, float *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float IntToFloat(int);
 extern float math_fabs(float);
 extern int FastTweenColor(unsigned int, unsigned int, float);
@@ -40,7 +40,7 @@ void gfx_draw_glow_ring_sprites(unsigned char *moby)
             state->phase[i] = v - 255.0f;
         else if (v <= 0.0f)
             state->phase[i] = v + 255.0f;
-        if (math_fast_float_d(&state->alpha[i]))
+        if (fast_dec_word_timer(&state->alpha[i]))
             state->alpha[i] = 0xFF;
         v = math_fabs(0.5f - IntToFloat(0xFF - state->alpha[i]) * 0.0039215689f);
         color = FastTweenColor(0x50C04020, 0x10804020, v);

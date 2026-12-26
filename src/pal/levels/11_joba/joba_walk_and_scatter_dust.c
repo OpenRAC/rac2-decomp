@@ -8,7 +8,7 @@ extern float IntToFloat(int);
 extern float g_walk_dust_scale_curve[];
 extern void FastVecScale(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_step_at_own_position_factor_pal(char *, float);
 extern void moby_transform_joint_to_world(char *, int, float *);
 extern void vec_random_direction(float *, float, float);
@@ -37,7 +37,7 @@ void joba_walk_and_scatter_dust_pal(char *moby, float *target)
     frame_int = IntToFloat(index);
     FastVecScale((char *)offset, moby + 0xC0, g_walk_dust_scale_curve[index] + (g_walk_dust_scale_curve[next] - g_walk_dust_scale_curve[index]) * (frame - frame_int));
     FastVecAdd(moby + 0x10, (char *)offset, moby + 0x10);
-    moby_step_at_own_position_factor_pal(moby, mat_fast_helper_a(target[0] - *(float *)(moby + 0x10), target[1] - *(float *)(moby + 0x14)));
+    moby_step_at_own_position_factor_pal(moby, fast_arc_tan(target[0] - *(float *)(moby + 0x10), target[1] - *(float *)(moby + 0x14)));
     if (index == 5 || index == 15) {
         if (index == 5) {
             moby_transform_joint_to_world(moby, 3, origin);

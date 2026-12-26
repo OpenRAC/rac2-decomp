@@ -16,15 +16,15 @@ extern void copy_matrix_rotation(void *,void *);
 extern void mat_get_euler_angles(void *,void *);
 extern int moby_transform_point_and_rotation_by_parent(void *,int,void *,void *,void *,void *);
 extern void euler_rotation_basis(void *,void *);
-extern void *part_find_owned_effect_slot(void *,int,int);
+extern void *moby_get_hit(void *,int,int);
 extern void explosion_effect_update(void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern void part_queue_ground_shadow(void *,float);
 extern void moby_set_state(void *,int,int);
 extern void anim_start_blended(void *,int,int,int);
 extern float math_random_float_range(float,float);
 extern float vec_distance_xy(void *,void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int,int);
 extern float FastAddRotations(float,float);
@@ -62,8 +62,8 @@ void wandering_creature_update(char *object)
         euler_rotation_basis(object+0xc0,temp);
         qcopy(object+0xf0,temp);
     }
-    if (part_find_owned_effect_slot(object,0x4010000,0)) explosion_effect_update(object);
-    mat_fast_helper_a(AI_F(object,0x10)-g_hero_state.pos[0],AI_F(object,0x14)-g_hero_state.pos[1]);
+    if (moby_get_hit(object,0x4010000,0)) explosion_effect_update(object);
+    fast_arc_tan(AI_F(object,0x10)-g_hero_state.pos[0],AI_F(object,0x14)-g_hero_state.pos[1]);
     part_queue_ground_shadow(object,0.5f);
     switch (AI_B(object,0x20)) {
     case 0:
@@ -81,7 +81,7 @@ void wandering_creature_update(char *object)
             anim_start_blended(object,2,0,10);
             AI_F(object,0x48)=0.75f;
         }
-        if (math_fast_float_d(state+0x70)) {
+        if (fast_dec_word_timer(state+0x70)) {
             if (g_hero_effect_inhibit) return;
             if (!g_ground_check_inhibit) {
                 if (math_random_int_below(2)) {
@@ -99,7 +99,7 @@ void wandering_creature_update(char *object)
         break;
     case 6:
         if (AI_B(object,0x60)&2) anim_start_blended(object,3,0,10);
-        if (math_fast_float_d(state+0x70)) {
+        if (fast_dec_word_timer(state+0x70)) {
             moby_set_state(object,1,-1);
             AI_I(state,0x70)=math_random_int_range(120,600);
             anim_start_blended(object,math_random_int_below(2),0,10);
@@ -116,7 +116,7 @@ void wandering_creature_update(char *object)
             AI_F(object,0x48)=0.1f;
             anim_start_blended(object,2,0,10);
         }
-        if (math_fast_float_d(state+0x70)) {
+        if (fast_dec_word_timer(state+0x70)) {
             moby_set_state(object,1,-1);
             AI_I(state,0x70)=math_random_int_range(400,600);
         }

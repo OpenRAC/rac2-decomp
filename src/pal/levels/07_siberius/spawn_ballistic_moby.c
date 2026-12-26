@@ -7,7 +7,7 @@ extern char *CreateMoby(int id);
 extern void moby_init_child_from_parent(void *, void *);
 extern float math_random_angle(void);
 extern void euler_rotation_basis(void *, void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern float weapon_compute_shot_launch_speed(float *a, float *b, float *out, float d, float e);
 extern void matrix_from_basis_rows(void *, void *);
 extern float g_debris_l07_gravity __attribute__((sda));
@@ -61,7 +61,7 @@ char *SpawnBallisticMoby_pal(char *parent, char *owner, char *spawn_pos, char *t
         gravity = g_debris_l07_gravity * (0.00040000002f);
         vars->owner = owner;
         FastVecSub(vars->vel, target_pos, moby->pos);
-        vec_fast_normalize_helper(vars->vel, vars->vel, speed);
+        vec_set_length_xy(vars->vel, vars->vel, speed);
         vars->vel[2] = weapon_compute_shot_launch_speed(moby->pos, (float *)target_pos, 0, speed, -gravity);
         vars->vel[3] = gravity;
         vars->x34 = extra_value;
@@ -91,7 +91,7 @@ extern f32 g_beam_fade_out_rate __attribute__((sda));
 extern f32 g_beam_spin_rate __attribute__((sda));
 extern f32 ApproachValue(f32 *value, f32 target, f32 step);
 extern void moby_set_state(u8 *a, u8 b, s32 c);
-extern void moby_mark_spawned(void *a);
+extern void DeleteMoby(void *a);
 extern f32 FastAddRotations(f32 a, f32 b);
 extern void gfx_add_draw_callback_first(void *a, void *b);
 extern void beam_get_end_points(void *a, void *b, void *c);
@@ -145,7 +145,7 @@ void beam_update_pal(u8 *moby)
     case 1:
         ApproachValue((f32 *)(vars + 0x24), 0.0f, g_beam_fade_out_rate * (0.020000001f));
         if (*(f32 *)(vars + 0x24) <= 0.0f) {
-            moby_mark_spawned(beam);
+            DeleteMoby(beam);
             return;
         }
         break;

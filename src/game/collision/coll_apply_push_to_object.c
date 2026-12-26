@@ -84,9 +84,9 @@ extern void FastVecCross(float *dst, float *a, float *b);
 extern void vec_scale_to_length(float *dst, float *src, float scale);
 extern float FastVecDot(float *a, float *b);
 extern float FastVecLength(float *a);
-extern float math_fast_angle_helper(float x);
-extern float math_fast_sin_or_cos_b(float x);
-extern float math_fast_sin_or_cos_a(float x);
+extern float FastArcSin(float x);
+extern float FastSin(float x);
+extern float FastCos(float x);
 extern void FastVecScale(float *dst, float *src, float scale);
 extern void vec_rotate_by_quaternion(float *dst, float *a, float *b);
 
@@ -109,9 +109,9 @@ void mat_build_rotation_toward_vector(float *dst, float *a, float *b, int normal
         }
         dot /= len;
     }
-    angle = (1.5707964f - math_fast_angle_helper(dot)) * (scale * 0.5f);
-    FastVecScale(axis, axis, math_fast_sin_or_cos_b(angle));
-    axis[3] = math_fast_sin_or_cos_a(angle);
+    angle = (1.5707964f - FastArcSin(dot)) * (scale * 0.5f);
+    FastVecScale(axis, axis, FastSin(angle));
+    axis[3] = FastCos(angle);
     vec_rotate_by_quaternion(dst, a, axis);
 }
 

@@ -38,8 +38,8 @@ extern int AcquireEntitySlot(void *,void (*)(void),int *);
 extern char*level_get_slot_body(int,void *);
 extern char *mem_round_up_to_16(void *);
 extern AllocationOffsets *level_get_slot_header(int,void *);
-extern void mem_fast_helper_b(void *,int);
-extern int math_fast_float_d(int *),vec_fast_helper_b(float *);
+extern void FastMemZero16(void *,int);
+extern int fast_dec_word_timer(int *),fast_dec_float_timer(float *);
 extern int math_is_below_plane_within_depth(float);
 extern void start_equipped_item_animation_pal(void),initialize_moby_animation_blend(void *,void *,int,int,int,int);
 extern int weapon_spend_ammo(int,int);
@@ -74,7 +74,7 @@ void chopper_update_pal(unsigned char *object)
             { int i; for(i=0;i<25;i++) {((void **)base)[i]=cursor;cursor+=0x280;} }
             cursor=mem_round_up_to_16(cursor);
             I(ctx,4)=cursor-base;
-            mem_fast_helper_b(cursor,0x20D0);
+            FastMemZero16(cursor,0x20D0);
             cursor=mem_round_up_to_16(cursor+0x20D0);
             I(ctx,8)=cursor-base;
             { int j; for(j=24;j>=0;j--) ((int *)cursor)[j]=0; }
@@ -93,10 +93,10 @@ void chopper_update_pal(unsigned char *object)
     case 1: case 2:
         triggered=0;secondary=0;finished=0;allowed=1;
         if(g_hero_state.field1500 || g_hero_state.field2294==29) {
-            if(!math_fast_float_d(&g_hero_state.field2534)) allowed=0;
+            if(!fast_dec_word_timer(&g_hero_state.field2534)) allowed=0;
         } else g_hero_state.field2534=33;
         if(object[0x20]==1) {
-            if(vec_fast_helper_b((float *)(ctx+0xC)) && allowed &&
+            if(fast_dec_float_timer((float *)(ctx+0xC)) && allowed &&
                (g_pad_pressed_flags & g_hero_state.field1230) && g_hero_state.field1240>=19 &&
                (g_hero_state.field1500 || g_hero_state.field2294==1 || g_hero_state.field2294==29) && get_ammo(22)) {
                 { WeaponEntry *w=&g_weapon_l00_table[g_chopper_weapon_index];
@@ -118,7 +118,7 @@ void chopper_update_pal(unsigned char *object)
                 F(ctx,0xC)=1.0f/w->rate; }
                 I(ctx,0x10)=7;
             }
-        } else if(math_fast_float_d((int *)(ctx+0x10))) {finished=1;object[0x20]=1;}
+        } else if(fast_dec_word_timer((int *)(ctx+0x10))) {finished=1;object[0x20]=1;}
         if(triggered || secondary || finished) {
             weapon_spend_ammo(-1,1);PlayMobySound(2,0,object);
             result=guided_rocket_create_pal(object,object+0x10,triggered,*(void **)ctx,I(ctx,0x14),1);

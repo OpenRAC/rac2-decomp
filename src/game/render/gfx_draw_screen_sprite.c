@@ -26,8 +26,8 @@
 
 extern s32 GetEffectTextureDescriptor(s32);
 extern void AppendRotatedSpriteQuad(f32, f32, s32, s32, s32, s32, s32, f32, f32, s32, s32, f32, f32, f32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern f32 FastAddRotations(f32, f32);
 
 /* Draws a sprite on screen at the given position, as one image, a spread of copies, or a 2x2 tile set. */
@@ -58,10 +58,10 @@ void gfx_draw_screen_sprite(s8 *sprite, f32 screen_x, f32 screen_y)
         }
         break;
     case 1:
-        offsets[0][0] = math_fast_sin_or_cos_b(angle) * base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
-        offsets[0][1] = math_fast_sin_or_cos_a(angle) * base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
-        offsets[1][0] = math_fast_sin_or_cos_a(angle) * base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
-        offsets[1][1] = math_fast_sin_or_cos_b(angle) * -base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
+        offsets[0][0] = FastSin(angle) * base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
+        offsets[0][1] = FastCos(angle) * base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
+        offsets[1][0] = FastCos(angle) * base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
+        offsets[1][1] = FastSin(angle) * -base_size * (*(f32 *)((s8 *)(sprite) + (0x10)));
         ((void (*)(f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32))AppendRotatedSpriteQuad)(
             screen_x, screen_y, (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size, (*(f32 *)((s8 *)(sprite) + (0x10))) * base_size, angle,
             63, 63, texture, 0xFFFFF3, (*(s32 *)((s8 *)(sprite) + (0x14))), 0, 0, 0.0f, 0.0f);

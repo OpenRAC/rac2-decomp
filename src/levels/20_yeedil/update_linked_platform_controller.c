@@ -21,7 +21,7 @@ extern void moby_set_flag_bit(unsigned char *, int);
 extern void trooper_legs_destroy_group(s32);
 extern void moby_set_state(u8 *, s32, s32);
 extern s32 flag_set_first_pending(u8 *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void hero_load_state_by_game_mode(int);
 
@@ -92,7 +92,7 @@ void UpdateLinkedPlatformController(u8 *moby) {
     case 2:
     case 3:
         if (flag_set_first_pending(moby)) state[5] = 125;
-        if (math_fast_float_d(state + 5)) goto movement_done;
+        if (fast_dec_word_timer(state + 5)) goto movement_done;
         if (moby[0x20] == 2) *(float *)(state + 3) = 1.0f - (float)state[5] * 0.008f;
         else *(float *)(state + 3) = (float)state[5] * 0.008f;
         goto movement_callback;
@@ -169,7 +169,7 @@ movement_callback:
         }
         *(float *)(g_group_l20_member_table + state[0x1C] * 0x100 + 0x18) =
             *(float *)(state + 0x1D) + ((float)state[6] * 20.0f) / (float)state[0x1E];
-        if (math_fast_float_d(state + 6)) moby_set_state(moby, 1, -1);
+        if (fast_dec_word_timer(state + 6)) moby_set_state(moby, 1, -1);
         break;
     }
     }

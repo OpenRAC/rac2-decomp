@@ -17,16 +17,16 @@ extern u8 *g_moby_l19_array;
 extern int g_hero_l19_attached_flag NOT_SDA;
 extern void moby_set_state(void *,int,int);
 extern int coll_point_inside_region(void *,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int flag_is_third_pending_set(void *),flag_set_first_pending(void *);
 extern void moby_mark_table_entry_flagged(int);
-extern void *part_find_owned_effect_slot(void *,int,int);
+extern void *moby_get_hit(void *,int,int);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float),FastVecScale(void *,void *,float);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,float,float,float,int,int,int,int,int,int,int,int,int,float,float);
 extern void part_spawn_masked_debris(void *,int,float,float,float,float,void *,int);
 extern int PlayMobySound(int,int,void *);
-extern float math_fast_sin_or_cos_a(float),math_move_angle_toward_target(float,float,float);
+extern float FastCos(float),math_move_angle_toward_target(float,float,float);
 extern void hero_detach_from_object(int),mat_combine_and_store(void *,void *,void *,void *);
 /* Waits for a trigger or a hit, then smoothly moves and turns the object to a target spot, and removes it or leaves it there. */
 void triggered_move_to_target_update(u8 *moby)
@@ -56,7 +56,7 @@ void triggered_move_to_target_update(u8 *moby)
             qcopy_nc(moby+0x10,g_linked_object_table[I(vars,0x80)].position);
             qcopy_nc(moby+0xF0,g_linked_object_table[I(vars,0x80)].rotation);
             H(moby,0x34)|=2;
-            if (!B(vars,0x91)) { moby_mark_spawned(moby); return; }
+            if (!B(vars,0x91)) { DeleteMoby(moby); return; }
             moby_set_state(moby,3,-1);
         } else moby_set_state(moby,1,-1);
         break;
@@ -70,7 +70,7 @@ void triggered_move_to_target_update(u8 *moby)
         if (B(vars,0x93)) moby_mark_table_entry_flagged(B(moby,0xB0));
         moby_set_state(moby,2,-1);
     effects:
-        if (!B(vars,0x91) && part_find_owned_effect_slot(moby,0x40000,0)) {
+        if (!B(vars,0x91) && moby_get_hit(moby,0x40000,0)) {
             if (I(vars,0x94)!=-1) B(g_moby_l19_array+I(vars,0x94)*256,0xBC)=1;
             FastVecAdd(delta,moby+0xD0,moby+0xE0);
             vec_scale_to_length(delta,delta,1.0f/12.0f);
@@ -90,7 +90,7 @@ void triggered_move_to_target_update(u8 *moby)
         if (flag_set_first_pending(moby) && (*(s16 *)(moby+0xAA)==0xEDB /* moby class 3803 */ || *(s16 *)(moby+0xAA)==0x1146 /* moby class 4422 */)) PlayMobySound(0,0,moby);
         F(vars,0x88)+=1.0f/F(vars,0x84);
         if (F(vars,0x88)>1) F(vars,0x88)=1;
-        ease=1.0f-math_fast_sin_or_cos_a(F(vars,0x88)*3.1415927f);
+        ease=1.0f-FastCos(F(vars,0x88)*3.1415927f);
         ease*=0.5f;
         FastVecSub(delta,g_linked_object_table[I(vars,0x80)].position,vars+0x60);
         FastVecScale(delta,delta,ease);

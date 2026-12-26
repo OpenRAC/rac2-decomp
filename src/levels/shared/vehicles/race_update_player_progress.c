@@ -112,7 +112,7 @@ extern RaceObject *g_moby_l04_pool;
 extern void racer_find_zone_slot(void *);
 extern float UpdateNearestRoutePoint(void *,void *,int *,int *,int,int);
 extern void UpdateRacerRanks(void *,int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int IsPointInCuboid(void *,int);
 extern int PlayMobySound(int,int,void *);
 extern void snd_stop_voice(int);
@@ -153,7 +153,7 @@ int race_update_player_progress(RaceObject *object,RaceState *state)
         state->wrong_way_count++;
     else state->wrong_way_count=0;
     if (oldPath!=state->path) state->path_change_timer=10;
-    if (state->path_change_timer>0) math_fast_float_d(&state->path_change_timer);
+    if (state->path_change_timer>0) fast_dec_word_timer(&state->path_change_timer);
     else UpdateRacerRanks(object,0);
     {
     g_race_progress_counter++;

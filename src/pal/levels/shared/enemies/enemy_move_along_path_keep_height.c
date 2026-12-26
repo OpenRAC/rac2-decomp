@@ -6,7 +6,7 @@ extern float g_enemy_height_limit SDATA(D_L12_001B0B14);
 extern float g_robot_guard_climb_speed SDATA(D_L12_001B0A54);
 extern char g_str_debug_ground_height[];
 extern int moby_l01_turn_toward_target_pal(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void StepAngleTowardTarget(void *, float, float, int);
 extern float coll_probe_ground_height_below(float, void *, int);
 extern double __extendsfdf2(float);
@@ -28,7 +28,7 @@ void enemy_move_along_path_keep_height_pal(char *object)
     flags = moby_l01_turn_toward_target_pal(object, path + ((*(int *)(state + 0x264) << 4) + 0x10));
     if (*(u8 *)(object + 0x95) == 6) {
         char *target = *(char **)(state + 0x270);
-        float angle = mat_fast_helper_a(*(float *)(target + 0x10) - *(float *)(object + 0x10),
+        float angle = fast_arc_tan(*(float *)(target + 0x10) - *(float *)(object + 0x10),
                                    *(float *)(target + 0x14) - *(float *)(object + 0x14));
         StepAngleTowardTarget(object + 0xF8, angle, 7.2000003f, 0);
     }

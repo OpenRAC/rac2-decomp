@@ -14,7 +14,7 @@ extern void STUB_printf(const char *, ...);
 extern void moby_set_state(unsigned char *, int, int);
 extern void moby_set_byte_on_group(int, int);
 extern int IsPointInCuboid(void *, int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern PoolRecord64 *cam_alloc_override_slot(int);
 extern void cam_end_override(unsigned char *);
 extern unsigned char *moby_l01_spawn_child(unsigned char *, LaunchVector *, LaunchVector *, int, int);
@@ -61,7 +61,7 @@ void oozla_launcher_update(unsigned char *moby)
         }
         break;
     case 2:
-        if (math_fast_float_d((int *)(data + 0x28))) {
+        if (fast_dec_word_timer((int *)(data + 0x28))) {
             command = g_launcher_command_table[FIELD(0x3c)];
             switch (command) {
             case 0: HALF(0x30) = 0; HALF(0x32) = 0; break;
@@ -86,7 +86,7 @@ void oozla_launcher_update(unsigned char *moby)
         }
         if (FIELD(0x28) < FIELD(0) - 40)
             g_moby_l01_table[FIELD(8) * 256 + 0xbc] = 0;
-        if (math_fast_float_d((int *)(data + 0x2c))) moby_set_state(moby, 3, -1);
+        if (fast_dec_word_timer((int *)(data + 0x2c))) moby_set_state(moby, 3, -1);
         break;
     case 3:
         g_moby_l01_table[FIELD(4) * 256 + 0xbc] = 0;

@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -6,9 +7,9 @@ extern Particle *part_spawn_hero_relative(void *position, void *velocity, unsign
                                           int follows_hero, float size);
 extern int g_goal_score_particle_count SDATA(D_L00_001AEE68);
 extern float g_goal_score_speed_min SDATA(D_L00_001AEE70); /* units per second */
-extern unsigned int g_goal_score_particle_type SDATA(D_L00_001AEE6C); /* a colour, not a type */
+extern unsigned int g_goal_score_particle_color SDATA(D_L00_001AEE6C);
 extern float g_goal_score_speed_max;
-extern float g_goal_score_spawn_float; /* the size */
+extern float g_goal_score_particle_size;
 /* How long a spark lives, in frames. */
 extern int g_goal_score_state_min;
 extern int g_goal_score_state_max;
@@ -28,8 +29,8 @@ void part_spawn_goal_score(void *unused, void *center)
         vec_random_direction(velocity, g_goal_score_speed_min * per_frame, g_goal_score_speed_max * per_frame);
         life = (u8)math_random_int_range(g_goal_score_state_min, g_goal_score_state_max);
         spin = (u8)math_random_int_below(255);
-        part_spawn_hero_relative(position, velocity, g_goal_score_particle_type, life, spin, 0,
-                                 g_goal_score_spawn_float);
+        part_spawn_hero_relative(position, velocity, g_goal_score_particle_color, life, spin, 0,
+                                 g_goal_score_particle_size);
     }
 }
 

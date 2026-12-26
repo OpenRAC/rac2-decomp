@@ -93,7 +93,7 @@ void elevator_l20_update_pal(char *moby) {
 }
 
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void moby_set_flag_bit(char *, int);
 extern void yeedil_destroy_group_protopets_pal(char *);
 
@@ -123,7 +123,7 @@ void cycling_platform_update_pal(char *moby) {
             *(int *)(state + 0x88) = 0;
             *(int *)(state + 0x84) = *(int *)(state + 0x74);
         }
-        if (math_fast_float_d(state + 0x84) != 0) {
+        if (fast_dec_word_timer(state + 0x84) != 0) {
             moby_set_state((int)moby, 2, -1);
         }
         {
@@ -139,7 +139,7 @@ void cycling_platform_update_pal(char *moby) {
         if (flag_set_first_pending(moby) != 0) {
             *(int *)(state + 0x84) = *(int *)(state + 0x78);
         }
-        if (math_fast_float_d(state + 0x84) != 0) {
+        if (fast_dec_word_timer(state + 0x84) != 0) {
             moby_set_state((int)moby, 3, -1);
         }
         break;
@@ -148,7 +148,7 @@ void cycling_platform_update_pal(char *moby) {
             *(int *)(state + 0x88) = 0;
             *(int *)(state + 0x84) = *(int *)(state + 0x7C);
         }
-        if (math_fast_float_d(state + 0x84) != 0) {
+        if (fast_dec_word_timer(state + 0x84) != 0) {
             moby_set_state((int)moby, 4, -1);
         }
         {
@@ -164,7 +164,7 @@ void cycling_platform_update_pal(char *moby) {
         if (flag_set_first_pending(moby) != 0) {
             *(int *)(state + 0x84) = *(int *)(state + 0x80);
         }
-        if (math_fast_float_d(state + 0x84) != 0) {
+        if (fast_dec_word_timer(state + 0x84) != 0) {
             moby_set_state((int)moby, 1, -1);
         }
         break;

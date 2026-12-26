@@ -7,7 +7,7 @@ extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, in
                           int a7, float f12, float f13, int s1, int s2, int s3,
                           int s4);
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
-extern void moby_mark_spawned(char *object);
+extern void DeleteMoby(char *object);
 
 /* func_L20_00449FD0 is defined in L20_00449178-g8.c (this unit has no $gp access for it). */
 
@@ -17,7 +17,7 @@ void projectile_explode_pal(char *moby, char *hit_kind) {
         coll_sweep_from_object(*(char **)(moby + 0xB8), moby + 0x10, (int)hit_kind, 0, 1.5f,
                       4.0f, 1.0f, 1, 0);
     }
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }
 
 

@@ -2,7 +2,7 @@
 typedef int Quadword __attribute__((mode(TI)));
 typedef union { Quadword q; float f[4]; } Vector;
 extern void FastVecSub(void *, const void *, const void *);
-extern void vec_fast_normalize_helper(void *, const void *, float);
+extern void vec_set_length_xy(void *, const void *, float);
 extern float FastVecDot(const void *, const void *);
 extern float vec_distance_xy(const void *, const void *);
 
@@ -22,7 +22,7 @@ float math_closest_point_on_segment_2d(float *out, const float *point, const flo
     normal.f[2] = 0.0f;
     base.q = *(const Quadword *)start;
     base.f[2] = 0.0f;
-    vec_fast_normalize_helper(&normal, &normal, 1.0f);
+    vec_set_length_xy(&normal, &normal, 1.0f);
     distance = FastVecDot(&normal, &base);
     distance = normal.f[0] * point[0] + normal.f[1] * point[1] - distance;
     out[0] = point[0] - distance * normal.f[0];

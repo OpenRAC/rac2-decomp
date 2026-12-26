@@ -53,7 +53,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void lerp_vector(void *, void *, void *, float);
 extern f32 ApproachValue(float *, float, float);
 extern float vec_length_xy(void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, int, int);
 extern int coll_test_point(void *, int, int, float);
@@ -105,7 +105,7 @@ void UpdatePlayerRelativeCameraPosition(CameraObject *obj) {
             velocity.f[0] *= scale;
             velocity.f[1] *= scale;
         }
-        math_fast_float_d(&g_cam_boost_timer);
+        fast_dec_word_timer(&g_cam_boost_timer);
     }
     FastVecAdd(&obj->position, &g_hero_state.position, &velocity);
     if (CollLine(&old, &obj->position, 4, 0, 0)) {

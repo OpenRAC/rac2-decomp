@@ -6,22 +6,22 @@ extern void euler_to_matrix(void *,void *);
 extern void transform_vector(void *,void *,void *);
 extern void matrix_mul_vec3(void *,void *,void *);
 extern void vec_clear_128(void *);
-extern int moby_decrement_top_byte(void *, int);
+extern int color_decrease_alpha(void *, int);
 void part_kill(void *);
 int FastDecTimer(short *);
 extern float IntToFloat(int v);
 extern void FastVecAdd(char *, char *, char *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecScale(void *, void *, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(char *, char *, char *);
 extern void FastVecAdd(char *, char *, char *);
 extern float IntToFloat(int v);
-extern float math_fast_sin_or_cos_b(float);
-extern int moby_decrement_top_byte(void *, int);
+extern float FastSin(float);
+extern int color_decrease_alpha(void *, int);
 
 /* func_002C3F88 uses the quadword-copy profile in 002C3F88-qcopy.c. */
 
@@ -30,7 +30,7 @@ extern int moby_decrement_top_byte(void *, int);
 void part_update_attached_spark_emitter_pal(char *p) {
  char *q=p+32; float v[4], w[4], rot[4], mat[16]; char *child;
  if(*(short *)(q+28)==0) {
-  if(moby_decrement_top_byte(p+4,*(short *)(q+26))) {part_kill(p);return;}
+  if(color_decrease_alpha(p+4,*(short *)(q+26))) {part_kill(p);return;}
   if(*(char **)(q+12)) {
    v[0]=*(float *)(p+32);v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
    FastVecScale(v,v,IntToFloat(*(short *)(q+24)));
@@ -38,7 +38,7 @@ void part_update_attached_spark_emitter_pal(char *p) {
   }
   return;
  }
- if(FastDecTimer((short *)(p+10)) || (*(short *)(p+10)<8 && moby_decrement_top_byte(p+4,16))) {part_kill(p);return;}
+ if(FastDecTimer((short *)(p+10)) || (*(short *)(p+10)<8 && color_decrease_alpha(p+4,16))) {part_kill(p);return;}
  if(*(short *)(q+28)==1)part_spawn_owned_spark(0,p+16,0,0,8,0,*(signed char *)(p+7),0);
  else {
   v[0]=*(float *)(q);v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
@@ -47,11 +47,11 @@ void part_update_attached_spark_emitter_pal(char *p) {
  }
  if(*(short *)(q+28)==1) {
   qcopy(p+16,*(char **)(q+12)+16);
-  v[0]=math_fast_sin_or_cos_a(*(float *)(q+16))*2.25f;
-  v[1]=math_fast_sin_or_cos_b(*(float *)(q+16))*2.25f;
+  v[0]=FastCos(*(float *)(q+16))*2.25f;
+  v[1]=FastSin(*(float *)(q+16))*2.25f;
   v[2]=v[0]; v[0]=0;
-  w[0]=math_fast_sin_or_cos_a(*(float *)(q+20))*0.28f;
-  w[1]=math_fast_sin_or_cos_b(*(float *)(q+20))*0.28f;
+  w[0]=FastCos(*(float *)(q+20))*0.28f;
+  w[1]=FastSin(*(float *)(q+20))*0.28f;
   w[2]=w[0]; w[0]=0;
   vec_clear_128(rot);rot[1]=*(float *)(q+16);
   euler_to_matrix(mat,rot);transform_vector(w,w,mat);

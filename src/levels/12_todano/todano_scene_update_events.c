@@ -64,7 +64,7 @@ extern void lerp_vector(void *, void *, void *, float);
 extern float math_random_float_range(float, float);
 extern int math_random_int_range(int, int);
 extern char *part_spawn_scaling(void *, void *, unsigned int, int, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -135,7 +135,7 @@ void todano_scene_update_events(void)
         for (obj = g_moby_list_start[0]; obj < g_moby_list_end_alt[0]; obj += 0x100) {
             int cls = *(short *)(obj + 0xAA);
             if (cls == 0x11EB || cls == MOBY_CLASS_NANOTECH_CRATE || cls == 0x326) {
-                moby_mark_spawned(obj);
+                DeleteMoby(obj);
             }
         }
         break;

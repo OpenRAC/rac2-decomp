@@ -30,8 +30,8 @@ typedef struct { char pad00[0x54]; float rate; char pad58[0xE0 - 0x58]; } AimEnt
 extern AimEntry g_weapon_l00_table[];
 extern s32 hero_l00_set_move_state_pal(int a0, int a1);
 extern void anim_start_blended_with_flags(void *, int, int, int, int);
-extern int math_fast_float_d(int *);
-extern int vec_fast_helper_b(float *);
+extern int fast_dec_word_timer(int *);
+extern int fast_dec_float_timer(float *);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
 extern int get_ammo(int);
@@ -81,15 +81,15 @@ void bouncer_l06_update_pal(unsigned char *object) {
     }
     allowed = 1;
     if (g_hero_state.level == 29) {
-        if (!math_fast_float_d(&g_hero_state.cooldown)) allowed = 0;
+        if (!fast_dec_word_timer(&g_hero_state.cooldown)) allowed = 0;
     }
     else g_hero_state.cooldown = 33;
     CalculateAimedLaunchVelocity(1.6f, 10.0f, 0.3f, 0.00584f, aim, origin, target, 0);
     *(int *)(vars + 0x24) = coll_trace_projectile_to_impact_pal(0.00584f, origin, aim, vars, vars + 0x10, object, 0, 0);
     was_running = *(float *)(vars + 0x20) > 0.0f;
-    vec_fast_helper_b((float *)(vars + 0x20));
+    fast_dec_float_timer((float *)(vars + 0x20));
     if (was_running && *(float *)(vars + 0x20) <= 0.0f && get_ammo(-1)) PlayMobySound(3, 0, object);
-    if (*(int *)(vars + 0x2C) != 0 && math_fast_float_d((int *)(vars + 0x2C))) cancel_hero_item_animation_pal();
+    if (*(int *)(vars + 0x2C) != 0 && fast_dec_word_timer((int *)(vars + 0x2C))) cancel_hero_item_animation_pal();
     if ((g_pad_state.pressed & g_hero_state.buttons) && !get_ammo(-1)) {
         PlayMobySound(1, 0, object);
         g_bouncer_timer = 17;

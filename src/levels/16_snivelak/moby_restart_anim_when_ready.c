@@ -15,7 +15,7 @@ typedef struct {
     s32 i280;
 } HeroStateView;
 
-extern HeroStateView g_snivelak_hero_state;
+extern HeroStateView g_camera_l16_state;
 
 extern void anim_start_blended(void *, s32, s32, s32);
 
@@ -58,7 +58,7 @@ void moby_restart_anim_when_ready(u8 *object) {
 
 extern void moby_set_state(char *, s32, s32);
 
-extern void *part_find_owned_effect_slot(char *, s32, s32);
+extern void *moby_get_hit(char *, s32, s32);
 
 extern void part_spawn_random_bursts_outside_box(char *);
 
@@ -66,7 +66,7 @@ extern void EmitParticlesOutsideCentralBox(char *);
 
 extern int PlayMobySound(s32, s32, char *);
 
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 /* Tears the resident down (state 0) or starts it once the readiness test passes
    (state 1), chosen by the record's own state byte. */
@@ -81,11 +81,11 @@ void spawner_l16_update(char *object) {
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(self, 0x80000, 0) != 0) {
+        if (moby_get_hit(self, 0x80000, 0) != 0) {
             part_spawn_random_bursts_outside_box(self);
             EmitParticlesOutsideCentralBox(self);
             PlayMobySound(0, 0, self);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
         }
         break;
     }

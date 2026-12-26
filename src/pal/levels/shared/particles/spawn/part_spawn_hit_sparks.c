@@ -13,7 +13,7 @@ extern Save g_item_slot_to_record;
 extern int g_hero_locked_flag MACRO_ADDR;
 extern float g_hit_l00_sparks_size_min __attribute__((sda)), g_hit_l00_sparks_size_max __attribute__((sda));
 extern float g_hit_l00_sparks_speed_min __attribute__((sda)), g_hit_l00_sparks_speed_max __attribute__((sda));
-extern float g_hit_l00_sparks_velocity_z_min __attribute__((sda)), g_hit_l00_sparks_velocity_z_max __attribute__((sda)), g_hit_l00_sparks_ground_param __attribute__((sda));
+extern float g_hit_l00_sparks_velocity_z_min __attribute__((sda)), g_hit_l00_sparks_velocity_z_max __attribute__((sda)), g_hit_l00_sparks_gravity __attribute__((sda));
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float FastVecDot(void *, void *);
@@ -70,10 +70,10 @@ void part_l00_spawn_hit_sparks_pal(float *origin, int count, int mode)
             color = mode ? 0x802080 : 0x802020;
         else
             color = 0x202080;
-        particle = part_spawn_ground_effect(origin, 50, color | 0x7F000000, size * 0.1f, size, 0, direction, velocity, 1, g_hit_l00_sparks_ground_param * 1.44f);
+        particle = part_spawn_ground_effect(origin, 50, color | 0x7F000000, size * 0.1f, size, 0, direction, velocity, 1, g_hit_l00_sparks_gravity * 1.44f);
         if (particle)
             particle[9] = FloatToInt(4.0f) + 112;
-        particle = part_spawn_ground_effect(origin, 50, 0x7F7F7F7F, size * 0.07f, size * 0.7f, 1, -direction, velocity, 1, g_hit_l00_sparks_ground_param * 1.44f);
+        particle = part_spawn_ground_effect(origin, 50, 0x7F7F7F7F, size * 0.07f, size * 0.7f, 1, -direction, velocity, 1, g_hit_l00_sparks_gravity * 1.44f);
         if (particle)
             particle[9] = FloatToInt(4.0f) + 112;
     } while (--count);

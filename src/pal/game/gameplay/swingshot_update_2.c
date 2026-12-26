@@ -5,10 +5,10 @@ extern char g_camera_eye_state[];
 extern int math_random_int_below(int);
 extern float g_sparkle_time_min __attribute__((sda));
 extern float g_sparkle_time_max __attribute__((sda));
-extern unsigned char g_sparkle_kind __attribute__((sda));
-extern void *g_sparkle_effect_default __attribute__((sda));
+extern unsigned char g_sparkle_life __attribute__((sda));
+extern void *g_sparkle_default_color __attribute__((sda));
 extern void *g_sparkle_effect_third __attribute__((sda));
-extern void *g_sparkle_effect_alt __attribute__((sda));
+extern void *g_sparkle_other_color __attribute__((sda));
 extern float g_sparkle_scale __attribute__((sda));
 extern float g_sparkle_scale_third __attribute__((sda));
 extern char g_hero_state_block[];
@@ -39,12 +39,12 @@ void part_spawn_sparkles_pal(unsigned char *object)
                                g_sparkle_time_max * 0.020000001f));
     math_apply_axis_rotation_to_quat(third, second, first, math_random_angle());
 
-    effect = state[0x57] != 0 ? g_sparkle_effect_alt : g_sparkle_effect_default;
-    kind = g_sparkle_kind;
+    effect = state[0x57] != 0 ? g_sparkle_other_color : g_sparkle_default_color;
+    kind = g_sparkle_life;
     random_seed = (unsigned char)math_random_int_below(255);
     part_spawn_hero_relative(object + 0x10, third, effect, kind, random_seed, 1, g_sparkle_scale);
 
-    kind = g_sparkle_kind;
+    kind = g_sparkle_life;
     random_seed = (unsigned char)math_random_int_below(255);
     part_spawn_hero_relative(object + 0x10, third, g_sparkle_effect_third, kind, random_seed, 1, g_sparkle_scale_third);
 }

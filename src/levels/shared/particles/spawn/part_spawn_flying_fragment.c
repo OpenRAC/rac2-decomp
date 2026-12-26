@@ -1,5 +1,6 @@
 /* KEPT: built with -g (config/cflags.txt), for the nop that its line label puts before the divide. */
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 typedef int TI128 __attribute__((mode(TI)));
@@ -68,8 +69,8 @@ Moby *part_spawn_flying_fragment(Moby *source, int oclass, TI128 *position, void
         if (FastVecLength(velocity) == 0.0f) {
             angle = math_random_angle();
             speed = math_random_float_range(2.0f, 4.0f) * (1.0f / 60.0f);
-            value.f[0] = math_fast_sin_or_cos_a(angle) * speed;
-            value.f[1] = math_fast_sin_or_cos_b(angle) * speed;
+            value.f[0] = FastCos(angle) * speed;
+            value.f[1] = FastSin(angle) * speed;
             value.f[2] = 0.0f;
             value.f[2] = math_random_float_range(5.0f, 8.0f) * (1.0f / 60.0f);
             qcopy(vars->velocity, &value);

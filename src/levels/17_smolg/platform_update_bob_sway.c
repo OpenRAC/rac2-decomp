@@ -22,7 +22,7 @@ extern void moby_scale_owner_words_by_angles(char *, char *, char *, float, floa
 
 extern void FastVecSub(float *, float *, float *);
 
-extern void mat_fast_helper_c(float *, float *);
+extern void invert_rotation_matrix(float *, float *);
 
 extern void matrix_mul_vec3(float *, float *, float *);
 
@@ -58,7 +58,7 @@ int platform_is_player_inside_footprint(char *moby)
     float matrix[12];
 
     FastVecSub(local_point, g_hero_position, moby + 0x10);
-    mat_fast_helper_c(matrix, moby + 0xC0);
+    invert_rotation_matrix(matrix, moby + 0xC0);
     matrix_mul_vec3(local_point, local_point, matrix);
     if (!(math_fabs(local_point[0]) <= g_platform_footprint_half_size))
         return 0;

@@ -27,7 +27,7 @@ extern int g_hero_effect_manipulator_ids[4] SDATA(D_L00_001A7F20);
 extern float g_hero_effect_blend_table[22];
 extern float ApproachValue(float *, float, float);
 extern float IntToFloat(int);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 extern int FastDecTimer(short *);
 extern int math_random_int_range(int, int);
@@ -67,7 +67,7 @@ void UpdateHeroGlowAndExtraManipulators(void) {
     normalized = (float)(g_frame_l00_counter % period) / normalized;
     normalized = normalized + normalized;
     normalized = normalized * 3.1415927f;
-    wave = math_fast_sin_or_cos_b(normalized + -3.1415927f);
+    wave = FastSin(normalized + -3.1415927f);
     amplitude = wave * 24.0f;
     blue_offset = FloatToInt(amplitude) + 12;
     blue += blue_offset;

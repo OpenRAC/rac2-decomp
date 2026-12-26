@@ -68,7 +68,7 @@ extern s32 CountActiveLinkedListObjects(void *);
 extern char *GetLocalizedString(s32);
 extern s32 sprintf(char *, char *, ...);
 extern void text_draw_medium(s32, s32, u64, char *, s32);
-extern s32 math_fast_float_d(s32 *);
+extern s32 fast_dec_word_timer(s32 *);
 extern void math_split_time_into_parts(s32, s32 *, s32 *, s32 *);
 extern void *table_find_by_id(void *, s32);
 extern f32 IntToFloat(s32);
@@ -232,7 +232,7 @@ s32 DrawGornStageHud(void) {
         fill = g_gorn_challenge_vars.health * 0.01f;
         if (fill > 0.3f) {
             data->blinkOn = 1;
-        } else if (math_fast_float_d(&data->blinkTimer)) {
+        } else if (fast_dec_word_timer(&data->blinkTimer)) {
             data->blinkTimer = 5;
             data->blinkOn ^= 1;
         }

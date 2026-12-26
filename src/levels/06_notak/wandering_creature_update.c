@@ -15,13 +15,13 @@ extern int moby_dispatch_action_by_kind(char *, char *);
 extern void moby_l06_explode_and_remove(char *);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(char *, char *, char *);
 extern int actor_set_glow_effect(char *, char *, int);
 extern int moby_count_group_side_from_object(char *, int, int);
 extern void actor_aim_head_at_hero(char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int moby_start_effect_from_entry(char *, float);
 extern int math_is_value_within_step(char *, float);
 extern int coll_test_hit_at_bone(char *, int, int, int, int, int, float, float, float);
@@ -115,8 +115,8 @@ void wandering_l06_creature_update(char *obj)
             if (B(obj,0x43) != 6) anim_start_blended(obj,6,0,20);
             angle = math_random_angle();
             speed = math_random_float_range(2.0f,5.0f);
-            F(vars,0x2F0) = math_fast_sin_or_cos_a(angle)*speed;
-            F(vars,0x2F4) = math_fast_sin_or_cos_b(angle)*speed;
+            F(vars,0x2F0) = FastCos(angle)*speed;
+            F(vars,0x2F4) = FastSin(angle)*speed;
             F(vars,0x2F8) = 0;
             FastVecAdd(vars+0x2F0,vars+0x2F0,vars+0x2E0);
         }
@@ -147,7 +147,7 @@ void wandering_l06_creature_update(char *obj)
         break;
     case 7:
         if (flag_set_first_pending(obj)) {
-            F(vars,0x320) = mat_fast_helper_a(F(vars,0x1F0)-F(obj,0x10),F(vars,0x1F4)-F(obj,0x14));
+            F(vars,0x320) = fast_arc_tan(F(vars,0x1F0)-F(obj,0x10),F(vars,0x1F4)-F(obj,0x14));
             if (B(obj,0x43)!=8) anim_start_blended(obj,8,3,6);
         }
         moby_start_effect_from_entry(obj,F(vars,0x320));

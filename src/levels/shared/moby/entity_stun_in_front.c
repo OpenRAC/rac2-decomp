@@ -194,7 +194,7 @@ extern f32 g_moby_hit_radius_scale __attribute__((sda));
 
 extern f32 FastAddRotations(f32, f32);
 
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 
 /* Ages one entity: scales the rate the owner record holds by the shared $gp factor, drops
    the entity's own 1/240 timer, blends two matrix columns and then the three angles, and
@@ -212,7 +212,7 @@ void entity_age_and_blend(u8 *obj) {
     *(f32 *)(obj + 0xF8) = FastAddRotations(*(f32 *)(obj + 0xF8), *(f32 *)(vars + 0x18));
     obj[0xBC] = obj[0xBC] - 1;
     if (obj[0xBC] == 0)
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
 }
 
 /* One sixteen-byte entry per path step: the step's type and the two nodes chosen for it. */

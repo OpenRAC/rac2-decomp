@@ -26,7 +26,7 @@ extern char *g_mothership_boss_moby __attribute__((sda));
 
 extern char g_hero_l23_state_block[];
 
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 
 extern int FastDecTimer(char *);
 
@@ -48,9 +48,9 @@ extern float FastAddRotations(float, float);
 
 extern float math_random_float_range(float, float);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern char *cam_moby_create(char *, int, int, int, char *, char *, float *, float, float, int);
 
@@ -67,7 +67,7 @@ void enemy_handle_hit_sparks(char *moby) {
     int i;
     float velocity[3];
 
-    hit = part_find_owned_effect_slot(moby, 0x30000, 1);
+    hit = moby_get_hit(moby, 0x30000, 1);
     *(unsigned char *)(moby + 0xA8) = 0xFF;
     FastDecTimer(vars + 0x26);
     if (hit != 0) {
@@ -113,8 +113,8 @@ void enemy_handle_hit_sparks(char *moby) {
                     angle = FastAddRotations(math_random_signed_float_range(spread, 120.0f) * to_rad,
                                           *(float *)(base + 0x158));
                     speed = math_random_float_range(2.0f, 4.0f) * per_tick;
-                    velocity[0] = math_fast_sin_or_cos_a(angle) * speed;
-                    velocity[1] = math_fast_sin_or_cos_b(angle) * speed;
+                    velocity[0] = FastCos(angle) * speed;
+                    velocity[1] = FastSin(angle) * speed;
                     velocity[2] = 0.0f;
                     velocity[2] = math_random_float_range(5.0f, 8.0f) * per_tick;
                     particle = cam_moby_create(moby, 1, *(short *)(moby + 0xAA), i, moby + 0x10, moby + 0xF0,

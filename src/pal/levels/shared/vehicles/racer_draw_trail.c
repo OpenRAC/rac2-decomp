@@ -6,7 +6,7 @@ typedef int Quad __attribute__((mode(TI)));
 typedef union { Quad quad; float f[4]; } Vec73E8;
 typedef struct { Vec73E8 vertex[4]; u32 color[4]; float uv[8]; u64 primitive, texture, mode, flags; } Packet73E8;
 extern char g_default_quad[] __attribute__((sda));
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern void set_identity_matrix(void *);
 extern void part_compute_ribbon_point_offset(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -69,7 +69,7 @@ void racer_draw_trail_pal(u8 *obj)
             t = 0.0f;
         FastVecSub(&d, &pts[i + 1], &pts[i]);
         tangent.quad = d.quad;
-        FastVecSub(&d, g_tether_zero_vec, &pts[i]);
+        FastVecSub(&d, g_camera_l04_position, &pts[i]);
         eye.quad = d.quad;
         FastVecCross(&normal, &eye, &tangent);
         vec_scale_to_length(l, &normal, t);

@@ -63,15 +63,15 @@ extern SoundRecord g_sound_state[];
 extern char g_effect_color_params[] MACRO_ADDR;
 
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern float FastAddRotations(float, float);
 extern float vec_distance_xy(void *, void *);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern int FloatToInt(float);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int PlayMobySound(int, int, void *);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern float IntToFloat(int);
 extern void math_update_wrapped_angle_offset(void *, float *, float *, float, float, float);
 extern void moby_scale_owner_words_by_angles(void *, float *, float *, float, float, float);
@@ -80,7 +80,7 @@ extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, int,
                           int, int, int, float, float);
 extern void part_spawn_masked_debris(void *, int, void *, int, float, float, float, float);
 extern void part_spawn_scaled_bolts(void *, int, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Rests at a low and a high height in turn, easing each move along a cosine,
    while bobbing, swaying and spinning; plays its sound while the hero is near
@@ -123,7 +123,7 @@ void UpdateBobbingSpinningObject(Moby *moby)
 
     case 1:
         /* Resting low. */
-        if (math_fast_float_d(&vars->timer)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             vars->timer = FloatToInt(vars->riseTime * 60.0f);
             vars->state = 2;
         }
@@ -132,7 +132,7 @@ void UpdateBobbingSpinningObject(Moby *moby)
 
     case 2:
         /* Rising. */
-        if (math_fast_float_d(&vars->timer)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             moby->position[2] = vars->baseZ + vars->rise;
             vars->state = 3;
             vars->timer = math_random_int_range(FloatToInt(vars->minWait * 60.0f),
@@ -140,14 +140,14 @@ void UpdateBobbingSpinningObject(Moby *moby)
         } else {
             ratio = IntToFloat(vars->timer) / (vars->riseTime * 60.0f);
             moby->position[2] = vars->baseZ +
-                vars->rise * (math_fast_sin_or_cos_a(ratio * 3.141593f) * 0.5f) +
+                vars->rise * (FastCos(ratio * 3.141593f) * 0.5f) +
                 vars->rise * 0.5f;
         }
         break;
 
     case 3:
         /* Resting high. */
-        if (math_fast_float_d(&vars->timer)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             vars->timer = FloatToInt(vars->fallTime * 60.0f);
             vars->state = 4;
         }
@@ -156,7 +156,7 @@ void UpdateBobbingSpinningObject(Moby *moby)
 
     case 4:
         /* Falling. */
-        if (math_fast_float_d(&vars->timer)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             moby->position[2] = vars->baseZ;
             vars->state = 1;
             vars->timer = math_random_int_range(FloatToInt(vars->minWait * 60.0f),
@@ -164,7 +164,7 @@ void UpdateBobbingSpinningObject(Moby *moby)
         } else {
             ratio = IntToFloat(vars->timer) / (vars->fallTime * 60.0f);
             moby->position[2] = vars->baseZ +
-                vars->rise * (math_fast_sin_or_cos_a((1.0f - ratio) * 3.141593f) * 0.5f) +
+                vars->rise * (FastCos((1.0f - ratio) * 3.141593f) * 0.5f) +
                 vars->rise * 0.5f;
         }
         break;
@@ -192,11 +192,11 @@ void UpdateBobbingSpinningObject(Moby *moby)
         vars->sound = -1;
     }
 
-    if (part_find_owned_effect_slot(moby, 0x4010000, 0)) {
+    if (moby_get_hit(moby, 0x4010000, 0)) {
         SpawnExplosion(moby->position, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 10.0f, 20.0f);
         part_spawn_masked_debris(moby, 127, g_effect_color_params, 255, 3.0f, 6.0f, 3.0f, 6.0f);
         part_spawn_scaled_bolts(moby, 9, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     } else {
         moby->impactSlot = 255;
     }

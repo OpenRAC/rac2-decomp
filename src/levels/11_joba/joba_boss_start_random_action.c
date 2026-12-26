@@ -8,7 +8,7 @@ extern s32 g_joba_boss_action_cooldown __attribute__((sda));
 extern s32 g_player_stats;
 extern char g_music_state[];
 extern char g_hero_state[];
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern s32 math_random_int_below(s32);
 extern int arena_queue_voice_line(char *, int);
 
@@ -52,7 +52,7 @@ void joba_boss_start_random_action(char *moby, s32 count_delta, float accum_delt
         *(s32 *)(state + 0x198) = 0;
         *(s32 *)(state + 0x194) = 0;
     }
-    if (math_fast_float_d(state + 0x1B0) != 0) {
+    if (fast_dec_word_timer(state + 0x1B0) != 0) {
         *(s32 *)(state + 0x198) = 0;
         *(s32 *)(state + 0x1B0) = 300;
         *(s32 *)(state + 0x194) = 0;

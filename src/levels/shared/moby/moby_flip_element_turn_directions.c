@@ -7,7 +7,7 @@ extern void vec_random_direction(void *, float, float);
 
 typedef int TI128 __attribute__((mode(TI)));
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 struct CD758Object {
     char pad0[0x10];
@@ -29,7 +29,7 @@ extern void FastVecSub(float *, const float *, const float *);
 
 extern void vec_transform_by_object_or_given(unsigned char *, unsigned char *, unsigned char *, int);
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 extern float vec_length_xy(char *);
 
@@ -37,9 +37,9 @@ extern float math_random_float_range(float, float);
 
 extern float math_random_angle(void);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern void FastVecAdd(void *, void *, void *);
 
@@ -152,7 +152,7 @@ extern int snd_is_voice_playing_for_owner(int, int);
 
 extern void snd_stop_voice(int);
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* The packet reset, which the levels place in two copies: the one this function calls
    differs from level to level. */
@@ -203,7 +203,7 @@ typedef struct {
     float z_148;
 } L02AimVector;
 
-extern L02AimVector g_hero_effect_state;
+extern L02AimVector g_camera_l02_state;
 
 typedef int BatchA_A17_s32;
 
@@ -426,14 +426,14 @@ void turret_l02_aim_at_hero(char *moby) {
     }
     vec_transform_by_object_or_given((unsigned char *)self, (unsigned char *)&v[0],
                  (unsigned char *)&v[0], 0);
-    yaw = mat_fast_helper_a(*(float *)&v[0], *(float *)((char *)&v[0] + 4));
+    yaw = fast_arc_tan(*(float *)&v[0], *(float *)((char *)&v[0] + 4));
     if (yaw > 0.7853982448577881f)
         yaw = 0.7853982448577881f;
     else if (yaw < -0.7853982448577881f)
         yaw = -0.7853982448577881f;
     *(float *)(vars + 0x278) = yaw;
     pitch = vec_length_xy((char *)&v[0]);
-    pitch = -mat_fast_helper_a(pitch, *(float *)((char *)&v[0] + 8));
+    pitch = -fast_arc_tan(pitch, *(float *)((char *)&v[0] + 8));
     if (pitch > 0.523598849773407f)
         pitch = 0.523598849773407f;
     else if (pitch < -0.523598849773407f)
@@ -594,7 +594,7 @@ extern void moby_update_ground_check(void *);
 extern int moby_apply_damage_to_object(void *, void *, int);
 extern void chickenbot_alert_group(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 
 /* Sets up an enemy when it first appears, with its speed, size and turn limits. Then it checks hits and plays its starting animation. */
 void enemy_init(char *obj) {
@@ -614,7 +614,7 @@ void enemy_init(char *obj) {
             *(float *)(vars + 0x90) = *(float *)(obj + 0x18) - 1.0f;
         }
         if (*(int *)(vars + 0x210) == -1) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         entry = g_enemy_init_table + *(int *)(vars + 0x210) * 0x30;
@@ -670,7 +670,7 @@ void enemy_init(char *obj) {
     }
     if ((unsigned int)(*(unsigned char *)(obj + 0x95) - 3) >= 2)
         *(short *)(vars + 0x314) = weapon_select_aim_target(obj, *(int *)(vars + 0x210), 16.0f, 0.0f, 0, 0);
-    if (*(short *)(vars + 0x338)) cam_compute_view_direction(obj + 0x10, vars + 0x300, 0);
+    if (*(short *)(vars + 0x338)) gravity_get_up_direction(obj + 0x10, vars + 0x300, 0);
 }
 
 
@@ -743,13 +743,13 @@ void turret_clamp_aim_yaw_pitch(char *moby) {
 
     FastVecSub(offset, (const float *)(vars + 0x1F0), (const float *)(moby + 0x10));
     vec_transform_by_object_or_given((unsigned char *)moby, (unsigned char *)offset, (unsigned char *)offset, 0);
-    yaw = mat_fast_helper_a(offset[0], offset[1]);
+    yaw = fast_arc_tan(offset[0], offset[1]);
     *(float *)(vars + 0x2C0) = yaw;
     if (yaw > 0.7853982448577881f)
         *(float *)(vars + 0x2C0) = 0.7853982448577881f;
     else if (yaw < -0.7853982448577881f)
         *(float *)(vars + 0x2C0) = -0.7853982448577881f;
-    pitch = -mat_fast_helper_a(vec_length_xy((char *)offset), offset[2]);
+    pitch = -fast_arc_tan(vec_length_xy((char *)offset), offset[2]);
     *(float *)(vars + 0x2C8) = pitch;
     if (pitch > 0.523598849773407f)
         *(float *)(vars + 0x2C8) = 0.523598849773407f;
@@ -780,7 +780,7 @@ void moby_teleport_to_new_pose(char *moby, char *new_position, char *new_directi
     *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
     moby_set_state((u8 *)moby, 0xE, -1);
     qcopy(moby + 0x10, position_quad);
-    *(float *)(moby + 0xF8) = mat_fast_helper_a(pose[1].f[0], ((float *)direction_quad)[1]);
+    *(float *)(moby + 0xF8) = fast_arc_tan(pose[1].f[0], ((float *)direction_quad)[1]);
     coll_check_object_inside_polygon((unsigned char *)moby);
     qcopy(vars + 0x1A0, direction_quad);
     *(int *)(vars + 0x124) = 0;
@@ -849,7 +849,7 @@ void chickenbot_update_group_pulse_color(struct L02Kind330Object *owner) {
 
     phase = FastAddRotations(vars->f328, 0.20943954586982727f);
     vars->f328 = phase;
-    phase = math_fast_sin_or_cos_b(phase);
+    phase = FastSin(phase);
     vars->f32C = phase * 0.5f + 0.5f;
     owner->f78 = FastTweenColor(color_pair.a, color_pair.b, vars->f32C);
     if (vars->f330 != g_frame_l02_counter) {
@@ -997,7 +997,7 @@ void snd_emitter_update(char *moby)
         mat_get_euler_angles((float *)buf, self + 0xF0);
         moby_update_attached_transforms(self, vars + 0x30);
         moby_push_nearby_sideways(self);
-        math_fast_float_d(vars + 0xB4);
+        fast_dec_word_timer(vars + 0xB4);
         if (*(int *)(vars + 0xB4) == 0)
             moby_set_state(self, 1, -1);
         if (snd_is_voice_playing_for_owner((int)self, *(short *)(vars + 0xC0)) != 0)
@@ -1010,7 +1010,7 @@ void snd_emitter_update(char *moby)
         mat_get_euler_angles((float *)buf, self + 0xF0);
         moby_update_attached_transforms(self, vars + 0x30);
         moby_push_nearby_sideways(self);
-        math_fast_float_d(vars + 0xB4);
+        fast_dec_word_timer(vars + 0xB4);
         if (*(int *)(vars + 0xB4) != 0)
             return;
         if (*(short *)(vars + 0xC0) != -1) {
@@ -1162,10 +1162,10 @@ void gfx_draw_aimed_effect_packet(char *pos, int color_low, int alpha, char *res
     *(long long *)(pkt + 120) = r;
 
     quat[3] = 0.0f;
-    quat[2] = mat_fast_helper_a(g_hero_effect_state.x_140 - *(float *)(pos + 0),
-                            g_hero_effect_state.y_144 - *(float *)(pos + 4));
-    quat[1] = -mat_fast_helper_a(vec_distance_xy(pos, (void *)&g_hero_effect_state.x_140),
-                             g_hero_effect_state.z_148 - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l02_state.x_140 - *(float *)(pos + 0),
+                            g_camera_l02_state.y_144 - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, (void *)&g_camera_l02_state.x_140),
+                             g_camera_l02_state.z_148 - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(m, quat);

@@ -22,7 +22,7 @@ extern s32 g_dobbo_glow_colors[2];
 extern s32 FastTweenColor(s32, s32, f32);
 extern s32 g_frame_l09_counter;
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 
 /* Releases the record the sub-object holds once the resident mode word says 9, then
    rebuilds the sub-object's effect. */

@@ -99,7 +99,7 @@ extern int coll_trace_projectile_to_impact(void *a, void *b, void *c, void *d, v
 extern int weapon_get_group(int surface);
 extern void moby_get_facing_direction(void *a, void *b);
 extern float FastVecDot(void *a, void *b);
-extern int math_fast_float_d(void *timer);
+extern int fast_dec_word_timer(void *timer);
 extern int weapon_spend_ammo(int a, int b);
 extern int ForceClaimNotice(int a, int b, int c);
 extern void start_equipped_item_animation(void);
@@ -163,7 +163,7 @@ void placement_object_update(char *obj)
 
         ready = 1;
         if (*(int *)(player + 0x2294) == 29) {
-            if (!math_fast_float_d(player + 0x2534))
+            if (!fast_dec_word_timer(player + 0x2534))
                 ready = 0;
         } else {
             *(int *)(player + 0x2534) = 40;
@@ -194,7 +194,7 @@ void placement_object_update(char *obj)
         break;
     }
     case 2:
-        if (math_fast_float_d(ctx + 32)) {
+        if (fast_dec_word_timer(ctx + 32)) {
             char *spawn = spider_bot_create(pos, offset);
 
             *(char **)(spawn + 184) = obj;
@@ -204,7 +204,7 @@ void placement_object_update(char *obj)
         }
         break;
     case 3:
-        if (math_fast_float_d(ctx + 32))
+        if (fast_dec_word_timer(ctx + 32))
             obj[32] = 1;
         break;
     }

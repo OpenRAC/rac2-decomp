@@ -6,7 +6,7 @@ typedef union { BurstQuad q; float f[4]; } BurstVector;
 extern void part_reset_emitter_slot_effect_pal(char *);
 extern float fast_vec_dist(void *,void *);
 extern int snd_play_from_class_bank(int,int,void *,int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void vec_scale_to_length(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern float math_random_float_range(float,float),math_random_angle(void);
 extern int math_random_int_range(int,int),math_random_int_below(int);
@@ -17,7 +17,7 @@ extern int gfx_swap_packed_color_channels(int,int);
 extern char *part_spawn_spark_pal(void *,void *,int,int,int,int,int,int,int,float);
 extern void gfx_add_draw_callback_third(void *,void *),DrawAnimatedMeshAndGlowEffect(void);
 extern int g_effect_timers[] __attribute__((sda));
-extern char g_origin_vec[],g_unit_dir_vec[],g_emitter_group_positions[];
+extern char g_camera_l05_position[],g_unit_dir_vec[],g_emitter_group_positions[];
 extern float g_effect_scale_base __attribute__((sda));
 /* Updates the glow burst: on its first frame it starts the emitters and picks a strength from the distance to the hero, then throws sparks and streaks and queues the draw callback (PAL: 50 Hz timings). */
 void glow_burst_update_pal(char *obj)
@@ -30,13 +30,13 @@ void glow_burst_update_pal(char *obj)
  if (*(unsigned char *)(obj+0x20)==0) {
   part_reset_emitter_slot_effect_pal(obj);*(unsigned char *)(obj+0x20)=1;
   timers[*(int *)state]=4;
-  if(fast_vec_dist(obj+0x10,g_origin_vec)>200.0f) *(float *)(state+4)=4;
-  else if(fast_vec_dist(obj+0x10,g_origin_vec)>100.0f) *(float *)(state+4)=2;
-  else if(fast_vec_dist(obj+0x10,g_origin_vec)>25.0f) *(float *)(state+4)=1;
-  else if(fast_vec_dist(obj+0x10,g_origin_vec)>0.0f) *(float *)(state+4)=0.5f;
+  if(fast_vec_dist(obj+0x10,g_camera_l05_position)>200.0f) *(float *)(state+4)=4;
+  else if(fast_vec_dist(obj+0x10,g_camera_l05_position)>100.0f) *(float *)(state+4)=2;
+  else if(fast_vec_dist(obj+0x10,g_camera_l05_position)>25.0f) *(float *)(state+4)=1;
+  else if(fast_vec_dist(obj+0x10,g_camera_l05_position)>0.0f) *(float *)(state+4)=0.5f;
   snd_play_from_class_bank(10,0,obj,0xFBF);
  }
- if(!math_fast_float_d(&g_effect_timers[*(int *)state]) && !*(int *)(state+8)) {
+ if(!fast_dec_word_timer(&g_effect_timers[*(int *)state]) && !*(int *)(state+8)) {
   int i;
   void *step_ptr=&step,*pos_ptr=&pos;
   for(i=0;i<4;i++) {

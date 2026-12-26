@@ -13,12 +13,12 @@ extern int IsPointInCuboid(void *, int);
 extern void moby_set_state(void *, int, int);
 extern int subtitle_request_voice_line(int,int);
 extern int flag_set_first_pending(void *);
-extern float mat_fast_helper_a(float,float);
-extern float math_fast_sin_or_cos_b(float);
+extern float fast_arc_tan(float,float);
+extern float FastSin(float);
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int MemcardSave(int,int);
 #define I(p,o) (*(int *)((p)+(o)))
 #define F(p,o) (*(float *)((p)+(o)))
@@ -66,15 +66,15 @@ void linked_object_mover_update(u8 *moby)
         start[2] += F(vars,0x30);
         qcopy_nc(end,(u8 *)((I(vars,0x1C) << 8) + (int)g_moby_l19_array) + 0x10);
         end[2] += F(vars,0x34);
-        F(linked_vars,0x18) = mat_fast_helper_a(end[0]-start[0],end[1]-start[1]);
+        F(linked_vars,0x18) = fast_arc_tan(end[0]-start[0],end[1]-start[1]);
         FastVecSub(end,end,start);
         {
             float ratio = (float)I(vars,0x2C) / (float)I(vars,0x28);
-            float swing = math_fast_sin_or_cos_b((1.0f - ratio) * 3.1415927f + -1.5707964f);
+            float swing = FastSin((1.0f - ratio) * 3.1415927f + -1.5707964f);
             FastVecScale(end,end,swing * 0.45f + 0.45f);
         }
         FastVecAdd(linked_vars,start,end);
-        if (math_fast_float_d(vars + 0x2C)) {
+        if (fast_dec_word_timer(vars + 0x2C)) {
             MemcardSave(0,-1);
             moby_set_state(moby,1,-1);
         }

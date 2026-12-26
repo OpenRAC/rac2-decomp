@@ -36,7 +36,7 @@ extern u8 g_flag_block __attribute__((sda));
 extern u8 *g_moby_l07_array[] __attribute__((sda));
 extern s32 g_entity_group_count[] __attribute__((sda));
 extern s32 math_random_int_below(s32 n);
-extern s32 math_fast_float_d(s32 *counter);
+extern s32 fast_dec_word_timer(s32 *counter);
 extern u8 *moby_find_active_in_group(u8 *a);
 extern void anim_start_blended(u8 *a0, s32 a1, s32 a2, s32 a3);
 extern u8 g_moby_update_inhibit_flag __attribute__((sda));

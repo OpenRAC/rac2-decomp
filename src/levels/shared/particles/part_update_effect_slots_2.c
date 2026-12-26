@@ -29,7 +29,7 @@ extern LavaBeam *g_lava_gun_beam_slots __attribute__((sda));
 extern void vec_transform_or_copy(void *out, void *position);
 /* KEPT: the pointers stand between the floats, which sets up the arguments in retail's order. */
 extern float math_spring_float_to_goal(float *value, float goal, float *speed, float, float, float);
-extern int math_fast_float_d(int *timer); /* FastDecTimer for a 32-bit timer */
+extern int fast_dec_word_timer(int *timer); /* FastDecTimer for a 32-bit timer */
 
 /* Updates the ten beams: the texture scrolls, and each beam appears, stays for a second and fades out. */
 void part_l00_update_effect_slots_2(void)
@@ -64,7 +64,7 @@ void part_l00_update_effect_slots_2(void)
             if (beam->alpha == 0.0f) {
                 beam->used = 0;
             }
-        } else if (math_fast_float_d(&beam->timer)) {
+        } else if (fast_dec_word_timer(&beam->timer)) {
             beam->phase = BEAM_FADES;
         }
     }

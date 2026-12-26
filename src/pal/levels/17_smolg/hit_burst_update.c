@@ -3,10 +3,10 @@
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 extern f32 g_effect_spawner_seconds __attribute__((sda));
 extern void moby_set_state(void *, s32, s32);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 extern char *SpawnExplosion(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern s32 g_hit_burst_piece_param __attribute__((sda));
 extern s32 g_hit_burst_piece_table_c __attribute__((sda));
 extern s32 g_hit_burst_piece_table_b __attribute__((sda));
@@ -23,7 +23,7 @@ void hit_l17_burst_update_pal(s32 obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(obj, 0x4010001, 0) != 0) {
+        if (moby_get_hit(obj, 0x4010001, 0) != 0) {
             moby_set_state(obj, 2, -1);
             *(u8 *)(obj + 0xA8) = 0xFF;
         }
@@ -33,7 +33,7 @@ void hit_l17_burst_update_pal(s32 obj)
                           0xFFFF, 0, g_hit_burst_piece_param, 0, 0xFFFF, 0xFF, 0);
         SpawnExplosion(obj + 0x10, 0, 12, 10, 10, 10, 0, 0,
                       *(f32 *)(obj + 0x2C) * 10.0f, 20.0f, 1, 0, 0, 0);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         break;
     }
 }
@@ -51,8 +51,8 @@ typedef struct {
 } SoundAnchor;
 extern unsigned char g_sound_state[];
 extern char *g_moby_l17_pool;
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float math_fabs(float);
 extern char *moby_get_private_value_2(void *);
 extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
@@ -77,8 +77,8 @@ void follower_l17_update_pal(char *obj)
     }
     I(state, 0x8C) |= 4;
     H(state, 0x3E) |= 8;
-    stage[0] = math_fast_sin_or_cos_a(F(obj, 0xF8)) * (0.080000006f);
-    stage[1] = math_fast_sin_or_cos_b(F(obj, 0xF8)) * (0.080000006f);
+    stage[0] = FastCos(F(obj, 0xF8)) * (0.080000006f);
+    stage[1] = FastSin(F(obj, 0xF8)) * (0.080000006f);
     stage[2] = 0;
     mat_combine_and_store(state + 0x50, stage, obj + 0xF0, obj + 0xF0);
 
@@ -91,13 +91,13 @@ void follower_l17_update_pal(char *obj)
         target[2] = 0;
         FastVecSub(delta, target, obj + 0x10);
         *(Quad *)target = *(Quad *)delta;
-        dir[0] = math_fast_sin_or_cos_a(F(obj, 0xF8));
-        dir[1] = math_fast_sin_or_cos_b(F(obj, 0xF8));
+        dir[0] = FastCos(F(obj, 0xF8));
+        dir[1] = FastSin(F(obj, 0xF8));
         dir[2] = 0;
         F(state, 0x9C) = FastVecDot(target, dir);
     }
-    stage[0] = math_fast_sin_or_cos_a(F(obj, 0xF8)) * F(state, 0x9C);
-    stage[1] = math_fast_sin_or_cos_b(F(obj, 0xF8)) * F(state, 0x9C);
+    stage[0] = FastCos(F(obj, 0xF8)) * F(state, 0x9C);
+    stage[1] = FastSin(F(obj, 0xF8)) * F(state, 0x9C);
     stage[2] = 0;
     mat_combine_and_store(state + 0x50, stage, obj + 0xF0, obj + 0xF0);
     F(obj, 0x48) = F(state, 0x9C) * 12.499999f;

@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int IsPointInCuboid(void *, int);
 extern char g_hero_position[];
 extern unsigned char g_sound_state[];
@@ -10,7 +10,7 @@ extern void FastVecAdd(void *, void *, void *);
 typedef struct EntityEntry { char bytes[256]; } EntityEntry;
 extern EntityEntry *g_moby_l04_pool MACRO_ADDR;
 extern char *g_route_path_table[];
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_angle(void);
 extern void moby_set_state(void *, int, int);
 extern int flag_is_third_pending_set(void *);
@@ -54,7 +54,7 @@ void flying_vehicle_update_pal(char *moby)
  switch (*(unsigned char *)(moby + 0x20)) {
  case 0: {
   *(char **)(state + 0x18) = state + 0x50;
-  if (*(int *)(state + 0x190) == -1) {moby_mark_spawned(moby); return;}
+  if (*(int *)(state + 0x190) == -1) {DeleteMoby(moby); return;}
   ((State *)state)->motion.f50 = 0.05f;
   ((State *)state)->motion.f54 = 0.5f;
   ((State *)state)->motion.f58 = 100.0f;
@@ -68,7 +68,7 @@ void flying_vehicle_update_pal(char *moby)
   ((State *)state)->motion.i7c = 0;
   ((State *)state)->motion.i64 = 0;
   ((State *)state)->motion.i6c = 0;
-  *(float *)(moby + 0xF8) = mat_fast_helper_a(*(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x24) - *(float *)(moby + 0x14));
+  *(float *)(moby + 0xF8) = fast_arc_tan(*(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x24) - *(float *)(moby + 0x14));
   *(float *)(state + 0x1A8) = math_random_angle();
   *(float *)(state + 0x1AC) = math_random_angle();
   *(float *)(state + 0x1C0) = math_random_angle();
@@ -79,17 +79,17 @@ void flying_vehicle_update_pal(char *moby)
  }
  case 2:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
-  else {float heading = mat_fast_helper_a(*(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x24) - *(float *)(moby + 0x14)); moby_step_controller_pal(moby, moby + 0x10, heading);}
+  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x24) - *(float *)(moby + 0x14)); moby_step_controller_pal(moby, moby + 0x10, heading);}
   break;
  case 4:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 5, -1);}
   else if (IsPointInCuboid(g_hero_position, *(int *)(state + 0x194))) moby_set_state(moby, 5, -1);
-  else {float heading = mat_fast_helper_a(*(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x10) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x14) - *(float *)(moby + 0x14)); MobySpringTurn(moby, heading, 0.0016755164f, 0.0016755164f, 0.12566373f, state + 0x18C);}
+  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x10) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x14) - *(float *)(moby + 0x14)); MobySpringTurn(moby, heading, 0.0016755164f, 0.0016755164f, 0.12566373f, state + 0x18C);}
   break;
  case 3:
   if (flag_is_third_pending_set(entry)) {PlayMobySound(1, 0, moby); moby_set_state(moby, 6, -1);}
   else if (IsPointInCuboid(g_hero_position, *(int *)(state + 0x190))) moby_set_state(moby, 6, -1);
-  else {float heading = mat_fast_helper_a(*(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x24) - *(float *)(moby + 0x14)); MobySpringTurn(moby, heading, 0.0016755164f, 0.0016755164f, 0.12566373f, state + 0x18C);}
+  else {float heading = fast_arc_tan(*(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x20) - *(float *)(moby + 0x10), *(float *)(g_route_path_table[*(int *)(state + 0x184)] + 0x24) - *(float *)(moby + 0x14)); MobySpringTurn(moby, heading, 0.0016755164f, 0.0016755164f, 0.12566373f, state + 0x18C);}
   break;
  case 6:
   qcopy(temp, entry + 0x10);

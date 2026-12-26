@@ -1,5 +1,5 @@
 #include "structs/particle.h"
-#include "structs/particles/spinning_spark.h"
+#include "structs/particles/splash.h"
 #include "vector_math.h"
 
 extern u8 *g_part_tex_random_tinted_effect;
@@ -8,7 +8,7 @@ extern u8 *g_part_tex_random_tinted_effect;
    may be 0. size is a part of PARTICLE_SIZE_ONE. */
 Particle *part_spawn_random_tinted_effect(void *position, void *velocity, f32 *surface_z, f32 size, f32 turn_speed)
 {
-    Particle *particle = part_alloc(PARTICLE_SPINNING_SPARK);
+    Particle *particle = part_alloc(PARTICLE_SPLASH);
     f32 turn;
     u8 texture;
     SplashMotion *splash;

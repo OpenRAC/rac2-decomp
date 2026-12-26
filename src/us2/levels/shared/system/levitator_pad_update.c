@@ -4,7 +4,7 @@
 extern char g_hero_state[];
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void moby_set_state(char *, int, int);
 extern int IsPointInCuboid(void *, int);
 extern int flag_set_first_pending(char *);
@@ -57,7 +57,7 @@ void levitator_l11_pad_update_us2(char *moby)
     if (*(unsigned char *)(moby + 0x31) != 0) {
         pulse = FastAddRotations(*(float *)(vars + 4), 0.10471977f);
         *(float *)(vars + 4) = pulse;
-        glow_alpha = FloatToInt(math_fast_sin_or_cos_b(pulse) * 128.0f);
+        glow_alpha = FloatToInt(FastSin(pulse) * 128.0f);
         if (glow_alpha > 0x80)
             glow_alpha = 0x80;
         else if (glow_alpha < 0x20)

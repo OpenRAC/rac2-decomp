@@ -7,8 +7,8 @@ extern void moby_set_controller_speed_limits(void *, float, float, float, float)
 extern int math_random_int_range(int, int);
 extern void moby_set_state(void *, int, int), anim_start_blended_pal(void *, int, int, int);
 extern float FastAddRotations(float angle, float step);
-extern float math_fast_sin_or_cos_b(float angle);
-extern int math_fast_float_d(void *timer);
+extern float FastSin(float angle);
+extern int fast_dec_word_timer(void *timer);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -21,7 +21,7 @@ extern void snd_stop_voice(int);
 extern void *part_spawn_explosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, void *);
 extern int PlayMobySound(int, int, void *);
 extern void SetDeathBits_pal(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void func_002A677C(void *);
 extern int moby_turn_toward_target_and_step_pal(void *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
@@ -52,14 +52,14 @@ void flyer_update_states_pal(char *self)
        merges the two after sched1, which has to see func_0029F338 in the same block as the
        explosion's calls for it to set a3..t3 up before a0..a2. */
     if (flyer_init_check_death_pal(self)) {
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
     switch (FB(self,0x95)) {
     case 0:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,0.0096f,0.080000006f,1.0053098f,1.0053098f);
-        if (FI(data,0x258)==1 && math_fast_float_d(data+0x2A4) && FI(data,0x2AC)) {
+        if (FI(data,0x258)==1 && fast_dec_word_timer(data+0x2A4) && FI(data,0x2AC)) {
             if (FI(data,0x294)==-1) {
                 moby_set_state(self,6,2);
                 FF(self,0x18)=FF(data,0x28C);
@@ -106,7 +106,7 @@ void flyer_update_states_pal(char *self)
             part_spawn_explosion_pal(self+0x10,0,0,0,0,20,45,1,0.3f,20.0f,1,0,0,0);
             PlayMobySound(0,0,self);
             SetDeathBits_pal(self,0,3);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         if (flags&2) {
@@ -128,7 +128,7 @@ void flyer_update_states_pal(char *self)
             moby_set_state(self,2,-1);
             FF(self,0x18)=FF(data,0x28C);
         } else {
-            wobble=math_fast_sin_or_cos_b((float)FU(self,0x96)*0.14842157f)*0.02f;
+            wobble=FastSin((float)FU(self,0x96)*0.14842157f)*0.02f;
             if (FF(self,0x18)>FF(data,0x28C)) FF(self,0x18)-=wobble;
             else FF(self,0x18)+=wobble;
         }

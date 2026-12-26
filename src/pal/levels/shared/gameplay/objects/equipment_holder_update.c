@@ -23,7 +23,7 @@ extern char *CreateTransformClone(void *, float);
 extern int table_find_last_used_entry(int);
 extern int hero_get_shield_value(void);
 extern int hero_get_shield_limit(void);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern int snd_is_voice_playing_for_owner(void *, int);
 extern int PlayMobySound(int, int, void *);
 extern void wobbling_light_update(void *);
@@ -180,7 +180,7 @@ void equipment_holder_update_pal(ObjectView *obj)
     case 1:
         if (hero_get_shield_value() < hero_get_shield_limit()) state->unk_260 = mode;
         if (state->unk_260) {
-            if (math_fast_float_d((char *)&state->unk_264)) state->unk_268 = mode;
+            if (fast_dec_word_timer((char *)&state->unk_264)) state->unk_268 = mode;
         }
         if (!snd_is_voice_playing_for_owner(obj, state->unk_30)) state->unk_30 = PlayMobySound(0, 4, obj);
         wobbling_light_update(obj);

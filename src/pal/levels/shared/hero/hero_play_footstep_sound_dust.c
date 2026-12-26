@@ -23,8 +23,8 @@ extern int g_current_map_index MACRO_ADDR;
 extern int FloatToInt(float);
 extern int snd_start_from_weights(int, int, int, int, int, int);
 extern void moby_transform_joint_to_world(char *, int, char *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern float FastAddRotations(float, float);
 extern void vec_scale_to_length(void *, void *, float);
@@ -56,8 +56,8 @@ void hero_play_footstep_sound_dust_pal(int kind, int side, int play_sound, int d
     if (g_hero_state.b149D != 2) return;
 effect:
     moby_transform_joint_to_world(g_hero_state.f2290, side + 22, (char *)point);
-    point[0] += math_fast_sin_or_cos_a(g_hero_state.f98) * 0.05f;
-    point[1] += math_fast_sin_or_cos_b(g_hero_state.f98) * 0.05f;
+    point[0] += FastCos(g_hero_state.f98) * 0.05f;
+    point[1] += FastSin(g_hero_state.f98) * 0.05f;
     point[2] = coll_probe_ground_height_below(point, 0, 0.5f) + 0.057f;
     heading = g_hero_state.f98;
     if (g_hero_state.f2294 == 0 || g_hero_state.f229C == 4) {

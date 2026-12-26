@@ -5,7 +5,7 @@ extern int FloatToInt(f32);
 extern u8 *part_l17_spawn_fading(f32, s32, s32, s32);
 extern f32 g_effect_spawner_seconds __attribute__((sda));
 extern void moby_set_state(void *, s32, s32);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern s32 g_hit_burst_piece_param __attribute__((sda));
 extern s32 g_hit_burst_piece_table_c __attribute__((sda));
 extern s32 g_hit_burst_piece_table_b __attribute__((sda));
@@ -119,7 +119,7 @@ extern u8 g_moby_nibble_table[];
 extern u8 g_moby_group_flags[];
 extern u8 *g_path_l17_table[];
 extern f32 FastAddRotations(f32, f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 extern f32 math_random_angle(void);
 extern s32 flag_set_first_pending(void *);
 extern s32 IsPointInCuboid(void *, s32);
@@ -201,7 +201,7 @@ void grulch_init_state_check_hits_pal(u8 *obj)
         moby_update_ground_check(obj);
         obj[0x6F] = 22;
     }
-    hit = (u8 *)part_find_owned_effect_slot(obj, 0x230000, 0);
+    hit = (u8 *)moby_get_hit(obj, 0x230000, 0);
     if (hit && hit[0x28] == 8) {
         obj[0x20] = 9;
         obj[0xBC] = 4;

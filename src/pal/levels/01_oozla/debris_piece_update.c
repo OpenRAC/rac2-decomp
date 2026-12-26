@@ -4,12 +4,12 @@
 
 /* Small data reached through $gp: these are only one instruction at -G8. */
 /* Oozla debris update. */
-extern int math_fast_float_d(void *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(void *);
+extern void DeleteMoby(void *);
 extern int FloatToInt(float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
@@ -26,10 +26,10 @@ void debris_l01_piece_update_pal(char *moby)
     qcopy(pos, moby + 0x10);
     switch (*(unsigned char *)(moby + 0x20)) {
     case 0:
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     case 1:
-        if (math_fast_float_d(state + 0x30)) {
+        if (fast_dec_word_timer(state + 0x30)) {
             *(unsigned char *)(moby + 0x20) = 2;
             *(int *)(state + 0x30) = FloatToInt(8.666667f);
             *(unsigned short *)(moby + 0x34) |= 0x2000;
@@ -37,8 +37,8 @@ void debris_l01_piece_update_pal(char *moby)
         }
         break;
     case 2:
-        if (math_fast_float_d(state + 0x30)) {
-            moby_mark_spawned(moby);
+        if (fast_dec_word_timer(state + 0x30)) {
+            DeleteMoby(moby);
             return;
         }
         /* Fade while the removal timer runs. */
@@ -47,10 +47,10 @@ void debris_l01_piece_update_pal(char *moby)
     }
     *(float *)(state + 0x40) = FastAddRotations(*(float *)(state + 0x40), 0.04188791f);
     *(float *)(moby + 0xF8) = FastAddRotations(*(float *)(moby + 0xF8),
-                                           *(float *)(state + 0x18) * math_fast_sin_or_cos_b(*(float *)(state + 0x40)));
+                                           *(float *)(state + 0x18) * FastSin(*(float *)(state + 0x40)));
     *(float *)(moby + 0xF0) += (*(float *)(state + 0x44) - *(float *)(moby + 0xF0)) * 0.02f;
     if (*(unsigned char *)(moby + 0x20) != 2) {
-        tilt = math_fast_sin_or_cos_a(*(float *)(state + 0x40)) * 0.17453295f;
+        tilt = FastCos(*(float *)(state + 0x40)) * 0.17453295f;
         scale = g_debris_drift_scale;
         *(float *)(moby + 0xF4) = tilt;
         saved = *(float *)(state + 8);

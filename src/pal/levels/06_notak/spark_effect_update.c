@@ -4,8 +4,8 @@
 typedef unsigned int u128 __attribute__((mode(TI)));
 extern char *part_spawn_object_following_effect(void *, void *, unsigned int, int, int, int, int, float, float, int);
 extern void moby_set_state(char *, int, int);
-extern void *part_find_owned_effect_slot(char *, int, int);
-extern void moby_mark_spawned(char *);
+extern void *moby_get_hit(char *, int, int);
+extern void DeleteMoby(char *);
 extern void part_explode_object_into_pieces_pal(char *, void *, void *, void *, int, int, int, int, int, int, int);
 extern void moby_compute_local_point(char *, void *, float, float, float);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int, float, float);
@@ -36,7 +36,7 @@ void spark_l06_effect_update_pal(char *moby) {
         /* fall through */
     }
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x4010000, 0) && *(int *)vars == 0) moby_set_state(moby, 2, -1);
+        if (moby_get_hit(moby, 0x4010000, 0) && *(int *)vars == 0) moby_set_state(moby, 2, -1);
         *(unsigned char *)(moby + 0xA8) = 0xFF;
         break;
     case 2:
@@ -50,7 +50,7 @@ void spark_l06_effect_update_pal(char *moby) {
             matrix_mul_vec3(vel, vel, moby + 0xC0);
             part_spawn_glow_fade_effects_pal(moby, pos, 3, 0.2f, 1, vel, 5.0f, 0x7F40FFFF, 1.45f, 2.2f, 0);
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

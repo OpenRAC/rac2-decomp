@@ -34,7 +34,7 @@ extern void moby_init_with_callback(void *);
 extern void moby_update_ground_check(void *);
 extern float fast_vec_dist(void *, void *);
 extern int moby_apply_damage_to_object(void *, void *, int);
-extern void part_fire_burst_sound(void *);
+extern void moby_explode_into_parts(void *);
 extern void group_destroy_attached_parts(void *, void *);
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
 extern char g_tether_l14_origin_vec[];
@@ -91,7 +91,7 @@ int enemy_update_common(unsigned char *o)
         o[0x6F] = 22;
     }
     if (moby_apply_damage_to_object(o, (char *)DAMAGE(p), 0) && FLOAT_AT(p, 0x20) <= 0.0f) {
-        part_fire_burst_sound(o);
+        moby_explode_into_parts(o);
         return 1;
     }
     if (p[0x2E] == 2) {

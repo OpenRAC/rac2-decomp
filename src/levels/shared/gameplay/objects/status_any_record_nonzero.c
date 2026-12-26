@@ -116,9 +116,9 @@ void RebuildTimedLightningStripPoints(void *object) {
 
 extern int g_lightning_strip_counter __attribute__((sda));
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 extern char g_lightning_l10_strip_points[];
 
@@ -129,7 +129,7 @@ extern void DrawHrugisRibbon(void *, int, int, int, float, float, float, int, in
 void lightning_build_strip_from_records(void *moby) {
     char *vars = *(char **)((char *)moby + 0x68);
 
-    if (math_fast_float_d(vars + 0x10) == 0) {
+    if (fast_dec_word_timer(vars + 0x10) == 0) {
         DrawHrugisRibbon(g_lightning_l10_strip_points, *(int *)(vars + 0x1C), *(int *)(vars + 0x30), 8,
                           *(float *)(vars + 0x24), *(float *)(vars + 0x28),
                           *(float *)(vars + 0x20), *(int *)(vars + 0x14), *(int *)(vars + 0x18));
@@ -137,7 +137,7 @@ void lightning_build_strip_from_records(void *moby) {
         g_lightning_strip_counter = g_lightning_strip_counter - 1;
         if (g_lightning_strip_counter < 0)
             g_lightning_strip_counter = 0;
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }
 

@@ -20,7 +20,7 @@ extern int math_random_int_range(int, int);
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern int FastTweenColor(int, int, float);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float), FastAddRotations(float, float);
+extern float FastCos(float), FastSin(float), FastAddRotations(float, float);
 extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float);
 extern void FastVecScale(void *, void *, float);
 
@@ -47,8 +47,8 @@ void SpawnEffectParticleRing(char *obj)
         r = math_random_float_range(zero, 1.0f);
         color = FastTweenColor(g_glow_color_start, g_glow_effect_params[0].colors[1], r);
         r = math_random_float_range(speed.a, speed.b);
-        vel[0] = math_fast_sin_or_cos_a(angle) * r;
-        vel[1] = math_fast_sin_or_cos_b(angle) * r;
+        vel[0] = FastCos(angle) * r;
+        vel[1] = FastSin(angle) * r;
         vel[2] = zero;
         angle = FastAddRotations(angle, math_random_float_range(range.a, range.b));
         part_spawn_hero_relative(pos, vel, color, alpha & 255, math_random_int_below(255) & 255, 0, g_glow_size);

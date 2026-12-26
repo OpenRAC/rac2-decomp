@@ -7,7 +7,7 @@ extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern float IntToFloat(int);
-extern unsigned char *g_particle_color_ptr;
+extern unsigned char *g_part_tex_l08_short_lived;
 /* Spawns a short-lived particle at a position with a velocity, a random size and color, linked to an owner (PAL: 50 Hz lifetime). */
 unsigned char *part_spawn_short_lived_pal(void *position, void *velocity, int kind, void *owner)
 {
@@ -25,7 +25,7 @@ unsigned char *part_spawn_short_lived_pal(void *position, void *velocity, int ki
         particle[3] = 0x48;
         *(float *)(particle + 0xc) = math_random_float_range(8000.0f, 50000.0f);
         particle[8] = math_random_int_below(256);
-        particle[2] = *g_particle_color_ptr;
+        particle[2] = *g_part_tex_l08_short_lived;
         lifetime = (((int)(math_random_int_range(10, 30)) * 5 + 2) / 6);
         *(short *)(particle + 0xa) = lifetime;
         {

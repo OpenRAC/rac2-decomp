@@ -52,7 +52,7 @@ extern char *projectile_l09_spawn(char *, char *, char *, s32, s32, float, float
 extern void FastVecSub(char *, void *, char *);
 extern char *part_spawn_blast_effect_moby(char *, char *, char *, float);
 extern void SetDeathBits(char *, s32, s32);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 extern int g_hero_vehicle_mode;
 extern int g_level_l20_progress_stage __attribute__((nosda));
@@ -72,7 +72,7 @@ void yeedil_enemy_update(char *moby)
     state = *(char **)(moby + 0x68);
     object_life_timer_update(moby);
     if (g_hero_vehicle_mode == 2 && g_level_l20_progress_stage >= 5) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     switch (*(u8 *)(moby + 0x20)) {
@@ -106,7 +106,7 @@ void yeedil_enemy_update(char *moby)
         vec_scale_to_length(bufA, bufA, 1.0f);
         part_spawn_blast_effect_moby(moby, moby + 0x10, bufA, 0.0f);
         SetDeathBits(moby, 0, 3);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     default:
         break;
@@ -189,9 +189,9 @@ end:
    $gp. Each branch makes its own func_00283D38 call; cross-jumping
    merges the two identical call tails, which puts the 0.5f add in the
    jal delay slot as in the retail. */
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(float, int, int);
 extern float IntToFloat(int);
 extern void gfx_add_draw_callback_first(void *, void *);
@@ -207,8 +207,8 @@ extern int g_electric_orb_color_d;
 void electric_orb_update(char *moby) {
     char *state = *(char **)(moby + 0x68);
 
-    if (math_fast_float_d(state) != 0) {
-        moby_mark_spawned(moby);
+    if (fast_dec_word_timer(state) != 0) {
+        DeleteMoby(moby);
     } else {
         f32 angle = *(f32 *)(state + 0x8);
         f32 newAngle, wave;
@@ -217,12 +217,12 @@ void electric_orb_update(char *moby) {
         if (*(int *)(state + 0xC) != 0) {
             newAngle = FastAddRotations(angle, (f32)g_electric_orb_spin_rate * 0.0002908882452f);
             *(f32 *)(state + 0x8) = newAngle;
-            wave = math_fast_sin_or_cos_b(newAngle);
+            wave = FastSin(newAngle);
             blendColour = FastTweenColor(wave * 0.5f + 0.5f, g_electric_orb_color_a, g_electric_orb_color_b);
         } else {
             newAngle = FastAddRotations(angle, (f32)g_electric_orb_spin_rate * 0.0002908882452f);
             *(f32 *)(state + 0x8) = newAngle;
-            wave = math_fast_sin_or_cos_b(newAngle);
+            wave = FastSin(newAngle);
             blendColour = FastTweenColor(wave * wave * 0.5f + 0.5f, g_electric_orb_color_c, g_electric_orb_color_d);
         }
         mixedColour = FastTweenColor(0.15f, *(int *)(state + 0x10) | *(int *)(state + 0x4), blendColour);
@@ -293,7 +293,7 @@ void collectable_update(char *moby) {
         record:
             g_collected_l20_flags_2.collected[*(s16 *)(moby + 0xB2)] = *(u8 *)(moby + 0xB0) + 2;
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (nextState != -1) {

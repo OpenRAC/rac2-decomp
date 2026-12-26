@@ -8,7 +8,7 @@
    call leaves the group byte's first load unproven, and the loop test keeps retail's
    `andi $v1,$a3,0xFF`. Compiled alone, the mask folds away and the body is 4 bytes short. */
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Removes the two attached part objects of the given entries. */
 void group_destroy_attached_parts(char *object, char *entries)
@@ -19,7 +19,7 @@ void group_destroy_attached_parts(char *object, char *entries)
         count--;
         entries += 4;
         if (child != 0 && *(short *)(child + 0xAA) == 0xAA2 /* moby class 2722 */)
-            moby_mark_spawned(child);
+            DeleteMoby(child);
     } while (count >= 0);
 }
 

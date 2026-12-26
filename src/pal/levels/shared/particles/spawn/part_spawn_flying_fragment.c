@@ -5,8 +5,8 @@
 typedef int TI128 __attribute__((mode(TI)));
 typedef union { TI128 q; float f[4]; } Vec4;
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern char *CreateMoby(int kind);
 extern void euler_rotation_basis(void *, void *);
 extern float math_random_float_range(float, float);
@@ -46,8 +46,8 @@ char *part_spawn_flying_fragment_pal(char *source, int kind, TI128 *position, vo
     if (FastVecLength(velocity) == 0.0f) {
         angle = math_random_angle();
         radial = math_random_float_range(2.0f, 4.0f) * (0.020000001f);
-        temporary.f[0] = math_fast_sin_or_cos_a(angle) * radial;
-        temporary.f[1] = math_fast_sin_or_cos_b(angle) * radial;
+        temporary.f[0] = FastCos(angle) * radial;
+        temporary.f[1] = FastSin(angle) * radial;
         temporary.f[2] = 0.0f;
         temporary.f[2] = math_random_float_range(5.0f, 8.0f) * (0.020000001f);
         qcopy(state, &temporary);

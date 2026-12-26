@@ -3,7 +3,7 @@
 
 extern int g_text_pulse_counter;
 extern unsigned char g_display_mode_flag __attribute__((sda));
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern int FastTweenColor(float, int, int);
 extern char *GetLocalizedString(int);
 extern int text_draw_centered_medium(int, int, long, unsigned char *, int);
@@ -29,7 +29,7 @@ void text_draw_pulsing_us2(void)
     if (1.0f < pulse) {
         pulse = 1.0f;
     }
-    pulse = math_fast_sin_or_cos_a(pulse * 3.14159274f);
+    pulse = FastCos(pulse * 3.14159274f);
     pulse = pulse + 1.0f;
     style = FastTweenColor(pulse * 0.5f, 0x7FE0E0E0, 0x5FF0C070);
     text = GetLocalizedString(0x2DB6);

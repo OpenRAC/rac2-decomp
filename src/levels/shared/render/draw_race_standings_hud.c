@@ -32,7 +32,7 @@ extern char g_str_race_label_format[] NOT_SDA, g_str_race_rank_format[] NOT_SDA;
 extern char g_str_race_message_format_a[] NOT_SDA, g_str_race_message_format_b[] NOT_SDA;
 extern char g_str_race_message_format_c[] NOT_SDA, g_str_race_message_format_d[] NOT_SDA;
 extern char g_str_race_time_format[] NOT_SDA, g_str_race_time_format_alt[] NOT_SDA;
-extern f32 math_fast_sin_or_cos_a(f32), math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32), FastSin(f32);
 extern void UpdateViewContext(void);
 extern s32 race_get_course_win_count(s32);
 extern void *table_find_by_id(void *, s32);
@@ -129,7 +129,7 @@ tick:
         if (g_race_status_message_phase >= 4) g_race_status_message_phase = 0;
     }
     angle = 0.56217057f;
-    g_water_camera.tangent = math_fast_sin_or_cos_b(angle) / math_fast_sin_or_cos_a(angle);
+    g_water_camera.tangent = FastSin(angle) / FastCos(angle);
     UpdateViewContext();
     flag = *(s32 *)(state + 0x320);
     if (flag == 1) {
@@ -238,7 +238,7 @@ tick:
     if (*(u8 *)(object + 0x20) != 3) {
         f32 angle;
         angle = *(f32 *)(state + 0x28C) * 0.008726647f;
-        g_water_camera.tangent = math_fast_sin_or_cos_b(angle) / math_fast_sin_or_cos_a(angle);
+        g_water_camera.tangent = FastSin(angle) / FastCos(angle);
         UpdateViewContext();
     }
     VU1_addGSregister(0x47, 0x5360B);

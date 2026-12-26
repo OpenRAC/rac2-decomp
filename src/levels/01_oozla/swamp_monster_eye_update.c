@@ -11,16 +11,16 @@ extern void script_queue_keyed_request(int,int);
 extern void moby_set_state(u8 *,int,int);
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
-extern void vec_fast_divide_helper(void *,void *,float);
+extern void clamp_vector_length(void *,void *,float);
 extern void vec_scale_to_length(void *,void *,float);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float FastVecLength(void *);
 extern float MobySpringTurn(void *,void *,float,float,float,float);
 extern int point_in_path_xy(void *,void *,int);
 extern s32 math_closest_point_on_polygon_edge(void *,void *,void *,int);
 extern void moby_set_byte_on_group(int,int);
 extern void SetDeathBits(void *,int,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Steps the owner state, moving along its path and releasing expired objects.
  * Separate unit for the jump table and small-data entity-base access. */
@@ -81,9 +81,9 @@ void swamp_monster_eye_update(u8 *moby)
         {
             if (!*(int *)(state+0xBC)) qcopy(state+0x70,state+0x60);
             FastVecSub(offset,state+0x70,moby+0x10);
-            vec_fast_divide_helper(offset,offset,0.050000004f);
+            clamp_vector_length(offset,offset,0.050000004f);
             FastVecAdd(moby+0x10,moby+0x10,offset);
-            value=mat_fast_helper_a(*(float *)(state+0x80)-*(float *)(moby+0x10),*(float *)(state+0x84)-*(float *)(moby+0x14));
+            value=fast_arc_tan(*(float *)(state+0x80)-*(float *)(moby+0x10),*(float *)(state+0x84)-*(float *)(moby+0x14));
             MobySpringTurn(moby,state+0xB8,value,0.001163553f,0.1f,0.10471977f);
             if (!*(int *)(state+0xBC)) {
                 script_queue_keyed_request(*(int *)(state+0xD4),*(int *)(state+0xDC));
@@ -122,9 +122,9 @@ void swamp_monster_eye_update(u8 *moby)
         script_queue_keyed_request(*(int *)(state+0xD4),*(int *)(state+0xDC));
         if (*(int *)(state+0xB0)!=-1) moby_set_byte_on_group(*(int *)(state+0xB0),1);
         SetDeathBits(moby,0x200,3);
-        if (*(int *)(state+0xCC)!=-1) moby_mark_spawned(D_L01_001B255C_base[0]+(*(int *)(state+0xCC)<<8));
+        if (*(int *)(state+0xCC)!=-1) DeleteMoby(D_L01_001B255C_base[0]+(*(int *)(state+0xCC)<<8));
         *(int *)(state+0xCC)=-1;
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     swamp_monster_release_timers(moby);

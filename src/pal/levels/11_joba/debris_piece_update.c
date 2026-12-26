@@ -4,9 +4,9 @@
 extern void FastVecAdd(f32 *a0, f32 *a1, f32 *a2);
 extern f32 FastAddRotations(f32 a0, f32 a1);
 extern f32 math_fabs(f32 a0);
-extern s32 math_fast_float_d(void *a0);
-extern s32 vec_fast_helper_a(void *a0);
-extern void moby_mark_spawned(void *a0);
+extern s32 fast_dec_word_timer(void *a0);
+extern s32 fast_dec_byte_timer(void *a0);
+extern void DeleteMoby(void *a0);
 extern f32 g_debris_velocity_scale __attribute__((sda));
 extern s32 math_random_int_range(s32 low, s32 high);
 extern f32 math_random_float_range(f32 low, f32 high);
@@ -50,13 +50,13 @@ void debris_l11_piece_update_pal(u8 *object) {
     vel_x = math_fabs(*(f32 *)(moby + 0xF0));
     if (vel_x > 0.78539824f)
         *(s32 *)(vars + 0x24) = -*(s32 *)(vars + 0x24);
-    if (math_fast_float_d(vars + 0x1C) != 0) {
-        moby_mark_spawned(moby);
+    if (fast_dec_word_timer(vars + 0x1C) != 0) {
+        DeleteMoby(moby);
     } else if (moby[0x31] == 0) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     } else if (*(s32 *)(vars + 0x1C) < 0x19) {
-        if (vec_fast_helper_a(moby + 0x23) != 0)
-            moby_mark_spawned(moby);
+        if (fast_dec_byte_timer(moby + 0x23) != 0)
+            DeleteMoby(moby);
     }
 }
 

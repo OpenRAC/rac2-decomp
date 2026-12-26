@@ -8,7 +8,7 @@ extern void moby_transform_joint_to_world(char *, int, void *);
 extern f32 math_approach_target_with_direction_mode(void *, void *, int, float, float,float, float);
 extern void FastVecSub(void *, void *,void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void moby_update_eased_node(char *,void *, int, float, float);
 extern float math_random_float_range(float, float);
@@ -42,9 +42,9 @@ void trooper_torso_update_attachment_pal(char *object)
         moby_transform_joint_to_world(P(data,0x2F8),4,v);
         FastVecSub(v,data+0x1F0,v);
         angle=vec_length_xy(v);
-        angle=-mat_fast_helper_a(angle,v[2]);
+        angle=-fast_arc_tan(angle,v[2]);
         F(data,0x274)=fast_subtract_rotations(angle,F(P(data,0x2F8),0xF4));
-        angle=mat_fast_helper_a(v[0],v[1]);
+        angle=fast_arc_tan(v[0],v[1]);
         F(data,0x278)=fast_subtract_rotations(angle,F(P(data,0x2F8),0xF8));
     }
     moby_update_eased_node(P(data,0x2F8),data+0x210,3,0.028800001f,0.43200004f);
@@ -55,8 +55,8 @@ void trooper_torso_update_attachment_pal(char *object)
                 moby_transform_joint_to_world(P(data,0x2F8),i,v);
                 FastVecSub(v,data+0x1F0,v);
                 angle=vec_length_xy(v);
-                F(part,0x384)=-mat_fast_helper_a(angle,v[2]);
-                angle=mat_fast_helper_a(v[0],v[1]);
+                F(part,0x384)=-fast_arc_tan(angle,v[2]);
+                angle=fast_arc_tan(v[0],v[1]);
                 F(part,0x388)=fast_subtract_rotations(angle,F(P(data,0x2F8),0xF8));
                 if (i) {
                     if (F(part, 0x388) > 0.087266475f)

@@ -17,12 +17,12 @@ extern f32 g_tribe_fighter_spark_frame_scale __attribute__((sda));
 extern char g_identity_l11_matrix[] __attribute__((sda));
 extern void anim_start_blended(u8 *a0, u32 a1, u32 a2, u32 a3);
 extern void moby_transform_joint_to_world(u32 a0, s32 a1, f32 *a2);
-extern f32 math_fast_sin_or_cos_a(f32 a0);
-extern f32 math_fast_sin_or_cos_b(f32 a0);
+extern f32 FastCos(f32 a0);
+extern f32 FastSin(f32 a0);
 extern void FastVecAdd(void *, void *, void *);
 extern s32 jobian_lieutenant_update_us2(u8 *);
 extern f32 vec_distance_xy(void *, void *);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
 extern s32 flag_is_third_pending_set(u8 *);
 extern void moby_set_state(u8 *, s32, s32);
@@ -50,7 +50,7 @@ extern f32 moby_turn_toward_position(u8 *, void *, void *, f32, f32, f32);
 extern void moby_set_flag_bit(u8 *, s32);
 extern int coll_sweep_from_object(void *, void *, s32, f32, f32, f32, s32, s32, s32);
 extern s32 flag_set_second_pending(u8 *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern s32 moby_dispatch_action_by_kind(u8 *, void *);
 extern void SetDeathBits_us2(u8 *, s32, s32);
 extern void part_queue_moby_for_glow(u8 *, s32, void *);
@@ -138,14 +138,14 @@ void tribe_fighter_update_us2(u8 *moby) {
     z0 = *(f32 *)(moby + 0x18);
     data = *(u8 **)(moby + 0x68);
     if (jobian_lieutenant_update_us2(moby) != 0) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     switch (moby[0x95]) {
     case 9:
         if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0x80 / 4]) < 6.0f) {
             lim1_9 = 1.5707965f;
-            a1_9 = fast_subtract_rotations(mat_fast_helper_a(*(f32 *)(((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10) - *(f32 *)(moby + 0x10),
+            a1_9 = fast_subtract_rotations(fast_arc_tan(*(f32 *)(((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x10) - *(f32 *)(moby + 0x10),
                                             *(f32 *)(((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0x14) - *(f32 *)(moby + 0x14)),
                               *(f32 *)(moby + 0xF8));
             if (flag_is_third_pending_set(moby) != 0)
@@ -298,11 +298,11 @@ void tribe_fighter_update_us2(u8 *moby) {
         break;
     case 4:
         if (*(f32 *)(data + 0x20) > 0.0f)
-            moby_step_controller(moby, moby + 0x10, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+            moby_step_controller(moby, moby + 0x10, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                            ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14)));
         r1_4 = moby_dispatch_action_by_kind(moby, data + 0x60);
         if (r1_4 & 1) {
-            moby_mark_spawned(*(u8 **)(data + 0x278));
+            DeleteMoby(*(u8 **)(data + 0x278));
             g_active_rider_count[0] = g_active_rider_count[0] - 1;
             SetDeathBits_us2(moby, 0, 3);
             part_queue_moby_for_glow(moby, 0, 0);
@@ -315,7 +315,7 @@ void tribe_fighter_update_us2(u8 *moby) {
                     anim_start_blended(moby, 3, 0, 0xA);
                 moby_set_state(moby, 0x17, 2);
                 if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0x80 / 4]) < 6.5f &&
-                    FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+                    FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                                      ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) < 0.6108653f) {
                     if (moby[0x43] != 5)
                         anim_start_blended(moby, 5, 1, 4);
@@ -369,14 +369,14 @@ void tribe_fighter_update_us2(u8 *moby) {
         *(f32 *)(q1_5 + 0x18) = *(f32 *)(q1_5 + 0x18) + 0.65f;
         if (*(s32 *)(data + 0x26C) == 0) {
             part_spawn_explosion_with_sparks(moby, *(u8 **)(data + 0x278) + 0x10, 0.5f, 3.0f, -1);
-            moby_mark_spawned(*(u8 **)(data + 0x278));
-            moby_mark_spawned(*(u8 **)(data + 0x280));
+            DeleteMoby(*(u8 **)(data + 0x278));
+            DeleteMoby(*(u8 **)(data + 0x280));
             *(s32 *)(*(u8 **)(*(u8 **)(data + 0x274) + 0x68) + 0x27C) = 0;
             moby_set_state(moby, 2, 6);
         } else if (tribesman_tick_linked_clock(moby) != 0) {
             part_spawn_explosion_with_sparks(moby, *(u8 **)(data + 0x278) + 0x10, 0.5f, 3.0f, -1);
-            moby_mark_spawned(*(u8 **)(data + 0x278));
-            moby_mark_spawned(*(u8 **)(data + 0x280));
+            DeleteMoby(*(u8 **)(data + 0x278));
+            DeleteMoby(*(u8 **)(data + 0x280));
             *(s32 *)(*(u8 **)(*(u8 **)(data + 0x274) + 0x68) + 0x27C) = 0;
             if (moby[0x43] != 0)
                 anim_start_blended(moby, 0, 0, 0);
@@ -400,7 +400,7 @@ void tribe_fighter_update_us2(u8 *moby) {
                 *(f32 *)(moby + 0xF4) = 0.0f;
                 euler_rotation_basis(moby + 0xC0, moby + 0xF0);
             } else {
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 return;
             }
         }
@@ -410,9 +410,9 @@ void tribe_fighter_update_us2(u8 *moby) {
         p1_7 = g_moby_l11_table[0] + (*(s32 *)(data + 0x548) << 8);
         q1_7 = *(u8 **)(p1_7 + 0x68);
         if (moby[0x20] != 0x22) {
-            moby_step_controller(moby, moby + 0x10, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+            moby_step_controller(moby, moby + 0x10, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                            ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14)));
-            a1_7 = mat_fast_helper_a(vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0xD0 / 4]),
+            a1_7 = fast_arc_tan(vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0xD0 / 4]),
                                  ((Hero *)g_hero_state)->f[0xD8 / 4] - *(f32 *)(moby + 0x18));
             build_axis_rotation_quaternion(q1_7 + 0x10, 1, -a1_7);
         }
@@ -452,12 +452,12 @@ void tribe_fighter_update_us2(u8 *moby) {
         if (f2_2 >= 10.0f)
             *(f32 *)(moby + 0x18) = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
         if (f2_2 >= 1.5f && f2_2 <= 17.0f) {
-            vec_a[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8) + 3.141593f) * 0.15f;
-            vec_a[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8) + 3.141593f) * 0.15f;
+            vec_a[0] = FastCos(*(f32 *)(moby + 0xF8) + 3.141593f) * 0.15f;
+            vec_a[1] = FastSin(*(f32 *)(moby + 0xF8) + 3.141593f) * 0.15f;
             vec_a[2] = 0.0f;
             FastVecAdd(moby + 0x10, moby + 0x10, vec_a);
-            vec_b[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8) + 1.5707965f) * 0.05f;
-            vec_b[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8) + 1.5707965f) * 0.05f;
+            vec_b[0] = FastCos(*(f32 *)(moby + 0xF8) + 1.5707965f) * 0.05f;
+            vec_b[1] = FastSin(*(f32 *)(moby + 0xF8) + 1.5707965f) * 0.05f;
             vec_b[2] = 0.0f;
             FastVecAdd(moby + 0x10, moby + 0x10, vec_b);
         }
@@ -476,11 +476,11 @@ void tribe_fighter_update_us2(u8 *moby) {
         if (f2_3 >= 10.0f)
             *(f32 *)(moby + 0x18) = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
         if (f2_3 >= 1.5f && f2_3 <= 17.0f) {
-            vec_a[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8) + 3.141593f) * 0.15f;
-            vec_a[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8) + 3.141593f) * 0.15f;
+            vec_a[0] = FastCos(*(f32 *)(moby + 0xF8) + 3.141593f) * 0.15f;
+            vec_a[1] = FastSin(*(f32 *)(moby + 0xF8) + 3.141593f) * 0.15f;
             vec_a[2] = 0.0f;
-            vec_b[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8) + 1.5707965f) * 0.05f;
-            vec_b[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8) + 1.5707965f) * 0.05f;
+            vec_b[0] = FastCos(*(f32 *)(moby + 0xF8) + 1.5707965f) * 0.05f;
+            vec_b[1] = FastSin(*(f32 *)(moby + 0xF8) + 1.5707965f) * 0.05f;
             vec_b[2] = 0.0f;
             qcopy(vec_c, moby + 0x10);
             FastVecAdd(vec_c, moby + 0x10, vec_b);
@@ -558,9 +558,9 @@ void tribe_fighter_update_us2(u8 *moby) {
         }
         break;
     case 10:
-        moby_step_controller(moby, moby + 0x10, mat_fast_helper_a(*(f32 *)(*(u8 **)(data + 0x55C) + 0x10) - *(f32 *)(moby + 0x10),
+        moby_step_controller(moby, moby + 0x10, fast_arc_tan(*(f32 *)(*(u8 **)(data + 0x55C) + 0x10) - *(f32 *)(moby + 0x10),
                                                        *(f32 *)(*(u8 **)(data + 0x55C) + 0x14) - *(f32 *)(moby + 0x14)));
-        if (FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(*(f32 *)(*(u8 **)(data + 0x55C) + 0x10) - *(f32 *)(moby + 0x10),
+        if (FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(*(f32 *)(*(u8 **)(data + 0x55C) + 0x10) - *(f32 *)(moby + 0x10),
                                                               *(f32 *)(*(u8 **)(data + 0x55C) + 0x14) - *(f32 *)(moby + 0x14))) < 0.087266475f)
             moby_set_state(moby, 5, -1);
         break;
@@ -627,14 +627,14 @@ void tribe_fighter_update_us2(u8 *moby) {
         if (*(s32 *)(data + 0x57C) != -1) {
             moby_set_state(moby, 0x18, -1);
         } else if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0x80 / 4]) < 3.5f &&
-                   FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+                   FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                                     ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) < 0.3490659f) {
             if (moby[0x43] != 5)
                 anim_start_blended(moby, 5, 0, 6);
             moby_set_controller_speed_limits(moby, 0.003888889f, 0.116666675f, 0.001163553f, 0.10471977f);
             moby_set_state(moby, 0x1C, 2);
         } else if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0x80 / 4]) < 3.5f) {
-            moby_step_controller(moby, moby + 0x10, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+            moby_step_controller(moby, moby + 0x10, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                            ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14)));
         } else if (*(s32 *)(data + 0x528) != 0) {
             if (saur_beast_walk_to_target(moby, &((Hero *)g_hero_state)->f[0x80 / 4], *(f32 *)(moby + 0xF8), 7.0f, 0.25f, *(f32 *)(data + 0x298)) != 0) {
@@ -713,7 +713,7 @@ void tribe_fighter_update_us2(u8 *moby) {
             if (p2_32[0x43] != 1)
                 anim_start_blended(p2_32, 1, 0, 5);
         }
-        if (FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+        if (FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                               ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) < 0.26179942f &&
             p2_32[0x43] != 1) {
             anim_start_blended(p2_32, 1, 0, 5);
@@ -751,14 +751,14 @@ void tribe_fighter_update_us2(u8 *moby) {
         if (*(s32 *)(data + 0x564) != -1) {
             path2_34 = (s32 *)((u8 *)g_path_l11_table[*(s32 *)(data + 0x564)] + *(s32 *)(data + 0x568) * 0x10);
             p2_34 = g_moby_l11_table[0] + (*(s32 *)(data + 0x548) << 8);
-            moby_step_controller(moby, moby + 0x10, mat_fast_helper_a(*(f32 *)((u8 *)path2_34 + 0x10) - *(f32 *)(moby + 0x10),
+            moby_step_controller(moby, moby + 0x10, fast_arc_tan(*(f32 *)((u8 *)path2_34 + 0x10) - *(f32 *)(moby + 0x10),
                                                            *(f32 *)((u8 *)path2_34 + 0x14) - *(f32 *)(moby + 0x14)));
             *(f32 *)(moby + 0x10) = *(f32 *)(p2_34 + 0x10);
             *(f32 *)(moby + 0x14) = *(f32 *)(p2_34 + 0x14);
             *(f32 *)(moby + 0x18) = *(f32 *)(p2_34 + 0x18) + 1.5f;
             euler_rotation_basis(p2_34 + 0xC0, moby + 0xF0);
             pathb2_34 = (s32 *)((u8 *)g_path_l11_table[*(s32 *)(data + 0x564)] + *(s32 *)(data + 0x568) * 0x10);
-            if (mat_fast_helper_a(*(f32 *)((u8 *)pathb2_34 + 0x10) - *(f32 *)(moby + 0x10),
+            if (fast_arc_tan(*(f32 *)((u8 *)pathb2_34 + 0x10) - *(f32 *)(moby + 0x10),
                               *(f32 *)((u8 *)pathb2_34 + 0x14) - *(f32 *)(moby + 0x14)) <= 0.6108653f) {
                 if (++*(s32 *)(data + 0x568) >= 2)
                     *(s32 *)(data + 0x568) = 0;
@@ -767,7 +767,7 @@ void tribe_fighter_update_us2(u8 *moby) {
         break;
     case 19:
         *(s32 *)(data + 0x290) = 0;
-        moby_step_controller(moby, moby + 0x10, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+        moby_step_controller(moby, moby + 0x10, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                        ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14)));
         if (*(s32 *)(data + 0x294) == 0) {
             *(s32 *)(data + 0x290) = 1;
@@ -819,14 +819,14 @@ void tribe_fighter_update_us2(u8 *moby) {
         break;
     case 22:
         if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0x80 / 4]) < 3.5f &&
-            FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+            FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                              ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) < 0.3490659f) {
             if (moby[0x43] != 5)
                 anim_start_blended(moby, 5, 0, 6);
             moby_set_controller_speed_limits(moby, 0.003888889f, 0.116666675f, 0.001163553f, 0.10471977f);
             moby_set_state(moby, 0x1C, 2);
         } else if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0x80 / 4]) < 3.5f) {
-            moby_step_controller(moby, moby + 0x10, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+            moby_step_controller(moby, moby + 0x10, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                            ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14)));
         } else if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0x80 / 4]) > 6.0f) {
             moby_set_controller_speed_limits(moby, 0.003888889f, 0.116666675f, 0.001163553f, 0.10471977f);
@@ -876,13 +876,13 @@ void tribe_fighter_update_us2(u8 *moby) {
             moby_set_controller_speed_limits(moby, 0.003888889f, 0.116666675f, 0.001163553f, 0.10471977f);
             moby_set_state(moby, 0x1C, 2);
         }
-        moby_step_controller(moby, moby + 0x10, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+        moby_step_controller(moby, moby + 0x10, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                        ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14)));
         if (moby[0x42] == 0x12) {
             a2_27 = moby_get_anim_value(moby);
             moby_transform_joint_to_world(*(u32 *)(data + 0x278), 0, vec_a);
-            vec_b[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 0.1f;
-            vec_b[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 0.1f;
+            vec_b[0] = FastCos(*(f32 *)(moby + 0xF8)) * 0.1f;
+            vec_b[1] = FastSin(*(f32 *)(moby + 0xF8)) * 0.1f;
             vec_b[2] = 0.0f;
             FastVecAdd(vec_a, vec_a, vec_b);
             vec_a[2] = vec_a[2] - 0.05f;
@@ -901,15 +901,15 @@ void tribe_fighter_update_us2(u8 *moby) {
         }
         break;
     case 28:
-        moby_step_controller(moby, moby + 0x10, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+        moby_step_controller(moby, moby + 0x10, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                        ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14)));
         *(s32 *)(data + 0x290) = 0;
         if (math_is_value_within_step_us2(moby, 1.0f) != 0 || math_is_value_within_step_us2(moby, 7.0f) != 0 || math_is_value_within_step_us2(moby, 14.0f) != 0) {
-            if (FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+            if (FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                                   ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) < 0.78539824f) {
                 moby_transform_joint_to_world(*(u32 *)(data + 0x278), 0, vec_a);
-                vec_b[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 0.1f;
-                vec_b[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 0.1f;
+                vec_b[0] = FastCos(*(f32 *)(moby + 0xF8)) * 0.1f;
+                vec_b[1] = FastSin(*(f32 *)(moby + 0xF8)) * 0.1f;
                 vec_b[2] = 0.0f;
                 FastVecAdd(vec_a, vec_a, vec_b);
                 vec_a[2] = vec_a[2] - 0.05f;
@@ -924,14 +924,14 @@ void tribe_fighter_update_us2(u8 *moby) {
                 vec_scale_to_length(vec_c, vec_c, 0.8333334f);
             } else {
                 moby_transform_joint_to_world(*(u32 *)(data + 0x278), 0, vec_a);
-                vec_b[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 0.1f;
-                vec_b[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 0.1f;
+                vec_b[0] = FastCos(*(f32 *)(moby + 0xF8)) * 0.1f;
+                vec_b[1] = FastSin(*(f32 *)(moby + 0xF8)) * 0.1f;
                 vec_b[2] = 0.0f;
                 FastVecAdd(vec_a, vec_a, vec_b);
                 vec_a[2] = vec_a[2] - 0.05f;
                 *(TI128 *)(data + 0x580) = *(TI128 *)vec_a;
-                vec_b[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 25.0f;
-                vec_b[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 25.0f;
+                vec_b[0] = FastCos(*(f32 *)(moby + 0xF8)) * 25.0f;
+                vec_b[1] = FastSin(*(f32 *)(moby + 0xF8)) * 25.0f;
                 vec_b[2] = 0.0f;
                 FastVecAdd(vec_b, vec_b, moby + 0x10);
                 FastVecSub(data + 0x5A0, vec_b, vec_a);
@@ -957,14 +957,14 @@ void tribe_fighter_update_us2(u8 *moby) {
         }
         break;
     case 29:
-        moby_step_controller(moby, moby + 0x10, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+        moby_step_controller(moby, moby + 0x10, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                        ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14)));
         *(s32 *)(data + 0x290) = 0;
         if (moby[0x42] == 5 && moby_get_anim_value(moby) < 11.0f) {
             a2_29 = moby_get_anim_value(moby);
             moby_transform_joint_to_world(*(u32 *)(data + 0x278), 0, vec_a);
-            vec_b[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 0.1f;
-            vec_b[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 0.1f;
+            vec_b[0] = FastCos(*(f32 *)(moby + 0xF8)) * 0.1f;
+            vec_b[1] = FastSin(*(f32 *)(moby + 0xF8)) * 0.1f;
             vec_b[2] = 0.0f;
             FastVecAdd(vec_a, vec_a, vec_b);
             vec_a[2] = vec_a[2] - 0.05f;
@@ -976,11 +976,11 @@ void tribe_fighter_update_us2(u8 *moby) {
             *(f32 *)(data + 0x574) = *(f32 *)(data + 0x574) + 1.0f;
         }
         if (math_is_value_within_step_us2(moby, 11.0f) != 0) {
-            if (FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+            if (FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                                   ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) < 0.78539824f) {
                 moby_transform_joint_to_world(*(u32 *)(data + 0x278), 0, vec_a);
-                vec_b[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 0.1f;
-                vec_b[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 0.1f;
+                vec_b[0] = FastCos(*(f32 *)(moby + 0xF8)) * 0.1f;
+                vec_b[1] = FastSin(*(f32 *)(moby + 0xF8)) * 0.1f;
                 vec_b[2] = 0.0f;
                 FastVecAdd(vec_a, vec_a, vec_b);
                 vec_a[2] = vec_a[2] - 0.05f;
@@ -993,14 +993,14 @@ void tribe_fighter_update_us2(u8 *moby) {
                 SpawnStateVectorMoby(moby, vec_c, vec_d, *(f32 *)(data + 0x28C));
             } else {
                 moby_transform_joint_to_world(*(u32 *)(data + 0x278), 0, vec_a);
-                vec_b[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 0.1f;
-                vec_b[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 0.1f;
+                vec_b[0] = FastCos(*(f32 *)(moby + 0xF8)) * 0.1f;
+                vec_b[1] = FastSin(*(f32 *)(moby + 0xF8)) * 0.1f;
                 vec_b[2] = 0.0f;
                 FastVecAdd(vec_a, vec_a, vec_b);
                 vec_a[2] = vec_a[2] - 0.05f;
                 *(TI128 *)(data + 0x580) = *(TI128 *)vec_a;
-                vec_b[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 25.0f;
-                vec_b[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 25.0f;
+                vec_b[0] = FastCos(*(f32 *)(moby + 0xF8)) * 25.0f;
+                vec_b[1] = FastSin(*(f32 *)(moby + 0xF8)) * 25.0f;
                 vec_b[2] = 0.0f;
                 FastVecAdd(vec_b, vec_b, moby + 0x10);
                 FastVecSub(data + 0x5A0, vec_b, vec_a);

@@ -8,10 +8,10 @@ extern float g_frame_delta_scale;
 extern int IsPointInCuboid(void *,int);
 extern void FastVecSub(void *,void *,void *),FastVecScale(void *,void *,float);
 extern int FloatToInt(float);
-extern float IntToFloat(int),math_fast_sin_or_cos_b(float);
+extern float IntToFloat(int),FastSin(float);
 extern void gfx_add_draw_callback_second(void (*)(void *),void *);
 extern Quad g_ocean_origin_quad SDATA(D_L01_001B2FC0);
-extern u8 g_level_origin_vec[];
+extern u8 g_camera_l01_position[];
 extern u8 *g_swamp_patrol_positions;
 /* Bounded views of the two accessed layers, not whole-global extent claims. */
 typedef struct { float u, v; } LayerPair;
@@ -52,7 +52,7 @@ void UpdateWaterSheet(u8 *moby)
         I32(state,0xc)=0x50106060; I32(state,0x10)=0x106060;
         F32(state,0x28)=224.0f;
         for(i=0;i<2;i++) { g_water_uv_offsets[i].u=0.0f; g_water_uv_offsets[i].v=0.0f; }
-        qcopy(&g_ocean_origin_quad, g_level_origin_vec);
+        qcopy(&g_ocean_origin_quad, g_camera_l01_position);
         g_water_l01_base_height=F32(state,0x14);
         return;
     }
@@ -60,7 +60,7 @@ void UpdateWaterSheet(u8 *moby)
     for(i=0;i<2;i++) {
         id=((OceanContacts *)state)->contacts[i];
         if(id!=-1) {
-            if(RES->f2294==28 && IsPointInCuboid(g_level_origin_vec,id)) {
+            if(RES->f2294==28 && IsPointInCuboid(g_camera_l01_position,id)) {
                 RES->f1FE=0;
                 blocked=1; break;
             }
@@ -75,7 +75,7 @@ void UpdateWaterSheet(u8 *moby)
     regions=(int *)(state+0x40);
     for(i=0;i<8;i++) {
         if(regions[i]==-1) continue;
-        if(RES->f2294==28 && IsPointInCuboid(g_level_origin_vec,regions[i])) {
+        if(RES->f2294==28 && IsPointInCuboid(g_camera_l01_position,regions[i])) {
             g_water_l01_base_height=F32(g_swamp_patrol_positions+regions[i]*128,0x38)+0.15f;
             break;
         }
@@ -85,9 +85,9 @@ void UpdateWaterSheet(u8 *moby)
         }
     }
     RES->f1FE=2;
-    FastVecSub(delta,g_level_origin_vec,&g_ocean_origin_quad);
-    qcopy(&g_ocean_origin_quad, g_level_origin_vec);
-    if(!(F32(state,0x20)<F32(g_level_origin_vec,8))) return;
+    FastVecSub(delta,g_camera_l01_position,&g_ocean_origin_quad);
+    qcopy(&g_ocean_origin_quad, g_camera_l01_position);
+    if(!(F32(state,0x20)<F32(g_camera_l01_position,8))) return;
     for(i=0;i<2;i++) {
         rate=g_wave_layer_uv_scales.speed[i]+g_wave_layer_uv_scales.speed[i];
         divisor=F32(state,0x18)*5.0f;
@@ -102,7 +102,7 @@ void UpdateWaterSheet(u8 *moby)
         if(1.0f<g_water_uv_offsets[i].v) g_water_uv_offsets[i].v-=1.0f;
         if(g_water_uv_offsets[i].v<-1.0f) g_water_uv_offsets[i].v+=1.0f;
     }
-    g_water_l01_height=g_water_l01_base_height+math_fast_sin_or_cos_b(IntToFloat(g_oozla_intro_stage%360)*0.017444445f-3.14f)*0.1f;
+    g_water_l01_height=g_water_l01_base_height+FastSin(IntToFloat(g_oozla_intro_stage%360)*0.017444445f-3.14f)*0.1f;
     g_ocean_float_ptr=&g_water_l01_height;
     for(i=0;i<2;i++) {
         float sum=g_water_uv_offsets[i].u+D_L01_001AFE00_gp[i].u*g_frame_delta_scale;

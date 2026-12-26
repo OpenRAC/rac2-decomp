@@ -15,7 +15,7 @@ typedef union { u8 b[0x800]; s8 c[0x800]; s16 h[0x400]; u16 uh[0x400]; s32 i[0x2
 extern int CollLine(void *,void *,int,void *,void *);
 extern s32 coll_process_hit(f32, s32, s32, s32, s32);
 extern void FadeToBlack(s32);
-extern s32 vec_fast_helper_a(void *a0);
+extern s32 fast_dec_byte_timer(void *a0);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -24,13 +24,13 @@ extern f32 vec_length_xy(void *);
 extern f32 fast_vec_dist(void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern f32 FastDiffRots(f32, f32);
 extern float IntToFloat(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float moby_get_anim_value(char *);
 extern void moby_transform_joint_to_world(void *, int, void *);
 typedef int TI128 __attribute__((mode(TI)));
@@ -76,7 +76,7 @@ extern void moby_set_animation_and_speed(void *, int, int, int);
 typedef struct { u8 pad[0x80]; f32 x; f32 y; f32 z; u8 pad2[0x2204]; s32 a2290; s32 a2294; u8 pad3[4]; s32 a229c; u8 pad4[0x15]; u8 a22b5; u8 pad5[0x1EA]; s32 a24a0; u8 pad6[0x28]; s32 a24cc; } HeroV;
 typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; } Hero;
 extern u8 g_hero_state[] NOT_SDA;
-extern s32 g_game_mode __attribute__((nosda));
+extern s32 g_hero_current_state __attribute__((nosda));
 extern u8 g_grab_flag __attribute__((nosda));
 extern u8 g_hero_position[] NOT_SDA;
 
@@ -193,7 +193,7 @@ void swamp_monster_update_us2(u8 *moby) {
             if (int_val_v1_3 != -1) {
                 D_L01_001B255C_sda[(int_val_v1_3 << 8) + 0xBC] = 1;
             }
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         swamp_monster_init(moby);
@@ -220,7 +220,7 @@ void swamp_monster_update_us2(u8 *moby) {
             moby_set_animation_and_speed(moby, 0, 0, 0xA);
         } else {
             ptr_val_v0 = ((u8 *)((UView *)(ptr_val_s4))->p[0x48]);
-            float_val_21 = FastDiffRots(((UView *)(moby))->f[0x3E], mat_fast_helper_a(*(f32 *)(ptr_val_v0 + 0x10) - ((UView *)(moby))->f[0x4], *(f32 *)(ptr_val_v0 + 0x14) - ((UView *)(moby))->f[0x5]));
+            float_val_21 = FastDiffRots(((UView *)(moby))->f[0x3E], fast_arc_tan(*(f32 *)(ptr_val_v0 + 0x10) - ((UView *)(moby))->f[0x4], *(f32 *)(ptr_val_v0 + 0x14) - ((UView *)(moby))->f[0x5]));
             switch (((UView *)(moby))->b[0xBC]) {                    /* switch 2 */
             case 0:                                 /* switch 2 */
                 if ((float_val_0 <= g_swamp_monster_range_near) && (float_val_21 < (g_swamp_monster_aim_angle_near * 0.017453294f)) && (((UView *)(ptr_val_s4))->h[0x16E] == 0)) {
@@ -338,7 +338,7 @@ block_43:
                     break;
                 case 4:                             /* switch 4 */
                     if ((g_swamp_monster_range_near < float_val_0) && (float_val_0 <= g_swamp_monster_range_c) && (float_val_21 < (g_swamp_monster_aim_angle_b * 0.017453294f)) && (((UView *)(ptr_val_s4))->h[0x16E] == 0)) {
-                        if (vec_fast_helper_a(ptr_val_s4 + 0x2E3) != 0) {
+                        if (fast_dec_byte_timer(ptr_val_s4 + 0x2E3) != 0) {
                             moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * 0.00027777778f, g_swamp_monster_alt_limit_move * 0.016666668f, g_swamp_monster_limit_angular_a * 0.0000048481375f, g_swamp_monster_limit_turn_a * 0.00029088825f);
                             ((UView *)(moby))->b[0xBC] = 5U;
                             ((UView *)(ptr_val_s4))->c[0x2E0] = 0;
@@ -499,7 +499,7 @@ block_112:
         float_val_20 = moby_get_anim_value(moby);
         switch (((UView *)(moby))->b[0x20]) {                        /* switch 5; irregular */
         case 1:                                     /* switch 5 */
-            moby_start_effect_from_entry(moby, mat_fast_helper_a(((HeroV *)g_hero_state)->x - ((UView *)(moby))->f[0x4], ((HeroV *)g_hero_state)->y - ((UView *)(moby))->f[0x5]));
+            moby_start_effect_from_entry(moby, fast_arc_tan(((HeroV *)g_hero_state)->x - ((UView *)(moby))->f[0x4], ((HeroV *)g_hero_state)->y - ((UView *)(moby))->f[0x5]));
             if ((float_val_20 > 44.0f) && (float_val_20 < 68.0f)) {
                 int_val_v1_10 = ((UView *)(moby))->b[0x42];
                 int_var_s5 = -1;
@@ -524,7 +524,7 @@ block_112:
             }
             break;
         case 2:                                     /* switch 5 */
-            moby_start_effect_from_entry(moby, mat_fast_helper_a(((HeroV *)g_hero_state)->x - ((UView *)(moby))->f[0x4], ((HeroV *)g_hero_state)->y - ((UView *)(moby))->f[0x5]));
+            moby_start_effect_from_entry(moby, fast_arc_tan(((HeroV *)g_hero_state)->x - ((UView *)(moby))->f[0x4], ((HeroV *)g_hero_state)->y - ((UView *)(moby))->f[0x5]));
             if (math_is_value_within_step_us2((u8 *) moby, 16.0f) != 0) {
                 moby_transform_joint_to_world(moby, 0xA, sp);
                 FastVecSub((sp + 4), ((u8 *)((UView *)(ptr_val_s4))->p[0x48]) + 0x10, sp);
@@ -540,7 +540,7 @@ block_112:
             }
             break;
         case 4:                                     /* switch 5 */
-            moby_start_effect_from_entry(moby, mat_fast_helper_a(((HeroV *)g_hero_state)->x - ((UView *)(moby))->f[0x4], ((HeroV *)g_hero_state)->y - ((UView *)(moby))->f[0x5]));
+            moby_start_effect_from_entry(moby, fast_arc_tan(((HeroV *)g_hero_state)->x - ((UView *)(moby))->f[0x4], ((HeroV *)g_hero_state)->y - ((UView *)(moby))->f[0x5]));
             if (((UView *)(ptr_val_s4))->b[0x2F4] == 0) {
                 if (float_val_20 > 12.0f) {
                     if (float_val_20 <= 17.0f) {
@@ -589,7 +589,7 @@ block_149:
     case 4:                                         /* switch 1 */
         float_val_23 = moby_get_anim_value(moby);
         ptr_val_v0_3 = (u8 *)((((UView *)(ptr_val_s4))->i[0xB3] << 7) + (s32)g_swamp_patrol_positions);
-        float_val_0_2 = mat_fast_helper_a(*(f32 *)(ptr_val_v0_3 + 0x30) - ((UView *)(moby))->f[0x4], *(f32 *)(ptr_val_v0_3 + 0x34) - ((UView *)(moby))->f[0x5]);
+        float_val_0_2 = fast_arc_tan(*(f32 *)(ptr_val_v0_3 + 0x30) - ((UView *)(moby))->f[0x4], *(f32 *)(ptr_val_v0_3 + 0x34) - ((UView *)(moby))->f[0x5]);
         float_val_22 = FastAddRotations(float_val_0_2, 1.5707965f);
         float_val_21_2 = fast_subtract_rotations(float_val_0_2, 1.5707965f);
         float_val_20_2 = FastDiffRots(((UView *)(moby))->f[0x3E], float_val_22);
@@ -626,7 +626,7 @@ block_149:
             if (int_var_s2 != 0) {
                 ((UView *)(moby))->i[0x27] = (s32) (((UView *)(moby))->i[0x27] & ~0x30);
                 *(s32 *)(moby + 0x98) = (s32) *(s32 *)(((u8 *)((UView *)(moby))->p[0x9]) + 0x10);
-                if (g_game_mode == 0x6F) {
+                if (g_hero_current_state == 0x6F) {
                     SetHeroMoveState_us2(0x16, 1);
                 }
             }
@@ -635,7 +635,7 @@ block_149:
                 ((UView *)(moby))->i[0x26] = (s32) *(s32 *)(((u8 *)((UView *)(moby))->p[0x9]) + 0x10);
                 moby_set_animation_and_speed(moby, 0xC, 0, 0x14);
                 moby_set_state(moby, 0, 5);
-                if (g_game_mode == 0x6F) {
+                if (g_hero_current_state == 0x6F) {
                     SetHeroMoveState_us2(0x16, 1);
                 }
             }
@@ -714,14 +714,14 @@ block_149:
             ptr_val_s0_3 = ((u8 *)((UView *)(ptr_val_s4))->p[0xC0]) + 0x10;
             vec_scale_to_length(ptr_val_s0_3, ptr_val_s1_2, float_val_21_3 * FastVecLength(ptr_val_s1_2));
 
-            *(f32 *)((((u8 *)((UView *)(ptr_val_s4))->p[0xC0])) + 0x18) = (f32) (*(f32 *)((((u8 *)((UView *)(ptr_val_s4))->p[0xC0])) + 0x18) + (math_fast_sin_or_cos_b(float_val_21_3 * 3.1415927f) * 4.0f));
+            *(f32 *)((((u8 *)((UView *)(ptr_val_s4))->p[0xC0])) + 0x18) = (f32) (*(f32 *)((((u8 *)((UView *)(ptr_val_s4))->p[0xC0])) + 0x18) + (FastSin(float_val_21_3 * 3.1415927f) * 4.0f));
             ptr_val_a0_4 = ((u8 *)((UView *)(ptr_val_s4))->p[0xC0]) + 0x10;
             FastVecAdd(ptr_val_a0_4, ptr_val_a0_4, g_hero_position);
             ptr_val_s1_3 = *(u8 **)(((u8 *)((UView *)(ptr_val_s4))->p[0xC0]) + 0x68);
             ptr_val_s0_4 = ptr_val_s1_3 + 0x10;
             FastVecSub(ptr_val_s0_4, moby + 0x10, g_hero_position);
             vec_scale_to_length(ptr_val_s0_4, ptr_val_s0_4, 2.5f);
-            *(f32 *)(ptr_val_s1_3 + 0x1C) = FastAddRotations(mat_fast_helper_a(*(f32 *)(ptr_val_s1_3 + 0x10), *(f32 *)(ptr_val_s1_3 + 0x14)), 3.1415927f);
+            *(f32 *)(ptr_val_s1_3 + 0x1C) = FastAddRotations(fast_arc_tan(*(f32 *)(ptr_val_s1_3 + 0x10), *(f32 *)(ptr_val_s1_3 + 0x14)), 3.1415927f);
             FastVecAdd(ptr_val_s0_4, ptr_val_s0_4, g_hero_position);
             func_002A0F48(((u8 *)((UView *)(ptr_val_s4))->p[0xC0]));
             ((UView *)(ptr_val_s4))->f[0xAB] = float_val_21_3;
@@ -745,7 +745,7 @@ block_149:
                 (*(s8 *)((u8 *)((int_val_v1_19 << 8) + (s32)D_L01_001B255C_sda) + 0xBC)) = 1;
             }
             script_queue_keyed_request(((UView *)(ptr_val_s4))->i[0xC5], ((UView *)(ptr_val_s4))->i[0xC7]);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;

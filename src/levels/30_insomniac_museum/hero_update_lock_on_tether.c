@@ -123,7 +123,7 @@ extern int g_tether_l30_effect_color __attribute__((sda));
 
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_process_hit(void *, int, char *, void *, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int FastDecTimer(void *);
 extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -136,10 +136,10 @@ extern float FastVecLength(void *);
 extern float vec_length_xy(void *);
 extern float fast_vec_dist(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_angle_helper(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float FastArcSin(float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float FastDiffRots(float, float);
@@ -243,7 +243,7 @@ void hero_l30_update_lock_on_tether(Moby *moby)
                                     side_distance = vec_length_xy(aim_a);
                                 }
                                 if (!(g_tether_l30_max_reach < side_distance)) {
-                                    camera_angle = FastDiffRots(g_camera_l30_state[0x158 / 4], mat_fast_helper_a(target->pos[0] - g_camera_l30_state[0x140 / 4], target->pos[1] - g_camera_l30_state[0x144 / 4]));
+                                    camera_angle = FastDiffRots(g_camera_l30_state[0x158 / 4], fast_arc_tan(target->pos[0] - g_camera_l30_state[0x140 / 4], target->pos[1] - g_camera_l30_state[0x144 / 4]));
                                     if (!(g_tether_l30_max_angle < camera_angle)) {
                                         /* Dead on every path, but retail keeps it: the zero is reused by the
                                            `side_length` test below ($f21, c.eq.s). */
@@ -257,9 +257,9 @@ void hero_l30_update_lock_on_tether(Moby *moby)
                                             side_length = FastVecLength(aim_b);
                                             if (side_length == 0.0f)
                                                 continue;
-                                            facing_angle = 1.5707964f - math_fast_angle_helper(up_component / side_length);
+                                            facing_angle = 1.5707964f - FastArcSin(up_component / side_length);
                                         } else {
-                                            facing_angle = FastDiffRots(mat_fast_helper_a(target->pos[0] - g_hero_state.x, target->pos[1] - g_hero_state.y), g_hero_state.f98);
+                                            facing_angle = FastDiffRots(fast_arc_tan(target->pos[0] - g_hero_state.x, target->pos[1] - g_hero_state.y), g_hero_state.f98);
                                         }
                                             if (!(g_tether_l30_score_limit < facing_angle)) {
                                                 angle_score = (g_tether_l30_max_angle - camera_angle) / g_tether_l30_max_angle;
@@ -292,7 +292,7 @@ void hero_l30_update_lock_on_tether(Moby *moby)
         } else {
             tether->lockA = best;
             tether->u.s.h40 = 0;
-            if (math_fast_float_d(&g_tether_l30_lock_timer) != 0)
+            if (fast_dec_word_timer(&g_tether_l30_lock_timer) != 0)
                 g_tether_l30_lock_timer = 0xA;
         }
     }
@@ -358,7 +358,7 @@ void hero_l30_update_lock_on_tether(Moby *moby)
     int i;
     for (i = 1; i < 20; i++) {
         wave_amplitude = g_tether_l30_amp_start + (g_tether_l30_amp_end - g_tether_l30_amp_start) * (IntToFloat(i) * 0.05f);
-        wave_height = wave_amplitude * math_fast_sin_or_cos_b(math_wrap_angle_to_pi(g_tether_l30_height_phase + (float)i * g_tether_height_wave_spacing));
+        wave_height = wave_amplitude * FastSin(math_wrap_angle_to_pi(g_tether_l30_height_phase + (float)i * g_tether_height_wave_spacing));
         wave_height += math_random_signed_float_range(g_tether_l30_noise_min, g_tether_l30_noise_max);
         old_height = g_tether_l30_point_heights[i];
         g_tether_l30_point_heights[i] = wave_height;
@@ -425,17 +425,17 @@ void hero_l30_update_lock_on_tether(Moby *moby)
         }
         if (i < 10) {
             angle = math_wrap_angle_to_pi(g_tether_l30_swirl_phase + (float)i * g_tether_l30_swirl_spacing);
-            wave_amplitude = g_tether_l30_amp_scale * math_fast_sin_or_cos_b(math_wrap_angle_to_pi(g_tether_l30_amp_phase + (float)i * g_tether_l30_amp_phase_spacing));
+            wave_amplitude = g_tether_l30_amp_scale * FastSin(math_wrap_angle_to_pi(g_tether_l30_amp_phase + (float)i * g_tether_l30_amp_phase_spacing));
             qcopy(&g_tether_l30_points[1][i], &g_tether_l30_points[0][i]);
-            wave_height = wave_amplitude * math_fast_sin_or_cos_b(angle) + math_random_signed_float_range(0.0f, 0.1f);
+            wave_height = wave_amplitude * FastSin(angle) + math_random_signed_float_range(0.0f, 0.1f);
             g_tether_target_heights[i] = wave_height;
             g_tether_l30_points[1][i].f[2] = g_tether_l30_points[1][i].f[2] + wave_height;
             {
-                float bearing = FastAddRotations(mat_fast_helper_a(point_motion[0], point_motion[1]), 1.5707965f);
+                float bearing = FastAddRotations(fast_arc_tan(point_motion[0], point_motion[1]), 1.5707965f);
                 {
-                    float radial = g_tether_l30_radial_scale * math_fast_sin_or_cos_a(angle);
-                    swirl_offset[0] = math_fast_sin_or_cos_a(bearing) * radial;
-                    swirl_offset[1] = math_fast_sin_or_cos_b(bearing) * radial;
+                    float radial = g_tether_l30_radial_scale * FastCos(angle);
+                    swirl_offset[0] = FastCos(bearing) * radial;
+                    swirl_offset[1] = FastSin(bearing) * radial;
                     swirl_offset[2] = 0.0f;
                     qcopy_nc(&g_tether_l30_point_offsets[i], swirl_offset);
                 }

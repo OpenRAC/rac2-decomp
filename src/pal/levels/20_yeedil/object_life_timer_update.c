@@ -4,7 +4,7 @@
 extern void moby_change_class_from_tables(void *, int);
 extern void moby_set_state(void *, int, int);
 extern s32 weapon_select_aim_target(void *, s32, s32, float, float, s32);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength_pal(void *, int);
 extern const float g_object_life_timer_scale __attribute__((sda));
 extern int g_pHeroMoby[];
@@ -36,7 +36,7 @@ void object_life_timer_update_pal(char *obj)
     weapon_select_aim_target(obj, *(int *)(state + 0x80), 0, zero, zero, 0);
     if (*(int *)(state + 0x60) == 0)
         *(int *)(state + 0x60) = g_pHeroMoby[0];
-    step = moby_update_aim_target_strength_pal(obj, part_find_owned_effect_slot(obj, 0x10000, 0));
+    step = moby_update_aim_target_strength_pal(obj, moby_get_hit(obj, 0x10000, 0));
     left = *(f32 *)(state + 0x20) - step;
     *(f32 *)(state + 0x20) = left;
     if (left <= zero)

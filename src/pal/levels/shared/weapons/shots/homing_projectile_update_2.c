@@ -21,14 +21,14 @@ extern void FastVecAdd(void *,void *,void *);
 extern int CollLine(void *,void *,int,void *,void *);
 extern void FastVecCross(void *,void *,void *);
 extern float FastVecDot(void *,void *);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern void multiply_quaternions(void *,void *,void *);
 extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
 extern int coll_test_point(void *,int,void *,float);
 extern int coll_process_hit(void *,int,void *,void *,float);
 extern char *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void ref_L16_00413850_00(void *);
 extern void ref_L16_00413850_01(void (*)(void *),void *);
 
@@ -67,8 +67,8 @@ void homing_l16_projectile_update_pal(u8 *object)
         vec_scale_to_length(state,state,1.0f);
         FastVecCross(normal,backward,normal);
         angle=-FastVecDot(backward,normal)*0.5f;
-        FastVecScale(quaternion,normal,math_fast_sin_or_cos_b(angle));
-        quaternion[3]=math_fast_sin_or_cos_a(angle);
+        FastVecScale(quaternion,normal,FastSin(angle));
+        quaternion[3]=FastCos(angle);
         inverse[0]=-quaternion[0];
         inverse[1]=-quaternion[1];
         inverse[2]=-quaternion[2];
@@ -117,7 +117,7 @@ void homing_l16_projectile_update_pal(u8 *object)
     }
     case 1: {
         SpawnExplosion_pal(object+0x10,0,25,20,20,20,45,0,0,0,0,0,0.25f,20.0f);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     }

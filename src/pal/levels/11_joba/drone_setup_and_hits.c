@@ -12,7 +12,7 @@ extern int moby_apply_damage_to_object_pal(char *, char *, int);
 extern int weapon_select_aim_target(char *, int, int, int, float, float);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(char *);
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 
 /* Sets up the flying drone on its first frame, then each frame handles hits and checks whether the
    hero is very close (PAL: 50 Hz values). */
@@ -54,7 +54,7 @@ void drone_setup_and_hits_pal(char *object) {
     *(int *)(state + 0x2D8) = weapon_select_aim_target(object, *(int *)(state + 0x2E8),
                                          0, 0, 255.0f, 255.0f);
     if (*(unsigned char *)(object + 0x31) != 0) {
-        if (fast_vec_dist(object + 0x10, g_hero_l11_position) < 48.0f) {
+        if (fast_vec_dist(object + 0x10, g_camera_l11_position) < 48.0f) {
             moby_update_ground_check(object);
             *(unsigned char *)(object + 0x6F) = 45;
         }

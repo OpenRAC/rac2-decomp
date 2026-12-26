@@ -16,7 +16,7 @@ extern struct L12GlobalState g_path_shooter_state;
 extern char *g_path_zone_table[];
 extern void path_enemy_init_scale(void *);
 extern int moby_dispatch_action_by_kind(void *,void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *,int,int);
 extern int math_random_int_below(int);
 extern void anim_start_blended(void *,int,int,int);
@@ -28,7 +28,7 @@ extern void tourist_increment_counters(int);
 extern int path_find_next_stop_point(void *,int);
 extern int AimAtPathCursorAndAdvance(void *);
 extern float FastAddRotations(float,float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int flag_set_first_pending(void *);
 extern void SpawnEffectParticleRing(void *);
 extern void enemy_tick_timers_age(void *);
@@ -51,7 +51,7 @@ void path_shooter_update(char *obj) {
     switch(B(obj,0x95)) {
     case 1:
         { int flags=moby_dispatch_action_by_kind(obj,vars+0x60);
-        if(flags&1) {moby_mark_spawned(obj);return;}
+        if(flags&1) {DeleteMoby(obj);return;}
         if(flags&2) moby_set_state(obj,4,0); }
         break;
     case 0: break;
@@ -99,7 +99,7 @@ void path_shooter_update(char *obj) {
         break;
     case 7:
         moby_step_at_own_position_factor(obj,F(vars,0x228));
-        if(math_fast_float_d(vars+0x22C) && enemy_claim_attack_turn(obj,W(vars,0x11C))) {
+        if(fast_dec_word_timer(vars+0x22C) && enemy_claim_attack_turn(obj,W(vars,0x11C))) {
             moby_set_state(obj,8,-1);
             anim_index=math_random_int_below(4);
             if(anim_index==W(vars,0x258)){if(anim_index!=3)anim_index++;else anim_index=0;}
@@ -120,7 +120,7 @@ set_attack_animation:
             W(vars,0x25C)=25; W(obj,0x98)=0;
             U(obj,0x34)=(U(obj,0x34)|0x41)&0xEFFF;
         }
-        if(math_fast_float_d(vars+0x25C)) {
+        if(fast_dec_word_timer(vars+0x25C)) {
             moby_set_state(obj,1,-1);
             qcopy(obj+0x10,vars+0x210);
         }

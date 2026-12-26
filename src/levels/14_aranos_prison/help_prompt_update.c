@@ -10,8 +10,8 @@ extern char g_tether_l14_origin_vec[];
 extern char g_hero_state_block[];
 extern void VU1_addGSregister(unsigned int, unsigned long);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
@@ -32,7 +32,7 @@ extern void anim_start_blended(void *, int, int, int);
 extern int coll_test_point(void *, float, int, void *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 
 typedef int PrisonQword __attribute__((mode(TI)));
@@ -54,7 +54,7 @@ extern void part_draw_spark_quads(void *);
 extern int prisonStartSound(int, int, void *) __asm__("func_002E5CF8");
 typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; void *owner; } PrisonSoundAnchor;
 extern int PlayMobySound(int, int, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void group_sync_counter(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float FastAddRotations(float, float);
@@ -517,12 +517,12 @@ extern void level_capture_checkpoint_state(void *, void *);
 extern void hero_reset_carried_objects(int); /* the parameter is unused */
 extern int lift_is_moving(void *);
 extern void lift_request_start(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void lift_set_moving_state(void *);
 extern void moby_set_state(void *, int, int);
 extern s32 hero_l00_set_move_state(int, int);
-extern int math_fast_float_d(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern int fast_dec_word_timer(void *);
+extern float FastSin(float);
 extern void gfx_add_draw_callback_third(void (*)(void *), void *);
 extern void snd_queue_level_jingle(char *);
 
@@ -621,7 +621,7 @@ void lift_scene_update(unsigned char *moby) {
             PrisonLiftEntity *beam;
             lift_request_start(panel);
             if (guard != 0 && guard[0x20] != 0xFE && guard[0x20] != 0xFD)
-                moby_mark_spawned(guard);
+                DeleteMoby(guard);
             beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
             beam->target = 0;
             beam->flags = (beam->flags | 0x41) & ~0x1000;
@@ -641,7 +641,7 @@ void lift_scene_update(unsigned char *moby) {
     case 5:
         if (flag_set_first_pending(moby)) {
             PrisonLiftEntity *beam;
-            moby_mark_spawned(lift);
+            DeleteMoby(lift);
             beam = (PrisonLiftEntity *)(g_moby_l14_pool + state->beam * 256);
             beam->flags = (beam->flags & ~0x41) | 0x1000;
             beam->target = *(int *)(beam->info + 0x10);
@@ -672,7 +672,7 @@ void lift_scene_update(unsigned char *moby) {
             state->fadeTimer = state->fadeLength * 2;
             hero_l00_set_move_state(0x6F, 1);
         }
-        if (math_fast_float_d(&state->waitTimer))
+        if (fast_dec_word_timer(&state->waitTimer))
             moby_set_state(moby, state->nextState, -1);
         break;
     case 7:
@@ -686,8 +686,8 @@ void lift_scene_update(unsigned char *moby) {
         break;
     }
     if (state->fadeTimer != 0) {
-        math_fast_float_d(&state->fadeTimer);
-        state->volume = math_fast_sin_or_cos_b((float)state->fadeTimer * 1.5707964f / (float)state->fadeLength);
+        fast_dec_word_timer(&state->fadeTimer);
+        state->volume = FastSin((float)state->fadeTimer * 1.5707964f / (float)state->fadeLength);
         gfx_add_draw_callback_third((void (*)(void *))snd_queue_level_jingle, moby);
     }
 }
@@ -768,8 +768,8 @@ void group_marker_alert_guards(unsigned char *self)
 void actor_update_walk_motion(unsigned char *self) {
     unsigned char *state = *(unsigned char **)(self + 0x68);
     float delta[4] __attribute__((aligned(16)));
-    math_fast_float_d(state + 0x30c);
-    math_fast_float_d(state + 0x310);
+    fast_dec_word_timer(state + 0x30c);
+    fast_dec_word_timer(state + 0x310);
     if (*(unsigned short *)(self + 0x96) < 65535)
         ++*(unsigned short *)(self + 0x96);
     group_sync_counter(self, state + 0x308);
@@ -942,8 +942,8 @@ void sliding_l14_gate_update(PrisonEntity *self)
     }
 
     if (self->mode == 2) {
-        work_vec[0] = math_fast_sin_or_cos_a(self->angle - 1.57079649f) * 0.3f;
-        work_vec[1] = math_fast_sin_or_cos_b(self->angle - 1.57079649f) * 0.3f;
+        work_vec[0] = FastCos(self->angle - 1.57079649f) * 0.3f;
+        work_vec[1] = FastSin(self->angle - 1.57079649f) * 0.3f;
         work_vec[2] = 0;
         FastVecAdd(self->pos, self->pos, work_vec);
         qcopy(front, self->pos);
@@ -952,11 +952,11 @@ void sliding_l14_gate_update(PrisonEntity *self)
         front[2] += 0.75f;
         left[2] += 0.75f;
         right[2] += 0.75f;
-        work_vec[0] = math_fast_sin_or_cos_a(self->angle) * 0.8f;
-        work_vec[1] = math_fast_sin_or_cos_b(self->angle) * 0.8f;
+        work_vec[0] = FastCos(self->angle) * 0.8f;
+        work_vec[1] = FastSin(self->angle) * 0.8f;
         work_vec[2] = 0;
-        work_vec[0] = math_fast_sin_or_cos_a(self->angle + 3.14159298f) * 0.8f;
-        work_vec[1] = math_fast_sin_or_cos_b(self->angle + 3.14159298f) * 0.8f;
+        work_vec[0] = FastCos(self->angle + 3.14159298f) * 0.8f;
+        work_vec[1] = FastSin(self->angle + 3.14159298f) * 0.8f;
         work_vec[2] = 0;
         FastVecAdd(left, left, left_offset);
         FastVecAdd(right, right, right_offset);
@@ -964,7 +964,7 @@ void sliding_l14_gate_update(PrisonEntity *self)
             prisonStartSound(2, 0, self);
             SpawnExplosionEffects(self, g_identity_l14_matrix, front, 0.0f, 0.0f, 10, 3, 16,
                 4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 0, 9, -1, 0, 0x810001);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
     }
@@ -1014,8 +1014,8 @@ void gfx_draw_rotated_billboard(void *position, int texture, int color, int mode
     quad.uv[1][0] = 0; quad.uv[1][1] = 1;
     quad.uv[2][0] = 1; quad.uv[2][1] = 0;
     quad.uv[3][0] = 1; quad.uv[3][1] = 1;
-    cos_angle = math_fast_sin_or_cos_a(angle);
-    sin_angle = math_fast_sin_or_cos_b(angle);
+    cos_angle = FastCos(angle);
+    sin_angle = FastSin(angle);
     /* Walk the whole packet so the final cursors remain within its storage. */
     v_cursor = (char *)&quad + 0x54;
     u_cursor = (char *)&quad + 0x50;
@@ -1103,7 +1103,7 @@ void ambient_sound_surface_update(char *object)
         }
         if (((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->owner != object || !((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->active)
             vars[16] = prisonStartSound(0, 4, object);
-        if (math_fast_float_d(vars + 3))
+        if (fast_dec_word_timer(vars + 3))
             moby_set_state(object, 1, -1);
         break;
     case 3:
@@ -1115,7 +1115,7 @@ void ambient_sound_surface_update(char *object)
         }
         if (((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->owner != object || !((PrisonSoundAnchor *)(g_sound_state + vars[16] * 112))->active)
             vars[16] = prisonStartSound(1, 4, object);
-        if (math_fast_float_d(vars + 3))
+        if (fast_dec_word_timer(vars + 3))
             moby_set_state(object, 1, -1);
         break;
     }

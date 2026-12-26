@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern float g_water_level_threshold;
+extern float g_camera_eye_z;
 extern int g_particle_spin_counter[] __attribute__((sda));
 extern int D_001B1DD4_sda __attribute__((sda));
 extern int g_game_time[] __attribute__((sda));
@@ -9,7 +9,7 @@ extern char g_particle_spin_vector[] __attribute__((sda));
 extern char g_sway_vector[];
 extern int FastDecTimer(void *);
 extern void part_kill(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 
@@ -23,7 +23,7 @@ void part_update_fading_spin_pal(char *obj)
     int n;
     int top;
 
-    if (*(float *)(obj + 0x18) - g_water_level_threshold < -7.0f ||
+    if (*(float *)(obj + 0x18) - g_camera_eye_z < -7.0f ||
         (*(int *)(p + 0x14) != 0 && FastDecTimer(obj + 0xA) != 0)) {
         n = *(int *)(p + 0x10) - 1;
         *(int *)(p + 0x10) = n;
@@ -47,7 +47,7 @@ void part_update_fading_spin_pal(char *obj)
     FastVecAdd(q, q, g_particle_spin_vector);
     if (*(int *)(p + 0x14) == 0) {
         short h = *(short *)(obj + 0xA);
-        float f = math_fast_sin_or_cos_b((float)(g_game_time[0] & (h - 1)) / (float)h * 6.2831855f);
+        float f = FastSin((float)(g_game_time[0] & (h - 1)) / (float)h * 6.2831855f);
         FastVecScale(v, g_sway_vector, f * 0.020000001f);
         FastVecAdd(q, v, q);
     }

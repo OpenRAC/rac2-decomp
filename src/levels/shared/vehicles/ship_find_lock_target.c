@@ -12,7 +12,7 @@ extern TargetRule g_lock_target_rules[];
 extern float D_L05_001B1B1C_gp SDATA(D_L05_001B1B1C);
 extern float D_L05_001B1B18_gp SDATA(D_L05_001B1B18);
 extern int g_current_map_index[] __attribute__((sda));
-extern float g_origin_vec[];
+extern float g_camera_l05_position[];
 extern int g_feltzin_mission_index[] __attribute__((sda));
 
 /* Returns the halfword at +0x46 of the object's class data (+0x24), or 0 when the object or the
@@ -87,11 +87,11 @@ scan2:
             goto scan2;
         } while (0);
 scan2_done:
-        if (level_id != 20 && distance < fast_vec_dist(g_origin_vec, object + 0x10))
+        if (level_id != 20 && distance < fast_vec_dist(g_camera_l05_position, object + 0x10))
             goto next;
         if (current && current == object && g_feltzin_mission_index[0] % 3 != 0)
             return object;
-        if (!CollLine(g_origin_vec, object + 0x10, 16, object, 0))
+        if (!CollLine(g_camera_l05_position, object + 0x10, 16, object, 0))
             return object;
 next:
         cursor++;

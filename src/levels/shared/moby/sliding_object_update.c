@@ -3,7 +3,7 @@ typedef int L30TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(char *, int, int);
 extern void anim_start_blended(char *, int, int, int);
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 
 /* Moves a sliding object between its rest position and its moved position when triggered, and puts it back when its animation ends. */
 void sliding_object_update(char *moby) {
@@ -19,7 +19,7 @@ void sliding_object_update(char *moby) {
         *(float *)(moby + 0x48) = 0.0f;
         break;
     case 1:
-        if (part_find_owned_effect_slot(moby, 0x10000, 0) != 0) {
+        if (moby_get_hit(moby, 0x10000, 0) != 0) {
             moby_set_state(moby, 2, -1);
             if (*(unsigned char *)(moby + 0x43) != 1) {
                 anim_start_blended(moby, 1, 0, 1);

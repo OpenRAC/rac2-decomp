@@ -121,11 +121,11 @@ void DrawBeamQuadsAndRingTrail(u8 *obj)
     }
 }
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, int, int);
-extern u8 *part_find_owned_effect_slot(void *, int, int);
+extern u8 *moby_get_hit(void *, int, int);
 extern int flag_set_first_pending(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void vec_local_offset_to_world(void *, void *, float, float, float);
 extern void *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void fading_effect_update(void);
@@ -160,7 +160,7 @@ void endako_exploding_barrier_update(u8 *obj)
     SelectorRow *rows;
 
     if (!state) {
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         return;
     }
     switch (obj[0x20]) {
@@ -175,21 +175,21 @@ void endako_exploding_barrier_update(u8 *obj)
         }
         index = *(s16 *)(obj + 0xB2);
         if (g_trigger_l03_flags.entries[index]) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
         } else {
             bits = g_moby_nibble_table[(index >> 1) + (g_current_map_index << 10)];
             if (*(u16 *)(obj + 0xB2) & 1) {
-                if ((bits >> 4) & 7) moby_mark_spawned(obj);
+                if ((bits >> 4) & 7) DeleteMoby(obj);
                 else moby_set_state(obj, 1, -1);
             } else {
-                if (bits & 7) moby_mark_spawned(obj);
+                if (bits & 7) DeleteMoby(obj);
                 else moby_set_state(obj, 1, -1);
             }
         }
         break;
     }
     case 1:
-        hit = part_find_owned_effect_slot(obj, 0x10000, 0);
+        hit = moby_get_hit(obj, 0x10000, 0);
         if (hit && (other = *(u8 **)(hit + 0x20)) && *(s16 *)(other + 0xAA) == 0xCFC /* moby class 3324 */ &&
             *(float *)(obj + 0x18) <= *(float *)(other + 0x18) + 0.5f) {
             for (p = g_entity_id_lists[obj[0x21]];
@@ -210,7 +210,7 @@ void endako_exploding_barrier_update(u8 *obj)
                 SpawnExplosion(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, 0, 0);
             }
             *(int *)(state + 4) = 10;
-        } else if (math_fast_float_d(state + 4)) {
+        } else if (fast_dec_word_timer(state + 4)) {
             for (i = -1; i < 2; i++) {
                 vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 15.0f);
                 SpawnExplosion(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, 0, 0);
@@ -220,7 +220,7 @@ void endako_exploding_barrier_update(u8 *obj)
         }
         break;
     case 3:
-        if (!math_fast_float_d(state + 4)) break;
+        if (!fast_dec_word_timer(state + 4)) break;
         for (i = -1; i < 2; i++) {
             vec_local_offset_to_world(obj, pos, (float)(i << 3), -6.0f, 25.0f);
             SpawnExplosion(pos, 0, 5, 5, 5, 5, 5, 0, .75f, 20.0f, 0, 0, i == 0, 0);
@@ -240,7 +240,7 @@ void endako_exploding_barrier_update(u8 *obj)
         else
             ScatterObjectPieces(obj, g_barrier_piece_lifetimes, g_barrier_piece_spin, g_barrier_piece_speeds,
                               0xFFFF, 0, -1, 1, 0xFFFF, 0xFF, 0);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         break;
     }
 }

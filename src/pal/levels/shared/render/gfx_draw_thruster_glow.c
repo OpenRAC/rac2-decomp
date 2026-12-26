@@ -5,7 +5,7 @@ typedef int TI128 __attribute__((mode(TI)));
 extern short g_thruster_glow_enabled;
 extern void FastVecAdd(char *, char *, char *);
 extern void vec_scale_to_length(char *, char *, float);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern float FastAddRotations(float, float);
 extern void gfx_l04_draw_billboard_sprite(char *, int, int, int, float, float, float, float);
 
@@ -34,7 +34,7 @@ void gfx_draw_thruster_glow_pal(char *object)
         color_a = 0x0FC85A5A;
         color_b = 0x28FF3232;
     }
-    if (math_fast_float_d(state + 0xA0) == 0) {
+    if (fast_dec_word_timer(state + 0xA0) == 0) {
         int k = *(int *)(state + 0xA0) * 5;
         int lo = (0x6E - k) | 0x1E000000;
 

@@ -7,15 +7,15 @@ typedef unsigned int Quad __attribute__((mode(TI)));
 extern float math_random_angle(void);
 extern float math_random_signed_float_range(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern float vec_distance_squared_xy(void *, void *);
 extern void moby_set_state(char *, int, int);
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern f32 math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
 extern void update_moby_animation_state(char *);
 extern int flag_set_first_pending(char *);
@@ -26,7 +26,7 @@ extern void part_l01_spawn_spark_burst(void *, void *, int, int, int, float, flo
 extern int PlayMobySound(int, int, char *);
 extern char *moby_l00_spawn_child(char *, int, int);
 extern void part_explode_object_into_pieces(char *, void *, void *, void *, int, int, int, int, int, int, int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void vec_local_offset_to_world(char *, void *, float, float, float);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float,
                           float, float, int, float, int, int, int, int, int);
@@ -82,8 +82,8 @@ void swaying_floater_update(char *obj)
             break;
         *(float *)(vars + 0x10) = FastAddRotations(*(float *)(vars + 0x10), *(float *)(vars + 0x18));
         *(float *)(vars + 0x14) = FastAddRotations(*(float *)(vars + 0x14), *(float *)(vars + 0x1C));
-        *(float *)(obj + 0xF0) = g_floater_tilt_amount_x * math_fast_sin_or_cos_b(*(float *)(vars + 0x10));
-        *(float *)(obj + 0xF4) = g_floater_tilt_amount_y * math_fast_sin_or_cos_b(*(float *)(vars + 0x14));
+        *(float *)(obj + 0xF0) = g_floater_tilt_amount_x * FastSin(*(float *)(vars + 0x10));
+        *(float *)(obj + 0xF4) = g_floater_tilt_amount_y * FastSin(*(float *)(vars + 0x14));
         *(Quad *)angles = 0;
         angles[0] = *(float *)(vars + 0x10);
         angles[2] = *(float *)(vars + 0x14);
@@ -92,7 +92,7 @@ void swaying_floater_update(char *obj)
         FastVecScale(obj + 0x10, matrix + 0x10, g_floater_matrix_scale);
         FastVecAdd(obj + 0x10, obj + 0x10, vars);
         if (!*(int *)(vars + 0x30)) {
-            char *hit = part_find_owned_effect_slot(obj, 0x4010000, 0);
+            char *hit = moby_get_hit(obj, 0x4010000, 0);
             if (hit) {
                 qcopy(vars + 0x20, hit + 0x10);
                 moby_set_state(obj, 2, -1);
@@ -100,12 +100,12 @@ void swaying_floater_update(char *obj)
         }
         if (vec_distance_squared_xy(obj + 0x10, g_hero_position) < 200.0f) {
             char *hero = g_hero_position - 0x80;
-            angle = FastAddRotations(mat_fast_helper_a(*(float *)(hero + 0x80) - *(float *)(obj + 0x10),
+            angle = FastAddRotations(fast_arc_tan(*(float *)(hero + 0x80) - *(float *)(obj + 0x10),
                                             *(float *)(hero + 0x84) - *(float *)(obj + 0x14)),
                               1.5707964f);
             math_approach_target_with_direction_mode(obj + 0xF8, vars + 0x34, 0, angle, *(float *)(vars + 0x38),
                           *(float *)(vars + 0x38), *(float *)(vars + 0x3C));
-            angle = mat_fast_helper_a(vec_distance_xy(g_hero_position, obj + 0x10),
+            angle = fast_arc_tan(vec_distance_xy(g_hero_position, obj + 0x10),
                               *(float *)(obj + 0x18) - *(float *)(hero + 0x88)) * 0.63661975f;
             if (angle > 1.0f)
                 angle = 1.0f;
@@ -147,12 +147,12 @@ void swaying_floater_update(char *obj)
         if (effect) {
             part_explode_object_into_pieces(effect, D_L03_001B0B10_GP, D_L03_001B0B08_GP, D_L03_001B0B00_GP, 65535, 1,
                               g_floater_effect_arg, 6, 65535, 255, 0);
-            moby_mark_spawned(effect);
+            DeleteMoby(effect);
         }
         vec_local_offset_to_world(obj, tmp_vec, g_floater_local_offset, D_L03_001B0B30_1[1], D_L03_001B0B30_1[2]);
         SpawnExplosionEffects(obj, g_effect_descriptor_default, tmp_vec, 0.0f, 0.0f, 10, 5, 15, 0.0f, 0.0f, 9.0f,
                       *(float *)(obj + 0x2C) * 30.0f, -1, 0.0f, 0, 0, -1, 0, 0x810001);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         break;
     }
     }

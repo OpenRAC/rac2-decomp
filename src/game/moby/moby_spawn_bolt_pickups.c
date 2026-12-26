@@ -23,7 +23,7 @@ extern void STUB_printf(char *, ...);
 extern float IntToFloat(int);
 extern double __extendsfdf2(float);
 extern void FastVecScale(void *, void *, float);
-extern float math_random_angle(void), math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float), math_random_float_range(float,float);
+extern float math_random_angle(void), FastCos(float), FastSin(float), math_random_float_range(float,float);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecAdd(void *, void *, void *), FastVecSub(void *, void *, void *);
 extern int math_solve_quadratic(float *, float *, float, float, float);
@@ -121,9 +121,9 @@ void moby_spawn_bolt_pickups(char *object, int low, int high, int flags, int sur
     while(ones||fives||twenties||fifties||hundreds||fivehundreds||thousands){
         FastVecScale(position,object,0.0009765625f);
         angle=math_random_angle();
-        x=math_fast_sin_or_cos_a(angle)*0.01666666753590107f*math_random_float_range(0,3);
+        x=FastCos(angle)*0.01666666753590107f*math_random_float_range(0,3);
         velocity[0]=x;
-        y=math_fast_sin_or_cos_b(angle)*0.01666666753590107f*math_random_float_range(0,3);
+        y=FastSin(angle)*0.01666666753590107f*math_random_float_range(0,3);
         velocity[1]=y;velocity[2]=0;
         velocity[2]=math_random_float_range(3.700000047683716f,6)*0.01666666753590107f;
         half[0]=velocity[0];half[1]=velocity[1];half[2]=0;

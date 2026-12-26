@@ -26,18 +26,18 @@ extern f32 IntToFloat(s32);
 extern u8 *moby_get_motion_data(u8 *);
 extern void hrugis_update_sway_speed(u8 *);
 extern f32 FastAddRotations(f32,f32);
-extern f32 math_fast_sin_or_cos_b(f32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastSin(f32);
+extern f32 FastCos(f32);
 extern f32 fast_vec_dist(void *,void *);
-extern s32 math_fast_helper_a(void *,f32);
+extern s32 fast_bsphere_check(void *,f32);
 extern void hrugis_play_carried_flash(u8 *);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern f32 math_random_float_range(f32,f32);
 extern void part_spawn_smoke_puff(u8 *,s32,f32);
 extern void part_spawn_dark_smoke_radius(u8 *,s32,f32);
 extern void func_L10_00425930(void *,s32,f32,s32,s32,s32,s32,s32,s32,s32,s32,s32);
 extern void moby_detach_manipulator(u8 *,void *);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern void hrugis_launch_child_on_curve(u8 *);
 extern void math_l00_interpolate_cubic_vector(void *,void *,void *,void *,void *,f32);
 extern void FastVecSub(void *,void *,void *);
@@ -104,13 +104,13 @@ void hrugis_boss_update(u8 *moby) {
         hrugis_update_sway_speed(moby);
         *(f32 *)(moby + 0xF8) = FastAddRotations(*(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0x2CC));
         *(f32 *)(pvars + 0x2BC) = FastAddRotations(*(f32 *)(pvars + 0x2BC), *(f32 *)(pvars + 0x2D0));
-        ((Vec4 *)(moby + 0x10))->f[2] = math_fast_sin_or_cos_b(*(f32 *)(pvars + 0x2BC)) * 4.0f + *(f32 *)(pvars + 0x2B8);
+        ((Vec4 *)(moby + 0x10))->f[2] = FastSin(*(f32 *)(pvars + 0x2BC)) * 4.0f + *(f32 *)(pvars + 0x2B8);
         distance = fast_vec_dist(*(u8 **)(motion_data + 0x120) + 0x10, moby + 0x10);
         qcopy(&probe, moby + 0x10);
         probe.f[3] = *(f32 *)(moby + 0xC) * 0.000976559997071f;
-        if (math_fast_helper_a(&probe, 64.0f) != -1 && distance >= 24.0f)
+        if (fast_bsphere_check(&probe, 64.0f) != -1 && distance >= 24.0f)
             hrugis_play_carried_flash(moby);
-        math_fast_float_d(pvars + 0x2E4);
+        fast_dec_word_timer(pvars + 0x2E4);
         if (*(f32 *)(pvars + 0x180) < 25.0f)
             part_spawn_smoke_puff(moby, 0, math_random_float_range(2.0f, 3.0f));
         if (*(f32 *)(pvars + 0x180) < 15.0f)
@@ -129,12 +129,12 @@ void hrugis_boss_update(u8 *moby) {
         pvars[0x3B1] = 0;
         child = *(u8 **)(*(u8 **)(*(u8 **)(pvars + 0x2C0) + 0x68) + 0x18);
         if (child)
-            moby_mark_spawned(child);
+            DeleteMoby(child);
         child = *(u8 **)(*(u8 **)(*(u8 **)(pvars + 0x2C4) + 0x68) + 0x18);
         if (child)
-            moby_mark_spawned(child);
-        moby_mark_spawned(*(u8 **)(pvars + 0x2C0));
-        moby_mark_spawned(*(u8 **)(pvars + 0x2C4));
+            DeleteMoby(child);
+        DeleteMoby(*(u8 **)(pvars + 0x2C0));
+        DeleteMoby(*(u8 **)(pvars + 0x2C4));
         *(u8 **)(pvars + 0x2C0) = 0;
         *(u8 **)(pvars + 0x2C4) = 0;
         *(s32 *)(pvars + 0x2E0) = 0;
@@ -145,7 +145,7 @@ void hrugis_boss_update(u8 *moby) {
         hrugis_update_sway_speed(moby);
         *(f32 *)(moby + 0xF8) = FastAddRotations(*(f32 *)(moby + 0xF8), *(f32 *)(pvars + 0x2CC));
         *(f32 *)(pvars + 0x2BC) = FastAddRotations(*(f32 *)(pvars + 0x2BC), *(f32 *)(pvars + 0x2D0));
-        ((Vec4 *)(moby + 0x10))->f[2] = math_fast_sin_or_cos_b(*(f32 *)(pvars + 0x2BC)) * 4.0f + *(f32 *)(pvars + 0x2B8);
+        ((Vec4 *)(moby + 0x10))->f[2] = FastSin(*(f32 *)(pvars + 0x2BC)) * 4.0f + *(f32 *)(pvars + 0x2B8);
         if (*(u8 **)(pvars + 0x2C8)) {
             motion_data = moby_get_motion_data(*(u8 **)(pvars + 0x2C8));
             if (!*(s32 *)(motion_data + 0x110)) {
@@ -161,7 +161,7 @@ void hrugis_boss_update(u8 *moby) {
             }
             child_pos = *(u8 **)(pvars + 0x2C8) + 0x10;
             qcopy(&oldpos, child_pos);
-            curve_t = (math_fast_sin_or_cos_a(*(f32 *)(pvars + 0x2D4) - 3.1415927f) + 1.0f) * 0.5f;
+            curve_t = (FastCos(*(f32 *)(pvars + 0x2D4) - 3.1415927f) + 1.0f) * 0.5f;
             math_l00_interpolate_cubic_vector(child_pos, pvars + 0x260, pvars + 0x270, pvars + 0x280, pvars + 0x290, curve_t);
             FastVecSub(&delta, *(u8 **)(pvars + 0x2C8) + 0x10, &oldpos);
             if (FastVecLength(&delta) >= 0.0001f) {
@@ -201,7 +201,7 @@ void hrugis_boss_update(u8 *moby) {
                 ((Vec4 *)(pvars + 0x180))->f[0] = (f32)*(s32 *)(motion_data + 0x148);
                 g_boss_flag_b = 1;
             }
-        } else if (math_fast_float_d(pvars + 0x2DC)) {
+        } else if (fast_dec_word_timer(pvars + 0x2DC)) {
             hrugis_launch_child_on_curve(moby);
         }
         if (*(f32 *)(pvars + 0x2E0) <= 0.5f)

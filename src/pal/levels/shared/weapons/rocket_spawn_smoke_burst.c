@@ -2,7 +2,7 @@
 #include "names.h"
 
 
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 extern void FastVecSub(void *dst, void *a, void *b);
 extern float math_random_float_range(float a, float b);
 extern int FloatToInt(float value);
@@ -12,7 +12,7 @@ extern float math_random_signed_float_range(float a, float b);
 extern int FloatToInt(float a);
 extern float FastAddRotations(float a, float b);
 extern void vec_build_spherical_offset(float *p, float a, float b, float c);
-extern void *part_spawn_burst_pal(float *out, float *in, int a2, int a3, unsigned int a4, int a5,
+extern void *part_spawn_cloud_pal(float *out, float *in, int a2, int a3, unsigned int a4, int a5,
                            float f1, float f2, float f3, float f4, float f5);
 
 /* Points the level's fixed vector at the given position, then spawns twenty
@@ -34,7 +34,7 @@ void rocket_spawn_smoke_burst_pal(float *pos)
     int id;
 
     FastVecSub(to_camera, g_camera_l00_position, pos);
-    view_yaw = mat_fast_helper_a(to_camera[0], to_camera[1]);
+    view_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
     n = 19;
     do {
         n--;
@@ -50,7 +50,7 @@ void rocket_spawn_smoke_burst_pal(float *pos)
         out[1] = pos[1] + r;
         r = math_random_signed_float_range(0.0f, 0.1f);
         out[2] = pos[2] + r;
-        part_spawn_burst_pal(out, dir, 25, 127, 0x7F7F7F, id,
+        part_spawn_cloud_pal(out, dir, 25, 127, 0x7F7F7F, id,
                       math_random_float_range(0.05f, 0.2f) * 210000.0f, 500.0f, 1.0f, 0.0f, 1.0f);
     } while (n >= 0);
 }

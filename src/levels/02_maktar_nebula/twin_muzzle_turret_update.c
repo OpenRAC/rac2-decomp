@@ -57,21 +57,21 @@ extern TurretObject *g_moby_l02_pool __attribute__((sda));
 extern int g_frame_l02_counter __attribute__((sda));
 extern float g_zero_l02_vector[4] __attribute__((sda));
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern void moby_transform_joint_point(char *, int, char *);
 extern void func_002A05A8(char *);
 extern void func_002A0F48(char *);
 extern void func_002A10E8(char *);
 extern unsigned int math_lerp_int_fraction(unsigned int, unsigned int, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float math_approach_target_with_direction_mode(float *, float *, int, float, float, float, float);
 extern void euler_rotation_basis(void *, void *);
 extern void mat_get_euler_angles(float *, float *);
 extern void moby_transform_joint_to_world(char *, int, char *);
 extern void FastVecSub(void *, void *, void *);
 extern float fast_subtract_rotations(float, float);
-extern float math_fast_float_g(float);
+extern float FastNormalizeAngle(float);
 extern void mat_build_rotation_from_angles(void *, float *);
 extern float vec_step_toward_target_limited(void *, void *, float);
 extern int FastDecTimer(short *);
@@ -106,7 +106,7 @@ void twin_muzzle_turret_update(TurretObject *self)
         if (targetObject) qcopy(target, targetObject + 0x10);
     }
     distance = vec_distance_xy(self->position, target);
-    yaw = mat_fast_helper_a(target[0] - self->position[0], target[1] - self->position[1]);
+    yaw = fast_arc_tan(target[0] - self->position[0], target[1] - self->position[1]);
     difference = FastDiffRots(*(float *)(PROXY + 0xF8), yaw);
     moby_transform_joint_point((char *)self, 0, (char *)ownerMatrix);
     qcopy_nc(PROXY + 0x10, ownerMatrix + 12);
@@ -122,7 +122,7 @@ void twin_muzzle_turret_update(TurretObject *self)
         state->oldColour = state->targetColour;
         state->colourFraction = 0;
     }
-    phase = math_fast_sin_or_cos_b((float)(g_frame_l02_counter % 120) * 0.052359883f - 3.1415927f);
+    phase = FastSin((float)(g_frame_l02_counter % 120) * 0.052359883f - 3.1415927f);
     colour = (state->colour & 0xFFFFFF)
             | ((int)(phase * phase * (float)*((unsigned char *)&state->targetColour + 3)) << 24);
     state->colour = colour;
@@ -145,13 +145,13 @@ void twin_muzzle_turret_update(TurretObject *self)
         FastVecSub(work.aim.difference, state->target + 0x10, work.aim.origin);
         limit = vec_distance_xy(state->target + 0x10, work.aim.origin);
         *(Quadword *)angles = 0;
-        angles[1] = mat_fast_helper_a(work.aim.difference[2], limit) + -1.5707964f;
+        angles[1] = fast_arc_tan(work.aim.difference[2], limit) + -1.5707964f;
         if (angles[1] > 1.5707965f) angles[1] = 1.5707965f;
         else if (angles[1] < -1.5707965f) angles[1] = -1.5707965f;
         if (difference < 0.17453295f) {
-            angles[2] = mat_fast_helper_a(work.aim.difference[0], work.aim.difference[1]);
+            angles[2] = fast_arc_tan(work.aim.difference[0], work.aim.difference[1]);
             angles[2] = fast_subtract_rotations(angles[2], *(float *)(PROXY + 0xF8));
-            angles[2] = math_fast_float_g(angles[2]);
+            angles[2] = FastNormalizeAngle(angles[2]);
         }
         if (!(angles[2] > 0.9599312f)) {
             if (angles[2] < -0.13962635f) angles[2] = -0.13962635f;
@@ -161,13 +161,13 @@ void twin_muzzle_turret_update(TurretObject *self)
         moby_transform_joint_to_world((char *)PROXY, 3, (char *)work.aim.origin);
         FastVecSub(work.aim.difference, state->target + 0x10, work.aim.origin);
         limit = vec_distance_xy(state->target + 0x10, work.aim.origin);
-        angles[1] = mat_fast_helper_a(work.aim.difference[2], limit) + -1.5707964f;
+        angles[1] = fast_arc_tan(work.aim.difference[2], limit) + -1.5707964f;
         if (angles[1] > 1.5707965f) angles[1] = 1.5707965f;
         else if (angles[1] < -1.5707965f) angles[1] = -1.5707965f;
         if (difference < 0.17453295f) {
-            angles[2] = mat_fast_helper_a(work.aim.difference[0], work.aim.difference[1]);
+            angles[2] = fast_arc_tan(work.aim.difference[0], work.aim.difference[1]);
             angles[2] = fast_subtract_rotations(angles[2], *(float *)(PROXY + 0xF8));
-            angles[2] = math_fast_float_g(angles[2]);
+            angles[2] = FastNormalizeAngle(angles[2]);
         }
         if (!(angles[2] > 0.13962635f)) {
             if (angles[2] < -0.9599312f) angles[2] = -0.9599312f;
@@ -229,7 +229,7 @@ void twin_muzzle_turret_update(TurretObject *self)
             state->targetColour = 0x8000FFFF;
             state->yaw += state->yawSpeed;
             state->yawSpeed *= 0.97f;
-            state->yaw = math_fast_float_g(state->yaw);
+            state->yaw = FastNormalizeAngle(state->yaw);
             *(Quadword *)work.rotation.original = 0;
             work.rotation.original[2] = state->yaw;
             *(Quadword *)work.rotation.angles = *(Quadword *)work.rotation.original;
@@ -244,7 +244,7 @@ void twin_muzzle_turret_update(TurretObject *self)
         state->targetColour = 0x80806060;
         state->yaw += state->yawSpeed;
         state->yawSpeed *= 0.97f;
-        state->yaw = math_fast_float_g(state->yaw);
+        state->yaw = FastNormalizeAngle(state->yaw);
         *(Quadword *)work.rotation.original = 0;
         work.rotation.original[2] = state->yaw;
         *(Quadword *)work.rotation.angles = *(Quadword *)work.rotation.original;

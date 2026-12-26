@@ -7,7 +7,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern int gfx_pack_color_floats(float, float, float, float);
 extern float SplitFloatFraction(void *, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float math_ease_out_quad(float);
 extern int FloatToInt(float);
 extern void draw_world_quad(void *, int, int);
@@ -88,7 +88,7 @@ void draw_five_layer_scrolling_ribbons_pal(char *moby)
             q.uv[1][1] = q.uv[0][1] = v;
             q.uv[3][1] = q.uv[2][1] = v + 1.0f;
             while (t < 1.0f) {
-                phase = math_ease_out_quad(math_fast_sin_or_cos_b(t * 3.1415927f));
+                phase = math_ease_out_quad(FastSin(t * 3.1415927f));
                 q.color[0] = q.color[1] = q.color[2];
                 {
                     int alpha = FloatToInt(phase * (*(float *)(vars + 0x70) * 102.4f));

@@ -8,14 +8,14 @@ extern float g_cam_target_offset[];
 typedef struct { u8 pad[0x80]; V4 pos; } HeroView;
 typedef struct { u8 pad[0x140]; V4 pos; u8 pad150[8]; float yaw; } CamView;
 extern HeroView g_hero_state;
-extern CamView g_scalar_transition_state;
+extern CamView g_camera_l00_state;
 
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_copy5_blend_first(void *, void *, float);
 extern void cam_set_target_and_weight(char *, void *, float, void *);
 extern float FastAddRotations(float, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float vec_distance_xy(void *, void *);
 extern void vec_transform_or_copy(void *, void *);
@@ -52,10 +52,10 @@ int cam_follow_update_target_pal(char *self, char *target)
         if (*(int *)(info + 0x10) <= 0) {
             *(float *)(cam + 0xAC) = FastAddRotations(*(float *)(cam + 0xAC), *(float *)(info + 0x18));
             *(float *)(info + 0x18) *= 0.97f;
-            angle = FastDiffRots(mat_fast_helper_a(g_scalar_transition_state.pos.f[0] - g_hero_state.pos.f[0],
-                                                g_scalar_transition_state.pos.f[1] - g_hero_state.pos.f[1]),
-                                  g_scalar_transition_state.yaw);
-            dist = vec_distance_xy(&g_hero_state.pos, &g_scalar_transition_state.pos);
+            angle = FastDiffRots(fast_arc_tan(g_camera_l00_state.pos.f[0] - g_hero_state.pos.f[0],
+                                                g_camera_l00_state.pos.f[1] - g_hero_state.pos.f[1]),
+                                  g_camera_l00_state.yaw);
+            dist = vec_distance_xy(&g_hero_state.pos, &g_camera_l00_state.pos);
             if (dist < 0.77f) {
                 if (angle < 1.5707965f) {
                     *(float *)(cam + 0x1C) -= 0.7f - dist;

@@ -3,13 +3,13 @@
 
 extern char g_camera_l00_position[];
 extern void FastVecSub(char *, char *, char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
 extern float FastAddRotations(float, float);
 extern void vec_build_spherical_offset(float *, float, float, float);
-extern void *part_spawn_burst_pal(float *, float *, int, int, unsigned int, int,
+extern void *part_spawn_cloud_pal(float *, float *, int, int, unsigned int, int,
                           float, float, float, float, float);
 extern float math_random_float_range(float, float);
 
@@ -31,7 +31,7 @@ void part_l00_spawn_spark_spray_2_pal(float *pos)
     int i;
 
     FastVecSub((char *)to_camera, g_camera_l00_position, (char *)pos);
-    base_angle = mat_fast_helper_a(to_camera[0], to_camera[1]);
+    base_angle = fast_arc_tan(to_camera[0], to_camera[1]);
 
     for (i = 14; i >= 0; i--) {
         scale = math_random_float_range(0.5f, 1.0f);
@@ -44,7 +44,7 @@ void part_l00_spawn_spark_spray_2_pal(float *pos)
         spawn_pos[0] = pos[0] + math_random_signed_float_range(0.0f, 0.1f);
         spawn_pos[1] = pos[1] + math_random_signed_float_range(0.0f, 0.1f);
         spawn_pos[2] = pos[2] + math_random_signed_float_range(0.0f, 0.1f);
-        part_spawn_burst_pal(spawn_pos, dir, 25, 127, 0x007F7F7F, id,
+        part_spawn_cloud_pal(spawn_pos, dir, 25, 127, 0x007F7F7F, id,
                       math_random_float_range(0.05f, 0.2f) * speed, 500.0f, 1.0f, 0.0f, 0.0f);
     }
 }

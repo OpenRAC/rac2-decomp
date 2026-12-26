@@ -9,16 +9,16 @@ extern void FastVecScale(void *, void *, float);
 extern void vec_clear_128(void *);
 extern float math_random_float_range(float, float);
 extern void *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void gfx_add_draw_callback_third(void *, void *);
 extern void part_spawn_two_glow_effects(void);
 extern float g_projectile_coll_radius __attribute__((sda));
-extern int g_spark_particle_texture __attribute__((sda));
+extern int g_spark_l11_puff_color __attribute__((sda));
 extern char *g_hit_l11_result NOT_SDA;
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 
 /* Per-frame update of a thrown Joba projectile: it spins and flies with a spark trail, then explodes on a hit, when it falls below the floor, or on mode 111 (PAL version). */
 void thrown_l11_projectile_update_2_pal(char *moby)
@@ -43,24 +43,24 @@ void thrown_l11_projectile_update_2_pal(char *moby)
         vec_clear_128(unused_zero);
         size_a = math_random_float_range(2.5f, 3.0f) * 210000.0f;
         size_b = math_random_float_range(0.2f, 0.4f) * 210000.0f;
-        part_spawn_gravity_fade(moby + 0x10, velocity, 15, g_spark_particle_texture, 3, 80, 0, size_a, size_b, 0.0f, 0);
+        part_spawn_gravity_fade(moby + 0x10, velocity, 15, g_spark_l11_puff_color, 3, 80, 0, size_a, size_b, 0.0f, 0);
         if (*(float *)(vars + 0x24) < *(float *)(moby + 0x18) && *(float *)(vars + 0x24) > 0.0f)
             moby_set_state(moby, 2, -1);
-        effect_slot = part_find_owned_effect_slot(moby, 0x10000, 0);
+        effect_slot = moby_get_hit(moby, 0x10000, 0);
         if (effect_slot) {
             *(float *)(vars + 0x14) -= *(float *)(effect_slot + 0x2C);
             if (*(float *)(vars + 0x14) <= 0.0f) moby_set_state(moby, 1, -1);
         }
-        if (g_game_mode == 111) moby_set_state(moby, 2, -1);
+        if (g_hero_current_state == 111) moby_set_state(moby, 2, -1);
         break;
     case 1:
         coll_sweep_from_object(moby, moby + 0x10, 3.0f, 0x10001, *(float *)(vars + 0x18), 1.0f, 0, 1, 0);
         SpawnExplosion_pal(moby + 0x10, 1, 2, 2, 5, 10, 2, 1, 3.0f, 0.0f, 0, 1, 0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     case 2:
         SpawnExplosion_pal(moby + 0x10, 0, 10, 2, 10, 5, 2, 1, 2.0f, 0.0f, 0, 1, 0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     gfx_add_draw_callback_third(part_spawn_two_glow_effects, moby);

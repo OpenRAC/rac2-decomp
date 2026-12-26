@@ -66,7 +66,7 @@ extern int g_shop_color_r, g_shop_color_g, g_shop_color_b, g_shop_alt_color_r, g
 extern int g_current_game_mode;
 extern struct { int w, h; } g_screen_width;
 extern char g_load_entry_index[], g_preview_camera_matrix[];
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern char *CreateMoby(int);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_clear_128(void *);
@@ -99,7 +99,7 @@ void OpenVendorMenu_us2(char *moby)
     int mode, v, visible, count;
     float vec[4];
 
-    mem_clear(&g_vendor_menu_state, 0, 0x760);
+    FastMemSet(&g_vendor_menu_state, 0, 0x760);
     if (g_is_pal_video) g_pal_aspect_scale = 1.076923f;
     else g_pal_aspect_scale = 1.0f;
     g_vendor_menu_state.restore = 0;

@@ -9,7 +9,7 @@ extern void FastVecCross(void *, void *, void *);
 
 extern void FastVecScale(void *, void *, float);
 extern float g_water_tile_half_x MACRO_ADDR, g_water_tile_half_y MACRO_ADDR;
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern void transform_vector(void *, void *, void *);
 extern int is_vector_outside_clip(void *);
 extern void ripple_emit_sub_block(int, int);
@@ -24,7 +24,7 @@ extern void hero_clear_tracked_slots(void);
 extern void FastVecSub(f32 *,f32 *,f32 *);
 extern void hero_build_relative_point(void *,int,float,float,float);
 extern s32 hero_l04_set_move_state(int,int);
-extern char *part_find_owned_effect_slot(void *,int,int);
+extern char *moby_get_hit(void *,int,int);
 extern void AdjustPlayerHealth(int);
 extern int hero_play_sound(int,int);
 extern void hero_flatten_push_vector(void *,int,float,float);
@@ -85,8 +85,8 @@ extern void cam_offset_point_by_side_direction(void *, void *, float);
 extern void hero_steer_heading(int, float, float, float);
 extern void ApproachHeroVelocity(float);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastDiffRots(float, float);
 extern float fast_subtract_rotations(float, float);
 extern void hero_start_pose_offset(float, float, float);
@@ -95,7 +95,7 @@ extern int GetCollHitMaterial(void);
 extern void hero_resolve_stick_direction(int, float);
 extern int g_hero_height_zone_active MACRO_ADDR;
 extern float g_hero_airborne_speed_limit MACRO_ADDR;
-extern unsigned char g_hero_l04_state[];
+extern unsigned char g_camera_l04_state[];
 typedef union {
     int q __attribute__((mode(TI)));
     float f[4];
@@ -273,7 +273,7 @@ int hero_check_surface_contact(int update) {
         if ((GROUND_HERO.i[0x2294 / 4] == 1 ||
              GROUND_HERO.i[0x2294 / 4] == 0x1D || GROUND_HERO.i[0x1500 / 4]) &&
             !(AI(surface_entry, 0x24) & 8)) {
-            char *surface_moby = part_find_owned_effect_slot(GROUND_HERO.p[0x2290 / 4], 1, 0);
+            char *surface_moby = moby_get_hit(GROUND_HERO.p[0x2290 / 4], 1, 0);
             if (surface_moby) AdjustPlayerHealth(FloatToInt(AF(surface_moby, 0x2C)));
             if (!GROUND_HERO.i[0x24CC / 4]) hero_l04_set_move_state(0x16, 1);
             GROUND_HERO.h[0x1DC / 2] = 0x4D;
@@ -363,8 +363,8 @@ void hero_steer_airborne_by_state(void) {
             ApproachValue(&HOP_PLAYER.high_jump_drift_speed, 0.07f, 0.002222222276031971f);
         }
         if (!HOP_PLAYER.field22C3) {
-            HOP_PLAYER.velocity.f[0] = math_fast_sin_or_cos_a(HOP_PLAYER.high_jump_drift_yaw) * HOP_PLAYER.high_jump_drift_speed;
-            HOP_PLAYER.velocity.f[1] = math_fast_sin_or_cos_b(HOP_PLAYER.high_jump_drift_yaw) * HOP_PLAYER.high_jump_drift_speed;
+            HOP_PLAYER.velocity.f[0] = FastCos(HOP_PLAYER.high_jump_drift_yaw) * HOP_PLAYER.high_jump_drift_speed;
+            HOP_PLAYER.velocity.f[1] = FastSin(HOP_PLAYER.high_jump_drift_yaw) * HOP_PLAYER.high_jump_drift_speed;
         } else {
             cam_set_view_space_vector_length(probe_start, HOP_PLAYER.field470.f, HOP_PLAYER.high_jump_drift_speed);
             cam_set_view_space_height(probe_start, probe_start, 0.0f);
@@ -372,10 +372,10 @@ void hero_steer_airborne_by_state(void) {
             FastVecAdd(HOP_PLAYER.velocity.f, HOP_PLAYER.velocity.f, probe_start);
         }
         if (!HOP_PLAYER.field22C3 && !HOP_PLAYER.field52D) {
-            float drift = HOP_PLAYER.air_target_speed * math_fast_sin_or_cos_b(FastDiffRots(HOP_PLAYER.takeoff_yaw, HOP_PLAYER.high_jump_drift_yaw));
+            float drift = HOP_PLAYER.air_target_speed * FastSin(FastDiffRots(HOP_PLAYER.takeoff_yaw, HOP_PLAYER.high_jump_drift_yaw));
 
-            HOP_PLAYER.velocity.f[0] += math_fast_sin_or_cos_a(HOP_PLAYER.takeoff_yaw) * drift;
-            HOP_PLAYER.velocity.f[1] += math_fast_sin_or_cos_b(HOP_PLAYER.takeoff_yaw) * drift;
+            HOP_PLAYER.velocity.f[0] += FastCos(HOP_PLAYER.takeoff_yaw) * drift;
+            HOP_PLAYER.velocity.f[1] += FastSin(HOP_PLAYER.takeoff_yaw) * drift;
         }
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy(HOP_PLAYER.momentum.f, HOP_PLAYER.move_impulse.f);
@@ -387,8 +387,8 @@ void hero_steer_airborne_by_state(void) {
         }
         if (HOP_PLAYER.state_timer >= 9) {
             if (!HOP_PLAYER.field348) {
-                HOP_PLAYER.velocity.f[0] = math_fast_sin_or_cos_a(HOP_PLAYER.move_yaw) * 0.08166667073965073f;
-                HOP_PLAYER.velocity.f[1] = math_fast_sin_or_cos_b(HOP_PLAYER.move_yaw) * 0.08166667073965073f;
+                HOP_PLAYER.velocity.f[0] = FastCos(HOP_PLAYER.move_yaw) * 0.08166667073965073f;
+                HOP_PLAYER.velocity.f[1] = FastSin(HOP_PLAYER.move_yaw) * 0.08166667073965073f;
             } else {
                 cam_set_view_space_vector_length(HOP_PLAYER.velocity.f, HOP_PLAYER.velocity.f, 0.0f);
                 vec_scale_to_length(probe_start, HOP_PLAYER.move_dir.f, 0.08166667073965073f);
@@ -450,10 +450,10 @@ void hero_steer_airborne_by_state(void) {
             rate = 0.00013888889225199819f;
             if (HOP_PLAYER.stick_magnitude > 0.9f) {
                 BuildOffsetVectorPair(probe_start, probe_end, 0, 0.5f, -1.5f);
-                probe_start[0] += math_fast_sin_or_cos_a(HOP_PLAYER.move_yaw) * 0.7f;
-                probe_start[1] += math_fast_sin_or_cos_b(HOP_PLAYER.move_yaw) * 0.7f;
-                probe_end[0] += math_fast_sin_or_cos_a(HOP_PLAYER.move_yaw) * 0.7f;
-                probe_end[1] += math_fast_sin_or_cos_b(HOP_PLAYER.move_yaw) * 0.7f;
+                probe_start[0] += FastCos(HOP_PLAYER.move_yaw) * 0.7f;
+                probe_start[1] += FastSin(HOP_PLAYER.move_yaw) * 0.7f;
+                probe_end[0] += FastCos(HOP_PLAYER.move_yaw) * 0.7f;
+                probe_end[1] += FastSin(HOP_PLAYER.move_yaw) * 0.7f;
                 if (CollLine(probe_start, probe_end, 2, 0, 0) && GetCollHitMaterial() != 7) {
                     HOP_PLAYER.target_speed = 0.0833333358168602f;
                     rate = 0.0027777778450399637f;
@@ -567,7 +567,7 @@ void DrawCameraFacingRibbon(RibbonPoint *line, int first_texture, int middle_tex
     int changed;
 
     changed = 0;
-    qcopy(camera, g_tether_zero_vec);
+    qcopy(camera, g_camera_l04_position);
     points = line;
     line = 0;
     gfx_init_quad_packet_state(&q, first_texture, 0, 0x80);
@@ -711,12 +711,12 @@ u8 *moby_find_linked_object(u8 *src_obj) {
 
 
 extern void scale_vector(void *buf, u32 value, float scale);
-extern int math_fast_helper_a(void *buf, float value);
+extern int fast_bsphere_check(void *buf, float value);
 /* Turns a number into a vector and passes it on with a value. */
 int vec_apply_scaled_value(u32 value, float f) {
     u8 buf[16];
     scale_vector(buf, value, 0.0009765625f);
-    return math_fast_helper_a(buf, f);
+    return fast_bsphere_check(buf, f);
 }
 
 /* func_L04_00344568 is in L04_002CC748-axis.c. */
@@ -724,9 +724,9 @@ int vec_apply_scaled_value(u32 value, float f) {
 extern void copy_matrix_rotation(void *dst, void *src);
 extern f32 FastVecDot(void *a, void *b);
 extern f32 square_root(f32 x);
-extern f32 mat_fast_helper_a(f32 a, f32 b);
+extern f32 fast_arc_tan(f32 a, f32 b);
 extern void FastVecCross(void *dst, void *a, void *b);
-extern void mat_fast_helper_b(void *dst, void *src);
+extern void euler_to_matrix_ee(void *dst, void *src);
 extern void multiply_matrix(void *a, void *b, void *c);
 extern void transform_vector(void *a, void *b, void *c);
 extern void mat_get_euler_angles(f32 *src, f32 *out);
@@ -751,21 +751,21 @@ void mat_aim_with_spring(void *src_matrix, void *out_angles, void *spring_veloci
     spring_pos = 0.0f;
     copy_matrix_rotation(mat, src_matrix);
     pitch_angle = FastVecDot(target_vec, mat + 8);
-    base_angle = mat_fast_helper_a(pitch_angle, square_root(1.0f - pitch_angle * pitch_angle));
+    base_angle = fast_arc_tan(pitch_angle, square_root(1.0f - pitch_angle * pitch_angle));
     FastVecCross(res, target_vec, mat + 8);
     if (res[2] < 0.99f) {
-        yaw_angle = mat_fast_helper_a(res[0], res[1]);
+        yaw_angle = fast_arc_tan(res[0], res[1]);
         vec[0] = 0.0f;
         vec[1] = 0.0f;
         vec[2] = -yaw_angle;
-        mat_fast_helper_b(buf1, vec);
+        euler_to_matrix_ee(buf1, vec);
         multiply_matrix(mat, buf1, mat);
         transform_vector(res, res, buf1);
-        pitch_angle = mat_fast_helper_a(res[2], res[0]);
+        pitch_angle = fast_arc_tan(res[2], res[0]);
         vec[0] = 0.0f;
         vec[1] = -pitch_angle;
         vec[2] = 0.0f;
-        mat_fast_helper_b(buf0, vec);
+        euler_to_matrix_ee(buf0, vec);
         multiply_matrix(mat, buf0, mat);
         transform_vector(res, res, buf0);
     } else {
@@ -776,15 +776,15 @@ void mat_aim_with_spring(void *src_matrix, void *out_angles, void *spring_veloci
     vec[0] = 0.0f;
     vec[1] = 0.0f;
     vec[2] = spring_pos;
-    mat_fast_helper_b(buf1, vec);
+    euler_to_matrix_ee(buf1, vec);
     multiply_matrix(mat, buf1, mat);
     vec[1] = pitch_angle;
     vec[2] = 0.0f;
-    mat_fast_helper_b(buf0, vec);
+    euler_to_matrix_ee(buf0, vec);
     multiply_matrix(mat, buf0, mat);
     vec[1] = 0.0f;
     vec[2] = yaw_angle;
-    mat_fast_helper_b(buf1, vec);
+    euler_to_matrix_ee(buf1, vec);
     multiply_matrix(mat, buf1, mat);
     mat_get_euler_angles(mat, (f32 *)out_angles);
     *(f32 *)((u8 *)out_angles + 8) = saved_roll;
@@ -859,7 +859,7 @@ JointFollowParticle *SpawnJointFollowParticle(void *target, s32 color, u32 durat
             f32 pos[4], dir[4];
 
             moby_transform_joint_to_world(f->target, (s16)joint, pos);
-            FastVecSub(dir, (f32 *)g_tether_zero_vec, pos);
+            FastVecSub(dir, (f32 *)g_camera_l04_position, pos);
             vec_scale_to_length(dir, dir, 0.4f);
             FastVecAdd(p->position, pos, dir);
         }
@@ -1175,11 +1175,11 @@ void water_cull_and_submit_tile(f32 *pos, s32 index, s32 mode) {
         near_bits = 0;
         far_bits = 0;
         for (i = 0; i < 4; i++) {
-            FastVecSub(near_clip, corners[i], (float *)g_tether_zero_vec);
+            FastVecSub(near_clip, corners[i], (float *)g_camera_l04_position);
             FastVecScale(far_clip, near_clip, 1024.0f);
             FastVecScale(near_clip, near_clip, 1024.0f);
-            transform_vector(far_clip, far_clip, g_tether_zero_vec - 0x80);
-            transform_vector(near_clip, near_clip, g_tether_zero_vec - 0x40);
+            transform_vector(far_clip, far_clip, g_camera_l04_position - 0x80);
+            transform_vector(near_clip, near_clip, g_camera_l04_position - 0x40);
             far_bits = (far_bits << 8) | is_vector_outside_clip(far_clip);
             near_bits = (near_bits << 8) | is_vector_outside_clip(near_clip);
         }
@@ -1330,7 +1330,7 @@ void water_update_controller(char *self) {
     }
     half = (WFLOAT(state, 0) - WFLOAT(state, 4)) * 0.5f;
     WFLOAT(WPTR(self, 0x28), 0x18) =
-        WFLOAT(state, 4) + (math_fast_sin_or_cos_a(WFLOAT(state, 8)) * half + half);
+        WFLOAT(state, 4) + (FastCos(WFLOAT(state, 8)) * half + half);
     if (RIPPLE_HERO.field229C != 20 && RIPPLE_HERO.field229C != 25 &&
         RIPPLE_HERO.field2294 != 0x39 && RIPPLE_HERO.field2294 != 0x78 &&
         RIPPLE_HERO.field2294 != 0x79)
@@ -1379,9 +1379,9 @@ void water_add_splash_entry(u32 value, float factor) {
 
 extern unsigned char g_bouncing_weapon_index;
 extern void FastVecScale(void *, void *, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
-extern void part_spawn_spark_puff(void *);
+extern void part_spawn_random_bubble(void *);
 typedef unsigned int B352Quad __attribute__((mode(TI)));
 typedef union { B352Quad q; float f[4]; } Vec;
 typedef struct { char pad[0x18]; char *hit; int count; Vec point; char gap[0x10]; Vec normal; } Collision;
@@ -1390,10 +1390,10 @@ extern char *g_hero_moby NOT_SDA;
 extern int g_debris_l04_model_id __attribute__((sda));
 extern Collision g_probe_hit;
 extern Material g_item_l04_record_table[];
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
-extern int math_fast_float_d(char *);
+extern void reflect_vector(void *, void *, void *);
+extern int fast_dec_word_timer(char *);
 extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion(void *, void *, void *);
 
@@ -1422,9 +1422,9 @@ void falling_l04_debris_update(char *obj) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, position, ctx);
-    cam_compute_view_direction(position, &frame.surface, 0);
+    gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
-    part_spawn_spark_puff(obj);
+    part_spawn_random_bubble(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
     if (*(int *)(ctx + 0x18) < 0x122)
@@ -1432,7 +1432,7 @@ void falling_l04_debris_update(char *obj) {
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_item_l04_record_table)->material;
     qcopy(&frame.packet.vector, ctx);
-    vec_fast_normalize_helper(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
@@ -1457,7 +1457,7 @@ void falling_l04_debris_update(char *obj) {
                 void *dest = obj + 0x10;
                 qcopy(dest, source);
             }
-            vec_fast_normalize(&frame.velocity, ctx, &reread->normal);
+            reflect_vector(&frame.velocity, ctx, &reread->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
@@ -1466,11 +1466,11 @@ void falling_l04_debris_update(char *obj) {
                 goto finish;
             obj[0xBC] = 1;
             qcopy(position, &collision->point);
-            vec_fast_normalize(&frame.velocity, ctx, &collision->normal);
+            reflect_vector(&frame.velocity, ctx, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (math_fast_float_d(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(ctx + 0x18)) {
         obj[0xBC] = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }

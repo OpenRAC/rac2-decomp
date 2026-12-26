@@ -10,14 +10,14 @@ extern float g_arena_crowd_level_mid __attribute__((sda));
 extern float g_arena_crowd_level_high __attribute__((sda));
 extern float g_arena_crowd_facing_tolerance __attribute__((sda));
 extern int moby_is_state_at_least_2(u8 *);
-extern int math_fast_helper_a(float *, float);
+extern int fast_bsphere_check(float *, float);
 extern void moby_start_idle_anim_variant(u8 *);
 extern int flag_set_first_pending(u8 *);
 extern int math_random_int_below(int);
 extern void anim_start_blended(u8 *, int, int, int);
 extern void moby_set_state(u8 *, int, int);
 extern u8 *arena_get_center_point(u8 *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float FastAddRotations(float, float);
 
@@ -36,7 +36,7 @@ void arena_crowd_update(u8 *object) {
     center[2] = *(float *)(object + 0x18);
     center[3] = 5.0f;
     *(Quadword *)bounds = *(Quadword *)center;
-    if (math_fast_helper_a(bounds, 255.0f) <= 0 || g_hero_l11_input_blocked) {
+    if (fast_bsphere_check(bounds, 255.0f) <= 0 || g_hero_l11_input_blocked) {
         *(unsigned short *)(object + 0x32) = 0;
         return;
     }
@@ -70,7 +70,7 @@ void arena_crowd_update(u8 *object) {
         angle = ((float)(g_arena_progress_level % g_arena_crowd_slot_count) * -6.2831855f) / (float)g_arena_crowd_slot_count + 3.1415927f;
         delta = *(float *)(object + 0x10) - *(float *)arena_get_center_point(target);
         target = arena_get_center_point(g_moby_l11_table + *state * 0x100);
-        heading = mat_fast_helper_a(delta, *(float *)(object + 0x14) - *(float *)(target + 4));
+        heading = fast_arc_tan(delta, *(float *)(object + 0x14) - *(float *)(target + 4));
         if (FastDiffRots(heading, angle) < g_arena_crowd_facing_tolerance ||
             FastDiffRots(heading, FastAddRotations(angle, 3.1415927f)) < g_arena_crowd_facing_tolerance) {
             if (object[0x43] != 4) anim_start_blended(object, 4, 0, 10);

@@ -29,8 +29,8 @@ typedef struct {
     Vector points[33];
     union { Query query; struct { Vector point, direction; } particle; } work;
 } Frame;
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void make_hit_descriptor(void *, void *, s32, void *, f32);
@@ -47,7 +47,7 @@ extern s32 math_random_int_below(s32);
 extern void lerp_vector(void *, void *, void *, f32);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, f32);
-extern void *part_spawn_burst_pal(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern void *part_spawn_cloud_pal(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 g_default_hit_direction[] MACRO_ADDR;
 extern s32 g_ring_particle_density __attribute__((sda));
 extern u32 g_trail_particle_color __attribute__((sda));
@@ -75,8 +75,8 @@ void UpdateCollisionRing_pal(u8 *moby)
 
     for (i = 0; i < 32; i++) {
         angle = (f32)(i * 2) * 0.09817477f - 3.1415927f;
-        frame.points[i].f[0] = math_fast_sin_or_cos_a(angle) * *(f32 *)(vars + 0x24);
-        frame.points[i].f[1] = math_fast_sin_or_cos_b(angle) * *(f32 *)(vars + 0x24);
+        frame.points[i].f[0] = FastCos(angle) * *(f32 *)(vars + 0x24);
+        frame.points[i].f[1] = FastSin(angle) * *(f32 *)(vars + 0x24);
         frame.points[i].f[2] = 0.0f;
         if (*(u8 **)(vars + 0x20) != 0)
             matrix_mul_vec3(&frame.points[i], &frame.points[i], *(u8 **)(vars + 0x20) + 0xC0);
@@ -114,7 +114,7 @@ void UpdateCollisionRing_pal(u8 *moby)
         frame.work.particle.point.f[3] = 2.0f;
         color = g_trail_particle_color;
         FastTweenColor(color & 0xFFFFFF, color, *(f32 *)(vars + 0x28));
-        part_spawn_burst_pal(&frame.work.particle.point, &frame.work.particle.direction,
+        part_spawn_cloud_pal(&frame.work.particle.point, &frame.work.particle.direction,
                      size, (s32)color >> 24, color & 0xFFFFFF,
                      count, life, 500.0f, 1.0f, 0.0f, 1.0f);
     }

@@ -18,8 +18,8 @@ typedef struct {
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) Vec4;
 extern Owner g_hero_state;
 extern V4 g_drive_velocity_view;
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void transform_vector(void *, void *, void *);
 extern void vec_build_spherical_offset(void *, float, float, float);
 /* Works out the direction the hero is pushed in from an angle and the hero speed, and saves it. */
@@ -37,8 +37,8 @@ void hero_compute_push_direction(float angle)
     length = hero->speed;
     if (hero->flag != 0) {
         zero = 0.0f;
-        direction[0] = math_fast_sin_or_cos_a(zero) * length;
-        direction[1] = math_fast_sin_or_cos_b(zero) * length;
+        direction[0] = FastCos(zero) * length;
+        direction[1] = FastSin(zero) * length;
         direction[2] = zero;
         transform_vector(direction, direction, hero);
         *(V4 *)&result = *(V4 *)direction;

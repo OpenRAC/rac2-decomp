@@ -24,7 +24,7 @@ extern float g_billboard_side_length_c __attribute__((sda));
 extern float g_billboard_side_length_a __attribute__((sda));
 extern float g_billboard_side_length_b __attribute__((sda));
 extern float g_billboard_size __attribute__((sda));
-extern float g_scene_origin_transform[];
+extern float g_camera_l16_position[];
 extern void gfx_init_quad_packet_block_copy(void *);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern void vec_scale_to_length(void *, void *, float);
@@ -89,7 +89,7 @@ void DrawLayeredBeam(u8 *unused, int ua, float uf, int ub, int uc,
     vec_scale_to_length(nearPoint, state, -0.17f);
     position = (float *)(object + 0x10);
     FastVecAdd(nearPoint, position, nearPoint);
-    FastVecSub(viewDelta, position, g_scene_origin_transform);
+    FastVecSub(viewDelta, position, g_camera_l16_position);
     vec_scale_to_length(beamStep, state, -4.0f);
     FastVecAdd(farPoint, nearPoint, beamStep);
     FastVecCross(side, viewDelta, beamStep);

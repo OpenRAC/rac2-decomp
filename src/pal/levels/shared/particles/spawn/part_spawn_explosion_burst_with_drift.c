@@ -13,20 +13,20 @@ typedef struct { u8 pad[0xD4]; u8 *sparkColors; u8 pad2[0x98]; u8 *fireColors; }
 
 extern float g_explosion_burst_inner_scale __attribute__((sda));
 extern float g_explosion_burst_outer_scale __attribute__((sda));
-extern int g_explosion_burst_particle_texture __attribute__((sda));
+extern int g_explosion_burst_flash_life __attribute__((sda));
 extern float g_default_vector[4] MACRO_ADDR;
-extern CameraView g_scalar_transition_state;
-extern EffectTables g_effect_definitions;
+extern CameraView g_camera_l00_state;
+extern EffectTables g_part_tex_l00_by_type;
 
 extern u8 *part_spawn_gravity_fade(void *, void *, int, int, int, int, int, float, float, float, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
 extern int math_random_int_range(int, int);
 extern float math_random_float_range(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern u8 *part_spawn_fading_drift(void *, void *, int, int, int, int, int, float, float, float, int);
 extern void FastVecScale(void *, void *, float);
@@ -53,33 +53,33 @@ void part_spawn_explosion_burst_with_drift_pal(u8 *object, void *unused, float *
     inner = g_explosion_burst_inner_scale * F(state, 0x14) * 210000.0f;
     outer = g_explosion_burst_outer_scale * F(state, 0x14) * 210000.0f;
     {
-        effect = part_spawn_gravity_fade(object + 0x10, drift, (g_explosion_burst_particle_texture * 5 + 2) / 6, 0xF78E38, 0, 100, 0, inner, outer, 0.0f, 0);
+        effect = part_spawn_gravity_fade(object + 0x10, drift, (g_explosion_burst_flash_life * 5 + 2) / 6, 0xF78E38, 0, 100, 0, inner, outer, 0.0f, 0);
         if (effect)
-            effect[2] = g_effect_definitions.fireColors[0];
+            effect[2] = g_part_tex_l00_by_type.fireColors[0];
     }
     {
-        effect = part_spawn_gravity_fade(object + 0x10, drift, (g_explosion_burst_particle_texture * 5 + 2) / 6, 0xF76300, 0, 100, 0, inner, outer, 0.0f, 0);
+        effect = part_spawn_gravity_fade(object + 0x10, drift, (g_explosion_burst_flash_life * 5 + 2) / 6, 0xF76300, 0, 100, 0, inner, outer, 0.0f, 0);
         if (effect)
-            effect[2] = g_effect_definitions.fireColors[0];
+            effect[2] = g_part_tex_l00_by_type.fireColors[0];
     }
     for (core_idx = 0; core_idx < 2; core_idx++) {
         {
-            effect = part_spawn_gravity_fade(object + 0x10, drift, (g_explosion_burst_particle_texture * 5 + 2) / 6, 0xF78E38, 0, 127, 0, inner, outer, 0.0f, 0);
+            effect = part_spawn_gravity_fade(object + 0x10, drift, (g_explosion_burst_flash_life * 5 + 2) / 6, 0xF78E38, 0, 127, 0, inner, outer, 0.0f, 0);
             if (effect)
-                effect[2] = g_effect_definitions.fireColors[5];
+                effect[2] = g_part_tex_l00_by_type.fireColors[5];
         }
     }
     for (glow_idx = 0; glow_idx < 2; glow_idx++) {
         {
-            effect = part_spawn_gravity_fade(object + 0x10, drift, (g_explosion_burst_particle_texture * 5 + 2) / 6, 0xF78E38, 0, 127, 0, inner, outer, 0.0f, 0);
+            effect = part_spawn_gravity_fade(object + 0x10, drift, (g_explosion_burst_flash_life * 5 + 2) / 6, 0xF78E38, 0, 127, 0, inner, outer, 0.0f, 0);
             if (effect)
-                effect[2] = g_effect_definitions.fireColors[6];
+                effect[2] = g_part_tex_l00_by_type.fireColors[6];
         }
     }
     for (bright_idx = 0; bright_idx < I(state, 0x20); bright_idx++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = mat_fast_helper_a(g_scalar_transition_state.target[0] - F(object, 0x10), g_scalar_transition_state.target[1] - F(object, 0x14));
+        heading = fast_arc_tan(g_camera_l00_state.target[0] - F(object, 0x10), g_camera_l00_state.target[1] - F(object, 0x14));
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = F(object, 0x10) + math_random_signed_float_range(0.0f, 0.1f) * F(state, 0x14);
@@ -88,8 +88,8 @@ void part_spawn_explosion_burst_with_drift_pal(u8 *object, void *unused, float *
         size = math_random_float_range(0.6f, 1.0f) * F(state, 0x14);
         speed = math_random_float_range(9.0f, 12.0f) * F(state, 0x14);
         angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, 1.3962636f));
-        velocity[0] = math_fast_sin_or_cos_a(angle) * 0.020000001f * speed;
-        velocity[1] = math_fast_sin_or_cos_b(angle) * 0.020000001f * speed;
+        velocity[0] = FastCos(angle) * 0.020000001f * speed;
+        velocity[1] = FastSin(angle) * 0.020000001f * speed;
         velocity[2] = 0.0f;
         speed = math_random_float_range(0.0f, 12.0f) * F(state, 0x14);
         velocity[2] = speed * 0.020000001f;
@@ -98,13 +98,13 @@ void part_spawn_explosion_burst_with_drift_pal(u8 *object, void *unused, float *
         {
             u8 *effect = part_spawn_fading_drift(position, velocity, (lifetime * 5 + 2) / 6, 0xFF2000, -(phase * 2), 48, 48, size * 1260000.0f, F(state, 0x14) * 4200.0f, 0.00584f, 0);
             if (effect)
-                effect[2] = g_effect_definitions.sparkColors[0];
+                effect[2] = g_part_tex_l00_by_type.sparkColors[0];
         }
     }
     for (large_idx = 0; large_idx < I(state, 0x24); large_idx++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = mat_fast_helper_a(g_scalar_transition_state.target[0] - F(object, 0x10), g_scalar_transition_state.target[1] - F(object, 0x14));
+        heading = fast_arc_tan(g_camera_l00_state.target[0] - F(object, 0x10), g_camera_l00_state.target[1] - F(object, 0x14));
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = F(object, 0x10) + math_random_signed_float_range(0.0f, 0.1f) * F(state, 0x14);
@@ -113,8 +113,8 @@ void part_spawn_explosion_burst_with_drift_pal(u8 *object, void *unused, float *
         size = math_random_float_range(0.75f, 1.5f) * F(state, 0x14);
         speed = math_random_float_range(9.0f, 12.0f) * F(state, 0x14);
         angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, 1.3962636f));
-        velocity[0] = math_fast_sin_or_cos_a(angle) * 0.020000001f * speed;
-        velocity[1] = math_fast_sin_or_cos_b(angle) * 0.020000001f * speed;
+        velocity[0] = FastCos(angle) * 0.020000001f * speed;
+        velocity[1] = FastSin(angle) * 0.020000001f * speed;
         velocity[2] = 0.0f;
         speed = math_random_float_range(0.0f, 12.0f) * F(state, 0x14);
         velocity[2] = speed * 0.020000001f;
@@ -124,7 +124,7 @@ void part_spawn_explosion_burst_with_drift_pal(u8 *object, void *unused, float *
     for (small_idx = 0; small_idx < I(state, 0x28); small_idx++) {
         float heading, angle, size, speed;
         int lifetime, phase;
-        heading = mat_fast_helper_a(g_scalar_transition_state.target[0] - F(object, 0x10), g_scalar_transition_state.target[1] - F(object, 0x14));
+        heading = fast_arc_tan(g_camera_l00_state.target[0] - F(object, 0x10), g_camera_l00_state.target[1] - F(object, 0x14));
         phase = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
         lifetime = math_random_int_range(30, 50);
         position[0] = F(object, 0x10) + math_random_signed_float_range(0.0f, 0.1f) * F(state, 0x14);
@@ -133,8 +133,8 @@ void part_spawn_explosion_burst_with_drift_pal(u8 *object, void *unused, float *
         size = math_random_float_range(0.6f, 1.0f) * F(state, 0x14);
         speed = math_random_float_range(9.0f, 12.0f) * F(state, 0x14);
         angle = FastAddRotations(heading, math_random_signed_float_range(0.0f, 1.3962636f));
-        velocity[0] = math_fast_sin_or_cos_a(angle) * 0.020000001f * speed;
-        velocity[1] = math_fast_sin_or_cos_b(angle) * 0.020000001f * speed;
+        velocity[0] = FastCos(angle) * 0.020000001f * speed;
+        velocity[1] = FastSin(angle) * 0.020000001f * speed;
         velocity[2] = 0.0f;
         speed = math_random_float_range(0.0f, 12.0f) * F(state, 0x14);
         velocity[2] = speed * 0.020000001f;
@@ -164,7 +164,7 @@ void part_spawn_explosion_burst_with_drift_pal(u8 *object, void *unused, float *
     if (I(state, 0x38))
         SpawnExplosionEffects(object, g_default_vector, object + 0x10, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, F(state, 0x14) * 20.0f);
     sign = 1;
-    angle = mat_fast_helper_a(g_scalar_transition_state.target[0] - F(object, 0x10), g_scalar_transition_state.target[1] - F(object, 0x14));
+    angle = fast_arc_tan(g_camera_l00_state.target[0] - F(object, 0x10), g_camera_l00_state.target[1] - F(object, 0x14));
     for (smoke_idx = 0; smoke_idx < I(state, 0x2C); smoke_idx++) {
         float radius, roll, turn;
         position[0] = F(object, 0x10) + math_random_signed_float_range(0.0f, 1.0f) * F(state, 0x14);

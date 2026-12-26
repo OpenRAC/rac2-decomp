@@ -8,7 +8,7 @@ extern void matrix_from_basis_rows(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern int coll_process_hit(void *, int, void *, int, float);
 extern void *func_001153D4(void *, const void *, unsigned int);
-extern void part_start_effect_default_table(void *, void *, int, void *, float);
+extern void moby_queue_hit_default_push(void *, void *, int, void *, float);
 extern char *g_candidate_list[];
 
 /* Hits the nearby objects that touch a flat rectangle around this object. */
@@ -66,7 +66,7 @@ void moby_hit_inside_rectangle(char *object, char *params) {
                 int j;
                 for (j = 0; j < n; j++) {
                     if (g_candidate_list[j] == candidate)
-                        part_start_effect_default_table(candidate, object, 0x10001, point, *(float *)(params + 0x50));
+                        moby_queue_hit_default_push(candidate, object, 0x10001, point, *(float *)(params + 0x50));
                 }
             }
         }

@@ -3,7 +3,7 @@
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void anim_start_blended(void *, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 typedef struct {
     char pad0[0x80]; float launchOrigin[4];
     char pad90[0x148]; int action; char pad1DC[0x554]; char aimMatrix[48];
@@ -24,18 +24,18 @@ extern void copy_matrix3x4(void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
 extern void transform_vector(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float fast_subtract_rotations(float, float);
 extern float vec_length_xy(void *);
 extern float square_root(float);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern int CollLine(void *, void *, int, void *, int);
 extern void moby_compute_throw_velocity(void *, void *, void *, float, float, float);
-extern int vec_fast_helper_b(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_float_timer(void *);
+extern int fast_dec_word_timer(void *);
 extern unsigned int stub_empty_8(int, int);
 extern int stub_empty_5(int, int);
 extern void stub_empty_10(int);
@@ -99,12 +99,12 @@ void UpdateProjectileThrower(unsigned char *self)
         velocity.f[0]=(g_pad_state.buttons&4)?0.10000000894f:0.06666667014f;
         aim.q=velocity.q;
         matrix_mul_vec3(&aim,&aim,g_hero_state.aimMatrix);
-        launch.f[0]=math_fast_sin_or_cos_a(FastAddRotations(-0.3619680106639862f,mat_fast_helper_a(g_hero_state.aimX,g_hero_state.aimY)))*0.8590390086f;
-        launch.f[1]=math_fast_sin_or_cos_b(FastAddRotations(-0.3619680106639862f,mat_fast_helper_a(g_hero_state.aimX,g_hero_state.aimY)))*0.8590390086f;
+        launch.f[0]=FastCos(FastAddRotations(-0.3619680106639862f,fast_arc_tan(g_hero_state.aimX,g_hero_state.aimY)))*0.8590390086f;
+        launch.f[1]=FastSin(FastAddRotations(-0.3619680106639862f,fast_arc_tan(g_hero_state.aimX,g_hero_state.aimY)))*0.8590390086f;
         launch.f[2]=0;
         FastVecAdd(&launch,&launch,g_hero_state.launchOrigin);
         launch.f[2]+=0.4908199906f;
-        mat_fast_helper_a(aim.f[0],aim.f[1]);
+        fast_arc_tan(aim.f[0],aim.f[1]);
         FastVecScale(&end,&aim,60.0f);
         FastVecAdd(&end,&end,&launch);
         if (g_pad_state.buttons&4) {
@@ -114,9 +114,9 @@ void UpdateProjectileThrower(unsigned char *self)
             velocity.q=temp.q;
             transform_vector(&velocity,&velocity,inverse);
             player=g_hero_state.moby;
-            fast_subtract_rotations(THROW_FLOAT(player,0xF8),mat_fast_helper_a(velocity.f[0],velocity.f[1]));
-            angle=mat_fast_helper_a(velocity.f[0],velocity.f[1]);
-            pitch=mat_fast_helper_a(vec_length_xy(&velocity),velocity.f[2]);
+            fast_subtract_rotations(THROW_FLOAT(player,0xF8),fast_arc_tan(velocity.f[0],velocity.f[1]));
+            angle=fast_arc_tan(velocity.f[0],velocity.f[1]);
+            pitch=fast_arc_tan(vec_length_xy(&velocity),velocity.f[2]);
             if(pitch>0.5934119821f) pitch=0.5934119821f;
             if(pitch< -1.396263599f) pitch=-1.396263599f;
             vec_build_spherical_offset(&velocity,(g_pad_state.buttons&4)?6.0f:4.0f,angle,pitch);
@@ -132,18 +132,18 @@ void UpdateProjectileThrower(unsigned char *self)
             }
             height=slope*distance;
             if(distance>0) {
-                velocity.f[0]=math_fast_sin_or_cos_a(angle)*distance;
-                velocity.f[1]=math_fast_sin_or_cos_b(angle)*distance;
+                velocity.f[0]=FastCos(angle)*distance;
+                velocity.f[1]=FastSin(angle)*distance;
                 velocity.f[2]=height;
                 FastVecAdd(&temp,g_camera_eye_state,&velocity);
                 if(CollLine(g_camera_eye_state,&temp,2,self,0) && g_collision_hit.moby!=g_hero_state.moby) {
                     qcopy(&end,g_collision_hit.point);
                     hit=1;
-                    angle=mat_fast_helper_a(end.f[0]-launch.f[0],end.f[1]-launch.f[1]);
+                    angle=fast_arc_tan(end.f[0]-launch.f[0],end.f[1]-launch.f[1]);
                 }
                 if(!hit) {
-                    end.f[0]=(math_fast_sin_or_cos_a(angle)*distance)*5.0f;
-                    end.f[1]=(math_fast_sin_or_cos_b(angle)*distance)*5.0f;
+                    end.f[0]=(FastCos(angle)*distance)*5.0f;
+                    end.f[1]=(FastSin(angle)*distance)*5.0f;
                     end.f[2]=height*5.0f;
                     FastVecAdd(&end,&end,g_camera_eye_state);
                 }
@@ -152,7 +152,7 @@ void UpdateProjectileThrower(unsigned char *self)
         power=(g_pad_state.buttons&4)?6.0f:4.0f;
         moby_compute_throw_velocity(&launch,&end,heldData,0.002722222358f,1.0f,power);
     }
-    vec_fast_helper_b(data+0x58);
+    fast_dec_float_timer(data+0x58);
     switch(self[0x20]) {
     case 0:
         THROW_PTR(data,0x50)=0;
@@ -194,10 +194,10 @@ void UpdateProjectileThrower(unsigned char *self)
     case 4: break;
     case 5: self[0x20]=6; break;
     case 6:
-        if(THROW_PTR(data,0x50)) {moby_mark_spawned(THROW_PTR(data,0x50));THROW_PTR(data,0x50)=0;}
+        if(THROW_PTR(data,0x50)) {DeleteMoby(THROW_PTR(data,0x50));THROW_PTR(data,0x50)=0;}
         break;
     }
-    math_fast_float_d(data+0x54);
+    fast_dec_word_timer(data+0x54);
     if(THROW_PTR(data,0x50)) qcopy(THROW_PTR(data,0x50)+0x10,data+0x40);
     else if(!THROW_INT(data,0x54) && stub_empty_6(-1)) {
         qzero_nc(&aim);

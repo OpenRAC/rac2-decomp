@@ -5,9 +5,9 @@ typedef int Vector128 __attribute__((mode(TI)));
 extern char *CreateMoby(int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecCross(void *, void *, void *);
-extern char g_scalar_transition_state[];
+extern char g_camera_l00_state[];
 typedef struct SpawnState {
     short life;
     short timer;
@@ -53,9 +53,9 @@ char *spark_effect_spawn_pal(Vector128 *position, int kind, char *parent)
         qcopy(first, position);
         *(float *)(object + 0x1c) = 1.0f;
         second = object + 0xc0;
-        FastVecSub(direction, g_scalar_transition_state + 0x140, first);
+        FastVecSub(direction, g_camera_l00_state + 0x140, first);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(first, (char *)up, 1);
+        gravity_get_up_direction(first, (char *)up, 1);
         qcopy(second, direction);
         third = object + 0xd0;
         FastVecCross(third, second, up);
@@ -71,12 +71,12 @@ char *spark_effect_spawn_pal(Vector128 *position, int kind, char *parent)
 
 
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern int FloatToInt(float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern unsigned char *part_l00_spawn_spinning_pal(void *, void *, int);
 extern char g_default_vector[] __attribute__((sda));
 typedef struct { char pad[0x140]; float x, y; } CameraHead;
@@ -91,8 +91,8 @@ void part_spawn_drifting_particles_pal(char *object)
     int i;
 
     for (i = 24; i >= 0; i--) {
-        heading = mat_fast_helper_a(((CameraHead *)g_scalar_transition_state)->x - *(float *)(object + 0x10),
-                                ((CameraHead *)g_scalar_transition_state)->y - *(float *)(object + 0x14));
+        heading = fast_arc_tan(((CameraHead *)g_camera_l00_state)->x - *(float *)(object + 0x10),
+                                ((CameraHead *)g_camera_l00_state)->y - *(float *)(object + 0x14));
         speed = math_random_signed_float_range(1.0f, 2.0f);
         FloatToInt(speed);
         spawn[0] = *(float *)(object + 0x10) + math_random_signed_float_range(-0.25f, 0.25f);
@@ -101,8 +101,8 @@ void part_spawn_drifting_particles_pal(char *object)
         spread = 0.0f;
         angle = FastAddRotations(heading, math_random_signed_float_range(spread, -1.5707965f));
         speed = 4.0f;
-        spawn[4] = math_fast_sin_or_cos_a(angle) * 0.020000001f * speed;
-        spawn[5] = math_fast_sin_or_cos_b(angle) * 0.020000001f * speed;
+        spawn[4] = FastCos(angle) * 0.020000001f * speed;
+        spawn[5] = FastSin(angle) * 0.020000001f * speed;
         spawn[6] = 0.09f;
         part_l00_spawn_spinning_pal(spawn, g_default_vector, 250);
     }

@@ -3,7 +3,7 @@
 
 #include "common.h"
 extern void *CreateMoby(int id);
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 extern float vec_length_xy(char *a);
 extern void func_002A0F48(char *a);
 extern char *part_spawn_sized(char *object, int direction, u32 position, int a3, float speed, float f13);
@@ -27,10 +27,10 @@ char *moby_spawn_aimed_effect_pal(char *object, char *direction, char *position,
         *(char **)(vars + 0x3C) = object;
         *(u32 *)(vars + 0x38) = 0xC8;
         *(float *)(vars + 0x40) = speed;
-        *(float *)(spawned + 0xF8) = mat_fast_helper_a(*(float *)direction, *(float *)(direction + 4));
+        *(float *)(spawned + 0xF8) = fast_arc_tan(*(float *)direction, *(float *)(direction + 4));
         length = vec_length_xy(direction);
         *(float *)(spawned + 0xF4) =
-            -mat_fast_helper_a(length, *(float *)(direction + 8));
+            -fast_arc_tan(length, *(float *)(direction + 8));
         *(char **)(vars + 0x48) =
             part_spawn_sized(spawned, -1, 0xF0208080, 0x60, 0.1f, 0.01f);
         func_002A0F48(spawned);
@@ -42,7 +42,7 @@ char *moby_spawn_aimed_effect_pal(char *object, char *direction, char *position,
 
 
 
-extern void cam_compute_view_direction(void *pos, void *out, int mode);
+extern void gravity_get_up_direction(void *pos, void *out, int mode);
 extern void FastVecAdd(void *dst, void *a, void *b);
 extern void vec_scale_to_length(void *dst, void *src, float scale);
 extern int CollLine(void *from, void *to, int mode, int filter, void *hit);
@@ -52,8 +52,8 @@ extern int FloatToInt(float x);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float, float,
                           int, float, int, int, int, int, int);
 extern int coll_process_hit(void *pos, int kind, int filter, void *hit, float amount);
-extern int math_fast_float_d(void *timer);
-extern void moby_mark_spawned(void *object);
+extern int fast_dec_word_timer(void *timer);
+extern void DeleteMoby(void *object);
 extern void projectile_update_orientation_pal(void *object);
 #define I(p, o) (*(int *)((p) + (o)))
 #define F(p, o) (*(float *)((p) + (o)))
@@ -79,7 +79,7 @@ void projectile_l09_update_pal(char *object)
     Hit hit __attribute__((aligned(16)));
 
     qcopy(old, object + 0x10);
-    cam_compute_view_direction(object + 0x10, scratch, 1);
+    gravity_get_up_direction(object + 0x10, scratch, 1);
     qcopy(start, object + 0x10);
     if (B(object, 0x20) == 0) {
         FastVecAdd(object + 0x10, object + 0x10, data + 0x30);
@@ -104,11 +104,11 @@ void projectile_l09_update_pal(char *object)
             SpawnExplosionEffects_pal(object, data + 0x30, 0, 0.0f, 0.0f, r, g, b, 0.0f, 0.0f, 9.0f, F(data, 0x50),
                           -1, 0.0f, 0, 1, -1, 0, 0x810001);
             coll_process_hit(object + 0x10, 16, I(data, 0x40), &hit, 1.0f);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     }
-    if (math_fast_float_d(data + 0x48)) {
+    if (fast_dec_word_timer(data + 0x48)) {
         int r, g, b;
 
         r = FloatToInt(F(data, 0x50) * 5.0f);
@@ -116,12 +116,12 @@ void projectile_l09_update_pal(char *object)
         b = FloatToInt(F(data, 0x50) * 10.0f);
         SpawnExplosionEffects_pal(object, data + 0x30, 0, 2.0f, F(data, 0x54), r, g, b, 0.0f, 0.0f, 9.0f, F(data, 0x50),
                       -1, 0.0f, 0, 1, -1, 0, 0x810001);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     if (F(object, 0x10) < 2.0f || F(object, 0x10) > 1021.0f || F(object, 0x14) < 2.0f
         || F(object, 0x14) > 1021.0f || F(object, 0x18) < 2.0f || F(object, 0x18) > 1021.0f) {
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     projectile_update_orientation_pal(object);

@@ -12,7 +12,7 @@ typedef struct {
     int flags0, flags1, enabled, surface, active;
     float tolerance;
 } BounceQuery;
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(int, int);
@@ -27,7 +27,7 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern int PlayMobySound(int, int, char *);
 extern char *blast_spawn(BounceWord128 *, BounceWord128 *);
 extern void table_clear_entry_flag(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float FastAddRotations(float, float);
 extern void part_queue_ground_shadow(void *, float);
 extern float g_gravity_bomb_speed;
@@ -62,7 +62,7 @@ void gravity_bomb_projectile_update(unsigned char *object) {
         object[0x20] = 1;
     case 1:
         qcopy(&work.previous, object + 0x10);
-        cam_compute_view_direction((char *)&work.previous, (char *)&work.aim, 1);
+        gravity_get_up_direction((char *)&work.previous, (char *)&work.aim, 1);
         FastVecAdd(object + 0x10, object + 0x10, state);
         vec_transform_or_copy(object + 0x10, object + 0x10);
         shop_trigger_current_state_effect((int)state, (int)state);
@@ -117,7 +117,7 @@ void gravity_bomb_projectile_update(unsigned char *object) {
         spawn = blast_spawn((BounceWord128 *)(object + 0x10), (BounceWord128 *)(state + 0x20));
         BI(spawn, 0xB8) = BI(state, 0x30);
         table_clear_entry_flag(BI(state, 0x34));
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     BF(object, 0xF0) = FastAddRotations(BF(object, 0xF0), BF(state, 0x10));
@@ -127,6 +127,6 @@ void gravity_bomb_projectile_update(unsigned char *object) {
         BF(object, 0x14) < 2.0f || BF(object, 0x14) > 1021.0f ||
         BF(object, 0x18) < 2.0f || BF(object, 0x18) > 1021.0f) {
         table_clear_entry_flag(BI(state, 0x34));
-        moby_mark_spawned(object);
+        DeleteMoby(object);
     }
 }

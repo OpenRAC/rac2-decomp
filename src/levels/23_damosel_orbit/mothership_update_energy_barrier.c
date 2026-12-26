@@ -54,7 +54,7 @@ struct PlayerView {
     char *object;
 };
 extern struct PlayerView g_hero_state;
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float math_fabs(float);
 extern int PlayMobySound(int, int, char *);
 extern void mothership_restart_beam_effect(char *);
@@ -102,7 +102,7 @@ void mothership_update_energy_barrier(char *object) {
         PlayMobySound(5, 0, object);
     } else {
         if (g_energy_barrier_timer) {
-            math_fast_float_d(&g_energy_barrier_timer);
+            fast_dec_word_timer(&g_energy_barrier_timer);
             mothership_restart_beam_effect(object);
         } else {
             if (g_mothership_beam_light != -1) gfx_free_point_light(g_mothership_beam_light);
@@ -187,7 +187,7 @@ void mothership_update_energy_barrier(char *object) {
             snd_play_from_class_bank(2, 0, g_hero_state.object, 0xF7F);
         }
     }
-    if (*(int *)(state + 0x5C4)) math_fast_float_d((int *)(state+0x5C4));
+    if (*(int *)(state + 0x5C4)) fast_dec_word_timer((int *)(state+0x5C4));
     i = math_random_int_range(1, 4);
     if ((*(unsigned short *)(object + 0x96) & ((1U << i) - 1)) == 0) {
         hit.owner = object;

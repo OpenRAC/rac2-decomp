@@ -36,7 +36,7 @@ extern int g_ball_color_offset;
 extern s64 GetEffectTextureDescriptor(int);
 extern void VU1_addGSregister(int,u64);
 extern void FastVecAdd(void *,void *,void *), FastVecSub(void *,void *,void *), FastVecCross(void *,void *,void *), transform_vector(void *,void *,void *);
-extern void vec_scale_to_length(void *,void *,float), FastVecScale(void *,void *,float), vec_fast_normalize_helper(void *,void *,float);
+extern void vec_scale_to_length(void *,void *,float), FastVecScale(void *,void *,float), vec_set_length_xy(void *,void *,float);
 extern void font_queue_vu_state(void), part_draw_glint_effect(int,void *,void *,void *,int), draw_world_quad(void *,void *,int);
 extern int FloatToInt(float), moby_is_state_one(unsigned char *);
 extern float fast_fmod(float,float);
@@ -197,7 +197,7 @@ void draw_nanotech_ball(unsigned char *moby) {
                 FastVecSub(view_dir, corner, g_camera_eye_state);
                 corner += 16;
                 view_dir[1] = view_dir[2];
-                vec_fast_normalize_helper(view_dir, view_dir, g_nanotech_ball_normalize_length);
+                vec_set_length_xy(view_dir, view_dir, g_nanotech_ball_normalize_length);
                 *v = view_dir[0] * 0.5f + 0.5f;
                 *v = fast_fmod(*v, 8.0f);
                 v += 2;

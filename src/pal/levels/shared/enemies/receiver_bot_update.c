@@ -41,17 +41,17 @@ extern u8 g_trigger_l18_flags[][0x464];
 extern u8 g_receiver_flag_buffer[];
 
 extern s32 FastDecTimer(void *);
-extern void mem_clear(void *, u32, s32);
+extern void FastMemSet(void *, u32, s32);
 extern void add_vectors(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float vec_distance_xy(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern float IntToFloat(s32);
 extern s32 subtitle_request_voice_line_pal(s32, s32);
 extern void level_store_value_pair_pal(s32, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void SetDeathBits_pal(void *, s32, s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern void moby_set_state(void *, s32, s32);
@@ -290,7 +290,7 @@ void receiver_bot_update_pal(u8 *moby) {
     have:
         gfx_update_color_fade_pal(moby, vars + 0x50);
         math_approach_target_with_direction_mode(moby + 0xF8,
-                      mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - ((View *)moby)->f[0x10 / 4],
+                      fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - ((View *)moby)->f[0x10 / 4],
                                     ((Hero *)g_hero_state)->f[0x84 / 4] - ((View *)moby)->f[0x14 / 4]),
                       vars + 0x1B4, 0, ((View *)vars)->f[0x114 / 4], ((View *)vars)->f[0x118 / 4], ((View *)vars)->f[0x11C / 4]);
         g_door_trigger_flags[1] = 1;
@@ -310,7 +310,7 @@ void receiver_bot_update_pal(u8 *moby) {
             ((View *)moby)->b[0xBC] = 1;
             ((View *)vars)->i[0x13C / 4] = -1;
             ((View *)vars)->h[0x392 / 2] = 25;
-            mem_clear(g_receiver_flag_buffer, 0, 0x50);
+            FastMemSet(g_receiver_flag_buffer, 0, 0x50);
             hero_attach_to_object_pal(4, 0x8D, moby);
             ((Hero *)g_hero_state)->f[0x98 / 4] = saved_rot;
             ((View *)moby)->f[0xF8 / 4] = saved_rot;
@@ -346,9 +346,9 @@ void receiver_bot_update_pal(u8 *moby) {
         *(Vec4 *)dir_vec = *(Vec4 *)temp_vec;
         vec_scale_to_length(dir_vec, dir_vec, ((View *)vars)->f[0x3B8 / 4] * IntToFloat(((View *)vars)->h[0x396 / 2]));
         add_vectors(temp_vec, dir_vec, offset_vec);
-        angles[2] = mat_fast_helper_a(((View *)moby)->f[0x10 / 4] - dir_vec[0], ((View *)moby)->f[0x14 / 4] - dir_vec[1]);
-        angles[1] = -mat_fast_helper_a(vec_distance_xy(dir_vec, moby + 0x10), ((View *)moby)->f[0x18 / 4] - dir_vec[2]);
-        angles[0] = g_receiver_sway_angle * (math_fast_sin_or_cos_b(math_wrap_angle_to_pi(blend * 6.28318548f)) * 0.0174532942f);
+        angles[2] = fast_arc_tan(((View *)moby)->f[0x10 / 4] - dir_vec[0], ((View *)moby)->f[0x14 / 4] - dir_vec[1]);
+        angles[1] = -fast_arc_tan(vec_distance_xy(dir_vec, moby + 0x10), ((View *)moby)->f[0x18 / 4] - dir_vec[2]);
+        angles[0] = g_receiver_sway_angle * (FastSin(math_wrap_angle_to_pi(blend * 6.28318548f)) * 0.0174532942f);
         object_copy_vector_to_selected(dir_vec);
         cam_set_state_rotation(angles);
         if (((View *)moby)->b[0x95] == 8)
@@ -378,7 +378,7 @@ void receiver_bot_update_pal(u8 *moby) {
 
     switch (((View *)moby)->b[0x20]) {
     case 1:
-        moby_step_at_own_position_factor_pal(moby, mat_fast_helper_a(((View *)vars)->f[0x220 / 4] - ((View *)moby)->f[0x10 / 4],
+        moby_step_at_own_position_factor_pal(moby, fast_arc_tan(((View *)vars)->f[0x220 / 4] - ((View *)moby)->f[0x10 / 4],
                                         ((View *)vars)->f[0x224 / 4] - ((View *)moby)->f[0x14 / 4]));
         break;
     case 2:
@@ -391,7 +391,7 @@ void receiver_bot_update_pal(u8 *moby) {
         break;
     case 3:
         math_approach_target_with_direction_mode(moby + 0xF8,
-                      mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - ((View *)moby)->f[0x10 / 4],
+                      fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - ((View *)moby)->f[0x10 / 4],
                                     ((Hero *)g_hero_state)->f[0x84 / 4] - ((View *)moby)->f[0x14 / 4]),
                       vars + 0x1B4, 0, ((View *)vars)->f[0x114 / 4], ((View *)vars)->f[0x118 / 4], ((View *)vars)->f[0x11C / 4]);
         if (((View *)moby)->b[0x60] & 2) {
@@ -456,7 +456,7 @@ void receiver_bot_update_pal(u8 *moby) {
             && (((View *)moby)->b[0xB0] == 0xFF || !(g_moby_group_flags[((View *)moby)->b[0xB0] + (g_current_map_index << 4)] & 0x80))) {
             moby_wake_linked_enemy_pal(moby);
         } else {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;

@@ -48,12 +48,12 @@ extern LiftVector g_lift_probe_offset __attribute__((sda));
 extern float g_lift_sweep_radius[] MACRO_ADDR;
 extern char g_str_lift_distance[];
 extern u8 g_camera_l02_position[];
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern void moby_set_state(u8 *, s32, s32);
 extern void anim_start_blended(void *, s32, s32, s32);
 extern void scale_vector(void *, void *, float);
-extern s32 math_fast_helper_a(void *, float);
-extern void moby_mark_spawned(void *);
+extern s32 fast_bsphere_check(void *, float);
+extern void DeleteMoby(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -71,7 +71,7 @@ extern s32 PlayMobySound(s32, s32, char *);
 extern float ApproachValue(float *, float, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern s32 coll_sweep_from_object(void *, void *, u32, float, float, float, s32, s32, s32);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float StepAngleTowardTarget(float *, s32, float, float);
 extern void object_copy_vector_to_selected(void *);
 extern void cam_set_state_rotation(void *);
@@ -114,16 +114,16 @@ void lift_l02_update(u8 *object)
         object[0x30] = 0xFF;
         state->sound = -1;
         if (state->stops[0] == -1 || state->stops[1] == -1) {
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         if (state->launch_nodes[0] == -1 || state->launch_nodes[1] == -1)
-            math_trap_always();
+            raise_kernel_trap();
         if (state->cameras[0] == -1 || state->cameras[1] == -1)
-            math_trap_always();
+            raise_kernel_trap();
         if (state->flag != -1) {
             if (g_inventory_have_flags[0x1E]) {
-                moby_mark_spawned(object);
+                DeleteMoby(object);
                 return;
             }
             *(s32 *)(object + 0x98) = 0;
@@ -144,7 +144,7 @@ void lift_l02_update(u8 *object)
     case 4:
         if (g_moby_group_flags[state->flag + (g_current_map_index[0] << 4)] & 0x80) {
             scale_vector(&delta, object, 0.0009765625f);
-            if (math_fast_helper_a(&delta, 64.0f) == -1) {
+            if (fast_bsphere_check(&delta, 64.0f) == -1) {
                 s16 flags = (*(u16 *)(object + 0x34) & 0xFFBE) | 0x1000;
                 *(u16 *)(object + 0x34) = flags;
                 *(u32 *)(object + 0x98) = *(u32 *)(*(u8 **)(object + 0x24) + 0x10);
@@ -155,7 +155,7 @@ void lift_l02_update(u8 *object)
     case 1: {
         LiftNode *record;
         if (state->flag != -1 && g_inventory_have_flags[0x1E]) {
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         if (g_hero_state.lift == object && g_hero_state.active) {
@@ -232,9 +232,9 @@ void lift_l02_update(u8 *object)
         point.f[2] += 0.016666668f;
         qcopy_nc(&aim, (g_camera_l02_position + 0x10));
         distance = vec_distance_xy(&point, g_hero_state.position);
-        target = mat_fast_helper_a(distance, g_hero_state.position[2] - point.f[2]);
+        target = fast_arc_tan(distance, g_hero_state.position[2] - point.f[2]);
         StepAngleTowardTarget(aim.f + 1, 0, -target, 0.013089971616864204f);
-        target = mat_fast_helper_a(g_hero_state.position[0] - point.f[0], g_hero_state.position[1] - point.f[1]);
+        target = fast_arc_tan(g_hero_state.position[0] - point.f[0], g_hero_state.position[1] - point.f[1]);
         StepAngleTowardTarget(aim.f + 2, 0, target, 0.02617994323372841f);
         object_copy_vector_to_selected(&point);
         cam_set_state_rotation(&aim);

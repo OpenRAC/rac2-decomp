@@ -25,7 +25,7 @@ extern int g_fighter_retreat_chance SDATA(D_L11_001B1DA8);
 
 extern void moby_set_state(void *, int, int);
 extern float vec_distance_xy(void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern int math_random_int_below(int);
 
 /* Chooses the next action from the distance to the target: action 4 without one, action 7
@@ -52,7 +52,7 @@ void fighter_choose_action(RetreatObject *object)
         probe.f[2] = object->position[2];
         probe.f[3] = 0.5f;
         copy.q = probe.q;
-        if (math_fast_helper_a(&copy, 128.0f) <= 0) {
+        if (fast_bsphere_check(&copy, 128.0f) <= 0) {
             moby_set_state(object, 7, 3);
         } else if (distance > g_fighter_retreat_distance || math_random_int_below(g_fighter_retreat_chance) == 0) {
             moby_set_state(object, 9, 3);

@@ -267,7 +267,7 @@ void entity_launch_member_a(char *moby, int from_pos, int to_pos, int owner, int
 
 /* func_L07_003EB2C0 is in L07_003EB2C0-g8.c. */
 
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 
 extern void value_set_and_smooth(char *, char *, int, int, float);
 
@@ -280,8 +280,8 @@ void entity_tick_timers_ride_platform(char *moby)
     char *vars = *(char **)(moby + 104);
     unsigned short counter;
 
-    math_fast_float_d(vars + 0x2D4);
-    math_fast_float_d(vars + 0x2D8);
+    fast_dec_word_timer(vars + 0x2D4);
+    fast_dec_word_timer(vars + 0x2D8);
     counter = *(unsigned short *)(moby + 0x96);
     if (counter <= 0xFFFE)
         *(unsigned short *)(moby + 0x96) = counter + 1;

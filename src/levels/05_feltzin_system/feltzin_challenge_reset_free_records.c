@@ -72,7 +72,7 @@ extern void func_328870(int a0);
 
 extern int g_feltzin_challenge_data __attribute__((sda));
 
-extern char *part_find_owned_effect_slot(char *a0, char *a1, int a2);
+extern char *moby_get_hit(char *a0, char *a1, int a2);
 
 extern void gfx_update_color_fade(char *a0, char *a1);
 
@@ -152,7 +152,7 @@ int feltzin_target_damage(char *obj, int flag)
     float burst_pos[3];
     int ret = 0;
 
-    hit_source = part_find_owned_effect_slot(obj, (char *)0x230000, 0);
+    hit_source = moby_get_hit(obj, (char *)0x230000, 0);
     *(unsigned char *)(obj + 0xA8) = 0xFF;
     vars = *(char **)(obj + 0x68);
     attached = *(char **)(vars + 0x10);

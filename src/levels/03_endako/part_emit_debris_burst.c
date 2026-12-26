@@ -16,14 +16,14 @@ extern char g_debris_burst_context[];
 extern void vec_scale_to_length(void *, void *, float);
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
+extern float FastCos(float), FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern char *cam_moby_create(void *, int, int, int, void *, void *, void *, int, float, float);
 extern float math_random_signed_float_range(float, float);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern int FastTweenColor(int, int, float);
 extern int math_random_int_range(int, int), math_random_int_below(int);
-extern char *part_spawn_burst(void *, void *, int, int, int, int, float, float, float, float, float);
+extern char *part_spawn_cloud(void *, void *, int, int, int, int, float, float, float, float, float);
 
 /* Emits twelve objects followed by the configured randomized particle burst. */
 void part_emit_debris_burst(char *obj)
@@ -38,8 +38,8 @@ void part_emit_debris_burst(char *obj)
     do {
         angle = math_random_angle();
         radius = math_random_float_range(0.0f, g_debris_burst_radius_max)*(1.0f/60.0f);
-        vector[0] = math_fast_sin_or_cos_a(angle)*radius;
-        vector[1] = math_fast_sin_or_cos_b(angle)*radius;
+        vector[0] = FastCos(angle)*radius;
+        vector[1] = FastSin(angle)*radius;
         vector[2] = 0.0f;
         vector[2] = math_random_float_range(g_debris_burst_vertical_speed_range, D_L03_001B05F0_1[1])*(1.0f/60.0f);
         FastVecAdd(vector, vector, velocityOffset);
@@ -73,7 +73,7 @@ void part_emit_debris_burst(char *obj)
         verticalVelocity[2] = math_random_float_range(0.0f, g_debris_burst_rise_speed*(1.0f/60.0f));
         *(TI128 *)(particleVector) = *(TI128 *)(verticalVelocity);
         color&=0xffffff;
-        particle = part_spawn_burst(vector, particleVector, count, alpha, color, math_random_int_below(3)-1, param_a, 500.0f, 1.0f, param_b, 0.0f);
+        particle = part_spawn_cloud(vector, particleVector, count, alpha, color, math_random_int_below(3)-1, param_a, 500.0f, 1.0f, param_b, 0.0f);
         if (particle) {
             u8 type = **(u8 **)(context + 0x5c);
             particle[3] = 0x44;

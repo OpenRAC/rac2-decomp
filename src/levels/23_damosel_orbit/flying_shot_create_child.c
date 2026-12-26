@@ -17,7 +17,7 @@ extern float g_flying_shot_vel_init_d __attribute__((sda));
 extern u8 g_zero_l23_vec[] MACRO_ADDR;
 
 extern void *CreateMoby(s32);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float vec_length_xy(void *);
 extern float math_random_angle(void);
@@ -49,8 +49,8 @@ u8 *flying_shot_create_child(u8 *parent, TI128 *direction, TI128 *position, s32 
         *(float *)(payload + 0x14) = radius;
         *(float *)(payload + 0x20) = 0.15f;
         *(u16 *)(obj + 0x34) |= 0x208;
-        *(float *)(obj + 0xF8) = FastAddRotations(mat_fast_helper_a(((float *)direction)[0], ((float *)direction)[1]), 1.5707965f);
-        *(float *)(obj + 0xF0) = -mat_fast_helper_a(vec_length_xy(direction), ((float *)direction)[2]);
+        *(float *)(obj + 0xF8) = FastAddRotations(fast_arc_tan(((float *)direction)[0], ((float *)direction)[1]), 1.5707965f);
+        *(float *)(obj + 0xF0) = -fast_arc_tan(vec_length_xy(direction), ((float *)direction)[2]);
         rotationRandom = math_random_angle();
         math_apply_axis_rotation_to_quat(obj + 0xE0, obj + 0xE0, obj + 0xD0, rotationRandom);
         math_apply_axis_rotation_to_quat(obj + 0xC0, obj + 0xC0, obj + 0xD0, rotationRandom);

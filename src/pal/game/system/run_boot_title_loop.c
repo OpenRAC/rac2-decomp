@@ -107,7 +107,7 @@ extern void menu_fill_shuffled_tile_table(unsigned short *);
 extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers_pal(void), gfx_call_frame_helper_zero_pal(void);
 extern void FadeToBlack(int);
 extern void gfx_process_screen_copy_regions(void);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 extern float IntToFloat(int);
 extern int gfx_query_display_buffer(void);
 extern void gfx_append_splash_packet_pal(void), gfx_append_draw_list_header(void), PutDrawBufferSmall(void), gfx_queue_second_strip_packet(void), UpdateModalState_pal(void);
@@ -350,7 +350,7 @@ void RunBootTitleLoop_pal(void)
             transition_draw_background_pal();
             break;
         default:
-            math_trap_always();
+            raise_kernel_trap();
             break;
         }
         if (g_current_game_mode[0] != state)

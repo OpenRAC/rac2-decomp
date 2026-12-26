@@ -31,8 +31,8 @@ extern unsigned long long GetEffectTextureDescriptor(int);
 extern float math_random_float_range(float, float);
 extern int level_is_resident_flag_clear(void);
 extern void draw_world_quad(void *, int, int);
-extern void matrix_mul_vec3(void *, void *, void *), vec_fast_divide_helper(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float), IntToFloat(int), math_random_angle(void);
+extern void matrix_mul_vec3(void *, void *, void *), clamp_vector_length(void *, void *, float);
+extern float FastSin(float), IntToFloat(int), math_random_angle(void);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern int func_001163B0(void);
 extern char *part_spawn_short_lived(void *, void *, int, void *);
@@ -160,7 +160,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
                 spark_pitch = math_random_angle();
                 vec_build_spherical_offset(spark_velocity, spark_speed, spark_yaw, spark_pitch * .25f);
                 matrix_mul_vec3(spark_velocity, spark_velocity, &g_sound_slot_matrices[slot][0]);
-                vec_fast_divide_helper(spark_velocity, spark_velocity, 1.0f / 30.0f);
+                clamp_vector_length(spark_velocity, spark_velocity, 1.0f / 30.0f);
                 particle = part_spawn_short_lived(&packets[0].vertex[func_001163B0() & 3], spark_velocity, alpha * 64 / 100,
                                              g_sound_slot_ptrs[slot][0]);
                 if (particle) {
@@ -183,7 +183,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
             fraction = IntToFloat(i);
             i++;
             fraction /= IntToFloat(6);
-            size = initialSize + (g_glow_size_peak - initialSize) * math_fast_sin_or_cos_b(fraction * 3.1415927f);
+            size = initialSize + (g_glow_size_peak - initialSize) * FastSin(fraction * 3.1415927f);
             packets[0].uv[1][0] = packets[0].uv[0][0] = g_beam_slot_uv_scroll[slot];
             packets[0].uv[3][0] = packets[0].uv[2][0] = g_beam_slot_uv_scroll[slot] + 1;
             packets[0].uv[0][1] = 0;

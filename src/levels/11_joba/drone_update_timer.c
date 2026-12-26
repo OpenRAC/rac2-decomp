@@ -87,15 +87,15 @@ typedef struct {
 } PlayerBlock;
 
 extern int coll_process_hit(int, int, void *, int, float);
-extern void part_queue_impact_effect(void *, void *, int, float, float *, float *);
+extern void moby_queue_hit(void *, void *, int, float, float *, float *);
 extern PlayerBlock g_hero_state;
 extern JobaObject *g_damage_target_list[];
 extern int FloatToInt(float);
-extern HitRecord *part_find_owned_effect_slot(void *, int, int);
+extern HitRecord *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object(void *, void *, int);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float fast_subtract_rotations(float, float);
@@ -114,10 +114,10 @@ extern int coll_sweep_from_object(void *a0, void *a1, int a2, float f12, float f
 extern void gfx_l11_draw_beam_strips();
 extern void gfx_l11_draw_billboard_flare();
 extern void joba_effect_spawn_quad();
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 extern float math_random_float_range(float a, float b);
-extern float math_fast_sin_or_cos_a(float x);
-extern float math_fast_sin_or_cos_b(float x);
+extern float FastCos(float x);
+extern float FastSin(float x);
 
 extern void anim_start_blended(void *a0, int a1, int a2, int a3);
 
@@ -185,7 +185,7 @@ typedef struct {
     float z_148;
 } L11AimVector;
 
-extern L11AimVector g_hero_l11_state_block;
+extern L11AimVector g_camera_l11_state;
 
 extern void part_reset_quad_record_c(char *pkt);
 
@@ -383,7 +383,7 @@ void fighter_update_contacts(JobaObject *obj)
 
     if (obj->active) {
         if (obj->stage >= 3) {
-            hit = part_find_owned_effect_slot(obj, 0x10000, 1);
+            hit = moby_get_hit(obj, 0x10000, 1);
             if (hit && (other = hit->object) && !obj->active) {
                 if (other->id == 0xDF9 /* moby class 3577 */ || other->id == 0xB89 /* moby class 2953 */)
                     hit->f2C = 0;
@@ -393,7 +393,7 @@ void fighter_update_contacts(JobaObject *obj)
                 state->fE4 = 0.837758183f;
             }
         }
-        if (obj->active && fast_vec_dist(obj->position, g_hero_l11_position) < 24.0f) {
+        if (obj->active && fast_vec_dist(obj->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(obj);
             obj->f6F = 22;
         }
@@ -470,14 +470,14 @@ void fighter_pick_goal_near_target(char *moby, char *target_pos) {
     float angle;
     float radius;
 
-    angle = mat_fast_helper_a(*(float *)(moby + 0x10) - *(float *)target_pos,
+    angle = fast_arc_tan(*(float *)(moby + 0x10) - *(float *)target_pos,
                           *(float *)(moby + 0x14) - *(float *)(target_pos + 4));
     angle += math_random_float_range(-0.78539824f, 0.78539824f);
     radius = math_random_float_range(-2.0f, 2.0f) + 8.0f;
     state = *(char **)(moby + 0x68);
     qcopy(state + 0x230, target_pos);
-    *(float *)(state + 0x230) += radius * math_fast_sin_or_cos_a(angle);
-    *(float *)(state + 0x234) += radius * math_fast_sin_or_cos_b(angle);
+    *(float *)(state + 0x230) += radius * FastCos(angle);
+    *(float *)(state + 0x234) += radius * FastSin(angle);
 }
 
 /* func_L11_004566C0 lives in L11_00453358-aim-g8.c. */
@@ -531,7 +531,7 @@ void joba_damage_objects_in_radius(JobaObject *source, int kind, float radius, f
                 vec_scale_to_length(impulse, impulse, scale);
                 impulseStorage[2] = z;
                 impulseStorage[3] = 5627.925f;
-                part_queue_impact_effect(target, source, 0x10001, damage, point, impulse);
+                moby_queue_hit(target, source, 0x10001, damage, point, impulse);
             next:
                 remaining--;
                 entry++;
@@ -568,8 +568,8 @@ void joba_ring_effect_update(JobaObject *obj)
         for (j = 0; j < state->count; j++) {
             point = state->points[j];
             FastVecSub(scratch, obj->position, point);
-            azimuth = mat_fast_helper_a(point[0] - obj->position[0], point[1] - obj->position[1]);
-            elevation = mat_fast_helper_a(vec_distance_xy(obj->position, point),
+            azimuth = fast_arc_tan(point[0] - obj->position[0], point[1] - obj->position[1]);
+            elevation = fast_arc_tan(vec_distance_xy(obj->position, point),
                                       point[2] - obj->position[2]);
             azimuth = fast_subtract_rotations(azimuth, state->f9C * 0.017453294f);
             elevation = fast_subtract_rotations(elevation,
@@ -787,14 +787,14 @@ void gfx_draw_aimed_packet(char *pos, int color_base, int alpha, char *texture, 
     *(long long *)(pkt + 120) = r;
 
     quat[3] = 0.0f;
-    quat[2] = mat_fast_helper_a(g_hero_l11_state_block.x_140 - *(float *)(pos + 0),
-                           g_hero_l11_state_block.y_144 - *(float *)(pos + 4));
-    quat[1] = -mat_fast_helper_a(vec_distance_xy(pos, &g_hero_l11_state_block.x_140),
-                             g_hero_l11_state_block.z_148 - *(float *)(pos + 8));
+    quat[2] = fast_arc_tan(g_camera_l11_state.x_140 - *(float *)(pos + 0),
+                           g_camera_l11_state.y_144 - *(float *)(pos + 4));
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l11_state.x_140),
+                             g_camera_l11_state.z_148 - *(float *)(pos + 8));
     quat[0] = roll;
 
     euler_to_matrix(m, quat);
-    FastVecSub(off, &g_hero_l11_state_block.x_140, pos);
+    FastVecSub(off, &g_camera_l11_state.x_140, pos);
     vec_scale_to_length(off, off, offset_scale);
 
     m[12] = *(float *)(pos + 0) + off[0];

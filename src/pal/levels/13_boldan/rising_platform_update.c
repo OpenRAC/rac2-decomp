@@ -31,7 +31,7 @@ extern s32 g_level_l13_progress_stage __attribute__((sda));
 extern s32 IsPointInCuboid(u8 *, s32);
 extern s32 flag_set_first_pending(u8 *);
 extern s32 snd_start_in_slot(s32, s32, u8 *);
-extern s32 math_fast_float_d(u8 *);
+extern s32 fast_dec_word_timer(u8 *);
 extern s32 IsPointInCuboid(u8 *, s32);
 extern u8 g_game_flag_table[];
 extern int PlayMobySound(s32, s32, u8 *);

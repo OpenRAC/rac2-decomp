@@ -90,7 +90,7 @@ extern float math_fabs(float);
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float ApproachValue(void *, float, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern float FastAddRotations(float, float);
 extern void mat_combine_and_store(void *, void *, void *, void *);
@@ -254,8 +254,8 @@ void siberius_ship_update_pal(ShipObject *moby)
         qzero_nc(&aim_rotation);
         aim_position.q = *(TI128 *)moby->pos;
         aim_position.f[2] += 6.0f;
-        aim_rotation.f[2] = mat_fast_helper_a(moby->pos[0] - g_hero_l07_state_block.pos[0], moby->pos[1] - g_hero_l07_state_block.pos[1]);
-        aim_rotation.f[1] = mat_fast_helper_a(vec_distance_xy(&aim_position, g_hero_l07_state_block.pos), g_hero_l07_state_block.pos[2] - aim_position.f[2]);
+        aim_rotation.f[2] = fast_arc_tan(moby->pos[0] - g_hero_l07_state_block.pos[0], moby->pos[1] - g_hero_l07_state_block.pos[1]);
+        aim_rotation.f[1] = fast_arc_tan(vec_distance_xy(&aim_position, g_hero_l07_state_block.pos), g_hero_l07_state_block.pos[2] - aim_position.f[2]);
         aim_rotation.f[0] = g_ship_angular_speed_deg * 0.017453294f;
         cam_set_state_rotation(&aim_rotation);
 

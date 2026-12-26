@@ -81,13 +81,13 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void func_002A0F48(void *);
 extern char *g_hero_moby;
 extern int CollLine(void *, void *, int, void *, int);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void SpawnExplosionEffects(void *, void *, void *, float, float, int, int, int, float, float, float,
                           float, int, float, int, int, int, int, int);
 extern void projectile_damage_nearby_on_hit(void *, void *, void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int part_alloc_effect_slot(void *, void *, float, float, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern float FastVecDot(void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
@@ -151,19 +151,19 @@ char *SpawnProjectile(void *position, void *velocity, char *owner, float speed, 
             if (hit == 0
                 || (*(short *)(hit + 0xAA) != 0xC87 && *(short *)(hit + 0xAA) != 0xECC)) {
                 qcopy(moby + 0x10, &ref_L00_003A98E8_0.point);
-                vec_fast_normalize(step, from, &ref_L00_003A98E8_0.normal);
+                reflect_vector(step, from, &ref_L00_003A98E8_0.normal);
                 vec_scale_to_length(step, step, 0.0333333333f);
                 SpawnExplosionEffects(moby, step, 0, 0, 0, 10, 3, 9, 6, 3, 9, 0, -1, 15, 1, 1, -1, 0,
                               0x810001);
                 projectile_damage_nearby_on_hit(moby, vars, moby + 0x10, 0);
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 return 0;
             }
         }
 
         vars->effect = part_alloc_effect_slot(moby, 0, 1, 1, 1);
         if (ref_L00_003A98E8_1) {
-            cam_compute_view_direction(moby + 0x10, forward, 1);
+            gravity_get_up_direction(moby + 0x10, forward, 1);
             along = FastVecDot(forward, vars);
             FastVecScale(projected, forward, along);
             FastVecSub(vars, vars, projected);
@@ -361,15 +361,15 @@ extern ArcHero g_hero_state;
 extern int g_game_l00_mode MACRO_ADDR;
 extern ArcCollision g_collision_result;
 extern float g_camera_l00_position[];
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecAdd(void *, void *, void *);
 extern char *moby_get_private_value_2(void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern int GetCollHitMaterial(void);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void gfx_draw_spinning_quad_pair(void *);
 extern void FastVecSub(void *, void *, void *);
@@ -394,8 +394,8 @@ int PredictMineImpact(char *motion, char *object, int mode)
         return 0;
     qcopy(previous, object + 0x10);
     if (*(unsigned char *)(object + 0x20) == 1) {
-        position[0] = math_fast_sin_or_cos_a(FastAddRotations(-0.36196801f, mat_fast_helper_a(hero->facingX, hero->facingY))) * 0.859039f;
-        position[1] = math_fast_sin_or_cos_b(FastAddRotations(-0.36196801f, mat_fast_helper_a(hero->facingX, hero->facingY))) * 0.859039f;
+        position[0] = FastCos(FastAddRotations(-0.36196801f, fast_arc_tan(hero->facingX, hero->facingY))) * 0.859039f;
+        position[1] = FastSin(FastAddRotations(-0.36196801f, fast_arc_tan(hero->facingX, hero->facingY))) * 0.859039f;
         *(int *)&position[2] = 0;
         FastVecAdd(position, position, hero->pos);
         position[2] = position[2] + 0.49082f;
@@ -429,7 +429,7 @@ int PredictMineImpact(char *motion, char *object, int mode)
             }
         }
     }
-    while (math_fast_float_d(&timer) == 0) {
+    while (fast_dec_word_timer(&timer) == 0) {
         qcopy(previous, position);
         i = 9;
         do {

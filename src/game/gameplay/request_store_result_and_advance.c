@@ -107,7 +107,7 @@ typedef struct {
 
 extern void func_00282CC0_8(void *, void *, void *);
 
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 
 extern void func_002B9180_4(void *);
 
@@ -451,7 +451,7 @@ void part_update_rising_fade(u8 *particle)
     u8 *head = particle;
     u8 *motion = particle + 0x20;
 
-    if (math_fast_float_d((char *)motion) != 0) {
+    if (fast_dec_word_timer((char *)motion) != 0) {
         part_kill((char *)head);
         return;
     }
@@ -685,7 +685,7 @@ void part_update_color_ramp(s32 *particle) {
     s32 *position = (s32 *)((char *)particle + 16);
     func_00282CC0_8(position, position, motion);
     particle[1] = (particle[1] & 0x00ffffff) + ((motion[6] * motion[4] / motion[5]) << 24);
-    if (math_fast_float_d((s32 *)((char *)particle + 48)) != 0) {
+    if (fast_dec_word_timer((s32 *)((char *)particle + 48)) != 0) {
         func_002B9180_4(particle);
     }
 }

@@ -32,7 +32,7 @@ extern u8 *g_hero_moby NOT_SDA;
 extern u8 g_sweeping_beam_draw_callback[];
 
 extern void helper_clear_states(u8 *), beam_restore_child_collision(u8 *), helper_push_objects(u8 *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float math_random_float_range(float, float), FastVecLength(void *), math_fabs(float);
 extern void FastVecSub(void *, void *, void *), FastVecAdd(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -70,7 +70,7 @@ void sweeping_beam_update(u8 *self)
                     goto Destroy;
             } else if (packed & 7) {
 Destroy:
-                moby_mark_spawned(self);
+                DeleteMoby(self);
                 return;
             }
         }

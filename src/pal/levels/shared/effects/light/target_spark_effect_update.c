@@ -6,7 +6,7 @@ extern void ref_L00_00410D20_00(void (*)(void *), void *);
 extern void tumbling_pieces_update_pal(void *);
 extern void set_moby_color(void *, int, int, int);
 extern int FastTweenColor(int, int, float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void target_apply_slot_color(void *);
 extern void vec_clear_128(void *);
 extern void tumbling_piece_spawn(void *, void *, void *, void *, void *, int, int, int, void *, float);
@@ -16,8 +16,8 @@ extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
 extern int func_001163B0(void);
 extern int coll_process_hit(void *, int, void *, int, float);
-extern int vec_fast_helper_b(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_float_timer(void *);
+extern int fast_dec_word_timer(void *);
 extern float FastAddRotations(float, float);
 typedef struct {
     char data[0x18];
@@ -48,9 +48,9 @@ void target_spark_effect_update_pal(char *moby) {
             is_dead = 1;
         if (!*(int *)(*(char **)(slot + 0x18) + 0x98))
             is_dead = 1;
-        if (math_fast_float_d(slot))
+        if (fast_dec_word_timer(slot))
             is_dead = 1;
-        if (vec_fast_helper_b(slot + 0x1C)) {
+        if (fast_dec_float_timer(slot + 0x1C)) {
             int count, j;
             char *target = *(char **)(slot + 0x18);
 
@@ -102,7 +102,7 @@ void target_spark_effect_update_pal(char *moby) {
     timer:
         if (*(int *)(slot + 0x24) == 0) {
             int color = FastTweenColor(*(int *)(slot + 4), *(int *)(slot + 8),
-                                  (math_fast_sin_or_cos_a(*(float *)(slot + 0xC)) + 1.0f) * 0.5f);
+                                  (FastCos(*(float *)(slot + 0xC)) + 1.0f) * 0.5f);
 
             set_moby_color(*(char **)(slot + 0x18), color & 255, (color >> 8) & 255, (color >> 16) & 255);
         } else

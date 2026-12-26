@@ -305,7 +305,7 @@
 #define climbing_enemy_update              func_L14_00428E68
 #define enemy_update_common                func_L14_004295D0
 #define actor_update_walk_motion           func_L14_004298F0
-#define part_fire_burst_sound              func_L14_00429A18
+#define moby_explode_into_parts            func_L14_00429A18
 #define hud_init_display_width_value       func_L14_0042D018
 #define glow_marker_update                 func_L14_0042FB10
 #define sliding_l14_gate_update            func_L14_0042FDA8

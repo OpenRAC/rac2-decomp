@@ -31,7 +31,7 @@ extern float fast_vec_dist(void *, void *);
 /* Spawns a class 0xD1B moby: its position is the first vector of its own state, which then
    takes the vectors at a (at +0x00) and b (at +0x20) and the float f (at +0x3C). */
 /* Hands two reads of the state's quadword to the two measured stage helpers. */
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern void FastVecSub(void *, const void *, const void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -179,7 +179,7 @@ extern char g_sound_state[];
 extern int FloatToInt(float);
 extern void drone_kill_with_effects(char *);
 extern float fast_vec_dist(void *, void *);
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 
 extern void func_32E480(char *p, char *q, int a, float b, float c, float d, int e, int f, int g);
 

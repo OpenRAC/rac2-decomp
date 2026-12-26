@@ -1,7 +1,7 @@
 #include "names.h"
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern float moby_get_anim_value(void *);
@@ -38,7 +38,7 @@ void object_move_along_anim_sparks(char *moby, float *targetPos)
                       g_object_anim_sparks_table[frameIndex] + (g_object_anim_sparks_table[nextIndex] - g_object_anim_sparks_table[frameIndex]) * frame);
     }
     FastVecAdd(moby + 0x10, step, moby + 0x10);
-    moby_step_at_own_position_factor(moby, mat_fast_helper_a(targetPos[0] - *(float *)(moby + 0x10), targetPos[1] - *(float *)(moby + 0x14)));
+    moby_step_at_own_position_factor(moby, fast_arc_tan(targetPos[0] - *(float *)(moby + 0x10), targetPos[1] - *(float *)(moby + 0x14)));
     *(float *)(moby + 0x18) = coll_probe_ground_height_below(moby + 0x10, 0, 0.5f);
     if (frameIndex != 5 && frameIndex != 15) {
         return;

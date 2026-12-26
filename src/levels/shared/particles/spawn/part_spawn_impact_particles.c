@@ -1,14 +1,15 @@
 #include "structs/camera_view.h"
+#include "names.h"
 #include "structs/particle.h"
 #include "vector_math.h"
 
-extern CameraPosition g_hero_effect_state __attribute__((nosda)); /* the camera */
+extern CameraPosition g_camera_l02_state __attribute__((nosda));
 
 extern float g_impact_particle_speed_min __attribute__((sda)); /* units a second */
 extern float g_impact_particle_speed_max __attribute__((sda));
 extern float g_impact_particle_rise_min __attribute__((sda));
 extern float g_impact_particle_rise_max __attribute__((sda));
-extern float g_ground_effect_last_arg __attribute__((sda)); /* the gravity */
+extern float g_ground_effect_gravity __attribute__((sda));
 extern float g_impact_size_min __attribute__((sda));
 extern float g_impact_size_max __attribute__((sda));
 extern u32 g_ground_effect_color_a __attribute__((sda));
@@ -32,7 +33,7 @@ void part_spawn_impact_particles(void *origin, int count, int is_small)
     float size, angle, speed;
     Particle *particle;
 
-    FastVecSub(base, g_hero_effect_state.position, origin);
+    FastVecSub(base, g_camera_l02_state.position, origin);
     base[2] = 0.0f;
     axis[0] = 0.0f;
     axis[1] = 0.0f;
@@ -58,49 +59,49 @@ void part_spawn_impact_particles(void *origin, int count, int is_small)
             if (!(func_001163B0() & 1)) {
                 FastVecScale(velocity, velocity, 1.5f);
                 particle = part_spawn_ground_effect(position, 60, g_ground_effect_color_a, size * 0.35f, size, 0,
-                                                    spin_side, velocity, 0, g_ground_effect_last_arg);
+                                                    spin_side, velocity, 0, g_ground_effect_gravity);
                 if (particle) {
                     particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
                 }
                 particle = part_spawn_ground_effect(position, 60, g_ground_effect_color_b, size * 0.245f,
                                                     size * 0.7f, 1, -spin_side, velocity, 0,
-                                                    g_ground_effect_last_arg);
+                                                    g_ground_effect_gravity);
             } else {
-                FastVecSub(to_camera, g_hero_effect_state.position, position);
+                FastVecSub(to_camera, g_camera_l02_state.position, position);
                 vec_scale_to_length(to_camera, to_camera, speed);
                 FastVecAdd(velocity, velocity, to_camera);
                 particle = part_spawn_ground_effect(position, 40, g_ground_effect_color_a, size * 2.05f, size, 0,
-                                                    spin_side, velocity, 0, g_ground_effect_last_arg);
+                                                    spin_side, velocity, 0, g_ground_effect_gravity);
                 if (particle) {
                     particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
                 }
                 particle = part_spawn_ground_effect(position, 40, g_ground_effect_color_b, size * 1.4350001f,
                                                     size * 0.7f, 1, -spin_side, velocity, 0,
-                                                    g_ground_effect_last_arg);
+                                                    g_ground_effect_gravity);
             }
         } else {
             if (!(func_001163B0() & 1)) {
                 FastVecScale(velocity, velocity, 1.5f);
                 particle = part_spawn_ground_effect(position, 60, g_ground_effect_color_a, size * 0.3f, size, 0,
-                                                    spin_side, velocity, 0, g_ground_effect_last_arg);
+                                                    spin_side, velocity, 0, g_ground_effect_gravity);
                 if (particle) {
                     particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
                 }
                 particle = part_spawn_ground_effect(position, 60, g_ground_effect_color_b, size * 0.21000001f,
                                                     size * 0.7f, 1, -spin_side, velocity, 0,
-                                                    g_ground_effect_last_arg);
+                                                    g_ground_effect_gravity);
             } else {
-                FastVecSub(to_camera, g_hero_effect_state.position, position);
+                FastVecSub(to_camera, g_camera_l02_state.position, position);
                 vec_scale_to_length(to_camera, to_camera, speed);
                 FastVecAdd(velocity, velocity, to_camera);
                 particle = part_spawn_ground_effect(position, 40, g_ground_effect_color_a, size * 0.25f, size, 0,
-                                                    spin_side, velocity, 0, g_ground_effect_last_arg);
+                                                    spin_side, velocity, 0, g_ground_effect_gravity);
                 if (particle) {
                     particle->draw_range = PARTICLE_DRAW_RANGE(1.0f, 7);
                 }
                 particle = part_spawn_ground_effect(position, 40, g_ground_effect_color_b, size * 0.175f,
                                                     size * 0.7f, 1, -spin_side, velocity, 0,
-                                                    g_ground_effect_last_arg);
+                                                    g_ground_effect_gravity);
             }
         }
         if (particle) {

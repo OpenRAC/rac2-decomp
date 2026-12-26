@@ -4,7 +4,7 @@
    mtc1 -> mul.s hazard nop. The two phase-step arms write one local; jump2 then cross-jumps their
    commutative-equal multiplies. */
 typedef union { s32 q __attribute__((mode(TI))); f32 f[4]; } Vector;
-extern void vec_copy_helper_a(void *), FastVecCross(void *, void *, void *);
+extern void set_vector_unit_z(void *), FastVecCross(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *), FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *), vec_set_direction_with_complement(void *, void *, f32);
 extern void quaternion_to_rotation_basis(void *, void *), multiply_matrix3x3(void *, void *, void *);
@@ -12,8 +12,8 @@ extern f32 FastVecLength(void *), math_random_signed_float_range(f32, f32), math
 extern s32 math_random_int_range(s32, s32), FloatToInt(f32), CollLine(void *, void *, s32, void *, void *);
 extern f32 ApproachValue(f32 *, f32, f32);
 extern void vec_scale_to_length(void *, void *, f32), lerp_vector(void *, void *, void *, f32);
-extern void *part_spawn_burst(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern void moby_set_state(void *, s32, s32), moby_mark_spawned(int);
+extern void *part_spawn_cloud(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern void moby_set_state(void *, s32, s32), DeleteMoby(int);
 extern s32 flag_set_first_pending(void *), moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern int snd_play_from_class_bank(s32, s32, void *, s32);
 extern s32 math_random_int_below(s32);
@@ -51,7 +51,7 @@ void spark_trail_shot_update(u8 *object)
     u32 color;
     switch (object[0x20]) {
     case 0:
-        vec_copy_helper_a(&up);
+        set_vector_unit_z(&up);
         if (trail->attachment) matrix_mul_vec3(&direction, trail->direction, trail->attachment + 0xC0);
         else qcopy(&direction, trail->direction);
         FastVecCross(&axis, &up, &direction);
@@ -81,7 +81,7 @@ void spark_trail_shot_update(u8 *object)
             vec_scale_to_length(&velocity, &displacement, speed.f[0]);
             lerp_vector(&point, object + 0x10, &origin, math_random_float_range(0.0f, 1.0f));
             color = g_trail_particle_color;
-            part_spawn_burst(&point, &velocity, size, (s32)color >> 24, color & 0xFFFFFF, count,
+            part_spawn_cloud(&point, &velocity, size, (s32)color >> 24, color & 0xFFFFFF, count,
                          life, 500.0f, 1.0f, 0.0f, 1.0f);
         }
         if (CollLine(&previous, object + 0x10, 2, object, 0)) {
@@ -91,7 +91,7 @@ void spark_trail_shot_update(u8 *object)
             unsigned int timer = *(u16 *)(object + 0x96);
             unsigned int old = timer++;
             *(u16 *)(object + 0x96) = timer;
-            if (old >= 301) moby_mark_spawned((int)object);
+            if (old >= 301) DeleteMoby((int)object);
         }
         break;
     case 1:
@@ -112,7 +112,7 @@ void spark_trail_shot_update(u8 *object)
         trail->growth += g_trail_growth_rate * (1.0f / 60.0f);
         if (trail->growth >= g_trail_growth_limit) {
             ApproachValue(&trail->strength, 0.0f, g_trail_fade_rate * (1.0f / 60.0f));
-            if (trail->strength <= 0.0f) { moby_mark_spawned((int)object); return; }
+            if (trail->strength <= 0.0f) { DeleteMoby((int)object); return; }
         }
         trail->phase += trail->phase_step;
         if (trail->phase > 1.0f) trail->phase -= 1.0f;

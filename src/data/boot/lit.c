@@ -899,7 +899,7 @@ f32 g_drift_speed_range_high DATA_SECTION(D_001AA3D0) = {
 #include "data_inc/D_001AA3D0.inc"
 };
 
-f32 g_drift_spawn_min DATA_SECTION(D_001AA3D4) = {
+f32 g_drift_gravity_min DATA_SECTION(D_001AA3D4) = {
 #include "data_inc/D_001AA3D4.inc"
 };
 
@@ -3503,11 +3503,11 @@ f32 g_sparkle_time_max DATA_SECTION(D_001AF1A8) = {
 #include "data_inc/D_001AF1A8.inc"
 };
 
-u8 g_sparkle_kind DATA_SECTION(D_001AF1AC) = {
+u8 g_sparkle_life DATA_SECTION(D_001AF1AC) = {
 #include "data_inc/D_001AF1AC.inc"
 };
 
-void *g_sparkle_effect_default DATA_SECTION(D_001AF1B0) = {
+void *g_sparkle_default_color DATA_SECTION(D_001AF1B0) = {
 #include "data_inc/D_001AF1B0.inc"
 };
 
@@ -3515,7 +3515,7 @@ void *g_sparkle_effect_third DATA_SECTION(D_001AF1B4) = {
 #include "data_inc/D_001AF1B4.inc"
 };
 
-void *g_sparkle_effect_alt DATA_SECTION(D_001AF1B8) = {
+void *g_sparkle_other_color DATA_SECTION(D_001AF1B8) = {
 #include "data_inc/D_001AF1B8.inc"
 };
 
@@ -3627,7 +3627,7 @@ f32 g_lock_on_sprite_angle DATA_SECTION(D_001AF57C) = 0;
 
 char *g_linked_moby_private_data DATA_SECTION(D_001AF880) = 0;
 
-f32 g_spark_ring_axis_z DATA_SECTION(D_001AF908) = {
+f32 g_spark_ring_radius DATA_SECTION(D_001AF908) = {
 #include "data_inc/D_001AF908.inc"
 };
 
@@ -3635,7 +3635,7 @@ s32 g_spark_ring_spark_count DATA_SECTION(D_001AF918) = {
 #include "data_inc/D_001AF918.inc"
 };
 
-u16 g_spark_ring_effect_id DATA_SECTION(D_001AF91C) = {
+u16 g_spark_ring_life DATA_SECTION(D_001AF91C) = {
 #include "data_inc/D_001AF91C.inc"
 };
 
@@ -3647,7 +3647,7 @@ f32 g_spark_ring_size DATA_SECTION(D_001AF924) = {
 #include "data_inc/D_001AF924.inc"
 };
 
-s32 g_spark_ring_spin_param DATA_SECTION(D_001AF928) = {
+s32 g_spark_ring_color DATA_SECTION(D_001AF928) = {
 #include "data_inc/D_001AF928.inc"
 };
 
@@ -3655,7 +3655,7 @@ u8 g_spark_ring_alpha DATA_SECTION(D_001AF92C) = {
 #include "data_inc/D_001AF92C.inc"
 };
 
-f32 g_spark_ring_scale DATA_SECTION(D_001AF930) = {
+f32 g_spark_ring_max_growth DATA_SECTION(D_001AF930) = {
 #include "data_inc/D_001AF930.inc"
 };
 

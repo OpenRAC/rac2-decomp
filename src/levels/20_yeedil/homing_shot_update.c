@@ -19,7 +19,7 @@ extern float g_homing_shot_radius __attribute__((sda));
 
 extern int g_homing_shot_trail_param __attribute__((sda));
 
-extern void moby_mark_spawned(void *object);
+extern void DeleteMoby(void *object);
 
 extern float FastAddRotations(float, float);
 
@@ -62,7 +62,7 @@ void homing_l20_shot_update(char *moby) {
     u8 mode;
 
     if (g_hero_vehicle_mode == 2) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     mode = *(u8 *)(moby + 0x20);
@@ -107,7 +107,7 @@ void homing_l20_shot_update(char *moby) {
                       1.0f, 1, 0);
         SpawnExplosion(base, 1, 0xA, 0xA, 0xA, 0xA, 0xA, 0, 2.0f, 20.0f, mode,
                       mode, 0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     }

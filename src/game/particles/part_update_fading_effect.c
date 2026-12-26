@@ -1,3 +1,4 @@
+#include "names.h"
 /* A particle with three phases, one step of a talk with a moby, and the reading of a controller. */
 /* KEPT: built with -G8, so that the game time and the idle flag are reached with one lui/lw or lui/sw macro. */
 #include "structs/particle.h"
@@ -11,7 +12,7 @@ extern int g_game_time;
 /* EE timer 0. KEPT: an array, so that its address comes from a lui/sw pair. */
 extern int g_ee_timer_registers[];
 
-extern void vec_decode_byte_color(void *out, void *packed);
+extern void vec_unpack_from_word(void *out, void *packed);
 extern void lerp_vector(void *out, void *from, void *to, float amount);
 
 /* Updates one animated effect each frame: moves it, and blends its color and size through its fade-in, hold and
@@ -27,7 +28,7 @@ void part_update_fading_effect(Particle *particle)
     }
     if (phases->in_frames != 0) {
         g_ee_timer_registers[0] = 0;
-        vec_decode_byte_color(velocity, &phases->velocity_start);
+        vec_unpack_from_word(velocity, &phases->velocity_start);
         FastVecAdd(particle->position, particle->position, velocity);
         left = IntToFloat(particle->timer) / IntToFloat(phases->in_frames);
         particle->color = FastTweenColor(phases->color_start & PARTICLE_RGB, phases->color_start, 1.0f - left);
@@ -37,8 +38,8 @@ void part_update_fading_effect(Particle *particle)
             particle->timer = phases->mid_frames;
         }
     } else if (phases->mid_frames != 0) {
-        vec_decode_byte_color(start_velocity, &phases->velocity_start);
-        vec_decode_byte_color(end_velocity, &phases->velocity_end);
+        vec_unpack_from_word(start_velocity, &phases->velocity_start);
+        vec_unpack_from_word(end_velocity, &phases->velocity_end);
         left = IntToFloat(particle->timer) / IntToFloat(phases->mid_frames);
         lerp_vector(velocity, end_velocity, start_velocity, left);
         FastVecAdd(particle->position, particle->position, velocity);
@@ -49,7 +50,7 @@ void part_update_fading_effect(Particle *particle)
             particle->timer = phases->out_frames;
         }
     } else {
-        vec_decode_byte_color(velocity, &phases->velocity_end);
+        vec_unpack_from_word(velocity, &phases->velocity_end);
         FastVecAdd(particle->position, particle->position, velocity);
         particle->color = FastTweenColor(phases->color_end & PARTICLE_RGB, phases->color_end,
                                          IntToFloat(particle->timer) / IntToFloat(phases->out_frames));

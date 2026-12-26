@@ -30,13 +30,13 @@ extern float g_vendor_glow_phase __attribute__((sda));
 extern float g_vendor_rotation_a __attribute__((sda));
 extern float g_vendor_rotation_b __attribute__((sda));
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float math_fabs(float);
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float FastAddRotations(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void AttachManipulator(void *, int, void *);
 extern void func_002A0F48(void *);
 extern int flag_is_byte_set(void);
@@ -62,7 +62,7 @@ void megacorp_vendor_update(unsigned char *moby) {
     if(g_vendor_glow_phase>3.14f) g_vendor_glow_phase=-3.14f;
     glow_color=0x20100;logo_color=0x80F0F0B0;
     if(BI(vars,0x94)==2) {glow_color=0x101;logo_color=0x8080;}
-    BI(moby,0x78)=glow_color*((int)(math_fast_sin_or_cos_b(g_vendor_glow_phase)*24.0f)+96)|0x80000000;
+    BI(moby,0x78)=glow_color*((int)(FastSin(g_vendor_glow_phase)*24.0f)+96)|0x80000000;
     if(BP(vars,0xC)) BI(BP(vars,0xC),0x78)=logo_color|0x80000000;
     if(BI(vars,0x94)==3) {
         BU(moby,0x34)|=1;moby[0x31]=0;BI(moby,0x98)=0;
@@ -70,7 +70,7 @@ void megacorp_vendor_update(unsigned char *moby) {
     }
     switch(moby[0x20]) {
 case 0:
-        if(BI(vars,0x98) && !flag_is_byte_set()) {moby_mark_spawned(moby);return;}
+        if(BI(vars,0x98) && !flag_is_byte_set()) {DeleteMoby(moby);return;}
         moby[0x20]=1;BI(vars,0)=0;BI(vars,4)=0;
         BP(vars,0xC)=CreateMoby(MOBY_CLASS_MEGACORP_VENDOR_LOGO);
         BU(BP(vars,0xC),0x34)|=2;
@@ -129,7 +129,7 @@ case 2:
         if(PLAYER->state==28 || PLAYER->state==49) {canUse=0;show=0;}
         if(PLAYER->locked) {canUse=0;show=0;}
         if(distance>4.0f || height>2.0f) {canUse=0;show=0;}
-        if(FastDiffRots(PLAYER->angle,mat_fast_helper_a(BF(moby,0x10)-PLAYER->x,BF(moby,0x14)-PLAYER->y))>1.5707964f) {canUse=0;show=0;}
+        if(FastDiffRots(PLAYER->angle,fast_arc_tan(BF(moby,0x10)-PLAYER->x,BF(moby,0x14)-PLAYER->y))>1.5707964f) {canUse=0;show=0;}
         accepted=0;
         if(show) {
             int text=0x2799;

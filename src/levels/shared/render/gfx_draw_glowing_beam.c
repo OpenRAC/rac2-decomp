@@ -10,7 +10,7 @@ extern float math_random_float_range(float,float);
 extern int FastTweenColor(int,int,float);
 extern float math_random_angle(void);
 extern void gfx_draw_billboard_quad(void *,int,int,int,float,float,float);
-extern void vec_copy_helper_a(void *);
+extern void set_vector_unit_z(void *);
 extern void FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecCross(void *,void *,void *);
@@ -53,7 +53,7 @@ void gfx_l03_draw_glowing_beam(char *moby)
     gfx_draw_billboard_quad(pos,0xB,color,1,0.9f,0,rotation);
     qcopy(matrix[3],pos);
     matrix[3][3]=1;
-    vec_copy_helper_a(matrix[2]);
+    set_vector_unit_z(matrix[2]);
     FastVecSub(matrix[1],g_camera_pose_buffer,pos);
     matrix[1][2]=0;
     vec_scale_to_length(matrix[1],matrix[1],1);

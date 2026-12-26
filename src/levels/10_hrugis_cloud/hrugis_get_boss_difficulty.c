@@ -67,8 +67,8 @@ extern void func_002A0F48(Moby *moby);
 typedef int TI128 __attribute__((mode(TI)));
 
 extern u8 *moby_get_motion_data(u8 *);
-extern f32 math_fast_sin_or_cos_b(f32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastSin(f32);
+extern f32 FastCos(f32);
 extern void FastVecAdd(void *, void *, void *);
 
 extern void FastVecSub(void *, void *, void *);
@@ -78,7 +78,7 @@ extern void matrix_mul_vec3(void *, void *, void *);
 extern void moby_transform_joint_point(u8 *, s32, void *);
 extern f32 fast_vec_dist(void *, void *);
 extern f32 FastVecDot(void *, void *);
-extern f32 math_fast_angle_helper(f32);
+extern f32 FastArcSin(f32);
 extern f32 FastVecLength(void *);
 extern void vec_scale_to_length(void *, void *, f32);
 extern u8 g_view_origin_vec[];
@@ -403,10 +403,10 @@ void hanging_object_aim_joints(u8 *moby) {
     FastVecScale((u8 *)temp,(u8 *)y_axis,dot_value);
     FastVecSub((u8 *)aim_dir,(u8 *)aim_dir,(u8 *)temp);
     vec_scale_to_length(aim_dir,aim_dir,1.0f);
-    angle = (1.57079637f-math_fast_angle_helper(FastVecDot(x_axis,aim_dir)))*0.5f;
+    angle = (1.57079637f-FastArcSin(FastVecDot(x_axis,aim_dir)))*0.5f;
     if (FastVecDot(aim_dir,z_axis)>0.0f) angle=-angle;
-    FastVecScale(manip_a+0x10,(u8 *)quat_a,math_fast_sin_or_cos_b(angle));
-    *(f32 *)(manip_a+0x1C)=math_fast_sin_or_cos_a(angle);
+    FastVecScale(manip_a+0x10,(u8 *)quat_a,FastSin(angle));
+    *(f32 *)(manip_a+0x1C)=FastCos(angle);
     FastVecSub((u8 *)aim_dir,g_view_origin_vec,(u8 *)(matrix_b+12));
     dot_value = FastVecDot(aim_dir,y_axis);
     FastVecScale((u8 *)temp,(u8 *)y_axis,dot_value);
@@ -417,9 +417,9 @@ void hanging_object_aim_joints(u8 *moby) {
     dot_value=FastVecDot(aim_dir,y_axis);
     if(dot_value<=-0.3f) dot_value=-0.3f;
     else if(dot_value>0.3f) dot_value=0.3f;
-    angle=(1.57079637f-math_fast_angle_helper(dot_value))*0.5f;
-    FastVecScale(manip_b+0x10,(u8 *)quat_b,-math_fast_sin_or_cos_b(angle));
-    *(f32 *)(manip_b+0x1C)=math_fast_sin_or_cos_a(angle);
+    angle=(1.57079637f-FastArcSin(dot_value))*0.5f;
+    FastVecScale(manip_b+0x10,(u8 *)quat_b,-FastSin(angle));
+    *(f32 *)(manip_b+0x1C)=FastCos(angle);
 }
 
 /* Update step of the cloud object: the state byte at +0x20 picks the step (0 re-arms the
@@ -562,7 +562,7 @@ extern void moby_noop_callback(void);
 extern s32 level_get_pending_value(void);
 extern u8 *moby_get_motion_data(u8 *arg0);
 extern f32 math_random_angle(void);
-extern f32 math_fast_sin_or_cos_a(f32 f12);
+extern f32 FastCos(f32 f12);
 extern s32 FastTweenColor(s32 a0, s32 a1, f32 f12);
 
 /* State 0 waits for func_L00_00367720, then sets the object up (with an optional

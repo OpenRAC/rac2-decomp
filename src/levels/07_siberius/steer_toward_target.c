@@ -7,7 +7,7 @@ extern void FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void
 extern f32 FastVecLength(void *), square_root(f32), FastVecDot(void *, void *);
 extern void vec_clamp_length(void *, f32), mat_combine_and_store(void *, void *, void *, void *);
 extern f32 math_step_value_toward_target(f32 *, f32 *, f32, f32, f32, f32);
-extern f32 FastAddRotations(f32, f32), math_fast_sin_or_cos_b(f32), vec_distance_xy(void *, void *);
+extern f32 FastAddRotations(f32, f32), FastSin(f32), vec_distance_xy(void *, void *);
 extern f32 g_spin_x_rate __attribute__((sda)), g_spin_y_rate __attribute__((sda));
 extern f32 g_bob_l07_amplitude __attribute__((sda)), g_rotation_base_step __attribute__((sda));
 extern f32 g_rotation_step_a __attribute__((sda)), g_rotation_step_b __attribute__((sda));
@@ -58,11 +58,11 @@ f32 SteerTowardTarget(u8 *object)
     nextAngle = F(state, 0x108);
     F(state, 0x104) = value;
     F(state, 0x108) = FastAddRotations(nextAngle, nextStep);
-    value = math_fast_sin_or_cos_b(F(state, 0x100)) * 0.017453294f;
+    value = FastSin(F(state, 0x100)) * 0.017453294f;
     F(object, 0xF0) = FastAddRotations(F(object, 0xF0), g_spin_x_rate * value);
-    value = math_fast_sin_or_cos_b(F(state, 0x104)) * 0.017453294f;
+    value = FastSin(F(state, 0x104)) * 0.017453294f;
     F(object, 0xF4) = FastAddRotations(F(object, 0xF4), g_spin_y_rate * value);
-    F(object, 0x18) += g_bob_l07_amplitude * math_fast_sin_or_cos_b(F(state, 0x108)) + F(state, 0x118);
+    F(object, 0x18) += g_bob_l07_amplitude * FastSin(F(state, 0x108)) + F(state, 0x118);
     FastVecSub(&delta, object + 0x10, &oldPosition);
     mat_combine_and_store(state + 0x50, &delta, &oldRotation, object + 0xF0);
     return vec_distance_xy(state + 0xF0, &target);

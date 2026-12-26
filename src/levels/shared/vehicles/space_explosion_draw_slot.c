@@ -15,9 +15,9 @@ extern int func_00336380(int,int);
 extern char *func_00345D48(void *,void *,int,int,int,int,int,int,int,float);
 extern void func_002FF698(void *,void *),DrawAnimatedMeshAndGlowEffect(void);
 extern int g_effect_timers[] __attribute__((sda));
-extern char g_origin_vec[],g_unit_dir_vec[],g_emitter_group_positions[];
+extern char g_camera_l05_position[],g_unit_dir_vec[],g_emitter_group_positions[];
 extern float g_effect_scale_base __attribute__((sda));
-/* On its first frame picks a particle speed scale from its distance to g_origin_vec and plays a
+/* On its first frame picks a particle speed scale from its distance to g_camera_l05_position and plays a
    sound. Until the slot's 5-frame timer runs out it then bursts out sparks, debris and smoke,
    and every frame it queues its mesh and glow for drawing. */
 void space_explosion_draw_slot(char *moby)
@@ -30,10 +30,10 @@ void space_explosion_draw_slot(char *moby)
  if (*(unsigned char *)(moby+0x20)==0) {
   part_reset_emitter_slot_effect(moby);*(unsigned char *)(moby+0x20)=1;
   timers[*(int *)pvars]=5;
-  if(func_003067D8(moby+0x10,g_origin_vec)>200.0f) *(float *)(pvars+4)=4;
-  else if(func_003067D8(moby+0x10,g_origin_vec)>100.0f) *(float *)(pvars+4)=2;
-  else if(func_003067D8(moby+0x10,g_origin_vec)>25.0f) *(float *)(pvars+4)=1;
-  else if(func_003067D8(moby+0x10,g_origin_vec)>0.0f) *(float *)(pvars+4)=0.5f;
+  if(func_003067D8(moby+0x10,g_camera_l05_position)>200.0f) *(float *)(pvars+4)=4;
+  else if(func_003067D8(moby+0x10,g_camera_l05_position)>100.0f) *(float *)(pvars+4)=2;
+  else if(func_003067D8(moby+0x10,g_camera_l05_position)>25.0f) *(float *)(pvars+4)=1;
+  else if(func_003067D8(moby+0x10,g_camera_l05_position)>0.0f) *(float *)(pvars+4)=0.5f;
   func_003719A8(10,0,moby,0xFBF);
  }
  if(!func_003062A0(&g_effect_timers[*(int *)pvars]) && !*(int *)(pvars+8)) {

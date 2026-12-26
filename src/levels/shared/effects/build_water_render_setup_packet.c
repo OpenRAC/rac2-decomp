@@ -18,7 +18,7 @@ extern void FastVecScale(void *, void *, float);
 extern void VU1_addDataRef(void *, int);
 extern void multiply_matrix(void *, void *, void *);
 extern void gfx_append_fixed_dma_block_tags(void);
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern int g_level_l04_mode_word MACRO_ADDR;
 extern unsigned short g_font_vu_state_size NOT_SDA;
 extern char g_font_vu_program[];
@@ -49,7 +49,7 @@ void BuildWaterRenderSetupPacket(void)
     WaterCamera *camera;
 
     set_scale_matrix(scaled_translation_matrix, 1024.0f);
-    FastVecScale(scaled_translation_matrix[3], g_tether_zero_vec, -1024.0f);
+    FastVecScale(scaled_translation_matrix[3], g_camera_l04_position, -1024.0f);
     scaled_translation_matrix[3][3] = 1.0f;
     if (g_level_l04_mode_word != 8) {
         VU1_addDataRef(g_font_vu_program, g_font_vu_state_size);
@@ -64,8 +64,8 @@ void BuildWaterRenderSetupPacket(void)
     base[1].addr = 0;
     base[1].vif0 = 0;
     base[1].vif1 = 0x6C0C43A4;
-    multiply_matrix(base + 2, g_tether_zero_vec - 0x100, scaled_translation_matrix);
-    multiply_matrix(base + 6, g_tether_zero_vec - 0x80, scaled_translation_matrix);
+    multiply_matrix(base + 2, g_camera_l04_position - 0x100, scaled_translation_matrix);
+    multiply_matrix(base + 6, g_camera_l04_position - 0x80, scaled_translation_matrix);
     base[10].tag = 0x8000;
     base[10].addr = 0x303EC000;
     base[10].vif0 = 0x412;

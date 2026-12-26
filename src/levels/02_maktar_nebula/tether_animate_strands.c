@@ -22,11 +22,11 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
 extern void FastVecScale(void *, void *, float);
-extern float IntToFloat(int), math_wrap_angle_to_pi(float), math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float), math_random_signed_float_range(float, float);
+extern float IntToFloat(int), math_wrap_angle_to_pi(float), FastSin(float), FastCos(float), math_random_signed_float_range(float, float);
 extern void lerp_vector(void *, void *, void *, float);
 extern float FastVecLength(void *);
 extern void FastVecAdd(void *, void *, void *);
-extern float mat_fast_helper_a(float, float), math_random_float_range(float, float);
+extern float fast_arc_tan(float, float), math_random_float_range(float, float);
 extern int math_random_int_range(int, int), math_random_int_below(int);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, int, float);
 typedef struct {
@@ -71,7 +71,7 @@ void tether_animate_strands(char *actor) {
         float *point;
         height = IntToFloat(i);
         height = g_tether_height_min + (g_tether_height_max - g_tether_height_min) * (height * 0.05f);
-        height *= math_fast_sin_or_cos_b(math_wrap_angle_to_pi(g_tether_l02_height_phase + (float)i * g_tether_height_phase_spacing));
+        height *= FastSin(math_wrap_angle_to_pi(g_tether_l02_height_phase + (float)i * g_tether_height_phase_spacing));
         height += math_random_signed_float_range(g_tether_height_noise_min, g_tether_height_noise_max);
         g_tether_strand_points[0][i][2] -= g_tether_strand_prev_heights[i];
         g_tether_strand_prev_heights[i] = height;
@@ -104,16 +104,16 @@ void tether_animate_strands(char *actor) {
         }
         value = math_wrap_angle_to_pi(g_tether_lateral_phase + (float)i * g_tether_lateral_phase_spacing);
         oscillation = math_wrap_angle_to_pi(g_tether_l02_wave_phase_2 + (float)i * g_tether_wave_phase_spacing);
-        height = g_tether_height_amplitude * math_fast_sin_or_cos_b(oscillation);
+        height = g_tether_height_amplitude * FastSin(oscillation);
         qcopy(g_tether_strand_points[1][i], g_tether_strand_points[0][i]);
-        height *= math_fast_sin_or_cos_b(value);
+        height *= FastSin(value);
         g_tether_strand_heights[i] = height;
         point = g_tether_strand_points[0][i];
         point[82] += height;
-        height = FastAddRotations(mat_fast_helper_a(delta[0], delta[1]), 1.5707965f);
-        lateral = g_tether_lateral_amplitude * math_fast_sin_or_cos_a(value);
-        sideways[0] = math_fast_sin_or_cos_a(height) * lateral;
-        sideways[1] = math_fast_sin_or_cos_b(height) * lateral;
+        height = FastAddRotations(fast_arc_tan(delta[0], delta[1]), 1.5707965f);
+        lateral = g_tether_lateral_amplitude * FastCos(value);
+        sideways[0] = FastCos(height) * lateral;
+        sideways[1] = FastSin(height) * lateral;
         sideways[2] = 0;
         qcopy(g_tether_strand_sideways[i], sideways);
         FastVecAdd(g_tether_strand_points[1][i], g_tether_strand_points[1][i], sideways);

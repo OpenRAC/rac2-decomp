@@ -76,12 +76,12 @@ extern int hero_is_action_allowed(void);
 extern void copy_matrix_rotation(void *, void *);
 extern f32 ApproachValue(float *, float, float);
 extern float math_step_value_toward_target(float *, float *, float, float, float, float);
-extern float FastAddRotations(float, float), math_fast_sin_or_cos_b(float);
+extern float FastAddRotations(float, float), FastSin(float);
 extern void transform_vector(void *, void *, void *), FastVecAdd(void *, void *, void *);
 extern void euler_to_matrix(void *, void *), multiply_matrix3x3(void *, void *, void *);
 extern void mat_get_euler_angles(void *, void *), mat_build_rotation_from_angles(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *), lerp_vector(void *, void *, void *, float);
-extern void vec_fast_normalize3(void *, void *, void *, float), quaternion_to_rotation_basis(void *, void *);
+extern void quaternion_nlerp(void *, void *, void *, float), quaternion_to_rotation_basis(void *, void *);
 extern void FastVecScale(void *, void *, float), vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, int, int);
 extern float fast_vec_dist(void *, void *);
@@ -134,7 +134,7 @@ void UpdateHeroHeldObject_pal(void) {
         turn = g_turn_rate_scale * 0.0003490659f;
     ApproachValue(&g_hero_state.angleVelocity, turn, 0.010053098f);
     g_hero_state.angle = FastAddRotations(g_hero_state.angle, g_hero_state.angleVelocity);
-    offset[2] += math_fast_sin_or_cos_b(g_hero_state.angle) * 0.02f;
+    offset[2] += FastSin(g_hero_state.angle) * 0.02f;
 
     transform_vector(obj->position, offset, m);
     if (!hero_is_action_allowed())
@@ -152,7 +152,7 @@ void UpdateHeroHeldObject_pal(void) {
         FastVecAdd(temp, temp, g_hero_state.position);
         lerp_vector(obj->position, temp, obj->position, g_hero_state.blend);
         mat_build_rotation_from_angles(a, obj->rotation);
-        vec_fast_normalize3(b, g_hero_state.transitionRot, a, g_hero_state.blend);
+        quaternion_nlerp(b, g_hero_state.transitionRot, a, g_hero_state.blend);
         quaternion_to_rotation_basis(b, obj->rotMatrix);
     }
 

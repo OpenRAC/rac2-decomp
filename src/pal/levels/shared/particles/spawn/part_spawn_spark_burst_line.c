@@ -8,8 +8,8 @@ typedef union { TI128 q; float f[4]; } Vec4;
 extern int g_spark_rgb __attribute__((sda));
 extern float g_spark_position_range[] SDATA(D_L02_001A8D78) __attribute__((nosda));
 extern int g_spark_first_color_a __attribute__((sda));
-extern int g_spark_trail_param __attribute__((sda));
-extern float g_spark_position_range_max __attribute__((nosda));
+extern int g_spark_trail_texture __attribute__((sda));
+extern float g_spark_size_max __attribute__((nosda));
 extern int g_spark_first_color_b __attribute__((nosda));
 extern int g_spark_second_color_a __attribute__((nosda));
 extern int g_spark_second_color_b __attribute__((nosda));
@@ -38,7 +38,7 @@ void part_spawn_spark_burst_line_pal(void *owner, void *from, void *to, int coun
         b = FloatToInt(((float)rgb[2] * brightness * 5.0f + 2.0f) * (1.0f / 6.0f));
         lerp_vector(&direction, from, to, math_random_float_range(0.0f, 1.0f));
         qcopy(&position, &direction);
-        position.f[3] = math_random_float_range(g_spark_position_range[0], g_spark_position_range_max);
+        position.f[3] = math_random_float_range(g_spark_position_range[0], g_spark_size_max);
         vec_clear_128(&velocity);
         velocity.f[2] = -gravity * (float)(r + g + b);
         FastVecAdd(&velocity, &velocity, &direction);
@@ -47,6 +47,6 @@ void part_spawn_spark_burst_line_pal(void *owner, void *from, void *to, int coun
         first = FastTweenColor(g_spark_first_color_a, g_spark_first_color_b, t);
         t = math_random_float_range(0.0f, 1.0f);
         second = FastTweenColor(g_spark_second_color_a, g_spark_second_color_b, t);
-        part_spawn_trail(owner, &position, &velocity, first, second, r, g, b, g_spark_trail_param);
+        part_spawn_trail(owner, &position, &velocity, first, second, r, g, b, g_spark_trail_texture);
     }
 }

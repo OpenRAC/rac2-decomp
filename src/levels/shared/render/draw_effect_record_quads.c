@@ -7,7 +7,7 @@ typedef struct {
     float uv[4][2];
     char tail[32];
 } __attribute__((aligned(16))) DrawBatch;
-extern int g_game_mode[];
+extern int g_hero_current_state[];
 extern float g_beam_quad_angle_rate __attribute__((sda));
 extern int g_beam_quad_color_start __attribute__((sda));
 extern int g_beam_quad_color_end __attribute__((sda));
@@ -23,14 +23,14 @@ extern char *level_get_slot_body(int, int);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern int FloatToInt(float);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float math_fabs(float);
 extern int FastTweenColor(int, int, float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecCross(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void draw_world_quad(void *, void *, int);
@@ -52,7 +52,7 @@ void DrawEffectRecordQuads(char *object)
     base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, *(short *)(*(char **)(object + 104) + 26));
     gfx_init_quad_packet_state(&first, 54, 0, 128);
     gfx_init_quad_packet_state(&second, 54, 1, 128);
-    if (g_game_mode[0] == 29)
+    if (g_hero_current_state[0] == 29)
         alphaScale = 32.0f;
     {
         int index, texture;
@@ -71,7 +71,7 @@ void DrawEffectRecordQuads(char *object)
                 scale = alphaScale * age;
                 color = (unsigned int)FloatToInt(scale) << 24;
                 angle = age * 3.1415927f * g_beam_quad_angle_rate;
-                wave = math_fast_sin_or_cos_b(math_wrap_angle_to_pi(angle));
+                wave = FastSin(math_wrap_angle_to_pi(angle));
                 blend = math_fabs(wave);
                 color |= FastTweenColor(g_beam_quad_color_start, g_beam_quad_color_end, blend);
                 first.color[3] = color;
@@ -89,14 +89,14 @@ void DrawEffectRecordQuads(char *object)
                 FastVecSub(forward, g_camera_l00_position, position);
                 vec_scale_to_length(forward, forward, 1.0f);
                 if (g_hero_locked_flag[0])
-                    cam_compute_view_direction(position, normal, 1);
+                    gravity_get_up_direction(position, normal, 1);
                 FastVecCross(right, forward, normal);
                 vec_scale_to_length(right, right, 1.0f);
                 FastVecCross(up, right, forward);
                 forward[3] = right[3] = up[3] = 0.0f;
                 position[3] = 1.0f;
-                sine = math_fast_sin_or_cos_a(*(float *)(record + 20));
-                cosine = math_fast_sin_or_cos_b(*(float *)(record + 20));
+                sine = FastCos(*(float *)(record + 20));
+                cosine = FastSin(*(float *)(record + 20));
                 {
                     float *weights = (float *)(record + 40);
                     for (side = 0; side < 4; ++side) {

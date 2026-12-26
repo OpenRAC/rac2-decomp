@@ -194,7 +194,7 @@ typedef struct PlayerState {
 extern PlayerState g_hero_state;
 
 extern Vector g_cam_follow_matrix[3];   /* camera basis rows */
-extern float g_camera_l00_position[4];    /* camera position */
+extern float g_camera_l00_position[4]; /* camera position */
 extern float g_hero_l00_position[4];    /* collision hit point */
 extern char g_shot_history_points[];
 extern char g_homing_moby_index_list[] MACRO_ADDR;

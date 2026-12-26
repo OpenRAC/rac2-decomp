@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 
-extern void *part_find_owned_effect_slot(char *obj, int state, int a2);
+extern void *moby_get_hit(char *obj, int state, int a2);
 extern float moby_update_aim_target_strength(char *obj, int state);
 extern void gfx_start_color_fade(char *obj, char *state);
 extern void SetDeathBits(char *obj, int state, int a2);
@@ -10,7 +10,7 @@ extern void gfx_update_color_fade(char *obj, char *state);
 /* runs a moby's timer down and picks the dying or the revived path from what is left */
 void spawner_update_damage_timer_pal(char *obj, char *state)
 {
-    float strength = moby_update_aim_target_strength(obj, part_find_owned_effect_slot(obj, 0xC30000, 0));
+    float strength = moby_update_aim_target_strength(obj, moby_get_hit(obj, 0xC30000, 0));
 
     if (strength > 0.0f) {
         float left = *(float *)(state + 0x20) - strength;

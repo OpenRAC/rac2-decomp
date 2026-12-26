@@ -7,7 +7,7 @@ extern void hud_start_overlay(int, int, float);
 extern void yeedil_boss_update_camera_pal(char *);
 extern void yeedil_boss_spawn_minions_edge_pal(char *);
 extern void moby_update_eased_node(void *, void *, int, float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void *yeedil_boss_spawn_minion_at_point_pal(char *);
 extern void matrix_mul_vec3(void *, const void *, const void *);
 extern void euler_rotation_basis(char *, char *);
@@ -37,7 +37,7 @@ void yeedil_boss_frame_upkeep_pal(char *moby) {
     }
     moby_update_eased_node(moby, vars + 0x250, 0, 0.0216f, 0.43200004f);
     if (*(int *)(vars + 0x1810) > 0) {
-        if (math_fast_float_d(vars + 0x1810) != 0) {
+        if (fast_dec_word_timer(vars + 0x1810) != 0) {
             yeedil_boss_spawn_minion_at_point_pal(moby);
             *(int *)(vars + 0x1810) = -1;
         }

@@ -54,23 +54,23 @@ extern u8 *level_get_slot_body(int,int);
 extern float math_random_signed_float_range(float,float), math_random_float_range(float,float);
 extern void vec_clear_128(void *), sheepinator_clear_records(void);
 extern s32 hero_l00_set_move_state(int,int);
-extern int math_fast_float_d(void *), get_ammo(int);
+extern int fast_dec_word_timer(void *), get_ammo(int);
 extern void hud_add_moby_marker(void *,unsigned int,float,void *,float,int,int,float,int);
 extern void moby_transform_joint_to_world(void *,int,void *);
 extern void vec_compute_object_to_target(char *,void *,void *,float);
 extern char *part_start_effect_in_front_of_hero(void *,int,float,float,float,float,float);
 extern char *moby_get_private_value_0(char *);
-extern void cam_compute_view_direction(void *,void *,int),moby_forward_position_call(void *,void *,int);
+extern void gravity_get_up_direction(void *,void *,int),moby_forward_position_call(void *,void *,int);
 extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *);
 extern float fast_vec_dist(void *,void *),math_fabs(float);
-extern int vec_fast_helper_b(void *),sheepinator_is_mode_four(void),weapon_spend_ammo(int,int);
+extern int fast_dec_float_timer(void *),sheepinator_is_mode_four(void),weapon_spend_ammo(int,int);
 extern int PlayMobySound(int,int,void *);
 extern void vec_scale_to_length(void *,void *,float);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern void FastVecSub(void *,void *,void *);
 extern char *SpawnParticlePoolMoby(void *,int,void *,void *);
 extern void gfx_queue_draw_callback(void *,void *),plasma_coil_draw_beams(void);
-extern float fast_subtract_rotations(float,float),math_fast_sin_or_cos_b(float),math_fast_sin_or_cos_a(float);
+extern float fast_subtract_rotations(float,float),FastSin(float),FastCos(float);
 typedef struct { float timer; int handle, anim, unknown; float charge, angle; char pad[8]; MuseumWeaponVec origin; float gap, sine, gap2, cosine; } MuseumWeaponVars;
 typedef struct { char position[0x20]; unsigned char state; char pad21[0x22]; unsigned char animation; char pad44[0x1C]; unsigned char flags; char pad61[7]; MuseumWeaponVars *vars; } MuseumWeaponMoby;
 /* Updates the Plasma Coil weapon (moby class 3146, Plasma Coil): it draws the aiming reticle, charges and recovers, and fires a projectile at the target. */
@@ -125,7 +125,7 @@ void UpdateMuseumChargedWeapon(MuseumWeaponMoby *obj) {
         if (g_hero_state.mode==1) hero_l00_set_move_state(29,1);
         enabled=1;
         if (g_hero_state.mode==29) {
-            if (!math_fast_float_d(&g_hero_state.timer)) enabled=0;
+            if (!fast_dec_word_timer(&g_hero_state.timer)) enabled=0;
             {
                 unsigned int color;
                 if (st->timer!=0 && get_ammo(-1)) color=0x600000FF;
@@ -142,7 +142,7 @@ void UpdateMuseumChargedWeapon(MuseumWeaponMoby *obj) {
             qcopy_nc(&target,hit+0x10);
             extra=moby_get_private_value_0(hit);
             if (extra) {
-                cam_compute_view_direction(hit+0x10,&delta,1);
+                gravity_get_up_direction(hit+0x10,&delta,1);
                 FastVecScale(&delta,&delta,F(extra,0x10));
                 FastVecAdd(&target,&delta,hit+0x10);
             }
@@ -151,7 +151,7 @@ void UpdateMuseumChargedWeapon(MuseumWeaponMoby *obj) {
                 hud_add_moby_marker(obj,0xFF0FFF0F,scale,&target,0,38,-1,90,4);
             }
         }
-        if (vec_fast_helper_b(st) && !g_hero_state.locked) {
+        if (fast_dec_float_timer(st) && !g_hero_state.locked) {
             if ((g_pad_state.pressed&g_hero_state.mask) && enabled && !sheepinator_is_mode_four() && g_hero_state.frame>=23) {
                 if (weapon_spend_ammo(-1,1)) {
                     g_museum_weapon_effects.active=1;
@@ -202,7 +202,7 @@ void UpdateMuseumChargedWeapon(MuseumWeaponMoby *obj) {
                     qcopy(&delta,hit+0x10);
                     extra=moby_get_private_value_0(hit);
                     if (extra) {
-                        cam_compute_view_direction(hit+0x10,&point,1);
+                        gravity_get_up_direction(hit+0x10,&point,1);
                         FastVecScale(&point,&point,F(extra,0x10));
                         FastVecAdd(&delta,&point,hit+0x10);
                     }
@@ -221,8 +221,8 @@ void UpdateMuseumChargedWeapon(MuseumWeaponMoby *obj) {
         }
         if (B(obj,0x31)) gfx_queue_draw_callback(plasma_coil_draw_beams,obj);
         st->angle=fast_subtract_rotations(st->angle,st->charge*0.3141593f);
-        st->sine=math_fast_sin_or_cos_b(st->angle*0.5f);
-        st->cosine=math_fast_sin_or_cos_a(st->angle*0.5f);
+        st->sine=FastSin(st->angle*0.5f);
+        st->cosine=FastCos(st->angle*0.5f);
         break;
     }
 }

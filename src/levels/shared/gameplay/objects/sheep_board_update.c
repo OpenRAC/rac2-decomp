@@ -42,11 +42,11 @@ extern char g_camera_l00_position[];
 
 extern float ApproachValue(float *, float, float);
 extern int PlayMobySound(int, int, char *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern void *part_find_owned_effect_slot(void *, s32, s32);
+extern void *moby_get_hit(void *, s32, s32);
 extern int math_random_int_below(int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_goal_score(char *, void *);
@@ -91,7 +91,7 @@ void sheep_board_update(char *owner)
     }
     if (board->timer != 0 && board->timer % 5 == 0)
         PlayMobySound(0, 0, g_sheep_board_tiles[0]);
-    math_fast_float_d(&board->timer);
+    fast_dec_word_timer(&board->timer);
     *(TI128 *)base = *(TI128 *)g_sheep_board_base_vector;
     base[1] += board->x - board->drop;
     base[2] += board->y;
@@ -114,7 +114,7 @@ void sheep_board_update(char *owner)
         *(float *)(g_sheep_board_tiles[i] + 0x2C) = *(float *)(((Tile *)g_sheep_board_tiles[i])->cls + 0x24) * g_sheep_board_scale;
         if ((((Tile *)g_sheep_board_tiles[i])->flags ^ 1) & 1) {
             hit++;
-            if (part_find_owned_effect_slot(g_sheep_board_tiles[i], -1, 0)) {
+            if (moby_get_hit(g_sheep_board_tiles[i], -1, 0)) {
                 if (!math_random_int_below(3))
                     PlayMobySound(0, 0, g_sheep_board_tiles[i]);
                 ((Tile *)g_sheep_board_tiles[i])->flags |= 0x41;
@@ -130,7 +130,7 @@ void sheep_board_update(char *owner)
         }
     }
     chosen = math_random_int_below(hit);
-    if (hit != 0 && math_fast_float_d(&board->liftTimer)) {
+    if (hit != 0 && fast_dec_word_timer(&board->liftTimer)) {
         for (count = 0; count < 24; count++) {
             if (!((((Tile *)g_sheep_board_tiles[count])->flags ^ 1) & 1))
                 continue;

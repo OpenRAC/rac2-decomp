@@ -20,7 +20,7 @@ extern int D_L02_002A5520[];
 
 extern int D_L02_002A5560[];
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern void gfx_add_draw_callback_third(char *, char *);
 
@@ -58,7 +58,7 @@ extern void blade_ball_explode(char *);
 
 extern s32 arena_start_announcer_message(char *, s32);
 
-extern char g_hero_effect_state[];
+extern char g_camera_l02_state[];
 
 extern char *g_matrix_l02_record_table __attribute__((sda));
 
@@ -118,7 +118,7 @@ void sway_update_pieces(char *actor) {
 
     if (g_frame_l02_counter & 1)
         sway_update_piece_mask(actor);
-    if (math_fast_float_d(state + 0x90) != 0) {
+    if (fast_dec_word_timer(state + 0x90) != 0) {
         ApproachValue((float *)(state + 0x88), *(float *)(state + 0x8C), 8.726647356525064e-4f);
         if ((*(float *)(state + 0x88) >= *(float *)(state + 0x8C) && *(float *)(state + 0x8C) >= 0.0f) ||
             (*(float *)(state + 0x88) <= *(float *)(state + 0x8C) && *(float *)(state + 0x8C) <= 0.0f)) {
@@ -237,7 +237,7 @@ void arena_tick_controller(char *actor) {
 
     if (timer <= 0xFFFE)
         *(u16 *)(actorAlias + 0x96) = timer + 1;
-    math_fast_float_d(state + 0xE4);
+    fast_dec_word_timer(state + 0xE4);
     if (*(u8 *)(actorAlias + 0x20) > 1)
         gfx_add_draw_callback_third(g_stage_draw_callback, actorAlias);
     module_l00_call_handler_2();
@@ -569,7 +569,7 @@ void arena_pick_nearest_attackers(char *actor) {
 /* Makes the given boss the arena's current boss and plays its announcer line. */
 void arena_set_current_boss(char *actor, char *boss) {
     char *state = *(char **)(actor + 0x68);
-    char *shared = g_hero_effect_state;
+    char *shared = g_camera_l02_state;
     s16 classId;
     if (*(u32 *)(shared + 0x284) == *(u32 *)(state + 0xD0))
         *(u32 *)(shared + 0x284) = 0;
@@ -1047,7 +1047,7 @@ extern void moby_raise_state_to_eight(char *);
 extern void moby_raise_state_to_eight_copy(char *);
 extern void moby_release_slots_retire(char *);
 extern void moby_call_helper_10000(char *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 /* Walks the list of objects at D_L02_001B35A8 (linked through +0x28) and hands each one to the
    handler of its kind, the half-word at +0xAA. */
@@ -1099,7 +1099,7 @@ void arena_notify_mobys_challenge_start(void) {
         case 0xCC8:
         case 0xCC9:
         case MOBY_CLASS_AMMO:
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
     }

@@ -43,9 +43,9 @@ extern char *g_class_palette_data;
 extern void DrawMuseumStatusGauge(char *);
 extern unsigned short g_palette_row_table[][8];
 extern char g_palette_copy[], g_camera_l30_position[];
-extern char *part_find_owned_effect_slot(char *,int,int);
+extern char *moby_get_hit(char *,int,int);
 extern void gfx_start_color_fade(char *,void *), gfx_update_color_fade(char *,void *);
-extern float vec_length_xy(void *), func_002A0558(char *,char *), FastAddRotations(float,float), math_fast_sin_or_cos_b(float), fast_vec_dist(void *,void *);
+extern float vec_length_xy(void *), func_002A0558(char *,char *), FastAddRotations(float,float), FastSin(float), fast_vec_dist(void *,void *);
 extern int TryClaimNotice(int,int,int), math_random_int_below(int), flag_set_first_pending(char *);
 extern int hero_l00_set_move_state(int,int);
 extern void UpdateHoverVehicleMotion(char *,int), set_hero_animation(int,int,float), moby_mark_in_range(char *);
@@ -91,7 +91,7 @@ void MuseumVehicleUpdate(MuseumVehicle *moby) {
     vars=moby->vars;
     if (moby->state) {
         moby->position[2]=vars->height;
-        hit_slot=part_find_owned_effect_slot(moby,1,0);
+        hit_slot=moby_get_hit(moby,1,0);
         if (hit_slot && P(hit_slot,0x20) && *(short *)(P(hit_slot,0x20)+0xAA)!=0xF2F /* moby class 3887 */ && *(short *)(P(hit_slot,0x20)+0xAA)!=0x942 /* moby class 2370 */) {
             if (*(short *)(P(hit_slot,0x20)+0xAA)!=MOBY_CLASS_MUTANT_SANDFLY && (P(hit_slot,0x20)!=vars->lastHit || !vars->hitTimer)) {
                 B(vars,0x87)=0xD2;B(vars,0x88)=0xD2;B(vars,0x89)=0xD2;
@@ -177,7 +177,7 @@ void MuseumVehicleUpdate(MuseumVehicle *moby) {
     bob_step=g_vehicle_scale_factor*(bob_step*deg_per_sec_to_rad_per_frame);
     vars->height=moby->position[2];
     vars->phase=FastAddRotations(vars->phase,bob_step);
-    bob=math_fast_sin_or_cos_b(vars->phase)*g_vehicle_l30_bob_amplitude_2*vars->power.throttle;
+    bob=FastSin(vars->phase)*g_vehicle_l30_bob_amplitude_2*vars->power.throttle;
     tilt_amplitude=g_vehicle_roll_rate; tilt_x_rate=g_vehicle_yaw_rate; tilt_y_rate=g_vehicle_pitch_rate;
     vars->bob=bob;
     moby->position[2]+=vars->bob*vars->power.throttle;

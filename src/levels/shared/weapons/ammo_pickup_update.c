@@ -34,7 +34,7 @@ extern void *g_hero_moby NOT_SDA;
 extern void vec_store_helper(void *);
 extern s32 cam_moby_update(void *);
 extern float fast_vec_dist(void *,void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_fabs(float);
 extern float vec_distance_xy(void *,void *);
 extern float gravity_get_center_distance(void *);
@@ -50,12 +50,12 @@ extern f32 ApproachValue(void *,float,float);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern float FastVecLength(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void FastVecCross(void *,void *,void *);
 extern void vec_set_direction_with_complement(void *,void *,float);
 extern void quaternion_to_rotation_basis(void *,void *);
 extern void multiply_matrix3x3(void *,void *,void *);
-extern int vec_fast_helper_d(void *,void *);
+extern int spheres_intersect(void *,void *);
 /* Per-frame update of a dropped pickup (ammo and similar). It picks up its item when the player is close and not full, plays the pickup sound, and while collected flies toward the player before disappearing. */
 void AmmoPickupUpdate(char *moby)
 {
@@ -90,7 +90,7 @@ void AmmoPickupUpdate(char *moby)
         if(fast_vec_dist(work,vars)>F(vars,0x48)*2.0f)changed=1;
         can_pick_up=1;
         if(B(vars,0x5c)||changed) {
-            if(math_fast_float_d(vars+0x7c)) {
+            if(fast_dec_word_timer(vars+0x7c)) {
                 if(math_fabs(F(moby,0x18)-PLAYER->position[2])>PLAYER->height)can_pick_up=0;
                 else if(vec_distance_xy(moby+0x10,PLAYER->position)>PLAYER->range)can_pick_up=0;
             }
@@ -145,8 +145,8 @@ check_enabled:
         FastVecSub(to_target,PLAYER->target,moby+0x10);
         time_left=FastVecLength(to_target)/speed;
         if(time_left<30.0f)ApproachValue(moby+0x2c,0.0f,F(*(char **)(moby+0x24),0x24)*0.033333335f);
-        if(F(moby,0x2c)==0.0f) {moby_mark_spawned(moby);return;}
-        if(time_left<=1.0f) {moby_mark_spawned(moby);return;}
+        if(F(moby,0x2c)==0.0f) {DeleteMoby(moby);return;}
+        if(time_left<=1.0f) {DeleteMoby(moby);return;}
         vec_scale_to_length(vars,to_target,speed);
         FastVecAdd(moby+0x10,moby+0x10,vars);
         FastVecCross(axis_cross,PLAYER->axis,vars);
@@ -160,7 +160,7 @@ check_enabled:
         FastVecSub(moby+0x10,moby+0x10,shift);
         break;
     }
-    if(B(moby,0x20)==1 && vec_fast_helper_d(moby,g_hero_moby)) {
+    if(B(moby,0x20)==1 && spheres_intersect(moby,g_hero_moby)) {
         B(moby,0x23)=B(moby,0x23)>36?B(moby,0x23)-4:36;
     } else {
         B(moby,0x23)=B(moby,0x23)<124?B(moby,0x23)+4:128;

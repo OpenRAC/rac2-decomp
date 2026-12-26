@@ -36,7 +36,7 @@ extern unsigned long g_quad_texture[] __attribute__((sda));
 extern int g_object_preview_scene[] __attribute__((sda));
 extern void DrawMobysSetup(void), mem_fill_scratch_area(void), mem_save_scratch_area(void);
 extern void tex_upload_object_textures(void *, int);
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 extern void func_00129178(void *);
 extern void pad_vib_routine_f(void *, void *, float);
 extern void pad_vib_routine_g(void *, void *, float);
@@ -70,7 +70,7 @@ void gfx_render_object_preview_to_texture(void)
         tex_upload_object_textures(scene, -1);
         moby->flags &= ~1;
         view_matrix = (char *)&g_active_camera + 0x370;
-        mem_fast_helper_c(saved_matrix, view_matrix, 0x40);
+        FastMemCopy(saved_matrix, view_matrix, 0x40);
         do { view_position = view_matrix - 0x230; } while (0);
         qcopy(&saved_position, view_position);
         saved_scale = g_view_params.scale;
@@ -79,7 +79,7 @@ void gfx_render_object_preview_to_texture(void)
         pad_vib_routine_f(matrix, matrix, object->angles[0]);
         pad_vib_routine_g(matrix, matrix, object->angles[1]);
         pad_vib_routine_e(matrix, matrix, object->angles[2]);
-        mem_fast_helper_c(view_matrix, matrix, 0x40);
+        FastMemCopy(view_matrix, matrix, 0x40);
         qcopy(view_position, position);
         gfx_build_view_matrices();
         gfx_pack_render_command_fields(moby, 0x404040, 0xE, 0, 0);
@@ -90,7 +90,7 @@ void gfx_render_object_preview_to_texture(void)
         tex_upload_object_textures(moby, 1); gfx_call_sync_helper();
         g_view_params.scale = saved_scale;
         UpdateViewContext();
-        mem_fast_helper_c(view_matrix, saved_matrix, 0x40);
+        FastMemCopy(view_matrix, saved_matrix, 0x40);
         qcopy(view_position, &saved_position);
         gfx_build_view_matrices();
         VU1_addGSregister(0x42, 0x8000000044UL); VU1_addGSregister(8, 5);

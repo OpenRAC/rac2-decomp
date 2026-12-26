@@ -9,7 +9,7 @@ extern char *CreateMoby(s32 size);
 extern f32 math_random_angle(void);
 extern u8 *moby_create_effect_at_position(void *a0, s32 a1);
 extern void STUB_printf(void *a0);
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 extern u8 g_spinning_object_data[];
 typedef int V4 __attribute__((mode(TI)));
 
@@ -45,7 +45,7 @@ s32 moby_spawn_spinning_object_pal(void *owner, void *start_pos, void *start_vel
         *(u32 *)(state + 0x1C) = handle;
         if (handle == 0) {
             STUB_printf(g_spinning_object_data);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             moby = 0;
         }
     }

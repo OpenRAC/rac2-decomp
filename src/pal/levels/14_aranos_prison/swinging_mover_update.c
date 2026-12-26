@@ -12,7 +12,7 @@ extern int moby_count_used_child_slots(char *);
 extern int flag_set_first_pending(void *);
 extern int IsPointInCuboid(void *, int);
 extern void moby_wake_children(char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int hero_is_current_selected_id(void *);
 extern float fast_vec_dist(void *, void *);
 extern int PlayMobySound(int, int, void *);
@@ -109,7 +109,7 @@ void swinging_mover_update_pal(char *self)
             moby_wake_children(self);
             *(int *)(vars + 0x8C) = 83;
         }
-        math_fast_float_d((int *)(vars + 0x8C));
+        fast_dec_word_timer((int *)(vars + 0x8C));
         if (hero_is_current_selected_id(self) == 0) {
             if (!(fast_vec_dist(g_hero_position, self + 0x10) < 30.0f)) {
                 break;

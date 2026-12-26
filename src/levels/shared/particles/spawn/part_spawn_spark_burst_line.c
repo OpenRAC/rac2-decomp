@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* KEPT: built with -frac2-sticky-volatile-refs; see docs/build/compiler-notes.md. */
@@ -13,13 +14,13 @@ typedef union {
 extern int g_spark_rgb __attribute__((sda));
 /* Not a position: the smallest size of a trail. */
 extern float g_spark_position_range[] SDATA(D_L02_001A8D78) __attribute__((nosda));
-extern float g_spark_position_range_max __attribute__((nosda)); /* its largest size */
+extern float g_spark_size_max __attribute__((nosda));
 /* Each trail starts with a mix of the first two colours and ends with a mix of the second two. */
 extern int g_spark_first_color_a __attribute__((sda));
 extern int g_spark_first_color_b __attribute__((nosda));
 extern int g_spark_second_color_a __attribute__((nosda));
 extern int g_spark_second_color_b __attribute__((nosda));
-extern int g_spark_trail_param __attribute__((sda)); /* the texture */
+extern int g_spark_trail_texture __attribute__((sda));
 
 extern void lerp_vector(void *out, void *from, void *to, float amount);
 /* The w of each velocity is the size. */
@@ -49,7 +50,7 @@ void part_spawn_spark_burst_line(void *position, void *velocity_from, void *velo
         out_frames = FloatToInt((float)base_frames[2] * time_scale);
         lerp_vector(&velocity, velocity_from, velocity_to, math_random_float_range(0.0f, 1.0f));
         qcopy(&start_velocity, &velocity);
-        start_velocity.f[3] = math_random_float_range(g_spark_position_range[0], g_spark_position_range_max);
+        start_velocity.f[3] = math_random_float_range(g_spark_position_range[0], g_spark_size_max);
         vec_clear_128(&end_velocity);
         end_velocity.f[2] = -gravity_step * (float)(in_frames + mid_frames + out_frames);
         FastVecAdd(&end_velocity, &end_velocity, &velocity);
@@ -59,6 +60,6 @@ void part_spawn_spark_burst_line(void *position, void *velocity_from, void *velo
         blend = math_random_float_range(0.0f, 1.0f);
         end_color = FastTweenColor(g_spark_second_color_a, g_spark_second_color_b, blend);
         part_spawn_trail(position, &start_velocity, &end_velocity, start_color, end_color, in_frames, mid_frames,
-                         out_frames, g_spark_trail_param);
+                         out_frames, g_spark_trail_texture);
     }
 }

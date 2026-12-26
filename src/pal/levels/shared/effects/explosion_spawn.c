@@ -6,12 +6,12 @@ extern char *CreateMoby(int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern void part_l00_spawn_explosion_burst_2_pal(char *, char *);
-extern char g_scalar_transition_state[];
+extern char g_camera_l00_state[];
 typedef struct SpawnState {
     short life;
     short timer;
@@ -33,7 +33,7 @@ typedef struct SpawnObject {
     char pad6c[0x54];
     float forward[4], right[4], up[4];
 } SpawnObject;
-extern void cam_compute_view_direction(char *a0, void *a1, int a2);
+extern void gravity_get_up_direction(char *a0, void *a1, int a2);
 
 /* func_L00_0040BA30 is defined in L00_0040BA30-g8.c. */
 
@@ -60,10 +60,10 @@ char *explosion_spawn_pal(float size, char *position, int trigger, int kind, int
         object[0x20] = 0;
         qcopy(object + 0x10, position);
         *(float *)(object + 0x1c) = 1.0f;
-        camera = g_scalar_transition_state + 0x140;
+        camera = g_camera_l00_state + 0x140;
         FastVecSub(direction, camera, object + 0x10);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(object + 0x10, (char *)up, 1);
+        gravity_get_up_direction(object + 0x10, (char *)up, 1);
         qcopy(object + 0xc0, direction);
         FastVecCross(object + 0xd0, object + 0xc0, up);
         vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
@@ -84,7 +84,7 @@ char *explosion_spawn_pal(float size, char *position, int trigger, int kind, int
         state->size = size;
         qcopy(sphere, object + 0x10);
         ((float *)sphere)[3] = size*3.0f;
-        if (math_fast_helper_a(sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 8;
             state->fade = 0.125f;
             if (fast_vec_dist(position, camera) < 48.0f && trigger != 0) {
@@ -94,9 +94,9 @@ char *explosion_spawn_pal(float size, char *position, int trigger, int kind, int
                 *(volatile int *)(manager + 0x168) = 33;
             }
             if (state->flags != 0) {
-                FastVecSub(difference, object + 0x10, g_scalar_transition_state + 0x140);
+                FastVecSub(difference, object + 0x10, g_camera_l00_state + 0x140);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = math_fast_angle_helper(FastVecDot(difference, g_scalar_transition_state + 0x370));
+                angle = FastArcSin(FastVecDot(difference, g_camera_l00_state + 0x370));
                 if (1.5707963705f - angle < 0.4537856579f)
                     state->flags = 1;
                 else

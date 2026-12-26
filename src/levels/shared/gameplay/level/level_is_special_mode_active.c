@@ -6,7 +6,7 @@
    splits the address into a high-part register of its own. */
 
 extern s32 g_current_map_index;
-extern int g_game_mode_absolute __attribute__((nosda));
+extern int g_hero_current_state_absolute __attribute__((nosda));
 extern int level_run_mode_update_three(void);
 
 /* returns 1 when a global state word is 49 and a global mode word is 4 or 11, otherwise 0; a callee returning nonzero short-circuits the result to 0 */
@@ -16,7 +16,7 @@ int level_is_special_mode_active(void)
     int is_active = 0;
     int mode;
     if (level_run_mode_update_three() != 0) goto out;
-    if (g_game_mode_absolute != 49) goto out;
+    if (g_hero_current_state_absolute != 49) goto out;
     mode = g_current_map_index;
     if (mode != 4 && mode != 11) goto out;
     is_active = 1;

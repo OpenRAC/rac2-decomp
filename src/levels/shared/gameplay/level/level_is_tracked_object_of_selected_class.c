@@ -25,11 +25,11 @@ extern BatchA_A07_s32 g_current_map_index[] __attribute__((sda));
 
 extern s32 level_run_mode_update_three(void);
 
-extern int g_game_mode_absolute;
+extern int g_hero_current_state_absolute;
 
 typedef unsigned int u32;
 
-extern u32 g_game_mode;
+extern u32 g_hero_current_state;
 
 extern u8 g_wave_l24_channels[];
 
@@ -101,7 +101,7 @@ unsigned int level_return_zero(void)
 /* Reads one global number and returns it. */
 /* returns the resident 32-bit field at core address 0x0018c0b4 */
 u32 level_get_global_word(void) {
-    return g_game_mode;
+    return g_hero_current_state;
 }
 
 

@@ -10,7 +10,7 @@ typedef struct {
     unsigned char alpha, brightness;
 } ExhaustTail;
 extern int math_random_int_below(int);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern int FloatToInt(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -37,7 +37,7 @@ void paired_spark_emitter_update_pal(unsigned char *moby) {
         *(float *)(vars + 0x28) = *(float *)(moby + 0x18);
     }
     if ((unsigned char)moby[0x20] == 1) {
-        if (math_fast_float_d(vars + 0x10)) moby[0x20] = 2;
+        if (fast_dec_word_timer(vars + 0x10)) moby[0x20] = 2;
         {
             int angle;
             vec_scale_to_length(&frame.velocity, moby + 0xC0, -0.15f);

@@ -5,8 +5,8 @@ typedef struct { u8 pad[0xB0]; float scale; } PathView;
 extern PathView g_hud_float_params;
 extern u8 *g_launch_path_table[];
 typedef struct { u8 pad[0x194]; InitQuad *transform; } PathCamera;
-extern PathCamera g_scalar_transition_state;
-extern float mat_fast_helper_a(float x, float y);
+extern PathCamera g_camera_l00_state;
+extern float fast_arc_tan(float x, float y);
 extern void vec_clear_128(InitQuad *v);
 extern int hero_l00_set_move_state(int event, int value);
 /* Partial records follow only the fields used by the two path walks.
@@ -39,7 +39,7 @@ typedef struct {
 } MotionPrefix;
 
 extern void euler_to_matrix(char *, char *);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern float IntToFloat(int);
 extern void math_blend_vector_sine_ease(char *, char *, char *, float);
 extern void math_blend_vec3_sine_ease(char *, char *, char *, float);
@@ -267,7 +267,7 @@ extern void FastVecSub(char *a0, char *a1, char *a2);
 
 extern float FastVecLength(char *a0);
 
-extern float math_fast_angle_helper(float f);
+extern float FastArcSin(float f);
 
 /* Restores the owner's half-turn state: it measures the two world vectors of the table
    entry, compares the angle they make with a fixed threshold, and writes the owner's
@@ -317,7 +317,7 @@ void cam_choose_state_from_hero_angle(char *camera)
         goto small;
     }
     dot = FastVecDot(hero_vec, camera_vec);
-    angle = math_fast_angle_helper(dot / length_product);
+    angle = FastArcSin(dot / length_product);
     if (1.3962636f <= 1.5707964f - angle) {
         *(short *)(cam_state + 0x290) = 0;
         *(short *)(camera + 0x7E) = 4;
@@ -377,7 +377,7 @@ void UpdateCameraTransition(char *object)
     } else if (*(unsigned char *)(object + 0x88) == 2) {
         float fraction;
 
-        math_fast_float_d(transition);
+        fast_dec_word_timer(transition);
         fraction = (float)(*(int *)(transition + 4) - *(int *)(saved + 0xE0)) /
                    IntToFloat(*(int *)(transition + 4));
         math_blend_vector_sine_ease(object + 0x30, object + 0x30, target, fraction);
@@ -386,7 +386,7 @@ void UpdateCameraTransition(char *object)
     } else if (*(unsigned char *)(object + 0x88) == 3) {
         float fraction;
 
-        if (math_fast_float_d(transition)) {
+        if (fast_dec_word_timer(transition)) {
         snap:
             qcopy(object + 0x30, target);
             qcopy(object + 0x40, saved + 0x90);
@@ -687,7 +687,7 @@ void InitPathMotion(u8 *camera)
     }
     key_count = 0;
     /* Save the current field of view (radians) so it can be restored when the path ends. */
-    *(float *)(fov_state + 0x30) = mat_fast_helper_a(1.0f, g_hud_float_params.scale) * 2.0f;
+    *(float *)(fov_state + 0x30) = fast_arc_tan(1.0f, g_hud_float_params.scale) * 2.0f;
     if (settings->initialized == 0 && settings->camera_path >= 0) {
         int i;
         u8 *path = g_launch_path_table[settings->camera_path];
@@ -729,7 +729,7 @@ void InitPathMotion(u8 *camera)
     *(float *)(vars + 0x24) = 0.2f;
     vec_clear_128((InitQuad *)(vars + 0x30));
     }
-    view_matrix = g_scalar_transition_state.transform;
+    view_matrix = g_camera_l00_state.transform;
     qcopy(camera + 0x30, view_matrix + 3);
     qcopy(camera, view_matrix);
     qcopy(camera + 0x10, view_matrix + 1);
@@ -740,7 +740,7 @@ void InitPathMotion(u8 *camera)
 }
 
 extern int g_hero_mode;
-extern int g_game_mode;
+extern int g_hero_current_state;
 extern int cam_is_hero_in_trigger(char *, char *);
 
 /* Decides whether this camera should take over, stay as it is, or give up control. */
@@ -764,7 +764,7 @@ int cam_decide_takeover(char *camera, char *other)
     if (*(int *)(entry + 0x48) >= 0 && g_hero_mode != *(int *)(entry + 0x48)) {
         return 0;
     }
-    if (*(int *)(entry + 0x44) >= 0 && g_game_mode != *(int *)(entry + 0x44)) {
+    if (*(int *)(entry + 0x44) >= 0 && g_hero_current_state != *(int *)(entry + 0x44)) {
         return 0;
     }
     return 1;

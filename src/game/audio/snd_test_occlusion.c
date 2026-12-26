@@ -28,7 +28,7 @@ extern s32 CollLine();
 extern void FastVecAdd();
 extern void FastVecSub();
 extern void FastVecScale(s32, s32, f32);
-extern void vec_fast_divide_helper(s32, s32, f32);
+extern void clamp_vector_length(s32, s32, f32);
 
 extern s8 g_camera_eye_state[];
 /* Tests whether something blocks the line between a sound and a listener point. */
@@ -37,7 +37,7 @@ s32 snd_test_occlusion(s32 voice, s32 sample_point) {
     s32 probe[1];
     FastVecSub(probe, voice + 0x20, ((s32)g_camera_eye_state));
     FastVecScale(probe, probe, 0.75f);
-    vec_fast_divide_helper(probe, probe, 64.0f);
+    clamp_vector_length(probe, probe, 64.0f);
     FastVecAdd(probe, probe, ((s32)g_camera_eye_state));
     hit_result = CollLine(sample_point, probe, 0x82, (*(s32 *)((s8 *)(voice) + (0x18))), 0);
     return hit_result;

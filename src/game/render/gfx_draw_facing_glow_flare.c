@@ -8,7 +8,7 @@ typedef struct {
 extern State g_active_camera;
 extern void gfx_init_large_quad_packet(char *p);
 extern long long func_0027C878_1(int id);
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 extern float vec_distance_xy(void *a, void *b);
 extern float math_random_angle(void);
 extern void euler_to_matrix(void *dst, void *src);
@@ -48,8 +48,8 @@ void gfx_draw_facing_glow_flare(char *unused, char *pos, int color, int first, i
     *(int *)(pkt + 68) = color + first;
     *(int *)(pkt + 64) = color + first;
     quat[3] = 0;
-    quat[2] = mat_fast_helper_a(dx, dy);
-    quat[1] = -mat_fast_helper_a(vec_distance_xy(pos, &g_active_camera.pos[0]),
+    quat[2] = fast_arc_tan(dx, dy);
+    quat[1] = -fast_arc_tan(vec_distance_xy(pos, &g_active_camera.pos[0]),
                               g_active_camera.pos[2] - *(float *)(pos + 8));
     quat[0] = math_random_angle();
     euler_to_matrix(m, quat);

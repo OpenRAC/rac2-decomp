@@ -8,7 +8,7 @@ extern int armed_enemy_has_partner_in_group(char *);
 extern u8 *g_moby_l02_pool[] __attribute__((sda));
 extern int math_random_int_below(int);
 extern float vec_distance_xy(char *, char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern int math_random_int_below(int);
 
@@ -24,7 +24,7 @@ int armed_enemy_try_close_attack_pal(char *object) {
     ang = 1.0f;
     if (*(char **)(state + 0x2E0) != 0) {
         dist = vec_distance_xy(object + 0x10, *(char **)(state + 0x2E0) + 0x10);
-        ang = mat_fast_helper_a(*(float *)(*(char **)(state + 0x2E0) + 0x10) - *(float *)(object + 0x10),
+        ang = fast_arc_tan(*(float *)(*(char **)(state + 0x2E0) + 0x10) - *(float *)(object + 0x10),
                             *(float *)(*(char **)(state + 0x2E0) + 0x14) - *(float *)(object + 0x14));
     }
     if (dist < 4.0f) {

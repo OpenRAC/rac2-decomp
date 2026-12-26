@@ -45,8 +45,8 @@ extern int math_random_int_below(int);
 extern void moby_spawn_effect_once(char *);
 extern int moby_can_take_next_step(char *);
 extern void moby_start_movement_state(char *);
-extern int math_fast_float_d(void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_dec_word_timer(void *);
+extern int fast_bsphere_check(void *, float);
 extern void space_draw_tail_trails(char *);
 extern char g_sound_state[];
 
@@ -85,10 +85,10 @@ void space_enemy_move_and_fire(char *moby)
             }
             if (motion->target_visible && motion->target_in_view_cone) moby_spawn_effect_once(moby);
             if (moby_can_take_next_step(moby)) moby_start_movement_state(moby);
-            math_fast_float_d(pvars->block1B8);
+            fast_dec_word_timer(pvars->block1B8);
             qcopy(bounds, moby + 0x10);
             bounds[3] = *(float *)(moby + 0xC) * 0.0009765599970705807f;
-            if (math_fast_helper_a(bounds, 100.0f) != -1) space_draw_tail_trails(moby);
+            if (fast_bsphere_check(bounds, 100.0f) != -1) space_draw_tail_trails(moby);
         }
         break;
     case 2:
@@ -98,7 +98,7 @@ void space_enemy_move_and_fire(char *moby)
         if (motion->state110 == 1) {
             if (motion->target_in_view_cone) moby_spawn_effect_once(moby);
             if (moby_can_take_next_step(moby)) moby_start_movement_state(moby);
-            math_fast_float_d(pvars->block1B8);
+            fast_dec_word_timer(pvars->block1B8);
             space_draw_tail_trails(moby);
         }
         break;

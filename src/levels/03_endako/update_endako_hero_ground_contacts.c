@@ -28,7 +28,7 @@ extern float gravity_get_center_distance(char *);
 extern float fast_vec_dist(void *, void *);
 extern void func_001290E0(void *, void *);
 extern float cam_get_view_space_angle(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_compute_flat_direction_from_point(char *, char *, int);
 extern void hero_compute_angles_to_local_dir(void *, float *);
@@ -184,7 +184,7 @@ void UpdateEndakoHeroGroundContacts(void)
                 g_hero_state.groundMoby = (int)g_hero_ground_collision.object;
                 func_001290E0(&g_hero_state.groundNormal, g_hero_ground_collision.normal);
                 g_hero_state.groundSlope = cam_get_view_space_angle(g_hero_ground_collision.normal);
-                g_hero_state.downhillYaw = mat_fast_helper_a(g_hero_ground_collision.normal[0], g_hero_ground_collision.normal[1]);
+                g_hero_state.downhillYaw = fast_arc_tan(g_hero_ground_collision.normal[0], g_hero_ground_collision.normal[1]);
                 FastVecSub(difference, &g_hero_state.groundPoint, &g_hero_state.position);
                 if (FastVecDot(difference, &g_hero_state.groundNormal) > 0.0f)
                     g_hero_state.groundDistance = -g_hero_state.groundDistance;

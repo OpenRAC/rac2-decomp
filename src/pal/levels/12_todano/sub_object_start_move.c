@@ -25,7 +25,7 @@ extern u8 *g_hero_moby NOT_SDA;
 extern u8 *g_path_zone_table[];
 extern u8 g_hero_position[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 
 /* Arms the measured sub-object on the first entry. */
 void sub_object_start_move_pal(u8 *moby, u8 *target_pos, u8 *target_rot, s32 release) {

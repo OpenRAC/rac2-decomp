@@ -13,7 +13,7 @@ extern u8 g_hero_state[];
 extern u8 g_item_slot_to_record[];
 extern u8 g_weapon_l00_table[];
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 extern int FloatToInt(float);
 extern int FastTweenColor(int, int, float);
@@ -67,13 +67,13 @@ void hero_update_item_glow_pal(void)
         t = FastAddRotations(*ph, rate);
         *ph = t;
         if (HERO(u8, 0x22B8) != 0) {
-            r = FloatToInt(math_fast_sin_or_cos_b(t) * 30.0f) + 0x32;
-            g = FloatToInt(math_fast_sin_or_cos_b(t) * 30.0f) + 0x32;
-            b = FloatToInt(math_fast_sin_or_cos_b(t) * 90.0f) + 0xAA;
+            r = FloatToInt(FastSin(t) * 30.0f) + 0x32;
+            g = FloatToInt(FastSin(t) * 30.0f) + 0x32;
+            b = FloatToInt(FastSin(t) * 90.0f) + 0xAA;
         } else {
-            r = FloatToInt(math_fast_sin_or_cos_b(t) * 70.0f) + 0x64;
-            g = FloatToInt(math_fast_sin_or_cos_b(t) * 40.0f) + 0x46;
-            b = FloatToInt(math_fast_sin_or_cos_b(t) * 40.0f) + 0x46;
+            r = FloatToInt(FastSin(t) * 70.0f) + 0x64;
+            g = FloatToInt(FastSin(t) * 40.0f) + 0x46;
+            b = FloatToInt(FastSin(t) * 40.0f) + 0x46;
         }
         c = (b << 16) | 0x80000000;
         c |= g << 8;
@@ -99,7 +99,7 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.048869226f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF204090, 0xFF804040, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF204090, 0xFF804040, FastSin(t) * 0.5f + 0.5f);
             *(TI128 *)v = 0;
             v[2] = 0.1263f;
             v[0] = 0.423f;
@@ -114,7 +114,7 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.062831864f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(t) * 0.5f + 0.5f);
             *(TI128 *)v = 0;
             v[0] = 0.333f;
             v[1] = -0.05f;
@@ -127,14 +127,14 @@ void hero_update_item_glow_pal(void)
                 f32 t;
                 t = FastAddRotations(*ph, 0.24434614f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0040FF, 0xFF104080, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f), 0.18f);
+                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0040FF, 0xFF104080, FastSin(t) * 0.5f + 0.5f), 0.18f);
             } else {
                 f32 t;
                 t = FastAddRotations(*ph, 0.048869226f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0040AA, 0xFF104046, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f), 0.18f);
+                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0040AA, 0xFF104046, FastSin(t) * 0.5f + 0.5f), 0.18f);
             }
-            F(moby, s32, 0x78) = FastTweenColor(0xFF0020FF, 0xFF104080, math_fast_sin_or_cos_b(*ph) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF0020FF, 0xFF104080, FastSin(*ph) * 0.5f + 0.5f);
             *(TI128 *)v = 0;
             v[0] = -0.059f;
             v[1] = -0.516f;
@@ -153,7 +153,7 @@ void hero_update_item_glow_pal(void)
                 f32 t;
                 t = FastAddRotations(*ph, 0.13962635f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0040FF, 0xFF10BEBE, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f), 0.264f);
+                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0040FF, 0xFF10BEBE, FastSin(t) * 0.5f + 0.5f), 0.264f);
                 {
                     s32 m = 0x32FFFFFF;
                     if (alpha < m) {
@@ -165,7 +165,7 @@ void hero_update_item_glow_pal(void)
                 f32 t;
                 t = FastAddRotations(*ph, 0.048869226f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0028C8, 0xFF10B4B4, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f), 0.18f);
+                F(moby, s32, 0x78) = FastTweenColor(F(moby, s32, 0x78), FastTweenColor(0xFF0028C8, 0xFF10B4B4, FastSin(t) * 0.5f + 0.5f), 0.18f);
                 {
                     s32 m = 0x38FFFFFF;
                     if (alpha < m) {
@@ -181,7 +181,7 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.048869226f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(t) * 0.5f + 0.5f);
             *(TI128 *)v = 0;
             v[0] = -0.07f;
             v[1] = -0.67f;
@@ -194,7 +194,7 @@ void hero_update_item_glow_pal(void)
                 f32 t;
                 t = FastAddRotations(*ph, 0.12915438f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+                F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(t) * 0.5f + 0.5f);
                 {
                     s32 m = 0x28FFFFFF;
                     if (alpha < m) {
@@ -206,7 +206,7 @@ void hero_update_item_glow_pal(void)
                 f32 t;
                 t = FastAddRotations(*ph, 0.06981318f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+                F(moby, s32, 0x78) = FastTweenColor(0xFF00FFFF, 0xFF104080, FastSin(t) * 0.5f + 0.5f);
                 {
                     s32 m = 0x30FFFFFF;
                     if (alpha < m) {
@@ -222,7 +222,7 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.048869226f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF00BFFF, 0xFF104080, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF00BFFF, 0xFF104080, FastSin(t) * 0.5f + 0.5f);
             *(TI128 *)v = 0;
             v[0] = 0.16f;
             v[1] = -0.41f;
@@ -235,7 +235,7 @@ void hero_update_item_glow_pal(void)
                 f32 t;
                 t = FastAddRotations(*ph, 0.12915438f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF00BFEF, 0xFF104080, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+                F(moby, s32, 0x78) = FastTweenColor(0xFF00BFEF, 0xFF104080, FastSin(t) * 0.5f + 0.5f);
                 {
                     s32 m = 0x28FFFFFF;
                     if (alpha < m) {
@@ -247,7 +247,7 @@ void hero_update_item_glow_pal(void)
                 f32 t;
                 t = FastAddRotations(*ph, 0.06981318f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF00BFEF, 0xFF104080, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+                F(moby, s32, 0x78) = FastTweenColor(0xFF00BFEF, 0xFF104080, FastSin(t) * 0.5f + 0.5f);
                 {
                     s32 m = 0x30FFFFFF;
                     if (alpha < m) {
@@ -263,12 +263,12 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.048869226f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFFFF20BF, 0xFFFF2070, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFFFF20BF, 0xFFFF2070, FastSin(t) * 0.5f + 0.5f);
         } else {
             f32 t;
             t = FastAddRotations(*ph, 0.06981318f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFFFF20FF, 0xFFFF2090, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFFFF20FF, 0xFFFF2090, FastSin(t) * 0.5f + 0.5f);
         }
         break;
     case 24:
@@ -276,7 +276,7 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.055850547f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFEFEFEF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFEFEFEF, FastSin(t) * 0.5f + 0.5f);
             *(TI128 *)v = 0;
             v[0] = -0.158f;
             v[1] = -0.194f;
@@ -289,7 +289,7 @@ void hero_update_item_glow_pal(void)
                 f32 t;
                 t = FastAddRotations(*ph, 0.12915438f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(0xFFFF2050, 0xFFFF2080, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+                F(moby, s32, 0x78) = FastTweenColor(0xFFFF2050, 0xFFFF2080, FastSin(t) * 0.5f + 0.5f);
                 {
                     s32 m = 0x28FFFFFF;
                     if (alpha < m) {
@@ -301,7 +301,7 @@ void hero_update_item_glow_pal(void)
                 f32 t;
                 t = FastAddRotations(*ph, 0.06981318f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(0xFFFF2050, 0xFFFF2080, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+                F(moby, s32, 0x78) = FastTweenColor(0xFFFF2050, 0xFFFF2080, FastSin(t) * 0.5f + 0.5f);
                 {
                     s32 m = 0x30FFFFFF;
                     if (alpha < m) {
@@ -317,7 +317,7 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.055850547f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, FastSin(t) * 0.5f + 0.5f);
             *(TI128 *)v = 0;
             v[0] = 0.05f;
             v[1] = -0.35f;
@@ -330,7 +330,7 @@ void hero_update_item_glow_pal(void)
                 f32 t;
                 t = FastAddRotations(*ph, 0.12915438f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+                F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, FastSin(t) * 0.5f + 0.5f);
                 {
                     s32 m = 0x20FFFFFF;
                     if (alpha < m) {
@@ -342,7 +342,7 @@ void hero_update_item_glow_pal(void)
                 f32 t;
                 t = FastAddRotations(*ph, 0.0767945f);
                 *ph = t;
-                F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+                F(moby, s32, 0x78) = FastTweenColor(0xFF5F5F5F, 0xFFDFDFDF, FastSin(t) * 0.5f + 0.5f);
                 {
                     s32 m = 0x30FFFFFF;
                     if (alpha < m) {
@@ -358,12 +358,12 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.052359886f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFFDFDFDF, 0xFF20205F, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFFDFDFDF, 0xFF20205F, FastSin(t) * 0.5f + 0.5f);
         } else {
             f32 t;
             t = FastAddRotations(*ph, 0.06981318f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFFDFDFDF, 0xFF20205F, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFFDFDFDF, 0xFF20205F, FastSin(t) * 0.5f + 0.5f);
         }
         break;
     case 27:
@@ -371,7 +371,7 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.048869226f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF20205F, 0xFFDFDFDF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF20205F, 0xFFDFDFDF, FastSin(t) * 0.5f + 0.5f);
         }
         break;
     case 28:
@@ -379,12 +379,12 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.048869226f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF202020, 0xFFEFEFEF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF202020, 0xFFEFEFEF, FastSin(t) * 0.5f + 0.5f);
         } else {
             f32 t;
             t = FastAddRotations(*ph, 0.06981318f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF202020, 0xFFEFEFEF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF202020, 0xFFEFEFEF, FastSin(t) * 0.5f + 0.5f);
         }
         break;
     case 32:
@@ -392,12 +392,12 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.048869226f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(t) * 0.5f + 0.5f);
         } else {
             f32 t;
             t = FastAddRotations(*ph, 0.059341207f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(t) * 0.5f + 0.5f);
         }
         break;
     case 41:
@@ -405,12 +405,12 @@ void hero_update_item_glow_pal(void)
             f32 t;
             t = FastAddRotations(*ph, 0.048869226f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(t) * 0.5f + 0.5f);
         } else {
             f32 t;
             t = FastAddRotations(*ph, 0.059341207f);
             *ph = t;
-            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+            F(moby, s32, 0x78) = FastTweenColor(0xFF505050, 0xFFEFEFEF, FastSin(t) * 0.5f + 0.5f);
         }
         break;
     case 23:
@@ -435,7 +435,7 @@ void hero_update_item_glow_pal(void)
         v[1] = -0.8f;
         t = FastAddRotations(*ph, 0.0767945f);
         *ph = t;
-        F(moby, s32, 0x78) = FastTweenColor(0xFF9F4F7F, 0xFFDFDFDF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+        F(moby, s32, 0x78) = FastTweenColor(0xFF9F4F7F, 0xFFDFDFDF, FastSin(t) * 0.5f + 0.5f);
         {
             s32 m = 0x20FFFFFF;
             if (alpha < m) {
@@ -451,7 +451,7 @@ void hero_update_item_glow_pal(void)
         f32 t;
         t = FastAddRotations(*ph, 0.03839725f);
         *ph = t;
-        F(moby, s32, 0x78) = FastTweenColor(0xFFDF6060, 0xFFDFBFBF, math_fast_sin_or_cos_b(t) * 0.5f + 0.5f);
+        F(moby, s32, 0x78) = FastTweenColor(0xFFDF6060, 0xFFDFBFBF, FastSin(t) * 0.5f + 0.5f);
         break;
     }
     }

@@ -3,7 +3,7 @@
 #include "common.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad bits; float f[4]; } Vector;
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern Quad g_lens_flare_quads[4] SDATA(D_L00_001AECC0);
@@ -20,7 +20,7 @@ void moby_fade_colour_by_countdown_pal(char *object)
     colour.f[1] = 128.0f;
     colour.f[2] = 128.0f;
     colour.f[3] = 255.0f;
-    math_fast_float_d((int *)(data + 0x10));
+    fast_dec_word_timer((int *)(data + 0x10));
     fraction = IntToFloat(*(int *)(data + 0x10));
     fraction /= IntToFloat(25);
     r = FloatToInt((colour.f[0] - 255.0f) * fraction + 255.0f);

@@ -20,7 +20,7 @@ extern void FastVecSub(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern void ref_L00_003BFC98_00(void *, void *, int);
 
 /* Checks whether the target is turned away from where the object faces by more than the given number of degrees. Returns 1 if there is no target. */
@@ -43,5 +43,5 @@ int moby_is_target_outside_turn_limit(MobyView *self, float limit) {
     vec_scale_to_length(proj, fwd, FastVecDot(fwd, dir));
     FastVecSub(dir, dir, proj);
     vec_scale_to_length(dir, dir, 1.0f);
-    return limit * 0.017453294f < math_fabs(1.5707964f - math_fast_angle_helper(FastVecDot(dir, up)));
+    return limit * 0.017453294f < math_fabs(1.5707964f - FastArcSin(FastVecDot(dir, up)));
 }

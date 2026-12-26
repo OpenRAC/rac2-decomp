@@ -35,7 +35,7 @@ extern int menu_is_state_seven(void), hud_is_open_done(void);
 extern void hud_request_open(void), menu_set_state_word_three(void);
 extern void menu_set_screen_value_restart_six_fades_pal(void *, int);
 extern int FastDecTimer(void *);
-extern float square_root(float), mat_fast_helper_a(float, float), IntToFloat(int), fast_subtract_rotations(float, float), FastDiffRots(float, float), math_fast_float_g(float);
+extern float square_root(float), fast_arc_tan(float, float), IntToFloat(int), fast_subtract_rotations(float, float), FastDiffRots(float, float), FastNormalizeAngle(float);
 extern int FloatToInt(float);
 extern void STUB_printf(void *), load_request_disc_read_break(void);
 extern int snd_play_from_global_bank(int, int, int);
@@ -80,7 +80,7 @@ void weapon_wheel_update_select_pal(Selector *selector)
         stick_x /= stick_magnitude;
         stick_y /= stick_magnitude;
     }
-    stick_angle = mat_fast_helper_a(stick_x, stick_y);
+    stick_angle = fast_arc_tan(stick_x, stick_y);
     if ((selector->state >> 24) == 0) {
         if ((g_pad_state.pressed & 0xF000) || stick_magnitude < 0.5f || --selector->state == -1) {
             selector->selected = -1;
@@ -104,7 +104,7 @@ void weapon_wheel_update_select_pal(Selector *selector)
                 }
                 selector->selected = slot;
                 nudge = -1;
-                g_wheel_angle_delta = math_fast_float_g(shifted_angle - ((float)slot * 0.78539824f + 0.39269912f));
+                g_wheel_angle_delta = FastNormalizeAngle(shifted_angle - ((float)slot * 0.78539824f + 0.39269912f));
                 if (g_wheel_angle_delta > 0.0f) nudge = 1;
             }
         } else if (g_pad_state.repeat == 0 && (g_pad_state.pressed & 0xF000)) {

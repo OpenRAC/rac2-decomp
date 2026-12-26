@@ -41,15 +41,15 @@ extern void lerp_vector(void *, void *, void *, float);
 extern float FastAddRotations(float, float);
 extern void vec_clear_128(void *);
 extern void euler_rotation_basis(void *, void *);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern int math_random_int_range(int, int);
 extern void FastVecScale(void *, void *, float);
 extern int func_001163B0(void);
 extern float math_random_float_range(float, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void part_spawn_white_flash(void *, void *, int, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_test_point(void *, int, void *, float);
 extern void FastVecSub(void *, void *, void *);
@@ -70,7 +70,7 @@ extern void effect_clear_finished_entry(char *);
 extern int save_is_record_value(int, int);
 extern void ref_L00_003DB118_00(void *, void *);
 extern void part_l00_update_burst_effect();
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 /* Flies a glowing projectile with a trail, hurts what it touches, then bursts into sparks. */
 void UpdateCollidingTrailProjectile(char *moby)
@@ -119,9 +119,9 @@ void UpdateCollidingTrailProjectile(char *moby)
         rotation.f[0] = *(float *)(vars + 0x64) * 0.25f;
         rotation.f[2] = *(float *)(vars + 0x64) * 0.375f;
         euler_rotation_basis(moby + 0xC0, &rotation);
-        *(float *)(moby + 0xC0) = *(float *)(moby + 0xC0) * 0.4f * (math_fast_sin_or_cos_b(*(float *)(vars + 0x64)) + 2.0f);
-        *(float *)(moby + 0xD4) = *(float *)(moby + 0xD4) * 0.5f * (math_fast_sin_or_cos_a(*(float *)(vars + 0x64)) + 2.0f);
-        *(float *)(moby + 0xE8) = *(float *)(moby + 0xE8) * 0.75f * (math_fast_sin_or_cos_b(*(float *)(vars + 0x64)) + 2.0f);
+        *(float *)(moby + 0xC0) = *(float *)(moby + 0xC0) * 0.4f * (FastSin(*(float *)(vars + 0x64)) + 2.0f);
+        *(float *)(moby + 0xD4) = *(float *)(moby + 0xD4) * 0.5f * (FastCos(*(float *)(vars + 0x64)) + 2.0f);
+        *(float *)(moby + 0xE8) = *(float *)(moby + 0xE8) * 0.75f * (FastSin(*(float *)(vars + 0x64)) + 2.0f);
         {
             int brightness = math_random_int_range(0x7F, 0xFF);
             *(int *)(moby + 0x78) = ((brightness << 16) + (brightness << 8) + brightness) | 0x7F000000;
@@ -138,7 +138,7 @@ void UpdateCollidingTrailProjectile(char *moby)
             vec_scale_to_length(scratch_b, scratch_b, 0.05f);
             part_spawn_white_flash(scratch_a, scratch_b, 0, -1.0f);
         }
-        if (math_fast_float_d(lifetime) != 0) goto kill;
+        if (fast_dec_word_timer(lifetime) != 0) goto kill;
         {
         int collision;
         if (CollLine(&previous_position, moby + 0x10, 0, moby, 0) != 0)
@@ -234,7 +234,7 @@ void UpdateCollidingTrailProjectile(char *moby)
             gfx_draw_directional_sprite(moby + 0x10, 0x103080, math_random_float_range(0.75f, 1.2f), math_random_int_range(0x3F, 0x5F), 0xB, 2, vars, math_random_angle());
             gfx_draw_directional_sprite(moby + 0x10, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.75f, math_random_int_range(0x4F, 0x6F), 0xB, 2, vars, math_random_angle());
             gfx_draw_directional_sprite(moby + 0x10, 0x103080, math_random_float_range(0.75f, 1.2f) * 0.5f, math_random_int_range(0x5F, 0x7F), 0xB, 2, vars, math_random_angle());
-            if (math_fast_float_d(vars + 0x60) != 0) goto kill;
+            if (fast_dec_word_timer(vars + 0x60) != 0) goto kill;
             if (*(int *)(vars + 0x7C) == 0) {
                 for (i = 3; i > 0; i--) {
                     lerp_vector(vars + 0x10 + i * 0x10, vars + 0x10 + i * 0x10, vars + i * 0x10, 0.2f);
@@ -291,7 +291,7 @@ void UpdateCollidingTrailProjectile(char *moby)
     if (save_is_record_value(*(int *)(vars + 0x74), *(int *)(vars + 0x70)) == 0) {
 kill:
         table_clear_entry_flag(*(int *)(vars + 0x78));
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     } else {
         ref_L00_003DB118_00(part_l00_update_burst_effect, moby);
     }

@@ -28,14 +28,14 @@ extern float fast_vec_dist(void *, void *);
 extern int math_random_int_below(int);
 extern int snd_play_from_class_bank(int, int, char *, int);
 extern int follower_get_state(char *);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern void moby_spawn_effect_after_guards_pal(char *);
 extern int moby_can_take_next_step(char *);
 extern int list_count_objects_matching_value(char *, int);
 extern void moby_l05_set_state_value(char *, int);
 extern void follower_start_wander_pal(char *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void feltzin_enemy_spawn_exhaust_pal(char *);
 
 /* The object's update: on its first frame it sets itself up; afterwards, while its record is
@@ -83,10 +83,10 @@ void feltzin_enemy_update_pal(char *obj)
         vec_clear_128(state + 0x280);
         vec_clear_128(state + 0x2c0);
         if (follower_get_state(obj) == 8) {
-            *(float *)(state + 0x284) = math_fast_sin_or_cos_b(0.78539824f);
-            *(float *)(state + 0x28c) = math_fast_sin_or_cos_a(0.78539824f);
-            *(float *)(state + 0x2c4) = math_fast_sin_or_cos_b(0.78539824f);
-            *(float *)(state + 0x2cc) = math_fast_sin_or_cos_a(0.78539824f);
+            *(float *)(state + 0x284) = FastSin(0.78539824f);
+            *(float *)(state + 0x28c) = FastCos(0.78539824f);
+            *(float *)(state + 0x2c4) = FastSin(0.78539824f);
+            *(float *)(state + 0x2cc) = FastCos(0.78539824f);
             if (sub->unk_108)
                 moby_spawn_effect_after_guards_pal(obj);
         } else {
@@ -101,7 +101,7 @@ void feltzin_enemy_update_pal(char *obj)
                 moby_l05_set_state_value(obj, 1);
             follower_start_wander_pal(obj);
         }
-        math_fast_float_d(state + 0x268);
+        fast_dec_word_timer(state + 0x268);
         feltzin_enemy_spawn_exhaust_pal(obj);
     }
     {

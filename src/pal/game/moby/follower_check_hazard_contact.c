@@ -36,8 +36,8 @@ typedef int Quadword __attribute__((mode(TI)));
 extern void func_00282CC0_26(char *, Quadword *, char *);
 extern void follower_clamp_push_vector(char *);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float a0);
-extern float math_fast_sin_or_cos_b(float a0);
+extern float FastCos(float a0);
+extern float FastSin(float a0);
 extern float math_random_float_range(float a0, float a1);
 extern char *g_follower_tuning_table __attribute__((sda));
 
@@ -53,9 +53,9 @@ void follower_start_random_push_pal(unsigned char *owner)
     if (object == 0)
         return;
     table = g_follower_tuning_table + g_moby_motion_state_words[0] * 128;
-    push_x = math_fast_sin_or_cos_a(math_random_angle()) * math_random_float_range(0.0f, *(float *)table);
+    push_x = FastCos(math_random_angle()) * math_random_float_range(0.0f, *(float *)table);
     *(float *)(object + 0x60) = push_x;
-    push_y = math_fast_sin_or_cos_b(math_random_angle()) * math_random_float_range(0.0f, *(float *)table);
+    push_y = FastSin(math_random_angle()) * math_random_float_range(0.0f, *(float *)table);
     *(float *)(object + 0x68) = 0.0f;
     *(float *)(object + 0x64) = push_y;
     func_00282CC0_26(object + 0x60, (Quadword *)(table + 0x30), object + 0x60);

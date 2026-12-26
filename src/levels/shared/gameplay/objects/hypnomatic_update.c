@@ -16,7 +16,7 @@ extern char g_collision_position[];
 typedef struct { float x, y, z; int unused; float position[4]; } EffectLightRecord;
 extern EffectLightRecord g_light_table[];
 extern float FastVecDot(void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void part_l00_spawn_spark_burst_2(float *, float *, int, int);
 extern int PlayMobySound(int, int, void *);
 extern void spark_spawn_orbit(char *, char *);
@@ -46,7 +46,7 @@ typedef struct {
     float z_148;
 } L00AimVector;
 
-extern L00AimVector g_scalar_transition_state;
+extern L00AimVector g_camera_l00_state;
 
 
 
@@ -164,7 +164,7 @@ char *spark_move_projectile(char *moby)
         qcopy(moby + 0x10, g_collision_position);
         func_002EE178_1((char *)normal, g_collision_position + 0x10, 0.0009765625f);
         func_802EE3D0_1(normal, normal, 1.0f);
-        vec_fast_normalize(ctx, ctx, normal);
+        reflect_vector(ctx, ctx, normal);
         dot = FastVecDot(ctx, normal);
         func_002EE178_1((char *)projection, (char *)normal, dot);
         func_802EE138_1(remainder, (float *)ctx, (char *)projection);
@@ -645,19 +645,19 @@ void gfx_l00_draw_facing_glow_sprite(int unused, char *pos, int color, int first
     *(long long *)(packet + 120) = texture;
     *(long long *)(packet + 128) = 0xFF9000000260LL;
     *(long long *)(packet + 136) = 0x8000000048LL;
-    dx = g_scalar_transition_state.x_140 - *(float *)pos;
-    dy = g_scalar_transition_state.y_144 - *(float *)(pos + 4);
+    dx = g_camera_l00_state.x_140 - *(float *)pos;
+    dy = g_camera_l00_state.y_144 - *(float *)(pos + 4);
     *(int *)(packet + 76) = color + first;
     *(int *)(packet + 72) = color + first;
     *(int *)(packet + 68) = color + first;
     *(int *)(packet + 64) = color + first;
     quat[3] = 0;
     quat[2] = func_802EE7A8_1(dx, dy);
-    quat[1] = -func_802EE7A8_1(func_802EE2E8_1(pos, &g_scalar_transition_state.x_140),
-                              g_scalar_transition_state.z_148 - *(float *)(pos + 8));
+    quat[1] = -func_802EE7A8_1(func_802EE2E8_1(pos, &g_camera_l00_state.x_140),
+                              g_camera_l00_state.z_148 - *(float *)(pos + 8));
     quat[0] = func_0031A888_1();
     func_802EE970_1(matrix, quat);
-    func_802EE138_1(off, &g_scalar_transition_state.x_140, pos);
+    func_802EE138_1(off, &g_camera_l00_state.x_140, pos);
     func_802EE3D0_1(off, off, 0.5f);
     matrix[12] = *(float *)(pos) + off[0];
     matrix[13] = *(float *)(pos + 4) + off[1];

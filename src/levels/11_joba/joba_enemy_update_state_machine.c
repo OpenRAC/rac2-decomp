@@ -10,7 +10,7 @@ extern void vec_clear_128(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, f32);
-extern f32 math_fast_sin_or_cos_a(f32), math_fast_sin_or_cos_b(f32), IntToFloat(s32);
+extern f32 FastCos(f32), FastSin(f32), IntToFloat(s32);
 extern void copy_matrix3x4(void *, void *), multiply_matrix3x3(void *, void *, void *);
 extern void mat_build_direction_roll(void *, void *, f32);
 extern f32 moby_get_anim_value(void *);
@@ -126,8 +126,8 @@ void joba_enemy_update_state_machine(u8 *self) {
         copy_matrix3x4(roll_matrix,work_matrix);
         multiply_matrix3x3(self+0xC0,roll_matrix,self+0xC0);
         orbit_radius=g_joba_orbit_radius*(1-(H(pvars,0x298)*2.0f)/IntToFloat(g_joba_move_frame_count))*(1-(H(pvars,0x298)*2.0f)/IntToFloat(g_joba_move_frame_count));
-        F(self,0x10)=orbit_radius*math_fast_sin_or_cos_a(F(pvars,0x250))+arena_get_center_point(W(self,0xB8))[0];
-        F(self,0x14)=orbit_radius*math_fast_sin_or_cos_b(F(pvars,0x250))+arena_get_center_point(W(self,0xB8))[1];
+        F(self,0x10)=orbit_radius*FastCos(F(pvars,0x250))+arena_get_center_point(W(self,0xB8))[0];
+        F(self,0x14)=orbit_radius*FastSin(F(pvars,0x250))+arena_get_center_point(W(self,0xB8))[1];
         U(pvars,0x298)++;
         break;
     case 6:

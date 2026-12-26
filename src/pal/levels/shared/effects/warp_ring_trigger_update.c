@@ -4,7 +4,7 @@
 extern char g_hero_state[];
 extern unsigned char g_unlocked_item_flags[] __attribute__((sda));
 extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void moby_set_state(char *, int, int);
 extern int IsPointInCuboid(void *, int);
 extern int flag_set_first_pending(char *);
@@ -57,7 +57,7 @@ void warp_ring_trigger_update_pal(char *moby)
     if (*(unsigned char *)(moby + 0x31) != 0) {
         pulse = FastAddRotations(*(float *)(vars + 4), 0.12566373f);
         *(float *)(vars + 4) = pulse;
-        alpha = FloatToInt(math_fast_sin_or_cos_b(pulse) * 128.0f);
+        alpha = FloatToInt(FastSin(pulse) * 128.0f);
         if (alpha > 0x80)
             alpha = 0x80;
         else if (alpha < 0x20)

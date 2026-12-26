@@ -2,12 +2,12 @@
 
 #include "common.h"
 extern u8 *moby_get_motion_data(u8 *);
-extern f32 math_fast_sin_or_cos_b(f32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastSin(f32);
+extern f32 FastCos(f32);
 extern void FastVecAdd(void *, void *, void *);
 extern f32 fast_vec_dist(void *, void *);
 extern f32 FastVecDot(void *, void *);
-extern f32 math_fast_angle_helper(f32);
+extern f32 FastArcSin(f32);
 extern f32 FastVecLength(void *);
 extern u8 g_view_origin_vec[];
 extern u32 *func_0037BA88(u8 *arg0);
@@ -41,7 +41,7 @@ extern u8 *g_spot_record_table __attribute__((sda));
 extern s32 level_get_pending_value(void);
 extern u8 *moby_get_motion_data(u8 *arg0);
 extern f32 math_random_angle(void);
-extern f32 math_fast_sin_or_cos_a(f32 f12);
+extern f32 FastCos(f32 f12);
 extern s32 FastTweenColor(s32 a0, s32 a1, f32 f12);
 extern f32 func_00309B38(f32 f12, f32 f13);
 extern u8 func_L10_00423780(void);

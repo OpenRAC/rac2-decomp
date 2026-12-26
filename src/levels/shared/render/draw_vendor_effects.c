@@ -21,7 +21,7 @@ typedef unsigned int BeamQword __attribute__((mode(TI), aligned(16)));
 typedef float BeamVec[4] __attribute__((aligned(16)));
 typedef union { BeamVec f; BeamQword q; } BeamGlowCorner;
 
-extern char g_drive_settings[];
+extern char g_camera_l01_state[];
 extern float g_scroll_phase __attribute__((sda));
 extern float g_glow_phase __attribute__((sda));
 extern int g_quad_vertex_index_a[][4] SDATA(D_L01_001AEEE0);
@@ -52,7 +52,7 @@ void DrawVendorEffects(char *moby)
     int k, vertex0, vertex1, vertex2, vertex3, glow_color;
     float *q0, *q1, *q2, *q3;
 
-    cam_block = g_drive_settings;
+    cam_block = g_camera_l01_state;
     euler[2] = *(float *)(cam_block + 0x158);
     euler[0] = 0.0f;
     euler[1] = 0.0f;
@@ -171,7 +171,7 @@ void DrawVendorEffects(char *moby)
         glow_corners[2].q = t2.q;
         glow_corners[3].q = t3.q;
 
-        cam_block_again = g_drive_settings;
+        cam_block_again = g_camera_l01_state;
         rz = *(float *)(cam_block_again + 0x158);
         euler[0] = 0.0f;
         euler[2] = rz;

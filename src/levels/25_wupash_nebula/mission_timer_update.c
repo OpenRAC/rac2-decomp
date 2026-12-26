@@ -50,7 +50,7 @@ extern unsigned char g_mission_active_flag MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern int moby_tick_death_timer(char *,int);
 extern int subtitle_request_voice_line(int,int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void level_select_random_object(void);
 extern void level_store_pair_with_increment(int,int);
 extern int snd_play_from_class_bank(int,int,char *,int);
@@ -126,7 +126,7 @@ void mission_timer_update(char *mission_moby)
         
         if (!g_subtitle_history.dialogue) subtitle_request_voice_line(0xa16,0x6d);
         
-        if (math_fast_float_d(vars+0x34)) g_hud_l25_state.timerVisible=0;
+        if (fast_dec_word_timer(vars+0x34)) g_hud_l25_state.timerVisible=0;
         else g_hud_l25_state.timerVisible=1;
         active = 1;
         level_select_random_object();
@@ -143,7 +143,7 @@ void mission_timer_update(char *mission_moby)
         if (g_hud_l25_state.paused || g_mission_timer_limit<6) break;
         if (g_hud_l25_state.completed<=0) {
             g_hud_l25_state.timerVisible=1;
-            if (!math_fast_float_d(vars+0x2c)) break;
+            if (!fast_dec_word_timer(vars+0x2c)) break;
             I(vars,0x2c)=540;
             ship_start_transition(&g_mission_transition_start,&g_mission_transition_end,240);
             *(Quad *)target_pos_a=0; *(Quad *)target_pos_b=0;
@@ -157,7 +157,7 @@ void mission_timer_update(char *mission_moby)
             cam_look_at[0]=420.93f; cam_look_at[1]=413.79f; cam_look_at[2]=534.54f;
             ship_point_camera_at_target(cam_pos,cam_look_at);
         } else {
-            if (math_fast_float_d(vars+0x2c)) {
+            if (fast_dec_word_timer(vars+0x2c)) {
                 entry_init_all_registered(); level_store_value_pair(0,0);
                 g_mission_active_flag=1; data_set_small_value_and_refresh(2,1);
             } else {

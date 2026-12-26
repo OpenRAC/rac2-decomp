@@ -23,7 +23,7 @@ extern int weapon_start_health_drain_pal(void *,int,void *);
 extern int coll_process_hit(void *,int,void *,void *,float);
 extern int PlayMobySound(int,int,void *);
 extern char *SpawnExplosion_pal(void *, float, float, int, int, int, int, int, int, int, int, int, int, void *);
-extern void cam_compute_view_direction();
+extern void gravity_get_up_direction();
 extern void FastVecScale(void *,void *,float);
 extern void vec_scale_to_length(void *,void *,float);
 
@@ -74,7 +74,7 @@ void seeker_apply_projectile_hit_pal(char *moby, void *direction, void *position
         for (i = 0; i < count; i++)
             weapon_start_health_drain_pal(ref_L00_003AB388_2[i], 0x18, *(char **)(moby + 0xB8));
     }
-    cam_compute_view_direction(moby + 0x10, forward, 1);
+    gravity_get_up_direction(moby + 0x10, forward, 1);
     FastVecScale(forward, forward, -1.0f);
     PlayMobySound(2, 0, moby);
     SpawnExplosion_pal(moby + 0x10, 0.75f, 20.0f, 1, 0, 1, 0, 0x14, 0x2D,

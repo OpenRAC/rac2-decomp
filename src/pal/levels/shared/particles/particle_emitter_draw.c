@@ -15,7 +15,7 @@ typedef struct { float x,y,z,w; } RPoint __attribute__((aligned(16)));
 #define EI(p,o) (*(s32 *)((char *)(p)+(o)))
 #define EF(p,o) (*(float *)((char *)(p)+(o)))
 extern char *g_linked_record_table;
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern EVec g_particle_positions[];
 extern float g_particle_speeds[],g_particle_sizes[];
 extern u8 g_particle_mirror_flags[],g_particle_sprite_flags[];
@@ -70,7 +70,7 @@ void particle_l04_emitter_draw_pal(char *moby) {
     qcopy(&position,moby+0x10);
     up.q=0;
     position.f[3]=1.0f; up.f[2]=1.0f;
-    FastVecSub(&basis[0],g_tether_zero_vec,&position);
+    FastVecSub(&basis[0],g_camera_l04_position,&position);
     vec_scale_to_length(&basis[0],&basis[0],1.0f);
     FastVecCross(&basis[1],&basis[0],&up);
     vec_scale_to_length(&basis[1],&basis[1],1.0f);

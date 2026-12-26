@@ -66,8 +66,8 @@ void follower_check_hazard_contact(unsigned char *owner)
 }
 
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float owner);
-extern float math_fast_sin_or_cos_b(float owner);
+extern float FastCos(float owner);
+extern float FastSin(float owner);
 extern float math_random_float_range(float owner, float a1);
 extern char *g_follower_tuning_table __attribute__((sda));
 
@@ -83,9 +83,9 @@ void follower_start_random_push(unsigned char *owner)
     if (object == 0)
         return;
     table = g_follower_tuning_table + g_moby_motion_state_words[0] * 128;
-    randX = math_fast_sin_or_cos_a(math_random_angle()) * math_random_float_range(0.0f, *(float *)table);
+    randX = FastCos(math_random_angle()) * math_random_float_range(0.0f, *(float *)table);
     *(float *)(object + 0x60) = randX;
-    randY = math_fast_sin_or_cos_b(math_random_angle()) * math_random_float_range(0.0f, *(float *)table);
+    randY = FastSin(math_random_angle()) * math_random_float_range(0.0f, *(float *)table);
     *(float *)(object + 0x68) = 0.0f;
     *(float *)(object + 0x64) = randY;
     func_00282CC0_26(object + 0x60, (Quadword *)(table + 0x30), object + 0x60);

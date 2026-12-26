@@ -72,7 +72,7 @@ typedef struct {
 extern void FastVecSub(void *, void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_length_xy(void *);
 
 extern float g_aim_height_offset_a __attribute__((sda));
@@ -115,8 +115,8 @@ void moby_aim_body_toward_point(unsigned char *object, void *target) {
         break;
     }
 
-    yaw = mat_fast_helper_a(toTarget.x, toTarget.y);
-    pitch = -mat_fast_helper_a(vec_length_xy(&toTarget), toTarget.z);
+    yaw = fast_arc_tan(toTarget.x, toTarget.y);
+    pitch = -fast_arc_tan(vec_length_xy(&toTarget), toTarget.z);
 
     if (yaw > 1.5707964f)
         yaw = 1.5707964f;
@@ -163,7 +163,7 @@ int moby_count_teammates_by_side(unsigned char *object, float *point) {
         return 0;
     vec_clear_128(angles);
     score = 0;
-    angles[2] = mat_fast_helper_a(point[0] - *(float *)(object + 0x10), point[1] - *(float *)(object + 0x14));
+    angles[2] = fast_arc_tan(point[0] - *(float *)(object + 0x10), point[1] - *(float *)(object + 0x14));
     euler_to_matrix(frame, angles);
     matrix_from_basis_rows(frame, frame);
     for (entryList = g_entity_id_lists[object[0x21]];
@@ -196,7 +196,7 @@ int moby_count_teammates_by_side(unsigned char *object, float *point) {
 }
 
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FastTweenColor(int, int, float);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern void part_spawn_at_attachment_points(unsigned char *);
@@ -315,7 +315,7 @@ c0:
 join:
         new_phase = FastAddRotations(vars->phase, phase_step);
         vars->phase = new_phase;
-        wave = math_fast_sin_or_cos_b(new_phase);
+        wave = FastSin(new_phase);
         moby->tint = FastTweenColor(tint_colors[0], tint_colors[1], wave * 0.5f + 0.5f);
         if (vars->stamp != g_pulse_tint_frame_counter) {
             for (entry = g_pulse_tint_group_id_lists[moby->group];
@@ -334,7 +334,7 @@ join:
 
 extern float FastVecLength(float *);
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 extern float FastAddRotations(float, float);
 
@@ -367,7 +367,7 @@ void moby_turn_toward_move_direction(unsigned char *object) {
         return;
     turnSize = FastVecLength((float *)(vars + 0x1B0));
     if (turnSize > 0.016666668f) {
-        turnValue = mat_fast_helper_a(*(float *)(vars + 0x1B0), *(float *)(vars + 0x1B4));
+        turnValue = fast_arc_tan(*(float *)(vars + 0x1B0), *(float *)(vars + 0x1B4));
         turnValue = FastAddRotations(turnValue, 3.14159274f);
         ref_L03_003C4240_00(object, turnValue);
     }

@@ -37,7 +37,7 @@ extern void vec_scale_to_length(void *dst, void *src, float x);
 
 extern float vec_length_xy(void *vec);
 
-extern void vec_fast_normalize_helper(char *a, char *b);
+extern void vec_set_length_xy(char *a, char *b);
 
 extern int path_push_point_away(char *a, char *b, char *c, float f);
 
@@ -49,11 +49,11 @@ extern int coll_sweep_from_object(char *, char *, int, int, float, float, float,
 
 extern float FastAddRotations(float, float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern void part_queue_ground_shadow(char *, float);
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 extern float math_approach_target_with_direction_mode(char *a, char *b, int c, float d, float e, float f,
                             float g);
@@ -86,7 +86,7 @@ void turret_turn_toward_target(char *moby) {
     float turn_step = g_turret_turn_step * 0.000290888245f;
     float heading;
 
-    heading = mat_fast_helper_a(delta_x, delta_y);
+    heading = fast_arc_tan(delta_x, delta_y);
     math_approach_target_with_direction_mode(angles, state + 0x1A4, 0, heading, small_step, small_step, turn_step);
     turn_step = turn_step * 4.0f;
     ApproachValue(moby + 0x0F0, *(float *)(state + 0x1A8), turn_step);

@@ -24,10 +24,10 @@ extern int g_frame_l00_counter MACRO_ADDR;
 extern RotorVector g_spinning_quad_rotors[] MACRO_ADDR;
 extern RotorVector D_L00_001AF7C0_gp[] SDATA(D_L00_001AF7C0) __attribute__((sda));
 extern float square_root(float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float IntToFloat(int);
-extern float math_fast_float_g(float);
+extern float FastNormalizeAngle(float);
 extern void euler_to_matrix(void *, void *);
 extern void multiply_matrix(void *, void *, void *);
 extern unsigned long GetEffectTextureDescriptor(int);
@@ -52,12 +52,12 @@ void gfx_draw_spinning_quad_pair(unsigned char *object)
         unsigned long texture;
         float radius = square_root(state->direction.x * state->direction.x +
                                     state->direction.z * state->direction.z);
-        angles.x = FastAddRotations(-mat_fast_helper_a(radius, state->direction.y), 1.5707963705062866f);
-        angles.y = mat_fast_helper_a(state->direction.z, state->direction.x);
+        angles.x = FastAddRotations(-fast_arc_tan(radius, state->direction.y), 1.5707963705062866f);
+        angles.y = fast_arc_tan(state->direction.z, state->direction.x);
         angles.z = 0.0f;
         angles.w = 0.0f;
         D_L00_001AF7C0_gp[0].x = 0.0f;
-        phase = math_fast_float_g(IntToFloat(g_frame_l00_counter % 180) * 0.03490659f);
+        phase = FastNormalizeAngle(IntToFloat(g_frame_l00_counter % 180) * 0.03490659f);
         if (side)
             phase = -phase;
         g_spinning_quad_rotors[0].y = phase;

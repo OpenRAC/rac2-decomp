@@ -14,7 +14,7 @@ typedef struct {
 
 extern void copy_matrix_rotation(void *, void *);
 extern void func_L03_002EFB60(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern u64 GetEffectTextureDescriptor(int);
 extern int FastTweenColor(int, int, float);
 extern void euler_rotation_basis(void *, void *);
@@ -53,8 +53,8 @@ void rotor_draw(char *obj)
         func_L03_002EFB60(world_matrix, world_matrix, state[0]);
     qcopy(&world_matrix[12], obj + 0x10);
     world_matrix[15] = 1.0f;
-    blend = math_fast_sin_or_cos_b(state[1]) * 0.5f + 0.5f;
-    intensity = math_fast_sin_or_cos_b(state[4]) * 0.5f + 0.5f;
+    blend = FastSin(state[1]) * 0.5f + 0.5f;
+    intensity = FastSin(state[4]) * 0.5f + 0.5f;
     quad.tex = GetEffectTextureDescriptor(g_rotor_texture_a);
     quad.mode = ((u64)g_rotor_blend_mode_a << 2) |
         ((u64)g_rotor_blend_mode_b << 6) | ((u64)0x8000 << 24);

@@ -12,7 +12,7 @@ extern int math_random_int_range(int, int);
 extern void vec_add_random_offset(float *, float);
 extern int coll_sweep_from_object(char *, float *, float, int, float, float, int, int, int);
 extern void *part_spawn_gravity_fade(float *, float *, float, float, float, int, int, int, int, int, int);
-extern unsigned char *part_spawn_burst_pal(float *, float *, int, int, int, int,
+extern unsigned char *part_spawn_cloud_pal(float *, float *, int, int, int, int,
                                     float, float, float, float, float);
 extern unsigned char *g_particle_texture_table[];
 
@@ -58,7 +58,7 @@ void part_spawn_joint_hit_effects_pal(char *object, float *position, int joint, 
     drift[3] = 1.0f;
     FastVecAdd(drift, drift, position);
     for (j = 0; j < 1; j++) {
-        particle = part_spawn_burst_pal(near, drift, 12, 60, 0x606060, 3,
+        particle = part_spawn_cloud_pal(near, drift, 12, 60, 0x606060, 3,
                                  1.05e+05f, 2.1e+04f, 1.0f, -0.0002f, 0.0f);
         if (particle) {
             particle[2] = *g_particle_texture_table[23];
@@ -81,7 +81,7 @@ void part_spawn_joint_hit_effects_pal(char *object, float *position, int joint, 
 
 
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int cam_moby_update_pal(char *);
 extern void moby_set_state(unsigned char *, unsigned char, int);
 
@@ -100,7 +100,7 @@ void part_update_fading_debris_pal(char *object)
     case 1:
         cam_moby_update_pal(object);
         if (*(unsigned char *)(object + 0x23) < 2)
-            moby_mark_spawned(object);
+            DeleteMoby(object);
         else
             *(unsigned char *)(object + 0x23) -= 2;
         break;

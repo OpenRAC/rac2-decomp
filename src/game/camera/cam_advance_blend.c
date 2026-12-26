@@ -7,8 +7,8 @@ extern char g_hero_velocity[];
 extern char g_camera_eye_state[];
 
 extern void FastVecAdd(void *, void *, void *);
-extern void vec_fast_normalize3(void *, void *, void *, float);
-extern void mat_from_rotation(void *, void *);
+extern void quaternion_nlerp(void *, void *, void *, float);
+extern void quaternion_to_matrix(void *, void *);
 extern void copy_matrix3x4(void *, void *);
 extern void mat_transform_via_copy(void *, void *);
 extern float math_cosine_blend(float, float, float);
@@ -35,8 +35,8 @@ int cam_advance_blend(char *target, char *blend)
     *(TI128 *)g_camera_eye_state = *(TI128 *)(blend + 0x40);
     mat_transform_via_copy(&scratch.vec, target);
     rotEase = math_cosine_blend(0.0f, 1.0f, weights[0]);
-    vec_fast_normalize3(blend + 0x50, blend + 0x20, &scratch.vec, rotEase);
-    mat_from_rotation(blend + 0x50, scratch.mat);
+    quaternion_nlerp(blend + 0x50, blend + 0x20, &scratch.vec, rotEase);
+    quaternion_to_matrix(blend + 0x50, scratch.mat);
     copy_matrix3x4(g_camera_eye_state + 0x230, scratch.mat);
     weights[3] = weights[3] + weights[4];
     if (weights[3] > 1.0f)

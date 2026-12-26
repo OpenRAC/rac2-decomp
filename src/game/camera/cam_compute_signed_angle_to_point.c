@@ -11,7 +11,7 @@ extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern float FastVecDot(void *, void *);
 extern float FastVecLength(void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 
 /* Works out how far, as a signed angle, a point in front of the camera is turned away from the object. */
 float cam_compute_signed_angle_to_point(u8 *moby, float distance) {
@@ -37,7 +37,7 @@ float cam_compute_signed_angle_to_point(u8 *moby, float distance) {
     if (length == 0.0f) {
         return 0.0f;
     }
-    angle = 1.5707964f - math_fast_angle_helper(side_dot / length);
+    angle = 1.5707964f - FastArcSin(side_dot / length);
     if (FastVecDot(to_point, moby + 0x20) < 0.0f) {
         angle = -angle;
     }

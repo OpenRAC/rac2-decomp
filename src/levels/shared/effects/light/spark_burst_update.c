@@ -5,7 +5,7 @@ extern void spark_burst_draw_glows(void *);
 extern float ApproachValue(void *, float, float);
 extern void *SpawnExplosion(void *, int, float, int, int, int, int, int, int, int, int, int, int, float);
 extern void set_moby_color(void *, int, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_apply_fade_color_to_linked(void *);
 extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern float g_spark_burst_fade_rate SDATA(D_L04_001B1394);
@@ -40,7 +40,7 @@ void spark_l04_burst_update(unsigned char *moby)
         if (!(*(float *)(vars + 0x58) < 1.0f)) {
             *(unsigned short *)(*(unsigned char **)(vars + 0x48) + 0x34) = *(unsigned short *)(vars + 0x50);
             set_moby_color(*(void **)(vars + 0x48), vars[0x54], vars[0x55], vars[0x56]);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         moby_apply_fade_color_to_linked(moby);

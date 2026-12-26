@@ -3,7 +3,7 @@
 
 
 #include "common.h"
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern char *CreateMoby(int);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecCross(float *, float *, float *);
@@ -17,7 +17,7 @@ char *directed_shot_create_pal(char *pos, char *dir, float *damage) {
     char scaled[16];
     char *shot;
     char *shot_vars;
-    cam_compute_view_direction(pos, axis, 1);
+    gravity_get_up_direction(pos, axis, 1);
     shot = CreateMoby(0x118E);
     if (shot) {
         shot_vars = *(char **)(shot + 0x68);

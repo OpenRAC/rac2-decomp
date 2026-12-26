@@ -29,13 +29,13 @@ extern void update_linked_route_selection_pal(void *);
 extern float UpdateNearestRoutePoint(void *,void *,void *,void *,int,int);
 extern float vec_distance_xy(void *,void *);
 extern float IntToFloat(int);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float FastDiffRots(float,float);
 extern float math_random_float_range(float,float);
 extern int FloatToInt(float);
 extern float FastAddRotations(float,float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern int FindNearestRoutePointIndex(void *,void *,int);
 extern void anim_sample_key_track(float,float,void *,void *,void *,void *);
 extern void add_vectors(void *,void *,void *);
@@ -56,7 +56,7 @@ void hoverbike_update_route_steering_pal(char *moby,RouteState1006 *s) {
   anim_sample_key_track(s->distance,s->route->points[0][3],s->route,&s->route_index,&s->fraction,s->route_pos);
  }
  {
-  t=mat_fast_helper_a(s->route_pos[0]-F(moby,0x10),s->route_pos[1]-F(moby,0x14));
+  t=fast_arc_tan(s->route_pos[0]-F(moby,0x10),s->route_pos[1]-F(moby,0x14));
   if(FastDiffRots(F(moby,0xf8),t)>1.0471977f) {
    t=IntToFloat(FindNearestRoutePointIndex(moby,s->route,0))*s->route->points[0][3];
    s->distance=t+(g_race_bike_mode?20.0f:5.0f);
@@ -78,8 +78,8 @@ void hoverbike_update_route_steering_pal(char *moby,RouteState1006 *s) {
   if(s->lateral<-1.5f) s->lateral=-1.5f;
   s->lateral_timer=FloatToInt((math_random_float_range(3.0f,6.0f)*300.0f+2.0f)*0.16666667f);
  }
- v[0]=math_fast_sin_or_cos_a(FastAddRotations(F(moby,0xf8),1.5707965f))*s->lateral*0.15f;
- v[1]=math_fast_sin_or_cos_b(FastAddRotations(F(moby,0xf8),1.5707965f))*s->lateral*0.15f;
+ v[0]=FastCos(FastAddRotations(F(moby,0xf8),1.5707965f))*s->lateral*0.15f;
+ v[1]=FastSin(FastAddRotations(F(moby,0xf8),1.5707965f))*s->lateral*0.15f;
  v[2]=0;
  add_vectors(out,s->route_pos,v);
 }

@@ -20,7 +20,7 @@ extern void ref_L00_003E7C88_00(float *, float, float);
 extern void part_spawn_model_trails_pal(char *, void *, float);
 extern void moby_set_fading_alpha_color(int, char *);
 extern void set_moby_color(char *, int, int, int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 /* Fades out each moby on the fading list, then runs its callback or removes it and drops it from the list (PAL: 1/50 step). */
 void UpdateFadingMobyList_pal(void) {
@@ -46,7 +46,7 @@ void UpdateFadingMobyList_pal(void) {
                     *(unsigned char *)(object + 35) = 128;
                     *(unsigned short *)(object + 52) &= ~2;
                     (*callback)(object);
-                } else moby_mark_spawned(object);
+                } else DeleteMoby(object);
                 {
                     FadeEntry *end = (FadeEntry *)(g_fading_moby_count[0] * 32 + (int)prev);
                     g_fading_moby_count[0]--;

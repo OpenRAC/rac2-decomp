@@ -122,7 +122,7 @@ void player_slot_clear_object(u32 owner)
 extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(void *, void *, void *, int);
 extern int math_random_int_below(int);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 
 typedef struct {
@@ -146,7 +146,7 @@ void sway_start(u8 *moby) {
     FastVecSub(to_point, g_sway_heading_target_pos, moby + 0x10);
     vec_transform_by_object_or_given(moby, to_point, to_point, 0);
     pvars->heading = math_random_int_below(2) ? 1.5707964f : -1.5707964f;
-    pvars->heading = FastAddRotations(pvars->heading, mat_fast_helper_a(to_point[0], to_point[1]));
+    pvars->heading = FastAddRotations(pvars->heading, fast_arc_tan(to_point[0], to_point[1]));
     pvars->phase_step = g_sway_speed_degrees * 0.000290888245f;
     pvars->amplitude = g_sway_start_amplitude;
     pvars->phase = 0.0f;
@@ -156,8 +156,8 @@ void sway_start(u8 *moby) {
  * $gp; the scale factor it multiplies is at a different address in the other program that
  * carries the function, so it takes a per-program name.
  */
-extern f32 math_fast_sin_or_cos_b(f32);
-extern f32 math_fast_sin_or_cos_a(f32);
+extern f32 FastSin(f32);
+extern f32 FastCos(f32);
 extern void matrix_mul_vec3(f32 *, const f32 *, const f32 *);
 extern void FastVecAdd(char *, char *, char *);
 extern f32 FastAddRotations(f32, f32);
@@ -180,13 +180,13 @@ void sway_update_decaying(u8 *moby) {
         *(f32 *)(pvars + 0xC0) = 0.0f;
         return;
     }
-    wave = math_fast_sin_or_cos_b(*(f32 *)(pvars + 0xC4));
+    wave = FastSin(*(f32 *)(pvars + 0xC4));
     amplitude = *(f32 *)(pvars + 0xBC);
-    offset_x = math_fast_sin_or_cos_a(*(f32 *)(pvars + 0xB0));
+    offset_x = FastCos(*(f32 *)(pvars + 0xB0));
     amplitude = amplitude * wave;
     offset_x = offset_x * amplitude;
     offset[0] = offset_x;
-    offset_y = math_fast_sin_or_cos_b(*(f32 *)(pvars + 0xB0));
+    offset_y = FastSin(*(f32 *)(pvars + 0xB0));
     offset_y = offset_y * amplitude;
     offset[1] = offset_y;
     offset[2] = 0.0f;
@@ -201,7 +201,7 @@ void sway_update_decaying(u8 *moby) {
 
 typedef unsigned short u16;
 
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 
 extern f32 FastVecDot(void *, void *);
 
@@ -213,7 +213,7 @@ extern f32 math_lerp_float(f32, f32, f32);
    pairs, the four threshold words (read through $gp) and, for the two id lists, the table of
    lists and the base of the 32-byte records each one indexes (read bare: `lui`/`lw` in one
    register). */
-extern u8 g_tether_origin[];
+extern u8 g_camera_l22_position[];
 
 extern int g_hero_l22_mode_state;
 
@@ -250,7 +250,7 @@ void moby_toggle_linked_by_distance(u8 *moby) {
     u16 *id;
     u8 *record;
 
-    cam_compute_view_direction(g_tether_origin, view_dir, 1);
+    gravity_get_up_direction(g_camera_l22_position, view_dir, 1);
     distance = FastVecDot(moby + 0xE0, view_dir);
     blend = IntToFloat(*(s16 *)(pvars + 0x14)) * 0.071428575f;
     if (g_hero_l22_mode_state == 4)
@@ -393,10 +393,10 @@ void gfx_draw_pulsing_ring(RingObject *moby) {
     matrix[3][1] = moby->y;
     matrix[3][2] = moby->z;
     matrix[3][3] = 1.0f;
-    wave = math_fast_sin_or_cos_b(pvars->phase);
+    wave = FastSin(pvars->phase);
     FastVecScale(offset, moby->axis, g_ring_base_scale + g_ring_pulse_amplitude * wave);
     FastVecAdd((char *)matrix[3], (char *)matrix[3], (char *)offset);
-    FastVecSub(to_camera, g_tether_origin, matrix[3]);
+    FastVecSub(to_camera, g_camera_l22_position, matrix[3]);
     vec_scale_to_length(matrix[0], to_camera, 1.0f);
     FastVecCross(matrix[1], matrix[0], moby->axis);
     vec_scale_to_length(matrix[1], matrix[1], 1.0f);

@@ -73,7 +73,7 @@ typedef struct ClearedRecord {
     unsigned char suffix_4C[4];
 } ClearedRecord;
 
-extern L00AimVector g_scalar_transition_state;
+extern L00AimVector g_camera_l00_state;
 
 extern void func_002FDBD8_3(float scale, AnalysisConditionalContext *context,
                                     float *vector, int mode);
@@ -96,7 +96,7 @@ extern char g_hero_position[];
 
 extern long long GetEffectTextureDescriptor(int);
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 extern void euler_to_matrix(void *, void *);
 
@@ -226,12 +226,12 @@ void gfx_l00_draw_billboard_sprite(char *position, int color, float scale, char 
     *(long long *)(work + 0x70) = 0;
 
     *(int *)(work + 0xDC) = 0;
-    first_angle = mat_fast_helper_a(g_scalar_transition_state.x_140 - *(float *)(position + 0),
-                                g_scalar_transition_state.y_144 - *(float *)(position + 4));
+    first_angle = fast_arc_tan(g_camera_l00_state.x_140 - *(float *)(position + 0),
+                                g_camera_l00_state.y_144 - *(float *)(position + 4));
     *(float *)(work + 0xD8) = first_angle;
 
-    distance = vec_distance_xy(position, &g_scalar_transition_state.x_140);
-    second_angle = mat_fast_helper_a(distance, g_scalar_transition_state.z_148 - *(float *)(position + 8));
+    distance = vec_distance_xy(position, &g_camera_l00_state.x_140);
+    second_angle = fast_arc_tan(distance, g_camera_l00_state.z_148 - *(float *)(position + 8));
     *(float *)(work + 0xD0) = alpha;
     *(float *)(work + 0xD4) = -second_angle;
 

@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "structs/particle.h"
 #include "structs/particles/fading_puff.h"
 #include "vector_math.h"
@@ -8,11 +9,11 @@ typedef int Quad __attribute__((mode(TI)));
 extern char g_camera_l00_position[];
 extern char g_default_vector[] MACRO_ADDR; /* 0, 0, 0 (assumed) */
 /* Some names say something else than what the values are. */
-extern float g_spark_burst_speed __attribute__((sda)); /* the size of a glow */
+extern float g_spark_burst_glow_size __attribute__((sda));
 extern int g_spark_burst_color __attribute__((sda));
-extern int g_spark_burst_angle_count __attribute__((sda)); /* its life in frames */
+extern int g_spark_burst_life __attribute__((sda)); /* in frames */
 extern float g_spark_burst_depth __attribute__((sda)); /* how far away it starts */
-extern float g_spark_second_speed __attribute__((sda)); /* the size of a cloud */
+extern float g_spark_burst_cloud_size __attribute__((sda));
 extern int g_spark_second_color __attribute__((sda));
 extern int g_spark_second_alpha __attribute__((sda));
 
@@ -44,10 +45,10 @@ void part_spawn_spark_burst_away_from_camera(Moby *moby)
     if (math_random_int_below(2)) {
         spin_speed = -spin_speed;
     }
-    life = g_spark_burst_angle_count;
+    life = g_spark_burst_life;
     speed = g_spark_burst_depth / IntToFloat(life);
     vec_scale_to_length(velocity, offset, -speed);
-    particle = SpawnSpinningSparkParticle(position, 0.5f, 1.0f, 0.99f, g_spark_burst_speed * PARTICLE_SIZE_ONE,
+    particle = SpawnSpinningSparkParticle(position, 0.5f, 1.0f, 0.99f, g_spark_burst_glow_size * PARTICLE_SIZE_ONE,
                                           spin_speed, velocity, g_spark_burst_color, 0);
     if (particle) {
         FadingPuff *puff = (FadingPuff *)particle->data;
@@ -60,7 +61,7 @@ void part_spawn_spark_burst_away_from_camera(Moby *moby)
     if (math_random_int_below(3) == 0) {
         vec_scale_to_length(to_camera, to_camera, -0.5f);
         FastVecAdd(position, moby->position, to_camera);
-        particle = SpawnSpinningSparkParticle(position, 0.1f, 1.0f, 0.8f, g_spark_second_speed * PARTICLE_SIZE_ONE,
+        particle = SpawnSpinningSparkParticle(position, 0.1f, 1.0f, 0.8f, g_spark_burst_cloud_size * PARTICLE_SIZE_ONE,
                                               spin_speed, g_default_vector,
                                               (g_spark_second_color & PARTICLE_RGB) | (g_spark_second_alpha << 24),
                                               0);

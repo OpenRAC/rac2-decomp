@@ -1,7 +1,7 @@
 #include "common.h"
 #include "include_asm.h"
 
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern char *CreateMoby(int);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecCross(float *, float *, float *);
@@ -16,7 +16,7 @@ char *directed_shot_create(char *pos, char *dir, float *damage) {
     char scaled[16];
     char *obj;
     char *state;
-    cam_compute_view_direction(pos, axis, 1);
+    gravity_get_up_direction(pos, axis, 1);
     obj = CreateMoby(0x118E /* moby class 4494 */);
     if (obj) {
         state = *(char **)(obj + 0x68);
@@ -73,9 +73,9 @@ extern void vec_scale_to_length(float *, float *, float);
 
 extern int math_random_int_range(int, int);
 
-extern float math_fast_float_g(float);
+extern float FastNormalizeAngle(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern void FastVecScale(float *, float *, float);
 
@@ -107,8 +107,8 @@ void math_compute_curve_control_point(u8 *obj, float *dst, TI16 *src1, TI16 *src
     randRange = *(s16 *)(vars + 0xC);
     angle_deg = math_random_int_range(-randRange, randRange);
     angle_deg = (((s32)*(u16 *)(obj + 0x96) << *(s16 *)(vars + 0xE)) + angle_deg) % 360 - 180;
-    angle = math_fast_float_g((float)angle_deg * 0.017453294f);
-    offset = math_fast_sin_or_cos_b(angle) * scale;
+    angle = FastNormalizeAngle((float)angle_deg * 0.017453294f);
+    offset = FastSin(angle) * scale;
     FastVecScale((float *)&loc[5], (float *)&loc[4], offset);
     FastVecAdd(dst, (float *)&loc[0], (float *)&loc[5]);
 }

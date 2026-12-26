@@ -40,9 +40,9 @@ extern void *memset(void *, int, int);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void vec_transform_by_object_or_given(char *, void *, void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void euler_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -94,14 +94,14 @@ active:
     }
     goto update;
 decay:
-    math_fast_float_d(&sway->timer);
+    fast_dec_word_timer(&sway->timer);
 update:
     for (i = 0; i < 3; i++) {
         sway->velocity[i] += sway->spring[i] * (push[i] - sway->position[i]);
         sway->velocity[i] -= sway->damping[i] * sway->velocity[i];
         sway->position[i] += sway->velocity[i];
         sway->phase[i] = FastAddRotations(sway->phase[i], sway->speed[i]);
-        delta[i] = sway->amplitude[i] * math_fast_sin_or_cos_b(sway->phase[i]);
+        delta[i] = sway->amplitude[i] * FastSin(sway->phase[i]);
     }
     *(Quadword *)work = 0;
     work[0] = sway->position[0] + delta[0];

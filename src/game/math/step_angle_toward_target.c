@@ -50,7 +50,7 @@ extern void func_00283410_7(char *dst, char *src);
 
 extern void func_00283788_4(char *a, char *b, char *c);
 
-extern void mat_fast_helper_b(char *dst, char *src);
+extern void euler_to_matrix_ee(char *dst, char *src);
 
 extern float F500f9762_FUN_00283CE0(int index);
 
@@ -381,7 +381,7 @@ void mat_get_euler_angles(float *source, float *angles)
     step_angles[0] = 0.0f;
     step_angles[2] = 0.0f;
     step_angles[1] = -angle_y;
-    mat_fast_helper_b((char *)unrotate, (char *)step_angles);
+    euler_to_matrix_ee((char *)unrotate, (char *)step_angles);
     func_00283788_4((char *)work, (char *)unrotate, (char *)work);
     angle_x = func_00283248_6(work[5], work[6]);
     angles[2] = angle_z;
@@ -834,7 +834,7 @@ extern int FloatToInt(float);
 /* The packed word is delivered through out, as in RAC1's
    pack_vector_xyz_with_shared_scale. The final pack call leaves its value
    in v0, but the observed callers consume the output word, not that register. */
-void vec_pack_direction(float *direction, int *packed_out)
+void vec_pack_to_word(float *direction, int *packed_out)
 {
     float abs_x = math_fabs(direction[0]);
     float abs_y = math_fabs(direction[1]);
@@ -1071,7 +1071,7 @@ void vec_transform_by_object_or_given(char *object, char *out, char *vector, cha
 }
 
 
-extern void vec_fast_normalize_helper(char *, char *, float);
+extern void vec_set_length_xy(char *, char *, float);
 extern void matrix_mul_vec3(char *, char *, char *);
 
 /* Takes a vector into local axes, resizes it to the given length and rotates it back by the
@@ -1079,7 +1079,7 @@ extern void matrix_mul_vec3(char *, char *, char *);
 void vec_transform_and_scale(char *object, char *out, char *vector, char *matrix, float length)
 {
     vec_transform_by_object_or_given(object, out, vector, matrix);
-    vec_fast_normalize_helper(out, out, length);
+    vec_set_length_xy(out, out, length);
     matrix_mul_vec3(out, out, object + 0xC0);
 }
 

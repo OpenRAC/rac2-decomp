@@ -48,7 +48,7 @@ void moby_l00_place_part_from_direction_2(char *owner, char *input)
     FastVecAdd(&local[6], &local[3], &local[5]);
 }
 
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 /* Counts down a timer in the moby's pvars and sets its color from how much of 30 frames is left:
@@ -64,7 +64,7 @@ void moby_fade_colour_by_countdown(char *object)
     colour.f[1] = 128.0f;
     colour.f[2] = 128.0f;
     colour.f[3] = 255.0f;
-    math_fast_float_d((int *)(pvars + 0x10));
+    fast_dec_word_timer((int *)(pvars + 0x10));
     fraction = IntToFloat(*(int *)(pvars + 0x10));
     fraction /= IntToFloat(30);
     red = FloatToInt((colour.f[0] - 255.0f) * fraction + 255.0f);

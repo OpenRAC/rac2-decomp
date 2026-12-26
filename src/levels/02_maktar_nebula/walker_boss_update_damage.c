@@ -6,9 +6,9 @@ extern const int D_L02_001B359C_1[] __attribute__((sda));
 extern int g_boss_damage_totals[];
 extern int FloatToInt(float);
 extern void get_moby_color(char *, void *, void *, void *);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void brawler_switch_off_actor(char *);
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 extern float moby_update_aim_target_strength(char *, void *);
 extern void gfx_start_color_fade(int, char *);
 extern void moby_set_state(char *, int, int);
@@ -60,8 +60,8 @@ void walker_boss_update_damage(char *moby) {
         *(unsigned short *)(owner_moby + 0x34) |= 6;
         *(short *)(vars + 0x286) = 60;
         get_moby_color(moby, vars + 0x270, vars + 0x274, vars + 0x278);
-        mem_clear(vars + 0x170, 0, 0x40);
-        mem_clear(vars + 0x1B0, 0, 0x40);
+        FastMemSet(vars + 0x170, 0, 0x40);
+        FastMemSet(vars + 0x1B0, 0, 0x40);
         brawler_switch_off_actor(moby);
         *(char **)((*(int *)(*(char **)(moby + 0x68) + 0x244) << 8) + g_moby_l02_pool[0] + 0xB8) = moby;
         *(int *)(vars + 0x250) = 0x40FF00EA;
@@ -72,7 +72,7 @@ void walker_boss_update_damage(char *moby) {
         *(short *)(vars + 0x282) = 0;
         return;
     }
-    hit_info = part_find_owned_effect_slot(moby, 0x10000, 0);
+    hit_info = moby_get_hit(moby, 0x10000, 0);
     damage_amount = moby_update_aim_target_strength(moby, hit_info);
     if (hit_info && *(char **)(hit_info + 0x20)) {
         hit_source = *(char **)(hit_info + 0x20);

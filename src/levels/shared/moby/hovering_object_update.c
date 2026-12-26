@@ -22,18 +22,18 @@ extern int math_random_int_below(int);
 extern void anim_start_blended(void *,int,int,int);
 extern void moby_set_state(void *,int,int);
 extern float FastAddRotations(float,float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void euler_rotation_basis(void *,void *);
 extern void FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern int coll_point_inside_record_volume(void *,int);
-extern u8 *part_find_owned_effect_slot(void *,u32,int);
+extern u8 *moby_get_hit(void *,u32,int);
 extern int math_random_int_range(int,int);
 extern void vec_scale_to_length(void *,void *,float);
 extern void FastVecSub(void *,void *,void *);
 extern void matrix_from_basis_rows(void *,void *);
 extern void transform_vector(void *,void *,void *);
-extern float math_fast_float_e(float,float,float);
+extern float clamp_float(float,float,float);
 extern int CollLine(void *,void *,int,void *,int);
 extern int flag_set_first_pending(void *);
 extern int PlayMobySound(int,int,char *);
@@ -43,7 +43,7 @@ extern void vec_clear_128(void *);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void part_spawn_masked_debris(char *,int,float *,u8,float,float,float,float);
 extern void part_spawn_scaled_bolts(void *,int,float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_pick_evasive_anim_state(void *);
 
 /* Advance the hovering object's idle, launch and impact states. */
@@ -80,8 +80,8 @@ void hovering_object_update(u8 *object)
             u8 *position=object+0x10;
             *(float *)(effect+0x10)=FastAddRotations(*(float *)(effect+0x10),*(float *)(effect+0x18));
             *(float *)(effect+0x14)=FastAddRotations(*(float *)(effect+0x14),*(float *)(effect+0x1C));
-            *(float *)(object+0xF0)=g_hovering_object_tilt_x_amplitude*math_fast_sin_or_cos_b(*(float *)(effect+0x10));
-            *(float *)(object+0xF4)=g_hovering_object_tilt_y_amplitude*math_fast_sin_or_cos_b(*(float *)(effect+0x14));
+            *(float *)(object+0xF0)=g_hovering_object_tilt_x_amplitude*FastSin(*(float *)(effect+0x10));
+            *(float *)(object+0xF4)=g_hovering_object_tilt_y_amplitude*FastSin(*(float *)(effect+0x14));
             workspace.tilt.angles.q=0;
             workspace.tilt.angles.f[0]=*(float *)(effect+0x10);
             workspace.tilt.angles.f[2]=*(float *)(effect+0x14);
@@ -98,7 +98,7 @@ void hovering_object_update(u8 *object)
             }
         }
         if(*(int *)(effect+0x40)) break;
-        hit=part_find_owned_effect_slot(object,0x4210000,0);
+        hit=moby_get_hit(object,0x4210000,0);
         if(!hit) break;
         {
         g_hovering_object_count--;
@@ -108,8 +108,8 @@ void hovering_object_update(u8 *object)
         FastVecSub(&delta,hit,object+0x10);
         matrix_from_basis_rows(workspace.inverse,object+0xC0);
         transform_vector(&delta,&delta,workspace.inverse);
-        *(float *)(effect+0x30)=-(math_fast_float_e(delta.f[2],-1.0f,1.0f)*0.069813184f);
-        *(float *)(effect+0x34)=math_fast_float_e(delta.f[1],-1.0f,1.0f)*0.052359886f;
+        *(float *)(effect+0x30)=-(clamp_float(delta.f[2],-1.0f,1.0f)*0.069813184f);
+        *(float *)(effect+0x34)=clamp_float(delta.f[1],-1.0f,1.0f)*0.052359886f;
         FastVecScale(&destination,effect+0x20,(float)*(short *)(effect+0x4A));
         FastVecAdd(&destination,object+0x10,&destination);
         if(CollLine(object+0x10,&destination,2,0,0)) *(short *)(effect+0x3C)=1;
@@ -136,7 +136,7 @@ void hovering_object_update(u8 *object)
         part_spawn_masked_debris((char *)object,0x3FFF,(float *)(effect+0x20),255,3.0f,6.0f,3.0f,6.0f);
         part_spawn_scaled_bolts(object,3,0.0f);
         PlayMobySound(1,0,object);
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     if(object[0x20]) moby_pick_evasive_anim_state(object);

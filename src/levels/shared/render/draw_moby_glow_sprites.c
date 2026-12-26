@@ -77,7 +77,7 @@ extern float cubic_hermite_scalar(float, float, float, float, float);
 extern void math_build_axis_angle_quat(void *, void *, float);
 extern void vec_rotate_by_quaternion(void *, void *, void *);
 extern void math_apply_axis_rotation_to_quat(void *, void *, void *, float);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern float FastVecLength(void *);
 extern void VU1_addGSregister(unsigned int, unsigned long long);
 
@@ -323,7 +323,7 @@ void draw_moby_glow_sprites(u8 *self)
     FastVecSub(rot, g_camera_l00_position, (f32 *)(moby + 0x10));
     vec_scale_to_length(rot, rot, 0.25f);
     FastVecAdd(matrix[3], (f32 *)(moby + 0x10), rot);
-    cam_compute_view_direction(basis[3], basis[4], 1);
+    gravity_get_up_direction(basis[3], basis[4], 1);
     FastVecSub(basis[0], g_camera_l00_position, matrix[3]);
     vec_scale_to_length(basis[0], basis[0], 1.0f);
     FastVecCross(basis[1], basis[0], basis[4]);

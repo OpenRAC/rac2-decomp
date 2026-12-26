@@ -15,10 +15,10 @@ extern int g_museum_gadget_fx_life __attribute__((sda));
 extern char g_museum_gadget_muzzle_offset[16] __attribute__((sda)), g_museum_gadget_effect_vec[16] __attribute__((sda));
 extern void moby_set_state(void *,int,int);
 extern int cam_moby_update_pal(void *);
-extern void *part_find_owned_effect_slot(void *,int,int);
-extern void vec_clear_128(void *),vec_copy_helper_a(void *),FastVecSub(void *,void *,void *),FastVecCross(void *,void *,void *),matrix_mul_vec3(void *,void *,void *),FastVecAdd(void *,void *,void *),euler_rotation_basis(void *,void *);
-extern void vec_fast_normalize_helper(void *,void *,float),vec_scale_to_length(void *,void *,float);
-extern float math_fast_sin_or_cos_b(float),math_fast_sin_or_cos_a(float);
+extern void *moby_get_hit(void *,int,int);
+extern void vec_clear_128(void *),set_vector_unit_z(void *),FastVecSub(void *,void *,void *),FastVecCross(void *,void *,void *),matrix_mul_vec3(void *,void *,void *),FastVecAdd(void *,void *,void *),euler_rotation_basis(void *,void *);
+extern void vec_set_length_xy(void *,void *,float),vec_scale_to_length(void *,void *,float);
+extern float FastSin(float),FastCos(float);
 extern void part_spawn_glow_fade_effects_pal(void *,void *,float,int,int,void *,unsigned,int,float,float,float);
 extern void cam_moby_init_tracking_pal(void *,int,int,void *,void *,int,float);
 
@@ -33,17 +33,17 @@ void museum_firing_gadget_update_pal(unsigned char *obj) {
         vec_clear_128(g_gadget_aim_offset); g_gadget_aim_offset[2]=0.4f;
         break;
     case 1:
-        if(part_find_owned_effect_slot(obj,0x10000,0)) {
+        if(moby_get_hit(obj,0x10000,0)) {
             float frame_time=0.020000001f;
             float angle_scale;
             FastVecSub(fx.v,obj+0x10,g_hero_position);
             angle_scale=0.0003490659f;
-            vec_fast_normalize_helper(fx.v,fx.v,g_museum_gadget_move_scale*frame_time);
+            vec_set_length_xy(fx.v,fx.v,g_museum_gadget_move_scale*frame_time);
             fx.v[2]=g_museum_gadget_lift_speed*frame_time;
-            vec_copy_helper_a(fx.up);
+            set_vector_unit_z(fx.up);
             FastVecCross(fx.axis,fx.v,fx.up);
-            vec_scale_to_length(fx.axis,fx.axis,math_fast_sin_or_cos_b(-g_museum_gadget_angle_scale*angle_scale));
-            fx.axis[3]=math_fast_sin_or_cos_a(g_museum_gadget_angle_scale*angle_scale);
+            vec_scale_to_length(fx.axis,fx.axis,FastSin(-g_museum_gadget_angle_scale*angle_scale));
+            fx.axis[3]=FastCos(g_museum_gadget_angle_scale*angle_scale);
             matrix_mul_vec3(fx.pos,g_museum_gadget_muzzle_offset,obj+0xC0);
             FastVecAdd(fx.pos,fx.pos,obj+0x10);
             part_spawn_glow_fade_effects_pal(obj,fx.pos,g_museum_gadget_fx_scale,g_museum_gadget_fx_count,g_museum_gadget_fx_life,g_museum_gadget_effect_vec,0x50404040,0,g_museum_gadget_fx_speed,g_museum_gadget_fx_spread,g_museum_gadget_fx_fade);

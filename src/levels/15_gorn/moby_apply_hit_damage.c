@@ -28,7 +28,7 @@ extern u8 g_sound_volume_slots[];
 
 /* Copies the four clamped channel bytes into the render block's colour slots. */
 
-extern char *part_find_owned_effect_slot(char *a0, int a1, int a2);
+extern char *moby_get_hit(char *a0, int a1, int a2);
 extern void gfx_update_color_fade(char *a0, char *a1);
 extern void gfx_start_color_fade(char *a0, char *a1);
 extern int snd_play_from_class_bank(int index, int value, char *object, int kind);
@@ -52,7 +52,7 @@ int moby_l15_apply_hit_damage(char *obj, int flag)
     short class_id;
     int ret = 0;
 
-    hit_info = part_find_owned_effect_slot(obj, 0x230000, 0);
+    hit_info = moby_get_hit(obj, 0x230000, 0);
     *(unsigned char *)(obj + 0xA8) = 0xFF;
     vars = *(char **)(obj + 0x68);
     attached_part = *(char **)(vars + 0x10);

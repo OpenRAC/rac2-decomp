@@ -34,7 +34,7 @@ extern s32 UpdateSoundVoices(void);
 extern int sceGsSyncV(int);
 extern int snd_Pump(void);
 extern void UpdateViewContext(void);
-extern void moby_mark_spawned(SceneObject *);
+extern void DeleteMoby(SceneObject *);
 
 /* Scene teardown: puts the transition word back to 5 unless it is 6 or 7,
    calls func_0027D330(12) and waits until the transition is idle with
@@ -68,11 +68,11 @@ void cutscene_end_scripted(void)
             { unsigned char *model = obj->model;
             model += model[12] * 4;
             *(int *)(model + 0x48) = 0; }
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
         }
     }
     { SceneEndRoot *owner = &g_hero_state_scene_view;
-    if (owner->object) { moby_mark_spawned(owner->object); owner->object = 0; } }
+    if (owner->object) { DeleteMoby(owner->object); owner->object = 0; } }
     if (g_dialogue_talk_state.moby) g_dialogue_talk_state.moby->flags34 &= ~1;
     obj = g_pause_menu_state.object;
     if (obj) { obj->flags34 &= ~1; g_pause_menu_state.object = 0; }

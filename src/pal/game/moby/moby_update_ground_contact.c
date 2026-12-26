@@ -3,12 +3,12 @@
 typedef int Quadword __attribute__((mode(TI)));
 extern void coll_find_ground_below_object(void *, void *, float);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern int coll_check_object_inside_polygon(void *);
 extern void anim_start_blended(void *, int, int, int);
 extern int coll_is_object_well_above_ground(void *, void *);
-extern void part_start_effect_default_table(void *, int, int, void *, float);
+extern void moby_queue_hit_default_push(void *, int, int, void *, float);
 typedef struct {
     char pad0[0x10];
     float pos[3];                  
@@ -67,7 +67,7 @@ void moby_update_ground_contact_pal(Self *self, Ctl *ctl, void *target, void *ne
         }
     }
     if (ctl->hC0 != 0) {
-        angle = mat_fast_helper_a(ctl->v50[2], vec_length_xy(ctl->v50));
+        angle = fast_arc_tan(ctl->v50[2], vec_length_xy(ctl->v50));
         if (ctl->f10 < angle) {
             changed = 1;
             ctl->flags94 |= 4;
@@ -123,6 +123,6 @@ void moby_update_ground_contact_pal(Self *self, Ctl *ctl, void *target, void *ne
     }
     if (ctl->flags38 & 0x200) {
         if (coll_is_object_well_above_ground(self, ctl))
-            part_start_effect_default_table(self, 0, 0x10000, position, 255.0f);
+            moby_queue_hit_default_push(self, 0, 0x10000, position, 255.0f);
     }
 }

@@ -39,7 +39,7 @@ extern float g_platform_move_seconds_b __attribute__((sda));
 extern float g_platform_wait_seconds __attribute__((sda));
 extern float g_platform_speed_step __attribute__((sda));
 extern float g_platform_height NOT_SDA;
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern u32 FastTweenColor(u32, u32, float);
 extern void platform_move_along_path_by_timer(void *, void *, void *, float);
 extern int IsPointInCuboid(void *, int);
@@ -59,7 +59,7 @@ void UpdateTwoTriggerPathPlatform(char *object)
 
     if (angle > 3.1415927f)
         angle -= 6.2831855f;
-    I(object, 0x78) = FastTweenColor(0x80464646, 0x80828282, (math_fast_sin_or_cos_b(angle) + 1.0f) * 0.5f);
+    I(object, 0x78) = FastTweenColor(0x80464646, 0x80828282, (FastSin(angle) + 1.0f) * 0.5f);
     old.q = *(Q *)(object + 16);
     if (U(object, 0x20) == 0) {
         U(object, 0x20) = 1;

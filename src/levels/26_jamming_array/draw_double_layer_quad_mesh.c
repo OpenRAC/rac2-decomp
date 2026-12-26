@@ -14,7 +14,7 @@ extern Vector g_face_vertices[];
 extern short g_face_vertex_indices[][12];
 extern unsigned long long GetEffectTextureDescriptor(int);
 extern int FloatToInt(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern unsigned int FastTweenColor(unsigned int, unsigned int, float);
 extern void draw_world_quad(void *, void *, int);
 
@@ -56,7 +56,7 @@ void DrawDoubleLayerQuadMesh(char *object) {
                 unsigned int *entry;
                 index = FloatToInt(packet.uv[j][1] + 0.2f);
                 packet.uv[j][0] = g_effect_quad_uvs[j][0] + private[2];
-                blend = math_fast_sin_or_cos_b(private[0] * 3.1415927f);
+                blend = FastSin(private[0] * 3.1415927f);
                 entry = &g_effect_entry_table[index];
                 packet.color[j] = FastTweenColor(*entry & 0xFFFFFF, *entry, blend);
             }
@@ -66,7 +66,7 @@ void DrawDoubleLayerQuadMesh(char *object) {
                 unsigned int *entry;
                 index = FloatToInt(packet.uv[j][1] + 0.2f);
                 packet.uv[j][0] = g_effect_quad_uvs[j][0] + private[3];
-                blend = math_fast_sin_or_cos_b(private[1] * 3.1415927f);
+                blend = FastSin(private[1] * 3.1415927f);
                 entry = &g_effect_entry_table[index];
                 packet.color[j] = FastTweenColor(*entry & 0xFFFFFF, *entry, blend);
             }

@@ -1,14 +1,14 @@
 #include "common.h"
 
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength(void *, void *);
 extern void gfx_start_color_fade(void *, void *), gfx_update_color_fade(void *, void *);
 extern void moby_set_state(void *, int, int);
 extern int math_random_int_range(int, int);
 extern float math_random_float_range(float, float), FastAddRotations(float, float);
 extern int IsPointInCuboid(void *, int), flag_set_first_pending(void *);
-extern void moby_mark_spawned(void *);
-extern int math_fast_float_d(void *);
+extern void DeleteMoby(void *);
+extern int fast_dec_word_timer(void *);
 extern int PlayMobySound(int, int, void *);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
@@ -68,7 +68,7 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
     float muzzle_pos[4] __attribute__((aligned(16)));
     int zero;
 
-    damage = moby_update_aim_target_strength(obj, part_find_owned_effect_slot(obj, 0x10000, 0));
+    damage = moby_update_aim_target_strength(obj, moby_get_hit(obj, 0x10000, 0));
     vars->health -= damage;
     if (damage > 0.0f) {
         gfx_start_color_fade(obj, vars->transform);
@@ -76,7 +76,7 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
             SpawnExplosion(obj->position, 1, 25, 20, 20, 20, 45, 1, 1.0f, 20.0f, 1, 1, 0, 0);
             part_spawn_masked_debris(obj, 0x3a, g_explosion_effect_desc, 3, 6, 3, 6, 255);
             PlayMobySound(1, 0, obj);
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
     }
@@ -147,7 +147,7 @@ void UpdateBouncingChildLauncher(LauncherObject *obj) {
                 part_spawn_masked_debris(obj, 5, velocity, 3, 6, 3, 6, 255);
             }
         } else {
-            math_fast_float_d(&vars->fireTimer);
+            fast_dec_word_timer(&vars->fireTimer);
         }
         break;
     }

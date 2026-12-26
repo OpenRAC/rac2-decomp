@@ -4,7 +4,7 @@
 extern long long GetEffectTextureDescriptor(int id);
 extern float math_random_angle(void);
 extern void FastVecScale(char *dst, char *src, float scale);
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 extern float vec_distance_xy(char *p, float *v);
 extern void euler_to_matrix(float *matrix, float *quat);
 extern void FastVecSub(float *off, float *v, char *p);
@@ -197,7 +197,7 @@ int robot_init_check_health(char *object)
 }
 
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void group_alert_peers_type_a(char *);
 
 /* Removes the enemy's attached child object, then runs the shared cleanup. */
@@ -206,7 +206,7 @@ void robot_destroy_child_cleanup(char *object)
     char *data = *(char **)(object + 0x68);
     char *child = *(char **)(data + 0x2AC);
     if (child != 0 && *(short *)(child + 0xAA) == 0xAB7 /* moby class 2743 */) {
-        moby_mark_spawned(child);
+        DeleteMoby(child);
         *(char **)(data + 0x2AC) = 0;
     }
     group_alert_peers_type_a(object);
@@ -299,8 +299,8 @@ void gfx_draw_camera_facing_flash(int unused, char *pos, int color, int first, i
     *(int *)(packet + 68) = color + first;
     *(int *)(packet + 64) = color + first;
     angles[3] = 0;
-    angles[2] = mat_fast_helper_a(dx, dy);
-    angles[1] = -mat_fast_helper_a(vec_distance_xy(pos, &((BootAimVector *)g_active_camera)->x_140),
+    angles[2] = fast_arc_tan(dx, dy);
+    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &((BootAimVector *)g_active_camera)->x_140),
                               ((BootAimVector *)g_active_camera)->z_148 - *(float *)(pos + 8));
     angles[0] = math_random_angle();
     euler_to_matrix(matrix, angles);
@@ -338,7 +338,7 @@ extern void vec_add_random_offset(float *, float);
 /* Integer and FP arguments keep their order in the separate EE banks. */
 extern int coll_sweep_from_object(char *, float *, float, int, float, float, int, int, int);
 extern void *part_spawn_gravity_fade(float *, float *, float, float, float, int, int, int, int, int, int);
-extern unsigned char *part_spawn_burst(float *, float *, int, int, int, int,
+extern unsigned char *part_spawn_cloud(float *, float *, int, int, int, int,
                                     float, float, float, float, float);
 extern unsigned char *g_particle_texture_table[];
 
@@ -384,7 +384,7 @@ void part_spawn_joint_hit_effects(char *object, float *position, int joint, floa
     drift[3] = 1.0f;
     FastVecAdd(drift, drift, position);
     for (j = 0; j < 1; j++) {
-        particle = part_spawn_burst(near, drift, 15, 60, 0x606060, 3,
+        particle = part_spawn_cloud(near, drift, 15, 60, 0x606060, 3,
                                  105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
         if (particle) {
             particle[2] = *g_particle_texture_table[23];
@@ -424,7 +424,7 @@ void part_update_fading_debris(char *object)
     case 1:
         cam_moby_update(object);
         if (*(unsigned char *)(object + 0x23) < 2)
-            moby_mark_spawned(object);
+            DeleteMoby(object);
         else
             *(unsigned char *)(object + 0x23) -= 2;
         break;
@@ -444,7 +444,7 @@ void enemy_destroy_child_cleanup_b(char *object)
     group_destroy_attached_parts(object, data + 0x2A0);
     child = *(char **)(data + 0x2E0);
     if (child != 0 && *(short *)(child + 0xAA) == 0xAB7 /* moby class 2743 */) {
-        moby_mark_spawned(child);
+        DeleteMoby(child);
         *(char **)(data + 0x2E0) = 0;
     }
     group_alert_peers_type_b(object);
@@ -517,8 +517,8 @@ void gfx_draw_camera_facing_flash_b(int unused, char *pos, int color, int first,
     *(int *)(packet + 68) = color + first;
     *(int *)(packet + 64) = color + first;
     angles[3] = 0;
-    angles[2] = mat_fast_helper_a(dx, dy);
-    angles[1] = -mat_fast_helper_a(vec_distance_xy(pos, &((BootAimVector *)g_active_camera)->x_140),
+    angles[2] = fast_arc_tan(dx, dy);
+    angles[1] = -fast_arc_tan(vec_distance_xy(pos, &((BootAimVector *)g_active_camera)->x_140),
                               ((BootAimVector *)g_active_camera)->z_148 - *(float *)(pos + 8));
     angles[0] = math_random_angle();
     euler_to_matrix(matrix, angles);

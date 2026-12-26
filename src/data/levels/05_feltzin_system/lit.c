@@ -467,7 +467,7 @@ f32 g_sprite_burst_lift_max DATA_SECTION(D_L05_001B1068) = {
 #include "data_inc/D_L05_001B1068.inc"
 };
 
-f32 g_sprite_burst_ground_param DATA_SECTION(D_L05_001B106C) = {
+f32 g_sprite_burst_gravity DATA_SECTION(D_L05_001B106C) = {
 #include "data_inc/D_L05_001B106C.inc"
 };
 
@@ -771,7 +771,7 @@ f32 g_large_explosion_outer_scale DATA_SECTION(D_L05_001B14F4) = {
 #include "data_inc/D_L05_001B14F4.inc"
 };
 
-s32 g_large_explosion_fade_param DATA_SECTION(D_L05_001B14F8) = {
+s32 g_large_explosion_flash_life DATA_SECTION(D_L05_001B14F8) = {
 #include "data_inc/D_L05_001B14F8.inc"
 };
 
@@ -855,7 +855,7 @@ f32 g_fire_explosion_outer_scale DATA_SECTION(D_L05_001B1588) = {
 #include "data_inc/D_L05_001B1588.inc"
 };
 
-s32 g_fire_explosion_fade_param DATA_SECTION(D_L05_001B158C) = {
+s32 g_blue_explosion_flash_life DATA_SECTION(D_L05_001B158C) = {
 #include "data_inc/D_L05_001B158C.inc"
 };
 

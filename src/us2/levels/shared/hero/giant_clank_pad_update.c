@@ -40,8 +40,8 @@ extern char g_request_l09_queue[];
 
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void add_vectors(void *, void *, void *);
 extern int math_random_int_range(int, int);
 extern int FastTweenColor(int, int, float);
@@ -76,8 +76,8 @@ void giant_clank_pad_update_us2(u8 *moby)
     char *sound_slot;
 
     radius = math_random_float_range(g_dust_radius_min, g_dust_radius_max);
-    pos[0] = math_fast_sin_or_cos_a(math_random_angle()) * radius;
-    pos[1] = math_fast_sin_or_cos_b(math_random_angle()) * radius;
+    pos[0] = FastCos(math_random_angle()) * radius;
+    pos[1] = FastSin(math_random_angle()) * radius;
     pos[2] = 0.0f;
     add_vectors(world_pos, pos, moby + 0x10);
     pos[2] -= g_dust_height_offset;

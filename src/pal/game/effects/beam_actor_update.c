@@ -22,7 +22,7 @@ typedef struct { float color[4]; float pos[3]; float radius; } Light;
 extern Light g_dynamic_lights[];
 extern int g_beam_reset_flag __attribute__((sda));
 extern int gfx_add_point_light(void *, int, float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void beam_draw_ribbons_level_pal(void *);
 extern void stub_empty_11(void);
 extern void spawn_effect_burst_pal(void *, int);
@@ -95,7 +95,7 @@ void beam_actor_update_pal(u8 *actor) {
         PlayMobySound(1, 0, actor);
         break;
     case 1:
-        math_fast_float_d(&beam->timer);
+        fast_dec_word_timer(&beam->timer);
         if (beam->sound != -1) {
             u8 *sound = g_sound_state + beam->sound * 0x70;
             if (*(u8 **)(sound + 0x88) == actor && sound[0x74])

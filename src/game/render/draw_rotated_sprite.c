@@ -26,8 +26,8 @@
 
 extern void FastVecAdd(s8 *, s8 *, s8 *);
 extern void FastVecSub(s8 *, s8 *, s8 *);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern s32 g_screen_offset_x;
 extern s32 g_screen_offset_y;
 extern s32 g_hud_sprite_color_word;
@@ -52,10 +52,10 @@ void DrawRotatedSprite(s32 tex_width, s32 tex_height, s64 texture_word, f32 cent
 
     *(f32 *)(points + 0x20) = center_x;
     *(f32 *)(points + 0x24) = center_y;
-    *(f32 *)(points + 0x0) = half_width * math_fast_sin_or_cos_b(angle);
-    *(f32 *)(points + 0x4) = half_width * math_fast_sin_or_cos_a(angle);
-    *(f32 *)(points + 0x10) = -half_height * math_fast_sin_or_cos_a(angle);
-    *(f32 *)(points + 0x14) = half_height * math_fast_sin_or_cos_b(angle);
+    *(f32 *)(points + 0x0) = half_width * FastSin(angle);
+    *(f32 *)(points + 0x4) = half_width * FastCos(angle);
+    *(f32 *)(points + 0x10) = -half_height * FastCos(angle);
+    *(f32 *)(points + 0x14) = half_height * FastSin(angle);
     FastVecAdd(points + 0x30, points + 0x20, points);
     FastVecSub(points + 0x30, points + 0x30, points + 0x10);
     FastVecAdd(points + 0x40, points + 0x20, points);

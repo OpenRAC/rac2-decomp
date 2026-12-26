@@ -49,7 +49,7 @@ extern void FastVecScale(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *);
 extern int coll_process_hit(void *,float,int,void *,int);
 extern int moby_is_in_special_class_range(void *);
-extern void part_queue_impact_effect(void *,void *,int,void *,void *,float);
+extern void moby_queue_hit(void *,void *,int,void *,void *,float);
 extern void racer_update_boost_pal(void *);
 extern int GetFirstMobyInGroup(void *,int,int,int);
 extern int GetNextMobyInGroup(void *,void *,int,int);
@@ -58,7 +58,7 @@ extern float func_L00_002EE290(void *);
 extern int math_random_int_range(int,int);
 extern int snd_play_from_class_bank(int,int,void *,int);
 extern void part_l04_spawn_burst_pal(void *,void *,int,int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void moby_transform_joint_to_world(void *,int,void *);
 extern void vec_build_spherical_offset(void *,float,float,float);
 extern void add_vectors(void *,void *,void *);
@@ -82,7 +82,7 @@ void racer_update_item_use_pal(unsigned char *moby)
  if(count) {
   FastVecScale(delta,vars->offset,7);
   for(i=0;i<count;i++) if(moby_is_in_special_class_range(g_special_moby_list[i]) || H(g_special_moby_list[i],0xaa)==0x85)
-   part_queue_impact_effect(g_special_moby_list[i],g_hero_state.hero,0x10000,g_hero_state.position,delta,1);
+   moby_queue_hit(g_special_moby_list[i],g_hero_state.hero,0x10000,g_hero_state.position,delta,1);
  }
  racer_update_boost_pal(moby);
  if((g_race_challenge_table[g_current_race_index].flags&1) && vars->trigger_list!=-1) {
@@ -104,23 +104,23 @@ void racer_update_item_use_pal(unsigned char *moby)
  }
  if(vars->alternate) {
   vars->ready=0;
-  if(math_fast_float_d(&vars->alternate_timer)) {vars->alternate=0;vars->ready=1;}
+  if(fast_dec_word_timer(&vars->alternate_timer)) {vars->alternate=0;vars->ready=1;}
  }
- if(vars->ready && math_fast_float_d(&vars->cooldown)) {vars->ready=0;vars->cooldown=33;}
+ if(vars->ready && fast_dec_word_timer(&vars->cooldown)) {vars->ready=0;vars->cooldown=33;}
  if(moby[0x20]==3)return;
  switch(vars->state) {
  case 0: break;
  case 1:
-  if(math_fast_float_d(&vars->timer) && (g_pad_pressed_flags&5)) {
+  if(fast_dec_word_timer(&vars->timer) && (g_pad_pressed_flags&5)) {
    vars->timer=2;moby_transform_joint_to_world(moby,((vars->duration^1)&1),origin);
    if(vars->elevated)vec_build_spherical_offset(dir,vars->length+0.6f,F(moby,0xf8),-vars->tilt);
    else vec_build_spherical_offset(dir,vars->length+0.6f,F(moby,0xf8),-F(moby,0xf4));
    add_vectors(temp,origin,dir);SpawnHomingShot_pal(moby,origin,dir,100);PlayMobySound(7,0,moby);
-   if(math_fast_float_d(&vars->duration))vars->state=0;
+   if(fast_dec_word_timer(&vars->duration))vars->state=0;
   }return;
  case 2: {
   unsigned char *target; float tilt;
-  if(math_fast_float_d(&vars->timer) && (g_pad_held_flags&5)) {
+  if(fast_dec_word_timer(&vars->timer) && (g_pad_held_flags&5)) {
    yaw=0;extra=0;vars->timer=25;moby_transform_joint_to_world(moby,((vars->duration^1)&1),origin);tilt=F(moby,0xf8);
    if(vars->elevated)vec_build_spherical_offset(dir,vars->length+0.6f+vars->height,tilt,yaw);
    else {vec_build_spherical_offset(dir,vars->length+0.6f+vars->height,tilt,-F(moby,0xf4));yaw=F(moby,0xf4);}
@@ -132,12 +132,12 @@ void racer_update_item_use_pal(unsigned char *moby)
    } else {aim_pitch=pitch;aim_yaw=yaw;extra=0.2f;}
    actuator_play_pattern(47);add_vectors(temp,origin,dir);
    homing_rocket_spawn_pal(moby,origin,target,aim_pitch,aim_yaw,extra,pitch,yaw);PlayMobySound(8,0,moby);
-   if(math_fast_float_d(&vars->duration))vars->state=0;
+   if(fast_dec_word_timer(&vars->duration))vars->state=0;
   }return; }
  case 3:
-  if(math_fast_float_d(&vars->timer) && (g_pad_held_flags&5)) {
+  if(fast_dec_word_timer(&vars->timer) && (g_pad_held_flags&5)) {
    vars->timer=25;FastVecAdd(temp,moby+16,vars->offset);*(AttackQuad *)origin=*(AttackQuad *)temp;shield_dome_spawn_pal(moby,origin);
-   if(math_fast_float_d(&vars->duration))vars->state=0;
+   if(fast_dec_word_timer(&vars->duration))vars->state=0;
   }
   break;
  }

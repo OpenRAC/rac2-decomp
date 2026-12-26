@@ -285,7 +285,7 @@ void rotated_rig_update(char *moby)
             { u8 a = 0xFF; *(u8 *)(moby + 0x30) = a; }
             BuildObjectAttachmentTransforms(moby, rig + 0x30, 0x32, *(s32 *)(rig + 4), *(s32 *)rig, *(s32 *)(rig + 8), 7, 0);
             if (*(u8 *)(rig + 0x7A) == 0) {
-                moby_mark_spawned((u8 *)moby);
+                DeleteMoby((u8 *)moby);
             } else {
                 *(u8 *)(rig + 0x7D) = 1;
                 *(u16 *)(moby + 0x34) |= 0x104;
@@ -329,7 +329,7 @@ extern u8 g_moby_group_flags[];
 extern char g_moby_nibble_table[];
 
 extern s32 flag_is_third_pending_set(u8 *);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern void moby_set_group_enabled(s32, s32);
 
 /* The part of the object's state this function reads: the id of its first entity, three group
@@ -378,7 +378,7 @@ void group_release_linked_when_triggered(u8 *moby)
             entity = g_moby_l19_array[0] + ((*group_ptr & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            moby_mark_spawned(entity);
+            DeleteMoby(entity);
         }
     }
     for (k = 0; k < 4; k++) {
@@ -399,7 +399,7 @@ void group_release_linked_when_triggered(u8 *moby)
         if ((c & 7) != 7)
             *q = c + 1;
     }
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }
 
 /* func_L19_00422A98 is defined in L19_00422A98-g8.c. */
@@ -496,8 +496,8 @@ void EmitGrelbinGlowSprites(char *moby)
 /* func_L19_00423CC0 is defined in L19_00423CC0.c. */
 
 extern struct { u8 pad[0x464]; u8 flags[1]; } g_trigger_active_table;
-extern int math_fast_float_d(void *);
-extern float math_fast_sin_or_cos_a(float);
+extern int fast_dec_word_timer(void *);
+extern float FastCos(float);
 extern void FastVecScale(void *, void *, float);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 
@@ -558,12 +558,12 @@ void sinking_l19_platform_update(u8 *moby)
         break;
     }
     case 2:
-        if (math_fast_float_d(vars + 0x78)) moby_set_state(moby, 3, -1);
+        if (fast_dec_word_timer(vars + 0x78)) moby_set_state(moby, 3, -1);
         break;
     case 3:
         *(float *)(vars + 0x74) += 1.0f / *(float *)(vars + 0x70);
         if (*(float *)(vars + 0x74) > 1.0f) *(float *)(vars + 0x74) = 1.0f;
-        ease = (math_fast_sin_or_cos_a(*(float *)(vars + 0x74) * 3.1415927f) + 1.0f) * 0.5f;
+        ease = (FastCos(*(float *)(vars + 0x74) * 3.1415927f) + 1.0f) * 0.5f;
         qzero_nc(delta);
         delta[2] = -6.0f;
         FastVecScale(delta, delta, ease);

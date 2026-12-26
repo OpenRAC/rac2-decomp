@@ -2,7 +2,7 @@
 #include "names.h"
 
 typedef int TI128 __attribute__((mode(TI)));
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern void value_set_and_smooth_pal(char *, char *, int, int, float);
 extern int g_cutscene_l07_active_flag;
 extern void RideMobyBelow(char *);
@@ -23,8 +23,8 @@ void entity_finish_update_pal(char *moby)
     float angle;
 
     vars = *(char **)(moby + 0x68);
-    math_fast_float_d(vars + 0x344);
-    math_fast_float_d(vars + 0x348);
+    fast_dec_word_timer(vars + 0x344);
+    fast_dec_word_timer(vars + 0x348);
     frame_count = *(unsigned short *)(moby + 0x96);
     if (frame_count <= 0xFFFE)
         *(unsigned short *)(moby + 0x96) = frame_count + 1;

@@ -4,10 +4,10 @@
 extern void moby_release_and_reset_impact_slot(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void anim_start_immediate(char *, int, int);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern const int g_flashing_ring_color_a __attribute__((sda));
 extern const int g_flashing_ring_color_b __attribute__((sda));
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 
 /* brings the ring out of the ground, then lets it spin and hand itself over */
 void flashing_ring_update_pal(char *moby)
@@ -48,14 +48,14 @@ void flashing_ring_update_pal(char *moby)
         break;
     case 2:
         if (*(int *)(vars + 0x0) != 0) {
-            if (math_fast_float_d(vars + 0x10) != 0) {
+            if (fast_dec_word_timer(vars + 0x10) != 0) {
                 if (*(int *)(moby + 0x78) == g_flashing_ring_color_a)
                     *(int *)(moby + 0x78) = g_flashing_ring_color_b;
                 else
                     *(int *)(moby + 0x78) = g_flashing_ring_color_a;
                 *(int *)(vars + 0x10) = 8;
             }
-            if (math_fast_float_d(vars + 0xC) != 0)
+            if (fast_dec_word_timer(vars + 0xC) != 0)
                 *(unsigned char *)(moby + 0xBC) = 0;
         }
         if ((*(unsigned char *)(moby + 0x60) & 2) != 0) {

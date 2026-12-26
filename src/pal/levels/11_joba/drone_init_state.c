@@ -149,11 +149,11 @@ typedef struct {
 } JobaActorState;
 extern JobaObject *g_damage_target_list[];
 extern int FloatToInt(float);
-extern HitRecord *part_find_owned_effect_slot(void *, int, int);
+extern HitRecord *moby_get_hit(void *, int, int);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern float fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern void fighter_reset_to_idle(char *);
 extern void fighter_update_lock_on(char *);
 
@@ -192,7 +192,7 @@ void fighter_update_contacts_pal(JobaObject *obj)
 
     if (obj->active) {
         if (obj->stage >= 3) {
-            hit = part_find_owned_effect_slot(obj, 0x10000, 1);
+            hit = moby_get_hit(obj, 0x10000, 1);
             if (hit && (other = hit->object) && !obj->active) {
                 if (other->id == 0xDF9 || other->id == 0xB89)
                     hit->f2C = 0;
@@ -202,7 +202,7 @@ void fighter_update_contacts_pal(JobaObject *obj)
                 state->fE4 = 1.0053098f;
             }
         }
-        if (obj->active && fast_vec_dist(obj->position, g_hero_l11_position) < 24.0f) {
+        if (obj->active && fast_vec_dist(obj->position, g_camera_l11_position) < 24.0f) {
             moby_update_ground_check(obj);
             obj->f6F = 22;
         }

@@ -21,8 +21,8 @@ extern void copy_matrix_rotation(void *, void *);
 extern void func_L03_002EFB60(void *, void *, float);
 extern void gfx_init_quad_packet_state(void *, int, int, int);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void draw_world_quad(void *, void *, int);
 
@@ -43,8 +43,8 @@ void gfx_draw_flipbook_billboard(char *self) {
     u_table = g_flipbook_u_table;
     for (i = 0; i < 4; i++, u_table += 2) {
         angle = FastAddRotations(g_flipbook_start_angle * 0.01745329424738884f, (float)i * 1.5707964f);
-        packet.pos[i].f[0] = math_fast_sin_or_cos_a(angle) * g_flipbook_radius;
-        packet.pos[i].f[1] = math_fast_sin_or_cos_b(angle) * g_flipbook_radius;
+        packet.pos[i].f[0] = FastCos(angle) * g_flipbook_radius;
+        packet.pos[i].f[1] = FastSin(angle) * g_flipbook_radius;
         packet.pos[i].f[2] = 0;
         qzero_nc(&packet.pos[i]);
         packet.pos[i].f[1] = (i >= 2) ? -1.0f : 1.0f;

@@ -37,7 +37,7 @@ extern unsigned char g_sound_state[];
 extern float FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float moby_get_anim_value(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float IntToFloat(int);
 extern f32 math_approach_target_with_direction_mode(void *, float, void *, float, float, float, int);
 extern void anim_start_blended_pal(void *, int, int, int);
@@ -48,7 +48,7 @@ extern void moby_transform_joint_to_world(void *, int, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 extern void snd_stop_voice(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void STUB_printf(void *);
 
 /* Turns a ring of four linked objects a quarter turn at a time, pausing between turns and playing a sound while they turn (PAL build). */
@@ -150,7 +150,7 @@ void rotating_object_group_update_pal(char *moby)
             }
             vars->sound = -1;
         }
-        if (math_fast_float_d(&vars->timer)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             if (++vars->selected >= 4) {
                 STUB_printf(g_str_debug_stub_message);
                 vars->selected = 0;
@@ -163,7 +163,7 @@ void rotating_object_group_update_pal(char *moby)
             obj->speed = 1.0f / 3;
         } else if (vars->timer < 21) {
             obj->z = vars->initialHeight;
-            obj->z += -math_fast_sin_or_cos_b(IntToFloat(vars->timer) * 0.14842157f) * 0.25f;
+            obj->z += -FastSin(IntToFloat(vars->timer) * 0.14842157f) * 0.25f;
         }
         {
             int i;

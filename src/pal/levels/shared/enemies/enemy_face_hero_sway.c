@@ -5,8 +5,8 @@
 extern void moby_transform_joint_point(void *,int,void *);
 extern void moby_transform_joint_to_world(void *,int,void *);
 extern float fast_vec_dist(void *,void *),vec_distance_xy(void *,void *),vec_length_xy(void *);
-extern float mat_fast_helper_a(float,float),fast_subtract_rotations(float,float),math_random_float_range(float,float);
-extern float IntToFloat(int),math_wrap_angle_to_pi(float),math_fast_sin_or_cos_b(float);
+extern float fast_arc_tan(float,float),fast_subtract_rotations(float,float),math_random_float_range(float,float);
+extern float IntToFloat(int),math_wrap_angle_to_pi(float),FastSin(float);
 extern void FastVecScale(void *,void *,float),vec_scale_to_length(void *,void *,float);
 extern void FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *);
 extern void vec_add_random_offset(void *,float),anim_start_blended(void *,int,int,int);
@@ -50,10 +50,10 @@ void enemy_face_hero_sway_pal(u8 *object)
         FastVecAdd(frame.direction, frame.direction, state + 0x140);
         FastVecSub(frame.point, frame.direction, frame.point);
         *(float *)(state + 0x298) = fast_subtract_rotations(
-            mat_fast_helper_a(frame.point[0], frame.point[1]), *(float *)(object + 0xF8));
+            fast_arc_tan(frame.point[0], frame.point[1]), *(float *)(object + 0xF8));
         moby_transform_joint_to_world(object, 1, frame.point);
         FastVecSub(frame.point, frame.direction, frame.point);
-        angle = fast_subtract_rotations(-mat_fast_helper_a(vec_length_xy(frame.point), frame.point[2]),
+        angle = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(frame.point), frame.point[2]),
                               *(float *)(object + 0xF4));
         if (angle > 0.349065899848938f) angle = 0.349065899848938f;
         else if (angle < -0.349065899848938f) angle = -0.349065899848938f;
@@ -86,9 +86,9 @@ void enemy_face_hero_sway_pal(u8 *object)
     } else if (object[0x20] < 3) {
         if (object[0x43] != 0) anim_start_blended(object, 0, 0, 0);
         blend = 0.1f;
-        ((AimState *)state)->aim.pitch = math_fast_sin_or_cos_b(math_wrap_angle_to_pi(
+        ((AimState *)state)->aim.pitch = FastSin(math_wrap_angle_to_pi(
             IntToFloat(D_L09_001B2388_gp) * 0.016666668f)) * 0.2617994248867035f;
-        ((AimState *)state)->aim.yaw = math_fast_sin_or_cos_b(math_wrap_angle_to_pi(
+        ((AimState *)state)->aim.yaw = FastSin(math_wrap_angle_to_pi(
             IntToFloat(g_frame_l09_counter) * 0.014285714365541935f)) * 0.349065899848938f;
     }
     blend *= 1.44f;

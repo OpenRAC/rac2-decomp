@@ -18,7 +18,7 @@ extern void moby_set_state(void *,int,int);
 #define P(p,o) (*(int **)((u8 *)(p)+(o)))
 #define C(p,o) (*(u8 **)((u8 *)(p)+(o)))
 typedef int OozlaQuad __attribute__((mode(TI)));
-extern float g_level_origin_vec[];
+extern float g_camera_l01_position[];
 typedef struct { u8 pad[0x2290]; u8 *target; } OozlaHero;
 extern OozlaHero g_hero_state;
 extern float g_hero_position[];
@@ -29,7 +29,7 @@ extern float vec_distance_xy(void *,void *);
 extern char *moby_get_private_value_0(u8 *);
 extern int moby_apply_damage_to_object_pal(void *,void *,int);
 extern void swamp_beast_release_group_slot(void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float fast_subtract_rotations(float,float);
 extern void moby_update_eased_node(void *,void *,int,float,float);
 extern int math_random_int_below(int);
@@ -45,7 +45,7 @@ void swamp_beast_update_awareness_pal(u8 *moby)
     u8 *state = C(moby,0x68);
     u8 *target, *detail;
     float angle, distance, best;
-    if (moby[0x31] && fast_vec_dist(moby+0x10,g_level_origin_vec) < 24.0f) {
+    if (moby[0x31] && fast_vec_dist(moby+0x10,g_camera_l01_position) < 24.0f) {
         moby_update_ground_check(moby);
         moby[0x6F] = 22;
     }
@@ -81,7 +81,7 @@ void swamp_beast_update_awareness_pal(u8 *moby)
     }
     if (moby[0x31]) {
         u8 *goal = C(state,0x240);
-        angle = mat_fast_helper_a(F(goal,0x10)-F(moby,0x10),F(goal,0x14)-F(moby,0x14));
+        angle = fast_arc_tan(F(goal,0x10)-F(moby,0x10),F(goal,0x14)-F(moby,0x14));
         F(state,0x2B8) = fast_subtract_rotations(angle,F(moby,0xF8));
         moby_update_eased_node(moby,state+0x250,4,0.0432f,0.43200004f);
         if (F(moby,0x18) <= level_get_water_height_pal()+0.3f && (moby[0x95] >= 2 || math_random_int_below(9) == 0))

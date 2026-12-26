@@ -21,8 +21,8 @@ struct ChainParticle {
 extern Vector g_coll_hit_point, g_coll_hit_normal;
 extern struct { float matrix[4][4]; char unknown40[0x40]; Vector origin; } g_particle_view_transform;
 extern void vec_clear_128(Quad *), FastVecSub(void *, void *, void *), vec_scale_to_length(void *, void *, float), FastVecAdd(void *, void *, void *);
-extern void FastVecScale(void *, void *, float), vec_fast_normalize(void *, void *, void *), transform_vector(void *, void *, void *), part_kill(void *);
-extern float FastVecLength(void *), math_fabs(float), mat_fast_helper_a(float, float);
+extern void FastVecScale(void *, void *, float), reflect_vector(void *, void *, void *), transform_vector(void *, void *, void *), part_kill(void *);
+extern float FastVecLength(void *), math_fabs(float), fast_arc_tan(float, float);
 extern int coll_test_point(void *, int, void *, float), FloatToInt(float);
 
 /* Integrates a linked particle chain with collision response and projected facing. */
@@ -74,7 +74,7 @@ void UpdateChainParticle_pal(ChainParticle *particle) {
                 dynamics->collided = 1;
             } else dynamics->collided = 0;
             if (dynamics->collided) {
-                vec_fast_normalize(velocity, velocity, &g_coll_hit_normal);
+                reflect_vector(velocity, velocity, &g_coll_hit_normal);
                 FastVecScale(velocity, velocity, 0.95f);
             } else {
                 FastVecSub(&delta, &point, &particle->position);
@@ -106,6 +106,6 @@ void UpdateChainParticle_pal(ChainParticle *particle) {
         step = 1.0f / delta.f[3];
         FastVecScale(&delta, &delta, step);
         FastVecSub(&point, &point, &delta);
-        particle->rotation = FloatToInt(mat_fast_helper_a(point.f[0], point.f[1]) * 40.743664f) - 32;
+        particle->rotation = FloatToInt(fast_arc_tan(point.f[0], point.f[1]) * 40.743664f) - 32;
     }
 }

@@ -16,7 +16,7 @@ void moby_init_state_byte(u8 *moby) {
 
 extern float FastAddRotations(float, float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern int FastTweenColor(int, int, float);
 
@@ -87,7 +87,7 @@ void pulsing_group_update(struct L12Kind348Object *moby) {
 
     wave = FastAddRotations(vars->f348, 0.2094395458f);
     vars->f348 = wave;
-    wave = math_fast_sin_or_cos_b(wave);
+    wave = FastSin(wave);
     vars->f34C = wave * 0.5f + 0.5f;
     moby->f78 = FastTweenColor(colorPair.a, colorPair.b, vars->f34C);
     if (vars->f350 != D_L12_001B29C8_s) {

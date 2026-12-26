@@ -11,7 +11,7 @@ typedef union { float f[0x660 / 4]; int i[0x660 / 4]; } GornState;
 typedef union { float f[0x80 / 4]; unsigned short h[0x80 / 2]; unsigned char b[0x80]; } GornOwnerFields;
 
 typedef int GornQuad __attribute__((mode(TI)));
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 
@@ -21,8 +21,8 @@ extern void FastVecScale(void *, void *, float);
 extern float FastVecDot(void *, void *);
 extern float FastVecLength(void *);
 extern void FastVecAdd(void *, void *, void *);
-extern float math_fast_angle_helper(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastArcSin(float);
+extern float FastCos(float);
 extern char g_camera_l15_position[];
 
 extern void DrawPath(char *, int, int, int, float, int);
@@ -59,7 +59,7 @@ extern void backdrop_draw_fade_layers(void);
 
 extern void VU1_addGSregister(int, int);
 extern void gfx_draw_colored_rectangle(int, int, int, int, long);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void DrawGornRibbon(void *, int, int, float, float, float, int, int, int);
 extern short g_screen_adjust_offsets[];
 extern char g_part_channel_points[];
@@ -79,7 +79,7 @@ extern void ResetGroupToPathStart(void);
 extern void gorn_ship_spawn_damage_effects(void *);
 extern char *part_spawn_shockwave_burst(void *, int, int, int, int, int, int, int, float, int, int, int);
 extern int math_random_int_below(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 
 extern s32 g_ship_damage_effect_count[] __attribute__((sda));
@@ -105,7 +105,7 @@ typedef struct GornEffectCamera {
 extern GornEffectCamera g_hero_l15_state_floats;
 extern unsigned char *g_particle_l15_byte_ptr;
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
 extern float FastAddRotations(float, float);
@@ -248,10 +248,10 @@ extern short g_gorn_group_class_table[];
 
 extern float vec_distance_xy(void *, void *);
 extern float math_random_angle(void);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void math_update_wrapped_angle_offset(void *, void *, void *, float, float, float);
 extern void BuildObjectAttachmentTransforms(void *, void *, int, int, int, int, int, int);
 extern void level_set_record_payload_by_key(void *, int, int, void *);
 extern void moby_update_attached_transforms(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);

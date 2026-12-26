@@ -1,4 +1,5 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -48,9 +49,9 @@ void part_spawn_ring(Moby *moby, void *position, int count, float speed, float r
             Particle *particle;
             float cosine, y, max_speed;
 
-            cosine = math_fast_sin_or_cos_a(math_random_float_range(-HALF_TURN, HALF_TURN));
+            cosine = FastCos(math_random_float_range(-HALF_TURN, HALF_TURN));
             place[0] = cosine * math_random_float_range(min_radius, max_radius);
-            y = math_fast_sin_or_cos_b(math_random_float_range(-HALF_TURN, HALF_TURN));
+            y = FastSin(math_random_float_range(-HALF_TURN, HALF_TURN));
             y *= math_random_float_range(min_radius, max_radius);
             place[1] = y;
             place[2] = 0;

@@ -5,7 +5,7 @@ typedef int TI128 __attribute__((mode(TI)));
 extern f32 g_barlow_enemy_move_time __attribute__((sda));
 extern u8 g_probe_hit[];
 extern TI128 g_scratch_direction_quad;
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 extern void MobySpringTurn(void *, float *, f32, f32, f32, f32);
 extern int FloatToInt(f32);
@@ -36,7 +36,7 @@ void barlow_enemy_update_movement_pal(D428Object *moby) {
     D428Data *vars = moby->vars;
     f32 heading, floor;
     if (moby->state == 4) {
-        heading = mat_fast_helper_a(vars->target[0] - moby->position[0],
+        heading = fast_arc_tan(vars->target[0] - moby->position[0],
                                vars->target[1] - moby->position[1]);
         heading = FastAddRotations(heading, vars->heading);
         MobySpringTurn(moby, &vars->turn, heading, 0.05f, 0.3f, 0.12566373f);
@@ -46,7 +46,7 @@ void barlow_enemy_update_movement_pal(D428Object *moby) {
         if (vars->channel != -1)
             path_push_point_away(vars->channel, moby->position, moby->position, g_barlow_enemy_move_time);
     } else if (moby->state == 5) {
-        heading = mat_fast_helper_a(vars->target[0] - moby->position[0],
+        heading = fast_arc_tan(vars->target[0] - moby->position[0],
                                vars->target[1] - moby->position[1]);
         heading = FastAddRotations(heading, vars->heading);
         MobySpringTurn(moby, &vars->turn, heading, 0.05f, 0.3f, 0.12566373f);

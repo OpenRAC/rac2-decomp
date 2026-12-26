@@ -3,7 +3,7 @@ extern unsigned char g_map_unlocked_flags[] __attribute__((sda));
 extern char D_00188660[], g_scene_music_state[], D_00152C00[], D_001393E0[], D_001B9040[], D_001BAF80[], D_001BADC0[], D_001AC1E0[], D_001C5540[], D_00240450[], D_001B8840_raw[] __asm__("D_001B8840");
 extern int g_equipment_pieces[];
 extern int g_transition_pending_sound __attribute__((sda)), g_transition_flag __attribute__((sda));
-extern void mem_clear(void *, int, int), FlushCache(int);
+extern void FastMemSet(void *, int, int), FlushCache(int);
 extern s16 snd_pump_music_and_disc_read(int);
 extern void *func_001336D0(void (*)(s32));
 extern int snd_Pump(void), snd_CheckLoadInProgress(int), sceGsSyncV(int), UpdatePlaybackScene(void), ServiceLevelArchiveLoad(void);
@@ -40,7 +40,7 @@ typedef struct { char pad[0x54]; char *current; } TransitionScene;
 void RunLevelTransition(void)
 {
     int i,ready,done,kind,current;
-    mem_clear(g_visibility_bitmap,-1,0x80);
+    FastMemSet(g_visibility_bitmap,-1,0x80);
     g_current_game_mode[0]=6;
     ((TransitionState *)g_hero_moby_default)->phase=0;
     ((TransitionState *)g_hero_moby_default)->scene=0;

@@ -2,7 +2,7 @@
 
 extern void moby_set_state(u8 *arg0, s32 arg1, s32 arg2);
 
-extern u8 *part_find_owned_effect_slot(s32 arg0, s32 arg1, s32 arg2);
+extern u8 *moby_get_hit(s32 arg0, s32 arg1, s32 arg2);
 
 extern void anim_start_blended(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -40,7 +40,7 @@ extern void joba_enemy_clear_counters(u8 *arg0);
 
 extern u8 g_sound_l11_slot_table[];
 
-extern u8 g_hero_l11_position[];
+extern u8 g_camera_l11_position[];
 
 extern s32 g_hero_control_locked __attribute__((sda));
 
@@ -93,7 +93,7 @@ void arachnoid_update(u8 *moby_arg) {
         if (joba_enemy_is_active(moby) != 0)
             return;
         if (*(u8 *)(moby + 0x31) != 0
-            && fast_vec_dist(moby + 0x10, g_hero_l11_position) < 48.0f) {
+            && fast_vec_dist(moby + 0x10, g_camera_l11_position) < 48.0f) {
             moby_update_ground_check(moby);
             *(u8 *)(moby + 0x6F) = 0x2D;
         }
@@ -336,7 +336,7 @@ void swinging_linked_moby_update(u8 *moby_arg) {
    enemy's health. */
 s32 joba_enemy_apply_source_damage(u8 *moby_arg) {
     u8 *vars = *(u8 **)(moby_arg + 0x68);
-    u8 *source = part_find_owned_effect_slot(*(s32 *)(vars + 0x280), 0x10000, 0);
+    u8 *source = moby_get_hit(*(s32 *)(vars + 0x280), 0x10000, 0);
     if (source != 0) {
         *(f32 *)(vars + 0x20) = *(f32 *)(vars + 0x20) - *(f32 *)(source + 0x2C);
         return 1;

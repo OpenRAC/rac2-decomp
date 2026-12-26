@@ -157,7 +157,7 @@ extern void ref_00305798_02(void *out, void *a, void *b);
 
 extern void ref_00305798_03(void *owner, void *entry, void *out);
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern void gfx_draw_twin_beam_strips(void *);
 
@@ -173,7 +173,7 @@ extern char g_projectile_cleanup_table_b[];
 
 extern void moby_sort_entries_by_distance(void *);
 
-extern int math_fast_float_d(void *p);
+extern int fast_dec_word_timer(void *p);
 
 extern void gfx_draw_twin_beam_strips_2(void *p);
 
@@ -728,7 +728,7 @@ void gfx_init_effect_packet(char *packet)
 void projectile_draw_effects(void *owner)
 {
     void *vars = *(void **)((char *)owner + 0x68);
-    if (math_fast_float_d((char *)vars + 0x44) == 0)
+    if (fast_dec_word_timer((char *)vars + 0x44) == 0)
         gfx_draw_twin_beam_strips(owner);
     projectile_move_owner_entries(owner);
 }
@@ -745,7 +745,7 @@ extern unsigned long GetEffectTextureDescriptor(int);
 extern int math_random_int_range(int, int);
 extern float math_random_float_range(float, float);
 extern float math_random_angle(void);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern void euler_to_matrix(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -770,9 +770,9 @@ void gfx_draw_facing_glow(void *owner, float *position)
     color = ((u32)math_random_int_range(48,64) << 24) + 0x8183f;
     rotation[3] = 0;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
-    rotation[2] = mat_fast_helper_a(g_facing_glow_camera.position.x-position[0], g_facing_glow_camera.position.y-position[1]);
+    rotation[2] = fast_arc_tan(g_facing_glow_camera.position.x-position[0], g_facing_glow_camera.position.y-position[1]);
     distance = vec_distance_xy(position, &g_facing_glow_camera.position);
-    rotation[1] = -mat_fast_helper_a(distance, g_facing_glow_camera.position.z-position[2]);
+    rotation[1] = -fast_arc_tan(distance, g_facing_glow_camera.position.z-position[2]);
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix,rotation);
     FastVecSub(offset,&g_facing_glow_camera.position,position);
@@ -826,9 +826,9 @@ void gfx_draw_facing_glow_small(void *owner, float *position)
     color = ((u32)math_random_int_range(48,64) << 24) + 0x80;
     rotation[3] = 0;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
-    rotation[2] = mat_fast_helper_a(g_small_glow_camera.position.x-position[0], g_small_glow_camera.position.y-position[1]);
+    rotation[2] = fast_arc_tan(g_small_glow_camera.position.x-position[0], g_small_glow_camera.position.y-position[1]);
     distance = vec_distance_xy(position, &g_small_glow_camera.position);
-    rotation[1] = -mat_fast_helper_a(distance, g_small_glow_camera.position.z-position[2]);
+    rotation[1] = -fast_arc_tan(distance, g_small_glow_camera.position.z-position[2]);
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix,rotation);
     FastVecSub(offset,&g_small_glow_camera.position,position);
@@ -947,7 +947,7 @@ void projectile_cleanup_table_2(void) {
 }
 
 /* Draws the thrown object trail effects unless the object is hidden. */
-void projectile_draw_effects_2(void *owner) { void *vars = *(void **)((char *)owner + 0x68); if (math_fast_float_d((char *)vars + 0x44) != 0) return; gfx_draw_twin_beam_strips_2(owner); }
+void projectile_draw_effects_2(void *owner) { void *vars = *(void **)((char *)owner + 0x68); if (fast_dec_word_timer((char *)vars + 0x44) != 0) return; gfx_draw_twin_beam_strips_2(owner); }
 
 /* Fills an effect packet with default corner positions, colours and drawing settings. */
 void gfx_init_effect_packet_2(char *packet)
@@ -998,9 +998,9 @@ void gfx_draw_facing_glow_2(void *owner, float *position)
     color = ((u32)math_random_int_range(48,64) << 24) + 0x8183f;
     rotation[3] = 0;
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
-    rotation[2] = mat_fast_helper_a(g_facing_glow_2_camera.position.x-position[0], g_facing_glow_2_camera.position.y-position[1]);
+    rotation[2] = fast_arc_tan(g_facing_glow_2_camera.position.x-position[0], g_facing_glow_2_camera.position.y-position[1]);
     distance = vec_distance_xy(position, &g_facing_glow_2_camera.position);
-    rotation[1] = -mat_fast_helper_a(distance, g_facing_glow_2_camera.position.z-position[2]);
+    rotation[1] = -fast_arc_tan(distance, g_facing_glow_2_camera.position.z-position[2]);
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix,rotation);
     FastVecSub(offset,&g_facing_glow_2_camera.position,position);

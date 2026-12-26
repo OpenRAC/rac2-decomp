@@ -30,11 +30,11 @@ extern u8 *g_moby_pointer_table[];
 extern u64 GetEffectTextureDescriptor(int);
 extern float IntToFloat(int);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void gfx_world_to_screen_unit(void *, float *, float *);
 extern void draw_world_quad(void *, int, int);
 extern void FastVecSub(void *, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 
 /* Draws the tiled door overlay and the collected doors' layered quads.
@@ -68,7 +68,7 @@ void DrawLayeredDoorQuads(u8 *moby)
             g_effect_quad_packets_c[0].color[3] = *(u32 *)(vars + 0x20);
         wave = IntToFloat(g_frame_l08_counter) * g_flare_time_scale;
         wave = math_wrap_angle_to_pi(wave);
-        wave = math_fast_sin_or_cos_b(wave);
+        wave = FastSin(wave);
         y = *(float *)(moby + 0x14) - radius + wave * g_flare_y_scale;
         g_effect_quad_packets_c[0].p[0][1] = y;
         g_effect_quad_packets_c[0].p[1][1] = y;
@@ -197,7 +197,7 @@ void DrawLayeredDoorQuads(u8 *moby)
             g_effect_quad_packets_b[0].color[3] = *(u32 *)(vars + 0x1C);
         for (j = 0; j < 4; j++) {
             FastVecSub(from_hero, g_effect_quad_packets_b[0].p[j], g_hero_position_vec);
-            vec_fast_normalize(view_dir, from_hero, g_normalize_length_vec);
+            reflect_vector(view_dir, from_hero, g_normalize_length_vec);
             vec_scale_to_length(view_dir, view_dir, 1.0f);
             g_effect_quad_packets_b[0].uv[j * 2] = view_dir[0];
             g_effect_quad_packets_b[0].uv[j * 2 + 1] = view_dir[1];

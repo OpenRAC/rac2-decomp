@@ -18,9 +18,9 @@ extern void moby_transform_joint_point(void *,int,void *);
 extern void moby_transform_joint_to_world(void *,int,void *);
 extern char *SelectBestTargetInCone(void *,void *,float,float,void *,int,int,int,float,float,float,int,void *);
 extern char *moby_get_private_value_0(void *),*slot_get_by_index(int);
-extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float),mat_fast_helper_c(void *,void *),matrix_mul_vec3(void *,void *,void *),vec_clear_128(void *),FastVecCross(void *,void *,void *),mat_get_euler_angles(void *,void *),vec_build_spherical_offset(void *,float,float,float),mat_build_rotation_toward_vector(void *,void *,void *,int,float),mat_transform_via_copy(void *,void *);
+extern void FastVecScale(void *,void *,float),FastVecAdd(void *,void *,void *),FastVecSub(void *,void *,void *),vec_scale_to_length(void *,void *,float),invert_rotation_matrix(void *,void *),matrix_mul_vec3(void *,void *,void *),vec_clear_128(void *),FastVecCross(void *,void *,void *),mat_get_euler_angles(void *,void *),vec_build_spherical_offset(void *,float,float,float),mat_build_rotation_toward_vector(void *,void *,void *,int,float),mat_transform_via_copy(void *,void *);
 extern int func_001163B0(void),PlayMobySound(int,int,void *),coll_trace_projectile_to_impact(void *,void *,void *,void *,void *,int,int,float);
-extern float math_random_signed_float_range(float,float),FastAddRotations(float,float),math_random_float_range(float,float),math_fast_sin_or_cos_a(float),math_square(float);
+extern float math_random_signed_float_range(float,float),FastAddRotations(float,float),math_random_float_range(float,float),FastCos(float),math_square(float);
 extern void SpawnRandomParticlePairs(void *,void *),part_spawn_flash_puffs(void *,void *,float),snd_stop_voice(int),part_spawn_spark_burst_2(void *,void *);
 extern void *moby_spawn_directed(void *,void *,void *), *projectile_create(void *,void *,void *,void *);
 extern void CalculateAimedLaunchVelocity_us2(void *,void *,void *,float,float,float,float,void *);
@@ -50,7 +50,7 @@ void vehicle_update_gun_aiming_us2(char *moby)
             }
             FastVecSub(vars+0x20,&pts[0],&pts[1]);
             vec_scale_to_length(vars+0x20,vars+0x20,1.0f);
-            mat_fast_helper_c(matrix,moby+0xC0);
+            invert_rotation_matrix(matrix,moby+0xC0);
             matrix_mul_vec3(vars+0x20,vars+0x20,matrix);
         } else if (g_pad_state.buttons.flags[0]&0x80) {
             vec_clear_128(vars+0x20); F598(vars,0x20)=1.0f;
@@ -86,8 +86,8 @@ void vehicle_update_gun_aiming_us2(char *moby)
     F598(effect,0x20)=1.0f; F598(effect,0x24)=1.0f; F598(effect,0x28)=1.0f; I598(effect,0x2C)=0;
     F598(effect,0x3C)=1.0f;
     if (g_pad_state.buttons.flags[0]&0x80) {
-        fade_a=1.0f-math_square((math_fast_sin_or_cos_a(g_vehicle_gun_aim_phase_a)+1.0f)*0.5f)*0.5f;
-        fade_b=1.0f-math_square((math_fast_sin_or_cos_a(g_vehicle_gun_aim_phase_b)+1.0f)*0.5f)*0.5f;
+        fade_a=1.0f-math_square((FastCos(g_vehicle_gun_aim_phase_a)+1.0f)*0.5f)*0.5f;
+        fade_b=1.0f-math_square((FastCos(g_vehicle_gun_aim_phase_b)+1.0f)*0.5f)*0.5f;
         effect=slot_get_by_index(I598(vars,0x70));
         other_vars=slot_get_by_index(I598(vars,0x74));
         old_phase_a=g_vehicle_gun_aim_phase_a; old_phase_b=g_vehicle_gun_aim_phase_b;
@@ -131,7 +131,7 @@ void vehicle_update_gun_aiming_us2(char *moby)
         slot=g_sound_state+g_vehicle_gun_sound_voice*0x70;
         if (I598(slot,0x88)!=(int)moby || !B598(slot,0x74)) g_vehicle_gun_sound_voice=PlayMobySound(4,4,moby);
         vec_scale_to_length(vars+0x20,vars,1.0f);
-        mat_fast_helper_c(&work[3],moby+0xC0);
+        invert_rotation_matrix(&work[3],moby+0xC0);
         matrix_mul_vec3(vars+0x20,vars+0x20,&work[3]);
     }
 

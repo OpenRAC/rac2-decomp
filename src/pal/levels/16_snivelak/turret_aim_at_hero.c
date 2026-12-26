@@ -3,7 +3,7 @@
 /* func_PAL_L16_00411E88, the PAL copy of func_L16_0040CF98: the same C, where the lead doubling
    becomes 2 * 5/6 and the turn rates take a 6/5 squared correction at 50 Hz. */
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern s32 FastDecTimer(void *);
 extern void moby_transform_joint_to_world(void *, s32, void *);
 extern float fast_vec_dist(void *, void *);
@@ -11,7 +11,7 @@ extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern float FastAddRotations(float, float);
 extern void moby_update_eased_node(void *, void *, s32, float, float);
@@ -30,7 +30,7 @@ void turret_l16_aim_at_hero_pal(u8 *moby)
     float scale;
     float rate;
     state = *(u8 **)(moby + 0x68);
-    math_fast_float_d(state + 0x238);
+    fast_dec_word_timer(state + 0x238);
     FastDecTimer(state + 0x23C);
     if (*(u16 *)(moby + 0x96) < 0xFFFF) ++*(u16 *)(moby + 0x96);
     moby_transform_joint_to_world(moby, 0, joint_pos);
@@ -41,10 +41,10 @@ void turret_l16_aim_at_hero_pal(u8 *moby)
         target[2] = 0.0f;
         FastVecAdd(target, target, origin);
         FastVecSub(joint_pos, target, joint_pos);
-        *(float *)(state + 0x2B8) = fast_subtract_rotations(mat_fast_helper_a(joint_pos[0], joint_pos[1]), *(float *)(moby + 0xF8));
+        *(float *)(state + 0x2B8) = fast_subtract_rotations(fast_arc_tan(joint_pos[0], joint_pos[1]), *(float *)(moby + 0xF8));
         moby_transform_joint_to_world(moby, 1, joint_pos);
         FastVecSub(joint_pos, target, joint_pos);
-        value = fast_subtract_rotations(-mat_fast_helper_a(vec_length_xy(joint_pos), joint_pos[2]), *(float *)(moby + 0xF4));
+        value = fast_subtract_rotations(-fast_arc_tan(vec_length_xy(joint_pos), joint_pos[2]), *(float *)(moby + 0xF4));
         if (value > 0.523598849773407f) value = 0.523598849773407f;
         else if (value < -0.523598849773407f) value = -0.523598849773407f;
         *(float *)(state + 0x334) = value;

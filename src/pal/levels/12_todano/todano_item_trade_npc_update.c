@@ -6,7 +6,7 @@
 extern void moby_update_eased_node(void *,void *,int,float,float);
 extern void FastVecSub(void *,void *,void *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float fast_subtract_rotations(float,float);
 extern float math_random_float_range(float,float);
 extern int math_random_int_below(int);
@@ -48,12 +48,12 @@ extern char *GetLocalizedString(int);
 extern int level_l00_call_module_handler_with_arg_9_pal(void *,int);
 extern void text_print_localized_formatted(int,int);
 extern int game_is_either_mode_two(void);
-extern void moby_mark_spawned(u8 *);
+extern void DeleteMoby(u8 *);
 extern void moby_set_byte_on_group(int,int);
 extern void help_unlock_entry(int);
 extern void value_set_entry_by_index_pal(int,int);
 extern int MemcardSave(int,int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FloatToInt(float);
 extern float vec_distance_xy(void *,void *);
 extern float FastDiffRots(float,float);
@@ -94,7 +94,7 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
             }
             moby_reset_vars_defaults(moby);
         } else {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;
@@ -167,7 +167,7 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
             g_glow_resize_flags[1] = 0;
             moby[0x31] = 1;
             *(u16 *)(moby+0x34) &= ~1;
-            moby_mark_spawned(vars->partner);
+            DeleteMoby(vars->partner);
             vars->partner = 0;
             if (moby[0x21] != 0xFF) moby_set_byte_on_group(moby[0x21],1);
             if (!g_item_owned_flags[7]) {
@@ -176,14 +176,14 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
                 help_unlock_entry(7);
                 value_set_entry_by_index_pal(0x1245,-1);
                 MemcardSave(0,-1);
-                moby_mark_spawned(moby);
+                DeleteMoby(moby);
                 return;
             }
         }
         break;
     }
     if (moby[0x20] != 0) {
-        if (moby[0x43] < 2 && math_fast_float_d(&vars->timer11C)) {
+        if (moby[0x43] < 2 && fast_dec_word_timer(&vars->timer11C)) {
             vars->timer11C = FloatToInt(((math_random_float_range(1200.0f,2400.0f)) * 5.0f + 2.0f) * 0.16666667f);
             if (moby[0x43] != 2) anim_start_blended_pal(moby,2,0,8);
         }
@@ -196,14 +196,14 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
     if (moby[0x43] == 0 || moby[0x43] == 2) {
         active = 1;
         if (vec_distance_xy(moby+0x10,g_hero_state.pos) < 8.0f &&
-            FastDiffRots(*(float *)(moby+0xF8),mat_fast_helper_a(g_hero_state.target[0]-*(float *)(moby+0x10),g_hero_state.target[1]-*(float *)(moby+0x14))) < 1.5707964897155762f) {
+            FastDiffRots(*(float *)(moby+0xF8),fast_arc_tan(g_hero_state.target[0]-*(float *)(moby+0x10),g_hero_state.target[1]-*(float *)(moby+0x14))) < 1.5707964897155762f) {
                 if (FastVecLength(g_hero_state.velocity) > 0.01f) vars->timer114 = 100;
-                else math_fast_float_d(&vars->timer114);
+                else fast_dec_word_timer(&vars->timer114);
         } else if (vars->timer114) {
             vars->timer114 = 0;
             qcopy(vars->direction,g_hero_state.target);
         }
-        if (math_fast_float_d(&vars->timer118)) {
+        if (fast_dec_word_timer(&vars->timer118)) {
             float random_turn;
             vars->timer118 = FloatToInt(((math_random_float_range(180.0f,300.0f)) * 5.0f + 2.0f) * 0.16666667f);
             random_turn = FastAddRotations(*(float *)(moby+0xF8),math_random_float_range(-90.0f,90.0f)*0.01745329424738884f);
@@ -221,8 +221,8 @@ void todano_item_trade_npc_update_pal(u8 *moby) {
         qcopy(position,moby+0x10);
         position[2] += 2.0f;
         FastVecSub(delta,target,position);
-        turn = fast_subtract_rotations(mat_fast_helper_a(delta[0],delta[1]),*(float *)(moby+0xF8));
-        pitch = -mat_fast_helper_a(vec_length_xy(delta),delta[2]);
+        turn = fast_subtract_rotations(fast_arc_tan(delta[0],delta[1]),*(float *)(moby+0xF8));
+        pitch = -fast_arc_tan(vec_length_xy(delta),delta[2]);
         if (turn > 1.5707964897155762f) turn = 1.5707964897155762f;
         else if (turn < -1.5707964897155762f) turn = -1.5707964897155762f;
         if (pitch > 0.523598849773407f) pitch = 0.523598849773407f;

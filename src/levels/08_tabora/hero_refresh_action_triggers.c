@@ -11,7 +11,7 @@
 extern u8 g_hero_state[];
 extern u8 g_hero_input_enabled __attribute__((sda));
 extern s32 g_current_map_index __attribute__((sda));
-extern void mem_fast_helper_b(void *, s32);
+extern void FastMemZero16(void *, s32);
 extern float math_fabs(float);
 extern s32 hero_l08_set_move_state(s32, s32);
 
@@ -24,7 +24,7 @@ void hero_refresh_action_triggers(void)
     s16 action = *(s16 *)(hero + 0x1490);
     u8 saved_149d = hero[0x149D];
 
-    mem_fast_helper_b(hero + 0x1490, 16);
+    FastMemZero16(hero + 0x1490, 16);
     *(s16 *)(hero + 0x1490) = action;
     hero[0x149D] = saved_149d;
     hero[0x22B9] = 0;

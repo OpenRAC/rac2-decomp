@@ -1,10 +1,11 @@
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/particles/falling_drop.h"
 #include "vector_math.h"
 
 typedef int Quad __attribute__((mode(TI)));
 
-/* FallingDrop.kind */
+/* WaterDrop.kind */
 enum {
     DROP_MAKES_PUFF = 1, /* it leaves a puff where it lands */
     DROP_PUFF = 3
@@ -15,7 +16,7 @@ typedef struct {
     f32 by_kind[4];
 } GravityTable;
 
-extern int moby_forward_two_values_and_amount(int from, int to, float amount);
+extern int color_tween(int from, int to, float amount);
 extern float g_frame_time_scale __attribute__((sda));
 extern char g_camera_eye_state[];
 /* KEPT: size comes before life here; the order in part_spawn_falling_drop's definition gives other code. */
@@ -27,7 +28,7 @@ extern GravityTable g_falling_drop_gravity;
    kind leaves a puff there. */
 void part_update_falling_drop(Particle *particle)
 {
-    FallingDrop *drop = (FallingDrop *)particle->data;
+    WaterDrop *drop = (WaterDrop *)particle->data;
     float *position;
     struct {
         Quad unused_position;
@@ -52,7 +53,7 @@ void part_update_falling_drop(Particle *particle)
     }
     position = particle->position;
     amount = IntToFloat(particle->timer);
-    particle->color = moby_forward_two_values_and_amount(drop->color_end, drop->color_start,
+    particle->color = color_tween(drop->color_end, drop->color_start,
                                                          amount / IntToFloat(drop->life));
     alpha = particle->color >> 24;
     camera_distance = fast_vec_dist(position, g_camera_eye_state);
@@ -75,9 +76,9 @@ void part_update_falling_drop(Particle *particle)
     if (particle->position[2] < drop->floor_z) {
         if (kind == DROP_MAKES_PUFF) {
             amount = math_random_float_range(0.25f, 1.0f);
-            color = moby_forward_two_values_and_amount(0x7F000000, 0x7F182030, amount);
+            color = color_tween(0x7F000000, 0x7F182030, amount);
             amount = math_random_float_range(0.5f, 1.0f);
-            color_end = moby_forward_two_values_and_amount(0, 0x5F5F5F, amount);
+            color_end = color_tween(0, 0x5F5F5F, amount);
             drop->velocity[2] = 0.0f;
             size = math_random_float_range(200000.0f, 300000.0f);
             part_spawn_falling_drop(position, drop->velocity, color, color_end, size, math_random_int_range(90, 150),

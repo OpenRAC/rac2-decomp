@@ -47,16 +47,16 @@ extern void UpdateTrailStrips(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void weapon_sync_anim_to_hero_pal(char *);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastAddRotations(float, float);
 extern float FastDiffRots(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void vec_scale_to_length(void *, void *, float);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern float FastVecLength(void *);
 extern void vec_scale_by_angle_limit(char *);
 extern int CollLine(void *, void *, int, void *, void *);
@@ -64,7 +64,7 @@ extern int GetCollHitMaterial(void);
 extern int moby_is_missing_or_class_502(char *);
 extern int PlayMobySound(int, int, void *);
 extern void part_spawn_weapon_impact_sparks_pal(char *);
-extern void part_queue_impact_effect(void *, void *, int, void *, void *, float);
+extern void moby_queue_hit(void *, void *, int, void *, void *, float);
 extern int math_is_below_plane_within_depth(float);
 extern void hero_apply_mode_transform_reversed(void *, void *, float);
 extern void make_hit_descriptor(void *, void *, int, void *, float);
@@ -75,7 +75,7 @@ extern int record_is_current_byte_one(void);
 extern int coll_process_hit(float, void *, int, void *, void *);
 extern void moby_update_transform_history_followers(void *, int);
 extern void mat_apply_offset_to_object(void *, float, float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float coll_probe_ground_height_below(void *, int, float);
 extern float ApproachValue(float *, float, float);
 extern void moby_trigger_nearby_response_pal(char *);
@@ -220,7 +220,7 @@ void wrench_update_pal(char *m)
         moby_transform_joint_to_world(m, 1, &((Hero *)g_hero_state)->b[0xB70]);
         moby_transform_joint_to_world(((Hero *)g_hero_state)->ptr[0x2290 / 4], 0, &((Hero *)g_hero_state)->b[0xB60]);
         if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x13 || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x6D || ((Hero *)g_hero_state)->i[0x2294 / 4] == 0x2A) {
-            yaw = mat_fast_helper_a(((Hero *)g_hero_state)->f[0xB70 / 4] - ((Hero *)g_hero_state)->f[0x80 / 4], ((Hero *)g_hero_state)->f[0xB74 / 4] - ((Hero *)g_hero_state)->f[0x84 / 4]);
+            yaw = fast_arc_tan(((Hero *)g_hero_state)->f[0xB70 / 4] - ((Hero *)g_hero_state)->f[0x80 / 4], ((Hero *)g_hero_state)->f[0xB74 / 4] - ((Hero *)g_hero_state)->f[0x84 / 4]);
             if (g_hero_l00_action_table[((Hero *)g_hero_state)->h[0xBFC / 2]].i4 == 1) {
                 yaw = FastAddRotations(yaw, -1.57079649f);
             } else {
@@ -232,7 +232,7 @@ void wrench_update_pal(char *m)
             vec_scale_to_length(vec[0], vec[0], FastVecLength(vec[0]) + 0.17f);
             if (((Hero *)g_hero_state)->i[0x229C / 4] != 0xF && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x6D && ((Hero *)g_hero_state)->i[0x2294 / 4] != 0x14) {
                 diff = FastDiffRots(((Hero *)g_hero_state)->f[0x98 / 4],
-                                     mat_fast_helper_a(((Hero *)g_hero_state)->f[0xB70 / 4] - ((Hero *)g_hero_state)->f[0x80 / 4],
+                                     fast_arc_tan(((Hero *)g_hero_state)->f[0xB70 / 4] - ((Hero *)g_hero_state)->f[0x80 / 4],
                                                    ((Hero *)g_hero_state)->f[0xB74 / 4] - ((Hero *)g_hero_state)->f[0x84 / 4]));
                 if (diff > 1.57079649f) {
                     ok = 0;
@@ -244,11 +244,11 @@ void wrench_update_pal(char *m)
                 && ((Hero *)g_hero_state)->i[0x1B8 / 4] >= 9) {
                 qcopy(vec[0], &((Hero *)g_hero_state)->b[0x80]);
                 vec[0][2] = vec[0][2] + 0.5f;
-                ang = mat_fast_helper_a(((Hero *)g_hero_state)->f[0xB70 / 4] - ((Hero *)g_hero_state)->f[0x80 / 4], ((Hero *)g_hero_state)->f[0xB74 / 4] - ((Hero *)g_hero_state)->f[0x84 / 4]);
+                ang = fast_arc_tan(((Hero *)g_hero_state)->f[0xB70 / 4] - ((Hero *)g_hero_state)->f[0x80 / 4], ((Hero *)g_hero_state)->f[0xB74 / 4] - ((Hero *)g_hero_state)->f[0x84 / 4]);
                 qcopy(vec[1], &((Hero *)g_hero_state)->b[0x80]);
                 vec[1][2] = vec[1][2] + 0.5f;
-                vec[2][0] = math_fast_sin_or_cos_a(ang) * 1.4f;
-                vec[2][1] = math_fast_sin_or_cos_b(ang) * 1.4f;
+                vec[2][0] = FastCos(ang) * 1.4f;
+                vec[2][1] = FastSin(ang) * 1.4f;
                 vec[2][2] = 0.0f;
                 vec_scale_by_angle_limit((char *)vec[2]);
                 FastVecAdd(vec[1], vec[1], vec[2]);
@@ -259,13 +259,13 @@ void wrench_update_pal(char *m)
                     part_spawn_weapon_impact_sparks_pal(m);
                     if (g_collision_result.moby != 0) {
                         if (((Hero *)g_hero_state)->b[0x22C3] == 0) {
-                            vec[3][0] = math_fast_sin_or_cos_a(yaw);
-                            vec[3][1] = math_fast_sin_or_cos_b(yaw);
+                            vec[3][0] = FastCos(yaw);
+                            vec[3][1] = FastSin(yaw);
                             vec[3][2] = 0.0f;
                         } else {
                             qcopy(vec[3], &((Hero *)g_hero_state)->b[0]);
                         }
-                        part_queue_impact_effect(g_collision_result.moby, m, 0x10000, g_collision_result.pos, vec[3], 1.0f);
+                        moby_queue_hit(g_collision_result.moby, m, 0x10000, g_collision_result.pos, vec[3], 1.0f);
                     }
                 }
             }
@@ -288,11 +288,11 @@ void wrench_update_pal(char *m)
                 range = cls->f74;
                 sc = 1.55f;
             }
-            vec[3][0] = math_fast_sin_or_cos_a(yaw);
-            vec[3][1] = math_fast_sin_or_cos_b(yaw);
+            vec[3][0] = FastCos(yaw);
+            vec[3][1] = FastSin(yaw);
             vec[3][2] = 0.0f;
             make_hit_descriptor(vec[0], m, 0x10000, vec[3], range);
-            vec_fast_normalize_helper(vec[0], vec[0], sc);
+            vec_set_length_xy(vec[0], vec[0], sc);
             vec[0][2] = 1.0f;
             vec[0][3] = 5627.9248f;
             ((CollQuery *)vec[0])->b19 = 1;
@@ -351,7 +351,7 @@ void wrench_update_pal(char *m)
             }
         }
         mat_apply_offset_to_object(m, 0.0f, 0.0f, 0.48869228f);
-        if (((Hero *)g_hero_state)->h[0xBFE / 2] != 0 && math_fast_float_d(pv + 0x6C) != 0) {
+        if (((Hero *)g_hero_state)->h[0xBFE / 2] != 0 && fast_dec_word_timer(pv + 0x6C) != 0) {
             ((Hero *)g_hero_state)->h[0xBFE / 2] = 0;
         }
         pos = m + 0x10;

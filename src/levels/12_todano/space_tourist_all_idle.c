@@ -222,9 +222,9 @@ extern SubtitleHistory g_subtitle_history[];
 extern u8 g_item_owned_flags[] __attribute__((sda));
 extern u32 g_frame_counter;
 extern int g_current_map_index[] __attribute__((sda));
-extern int g_game_mode NOT_SDA;
+extern int g_hero_current_state NOT_SDA;
 extern int IsPointInCuboid(void *,int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* Plays subtitle lines, each gated on its record in the subtitle history (the record index is
    the second argument of func_00288E18). */
@@ -272,14 +272,14 @@ void UpdateTodanoSubtitleTriggers(u8 *creature) {
                 }
             }
         }
-        if (g_item_owned_flags[7] && g_game_mode != 0x6F) {
+        if (g_item_owned_flags[7] && g_hero_current_state != 0x6F) {
             u32 seen_before = g_subtitle_history[127].levels & (1 << g_current_map_index[0]);
 
             if (!seen_before)
                 subtitle_request_voice_line(0xA28, 127);
         }
         if (*(int *)(vars + 0x10) >= 0)
-            math_fast_float_d(vars + 0x10);
+            fast_dec_word_timer(vars + 0x10);
         break;
     }
 }

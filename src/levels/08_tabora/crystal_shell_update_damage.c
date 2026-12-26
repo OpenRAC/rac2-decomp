@@ -8,12 +8,12 @@ extern int g_current_map_index;
 extern int g_cutscene_l08_active_flag __attribute__((sda));
 extern float g_crystal_shell_speed __attribute__((sda)), g_crystal_shell_random_low __attribute__((sda)), g_crystal_shell_random_high __attribute__((sda));
 extern float fast_vec_dist(void *,void *);
-extern void moby_update_ground_check(void *), moby_mark_spawned(void *);
+extern void moby_update_ground_check(void *), DeleteMoby(void *);
 extern int moby_is_in_selected_zone(void *),game_is_either_mode_two(void);
 extern float coll_probe_ground_height_below(void *,int,float),math_random_float_range(float,float),math_random_angle(void),IntToFloat(int);
 extern int FloatToInt(float),math_random_int_range(int,int);
 extern void moby_set_state(void *,int,int),gfx_draw_glowing_spark_rings(void *);
-extern void *part_find_owned_effect_slot(void *,int,int);
+extern void *moby_get_hit(void *,int,int);
 extern float moby_update_aim_target_strength(void *,void *);
 extern void gfx_start_color_fade(void *,void *), gfx_update_color_fade(void *,void *), anim_start_immediate(void *,int,int);
 extern void moby_transform_joint_to_world(void *,int,void *);
@@ -38,9 +38,9 @@ void crystal_shell_update_damage(char *moby) {
     }
     if(F(moby,u8,0xB0)!=255) {
         unsigned short index=F(moby,u16,0xB2);
-        if(g_moby_spawn_state_flags_b.flags[(short)index]) {moby_mark_spawned(moby);return;}
+        if(g_moby_spawn_state_flags_b.flags[(short)index]) {DeleteMoby(moby);return;}
         save_bits=F(g_moby_nibble_table,u8,((short)index>>1)+(g_current_map_index<<10));
-        if((index&1) ? ((save_bits>>4)&7) : (save_bits&7)) {moby_mark_spawned(moby);return;}
+        if((index&1) ? ((save_bits>>4)&7) : (save_bits&7)) {DeleteMoby(moby);return;}
     }
     if(!moby_is_in_selected_zone(moby+0x10)) return;
     if(g_cutscene_l08_active_flag==2) {F(moby,u8,0x31)=0;F(moby,u16,0x34)|=1;}
@@ -55,7 +55,7 @@ void crystal_shell_update_damage(char *moby) {
     if(!pvars)return;
     if(F(moby,u8,0x31))gfx_draw_glowing_spark_rings(moby);
     health=pvars+0x20;color_fade=pvars+0x50;
-    hit_record=part_find_owned_effect_slot(moby,0x230000,0);
+    hit_record=moby_get_hit(moby,0x230000,0);
     damage=moby_update_aim_target_strength(moby,hit_record);
     if(damage>0) {
         F(health,float,0)-=damage;
@@ -102,7 +102,7 @@ void crystal_shell_update_damage(char *moby) {
                 z=math_random_float_range(8,12);
                 moby_spawn_spinning_object(moby,position,velocity,random_value,z);
             }while(pieces_left>=0);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
     }
 }

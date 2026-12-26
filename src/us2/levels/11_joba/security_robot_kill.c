@@ -6,7 +6,7 @@ typedef int TI128 __attribute__((mode(TI)));
 extern void arena_add_waiting_fighter(s32 a0, int a1);
 extern void security_robot_destroy_held_item(char *self, TI128 *pos);
 extern void security_robot_deactivate(char *a0);
-extern void mem_clear(char *a0, int a1, int a2);
+extern void FastMemSet(char *a0, int a1, int a2);
 extern void AttachManipulator(char *a0, int a1, char *a2);
 extern void vec_random_direction(void *a0, float f12, float f13);
 extern void part_spawn_masked_debris(char *a0, int a1, void *a2, float f12, float f13, float f14,
@@ -35,7 +35,7 @@ void security_robot_kill_us2(char *object, int skip_fade, int reset_now)
     }
     if (*(u8 *)(state + 0x2B1) == 0) {
         rig = state + 0x2B0;
-        mem_clear(rig, 0, 0x40);
+        FastMemSet(rig, 0, 0x40);
         AttachManipulator(object, 3, rig);
         epsilon = 1.0e-4f;
         *(u8 *)(state + 0x2B2) = 1;

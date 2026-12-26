@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern void FastVecAdd(void *, void *, void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern float math_random_float_range(float, float);
@@ -16,7 +16,7 @@ extern void gorn_ships_reset_pal(void);
 extern void gorn_ship_spawn_damage_effects(void *);
 extern char *moby_spawn_large_explosion_pal(void *, int, int, int, int, int, int, int, float, int, int, int);
 extern int math_random_int_below(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 extern s32 g_ship_damage_effect_count[] __attribute__((sda));
 extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
@@ -31,7 +31,7 @@ extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern int PlayMobySound(int, int, void *);
 extern int math_random_int_below(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 
 /* Per-frame update of the Gorn enemy ship moby (class 4625): arms it, runs its route, fades it in and out, and drops it when it falls out of the level. (PAL: 50 Hz timings) */
@@ -53,7 +53,7 @@ void gorn_ship_update_pal(unsigned char *object) {
         break;
     case 2:
         gorn_ship_update_flight_pal(object, 1);
-        if (math_fast_float_d(state + 0x274)) {
+        if (fast_dec_word_timer(state + 0x274)) {
             object[0x20] = 3;
             *(int *)(state + 0x274) = 150;
         }
@@ -62,7 +62,7 @@ void gorn_ship_update_pal(unsigned char *object) {
         gorn_ship_update_flight_pal(object, 1);
         ratio = IntToFloat(*(int *)(state + 0x274)) / IntToFloat(150);
         object[0x23] = FloatToInt((1.0f - ratio) * 95.0f) + 32;
-        if (math_fast_float_d(state + 0x274)) {
+        if (fast_dec_word_timer(state + 0x274)) {
             *(int *)(object + 0x98) = *(int *)(*(char **)(object + 0x24) + 0x10);
             object[0x20] = 4;
             *(int *)(state + 0x274) = 500;
@@ -72,7 +72,7 @@ void gorn_ship_update_pal(unsigned char *object) {
         break;
     case 4:
         gorn_ship_update_flight_pal(object, 0);
-        if (math_fast_float_d(state + 0x274)) {
+        if (fast_dec_word_timer(state + 0x274)) {
             *(int *)(object + 0x98) = 0;
             object[0x20] = 5;
             *(int *)(state + 0x274) = 150;
@@ -83,7 +83,7 @@ void gorn_ship_update_pal(unsigned char *object) {
         gorn_ship_update_flight_pal(object, 1);
         ratio = IntToFloat(*(int *)(state + 0x274)) / IntToFloat(150);
         object[0x23] = FloatToInt(ratio * 95.0f) + 32;
-        if (math_fast_float_d(state + 0x274)) {
+        if (fast_dec_word_timer(state + 0x274)) {
             *(int *)(object + 0x98) = *(int *)(*(char **)(object + 0x24) + 0x10);
             object[0x20] = 2;
             *(int *)(state + 0x274) = 400;
@@ -118,10 +118,10 @@ void gorn_ship_update_pal(unsigned char *object) {
         if (*(float *)(object + 0x10) < 2.0f || *(float *)(object + 0x10) > 1021.0f ||
             *(float *)(object + 0x14) < 2.0f || *(float *)(object + 0x14) > 1021.0f ||
             *(float *)(object + 0x18) < 2.0f || *(float *)(object + 0x18) > 1021.0f) {
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
         break;
     }
-    math_fast_float_d(state + 0x450);
+    fast_dec_word_timer(state + 0x450);
 }

@@ -13,7 +13,7 @@ extern void *g_particle_drift_target __attribute__((sda));
 extern float coll_get_heightmap_height(void *position);
 extern int CollLine(void *from, void *to, int flags, int ignored_moby, int hit);
 extern int GetCollHitMaterial(void);
-extern void *part_spawn_drifting(void *position, float, void *, float, int);
+extern void *part_spawn_ripple(void *position, float, void *, float, int);
 extern void part_spawn_glow(void *position, int alpha, int unused);
 
 #define MAP_SIZE 1024.0f
@@ -53,7 +53,7 @@ void part_spawn_ground_impact_effect(float *position)
                 *(Quad *)place = g_coll_hit_position;
                 place[2] += g_ground_impact_height_offset;
                 size = math_random_float_range(0.4f, 0.6f);
-                part_spawn_drifting(place, size, g_particle_drift_target, 5250.0f, -1);
+                part_spawn_ripple(place, size, g_particle_drift_target, 5250.0f, -1);
             } else {
                 FastVecSub(&from_camera, &g_coll_hit_position, &g_camera_eye_state);
                 part_spawn_glow(&g_coll_hit_position,

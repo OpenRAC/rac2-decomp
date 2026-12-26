@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern int g_moby_l11_table __attribute__((sda));
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
@@ -26,7 +26,7 @@ extern void snd_stop_voice(int);
 extern int snd_is_voice_playing_for_owner(char *, int);
 extern char g_sound_state[];
 extern float vec_distance_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern void euler_rotation_basis(char *, char *);
 extern void vec_random_direction(float *, float, float);
@@ -50,7 +50,7 @@ void UpdateRotorGroupState_pal(char *obj)
       float ox=*(float *)(obj+0x10), oy=*(float *)(obj+0x14);
       x-=ox;
       y-=oy;
-      FastDiffRots(*(float *)(obj+0xF8),mat_fast_helper_a(x,y)); }
+      FastDiffRots(*(float *)(obj+0xF8),fast_arc_tan(x,y)); }
 
     switch (*(unsigned char *)(obj+0x95)) {
     case 0: break;
@@ -65,7 +65,7 @@ void UpdateRotorGroupState_pal(char *obj)
             chain_creature_choose_path(obj);
             path=*(char **)(state+0x324);
             qcopy(obj+0x10,path+0x10);
-            *(float *)(obj+0xF8)=mat_fast_helper_a(*(float *)(path+0x20)-*(float *)(obj+0x10),*(float *)(path+0x24)-*(float *)(obj+0x14));
+            *(float *)(obj+0xF8)=fast_arc_tan(*(float *)(path+0x20)-*(float *)(obj+0x10),*(float *)(path+0x24)-*(float *)(obj+0x14));
             euler_rotation_basis(obj+0xC0,obj+0xF0);
             LayOutVerletChain(obj);
         } else if (chain_creature_follow_path_pal(obj)==1) moby_set_state(obj,3,-1);
@@ -110,7 +110,7 @@ void UpdateRotorGroupState_pal(char *obj)
             if (*(unsigned char *)(obj+0x43)!=4) anim_start_blended_pal(obj,4,0,8);
         }
         if (*(unsigned short *)(obj+0x96)>8) {
-            FastVecSub(direction,(float *)g_hero_l11_position,(float *)(obj+0x10));
+            FastVecSub(direction,(float *)g_camera_l11_position,(float *)(obj+0x10));
             vec_scale_to_length((char *)direction,(char *)direction,0.6f);
             qcopy(pos,state+0x100);
             part_spawn_blast_burst_pal(obj,(char *)pos);

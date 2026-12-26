@@ -11,14 +11,14 @@ extern int g_spin_effect_spark_count __attribute__((sda));
 extern char *g_spin_effect_target_moby __attribute__((sda));
 extern void euler_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_negate_and_forward(void *, void *, int);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern void set_identity_rotation_rows(void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void arena_push_point_out(void *, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int snd_start_in_slot(int, int, int);
 extern int flag_set_first_pending(void *);
 extern int math_random_int_below(int);
@@ -53,7 +53,7 @@ void spinning_effect_update_alt(char *moby) {
         scratch_vector[2] = 0.018907736986875534f;
         euler_rotation_basis(scratch.early.matrix, scratch_vector);
         multiply_matrix3x3(moby + 0xc0, moby + 0xc0, scratch.early.matrix);
-        cam_compute_view_direction(moby + 0x10, pvars + 0x10, 0);
+        gravity_get_up_direction(moby + 0x10, pvars + 0x10, 0);
         vec_negate_and_forward(moby + 0xc0, pvars + 0x10, 0);
     }
     else {
@@ -95,19 +95,19 @@ void spinning_effect_update_alt(char *moby) {
         multiply_matrix3x3(scratch.early.matrix, scratch.early.scale, scratch.early.matrix);
         multiply_matrix3x3(moby + 0xc0, moby + 0xc0, scratch.early.matrix);
         if (*(u16 *)(moby + 0x96) >= 46) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         if (*(u8 *)(moby + 0x20) == 16) {
             qcopy(moby + 0x10, g_hero_state + 0x80);
-            cam_compute_view_direction(moby + 0x10, pvars + 0x10, 0);
+            gravity_get_up_direction(moby + 0x10, pvars + 0x10, 0);
             vec_negate_and_forward(moby + 0xc0, pvars + 0x10, 0);
             vec_scale_to_length(scratch.early.a, pvars + 0x10, -((float)*(u16 *)(moby + 0x96) * step) * 7.5f);
             FastVecAdd(moby + 0x10, moby + 0x10, scratch.early.a);
         }
         else {
             qcopy(moby + 0x10, g_spin_effect_target_moby + 0x10);
-            cam_compute_view_direction(moby + 0x10, pvars + 0x10, 0);
+            gravity_get_up_direction(moby + 0x10, pvars + 0x10, 0);
             vec_negate_and_forward(moby + 0xc0, pvars + 0x10, 0);
             vec_scale_to_length(scratch.early.a, pvars + 0x10, -((float)*(u16 *)(moby + 0x96) * step) * 7.5f);
             FastVecAdd(moby + 0x10, moby + 0x10, scratch.early.a);

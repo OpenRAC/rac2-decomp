@@ -12,6 +12,6 @@ typedef struct {
     s16 life; /* what the timer started with */
     s16 kind;
     f32 size; /* at the start; the update does not read it */
-} FallingDrop;
+} WaterDrop;
 
 #endif /* STRUCTS_PARTICLES_FALLING_DROP_H */

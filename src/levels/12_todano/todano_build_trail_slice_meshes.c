@@ -85,8 +85,8 @@ void todano_build_trail_slice_meshes(void)
 typedef int Quadword __attribute__((mode(TI)));
 
 extern float FastVecDot(void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void moby_set_state(void *, int, int);
@@ -126,12 +126,12 @@ void homing_follower_update(char *object) {
             FastVecSub(push, targetOffset, object + 0x10);
             *(Quadword *)targetOffset = *(Quadword *)push;
             targetOffset[2] = 0.0f;
-            sideDir[0] = math_fast_sin_or_cos_a(*(float *)(object + 0xF8) + 4.7123895f);
-            sideDir[1] = math_fast_sin_or_cos_b(*(float *)(object + 0xF8) + 4.7123895f);
+            sideDir[0] = FastCos(*(float *)(object + 0xF8) + 4.7123895f);
+            sideDir[1] = FastSin(*(float *)(object + 0xF8) + 4.7123895f);
             sideDir[2] = 0.0f;
             sideSpeed = FastVecDot(targetOffset, sideDir);
-            push[0] = math_fast_sin_or_cos_a(*(float *)(object + 0xF8)) * sideSpeed * 0.1f;
-            push[1] = math_fast_sin_or_cos_b(*(float *)(object + 0xF8)) * sideSpeed * 0.1f;
+            push[0] = FastCos(*(float *)(object + 0xF8)) * sideSpeed * 0.1f;
+            push[1] = FastSin(*(float *)(object + 0xF8)) * sideSpeed * 0.1f;
             push[2] = 0.0f;
             mat_combine_and_store(state + 0x20, push, object + 0xF0, object + 0xF0);
             *(float *)(object + 0x48) = sideSpeed * 59.999996f;

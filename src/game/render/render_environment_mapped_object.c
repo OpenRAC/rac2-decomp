@@ -14,7 +14,7 @@ extern short g_transition_mode NOT_SDA;
 extern unsigned long long GetEffectTextureDescriptor(int);
 extern void moby_transform_joint_point(void *, int, void *);
 extern float math_fabs(float);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern float IntToFloat(int);
 extern void transform_vector(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -58,7 +58,7 @@ void render_environment_mapped_object(void *object)
  if (g_current_game_mode == 6 && g_transition_mode == 2) active = 0;
  if (active || g_env_map_state == 1) {
   g_env_map_active = 1;
-  math_fast_float_d(&g_env_map_fade_timer);
+  fast_dec_word_timer(&g_env_map_fade_timer);
   fraction = IntToFloat(g_env_map_fade_timer) / IntToFloat(60);
   {
   float *world_matrix = transform;

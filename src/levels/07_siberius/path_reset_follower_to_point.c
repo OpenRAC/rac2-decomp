@@ -6,9 +6,9 @@ extern void moby_set_state(unsigned char *, int, int);
 
 extern void scale_vector(TI128 *, char *, float);
 
-extern int math_fast_helper_a(TI128 *, float);
+extern int fast_bsphere_check(TI128 *, float);
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 /* The table is indexed in 128-byte records; position starts at offset 0x30. */
 typedef struct { char bytes[128]; } EntryECE0;
@@ -37,7 +37,7 @@ void path_reset_follower_to_point(char *moby)
 
     if (*(int *)(vars + 0x98) != 0) {
         scale_vector(&scratch, moby_alias, 0.0009765625f);
-        path_index = math_fast_helper_a(&scratch, 128.0f);
+        path_index = fast_bsphere_check(&scratch, 128.0f);
         if (path_index != -1) {
             qcopy(moby + 0x10, &g_shooter_mount_table[*(int *)(vars + 0x98)].bytes[0x30]);
         }
@@ -47,7 +47,7 @@ void path_reset_follower_to_point(char *moby)
     path_point = (char *)(path_index * 128 + (int)g_shooter_mount_table);
     pos_x = *(float *)(moby + 0x10);
     pos_y = *(float *)(moby + 0x14);
-    *(float *)(vars + 0xE8) = mat_fast_helper_a(*(float *)(path_point + 0x30) - pos_x, *(float *)(path_point + 0x34) - pos_y);
+    *(float *)(vars + 0xE8) = fast_arc_tan(*(float *)(path_point + 0x30) - pos_x, *(float *)(path_point + 0x34) - pos_y);
     qcopy(vars + 0xF0, moby + 0x10);
     qcopy(vars + 0xD0, &g_shooter_mount_table[*(int *)(vars + 0x94)].bytes[0x30]);
 }

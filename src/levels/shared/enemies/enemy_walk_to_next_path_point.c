@@ -14,7 +14,7 @@ extern int func_L09_0033E8B0_2(char *object, int index, void *out, int a, int b,
 
 extern int path_get_entry_id(int index);
 
-extern float mat_fast_helper_a(float x, float y);
+extern float fast_arc_tan(float x, float y);
 
 extern float math_approach_target_with_direction_mode(void *, void *, int, float, float, float, float);
 
@@ -45,10 +45,10 @@ int enemy_walk_to_next_path_point(char *object, int index)
     if (path_get_entry_id(index) < step) {
         float *rec = (float *)(g_path_l09_table[index] + step * 16);
 
-        dist = mat_fast_helper_a(rec[4] - *(float *)(object + 0x10),
+        dist = fast_arc_tan(rec[4] - *(float *)(object + 0x10),
                              rec[5] - *(float *)(object + 0x14));
     } else {
-        dist = mat_fast_helper_a(*(float *)(frame + 0x1F0) - *(float *)(object + 0x10),
+        dist = fast_arc_tan(*(float *)(frame + 0x1F0) - *(float *)(object + 0x10),
                              *(float *)(frame + 0x1F4) - *(float *)(object + 0x14));
     }
     math_approach_target_with_direction_mode(object + 0xF8, frame + 0x1B4, 0, dist, *(float *)(frame + 0x114), *(float *)(frame + 0x118),

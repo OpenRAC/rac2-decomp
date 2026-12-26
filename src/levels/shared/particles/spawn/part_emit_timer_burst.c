@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* What this file reads of the moby's own data. */
@@ -10,10 +11,10 @@ typedef struct {
 } TimerBurstVars;
 
 extern f32 g_train_l18_value_mid[] __attribute__((sda)); /* how long the timer runs */
-extern f32 g_burst_intensity_start __attribute__((sda)); /* the size at the start */
-extern f32 g_burst_intensity_end[] NOT_SDA; /* the size at the end */
-extern s32 g_burst_particle_scale __attribute__((sda)); /* the highest alpha */
-extern f32 g_burst_quad_size __attribute__((sda)); /* the inset */
+extern f32 g_burst_size_start __attribute__((sda)); /* the size at the start */
+extern f32 g_burst_size_end[] NOT_SDA; /* the size at the end */
+extern s32 g_burst_max_alpha __attribute__((sda)); /* the highest alpha */
+extern f32 g_burst_quad_inset __attribute__((sda)); /* the inset */
 
 extern void gfx_set_gs_register_constant(void);
 extern f32 math_lerp_float(f32 from, f32 to, f32 amount);
@@ -35,11 +36,11 @@ void part_emit_timer_burst(Moby *moby)
     } else if (fraction < 0.0f) {
         fraction = 0.0f;
     }
-    size = math_lerp_float(g_burst_intensity_start, g_burst_intensity_end[0], fraction);
+    size = math_lerp_float(g_burst_size_start, g_burst_size_end[0], fraction);
     if (fraction < 0.1f) {
-        alpha = FloatToInt((f32)g_burst_particle_scale * fraction * 10.0f);
+        alpha = FloatToInt((f32)g_burst_max_alpha * fraction * 10.0f);
     } else {
-        alpha = FloatToInt((f32)g_burst_particle_scale * (1.0f - fraction));
+        alpha = FloatToInt((f32)g_burst_max_alpha * (1.0f - fraction));
     }
-    gfx_draw_billboard_quad_with_uv(vars->position, alpha, 0, size, g_burst_quad_size, 0.08f);
+    gfx_draw_billboard_quad_with_uv(vars->position, alpha, 0, size, g_burst_quad_inset, 0.08f);
 }

@@ -5,7 +5,7 @@
 
 typedef struct L08Thing L08Thing;
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void anim_start_blended(void *, int, int, int);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern float math_random_float_range(float, float);
@@ -30,8 +30,8 @@ extern void STUB_printf(const char *, ...);
 extern int MemcardSave(int, int);
 extern int snd_play_from_class_bank(int, int, void *, int);
 extern void module_call_table_handler(int);
-extern int FastDecTimer(void *), math_fast_float_d(void *), FloatToInt(float);
-extern float mat_fast_helper_a(float, float), FastDiffRots(float, float);
+extern int FastDecTimer(void *), fast_dec_word_timer(void *), FloatToInt(float);
+extern float fast_arc_tan(float, float), FastDiffRots(float, float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float), vec_length_xy(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void moby_update_eased_node(void *, void *, int, float, float);
@@ -106,7 +106,7 @@ void item_trader_npc_update_pal(u8 *moby)
         if (!g_game_flag_table[0x1C])
             moby_disable_object_list_flags();
         else if (I(data, 0x124) != -1) {
-            moby_mark_spawned(&g_moby_array[I(data, 0x124)]);
+            DeleteMoby(&g_moby_array[I(data, 0x124)]);
             I(data, 0x124) = -1;
         }
         level_get_saved_count();
@@ -186,7 +186,7 @@ void item_trader_npc_update_pal(u8 *moby)
             H(moby, 0x34) |= 1;
         }
         if (I(data, 0x124) != -1 && g_cutscene_l08_active_flag[0] == 2) {
-            moby_mark_spawned(&g_moby_array[I(data, 0x124)]);
+            DeleteMoby(&g_moby_array[I(data, 0x124)]);
             I(data, 0x124) = -1;
         }
         g_mystic_flag_table[1] = 1;
@@ -200,7 +200,7 @@ void item_trader_npc_update_pal(u8 *moby)
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
             if (I(data, 0x124) != -1) {
-                moby_mark_spawned(&g_moby_array[I(data, 0x124)]);
+                DeleteMoby(&g_moby_array[I(data, 0x124)]);
                 I(data, 0x124) = -1;
             }
             if (I(data, 0x120) != -1)
@@ -269,17 +269,17 @@ void item_trader_npc_update_pal(u8 *moby)
     if (moby[0x43] == 1) {
         active = 1;
         if (vec_distance_xy((char *)moby + 0x10, g_hero_state.x80) < 8 &&
-            FastDiffRots(F(moby, 0xF8), mat_fast_helper_a(g_hero_state.pos[0] - F(moby, 0x10),
+            FastDiffRots(F(moby, 0xF8), fast_arc_tan(g_hero_state.pos[0] - F(moby, 0x10),
                                                        g_hero_state.pos[1] - F(moby, 0x14))) < 1.57079649f) {
             if (FastVecLength(g_hero_state.x110) > 0.01f)
                 I(data, 0x114) = 100;
             else
-                math_fast_float_d(data + 0x114);
+                fast_dec_word_timer(data + 0x114);
         } else if (I(data, 0x114)) {
             I(data, 0x114) = 0;
             qcopy(data + 0x100, g_hero_state.pos);
         }
-        if (math_fast_float_d(data + 0x118)) {
+        if (fast_dec_word_timer(data + 0x118)) {
             I(data, 0x118) = FloatToInt((math_random_float_range(180, 300) * 5 + 2) * 0.16666667f);
             angle = FastAddRotations(F(moby, 0xF8), math_random_float_range(-90, 90) * 0.0174532942f);
             pitch = math_random_float_range(0, 30) * 0.0174532942f;
@@ -297,8 +297,8 @@ void item_trader_npc_update_pal(u8 *moby)
         qcopy(pos, moby + 0x10);
         pos[2] += 2;
         FastVecSub(delta, dest, pos);
-        yaw = fast_subtract_rotations(mat_fast_helper_a(delta[0], delta[1]), F(moby, 0xF8));
-        pitch = -mat_fast_helper_a(vec_length_xy(delta), delta[2]);
+        yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), F(moby, 0xF8));
+        pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
         if (yaw > 1.57079649f)
             yaw = 1.57079649f;
         else if (yaw < -1.57079649f)

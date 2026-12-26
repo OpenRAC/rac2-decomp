@@ -3,7 +3,7 @@
 typedef int Quad __attribute__((mode(TI)));
 typedef struct { Quad v[3]; } __attribute__((aligned(16))) Axes4045E0;
 
-extern char g_tether_zero_vec[];
+extern char g_camera_l04_position[];
 extern Quad g_collision_quad;
 /* const: retail loads the three rows past the flag stores before them. */
 extern const Axes4045E0 g_hoverbike_axes;
@@ -23,7 +23,7 @@ extern s32 FindNearestRoutePointIndex(void *, void *, s32);
 extern float IntToFloat(int);
 extern void anim_sample_key_track(float, float, void *, void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float FastVecDot(void *, void *);
 extern void FindNearestRoutePoint(u8 *, u8 *, void *, void *, void *, void *);
 
@@ -56,7 +56,7 @@ void enemy_hoverbike_update(u8 *bike)
     *(f32 *)(bike + 0x2C) = *(f32 *)(*(u8 **)(bike + 0x24) + 0x24) * 0.25f;
     bike[0x30] = 0xFF;
     *(s16 *)(bike + 0x32) = 0x7F;
-    if (bike[0x31] != 0 && fast_vec_dist(bike + 0x10, g_tether_zero_vec) < 9.0f) {
+    if (bike[0x31] != 0 && fast_vec_dist(bike + 0x10, g_camera_l04_position) < 9.0f) {
         moby_update_ground_check(bike);
         bike[0x6F] = 8;
     }
@@ -121,7 +121,7 @@ void enemy_hoverbike_update(u8 *bike)
             pos = bike + 0x10;
             leader_vars = *(u8 **)(leader + 0x68);
             FastVecSub(u.d, pos, leader + 0x10);
-            if (math_fast_helper_a(pos, 60.0f) == -1 && FastVecDot(u.d, u.d) > 25.0f) {
+            if (fast_bsphere_check(pos, 60.0f) == -1 && FastVecDot(u.d, u.d) > 25.0f) {
                 *(s32 *)(bike + 0x98) = *(s32 *)(*(u8 **)(bike + 0x24) + 0x10);
                 *(u16 *)(bike + 0x34) = (*(u16 *)(bike + 0x34) & 0xFFBE) | 0x1400;
                 if (*(u8 **)(vars + 0x8C) != 0)

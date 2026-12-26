@@ -1,9 +1,9 @@
 #include "common.h"
 extern float FastVecDot(char *, char *);
 extern float FastVecLength(char *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_angle_helper(float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float FastArcSin(float);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecSub(char *, char *, char *);
 extern char *FindIntersectingGridPrimitive(char *, float);
@@ -62,8 +62,8 @@ int cam_check_trigger_hit(char *trigger_obj, char *other_obj)
             if (*(short *)(owner + 0x86) == 0) *(char *)(trigger_obj + 0x7C) = 5;
             return 1;
         }
-        scratch[0] = math_fast_sin_or_cos_a(D_00189E20_6C78.angle);
-        scratch[1] = math_fast_sin_or_cos_b(D_00189E20_6C78.angle);
+        scratch[0] = FastCos(D_00189E20_6C78.angle);
+        scratch[1] = FastSin(D_00189E20_6C78.angle);
         scratch[2] = 0;
         cam_set_strength_and_steer((char *)scratch, 0.06981317698955536f, scratch[2]);
         goto timer;
@@ -91,15 +91,15 @@ clear:
         length_product *= FastVecLength(dir_a);
     }
     if (length_product != 0.0f) {
-        do { dot_value = math_fast_angle_helper(FastVecDot(dir_b, dir_a) / length_product); } while (0);
+        do { dot_value = FastArcSin(FastVecDot(dir_b, dir_a) / length_product); } while (0);
         if (1.3962636f <= 1.5707964f - dot_value) { cam_reset_default(); return 0; }
     }
     transition->timer = 30;
 timer:
     if (transition->timer) {
         FastDecTimer((char *)&transition->timer);
-        scratch[0] = math_fast_sin_or_cos_a(D_00189E20_6C78.angle);
-        scratch[1] = math_fast_sin_or_cos_b(D_00189E20_6C78.angle);
+        scratch[0] = FastCos(D_00189E20_6C78.angle);
+        scratch[1] = FastSin(D_00189E20_6C78.angle);
         scratch[2] = 0;
         cam_set_strength_and_steer((char *)scratch, 0.13962635397911072f, scratch[2]);
     }

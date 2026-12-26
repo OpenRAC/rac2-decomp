@@ -1,7 +1,7 @@
 #include "common.h"
 
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void anim_start_blended(void *, int, int, int);
 extern void vec_build_spherical_offset(void *, float, float, float);
 extern void moby_transform_joint_to_world(void *, int, void *);
@@ -86,8 +86,8 @@ extern void STUB_printf(const char *, ...);
 extern int MemcardSave(int, int);
 extern int snd_play_from_class_bank(int, int, void *, int);
 extern void module_call_table_handler(int);
-extern int FastDecTimer(void *), math_fast_float_d(void *), FloatToInt(float);
-extern float mat_fast_helper_a(float, float), FastDiffRots(float, float);
+extern int FastDecTimer(void *), fast_dec_word_timer(void *), FloatToInt(float);
+extern float fast_arc_tan(float, float), FastDiffRots(float, float);
 extern float FastAddRotations(float, float), fast_subtract_rotations(float, float), vec_length_xy(void *);
 extern void FastVecSub(void *, void *, void *);
 extern void moby_update_eased_node(void *, void *, int, float, float);
@@ -177,7 +177,7 @@ void hit_effect_update(u8 *moby)
     u8 *target = *(u8 **)*(u32 *)(moby + 0x68);
     int sparks_left;
     if (!target || target[0x20] == 0xFE || target[0x20] == 0xFD) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if ((moby[0x60] & 2) && moby[0x43])
@@ -355,7 +355,7 @@ void UpdateItemTraderNpc(u8 *mystic)
         if (!g_game_flag_table[0x1C])
             moby_disable_object_list_flags();
         else if (I(vars, 0x124) != -1) {
-            moby_mark_spawned(&g_moby_array[I(vars, 0x124)]);
+            DeleteMoby(&g_moby_array[I(vars, 0x124)]);
             I(vars, 0x124) = -1;
         }
         level_get_saved_count();
@@ -435,7 +435,7 @@ void UpdateItemTraderNpc(u8 *mystic)
             H(mystic, 0x34) |= 1;
         }
         if (I(vars, 0x124) != -1 && g_cutscene_l08_active_flag[0] == 2) {
-            moby_mark_spawned(&g_moby_array[I(vars, 0x124)]);
+            DeleteMoby(&g_moby_array[I(vars, 0x124)]);
             I(vars, 0x124) = -1;
         }
         g_mystic_flag_table[1] = 1;
@@ -449,7 +449,7 @@ void UpdateItemTraderNpc(u8 *mystic)
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
             if (I(vars, 0x124) != -1) {
-                moby_mark_spawned(&g_moby_array[I(vars, 0x124)]);
+                DeleteMoby(&g_moby_array[I(vars, 0x124)]);
                 I(vars, 0x124) = -1;
             }
             if (I(vars, 0x120) != -1)
@@ -517,17 +517,17 @@ void UpdateItemTraderNpc(u8 *mystic)
     if (mystic[0x43] == 1) {
         watching_hero = 1;
         if (vec_distance_xy((char *)mystic + 0x10, g_hero_state.x80) < 8 &&
-            FastDiffRots(F(mystic, 0xF8), mat_fast_helper_a(g_hero_state.pos[0] - F(mystic, 0x10),
+            FastDiffRots(F(mystic, 0xF8), fast_arc_tan(g_hero_state.pos[0] - F(mystic, 0x10),
                                                        g_hero_state.pos[1] - F(mystic, 0x14))) < 1.57079649f) {
             if (FastVecLength(g_hero_state.x110) > 0.01f)
                 I(vars, 0x114) = 120;
             else
-                math_fast_float_d(vars + 0x114);
+                fast_dec_word_timer(vars + 0x114);
         } else if (I(vars, 0x114)) {
             I(vars, 0x114) = 0;
             qcopy(vars + 0x100, g_hero_state.pos);
         }
-        if (math_fast_float_d(vars + 0x118)) {
+        if (fast_dec_word_timer(vars + 0x118)) {
             I(vars, 0x118) = FloatToInt(math_random_float_range(180, 300));
             angle = FastAddRotations(F(mystic, 0xF8), math_random_float_range(-90, 90) * 0.0174532942f);
             pitch = math_random_float_range(0, 30) * 0.0174532942f;
@@ -544,8 +544,8 @@ void UpdateItemTraderNpc(u8 *mystic)
         qcopy(head_pos, mystic + 0x10);
         head_pos[2] += 2;
         FastVecSub(to_target, look_target, head_pos);
-        yaw = fast_subtract_rotations(mat_fast_helper_a(to_target[0], to_target[1]), F(mystic, 0xF8));
-        pitch = -mat_fast_helper_a(vec_length_xy(to_target), to_target[2]);
+        yaw = fast_subtract_rotations(fast_arc_tan(to_target[0], to_target[1]), F(mystic, 0xF8));
+        pitch = -fast_arc_tan(vec_length_xy(to_target), to_target[2]);
         if (yaw > 1.57079649f)
             yaw = 1.57079649f;
         else if (yaw < -1.57079649f)

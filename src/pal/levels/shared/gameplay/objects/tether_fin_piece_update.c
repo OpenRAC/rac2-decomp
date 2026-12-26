@@ -2,7 +2,7 @@
 #include "names.h"
 
 extern int g_tether_fin_counter;
-extern void moby_mark_spawned(char *object);
+extern void DeleteMoby(char *object);
 extern void offset_moby_class_point_pairs(char *object, int mode, int delta);
 extern float math_random_float_range(float low, float high);
 extern float math_wrap_angle_to_pi(float angle);
@@ -17,7 +17,7 @@ void tether_fin_piece_update_pal(char *object)
     unsigned char tag = *(unsigned char *)(other + 0x20);
 
     if (tag == 0 || (tag & 0xF0) == 0xF0) {
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     if (other != 0) {

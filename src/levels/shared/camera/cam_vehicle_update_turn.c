@@ -11,7 +11,7 @@ extern float FastVecDot(void *,void *);
 extern float FastVecLength(void *);
 extern void FastVecCross(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float FastAddRotations(float,float);
 extern float fast_subtract_rotations(float,float);
 #define F(p,n) (*(float *)((char *)(p)+(n)))
@@ -47,7 +47,7 @@ void cam_vehicle_update_turn(char *obj,float forward,float turn)
     length=FastVecLength(movement);
     FastVecCross(axis,camera+32,movement);
     vec_scale_to_length(axis,axis,1.0f);
-    angle=mat_fast_helper_a(length,dot);
+    angle=fast_arc_tan(length,dot);
     if(math_fabs(angle)<math_fabs(amount) && factor==g_cam_vehicle_turn_factor_straight)
         F(state,8)=angle/g_cam_vehicle_turn_divisor;
     if(angle<amount) {

@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern void *moby_get_vars_word_18(char *a0);
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 extern float FastAddRotations(float a, float b);
 extern int FastDecTimer(short *p);
 extern int math_random_int_range(int a0, int a1);
@@ -16,7 +16,7 @@ int enemy_aim_toward_target_pal(char *self, float *target, char *third, float am
 
     if (data == 0)
         return 8;
-    angle = mat_fast_helper_a(target[0] - *(float *)(self + 0x10),
+    angle = fast_arc_tan(target[0] - *(float *)(self + 0x10),
                          target[1] - *(float *)(self + 0x14));
     angle = FastAddRotations(angle, amount);
     if (*(float *)(data + 0xDC) != 0.0f) {

@@ -7,7 +7,7 @@ extern u8 *g_path_l01_table[] NOT_SDA;
 extern f32 vec_distance_xy(void *, void *);
 extern s32 point_in_path_xy(void *, void *, s32);
 extern f32 math_random_float_range(f32,f32);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
 extern f32 FastAddRotations(f32, f32);
 extern void moby_transform_joint_to_world(void *, s32, void *);
@@ -24,10 +24,10 @@ extern f32 func_2E3A48(f32 x);
 extern f32 func_2E3A60(f32 x);
 extern s32 coll_process_hit(f32 radius, void *pos, s32 flag, void *obj, s32 arg);
 extern u32 g_contact_moby_list[];
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern f32 FastAddRotations(f32, f32);
 extern void moby_transform_joint_to_world(void *, s32, void *);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastSin(f32);
 extern s32 FloatToInt(f32);
 extern s32 snd_play_from_class_bank(s32, s32, void *, s32);
 typedef struct { u8 pad[0x80]; f32 position[4]; u8 pad90[0x2AC]; u8 *object; s32 active; } PlayerECC;
@@ -78,7 +78,7 @@ activate:
                 if (*(s32 *)vars != -1) g_moby_l01_table[*(s32 *)vars].data[0xBC] = 1;
             }
         }
-        shade = FloatToInt((math_fast_sin_or_cos_b(*(f32 *)(vars + 4)) * 4.0f - 3.0f) * 128.0f);
+        shade = FloatToInt((FastSin(*(f32 *)(vars + 4)) * 4.0f - 3.0f) * 128.0f);
         if (shade > 128) shade = 128;
         else if (shade < 32) shade = 32;
         color = (shade << 8) | 0x80000000;

@@ -16,7 +16,7 @@ extern char g_default_effect_vector[] __attribute__((sda));
 extern char g_str_hovering_robot_debug[];
 
 extern int robot_init_check_health(char *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int flag_set_second_pending(char *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern float math_fabs(float);
@@ -24,7 +24,7 @@ extern void moby_set_state(char *, int, int);
 extern void anim_start_blended(void *, int, int, int);
 extern int math_random_int_range(int, int);
 extern float vec_distance_xy(void *, void *);
-extern void *part_find_owned_effect_slot(void *, u32, s32);
+extern void *moby_get_hit(void *, u32, s32);
 extern int moby_dispatch_action_by_kind(char *, char *);
 extern int PlayMobySound(int, int, char *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -42,7 +42,7 @@ extern float math_step_value_toward_target(void *, void *, float, float, float, 
 extern void STUB_printf(const char *, ...);
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecSub(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_length_xy(void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern float fast_vec_dist(void *, void *);
@@ -63,7 +63,7 @@ void hovering_robot_update(char *self)
     char *vars = *(char **)(self + 0x68);
 
     if (robot_init_check_health(self) != 0) {
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
 
@@ -115,7 +115,7 @@ void hovering_robot_update(char *self)
                 anim_start_blended(self, 0x19, 0, 4);
             *(int *)(vars + 0x2B0) = 1;
         }
-        hit = part_find_owned_effect_slot(*(char **)(vars + 0x2AC), 0x10000, 0);
+        hit = moby_get_hit(*(char **)(vars + 0x2AC), 0x10000, 0);
         if (hit != 0 && *(s16 *)(vars + 0x26) <= 0) {
             *(float *)(vars + 0x20) -= *(float *)(hit + 0x2C);
             *(u8 *)(*(char **)(vars + 0x2AC) + 0xA8) = 0xFF;
@@ -171,7 +171,7 @@ void hovering_robot_update(char *self)
             PlayMobySound(0xC, 0, self);
             child = *(char **)(vars + 0x2AC);
             if (child != 0 && *(s16 *)(child + 0xAA) == 0xAB7 /* moby class 2743 */)
-                moby_mark_spawned(child);
+                DeleteMoby(child);
             *(Quadword *)v = 0;
             v[2] = 0.75f;
             *(u16 *)(self + 0x34) |= 0x41;
@@ -182,7 +182,7 @@ void hovering_robot_update(char *self)
             SpawnExplosion(v, 0, 5, 5, 5, 0, 0, 0, 0.5f, 20.0f, 1, 0, 0, 0);
             robot_spawn_death_debris(self);
             SetDeathBits(self, 0, 3);
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             return;
         }
         if (flags & 2) {
@@ -271,7 +271,7 @@ void hovering_robot_update(char *self)
             *(int *)(self + 0x98) = *(int *)(*(char **)(self + 0x24) + 0x10);
             child = *(char **)(vars + 0x2AC);
             if (*(s16 *)(child + 0xAA) == 0xAB7 /* moby class 2743 */)
-                moby_mark_spawned(child);
+                DeleteMoby(child);
             *(float *)(vars + 0x30) = 0.5f;
             *(u16 *)(self + 0x34) |= 0x1000;
         }
@@ -314,8 +314,8 @@ void hovering_robot_update(char *self)
         qcopy(v, vars + 0x380);
         v[2] -= 3.0f;
         FastVecSub(w, v, self + 0x10);
-        *(float *)(self + 0xF8) = mat_fast_helper_a(w[0], w[1]);
-        *(float *)(self + 0xF4) = mat_fast_helper_a(vec_length_xy(w), w[2]);
+        *(float *)(self + 0xF8) = fast_arc_tan(w[0], w[1]);
+        *(float *)(self + 0xF4) = fast_arc_tan(vec_length_xy(w), w[2]);
         euler_rotation_basis(self + 0xC0, self + 0xF0);
         vec_spring_to_target(self + 0x10, v, vars + 0x280, 0.016666668f, 0.0f, 0.33333334f);
         if (fast_vec_dist(self + 0x10, v) < 0.4f) {
@@ -337,14 +337,14 @@ void hovering_robot_update(char *self)
         moby_set_controller_speed_limits(self, 0.0011111111f, 0.033333335f, 0.001163553f, 0.10471977f);
         if (vec_distance_xy(self + 0x10, *(char **)(vars + 0x240) + 0x10) < 2.8f
             && FastDiffRots(*(float *)(self + 0xF8),
-                             mat_fast_helper_a(*(float *)(vars + 0x230) - *(float *)(self + 0x10),
+                             fast_arc_tan(*(float *)(vars + 0x230) - *(float *)(self + 0x10),
                                            *(float *)(vars + 0x234) - *(float *)(self + 0x14))) < 0.38397247f) {
         } else if (vec_distance_xy(self + 0x10, *(char **)(vars + 0x240) + 0x10) > 2.8f) {
             moby_turn_toward_target_and_step(self, vars + 0x230, *(float *)(vars + 0x284));
         } else {
             char *target = *(char **)(vars + 0x240);
             moby_step_controller(self, self + 0x10,
-                          mat_fast_helper_a(*(float *)(target + 0x10) - *(float *)(self + 0x10),
+                          fast_arc_tan(*(float *)(target + 0x10) - *(float *)(self + 0x10),
                                         *(float *)(target + 0x14) - *(float *)(self + 0x14)));
         }
         if (*(u8 *)(self + 0x42) == 0x1C)
@@ -356,7 +356,7 @@ void hovering_robot_update(char *self)
             gfx_register_overlay_draw_callback(robot_draw_joint_flash, self);
         target = *(char **)(vars + 0x240);
         moby_step_controller(self, self + 0x10,
-                      mat_fast_helper_a(*(float *)(target + 0x10) - *(float *)(self + 0x10),
+                      fast_arc_tan(*(float *)(target + 0x10) - *(float *)(self + 0x10),
                                     *(float *)(target + 0x14) - *(float *)(self + 0x14)));
         break;
     }

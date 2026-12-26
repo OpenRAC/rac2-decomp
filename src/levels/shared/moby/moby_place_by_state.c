@@ -143,10 +143,10 @@ int moby_compute_scaled_entry_value_shifted(int entry) {
     return FloatToInt(value) << 5;
 }
 
-extern void vec_copy_helper_a(void *);
+extern void set_vector_unit_z(void *);
 extern void FastVecCross(void *, void *, void *);
 extern float FastVecLength(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern void path_clamp_move_to_area(void *, char *, char *, int, float);
 
 /* The level's 0x80-byte placement records, whose direction sits at +0x30. */
@@ -164,7 +164,7 @@ int moby_compute_aligned_direction(char *object, char *output)
 
     if (*(int *)(pvars + 0x334) == -1) {
         FastVecSub((float *)&scratch, (float *)(pvars + 0x1F0), (float *)(pvars + 0x340));
-        vec_copy_helper_a(&axis);
+        set_vector_unit_z(&axis);
         FastVecCross(&side_offset, &scratch, &axis);
         vec_scale_to_length((char *)&side_offset, (char *)&side_offset, 1.5f);
         FastVecScale(&opposite_offset, &side_offset, -1.0f);
@@ -180,7 +180,7 @@ int moby_compute_aligned_direction(char *object, char *output)
         FastVecSub((float *)&scratch, (float *)(pvars + 0x1F0),
                       (float *)(g_matrix_l02_record_table + (*(int *)(pvars + 0x334) << 7) + 0x30));
         result = 1;
-        vec_fast_normalize_helper((char *)&scratch, (char *)&scratch,
+        vec_set_length_xy((char *)&scratch, (char *)&scratch,
                       FastVecLength(g_matrix_l02_record_table + (*(int *)(pvars + 0x334) << 7)));
         FastVecAdd(output, &scratch, g_matrix_l02_record_table + (*(int *)(pvars + 0x334) << 7) + 0x30);
         FastVecSub((float *)&axis, output, object + 0x10);

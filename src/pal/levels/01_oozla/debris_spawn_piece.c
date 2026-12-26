@@ -2,14 +2,14 @@
 /* func_PAL_L01_003C05E8, the PAL copy of func_L01_003BCA38: the same C, where wrap func_002A7878(180.0f,240.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "common.h"
 extern void *CreateMoby(int);
-extern float math_random_angle(void),math_random_float_range(float,float),math_fast_sin_or_cos_a(float),math_fast_sin_or_cos_b(float);
+extern float math_random_angle(void),math_random_float_range(float,float),FastCos(float),FastSin(float);
 extern int math_random_int_below(int);
 extern void func_002A0F48(char *);
 extern void FastVecScale(void *,void *,float);
 extern float FastVecLength(void *);
 extern void euler_rotation_basis(void *,void *);
 extern void matrix_mul_vec3(void *,void *,void *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern float FastAddRotations(float,float);
 extern int FloatToInt(float);
 typedef struct L01DebrisHeader {
@@ -63,12 +63,12 @@ char *debris_l01_spawn_piece_pal(char *parent,int kind,void *position,void *rota
             else {
                 euler_rotation_basis(matrix,rotation);
                 matrix_mul_vec3(direction,dimensions,matrix);
-                angle=mat_fast_helper_a(direction[0],direction[1]);
+                angle=fast_arc_tan(direction[0],direction[1]);
                 angle=FastAddRotations(angle,math_random_float_range(-1.047197699546814f,1.047197699546814f));
             }
             magnitude=math_random_float_range(0.7f,1.8f)*0.020000001f;
-            temp[0]=math_fast_sin_or_cos_a(angle)*magnitude;
-            temp[1]=math_fast_sin_or_cos_b(angle)*magnitude;
+            temp[0]=FastCos(angle)*magnitude;
+            temp[1]=FastSin(angle)*magnitude;
             temp[2]=0;
             qcopy(state,temp);
         } else qcopy(state,velocity);

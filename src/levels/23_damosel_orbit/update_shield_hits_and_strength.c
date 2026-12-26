@@ -14,7 +14,7 @@ extern void FastVecScale(char *, char *, float);
 
 extern float math_random_float_range(float, float);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 
 /* the shield's two reach constants */
@@ -52,11 +52,11 @@ extern Player g_hero_state;
 
 extern void boss_pick_strongest_generator(void);
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern int FastDecTimer(void *);
 
-extern char *part_find_owned_effect_slot(void *, int, int);
+extern char *moby_get_hit(void *, int, int);
 
 extern void boss_start_fight_once(void);
 
@@ -66,9 +66,9 @@ extern float math_random_signed_float_range(float, float);
 
 extern float FastAddRotations(float, float);
 
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern char *cam_moby_create(void *, int, int, int, void *, void *, void *, float, float, unsigned char);
 
@@ -102,12 +102,12 @@ void UpdateShieldHitsAndStrength(unsigned char *moby) {
     int i;
 
     boss_pick_strongest_generator();
-    math_fast_float_d(&g_boss_fight_timer);
+    fast_dec_word_timer(&g_boss_fight_timer);
     if (*(int *)(st + 0x60C) == -1 && *(char **)(st + 0x610) == 0) {
         FastVecScale(tmp, moby + 0xE0, g_boss_gun_vec_scale_a);
         FastVecAdd(tmp, tmp, moby + 0x10);
         qcopy(&g_boss_effect_position, tmp);
-        hit = part_find_owned_effect_slot(moby, 0x30000, 0);
+        hit = moby_get_hit(moby, 0x30000, 0);
         moby[0xA8] = 0xFF;
         FastDecTimer(st + 0x26);
         if (hit != 0) {
@@ -129,8 +129,8 @@ void UpdateShieldHitsAndStrength(unsigned char *moby) {
                         angle = FastAddRotations(math_random_signed_float_range(90.0f, 120.0f) * 0.017453294f,
                                               g_hero_l23_state_block.f158);
                         speed = math_random_float_range(2.0f, 4.0f) * 0.016666668f;
-                        vec[0] = math_fast_sin_or_cos_a(angle) * speed;
-                        vec[1] = math_fast_sin_or_cos_b(angle) * speed;
+                        vec[0] = FastCos(angle) * speed;
+                        vec[1] = FastSin(angle) * speed;
                         vec[2] = 0.0f;
                         vec[2] = math_random_float_range(5.0f, 8.0f) * 0.016666668f;
                         child = cam_moby_create(moby, 1, *(short *)(moby + 0xAA), i, moby + 0x10,
@@ -189,7 +189,7 @@ void UpdateShieldHitsAndStrength(unsigned char *moby) {
             if (h >= 0.0f) {
                 total += h;
             } else {
-                moby_mark_spawned(held);
+                DeleteMoby(held);
                 *(char **)(st + 0x610) = 0;
                 *(short *)(st + 0x26) = 30;
             }

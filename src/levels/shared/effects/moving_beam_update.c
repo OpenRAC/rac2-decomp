@@ -1,7 +1,7 @@
 #include "common.h"
 typedef int VectorBits __attribute__((mode(TI)));
 extern int save_is_record_value(int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_transform_or_copy(void *, void *);
 extern void beam_l00_effect_update(char *);
 extern void FastVecAdd(void *, void *, void *);
@@ -18,7 +18,7 @@ void moving_beam_update(char *moby)
     char *state = *(char **)(moby + 0x68);
     char *position;
     if (!save_is_record_value(MOBY_CLASS_PULSE_RIFLE, *(short *)(state + 0x1A))) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (*(unsigned char *)(moby + 0x20) == 2) {

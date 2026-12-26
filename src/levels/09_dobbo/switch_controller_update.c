@@ -12,7 +12,7 @@ extern s32 g_current_map_index MACRO_ADDR;
 extern u8 g_game_flag_table[];
 extern s32 g_subtitle_pending_word __attribute__((nosda));
 extern s32 g_controller_active __attribute__((nosda));
-extern s32 g_game_mode __attribute__((nosda));
+extern s32 g_hero_current_state __attribute__((nosda));
 extern char g_hero_position[];
 typedef struct { u8 pad[0x464]; u8 active[0]; } DobboFlags;
 extern DobboFlags g_dobbo_flags;
@@ -23,7 +23,7 @@ extern void dobbo_activate_linked_if_valid(s32, s32, s32, s32);
 extern void dobbo_release_linked(char *);
 extern s32 dobbo_release_linked_if_ready(char *);
 extern void dobbo_update_item_indicator(char *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void state_set_flag_one(void);
 extern void hero_reset_position_and_direction(char *, char *, s32, s32);
 extern void moby_set_flags_by_index(s32, s32, s32, s32);
@@ -58,7 +58,7 @@ void switch_controller_update(u8 *obj)
                 if (mode != 254) {
                     if (mode == 253) goto skip58;
                     if (dobbo_check_hero_trigger(FIELD(data,0xC),-1)) {
-                        moby_mark_spawned(g_moby_record_table + (FIELD(data,0x58) << 8));
+                        DeleteMoby(g_moby_record_table + (FIELD(data,0x58) << 8));
                         FIELD(data,0x58) = -1;
                     }
                 }
@@ -204,7 +204,7 @@ after_release:
             moby_set_flags_by_index(FIELD(data,0x64),1,-1,-1);
         }
         if (!dobbo_check_hero_trigger(FIELD(data,0xC),-1)) goto reset_to_2;
-        if (g_game_mode == 0x31) {
+        if (g_hero_current_state == 0x31) {
             dobbo_update_item_indicator(obj);
             dobbo_set_linked_state(FIELD(data,0x24),2);
             dobbo_activate_linked_if_valid(FIELD(data,0x3C),0,0,0);
@@ -244,7 +244,7 @@ after_release:
 reset_to_2:
             dobbo_set_linked_state(FIELD(data,0x24),0);
             moby_set_state(obj,2,-1);
-        } else if (g_game_mode == 0x31) {
+        } else if (g_hero_current_state == 0x31) {
             dobbo_update_item_indicator(obj);
             dobbo_set_linked_state(FIELD(data,0x24),2);
             dobbo_activate_linked_if_valid(FIELD(data,0x3C),0,0,0);

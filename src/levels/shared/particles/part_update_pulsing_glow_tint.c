@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 typedef struct {
@@ -44,13 +45,13 @@ void part_update_pulsing_glow_tint(Moby *moby)
         speed++;
     }
     if (moby->state == STATE_BRIGHT) {
-        mix = math_fast_sin_or_cos_b(vars->angle[0]);
-        mix = mix + math_fast_sin_or_cos_b(vars->angle[1]);
+        mix = FastSin(vars->angle[0]);
+        mix = mix + FastSin(vars->angle[1]);
         mix = mix * 0.25f;
         moby->glow_color = FastTweenColor(high_colors.from, high_colors.to, mix + 0.5f);
     } else {
-        wave = math_fast_sin_or_cos_b(vars->angle[0]) * 0.5f + 0.5f;
-        second_wave = math_fast_sin_or_cos_b(vars->angle[1]) * 0.5f + 0.5f;
+        wave = FastSin(vars->angle[0]) * 0.5f + 0.5f;
+        second_wave = FastSin(vars->angle[1]) * 0.5f + 0.5f;
         if (wave < second_wave) {
             wave = second_wave;
         }

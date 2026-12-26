@@ -12,7 +12,7 @@ extern char g_hero_matrix[] NOT_SDA;
 typedef struct { char pad[0x110]; BurstVec velocity; char gap[0x220]; int active; } BurstResident;
 extern BurstResident g_hero_state NOT_SDA;
 typedef struct { char pad[0x16C]; unsigned char *burstColors; } BurstTables;
-extern BurstTables g_effect_definitions;
+extern BurstTables g_part_tex_l00_by_type;
 extern float g_muzzle_burst_rotation_degrees __attribute__((sda));
 extern float g_muzzle_burst_jitter __attribute__((sda));
 extern int g_muzzle_burst_count __attribute__((sda));
@@ -37,7 +37,7 @@ extern void vec_rotate_by_quaternion(void *,void *,void *);
 extern float math_random_signed_float_range(float,float);
 extern int FloatToInt(float);
 extern void FastVecSub(void *,void *,void *);
-extern char *part_spawn_burst_pal(void *,void *,int,int,int,int,float,float,float,float,float);
+extern char *part_spawn_cloud_pal(void *,void *,int,int,int,int,float,float,float,float,float);
 void weapon_spawn_muzzle_burst_pal(char *object)
 {
     BurstVec matrix, start, saved, position, velocity, local, temp, offset;
@@ -97,8 +97,8 @@ void weapon_spawn_muzzle_burst_pal(char *object)
         temp.z=position.z+math_random_signed_float_range(0.0f,g_muzzle_burst_jitter);
         life=math_random_float_range(g_muzzle_burst_life_min,g_muzzle_burst_life_max)*210000.0f;
         FastVecSub(&temp,&temp,&velocity);
-        p=part_spawn_burst_pal(&temp,&velocity,kind,g_muzzle_burst_count,0x505050,mode,life,g_muzzle_burst_size,g_muzzle_burst_param,0.0f,0.0f);
-        if(p) p[2]=g_effect_definitions.burstColors[1];
+        p=part_spawn_cloud_pal(&temp,&velocity,kind,g_muzzle_burst_count,0x505050,mode,life,g_muzzle_burst_size,g_muzzle_burst_param,0.0f,0.0f);
+        if(p) p[2]=g_part_tex_l00_by_type.burstColors[1];
         if(math_fabs(angle)>0.00001f) {
             math_build_axis_angle_quat(&matrix,g_hero_matrix,angle);
             vec_rotate_by_quaternion(&start,&saved,&matrix);

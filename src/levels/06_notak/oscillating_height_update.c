@@ -3,7 +3,7 @@
 extern void anim_start_immediate(char *, int, int);
 extern float FastDiffRots(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int PlayMobySound(int, int, char *);
 extern char *g_moby_l06_table __attribute__((nosda));
 extern float g_oscillation_speed __attribute__((sda));
@@ -38,6 +38,6 @@ void oscillating_height_update(char *moby)
         PlayMobySound(0, 0, moby);
     if (advance)
         *(float *)(vars + 0xc) = FastAddRotations(*(float *)(vars + 0xc), g_oscillation_speed * 0.00029088824521750211716f);
-    wave = math_fast_sin_or_cos_b(*(float *)(vars + 0xc));
+    wave = FastSin(*(float *)(vars + 0xc));
     *(float *)(moby + 0x18) = (*(float *)(vars + 8) - 2.0f) + (wave + wave);
 }

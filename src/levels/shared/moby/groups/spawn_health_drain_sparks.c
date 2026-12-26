@@ -7,7 +7,7 @@ typedef struct { u32 color[2]; } EffectPalette;
 
 extern Slot g_health_l00_drain_slots[30];
 extern EffectPalette g_effect_palette_table[];
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecScale(void *, void *, float);
 extern void vec_clear_128(SpawnVectorWord *);
 extern float math_random_float_range(float, float);
@@ -41,7 +41,7 @@ void SpawnHealthDrainSparks(char *object)
         if (g_health_l00_drain_slots[i].object != 0) {
             Slot *slot = &g_health_l00_drain_slots[i];
 
-            cam_compute_view_direction(slot->object + 0x10, (char *)reference, 1);
+            gravity_get_up_direction(slot->object + 0x10, (char *)reference, 1);
             FastVecScale(reference, reference, *(float *)(slot->object + 0xC) * 0.0007812f);
             owner = slot->object;
             reference[0] += *(float *)(owner + 0) * 0.0009765f;

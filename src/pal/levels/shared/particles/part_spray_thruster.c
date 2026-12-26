@@ -17,7 +17,7 @@ typedef struct {
     float acceleration;
 } ParticleSettings;
 extern ParticleSettings g_ship_thruster_first_spray_settings __attribute__((sda)), g_ship_thruster_second_spray_settings_a __attribute__((sda)), g_ship_thruster_second_spray_settings_b __attribute__((sda));
-extern u8 g_tether_origin[];
+extern u8 g_camera_l22_position[];
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern float FastVecLength(void *, void *), math_random_float_range(float, float);
 extern int math_random_int_below(int);
@@ -56,7 +56,7 @@ void part_spray_thruster_pal(u8 * obj, int index, int flip) {
     }
     transform_vector(pos, offset_a, basis_x);
     FastVecAdd(pos, pos, joint_pos);
-    FastVecSub(to_origin, g_tether_origin, pos);
+    FastVecSub(to_origin, g_camera_l22_position, pos);
     to_origin[2] = 0.0f;
     vec_scale_to_length(to_origin, to_origin, g_ship_thruster_first_spray_tether_pull);
     FastVecAdd(pos, pos, to_origin);

@@ -51,7 +51,7 @@ extern WeaponEntry g_weapon_l00_table[];
 extern u8 g_spread_weapon_rumble_waves[];
 extern u8 g_default_vector[] MACRO_ADDR;
 typedef struct { u8 pad[0x160]; float f160; int pad164; int i168; int i16C; float f170; int pad174; int i178; } Shake;
-extern Shake g_scalar_transition_state;
+extern Shake g_camera_l00_state;
 extern u8 *g_area_hit_targets[];
 extern float g_euler_rotation_params[16] __attribute__((sda));
 extern int g_effect_state_param_a __attribute__((sda));
@@ -65,8 +65,8 @@ extern float g_local_pos_z_offset __attribute__((sda));
 extern int g_effect_state_param __attribute__((sda));
 
 extern s32 FastDecTimer(s16 *);
-extern int math_fast_float_d(void *);
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_word_timer(void *);
+extern int fast_dec_float_timer(void *);
 extern s32 hero_l00_set_move_state_pal(int, int);
 extern int get_ammo(int);
 extern int weapon_spend_ammo(int, int);
@@ -103,11 +103,11 @@ extern int weapon_fire_damage_ray_pal(u8 *, void *, void *, Hit *);
 
 static inline void SetShake(float amount)
 {
-    g_scalar_transition_state.f160 = amount;
-    g_scalar_transition_state.i168 = (30 * 5 + 2) / 6;
-    g_scalar_transition_state.f170 = amount;
-    g_scalar_transition_state.i178 = (30 * 5 + 2) / 6;
-    g_scalar_transition_state.i16C = 0;
+    g_camera_l00_state.f160 = amount;
+    g_camera_l00_state.i168 = (30 * 5 + 2) / 6;
+    g_camera_l00_state.f170 = amount;
+    g_camera_l00_state.i178 = (30 * 5 + 2) / 6;
+    g_camera_l00_state.i16C = 0;
 }
 
 /* Per-frame update of the spread-shot weapon (PAL copy of UpdateSpreadWeapon, 50 Hz timings): charges, fires a shot and the damage rays. */
@@ -134,7 +134,7 @@ void spread_weapon_update_pal(u8 *self)
     }
     if (((Hero *)g_hero_state)->i[0x2294 / 4] == 1)
         hero_l00_set_move_state_pal(0x1D, 1);
-    vec_fast_helper_b(st);
+    fast_dec_float_timer(st);
     if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x1D) {
         u32 color;
         if (st->timer > 0.0f && get_ammo(-1))
@@ -143,7 +143,7 @@ void spread_weapon_update_pal(u8 *self)
             color = 0x600FFF0F;
         hud_add_moby_marker(self, 1.3f, color, 0, 0x21, 0.0f, -1, 90.0f, 4);
     }
-    if (st->t4C != 0 && math_fast_float_d(&st->t4C))
+    if (st->t4C != 0 && fast_dec_word_timer(&st->t4C))
         cancel_hero_item_animation_pal();
     if (self[0x42] == self[0x43] && (self[0x60] & 2))
         anim_start_blended_with_flags(self, 1, 0, 2, 0);
@@ -157,7 +157,7 @@ void spread_weapon_update_pal(u8 *self)
         int delay;
         ready = 1;
         if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x1D) {
-            if (math_fast_float_d(&((Hero *)g_hero_state)->i[0x2534 / 4]) == 0)
+            if (fast_dec_word_timer(&((Hero *)g_hero_state)->i[0x2534 / 4]) == 0)
                 ready = 0;
         } else {
             ((Hero *)g_hero_state)->i[0x2534 / 4] = (0x28 * 5 + 2) / 6;
@@ -201,8 +201,8 @@ void spread_weapon_update_pal(u8 *self)
         if (st->t6 == 0) {
             FastDecTimer(&st->tA);
             FastDecTimer(&st->t8);
-            math_fast_float_d(&st->t28);
-            math_fast_float_d(&st->t44);
+            fast_dec_word_timer(&st->t28);
+            fast_dec_word_timer(&st->t44);
             if (st->t8 != 0 || st->tA != 0 || st->t28 != 0 || st->t44 != 0)
                 gfx_add_draw_callback_third(RenderRadialRingAndQuad_pal, self);
             lightning_update_arcs_pal(self);

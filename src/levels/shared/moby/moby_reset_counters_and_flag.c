@@ -73,7 +73,7 @@ extern void resident_msg_box_init_localized(int, int, int);
 
 extern int snd_play_from_class_bank(int, int, char *, int);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 extern void glow_ring_draw_sprites(char *);
 
@@ -110,7 +110,7 @@ check_scale:
             slot_add_value_clamped(2, 10);
             resident_msg_box_init_localized(0x1288, 10, -1);
             snd_play_from_class_bank(0xC, 0, moby, 0xFBF);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }
@@ -159,7 +159,7 @@ void space_pickup_home_and_reward_b(char *moby)
             snd_play_from_class_bank(0xC, 0, moby, 0xFBF);
             slot_add_value_clamped(1, 10);
             resident_msg_box_init_localized(0x1286, 10, -1);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }
@@ -201,7 +201,7 @@ check_scale:
             slot_add_value_clamped(3, 10);
             resident_msg_box_init_localized(0x1287, 10, -1);
             snd_play_from_class_bank(0xC, 0, moby, 0xFBF);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }
@@ -245,7 +245,7 @@ void space_pickup_home_and_reward_d(char *moby)
             slot_add_value_clamped(4, 1);
             resident_msg_box_init_localized(0x1285, 1, -1);
             snd_play_from_class_bank(0xC, 0, moby, 0xFBF);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }
@@ -259,7 +259,7 @@ typedef struct {
     float damage; int enabled; float field24;
 } Impact;
 extern void stub_l05_empty(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float vec_distance_xy(void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
@@ -274,7 +274,7 @@ extern void QueueMobyImpact(void *, Impact *);
 extern void light_spot_add_nearby_object(void *);
 extern void gfx_add_draw_callback_third(void *, void *);
 extern void gfx_draw_energy_blast(void *);
-extern char g_projectile_target_pos[], g_hero_l05_state[];
+extern char g_projectile_target_pos[], g_camera_l05_state[];
 extern u8 *g_nearby_l05_mobys[];
 extern float g_equipment_trigger_radius __attribute__((sda));
 
@@ -293,21 +293,21 @@ void UpdateFeltzinProjectile(u8 *moby)
     qcopy(&previous_position, moby + 0x10);
     stub_l05_empty(moby);
     FastVecAdd(moby + 0x10, moby + 0x10, pvars + 0x10);
-    if (math_fast_float_d(pvars) != 0) {
-        moby_mark_spawned(moby);
+    if (fast_dec_word_timer(pvars) != 0) {
+        DeleteMoby(moby);
         return;
     }
     if (*(float *)(moby + 0x10) < 2.0f || *(float *)(moby + 0x10) > 1021.0f ||
         *(float *)(moby + 0x14) < 2.0f || *(float *)(moby + 0x14) > 1021.0f ||
         *(float *)(moby + 0x18) < 2.0f || *(float *)(moby + 0x18) > 1021.0f) {
         if (*(int *)(pvars + 0x38) == 0) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
     }
     if (*(int *)(pvars + 0x38) != 0) {
-        if (vec_distance_xy(moby + 0x10, g_hero_l05_state + 0x140) < 2.0f) {
-            moby_mark_spawned(moby);
+        if (vec_distance_xy(moby + 0x10, g_camera_l05_state + 0x140) < 2.0f) {
+            DeleteMoby(moby);
             return;
         }
     }
@@ -332,26 +332,26 @@ void UpdateFeltzinProjectile(u8 *moby)
         GetCollHitMaterial() != 6) {
         snd_play_from_class_bank(7, 0, (char *)moby, 0xFBF);
         part_spawn_sprite_pair_burst(g_projectile_target_pos, 20, *(u32 *)(pvars + 0x24), moby);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (*(s16 *)(*(u8 **)(pvars + 4) + 0xAA) != 0xFBF) {
-        coll_project_point_on_segment(&point, &previous_position, moby + 0x10, g_hero_l05_state + 0x140);
-        if (fast_vec_dist(&point, g_hero_l05_state + 0x140) < g_equipment_trigger_radius) {
+        coll_project_point_on_segment(&point, &previous_position, moby + 0x10, g_camera_l05_state + 0x140);
+        if (fast_vec_dist(&point, g_camera_l05_state + 0x140) < g_equipment_trigger_radius) {
             snd_play_from_class_bank(7, 0, (char *)moby, 0xFBF);
             {
-                char *camera = g_hero_l05_state;
+                char *camera = g_camera_l05_state;
                 *(int *)(camera + 0x16C) = 0;
                 *(int *)(camera + 0x168) = 30;
                 *(float *)(camera + 0x160) = 0.05f;
             }
             part_spawn_sprite_pair_burst(&point, 20, *(u32 *)(pvars + 0x24), moby);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         goto finish;
 destroy:
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     lerp_vector(&point, &previous_position, moby + 0x10, 0.5f);
@@ -385,7 +385,7 @@ extern char *part_spawn_trailing_spark(void *, void *, int, int, int, int, float
 extern float g_projectile_hit_radius_alt __attribute__((sda));
 extern float g_projectile_hit_radius_normal __attribute__((sda));
 extern char g_projectile_pos_scratch[], g_collision_l05_result[];
-extern u8 *g_particle_params_table[] NOT_SDA;
+extern u8 *g_part_tex_l05_by_type[] NOT_SDA;
 
 typedef struct { char pad[0x18]; char *hit; int count; int point[4]; } Collision;
 
@@ -397,7 +397,7 @@ static __inline__ void ShotEndFlight(char *object, char *state)
             part_spawn_shockwave_burst(object + 0x10, 0, 50, 30, 30, 30, 40, 1, 1, 1, 1, 2.0f);
         space_explosion_allocate_slot(object + 0x10, 0, 0);
     }
-    moby_mark_spawned(object);
+    DeleteMoby(object);
 }
 
 /* Per-frame update of a shot: moves it, removes it when it leaves the 2..1021 world box or expires
@@ -424,8 +424,8 @@ void UpdateProjectile(char *moby)
     *(float *)(moby + 0x2C) += 0.07f;
     if (*(float *)(moby + 0x2C) > *(float *)(*(char **)(moby + 0x24) + 0x24))
         *(float *)(moby + 0x2C) = *(float *)(*(char **)(moby + 0x24) + 0x24);
-    if (math_fast_float_d(pvars + 0x18)) {
-        moby_mark_spawned(moby);
+    if (fast_dec_word_timer(pvars + 0x18)) {
+        DeleteMoby(moby);
         return;
     }
     x = *(float *)(moby + 0x10);
@@ -433,10 +433,10 @@ void UpdateProjectile(char *moby)
     if (x < value || x > 1021.0f
         || *(float *)(moby + 0x14) < value || *(float *)(moby + 0x14) > 1021.0f
         || *(float *)(moby + 0x18) < value || *(float *)(moby + 0x18) > 1021.0f) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
-    if (math_fast_float_d(pvars + 0x28)) {
+    if (fast_dec_word_timer(pvars + 0x28)) {
         hit = 0;
         radius = *(int *)(pvars + 0x24) ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal;
         if (coll_test_point(moby + 0x10, 16, *(void **)(pvars + 0x20), radius)) {
@@ -484,15 +484,15 @@ void UpdateProjectile(char *moby)
         if (*(int *)(pvars + 0x24)) {
             particle = part_spawn_trailing_spark(trail_position, trail_velocity, 0x4FFF0040, 0x1FFF0040, 10, 1, 30000.0f);
             if (particle)
-                particle[2] = g_particle_params_table[97][7];
+                particle[2] = g_part_tex_l05_by_type[97][7];
             particle = part_spawn_trailing_spark(trail_position, trail_velocity, 0x4FFF2040, 0x1FFF2040, 10, 1, 15000.0f);
         } else {
             particle = part_spawn_trailing_spark(trail_position, trail_velocity, 0x4F00FF20, 0x1F00FF20, 10, 1, 30000.0f);
             if (particle)
-                particle[2] = g_particle_params_table[97][7];
+                particle[2] = g_part_tex_l05_by_type[97][7];
             particle = part_spawn_trailing_spark(trail_position, trail_velocity, 0x4F20FF20, 0x1F20FF20, 10, 1, 15000.0f);
         }
         if (particle)
-            particle[2] = g_particle_params_table[97][7];
+            particle[2] = g_part_tex_l05_by_type[97][7];
     }
 }

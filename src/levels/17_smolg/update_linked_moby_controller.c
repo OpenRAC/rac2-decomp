@@ -11,8 +11,8 @@ extern int g_current_map_index SDATA(D_001A79F0);
 extern char *entity_base_gp SDATA(D_L17_001B2C1C);
 extern unsigned char g_moby_group_flags[],g_moby_nibble_table[];
 extern char g_str_l17_link_debug_a[],g_str_l17_link_debug_b[],g_str_l17_link_debug_c[];
-extern int flag_is_third_pending_set(void *),math_fast_float_d(void *),FloatToInt(float);
-extern void moby_set_flag_bit(void *,int),moby_mark_spawned(void *),coll_hit_mobys_inside_box(void *,void *);
+extern int flag_is_third_pending_set(void *),fast_dec_word_timer(void *),FloatToInt(float);
+extern void moby_set_flag_bit(void *,int),DeleteMoby(void *),coll_hit_mobys_inside_box(void *,void *);
 extern float IntToFloat(int);
 extern void STUB_printf(char *,...);
 /* Tracks up to five linked entities, syncs the target's position/rotation, and steps the
@@ -104,12 +104,12 @@ next_row:;
             target[0x23]=FloatToInt(factor);
         }
         if(!(*(int *)(vars+8)&4) && target && *(signed char *)(vars+0x17)!=-1 && target[0x20]==*(signed char *)(vars+0x17))moby[0x20]=3;
-        if(!(*(int *)(vars+8)&8) && math_fast_float_d(vars+0x40))moby[0x20]=3;
+        if(!(*(int *)(vars+8)&8) && fast_dec_word_timer(vars+0x40))moby[0x20]=3;
         coll_hit_mobys_inside_box(moby,vars);
         break;
     case 3:
-        if(target && !(*(int *)(vars+8)&1))moby_mark_spawned(target);
-        moby_mark_spawned(moby);
+        if(target && !(*(int *)(vars+8)&1))DeleteMoby(target);
+        DeleteMoby(moby);
         break;
     case 4:
         break;

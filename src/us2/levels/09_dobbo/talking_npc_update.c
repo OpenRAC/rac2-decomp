@@ -33,9 +33,9 @@ extern int game_is_either_mode_two(void);
 extern void data_set_small_value_and_refresh(int, int), game_set_slowdown_factor(void), level_capture_checkpoint_state(void *, void *);
 extern void moby_mark_flag_and_append_to_list(int), snd_play_indexed_us2(int), moby_mark_table_entry_flagged(int);
 extern int MemcardSave(int, int);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern int FastDecTimer(void *), FloatToInt(float);
-extern float math_random_float_range(float, float), vec_distance_xy(void *, void *), mat_fast_helper_a(float, float);
+extern float math_random_float_range(float, float), vec_distance_xy(void *, void *), fast_arc_tan(float, float);
 extern float FastDiffRots(float, float), FastVecLength(void *), FastAddRotations(float, float);
 extern float fast_subtract_rotations(float, float), vec_length_xy(void *);
 extern void anim_start_blended(char *, int, int, int), vec_build_spherical_offset(void *, float, float, float);
@@ -51,7 +51,7 @@ extern void moby_update_eased_node(char *, void *, int, float, float);
 #define F32(p, o) (*(float *)((p) + (o)))
 static inline float yaw_to_hero(char *obj) {
     char *hero = g_hero_state;
-    return mat_fast_helper_a(F32(hero, 0xE0) - F32(obj, 0x10), F32(hero, 0xE4) - F32(obj, 0x14));
+    return fast_arc_tan(F32(hero, 0xE0) - F32(obj, 0x10), F32(hero, 0xE4) - F32(obj, 0x14));
 }
 static inline void update_joint(char *obj, char *joint, int index, float speed, float rate) {
     moby_update_eased_node(obj, joint, index, speed, rate);
@@ -166,7 +166,7 @@ void talking_npc_update_us2(char *obj) {
             MemcardSave(0, -1);
             U8(obj, 0x31) = 1;
             U16(obj, 0x34) &= 0xFFFE;
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         break;
@@ -194,7 +194,7 @@ void talking_npc_update_us2(char *obj) {
             moby_set_state(obj, 8, -1);
             level_capture_checkpoint_state(HERO_POS, HERO_ROT);
             MemcardSave(0, -1);
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         break;
@@ -245,8 +245,8 @@ void talking_npc_update_us2(char *obj) {
         qcopy(pos, obj + 0x10);
         pos[2] += 2.0f;
         FastVecSub(delta, target, pos);
-        yaw = fast_subtract_rotations(mat_fast_helper_a(delta[0], delta[1]), F32(obj, 0xF8));
-        pitch = -mat_fast_helper_a(vec_length_xy(delta), delta[2]);
+        yaw = fast_subtract_rotations(fast_arc_tan(delta[0], delta[1]), F32(obj, 0xF8));
+        pitch = -fast_arc_tan(vec_length_xy(delta), delta[2]);
         if (yaw > 1.57079649f) {
             yaw = 1.57079649f;
         } else if (yaw < -1.57079649f) {

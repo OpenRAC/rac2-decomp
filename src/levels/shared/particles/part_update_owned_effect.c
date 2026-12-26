@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 #include "vector_math.h"
 
 /* What makes the glows and counts them. */
@@ -65,8 +66,8 @@ enum GlowKind {
 extern OwnedGlow *g_blast_l00_pool MACRO_ADDR;
 extern float math_square(float value);
 extern float math_ease_out_quad(float value);
-extern int math_fast_float_d(void *timer); /* FastDecTimer for a 32-bit timer */
-extern void cam_compute_view_direction(void *position, void *out, int);
+extern int fast_dec_word_timer(void *timer); /* FastDecTimer for a 32-bit timer */
+extern void gravity_get_up_direction(void *position, void *out, int);
 
 /* Updates every glow of one owner: its colour, size and spin change and it moves. A glow that has faded out is freed.
    When the owner's moby is near the end of its state 2, all but GLOW_KEEPS_LOOK start to fade. */
@@ -109,7 +110,7 @@ interpolate:
                 }
             }
 
-            cam_compute_view_direction(owner->moby->position, view, 1);
+            gravity_get_up_direction(owner->moby->position, view, 1);
             vec_scale_to_length(camera_step, view, glow->camera_speed);
             FastVecAdd(glow, glow, camera_step);
             if (glow->kind != GLOW_STAYS) {
@@ -129,7 +130,7 @@ interpolate:
                 glow->spin_start = glow->spin;
             }
 
-            if (math_fast_float_d(&glow->timer) != 0) {
+            if (fast_dec_word_timer(&glow->timer) != 0) {
                 if (glow->phase == GLOW_APPEARS) {
                     glow->phase = GLOW_FADES;
                     if (glow->kind == GLOW_STAYS) {

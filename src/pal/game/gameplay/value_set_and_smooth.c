@@ -44,8 +44,8 @@ void value_forward_three_args_pal(int first, int second, int third) {
 
 extern float math_random_angle(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void matrix_mul_vec3(float *dst, float *src, char *table);
 extern void FastVecAdd(float *dst, float *src, float *arg);
 extern int D_L00_001A8FF0_1 __attribute__((sda));
@@ -70,8 +70,8 @@ void part_spawn_masked_debris_pal(char *self, int mask, float *origin,
             continue;
         v = math_random_angle();
         k = math_random_float_range(speed_min, speed_max) * (0.020000001f);
-        buf[0] = math_fast_sin_or_cos_a(v) * k;
-        buf[1] = math_fast_sin_or_cos_b(v) * k;
+        buf[0] = FastCos(v) * k;
+        buf[1] = FastSin(v) * k;
         buf[2] = 0.0f;
         buf[2] = math_random_float_range(lift_min, lift_max) * (0.020000001f);
         if (D_L00_001A8FF0_1 != 0)

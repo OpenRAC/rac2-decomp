@@ -4,7 +4,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern int coll_test_point(void *, float, int, void *);
 extern float g_collision_hit[], g_coll_hit_position[], g_coll_hit_point[];
@@ -53,7 +53,7 @@ int moby_move_over_ground(void *moby, float *old_position, float *new_position, 
     if (result && CollLine(start, end, line_flags | 0x24, moby, 0)) {
         float *hit = g_collision_hit;
         if (((int *)hit)[7] > 0) {
-            slope_angle = mat_fast_helper_a(hit[18], vec_length_xy(hit + 16));
+            slope_angle = fast_arc_tan(hit[18], vec_length_xy(hit + 16));
             if (max_slope <= slope_angle) {
                 hit[18] = 0;
                 func_001290E0(hit + 16, hit + 16);
@@ -77,7 +77,7 @@ int moby_move_over_ground(void *moby, float *old_position, float *new_position, 
             probe[2] += probe_height;
             if (!coll_test_point(probe, radius, 0x24, moby))
                 break;
-            slope_angle = mat_fast_helper_a(vec_distance_xy(new_position, point), hit[10] - new_position[2]);
+            slope_angle = fast_arc_tan(vec_distance_xy(new_position, point), hit[10] - new_position[2]);
             if (((int *)hit)[6] != 0 || max_slope < slope_angle) {
                 qcopy(new_position, g_coll_hit_point);
                 new_position[2] -= probe_height;

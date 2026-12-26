@@ -16,9 +16,9 @@ extern void moby_init_first_frame(char *);
 extern void ref_L00_00408E58_00(int, int);
 extern void anim_start_blended_with_flags(char *, int, int, int, int);
 extern void FastVecAdd(void *, void *, void *);
-extern int vec_fast_helper_b(void *);
-extern void mem_fast_helper_b(void *, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_float_timer(void *);
+extern void FastMemZero16(void *, int);
+extern int fast_dec_word_timer(void *);
 extern int get_ammo(int);
 extern void start_equipped_item_animation(void);
 extern int actuator_play_waves(void *);
@@ -90,7 +90,7 @@ void charging_weapon_update(char *object)
         anim_start_blended_with_flags(object, 1, 0, 2, 0);
     }
     FastVecAdd(base, base, object + 16);
-    vec_fast_helper_b(vars);
+    fast_dec_float_timer(vars);
     if (B(object, 32) == 1) {
         if (g_game_l00_mode || g_hero_state.disabled || !(g_pad_held_flags & g_hero_state.mask) || g_hero_state.level < 23) {
             return;
@@ -108,7 +108,7 @@ void charging_weapon_update(char *object)
             F(vars, 0) = 1.0f / entry->rate;
         }
     } else if (B(object, 32) == 2) {
-        if (math_fast_float_d(vars + 16)) {
+        if (fast_dec_word_timer(vars + 16)) {
             B(object, 32) = 4;
             I(vars, 16) = 30;
             I(vars, 20) = 0;
@@ -118,7 +118,7 @@ void charging_weapon_update(char *object)
             PlayMobySound(1, 0, object);
         }
     } else if (B(object, 32) == 4) {
-        if (math_fast_float_d(vars + 16)) {
+        if (fast_dec_word_timer(vars + 16)) {
             B(object, 32) = 5;
             I(vars, 20) = 0;
             I(vars, 16) = 30;
@@ -131,7 +131,7 @@ void charging_weapon_update(char *object)
             I(vars, 20) = 1;
         }
     } else if (B(object, 32) == 5) {
-        if (math_fast_float_d(vars + 8)) {
+        if (fast_dec_word_timer(vars + 8)) {
             B(object, 32) = 3;
             I(vars, 8) = 64;
             anim_start_blended_with_flags(object, 4, 0, 3, 0);
@@ -143,7 +143,7 @@ void charging_weapon_update(char *object)
 
         qcopy(v, g_cam_follow_matrix);
         hits.timer = (int *)(vars + 4);
-        mem_fast_helper_b(list, 128);
+        FastMemZero16(list, 128);
         ReleaseDeadOrExpiredSlots(object);
         SelectBestTargetInCone(object + 16, v, &hits.count, list, 32, 0, 3.1415929794311523f, 1.047197699546814f, 40.0f, 0.0f,
                       0.0f, 0, 0);
@@ -190,7 +190,7 @@ void charging_weapon_update(char *object)
                 }
             }
         }
-        done = math_fast_float_d(hits.timer);
+        done = fast_dec_word_timer(hits.timer);
         if (done) {
             if (I(vars, 28)) {
                 PlayMobySound(2, 0, object);

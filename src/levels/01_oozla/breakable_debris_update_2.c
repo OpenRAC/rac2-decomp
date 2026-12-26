@@ -17,10 +17,10 @@ extern float g_breakable_effect_offset_y NOT_SDA;
 extern float g_breakable_effect_offset_z NOT_SDA;
 extern char g_zero_l01_vector[] NOT_SDA;
 
-extern s32 math_fast_float_d(char *);
-extern void moby_mark_spawned(char *);
+extern s32 fast_dec_word_timer(char *);
+extern void DeleteMoby(char *);
 extern void moby_set_state(char *, s32, s32);
-extern void *part_find_owned_effect_slot(char *, s32, s32);
+extern void *moby_get_hit(char *, s32, s32);
 extern float math_random_float_range(float, float);
 extern void *cam_moby_create(char *, s32, s32, s32, char *, char *, void *, s32, float, float);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -45,7 +45,7 @@ void breakable_l01_debris_update_2(char *obj)
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot(obj, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
+        if (moby_get_hit(obj, 0x04010000, 0) != 0 && *(s32 *)vars == 0) {
             g_oozla_intro_timer = D_L01_001AEC38_1 - 1;
             moby_set_state(obj, 2, -1);
         }
@@ -88,9 +88,9 @@ void breakable_l01_debris_update_2(char *obj)
             *(int *)(vars + 8) = 0x78;
             D_L01_001B3468_1 = count + 1;
         }
-        if (math_fast_float_d(vars + 8) != 0) {
+        if (fast_dec_word_timer(vars + 8) != 0) {
             g_breakable_count = g_breakable_count - 1;
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
         }
         break;
     }

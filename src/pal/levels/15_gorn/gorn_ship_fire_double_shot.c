@@ -3,7 +3,7 @@
 #include "common.h"
 
 /* Measured prefixes with integer/float views of the same game records. */
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void gorn_path_mover_init(char *);
 /* ---- shared declarations ---- */
 
@@ -20,7 +20,7 @@ extern float FastAddRotations(float, float);
 extern void gorn_ship_init(char *);
 extern void gorn_ship_spawn_damage_effects(void *);
 extern int math_random_int_below(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 extern s32 g_gorn_ship_damage_joints[] SDATA(D_L15_001B1780);
 extern s32 g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
@@ -102,8 +102,8 @@ extern int math_random_int_below(int);
    through $gp in a branch delay slot and as a bare lui/lw elsewhere: `sda` arrays of unknown size
    give that), the base of the 64-byte records of the first walk, the base of the 32-byte records
    of the second, and the table that maps a record's byte at +0x1D to a class. */
-extern float math_fast_sin_or_cos_b(float);
-extern void moby_mark_spawned(void *);
+extern float FastSin(float);
+extern void DeleteMoby(void *);
 extern void euler_rotation_basis(void *, void *);
 
 /* State 0 looks for the group of the level's id lists that holds the 64-byte record closest to

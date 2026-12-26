@@ -1,7 +1,7 @@
 #include "common.h"
 extern u8 g_hero_state[];
 extern f32 fast_vec_dist(void *, void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern int flag_set_first_pending(void *);
 extern int snd_start_in_slot(int, int, int);
 extern void euler_rotation_basis(void *, void *);
@@ -11,7 +11,7 @@ extern void FastVecScale(void *, void *, f32);
 extern void FastVecAdd(void *, void *, void *);
 extern void set_identity_rotation_rows(void *);
 extern void part_kill(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_scale_to_length(void *, void *, f32);
 extern int CollLine(void *, void *, int, int, int);
 extern void arena_push_point_out(void *, f32);
@@ -56,7 +56,7 @@ void spinning_effect_update(u8 *obj) {
     value = fast_vec_dist(g_hero_state + 0x80, obj + 0x10);
     *(f32 *)(ctl + 0x2C) = value;
     if (g_spinning_effect_far_hero_distance <= value) obj[0x23] = 255;
-    cam_compute_view_direction(obj + 0x10, axis, 0);
+    gravity_get_up_direction(obj + 0x10, axis, 0);
     if (flag_set_first_pending(obj) && obj[0x20] == 0x10) snd_start_in_slot(0x12, 0, 0);
     if (obj[0x20] == 0) {
         qzero_nc(rot);
@@ -106,18 +106,18 @@ void spinning_effect_update(u8 *obj) {
             if (*slot) { part_kill(*slot); *slot = 0; }
         }
         if (*(u16 *)(obj + 0x96) >= 46) {
-            if (g_spinning_effect_reusable_moby == obj) obj[0x20] = 0x62; else moby_mark_spawned(obj);
+            if (g_spinning_effect_reusable_moby == obj) obj[0x20] = 0x62; else DeleteMoby(obj);
             return;
         }
         if (obj[0x20] == 0x10) {
             qcopy(obj + 0x10, g_hero_state + 0x80);
-            cam_compute_view_direction(obj + 0x10, axis, 0);
+            gravity_get_up_direction(obj + 0x10, axis, 0);
             vec_negate_and_forward(obj + 0xC0, axis, 0);
             vec_scale_to_length(scratch.transform.start, axis, -((f32)*(u16 *)(obj + 0x96) * 0.022222223f) * 7.5f);
             FastVecAdd(obj + 0x10, obj + 0x10, scratch.transform.start);
         } else {
             qcopy(obj + 0x10, g_spinning_effect_followed_moby + 0x10);
-            cam_compute_view_direction(obj + 0x10, axis, 0);
+            gravity_get_up_direction(obj + 0x10, axis, 0);
             vec_negate_and_forward(obj + 0xC0, axis, 0);
             vec_scale_to_length(scratch.transform.start, axis, -((f32)*(u16 *)(obj + 0x96) * 0.022222223f) * 7.5f);
             FastVecAdd(obj + 0x10, obj + 0x10, scratch.transform.start);

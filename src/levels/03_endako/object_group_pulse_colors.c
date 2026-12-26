@@ -12,10 +12,10 @@ extern s32 g_object_group_count[] __attribute__((sda));
 extern u8 *g_moby_record_base[] __attribute__((sda));
 extern u16 *g_entity_id_lists[];
 
-extern void moby_mark_spawned(void *);
-extern float math_fast_float_g(float);
+extern void DeleteMoby(void *);
+extern float FastNormalizeAngle(float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern s32 FastTweenColor(s32, s32, float);
 
 #define GROUP (*(s32 *)state)
@@ -40,7 +40,7 @@ void object_group_pulse_colors(u8 *moby)
     switch (moby[0x20]) {
     case 0:
         if (GROUP >= g_object_group_count[0] || g_entity_id_lists[GROUP] == 0 || GROUP == -1) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         } else {
             *(f32 *)(state + 4) = -0.052359886f;
             *(f32 *)(state + 8) = *(f32 *)(state + 8) * 0.017453294f;
@@ -56,7 +56,7 @@ void object_group_pulse_colors(u8 *moby)
                 member_vars = *(u8 **)(member + 0x68);
                 *(s32 *)(member_vars + 4) = 0x80A0A0A0;
                 *(s32 *)(member_vars + 8) = 0x80000000;
-                *(f32 *)(member_vars + 0xC) = math_fast_float_g((f32)(*(s32 *)member_vars * 30) * 0.017453294f);
+                *(f32 *)(member_vars + 0xC) = FastNormalizeAngle((f32)(*(s32 *)member_vars * 30) * 0.017453294f);
                 *(u16 *)(member + 0x32) = 0x1FF;
                 member[0x30] = 0xFF;
             }
@@ -75,7 +75,7 @@ void object_group_pulse_colors(u8 *moby)
             *(f32 *)(member_vars + 0xC) = FastAddRotations(*(f32 *)(member_vars + 0xC), *(f32 *)(state + 4));
             *(s32 *)(member + 0x78) =
                 FastTweenColor(*(s32 *)(member_vars + 4), *(s32 *)(member_vars + 8),
-                              math_fast_sin_or_cos_b(*(f32 *)(member_vars + 0xC)) * 0.5f + 0.5f);
+                              FastSin(*(f32 *)(member_vars + 0xC)) * 0.5f + 0.5f);
         }
         break;
     }

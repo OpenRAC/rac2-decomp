@@ -20,7 +20,7 @@ extern void vec_add_transformed_or_copy(void *, void *, void *);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern char *level_get_slot_body(int, int);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void FastVecScale(void *, void *, float);
 extern void moby_build_axis_vectors(char *, char *);
 extern void trail_store_sample(void *);
@@ -53,7 +53,7 @@ char *beam_spawn_moving(void *position, void *velocity, int handle, int mode)
         state->rate = 1.0f / IntToFloat(state->frames);
         state->handle = handle;
         state->target = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, handle);
-        cam_compute_view_direction(moby + 0x10, (char *)normal, 1);
+        gravity_get_up_direction(moby + 0x10, (char *)normal, 1);
         FastVecScale(normal, normal, -1.0f);
         moby_build_axis_vectors(moby, (char *)normal);
         if (g_beam_spawn_slot_counter >= 4)

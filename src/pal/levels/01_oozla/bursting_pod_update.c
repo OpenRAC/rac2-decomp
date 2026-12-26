@@ -17,7 +17,7 @@ extern float g_pod_scale_factor_a __attribute__((sda));
 extern float g_pod_scale_factor_b __attribute__((sda));
 extern float g_pod_scale_factor_c __attribute__((sda));
 extern float g_pod_scale_factor_d __attribute__((sda));
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void anim_start_immediate(void *, int, int);
 extern int moby_count_group_not_in_state(int, int);
 extern void update_moby_animation_state(void *);
@@ -27,8 +27,8 @@ extern int PlayMobySound(int, int, void *);
 extern int math_random_int_range(int, int);
 extern float math_random_float_range(float, float);
 extern float level_get_water_height_pal(void);
-extern void *part_spawn_drifting(void *position, float size, void *owner, float spin, int color);
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *part_spawn_ripple(void *position, float size, void *owner, float spin, int color);
+extern void *moby_get_hit(void *, int, int);
 extern void part_spawn_water_splash_pal(void *, int, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern void part_l01_spawn_burst_pal(void *);
@@ -68,8 +68,8 @@ void bursting_pod_update_pal(u8 *moby)
                 (bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)],
                  (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
                 if (state->child_index != -1)
-                    moby_mark_spawned(g_moby_l01_table + (state->child_index << 8));
-                moby_mark_spawned(moby);
+                    DeleteMoby(g_moby_l01_table + (state->child_index << 8));
+                DeleteMoby(moby);
                 return;
             }
         }
@@ -135,10 +135,10 @@ void bursting_pod_update_pal(u8 *moby)
                 pos[2] = level_get_water_height_pal();
                 size = math_random_float_range(0.2f, 2.0f);
                 color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-                part_spawn_drifting(pos, size, g_water_l01_height, 1.2e+04f, color);
+                part_spawn_ripple(pos, size, g_water_l01_height, 1.2e+04f, color);
             }
             hit = 0;
-            if (part_find_owned_effect_slot(moby, 0x10001, 0))
+            if (moby_get_hit(moby, 0x10001, 0))
                 hit = 1;
             if (IsPointInCuboid(g_hero_position, state->hit_index))
                 hit = 1;
@@ -156,7 +156,7 @@ void bursting_pod_update_pal(u8 *moby)
                 if (state->sound_index == -1 && !math_random_int_below(89))
                     state->sound_index = PlayMobySound(0, 0, moby);
                 {
-                    int detected = part_find_owned_effect_slot(moby, 0x10001, 0);
+                    int detected = moby_get_hit(moby, 0x10001, 0);
                     flag = 0;
                     if (detected) {
                         flag = 1;
@@ -228,7 +228,7 @@ void bursting_pod_update_pal(u8 *moby)
             pos[2] = level_get_water_height_pal();
             size = math_random_float_range(0.2f, 2.0f);
             color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-            part_spawn_drifting(pos, size, g_water_l01_height, 1.2e+04f, color);
+            part_spawn_ripple(pos, size, g_water_l01_height, 1.2e+04f, color);
         }
         if (moby[0x60] & 2) {
             if (state->persistent) {
@@ -256,7 +256,7 @@ delete_cleanup:
                 level_record_moby_collected(moby);
             }
 delete_current:
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;
@@ -292,6 +292,6 @@ delete_current:
         } else {
             level_record_moby_collected(moby);
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }

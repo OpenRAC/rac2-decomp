@@ -45,9 +45,9 @@ extern int coll_process_hit(float, void *, int, void *, void *);
 extern void *part_spawn_spark(void *, void *, int, int, float, int, int, int, int, int);
 extern void *part_spawn_spinning_debris(void *, void *, int, int, int);
 extern void FastVecAdd(void *, void *, void *);
-extern void vec_fast_divide_helper(void *, void *, float);
+extern void clamp_vector_length(void *, void *, float);
 extern void part_spawn_color_blend(void *, void *, int, int, int, float);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float IntToFloat(int);
 extern void vec_build_spherical_offset(void *, float, float, float);
 
@@ -113,7 +113,7 @@ void SpawnExplosionEffects(char *owner, void *direction, float *position,
                 vec_scale_to_length(vectors.vector, vectors.vector, distance * 0.0033333336468786f);
                 vec_scale_to_length(delta, delta, (distance + distance) * 0.01666666753590107f);
                 FastVecAdd(vectors.vector, vectors.vector, delta);
-                vec_fast_divide_helper(vectors.vector, vectors.vector, 0.1666666716337204f);
+                clamp_vector_length(vectors.vector, vectors.vector, 0.1666666716337204f);
                 part_spawn_spinning_debris(position, vectors.vector, math_random_int_range(60, 90), 0, 0);
             }
             debris--;
@@ -217,7 +217,7 @@ void SpawnExplosionEffects(char *owner, void *direction, float *position,
             float vector[4];
             *(Quad *)vector = *(Quad *)position;
             vector[3] = 2.0f;
-            if (math_fast_helper_a(vector, 10.0f) != -1) {
+            if (fast_bsphere_check(vector, 10.0f) != -1) {
                 ExplosionCamera *camera = &g_active_camera;
                 if (distance < 20.0f) camera->shake = 0.4f - distance * 0.017500000074505806f;
                 else camera->shake = 0.050000011920928955f;
@@ -235,7 +235,7 @@ void SpawnExplosionEffects(char *owner, void *direction, float *position,
             float vector[4];
             qcopy(vector, position);
             vector[3] = blast;
-            if (math_fast_helper_a(vector, 100.0f) != -1) {
+            if (fast_bsphere_check(vector, 100.0f) != -1) {
                 if (blast > 0.0f) {
                     BlastEffect *effect = &g_blast_effect_a;
                     effect->scale[1] = blast;

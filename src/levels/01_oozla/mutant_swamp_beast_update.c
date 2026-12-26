@@ -21,7 +21,7 @@ typedef unsigned long DispatchFlags;
 extern void swamp_beast_update_awareness(u8 *);
 extern void swamp_beast_init_state(u8 *);
 extern float ApproachValue(float *,float,float);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int math_random_int_range(int,int);
 extern int math_random_int_below(int);
 extern void anim_start_blended(u8 *,int,int,int);
@@ -36,7 +36,7 @@ extern void vec_scale_to_length(void *,void *,float);
 extern float weapon_compute_shot_launch_speed(void *,void *,float *,float,float);
 extern int PlayMobySound(int,int,char *);
 extern float moby_get_anim_value(char *);
-extern float mat_fast_helper_a(float,float);
+extern float fast_arc_tan(float,float);
 extern void MobySpringTurn(void *,float,float,float,float,void *);
 extern float math_fabs(float);
 extern int coll_check_object_inside_polygon(unsigned char *);
@@ -46,7 +46,7 @@ extern int moby_step_at_own_position(char *);
 extern int moby_step_at_own_position_factor(u8 *,float);
 extern float IntToFloat(int);
 extern float math_wrap_angle_to_pi(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float vec_distance_xy(void *,void *);
 extern float FastDiffRots(float,float);
 extern int swamp_beast_claim_group_slot(u8 *);
@@ -54,7 +54,7 @@ extern void swamp_beast_release_group_slot(u8 *);
 extern float math_approach_target_with_direction_mode(void *,float,float,float,float,void *,int);
 extern int coll_test_hit_at_bone(float,float,float,void *,int,int,int,int,int);
 extern DispatchFlags moby_dispatch_action_by_kind(void *,DispatchContext *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void swamp_beast_spawn_bubbles(u8 *);
 extern int GetCollHitMaterial(void);
 extern void swamp_beast_alert_group(u8 *);
@@ -126,7 +126,7 @@ phase_wait:
         if (STATE_INT(0x32C)>=21)
             ApproachValue((float *)(state+0x214),0.03333333507180214f,0.0011111111380159855f);
         else ApproachValue((float *)(state+0x214),0.0f,0.0011111111380159855f);
-        if (math_fast_float_d((int *)(state+0x32C))) {
+        if (fast_dec_word_timer((int *)(state+0x32C))) {
             if (object[0x43]!=4) anim_start_blended(object,4,0,math_random_int_range(18,24));
             moby_set_state(object,1,-1);
         }
@@ -143,7 +143,7 @@ phase_wait:
         qcopy(state+0x2E0, state+0x2D0);
         break;
     case 3:
-        if (math_fast_float_d((int *)(state+0x360))) {
+        if (fast_dec_word_timer((int *)(state+0x360))) {
             swamp_beast_find_best_patrol_position(object,&local.target);
             FastVecSub(&local.delta,&local.target,object+0x10);
             if (FastVecLength(&local.delta)*0.03333333507180214f < 0.13333334028720856f)
@@ -178,7 +178,7 @@ phase_airborne:
     frame=moby_get_anim_value((char *)object);
     if (!(frame>5.0f)) goto phase_done;
     FastVecAdd(object+0x10,object+0x10,state+0x2F0);
-    angle=mat_fast_helper_a(STATE_FLOAT(0x2E0)-*(float *)(object+0x10),STATE_FLOAT(0x2E4)-*(float *)(object+0x14));
+    angle=fast_arc_tan(STATE_FLOAT(0x2E0)-*(float *)(object+0x10),STATE_FLOAT(0x2E4)-*(float *)(object+0x14));
     MobySpringTurn(object,angle,STATE_FLOAT(0x124)*10.0f,STATE_FLOAT(0x134)*10.0f,STATE_FLOAT(0x12C)*10.0f,
                   state+0x1C4);
     STATE_FLOAT(0x2F8)-=0.004999999888241291f;
@@ -201,7 +201,7 @@ pursuit_idle:
     if (STATE_INT(0x32C)>=21)
         ApproachValue((float *)(state+0x214),0.03333333507180214f,0.0011111111380159855f);
     else ApproachValue((float *)(state+0x214),0.0f,0.0011111111380159855f);
-    if (math_fast_float_d((int *)(state+0x32C))) {
+    if (fast_dec_word_timer((int *)(state+0x32C))) {
         if (!object[0xBC]) {
             STATE_INT(0x32C)=180;
             animation=object[0x43];
@@ -223,7 +223,7 @@ pursuit_idle:
     goto pursuit_done;
 pursuit_wait:
     if (!math_random_int_below(7)) moby_step_at_own_position((char *)object);
-    if (math_fast_float_d((int *)(state+0x32C)) && (object[0x60]&2)) {
+    if (fast_dec_word_timer((int *)(state+0x32C)) && (object[0x60]&2)) {
         STATE_INT(0x32C)=math_random_int_range(120,400);
         animation=19;
         if (*(u16 *)(object+0xB2)&1) animation=8;
@@ -232,13 +232,13 @@ pursuit_wait:
     }
     goto pursuit_done;
 pursuit_weave:
-    weave=math_fast_sin_or_cos_b(math_wrap_angle_to_pi(IntToFloat(g_oozla_intro_stage)*0.01163553074002266f))*0.8726646900177002f;
+    weave=FastSin(math_wrap_angle_to_pi(IntToFloat(g_oozla_intro_stage)*0.01163553074002266f))*0.8726646900177002f;
     if (vec_distance_xy(object+0x10,state+0x230)<4.75f) weave=0.0f;
     swamp_beast_move_with_speed(object,state+0x2E0,&weave);
     part_spawn_surface_particles((char *)object,1,-1.0f);
     if (vec_distance_xy(object+0x10,STATE_POINTER(0x240)+0x10)<3.75f) {
         if (math_fabs(*(float *)(object+0x18)-*(float *)(STATE_POINTER(0x240)+0x18))<0.5f) {
-            angle=mat_fast_helper_a(*(float *)(STATE_POINTER(0x240)+0x10)-*(float *)(object+0x10),*(float *)(STATE_POINTER(0x240)+0x14)-*(float *)(object+0x14));
+            angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-*(float *)(object+0x10),*(float *)(STATE_POINTER(0x240)+0x14)-*(float *)(object+0x14));
             if (FastDiffRots(*(float *)(object+0xF8),angle)<0.174532949924469f) {
                 qzero(state+0x1B0);
                 state[0x35C]=0;
@@ -275,12 +275,12 @@ pursuit_group:
         g_moby_l01_table[STATE_INT(0x38C)*256+0xBC])) moby_set_state(object,7,-1);
     goto pursuit_done;
 pursuit_leave:
-    pursuit=math_fast_sin_or_cos_b(math_wrap_angle_to_pi(IntToFloat(g_oozla_intro_stage)*0.01163553074002266f))*0.8726646900177002f;
+    pursuit=FastSin(math_wrap_angle_to_pi(IntToFloat(g_oozla_intro_stage)*0.01163553074002266f))*0.8726646900177002f;
     qcopy(state+0x2E0, g_swamp_patrol_positions[STATE_INT(0x380)].position);
     swamp_beast_move_with_speed(object,state+0x2E0,&pursuit);
     part_spawn_surface_particles((char *)object,1,-1.0f);
     if ((STATE_UINT(0x1A4)&0x80) && !object[0x31]) {
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
 
@@ -333,7 +333,7 @@ mirror_hero:
 pursuit_distance:
     if (vec_distance_xy(object+0x10,STATE_POINTER(0x240)+0x10)<3.5f) {
         if (math_fabs(*(float *)(object+0x18)-*(float *)(STATE_POINTER(0x240)+0x18))<0.5f) {
-            angle=mat_fast_helper_a(*(float *)(STATE_POINTER(0x240)+0x10)-*(float *)(object+0x10),*(float *)(STATE_POINTER(0x240)+0x14)-*(float *)(object+0x14));
+            angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-*(float *)(object+0x10),*(float *)(STATE_POINTER(0x240)+0x14)-*(float *)(object+0x14));
             if (FastDiffRots(*(float *)(object+0xF8),angle)<0.523598849773407f) {
                 qzero(state+0x1B0);
                 state[0x35C]=0;
@@ -341,7 +341,7 @@ pursuit_distance:
                 moby_set_state(object,1,4);
             } else {
                 float *heading=(float *)(object+0xF8);
-                angle=mat_fast_helper_a(*(float *)(STATE_POINTER(0x240)+0x10)-*(float *)(object+0x10),*(float *)(STATE_POINTER(0x240)+0x14)-*(float *)(object+0x14));
+                angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-*(float *)(object+0x10),*(float *)(STATE_POINTER(0x240)+0x14)-*(float *)(object+0x14));
                 math_approach_target_with_direction_mode(heading,angle,STATE_FLOAT(0x124),STATE_FLOAT(0x128),STATE_FLOAT(0x12C),state+0x1C4,0);
             }
         }
@@ -351,11 +351,11 @@ pursuit_distance:
 phase_attack:
     if (STATE_POINTER(0x240)) {
         if (!math_random_int_below(7)) {
-            angle=mat_fast_helper_a(*(float *)(STATE_POINTER(0x240)+0x10)-*(float *)(object+0x10),*(float *)(STATE_POINTER(0x240)+0x14)-*(float *)(object+0x14));
+            angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-*(float *)(object+0x10),*(float *)(STATE_POINTER(0x240)+0x14)-*(float *)(object+0x14));
             moby_step_at_own_position_factor(object,angle);
         } else {
             float *heading=(float *)(object+0xF8);
-            angle=mat_fast_helper_a(*(float *)(STATE_POINTER(0x240)+0x10)-*(float *)(object+0x10),*(float *)(STATE_POINTER(0x240)+0x14)-*(float *)(object+0x14));
+            angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-*(float *)(object+0x10),*(float *)(STATE_POINTER(0x240)+0x14)-*(float *)(object+0x14));
             math_approach_target_with_direction_mode(heading,angle,STATE_FLOAT(0x124),STATE_FLOAT(0x128),STATE_FLOAT(0x12C),state+0x1C4,0);
         }
     } else if (!math_random_int_below(7)) moby_step_at_own_position((char *)object);
@@ -433,8 +433,8 @@ phase_done:
             v = &local.target;
             matrix_mul_vec3(v,v,local.inverse);
         }
-        yaw=mat_fast_helper_a(((float *)&local.target)[2],((float *)&local.target)[0]);
-        pitch=-mat_fast_helper_a(((float *)&local.target)[2],((float *)&local.target)[1]);
+        yaw=fast_arc_tan(((float *)&local.target)[2],((float *)&local.target)[0]);
+        pitch=-fast_arc_tan(((float *)&local.target)[2],((float *)&local.target)[1]);
         if (yaw>0.698131799697876f) yaw=0.698131799697876f;
         else if (yaw<-0.698131799697876f) yaw=-0.698131799697876f;
         if (pitch>0.698131799697876f) pitch=0.698131799697876f;

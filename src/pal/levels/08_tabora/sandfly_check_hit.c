@@ -8,8 +8,8 @@ extern u8 g_hero_position_vec[];
 extern f32 fast_vec_dist(void *, void *);
 extern f32 IntToFloat(int);
 extern f32 math_fabs(f32);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 typedef struct {
     u8 pad00[0x20];
     u8 unk_20;
@@ -107,12 +107,12 @@ extern s32 IsPointInCuboid(void *, s32);
 extern s32 req_push_queue(void *, s32);
 extern s32 req_launch_queued(void *);
 extern s32 game_is_either_mode_two(void);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern f32 math_random_angle(void);
 extern s32 math_random_int_range(s32, s32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 
 /* func_L08_00423010 is in its own unit. */
 

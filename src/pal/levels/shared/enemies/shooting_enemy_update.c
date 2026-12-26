@@ -12,13 +12,13 @@ extern char *g_launch_path_table[];
 extern char g_str_shooting_enemy_debug[];
 extern void STUB_printf(const char *, ...);
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecCross(void *, void *, void *);
 extern float FastVecDot(void *, void *);
 extern float fast_vec_dist(void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void euler_rotation_basis(void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float moby_get_anim_value(void *);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void SetDeathBits(void *, int, int);
@@ -85,7 +85,7 @@ void shooting_enemy_update_pal(char *moby)
             moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         mode0 = *(s32 *)(vars + 0x34);
         if (mode0 == 1 && *(s32 *)(vars + 0x2A4) != 0) {
-            if (math_fast_float_d(vars + 0x2D0) != 0) {
+            if (fast_dec_word_timer(vars + 0x2D0) != 0) {
                 moby_set_state(moby, 9, 3);
                 if (*(u8 *)(moby + 0x43) != mode0)
                     anim_start_blended(moby, 1, 0, 3);
@@ -117,7 +117,7 @@ void shooting_enemy_update_pal(char *moby)
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0032000002f, 0.080000006f, 0.0016755164f, 0.12566373f);
         if (*(s32 *)(vars + 0x34) == 1 && *(s32 *)(vars + 0x2A4) != 0) {
-            if (math_fast_float_d(vars + 0x2D0) == 0)
+            if (fast_dec_word_timer(vars + 0x2D0) == 0)
                 break;
         } else {
             if (*(s16 *)(vars + 0x286) == 0 || *(s32 *)(vars + 0x2A4) == 0)
@@ -152,7 +152,7 @@ void shooting_enemy_update_pal(char *moby)
         if ((flags & 1) || *(f32 *)(vars + 0x40) <= 0.0f) {
             part_spawn_explosion_with_sparks(moby, moby + 0x10, -1, 1.0f, 13.0f);
             SetDeathBits(moby, 0, 3);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         if (flags & 2) {

@@ -10,7 +10,7 @@ extern s32 g_arena_intro_script_handle_a __attribute__((sda));
 extern s32 g_arena_intro_script_handle_b __attribute__((sda));
 extern s32 g_arena_intro_script_handle_c __attribute__((sda));
 extern s32 g_arena_intro_script_handle_d __attribute__((sda));
-extern u8 g_hero_l11_position[];
+extern u8 g_camera_l11_position[];
 extern u8 *g_moby_l11_table[3] __attribute__((sda));
 extern u8 *g_group_id_lists[];
 extern s32 g_tribe_group_limit __attribute__((sda));

@@ -7,7 +7,7 @@ extern char *g_hud_icon_a __attribute__((sda)), *g_hud_icon_b __attribute__((sda
 extern char *g_hud_icon_c __attribute__((sda));
 extern char *g_hud_l25_resource_base MACRO_ADDR;
 extern float g_hud_screen_scale MACRO_ADDR;
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 #define I(p,o) (*(int *)((char *)(p)+(o)))
 
 extern char *g_hud_fill_icon_a __attribute__((sda)), *g_hud_fill_icon_b __attribute__((sda));
@@ -145,7 +145,7 @@ int DrawWupashCombatHud(void)
         fill=(float)((HudState *)g_hud_l25_state)->health*0.01f;
         if(fill>0.3f) {
             I(state,0x28)=1;
-        } else if(math_fast_float_d(state+0x24)) {
+        } else if(fast_dec_word_timer(state+0x24)) {
             I(state,0x24)=5; I(state,0x28)^=1;
         }
         health_colors[1]=FastTweenColor(0x800000ff,0x8000ff00,fill);

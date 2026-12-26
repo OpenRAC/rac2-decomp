@@ -16,7 +16,7 @@ extern u8 *g_level_object_list[] NOT_SDA;
 extern u16 *g_spawn_list_table[];
 extern u8 *g_feltzin_target_mobys[] MACRO_ADDR;
 typedef struct { float position[4]; u8 pad[0x220]; float view[12]; } L05HudCamera;
-extern L05HudCamera g_origin_vec;
+extern L05HudCamera g_camera_l05_position;
 extern u64 GetEffectTextureDescriptor(int);
 extern void AppendSubpixelTexturedScreenQuad(float,float,float,float,int,int,int,int,u64,u64);
 extern int level_get_saved_value(void);
@@ -25,7 +25,7 @@ extern float fast_vec_dist(void *,void *);
 extern void euler_rotation_basis(void *,void *);
 extern void FastVecSub(void *,void *,void *);
 extern void vec_scale_to_length(void *,void *,float);
-extern void mat_fast_helper_c(void *,void *);
+extern void invert_rotation_matrix(void *,void *);
 extern void matrix_mul_vec3(void *,void *,void *);
 extern float math_ease_out_quad(float);
 extern int FloatToInt(float);
@@ -90,7 +90,7 @@ void hud_draw_object_markers(void)
             object = g_feltzin_target_mobys[0]+((*list&0x7FFF)<<8);
             state = (u8 *)moby_get_motion_data(object);
             if (*(int *)(state+0x110) && *(int *)(state+0x14C)) {
-                distance = fast_vec_dist(g_origin_vec.position,object+0x10);
+                distance = fast_vec_dist(g_camera_l05_position.position,object+0x10);
                 if (distance <= 128.0f) {
                     radius = g_marker_default_radius;
                     radius *= 0.0078125f;
@@ -98,9 +98,9 @@ void hud_draw_object_markers(void)
                     rotation[2] = 1.5707964f;
                     scale = distance*radius;
                     euler_rotation_basis(rotate,rotation);
-                    FastVecSub(offset,object+0x10,g_origin_vec.position);
+                    FastVecSub(offset,object+0x10,g_camera_l05_position.position);
                     vec_scale_to_length(offset,offset,scale);
-                    mat_fast_helper_c(view,g_origin_vec.view);
+                    invert_rotation_matrix(view,g_camera_l05_position.view);
                     matrix_mul_vec3(offset,offset,view);
                     matrix_mul_vec3(offset,offset,rotate);
                     alpha = FloatToInt(math_ease_out_quad(1.0f-distance*0.0078125f)*128.0f);
@@ -121,9 +121,9 @@ void hud_draw_object_markers(void)
                     rotation[2] = 1.5707964f;
                     y = g_marker_default_radius;
                     euler_rotation_basis(rotate,rotation);
-                    FastVecSub(offset,object+0x10,g_origin_vec.position);
+                    FastVecSub(offset,object+0x10,g_camera_l05_position.position);
                     vec_scale_to_length(offset,offset,y);
-                    mat_fast_helper_c(view,g_origin_vec.view);
+                    invert_rotation_matrix(view,g_camera_l05_position.view);
                     matrix_mul_vec3(offset,offset,view);
                     matrix_mul_vec3(offset,offset,rotate);
                     alpha=128;

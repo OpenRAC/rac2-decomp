@@ -21,7 +21,7 @@ extern int g_race_best_times_other[];
 typedef struct { int name, flags, rewards[3]; unsigned char reserved[44]; } RaceChallenge;
 extern RaceChallenge g_race_challenge_table[];
 extern char g_str_race_time_format_a[], g_str_race_time_format_b[], g_str_race_time_format_padded[], g_str_race_time_format_plain[];
-extern float math_fast_sin_or_cos_b(float), math_fast_sin_or_cos_a(float);
+extern float FastSin(float), FastCos(float);
 extern void UpdateViewContext(void);
 extern void *table_find_by_id(void *, int);
 extern void gfx_draw_scaled_object_two_axes(void *, float, unsigned int, float, float, float, float);
@@ -137,8 +137,8 @@ int race_draw_results_panel(void)
     float scale, centerf, py;
     int one;
     float w, v;
-    tangent = math_fast_sin_or_cos_b(angle);
-    tangent /= math_fast_sin_or_cos_a(angle);
+    tangent = FastSin(angle);
+    tangent /= FastCos(angle);
     centerf = (float)center;
     g_water_camera[44] = tangent;
     UpdateViewContext();
@@ -168,8 +168,8 @@ int race_draw_results_panel(void)
     gfx_draw_scaled_object_two_axes(icon,251.0f,tint,(float)label_y(icon, 283.0f, g_race_hud_layout_scale, 0.5f, one),1.0f,1.0f,0.0f);
     if (controller[0x20] != 3) {
         float projection_angle = *(float *)(vars+0x28c)*0.008726647f;
-        float sine = math_fast_sin_or_cos_b(projection_angle);
-        g_water_camera[44] = sine / math_fast_sin_or_cos_a(projection_angle);
+        float sine = FastSin(projection_angle);
+        g_water_camera[44] = sine / FastCos(projection_angle);
         UpdateViewContext();
     }
     { int n_ = sprintf(buffer,GetLocalizedString(0x2f72),g_selected_race_index+1); int row_ = label_y3((void *)n_, 60.0f, g_race_hud_layout_scale, 0.5f, 1); int len_ = func_001157AC(buffer); text_draw_centered_large(center,row_,0x80f0f0f0UL,buffer,len_); }

@@ -25,7 +25,7 @@ extern char g_pad_state[];
 extern void CalculateAimedLaunchVelocity(void *, void *, float, float, float, float, int, int);
 extern void moby_transform_joint_to_world(char *, int, void *);
 extern int coll_trace_projectile_to_impact(void *, void *, void *, void *, char *, int, int, float);
-extern int math_fast_float_d(void *), weapon_spend_ammo(int, int);
+extern int fast_dec_word_timer(void *), weapon_spend_ammo(int, int);
 extern void start_equipped_item_animation(void), cancel_hero_item_animation(void), ref_L00_003EAA58_00(void *, char *);
 extern int PlayMobySound(int, int, char *);
 extern char *miniturret_spawn_shot(void *, void *);
@@ -45,7 +45,7 @@ void miniturret_l00_glove_update(char *self)
     *(int *)(vars + 0x24) = coll_trace_projectile_to_impact(muzzlePos, aimPosPtr, vars, vars + 0x10, self, 0, 0, 0.003055555745959282f);
     ready = 1;
     if (g_hero_state.mode == 29) {
-        if (!math_fast_float_d(&g_hero_state.cooldown)) ready = 0;
+        if (!fast_dec_word_timer(&g_hero_state.cooldown)) ready = 0;
     } else g_hero_state.cooldown = 40;
     switch (*(unsigned char *)(self + 0x20)) {
     case 0:
@@ -63,7 +63,7 @@ void miniturret_l00_glove_update(char *self)
         }
         break;
     case 2:
-        if (math_fast_float_d(vars + 0x20)) {
+        if (fast_dec_word_timer(vars + 0x20)) {
             PlayMobySound(0, 0, self);
             shot = miniturret_spawn_shot(muzzlePos, aimPosPtr);
             *(char **)(shot + 0xB8) = self;
@@ -73,7 +73,7 @@ void miniturret_l00_glove_update(char *self)
         }
         break;
     case 3:
-        if (math_fast_float_d(vars + 0x20)) self[0x20] = 1;
+        if (fast_dec_word_timer(vars + 0x20)) self[0x20] = 1;
         break;
     }
     ref_L00_003EAA58_00(miniturret_glove_draw, self);

@@ -6,7 +6,7 @@ extern unsigned char g_glow_ring_camera_eye_position[];
 extern void FastVecSub(float *, void *, float *);
 extern void vec_scale_to_length(float *, float *, float);
 extern void FastVecAdd(float *, float *, float *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float IntToFloat(int);
 extern float math_fabs(float);
 extern int FastTweenColor(unsigned int, unsigned int, float);
@@ -41,7 +41,7 @@ void glow_l05_ring_draw_4(unsigned char *object)
             glow->phase[i] = v - 255.0f;
         else if (v <= 0.0f)
             glow->phase[i] = v + 255.0f;
-        if (math_fast_float_d(&glow->alpha[i]))
+        if (fast_dec_word_timer(&glow->alpha[i]))
             glow->alpha[i] = 0xFF;
         v = math_fabs(0.5f - IntToFloat(0xFF - glow->alpha[i]) * 0.0039215689f);
         color = FastTweenColor(0x50204FFF, 0x10204FFF, v);

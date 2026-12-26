@@ -173,7 +173,7 @@ extern int g_trail_color_head __attribute__((sda));
 extern int g_trail_color_tail __attribute__((sda));
 extern float g_trail_size_scale __attribute__((sda));
 extern float g_trail_param __attribute__((sda));
-extern char g_effect_definitions[] __attribute__((nosda));
+extern char g_part_tex_l00_by_type[] __attribute__((nosda));
 extern void FastVecAdd(void *, void *, void *);
 /* The second integer-bank input is forwarded as the axis vector pointer. */
 extern void math_build_axis_angle_quat(void *, void *, float);
@@ -248,7 +248,7 @@ void effect_draw_trails(char *owner)
         }
         effect = part_spawn_bluish_fade(tip, 2, 0, 1);
         if (effect != 0) {
-            char *tables = g_effect_definitions;
+            char *tables = g_part_tex_l00_by_type;
             effect->color = g_trail_color | state->flags;
             effect->size = g_trail_size_scale * 210000.0f;
             effect->texture = (*(char **)(tables + 0xF8))[1];

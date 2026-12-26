@@ -5,7 +5,7 @@ extern unsigned char *moby_get_private_value_0(unsigned char *);
 extern void moby_set_state(unsigned char *, int, int);
 extern int FloatToInt(float);
 extern int track_count_entries(unsigned char *);
-extern void moby_mark_spawned(unsigned char *);
+extern void DeleteMoby(unsigned char *);
 extern void path_measure_start_followers(unsigned char *);
 extern int PlayMobySound(void *, int, unsigned char *);
 extern unsigned char *g_patrol_drone_sound_primary __attribute__((sda));
@@ -31,7 +31,7 @@ void patrol_drone_init_pal(unsigned char *obj) {
   s[0x48]=FloatToInt(17.0f); s[0x4A]=FloatToInt(6.0f);
   *(short *)(s+0x424)=track_count_entries(obj);
  } else {
-  if (*(int *)(s+0x314)==-1 || !*(int *)g_path_l09_table[*(int *)(s+0x314)] || *(int *)(s+0x318)==-1 || !*(int *)g_path_l09_table[*(int *)(s+0x318)]) {moby_mark_spawned(obj);return;}
+  if (*(int *)(s+0x314)==-1 || !*(int *)g_path_l09_table[*(int *)(s+0x314)] || *(int *)(s+0x318)==-1 || !*(int *)g_path_l09_table[*(int *)(s+0x318)]) {DeleteMoby(obj);return;}
   s[0x28]=3;
   qcopy_nc(obj+0x10,g_path_l09_table[*(int *)(s+0x314)]+0x10);
   qcopy_nc(s+0x390,g_path_l09_table[*(int *)(s+0x318)]+0x10);

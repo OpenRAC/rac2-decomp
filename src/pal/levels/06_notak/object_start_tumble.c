@@ -33,10 +33,10 @@ void object_start_tumble_pal(char *moby)
 
 
 extern void moby_set_state(char *, int, int);
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 extern int PlayMobySound(int, int, char *);
 extern void part_spawn_scaled_bolts_pal(char *, int, float);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern void FastVecScale(char *, char *, float);
 extern void part_spawn_debris_mask_pal(char *, int, void *, int, float, float, float, float);
 
@@ -51,7 +51,7 @@ void breakable_l06_object_update_pal(unsigned char *moby)
         moby_set_state((char *)moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot((char *)moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
             if (*(int *)vars == 0) {
                 moby_set_state((char *)moby, 2, -1);
             }
@@ -65,7 +65,7 @@ void breakable_l06_object_update_pal(unsigned char *moby)
         part_spawn_debris_mask_pal((char *)moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         part_spawn_scaled_bolts_pal((char *)moby, 1, 0.0f);
-        moby_mark_spawned((char *)moby);
+        DeleteMoby((char *)moby);
         break;
     }
     }
@@ -84,7 +84,7 @@ void breakable_object_alt_update_pal(unsigned char *moby)
         moby_set_state((char *)moby, 1, -1);
         break;
     case 1:
-        if (part_find_owned_effect_slot((char *)moby, 0x4010000, 0) != 0) {
+        if (moby_get_hit((char *)moby, 0x4010000, 0) != 0) {
             if (*(int *)vars == 0) {
                 moby_set_state((char *)moby, 2, -1);
             }
@@ -98,7 +98,7 @@ void breakable_object_alt_update_pal(unsigned char *moby)
         part_spawn_debris_mask_pal((char *)moby, 7, impulse, 0xFF, 3.0f, 6.0f, 3.0f, 6.0f);
         PlayMobySound(0, 0, (char *)moby);
         part_spawn_scaled_bolts_pal((char *)moby, 1, 0.0f);
-        moby_mark_spawned((char *)moby);
+        DeleteMoby((char *)moby);
         break;
     }
     }
@@ -124,7 +124,7 @@ void wake_actors_trigger_update_pal(unsigned char *obj)
         obj[0x20] = 1;
     }
     data = *(char **)(obj + 0x68);
-    hit = (char *)part_find_owned_effect_slot((char *)obj, 0x10000, 0);
+    hit = (char *)moby_get_hit((char *)obj, 0x10000, 0);
     if (hit && *(short *)(*(char **)(hit + 0x20) + 0xAA) != 0xFE5) {
         if (*(int *)data == 255) { part_emit_spark_burst_remove_pal((char *)obj); return; }
         {

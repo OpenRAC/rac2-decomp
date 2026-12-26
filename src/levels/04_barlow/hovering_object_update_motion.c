@@ -11,7 +11,7 @@ extern void *memset(void *, int, int);
 extern float math_fabs(float);
 extern void FastVecSub(void *, void *, void *);
 extern void matrix_mul_vec3(void *, void *, void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void matrix_from_basis_rows(void *, void *);
 extern float FastAddRotations(float, float);
 extern float math_step_value_toward_target(void *, void *, float, float, float, float);
@@ -68,11 +68,11 @@ void hovering_object_update_motion(char *moby)
     *(float *)(moby + 0x18) += *(float *)(vars + 0x1cc);
     angle = FastAddRotations(*(float *)(vars + 0x1a8), g_hover_phase_rate_a * 0.0002908882452175021f);
     *(float *)(vars + 0x1a8) = angle;
-    *(float *)(moby + 0xf0) += g_hover_sway_amp_x * (math_fast_sin_or_cos_b(angle) * 0.017453294f);
+    *(float *)(moby + 0xf0) += g_hover_sway_amp_x * (FastSin(angle) * 0.017453294f);
     angle = FastAddRotations(*(float *)(vars + 0x1ac), g_hover_phase_rate_b[0] * 0.0002908882452175021f);
     *(float *)(vars + 0x1ac) = angle;
-    *(float *)(moby + 0xf4) += g_hover_sway_amp_y[0] * (math_fast_sin_or_cos_b(angle) * 0.017453294f);
+    *(float *)(moby + 0xf4) += g_hover_sway_amp_y[0] * (FastSin(angle) * 0.017453294f);
     angle = FastAddRotations(*(float *)(vars + 0x1c0), g_hover_phase_rate_c[0] * 0.0002908882452175021f);
     *(float *)(vars + 0x1c0) = angle;
-    *(float *)(moby + 0x18) += g_hover_bob_amp_z[0] * math_fast_sin_or_cos_b(angle);
+    *(float *)(moby + 0x18) += g_hover_bob_amp_z[0] * FastSin(angle);
 }

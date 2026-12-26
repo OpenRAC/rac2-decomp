@@ -9,8 +9,8 @@ extern float FastVecDot(void *,void *);
 extern float FastVecLength(void *);
 extern float math_fabs(float);
 extern float FastDiffRots(float,float);
-extern float math_fast_float_g(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastNormalizeAngle(float);
+extern float FastCos(float);
 extern float math_random_float_range(float,float);
 extern float math_random_signed_float_range(float,float);
 extern float math_random_angle(void);
@@ -56,7 +56,7 @@ void sparkle_init_table(void *owner)
         g_flare_state.life[i] = math_random_int_below(30) / 10 + 1;
         value = math_random_float_range(-0.95f, 2.4f);
         g_flare_state.phase[i] = value;
-        value = math_fabs(math_fast_sin_or_cos_a(math_fast_float_g(value + 1)));
+        value = math_fabs(FastCos(FastNormalizeAngle(value + 1)));
         g_flare_state.scale[i] = value * value * value * 1.4f;
         g_flare_state.size[i] = 32;
     }

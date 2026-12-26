@@ -67,12 +67,12 @@ extern Light g_light_table[];
 extern u8 g_lock_on_weapon_rumble_waves[];
 extern u8 g_default_vector[] __attribute__((sda));
 
-extern int vec_fast_helper_b(void *);
+extern int fast_dec_float_timer(void *);
 extern int hero_l00_set_move_state(int, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern void ReleaseDeadOrExpiredSlots(void *);
 extern char *SelectBestTargetInCone(void *, void *, float, float, void *, void *, int, int, float, float, float, int, void *);
 extern char *moby_get_private_value_0(void *);
@@ -129,12 +129,12 @@ void UpdateLockOnWeapon(Moby *moby)
         moby->state = 1;
         vars->sound = -1;
     }
-    vec_fast_helper_b(vars);
+    fast_dec_float_timer(vars);
     if (((Hero *)g_hero_state)->i[0x2294 / 4] == 1)
         hero_l00_set_move_state(0x1D, 1);
     can_fire = 1;
     if (((Hero *)g_hero_state)->i[0x2294 / 4] == 0x1D) {
-        if (math_fast_float_d(&((Hero *)g_hero_state)->i[0x2534 / 4]) == 0)
+        if (fast_dec_word_timer(&((Hero *)g_hero_state)->i[0x2534 / 4]) == 0)
             can_fire = 0;
     } else {
         ((Hero *)g_hero_state)->i[0x2534 / 4] = 0x28;
@@ -150,7 +150,7 @@ void UpdateLockOnWeapon(Moby *moby)
     FastVecScale(&origin, ((Hero *)g_hero_state)->ptr[0x2290 / 4] + 0xE0, 0.75f);
     FastVecAdd(&origin, &((Hero *)g_hero_state)->q[0x80 / 16], &origin);
     candidate_count = 0;
-    mem_fast_helper_b(candidates, 0x80);
+    FastMemZero16(candidates, 0x80);
     ReleaseDeadOrExpiredSlots(moby);
     /* Two scopes: config shares its slot with the vectors declared further down. */
     {

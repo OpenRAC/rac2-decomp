@@ -7,7 +7,7 @@ extern float g_active_slot_effect_count __attribute__((sda));
 extern char g_camera_l23_position[];
 extern float fast_vec_dist(void *, void *);
 extern int FastDecTimer(void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void gfx_add_draw_callback_second(void *, void *);
 extern void DrawExpandingBillboardEffect(void *);
 
@@ -36,7 +36,7 @@ void slot_effect_update(char *object)
     } else {
         g_slot_effect_in_use[*(int *)(state + 0x3C)] = 0;
         g_active_slot_effect_count -= 1.0f;
-        moby_mark_spawned(object);
+        DeleteMoby(object);
     }
 }
 

@@ -41,7 +41,7 @@ extern void TriggerSubtitleInCuboid(int,int,int,int,int);
 extern void gfx_run_screen_update_steps(int);
 extern void load_scene_chunk(int,int);
 extern int MemcardSave(int,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *,int,int);
 extern int coll_point_inside_region(void *,int);
 extern void moby_disable_object_list_flags(void);
@@ -50,7 +50,7 @@ extern void game_set_slowdown_factor(void);
 extern int game_is_either_mode_two(void);
 extern void moby_replace_tracked(void *);
 extern float level_get_height_map_ground(void *);
-extern void part_start_sparkle_burst(void *);
+extern void lens_flare_init(void *);
 extern void moby_set_far_target_point(void *);
 extern void gfx_l08_draw_lens_flare(void *);
 extern void level_store_pair_with_increment(int,int);
@@ -96,7 +96,7 @@ relocate_child:
         }
         if (TaboraStageComplete()) {
             if (*(int *)(state+0x30)!=-1) {
-                moby_mark_spawned((g_moby_array+*(int *)(state+0x30)));
+                DeleteMoby((g_moby_array+*(int *)(state+0x30)));
                 *(int *)(state+0x30)=-1;
             }
             if (g_hero_state.value < g_init_context.value) {
@@ -162,7 +162,7 @@ relocate_child:
         STUB_printf(g_str_tabora_progress_mode,mode);
         load_scene_chunk(mode,0);
         moby_set_far_target_point(moby);
-        part_start_sparkle_burst(moby);
+        lens_flare_init(moby);
         break;
     case 1:
         if (!game_is_either_mode_two() && *(u16 *)(moby+0x96)>=6) {
@@ -199,7 +199,7 @@ relocate_child:
         break;
     case 4:
         if (g_cutscene_l08_active_flag==2 && *(int *)(state+0x30)!=-1) {
-            moby_mark_spawned((g_moby_array+*(int *)(state+0x30)));
+            DeleteMoby((g_moby_array+*(int *)(state+0x30)));
             *(int *)(state+0x30)=-1;
         }
         if (!game_is_either_mode_two() && *(u16 *)(moby+0x96)>=6) {

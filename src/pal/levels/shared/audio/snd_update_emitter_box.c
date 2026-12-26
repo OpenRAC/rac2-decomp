@@ -8,7 +8,7 @@ extern void FastVecSub(char *, char *, char *);
 extern void func_00282CC0_4(char *, char *, char *);
 extern float math_fabs(float);
 extern void matrix_mul_vec3(char *, char *, char *);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern int snd_start_from_table_entry(int, int, char *, int);
 extern int math_random_int_below(int);
 extern char g_sound_state[];
@@ -38,7 +38,7 @@ void snd_update_emitter_box_pal(char *emitter)
     sound = g_sound_state + state[4] * 0x70;
     if (*(unsigned char *)(g_slot_table[state[0]] + 0x18)) kind = 12;
     if (*(char **)(sound + 0x8C) != emitter || *(unsigned char *)(sound + 0x74) == 0) {
-        if (math_fast_float_d((char *)&state[3])) {
+        if (fast_dec_word_timer((char *)&state[3])) {
             state[4] = snd_start_from_table_entry(state[0], kind, emitter, 0x400);
             if (state[2] > 0) state[3] = (int)((state[1] + math_random_int_below(state[2] - state[1])) * 50.0f);
         } else state[4] = -1;

@@ -29,7 +29,7 @@ extern int FloatToInt(float);
 extern void moby_update_ground_check(char *);
 extern void moby_transform_joint_point(char *,int,void *);
 extern void copy_matrix3x4(char *,void *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern int moby_apply_damage_to_object(char *,char *,int);
 extern int weapon_select_aim_target(char *,int,float,float,int,int);
 extern void SetDeathBits(char *,int,int);
@@ -38,10 +38,10 @@ extern char g_camera_l13_position[];
 
 typedef int Vector128 __attribute__((mode(TI)));
 extern char *CreateMoby(int);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float fast_vec_dist(void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern void part_spawn_explosion(char *, char *);
 typedef struct Cam_00435CE8 Cam_00435CE8;
 typedef struct CameraManager {
@@ -92,7 +92,7 @@ extern void multiply_matrix3x3(char *, char *, char *);
 
 extern void mem_copy_aligned(void *, void *, int);
 
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 
@@ -104,7 +104,7 @@ extern int ref_L13_0040A480_00(void *);
 
 extern char g_hero_position[];
 
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 
 extern float gravity_get_center_distance(void *);
 
@@ -266,7 +266,7 @@ void moby_probe_ground(char *object, char *state)
     char *hit;
     char *record;
 
-    cam_compute_view_direction(object + 0x10, (char *)up, 1);
+    gravity_get_up_direction(object + 0x10, (char *)up, 1);
     vec_scale_to_length((char *)top, (char *)up, *(float *)(state + 8) + 0.1f);
     vec_scale_to_length((char *)bottom, (char *)up, -*(float *)(state + 0xC) - 0.1f);
     FastVecAdd((char *)top, (char *)top, object + 0x10);
@@ -422,8 +422,8 @@ void guard_update_hit_timer(char *object)
     char *vars = *(char **)(object + 0x68);
     u16 frame_count;
 
-    math_fast_float_d(vars + 0x240);
-    math_fast_float_d(vars + 0x244);
+    fast_dec_word_timer(vars + 0x240);
+    fast_dec_word_timer(vars + 0x244);
     frame_count = *(u16 *)(object + 0x96);
     if (frame_count <= 0xFFFEu) {
         *(u16 *)(object + 0x96) = frame_count + 1;
@@ -586,8 +586,8 @@ int guard_alt_init_check(char *obj) {
         moby_transform_joint_point(obj,0,mat); copy_matrix3x4(P(vars,0x25c)+0xc0,mat); qcopy(P(vars,0x25c)+0x10,mat+0x30);
     }
     if (B(vars,0x2e)==2) {
-        if (P(vars,0x25c) && S(P(vars,0x25c),0xaa)==0xea9) moby_mark_spawned(P(vars,0x25c));
-        moby_mark_spawned(obj); return 1;
+        if (P(vars,0x25c) && S(P(vars,0x25c),0xaa)==0xea9) DeleteMoby(P(vars,0x25c));
+        DeleteMoby(obj); return 1;
     }
     if (moby_apply_damage_to_object(obj,vars+0x140,0)) guard_alt_alert_nearby((u8 *)obj);
     I(vars,0x280)=weapon_select_aim_target(obj,I(vars,0x27c),0.0f,0.0f,0,0);
@@ -595,7 +595,7 @@ int guard_alt_init_check(char *obj) {
     I(vars,0x250)=weapon_select_aim_target(obj,I(vars,0x230),F(vars,0x238),0.0f,0,0);
     I(vars,0x254)=weapon_select_aim_target(obj,I(vars,0x234),F(vars,0x23c),0.0f,0,0);
     if (F(obj,0x18)<89.0f || (I(vars,0x2a8) && F(obj,0x18)<98.0f)) {
-        if (P(vars,0x25c) && S(P(vars,0x25c),0xaa)==0xea9) moby_mark_spawned(P(vars,0x25c));
+        if (P(vars,0x25c) && S(P(vars,0x25c),0xaa)==0xea9) DeleteMoby(P(vars,0x25c));
         I(vars,0x20)=0; SetDeathBits(obj,0,3); return 1;
     }
     return 0;
@@ -614,8 +614,8 @@ void guard_alt_update_hit_timer(char *object)
     char *vars = *(char **)(object + 0x68);
     u16 frame_count;
 
-    math_fast_float_d(vars + 0x240);
-    math_fast_float_d(vars + 0x244);
+    fast_dec_word_timer(vars + 0x240);
+    fast_dec_word_timer(vars + 0x244);
     frame_count = *(u16 *)(object + 0x96);
     if (frame_count <= 0xFFFEu) {
         *(u16 *)(object + 0x96) = frame_count + 1;
@@ -677,7 +677,7 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
         camera = (char *)g_camera_l13_state.f140;
         FastVecSub(direction, camera, object + 0x10);
         vec_scale_to_length(direction, direction, 1.0f);
-        cam_compute_view_direction(object + 0x10, (char *)up, 1);
+        gravity_get_up_direction(object + 0x10, (char *)up, 1);
         qcopy(object + 0xc0, direction);
         FastVecCross(object + 0xd0, object + 0xc0, up);
         vec_scale_to_length(object + 0xd0, object + 0xd0, 1.0f);
@@ -698,7 +698,7 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
         state->size = size;
         qcopy(sphere, object + 0x10);
         ((float *)sphere)[3] = size*3.0f;
-        if (math_fast_helper_a(sphere, 128.0f) == 1) {
+        if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 10;
             state->fade = 0.1f;
             if (fast_vec_dist(position, camera) < 48.0f && trigger != 0) {
@@ -710,7 +710,7 @@ char *part_l13_spawn_flash(float size, char *position, int trigger, int kind, in
             if (state->flags != 0) {
                 FastVecSub(difference, object + 0x10, g_camera_l13_state.f140);
                 vec_scale_to_length(difference, difference, 1.0f);
-                angle = math_fast_angle_helper(FastVecDot(difference, (char *)&g_camera_l13_state + 0x370));
+                angle = FastArcSin(FastVecDot(difference, (char *)&g_camera_l13_state + 0x370));
                 if (1.5707963705f - angle < 0.4537856579f)
                     state->flags = 1;
                 else

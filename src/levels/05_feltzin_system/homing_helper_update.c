@@ -9,7 +9,7 @@ extern void moby_transform_joint_to_world(char *, int, char *);
 extern void feltzin_helper_clear_slot(int, int);
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int moby_get_sub_object_stored_value(void *);
 extern void euler_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
@@ -18,13 +18,13 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern float IntToFloat(int);
 extern float math_square(float);
-extern void vec_fast_normalize3(void *, void *, void *, float);
+extern void quaternion_nlerp(void *, void *, void *, float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void object_step_along_direction(char *, int);
 extern void feltzin_helper_check_hit_attach(char *, char *);
 extern void part_spawn_explosion_with_sparks(void *, void *, int, float, float);
 
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int feltzin_helper_end_if_hit(char *);
 /* Per-frame update of the small homing helper object: it follows its owner, curves toward the hero, drifts in a short flight, and ends by bursting and freeing itself. */
 void homing_helper_update(char *object)
@@ -72,14 +72,14 @@ void homing_helper_update(char *object)
         mat_transform_via_copy(rot1, forward);
         fraction = IntToFloat(*(int *)(sub + 0x58));
         fraction /= IntToFloat(180);
-        vec_fast_normalize3(rot2, rot0, rot1, math_square(1.0f - fraction));
+        quaternion_nlerp(rot2, rot0, rot1, math_square(1.0f - fraction));
         quaternion_to_rotation_basis(rot2, forward);
         object_step_along_direction(object, 0);
         FastVecAdd(position, drift, position);
         FastVecScale(drift, drift, .99f);
         FastVecScale(velocity, velocity, .99f);
         if (*(int *)(sub + 0x58) < 45) *(int *)(object + 0x98) = *(int *)(*(char **)(object + 0x24) + 0x10);
-        if (math_fast_float_d(sub + 0x58)) {
+        if (fast_dec_word_timer(sub + 0x58)) {
             object[0x20] = 3;
             vec_clear_128(velocity);
             *(int *)(sub + 0x5C) = 0;
@@ -120,7 +120,7 @@ void homing_helper_update(char *object)
     case 4:
         part_spawn_explosion_with_sparks(object, object + 0x10, -1, 3.0f, 13.0f);
         feltzin_helper_clear_slot(*(int *)(sub + 0x50), *(int *)(sub + 0x54));
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     feltzin_helper_end_if_hit(object);

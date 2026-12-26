@@ -34,14 +34,14 @@ typedef struct {
     u8 moveMode;                     
 } HeroVelocity;
 extern HeroVelocity g_hero_state;
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float vec_length_xy(void *);
 extern float cam_get_view_space_vector_length(void *);
 extern float FastVecDot(void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void vec_set_length_xy(void *, void *, float);
 extern void vec_scale_to_length(void *, void *, float);
 extern void cam_set_view_space_height(void *, void *, float);
 extern void cam_set_view_space_vector_length(void *, void *, float);
@@ -63,8 +63,8 @@ void ApproachHeroVelocity_pal(float rate)
             speed = 0.10000001f;
         if (g_hero_state.f34A && g_hero_state.f2294 == 14 && speed > 0.020000001f)
             speed = 0.020000001f;
-        v[0] = math_fast_sin_or_cos_a(angle) * speed;
-        v[1] = math_fast_sin_or_cos_b(angle) * speed;
+        v[0] = FastCos(angle) * speed;
+        v[1] = FastSin(angle) * speed;
         v[2] = g_hero_state.velocity[2];
         dot = -(g_hero_state.velocity[0] * v[0] + g_hero_state.velocity[1] * v[1]);
         len = vec_length_xy(v);
@@ -84,7 +84,7 @@ void ApproachHeroVelocity_pal(float rate)
         rate *= dot;
         FastVecSub(v, v, g_hero_state.velocity);
         if (vec_length_xy(v) > rate)
-            vec_fast_normalize_helper(v, v, rate);
+            vec_set_length_xy(v, v, rate);
         FastVecAdd(g_hero_state.velocity, g_hero_state.velocity, v);
         qcopy(g_hero_state.lastVelocity, g_hero_state.velocity);
         *(Quad *)t = *(Quad *)g_hero_state.vecA60;

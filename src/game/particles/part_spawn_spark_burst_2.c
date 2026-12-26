@@ -1,5 +1,6 @@
 /* Two bursts of particles, some moby and camera helpers, and the widgets that menus are made of. */
 #include "structs/particle.h"
+#include "names.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -46,7 +47,7 @@ void part_spawn_spark_burst_2(TI128 *position, void *direction)
     } while (i >= 0);
 }
 
-extern Particle *part_spawn_burst(f32 *position, f32 *velocity, s32 timer, s32 alpha, u32 color, s32 spin_speed, f32 size, f32 unk_b, f32 unk_c, f32 unk_d, f32 position_w);
+extern Particle *part_spawn_cloud(f32 *position, f32 *velocity, s32 timer, s32 alpha, u32 color, s32 spin_speed, f32 size, f32 unk_b, f32 unk_c, f32 unk_d, f32 position_w);
 extern u8 *g_part_tex_flash_puffs_table;
 
 /* Spawns two grey puffs near a place and an orange flash where the second one is. */
@@ -61,9 +62,9 @@ void part_spawn_flash_puffs(f32 *position, f32 scale)
         place[0] = position[0] + math_random_signed_float_range(0.0f, 0.04f);
         place[1] = position[1] + math_random_signed_float_range(0.0f, 0.04f);
         place[2] = position[2] + math_random_signed_float_range(0.0f, 0.04f);
-        part_spawn_burst(place, g_default_effect_vector, 15, 95, 0x7F7F7F, FloatToInt(math_random_signed_float_range(1.0f, 3.0f)), size, 500.0f, 1.0f, 0.0f, 0.0f);
+        part_spawn_cloud(place, g_default_effect_vector, 15, 95, 0x7F7F7F, FloatToInt(math_random_signed_float_range(1.0f, 3.0f)), size, 500.0f, 1.0f, 0.0f, 0.0f);
     }
-    flash = part_spawn_burst(place, g_default_effect_vector, 15, 127, 0x407FFF, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), size * 0.8f, 500.0f, 1.0f, 0.0f, 0.0f);
+    flash = part_spawn_cloud(place, g_default_effect_vector, 15, 127, 0x407FFF, FloatToInt(math_random_signed_float_range(1.0f, -1.0f)), size * 0.8f, 500.0f, 1.0f, 0.0f, 0.0f);
     if (flash != 0) {
         flash->texture = g_part_tex_flash_puffs_table[5];
     }
@@ -104,7 +105,7 @@ typedef struct {
    to the same registers either way. */
 extern int part_alloc_effect_slot(void *owner, f32 ground_weight, f32 hero_weight, f32 attached_weight, void *position);
 /* Which way is up at a position (assumed: it also gives the direction of gravity). */
-extern void cam_compute_view_direction(void *position, void *out, int mode);
+extern void gravity_get_up_direction(void *position, void *out, int mode);
 
 /* Makes a shot (assumed) that flies with a velocity and is turned to where it goes. Returns the moby, or 0. */
 Moby *moby_spawn_directed(void *owner, void *position, void *velocity)
@@ -115,7 +116,7 @@ Moby *moby_spawn_directed(void *owner, void *position, void *velocity)
     DirectedMoby *vars;
     int effect_slot;
 
-    cam_compute_view_direction(position, &up, 1);
+    gravity_get_up_direction(position, &up, 1);
     moby = CreateMoby(0xEAA /* moby class 3754 */);
     if (moby != 0) {
         vars = moby->pvars;

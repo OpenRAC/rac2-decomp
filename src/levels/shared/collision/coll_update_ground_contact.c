@@ -8,7 +8,7 @@ extern float math_facing_angle_from_vector(void *, void *, const void *);
 extern float vec_get_vertical_offset(void *, void *, void *);
 extern void vec_add_transformed_point(void *, void *, float, float, float);
 extern int coll_is_object_well_above_ground(void *, void *);
-extern void part_start_effect_default_table(void *, int, int, void *, float);
+extern void moby_queue_hit_default_push(void *, int, int, void *, float);
 
 typedef struct {
     char pad0[0x10];
@@ -81,6 +81,6 @@ void coll_update_ground_contact(Self *self, Ctl *ctl, void *target, void *newpos
         ctl->flags94 |= 0x80;
     if (ctl->flags38 & 0x200) {
         if (coll_is_object_well_above_ground(self, ctl))
-            part_start_effect_default_table(self, 0, 0x10000, position, 255.0f);
+            moby_queue_hit_default_push(self, 0, 0x10000, position, 255.0f);
     }
 }

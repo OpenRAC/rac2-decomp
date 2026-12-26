@@ -11,13 +11,13 @@ typedef struct { char head[0x10]; Vec position; char tail[0xD0]; Vec rotation; }
 typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; char *owner; } LiftSound;
 extern unsigned char g_sound_state[];
 typedef struct { char pad[0x140]; Vec from, to; char gap[0x30]; char *camera; } LiftCamera;
-extern LiftCamera g_scalar_transition_state;
+extern LiftCamera g_camera_l00_state;
 extern const int g_menu_toggle_option;
-extern float FastAddRotations(float, float), math_fast_sin_or_cos_b(float), math_fabs(float), math_random_angle(void);
+extern float FastAddRotations(float, float), FastSin(float), math_fabs(float), math_random_angle(void);
 extern float vec_distance_xy(void *, void *), fast_vec_dist(void *, void *);
 extern int FloatToInt(float), hero_is_current_selected_id(int), snd_is_voice_playing_for_owner(void *, int), PlayMobySound(int, int, void *);
 extern int IsPointInCuboid(void *, int);
-extern void moby_set_state(void *, int, int), snd_stop_voice(int), moby_mark_spawned(void *), func_002A0F48(void *);
+extern void moby_set_state(void *, int, int), snd_stop_voice(int), DeleteMoby(void *), func_002A0F48(void *);
 extern char *CreateMoby(int), *cam_alloc_override_slot(int);
 extern void cam_end_override(void *), SetCamera5Pose(void *, void *, int, int, int), cam_set_state_rotation(void *);
 extern void object_copy_vector_to_selected(void *), cam_set_mode_state(int);
@@ -98,7 +98,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
         created = CreateMoby(0xC16 /* moby class 3094 */);
         ctx->child = created;
         if (!created) {
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
             return;
         }
         created[0x30] = obj[0x30];
@@ -115,7 +115,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
     }
     case 1:
         ctx->phase = FastAddRotations(ctx->phase, 0.10471977f);
-        value = FloatToInt((math_fast_sin_or_cos_b(ctx->phase) * 4.0f - 3.0f) * 208.0f);
+        value = FloatToInt((FastSin(ctx->phase) * 4.0f - 3.0f) * 208.0f);
         if (value > 208)
             value = 208;
         else if (value < 80)
@@ -131,7 +131,7 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
             ctx->velocity = 0.0f;
             I(ctx->child, 0x78) = 0x8000DF2A;
             if (!g_menu_toggle_option) {
-                SetCamera5Pose(&g_scalar_transition_state.from, &g_scalar_transition_state.to, 2, 120, 0);
+                SetCamera5Pose(&g_camera_l00_state.from, &g_camera_l00_state.to, 2, 120, 0);
                 frame.camera.f[0] = 246.85f;
                 frame.camera.f[1] = 198.19f;
                 frame.camera.f[2] = g_hero_state.position.f[2] + 1.5f;
@@ -217,12 +217,12 @@ void UpdateAranosVerticalLift(LiftMoby *moby) {
         qcopy(child + 0x10, &moby->position);
         F(child, 0x18) += 0.25f;
     }
-    if (*(short *)(g_scalar_transition_state.camera + 0x86) == 5) {
+    if (*(short *)(g_camera_l00_state.camera + 0x86) == 5) {
         frame.camera.f[0] = 246.85f;
         frame.camera.f[1] = 198.19f;
         frame.camera.f[2] = g_hero_state.position.f[2] + 1.5f;
         object_copy_vector_to_selected(&frame.camera);
-        if (vec_distance_xy(g_scalar_transition_state.camera + 0x30, &frame.camera) < 0.5f)
+        if (vec_distance_xy(g_camera_l00_state.camera + 0x30, &frame.camera) < 0.5f)
             cam_set_mode_state(1);
     }
 }

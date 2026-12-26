@@ -10,7 +10,7 @@ typedef struct { u8 p00[0x10]; V4 v10; u8 p20[0x48]; N *f68; u8 p6C[0x54]; V4 vC
 typedef struct { u8 p0[0x150]; V4 v150; u8 p160[0x2294-0x160]; s32 i2294; } TrailHero;
 extern TrailHero g_hero_state;
 extern s32 g_game_time __attribute__((sda));
-extern f32 math_random_angle(void), math_fast_sin_or_cos_a(f32), math_fast_sin_or_cos_b(f32);
+extern f32 math_random_angle(void), FastCos(f32), FastSin(f32);
 extern f32 math_random_float_range(f32, f32);
 extern void matrix_mul_vec3(V4 *, V4 *, V4 *);
 extern void FastVecAdd(V4 *, V4 *, V4 *);
@@ -38,8 +38,8 @@ void beam_spawn_trail_particles(X *moby) {
     u8 *particle;
 
     vars = moby->f68;
-    velocity.f[0] = math_fast_sin_or_cos_a(math_random_angle()) * 0.05f;
-    velocity.f[1] = math_fast_sin_or_cos_b(math_random_angle()) * 0.05f;
+    velocity.f[0] = FastCos(math_random_angle()) * 0.05f;
+    velocity.f[1] = FastSin(math_random_angle()) * 0.05f;
     velocity.f[2] = 0.0f;
     velocity.f[2] = -math_random_float_range(0.01f, 0.03f);
     matrix_mul_vec3(&velocity, &velocity, &moby->vC0);
@@ -134,8 +134,8 @@ void beam_spawn_trail_particles(X *moby) {
 
 
 
-extern char *part_find_owned_effect_slot(char *, int, int);
-extern int math_fast_float_d(int *);
+extern char *moby_get_hit(char *, int, int);
+extern int fast_dec_word_timer(int *);
 extern int PlayMobySound(int, int, char *);
 extern void gfx_start_color_fade(char *, char *);
 extern void vec_add_random_offset(float *, float);
@@ -149,11 +149,11 @@ extern void gfx_update_color_fade(char *, char *);
 void moby_apply_hit_damage(char *object)
 {
     char *vars = *(char **)(object + 0x68);
-    char *hit = part_find_owned_effect_slot(object, 0x30001, 0);
+    char *hit = moby_get_hit(object, 0x30001, 0);
     float direction[4];
 
-    math_fast_float_d((int *)(vars + 0x28));
-    math_fast_float_d((int *)(vars + 0x2C));
+    fast_dec_word_timer((int *)(vars + 0x28));
+    fast_dec_word_timer((int *)(vars + 0x2C));
     if (hit != 0 && (*(int *)(hit + 0x20) != *(int *)(vars + 0x34) ||
                      *(int *)(vars + 0x28) == 0)) {
         *(int *)(vars + 0x34) = *(int *)(hit + 0x20);

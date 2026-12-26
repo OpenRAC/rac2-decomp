@@ -5,7 +5,7 @@ extern void SpawnEffectParticleRing(char *);
 extern void moby_position_effect_children(char *);
 extern float ApproachValue(float *, float, float);
 extern void moby_set_light_color(void *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void gfx_add_draw_callback_first(void *, void *);
 extern float g_glow_effect_params __attribute__((sda));
 extern float g_glow_approach_rate[] __attribute__((sda));
@@ -50,7 +50,7 @@ void UpdateTimedChildEffects(char *obj)
             count--;
             list++;
         } while (count >= 0);
-        moby_mark_spawned(obj);
+        DeleteMoby(obj);
         break;
     update:
         gfx_add_draw_callback_first((void *)DrawEffectQuad, obj);

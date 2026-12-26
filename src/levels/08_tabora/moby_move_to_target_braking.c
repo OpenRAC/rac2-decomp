@@ -4,7 +4,7 @@ extern void FastVecSub(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
 extern void FastVecScale(void *,void *,float);
 extern void vec_scale_to_length(void *,void *,float);
-extern void vec_fast_divide_helper(void *,void *,float);
+extern void clamp_vector_length(void *,void *,float);
 extern float FastVecLength(void *);
 extern float IntToFloat(int);
 extern float math_ease_out_quad(float);
@@ -42,7 +42,7 @@ int moby_move_to_target_braking(char *moby,float accel,float speed,float turn,fl
     *(float *)(moby+0xF4)=math_turn_angle_toward_target(*(float *)(moby+0xF4),angle,0.0004848137323278934f,vars+0x220,0.0017453294713050127f,0.03490659222006798f);
     FastVecScale(vars+0x1A0,vars+0x1A0,0.95f);
     FastVecSub(dir,moby+0x10,old);
-    vec_fast_divide_helper(dir,dir,0.13333334f);
+    clamp_vector_length(dir,dir,0.13333334f);
     FastVecAdd(moby+0x10,old,dir);
     return braking;
 }

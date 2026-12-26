@@ -1,4 +1,5 @@
 #include "structs/moby.h"
+#include "names.h"
 
 typedef int VectorBits __attribute__((mode(TI)));
 typedef union { VectorBits word; float f[4]; } Vector;
@@ -67,7 +68,7 @@ extern CollisionResult ref_003054E8_00; /* linker name of g_collision_hit (assum
 extern WeaponRecord ref_003054E8_02[]; /* linker name of g_weapon_table (assumed) */
 extern u8 g_item_slot_to_record[];
 extern HeroState g_hero_state;
-extern int vec_fast_helper_b(float *timer); /* counts a frame off a float timer; true when it has run out (assumed) */
+extern int fast_dec_float_timer(float *timer); /* counts a frame off a float timer; true when it has run out (assumed) */
 extern int CollLine(void *from, void *to, int flags, void *skip, void *hit);
 extern void vec_scale_to_length(void *out, void *vector, float length);
 extern void make_hit_descriptor(char *hit, int source, int flags, float damage, Quad16 *push);
@@ -94,7 +95,7 @@ void UpdateOwnedParticleTrails(Moby *owner)
             continue;
         }
         hit = (Moby *)&trail->position;
-        if (vec_fast_helper_b(&trail->timer)) {
+        if (fast_dec_float_timer(&trail->timer)) {
             trail->owner = 0;
             --vars->trail_count;
             continue;

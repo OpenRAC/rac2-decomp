@@ -12,9 +12,9 @@ extern int math_random_int_below(int);
 
 extern void part_kill(char *);
 
-extern void mem_clear(char *, int, int);
+extern void FastMemSet(char *, int, int);
 
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 extern void moby_detach_manipulator(char *, char *);
 
@@ -228,9 +228,9 @@ void chainblade_spawn_chain_links(char *self) {
     char **slots = (char **)(state + 0x2A0);
     int i;
 
-    mem_clear(state + 0x260, 0, 0x40);
+    FastMemSet(state + 0x260, 0, 0x40);
     AttachManipulator(self, 1, state + 0x260);
-    mem_clear(state + 0x220, 0, 0x40);
+    FastMemSet(state + 0x220, 0, 0x40);
     AttachManipulator(self, 0, state + 0x220);
     for (i = 0; i < 5; i++) {
         char *link = CreateMoby(i + 0xA19 /* moby class 2585 + i */);
@@ -332,7 +332,7 @@ void chainblade_free_chain_links(char *self) {
     slots = (char **)(state + 0x2A0);
     for (i = 4; i >= 0; i--) {
         if (slots[0] != 0) {
-            moby_mark_spawned(slots[0]);
+            DeleteMoby(slots[0]);
             slots[0] = 0;
         }
         slots++;
@@ -343,8 +343,8 @@ void chainblade_free_chain_links(char *self) {
     if (*(unsigned char *)(state + 0x221) != 0) {
         moby_detach_manipulator(self, leftBlock);
     }
-    mem_clear(leftBlock, 0, 0x40);
-    mem_clear(leftBlock, 0, 0x40);
+    FastMemSet(leftBlock, 0, 0x40);
+    FastMemSet(leftBlock, 0, 0x40);
 }
 
 /* func_L02_003D5CF0 is matched in L02_003D5CF0.c (built with -frac2-qcopy -frac2-qcopy-barrier). */
@@ -414,7 +414,7 @@ extern void matrix_mul_vec3(void *, void *, void *);
 
 extern void FastVecAdd(void *, void *, void *);
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 extern int FloatToInt(float);
 
@@ -485,7 +485,7 @@ void chainblade_release_held_actors(char *self) {
         *(int *)(actor + 0xF0) = 0;
         *(int *)(actor + 0xF4) = 0;
         *(float *)(actor + 0xF8) =
-            mat_fast_helper_a(hero->x - *(float *)(actor + 0x10),
+            fast_arc_tan(hero->x - *(float *)(actor + 0x10),
                           hero->y - *(float *)(actor + 0x14));
         *(int *)(actor + 0xFC) = 0;
         switch (*(short *)(actor + 0xAA)) {

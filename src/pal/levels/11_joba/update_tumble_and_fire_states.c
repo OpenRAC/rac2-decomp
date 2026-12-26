@@ -14,7 +14,7 @@ extern int projectile_compute_flight_time(float, float, float, float);
 extern char *arena_get_center_point(void *);
 extern float vec_distance_xy(void *, void *);
 extern float vec_distance_squared_xy(void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern float FastAddRotations(float, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -32,7 +32,7 @@ extern void moby_transform_joint_to_world(void *, int, void *);
 extern void moby_transform_joint_point(void *, int, void *);
 extern int PlayMobySound(int, int, void *);
 extern int snd_play_from_class_bank(int, int, void *, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int moby_dispatch_action_by_kind(void *, void *);
 extern float g_l11_enemy_height_step __attribute__((sda));
 extern float g_l11_enemy_state_value __attribute__((sda));
@@ -56,7 +56,7 @@ void UpdateTumbleAndFireStates_pal(char *object)
     qcopy(target, state + 0x50);
     pos = object + 0x10;
     distance = vec_distance_xy(pos, target);
-    angle = mat_fast_helper_a(target[0] - F(object, 0x10), target[1] - F(object, 0x14));
+    angle = fast_arc_tan(target[0] - F(object, 0x10), target[1] - F(object, 0x14));
     FastDiffRots(F(object, 0xF8), angle);
     switch (B(object, 0x20)) {
     case 3:
@@ -147,7 +147,7 @@ attack:
                 joba_spark_create_pal(before, object, velocity, B(state, 0x34));
                 snd_play_from_class_bank(0, 0, object, 0xD4B);
             }
-            math_fast_float_d(state + 0x2D0);
+            fast_dec_word_timer(state + 0x2D0);
             if (distance > g_l11_enemy_aim_range) {
                 B(object, 0xBC) = 3;
                 F(object, 0x48) = 1;

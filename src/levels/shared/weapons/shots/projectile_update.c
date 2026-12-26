@@ -3,15 +3,15 @@
 typedef int TI128 __attribute__((mode(TI)));
 
 extern void moby_set_state(void *, int, int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_length_xy(char *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(float *, const float *, const float *);
 extern void vec_scale_to_length(char *, char *, float);
 extern int PlayMobySound(int, int, char *);
 extern void snd_stop_voice(int);
-extern int math_fast_float_d(void *);
-extern void moby_mark_spawned(void *);
+extern int fast_dec_word_timer(void *);
+extern void DeleteMoby(void *);
 extern void gfx_add_draw_callback_third(void *, void *);
 extern unsigned char g_sound_state[];
 extern int func_001163B0(void);
@@ -55,8 +55,8 @@ void projectile_l02_update(unsigned char *moby)
         *(int *)(pvars + 0x60) = 0;
         *(int *)(pvars + 0x7c) = -1;
         pvars[0x74] = random & 1;
-        *(float *)(moby + 0xf8) = mat_fast_helper_a(*(float *)pvars, *(float *)(pvars + 4));
-        *(float *)(moby + 0xf4) = -mat_fast_helper_a(vec_length_xy(pvars), *(float *)(pvars + 8));
+        *(float *)(moby + 0xf8) = fast_arc_tan(*(float *)pvars, *(float *)(pvars + 4));
+        *(float *)(moby + 0xf4) = -fast_arc_tan(vec_length_xy(pvars), *(float *)(pvars + 8));
         euler_rotation_basis(moby + 0xc0, moby + 0xf0);
         matrix_mul_vec3(&tail_point, &tail_point, moby + 0xc0);
         FastVecAdd(&tail_point, &tail_point, moby + 0x10);
@@ -71,8 +71,8 @@ void projectile_l02_update(unsigned char *moby)
     case 1: {
         unsigned char *sound_slot;
         int sound_id;
-        *(float *)(moby + 0xf8) = mat_fast_helper_a(*(float *)pvars, *(float *)(pvars + 4));
-        *(float *)(moby + 0xf4) = -mat_fast_helper_a(vec_length_xy(pvars), *(float *)(pvars + 8));
+        *(float *)(moby + 0xf8) = fast_arc_tan(*(float *)pvars, *(float *)(pvars + 4));
+        *(float *)(moby + 0xf4) = -fast_arc_tan(vec_length_xy(pvars), *(float *)(pvars + 8));
         *(float *)(pvars + 0x60) -= 0.1f;
         if (*(float *)(pvars + 0x60) <= -8.0f) {
             *(float *)(pvars + 0x60) += 8.0f;
@@ -108,7 +108,7 @@ void projectile_l02_update(unsigned char *moby)
             moby[0x20] = 2;
             *(unsigned short *)(moby + 0x34) |= 0x41;
         }
-        if (math_fast_float_d(pvars + 0x70) ||
+        if (fast_dec_word_timer(pvars + 0x70) ||
             *(float *)(moby + 0x10) < 2.0f || *(float *)(moby + 0x10) > 1021.0f ||
             *(float *)(moby + 0x14) < 2.0f || *(float *)(moby + 0x14) > 1021.0f ||
             *(float *)(moby + 0x18) < 2.0f || *(float *)(moby + 0x18) > 1021.0f) {
@@ -154,7 +154,7 @@ void projectile_l02_update(unsigned char *moby)
             }
         }
         *(int *)(pvars + 0x7c) = -1;
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     }

@@ -34,7 +34,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern float fast_subtract_rotations(float, float);
 extern float math_random_signed_float_range(float, float);
 extern void gfx_add_draw_callback_third(void *, char *);
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 extern float math_random_float_range(float a, float b);
 extern float math_random_angle(void);
 extern float vec_distance_xy(void *p, float *v);
@@ -69,8 +69,8 @@ void joba_ring_effect_update_pal(JobaObject *obj)
         for (j = 0; j < state->count; j++) {
             point = state->points[j];
             FastVecSub(scratch, obj->position, point);
-            azimuth = mat_fast_helper_a(point[0] - obj->position[0], point[1] - obj->position[1]);
-            elevation = mat_fast_helper_a(vec_distance_xy(obj->position, point),
+            azimuth = fast_arc_tan(point[0] - obj->position[0], point[1] - obj->position[1]);
+            elevation = fast_arc_tan(vec_distance_xy(obj->position, point),
                                       point[2] - obj->position[2]);
             azimuth = fast_subtract_rotations(azimuth, state->f9C * 0.017453294f);
             elevation = fast_subtract_rotations(elevation,

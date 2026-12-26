@@ -9,13 +9,13 @@ typedef struct {
 } ObjectView;
 extern void level_list_add_key(ObjectView *);
 extern void gfx_update_color_fade_pal(char *, char *);
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 extern int FastDecTimer(void *);
 extern f32 moby_update_aim_target_strength_pal(char *, char *);
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
 extern void vec_scale_to_length(f32 *, char *, f32);
 extern void FastVecAdd(f32 *, f32 *, f32 *);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, int,
                           f32, f32);
 
@@ -41,7 +41,7 @@ void decaying_enemy_update_pal(char *moby_arg)
         *(unsigned char *)(moby + 0x20) = 1;
     case 1:
         gfx_update_color_fade_pal(moby, vars + 0x50);
-        effect = (char *)part_find_owned_effect_slot(moby, 1, 0);
+        effect = (char *)moby_get_hit(moby, 1, 0);
         if (FastDecTimer(vars + 0x26) == 0)
             effect = 0;
         if (effect != 0) {
@@ -52,7 +52,7 @@ void decaying_enemy_update_pal(char *moby_arg)
                     *(f32 *)(effect + 0x2C) = scale * *(f32 *)(vars + 0xF8);
             }
         } else {
-            effect = (char *)part_find_owned_effect_slot(moby, 0x10000, 0);
+            effect = (char *)moby_get_hit(moby, 0x10000, 0);
             if (effect != 0) {
                 scale = *(f32 *)(effect + 0x2C);
                 scale *= 0.5f;
@@ -79,7 +79,7 @@ void decaying_enemy_update_pal(char *moby_arg)
             FastVecAdd(pos, forward, pos);
             SpawnExplosion_pal(pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1, 0, 0, 0,
                           0.75f, 20.0f);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
         }
     }
 }

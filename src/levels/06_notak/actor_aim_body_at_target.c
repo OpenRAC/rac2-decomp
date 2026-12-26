@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern int FastDecTimer(char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void value_set_and_smooth(char *, char *, float, int, int);
 extern void gfx_update_color_fade(char *, char *);
 extern float coll_probe_ground_height_below(char *, int, float);
@@ -29,11 +29,11 @@ void actor_aim_body_at_target(char *moby)
             *(float *)(moby + 0x18) = ground_height;
     }
     if (FastDiffRots(*(float *)(moby + 0xF8),
-                      mat_fast_helper_a(*(float *)(vars + 0x200) - *(float *)(moby + 0x10),
+                      fast_arc_tan(*(float *)(vars + 0x200) - *(float *)(moby + 0x10),
                                     *(float *)(vars + 0x204) - *(float *)(moby + 0x14)))
             <= 2.6179940700531006f && (unsigned char)moby[0x95] == 2) {
         angle = fast_subtract_rotations(
-            mat_fast_helper_a(*(float *)(vars + 0x200) - *(float *)(moby + 0x10),
+            fast_arc_tan(*(float *)(vars + 0x200) - *(float *)(moby + 0x10),
                           *(float *)(vars + 0x204) - *(float *)(moby + 0x14)),
             *(float *)(moby + 0xF8));
         if (angle > 1.396263599395752f)

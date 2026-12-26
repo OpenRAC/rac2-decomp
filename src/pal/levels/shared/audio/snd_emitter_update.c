@@ -14,7 +14,7 @@ extern void mat_get_euler_angles(float *, float *);
 extern int PlayMobySound(int, int, char *);
 extern int snd_is_voice_playing_for_owner(int, int);
 extern void snd_stop_voice(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 
 /* The level's own sound-emitter update: the kind byte at +0x20 of the object picks the
    work, the shared emitter table at D_00188660 holds the listeners. */
@@ -51,7 +51,7 @@ void snd_emitter_update_pal(char *moby)
         mat_get_euler_angles((float *)matrix_buf, moby_ref + 0xF0);
         moby_update_attached_transforms(moby_ref, vars + 0x30);
         moby_push_nearby_sideways(moby_ref);
-        math_fast_float_d(vars + 0xB4);
+        fast_dec_word_timer(vars + 0xB4);
         if (*(int *)(vars + 0xB4) == 0)
             moby_set_state(moby_ref, 1, -1);
         if (snd_is_voice_playing_for_owner((int)moby_ref, *(short *)(vars + 0xC0)) != 0)
@@ -64,7 +64,7 @@ void snd_emitter_update_pal(char *moby)
         mat_get_euler_angles((float *)matrix_buf, moby_ref + 0xF0);
         moby_update_attached_transforms(moby_ref, vars + 0x30);
         moby_push_nearby_sideways(moby_ref);
-        math_fast_float_d(vars + 0xB4);
+        fast_dec_word_timer(vars + 0xB4);
         if (*(int *)(vars + 0xB4) != 0)
             return;
         if (*(short *)(vars + 0xC0) != -1) {

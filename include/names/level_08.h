@@ -653,7 +653,7 @@
 #define g_path_segment_list                  D_L08_001FE7BC
 #define g_path_list_table                    D_L08_001FE7C0
 #define g_ribbon_base_data                   D_L08_001FF680
-#define g_particle_color_ptr                 D_L08_001FF794
+#define g_part_tex_l08_short_lived           D_L08_001FF794
 #define g_pause_menu_batch                   D_L08_001FF980
 #define g_level_l08_select_rows              D_L08_0021DC30
 #define g_moby_spawn_state_flags_a           D_L08_0021DE80
@@ -805,7 +805,7 @@
 #define moby_replace_tracked                 func_L08_003F6D30
 #define tabora_progress_update               func_L08_003F6E18
 #define level_get_height_map_ground          func_L08_003F76C0
-#define part_start_sparkle_burst             func_L08_003F77C0
+#define lens_flare_init                      func_L08_003F77C0
 #define moby_set_far_target_point            func_L08_003F79E0
 #define gfx_l08_draw_lens_flare              func_L08_003F7A48
 #define glider_update                        func_L08_0040E9B8

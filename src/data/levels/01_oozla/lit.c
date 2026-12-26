@@ -895,7 +895,7 @@ f32 g_sparkle_jitter_speed_max DATA_SECTION(D_L01_001B0464) = {
 #include "data_inc/D_L01_001B0464.inc"
 };
 
-u8 g_sparkle_l01_alpha DATA_SECTION(D_L01_001B0468) = {
+u8 g_sparkle_l01_life DATA_SECTION(D_L01_001B0468) = {
 #include "data_inc/D_L01_001B0468.inc"
 };
 

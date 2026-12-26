@@ -14,10 +14,10 @@ extern s32 math_random_int_below(s32);
 extern void moby_set_flag_bit(void *, s32);
 extern void moby_set_controller_speed_limits(void *, f32, f32, f32, f32);
 extern char g_str_debug_lieutenant[];
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern s32 g_enemy_spawn_enabled, g_tribe_group_limit, g_arena_progress_level;
 extern u8 *CreateMoby(s32);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_set_state(void *, s32, s32);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern void func_002A0F48(void *);
@@ -39,8 +39,8 @@ extern void MarkGroupClassCF5CF6Members(void *);
 extern s32 moby_count_group_not_in_state(s32, s32);
 extern s32 hero_check_distance_zones(void *, void *, s32, s32, f32, f32, s32);
 extern void SetDeathBits_pal(void *, s32, s32);
-extern char g_hero_l11_position[];
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
+extern char g_camera_l11_position[];
 
 /* Initializes linked objects, updates damage, and releases children on removal. */
 s32 jobian_lieutenant_update_pal(u8 *object) {
@@ -185,21 +185,21 @@ s32 jobian_lieutenant_update_pal(u8 *object) {
         *(f32 *)(data + 0x12C) = 8.0f;
         *(f32 *)(data + 0x130) = 10.0f;
     }
-    if (object[0x31] && fast_vec_dist(object + 0x10, g_hero_l11_position) < 24.0f) {
+    if (object[0x31] && fast_vec_dist(object + 0x10, g_camera_l11_position) < 24.0f) {
         moby_update_ground_check(object);
         object[0x6F] = 22;
     }
     if (data[0x2E] == 2) {
         if (*(void **)(data + 0x29C)) {
-            moby_mark_spawned(*(void **)(data + 0x29C));
+            DeleteMoby(*(void **)(data + 0x29C));
             *(void **)(data + 0x29C) = 0;
         }
         if (*(void **)(data + 0x278)) {
-            moby_mark_spawned(*(void **)(data + 0x278));
+            DeleteMoby(*(void **)(data + 0x278));
             *(void **)(data + 0x278) = 0;
         }
         if (*(void **)(data + 0x280)) {
-            moby_mark_spawned(*(void **)(data + 0x280));
+            DeleteMoby(*(void **)(data + 0x280));
             *(void **)(data + 0x280) = 0;
         }
         return 1;
@@ -219,7 +219,7 @@ s32 jobian_lieutenant_update_pal(u8 *object) {
     if (*(f32 *)(data + 0x20) <= 1.0f) {
         if (*(u8 **)(data + 0x29C)) {
             part_spawn_explosion_with_sparks_pal(object, *(u8 **)(data + 0x29C) + 0x10, 0.5f, 3.0f, -1);
-            moby_mark_spawned(*(void **)(data + 0x29C));
+            DeleteMoby(*(void **)(data + 0x29C));
             *(void **)(data + 0x29C) = 0;
         }
         *(s32 *)(data + 0x290) = 0;
@@ -245,7 +245,7 @@ s32 jobian_lieutenant_update_pal(u8 *object) {
             *(s32 *)(data + 0xF0) = 0;
             if (*(u8 **)(data + 0x29C)) {
                 part_spawn_explosion_with_sparks_pal(object, *(u8 **)(data + 0x29C) + 0x10, 0.5f, 3.0f, -1);
-                moby_mark_spawned(*(void **)(data + 0x29C));
+                DeleteMoby(*(void **)(data + 0x29C));
                 *(void **)(data + 0x29C) = 0;
             }
         }
@@ -271,7 +271,7 @@ s32 jobian_lieutenant_update_pal(u8 *object) {
         if (*(f32 *)(object + 0x18) < floor) *(f32 *)(object + 0x18) = floor;
     }
     if (*(f32 *)(object + 0x18) < 61.0f && g_arena_progress_level >= 6) {
-        moby_mark_spawned(*(void **)(data + 0x278));
+        DeleteMoby(*(void **)(data + 0x278));
         SetDeathBits_pal(object, 0, 3);
         if (g_tribe_group_limit >= object[0x21] && moby_count_group_not_in_state(object[0x21], -1) >= 2) {
             u16 *deathIds = g_group_id_lists[object[0x21]];
@@ -285,7 +285,7 @@ s32 jobian_lieutenant_update_pal(u8 *object) {
         }
         if (*(u8 **)(data + 0x29C)) {
             part_spawn_explosion_with_sparks_pal(object, *(u8 **)(data + 0x29C) + 0x10, 0.5f, 3.0f, -1);
-            moby_mark_spawned(*(void **)(data + 0x29C));
+            DeleteMoby(*(void **)(data + 0x29C));
             *(void **)(data + 0x29C) = 0;
         }
         g_active_rider_count--;

@@ -1,10 +1,11 @@
+#include "names.h"
 /* KEPT: built with -g, for the nop that its line label puts before the divide. */
 #include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/particles/attached_rotating.h"
 #include "vector_math.h"
 
-extern u8 *g_particle_color_ptr; /* the picture */
+extern u8 *g_part_tex_l08_short_lived;
 
 /* Spawns a white light of a random size that flies for 10 to 30 frames, flickers and fades out. */
 Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, Moby *owner)
@@ -22,7 +23,7 @@ Particle *part_spawn_short_lived(void *position, void *velocity, int max_alpha, 
         particle->blend = PARTICLE_ADDS;
         particle->size = math_random_float_range(8000.0f, 50000.0f);
         particle->spin = math_random_int_below(256);
-        particle->texture = *g_particle_color_ptr;
+        particle->texture = *g_part_tex_l08_short_lived;
         life = math_random_int_range(10, 30);
         particle->timer = life;
         {

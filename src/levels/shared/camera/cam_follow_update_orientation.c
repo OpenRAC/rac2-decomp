@@ -364,7 +364,7 @@ extern float FastVecDot(void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecCross(void *, void *, void *);
-extern float math_fast_angle_helper(float);
+extern float FastArcSin(float);
 extern float fast_subtract_rotations(float, float);
 extern float math_fabs(float);
 extern float cubic_hermite_scalar(float, float, float, float, float);
@@ -396,7 +396,7 @@ float cam_steer_toward_direction(char *object, char *vector, float threshold)
     if (length == 0.0f) return 0.0f;
     length *= FastVecLength(second);
     if (length == 0.0f) return 0.0f;
-    angle = 1.57079632679f - math_fast_angle_helper(dot / length);
+    angle = 1.57079632679f - FastArcSin(dot / length);
     sign = -1.0f;
     FastVecCross(cross, first, up);
     if (FastVecDot(cross, second) >= 0.0f) sign = 1.0f;

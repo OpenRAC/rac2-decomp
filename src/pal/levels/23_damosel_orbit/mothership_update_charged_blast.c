@@ -63,7 +63,7 @@ extern float g_boss_hit_point[4] __attribute__((sda));
 
 extern int g_charged_l23_blast_timer_2;
 
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 
 extern void FastVecSub(float *, float *, float *);
 
@@ -83,7 +83,7 @@ void mothership_update_charged_blast_pal(C0E8Moby *boss) {
     float push_vec[4] __attribute__((aligned(16)));
     TI128 origin;
 
-    math_fast_float_d(&g_charged_l23_blast_timer_2);
+    fast_dec_word_timer(&g_charged_l23_blast_timer_2);
     if (boss->state == 0x10 && state->dist < g_boss_blast_range && state->level > state->limit &&
         math_fabs(state->level - state->limit) < g_boss_blast_level_tolerance) {
         C0E8Hero *hero = (C0E8Hero *)g_hero_state;
@@ -149,7 +149,7 @@ void mothership_update_charged_blast_pal(C0E8Moby *boss) {
             }
         }
     } else if (g_charged_l23_blast_timer > 0) {
-        math_fast_float_d(&g_charged_l23_blast_timer);
+        fast_dec_word_timer(&g_charged_l23_blast_timer);
         if (g_charged_l23_blast_timer == 0) {
             state->handle = slot_effect_create_pal(&boss->pos, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
             g_charged_l23_blast_timer = -((g_charged_blast_cooldown_frames * 5 + 2) / 6);

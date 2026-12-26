@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "names.h"
 
-extern void moby_mark_spawned(void *moby);
+extern void DeleteMoby(void *moby);
 extern void anim_start_blended_pal(void *, int, int, int);
 typedef struct {
     char pad0[6];
@@ -73,7 +73,7 @@ typedef struct {
 extern HeroItemDefinition g_weapon_l00_table[];
 extern void SwitchCachedDiscAsset_pal(int);
 extern HeroItemMoby *CreateMoby(int);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern char *tether_create_holder(int);
 #define ITEM_DEF(id) (&D_L00_00262570[D_00139568[id]])
 #define HERO_ITEMS (&D_00189E20_items)
@@ -98,7 +98,7 @@ void SpawnHeroItemMobies_pal(void)
         }
         SwitchCachedDiscAsset_pal(ITEM_DEF(id)->object);
         for (i = 0; i < 3; i++) {
-            mem_clear(&g_hero_item_ease_table[i], 0, sizeof(HeroItemEase));
+            FastMemSet(&g_hero_item_ease_table[i], 0, sizeof(HeroItemEase));
             g_hero_item_ease_table[i].joint = -1;
         }
         HERO_ITEMS->slots[0].id = id;
@@ -175,7 +175,7 @@ void SpawnHeroItemMobies_pal(void)
         || g_player_stats[0x42] || g_player_stats[0x4B] || g_player_stats[0x4A])
         disabled = 1;
     if (HERO_ITEMS->slots[2].moby && disabled) {
-        moby_mark_spawned(HERO_ITEMS->slots[2].moby);
+        DeleteMoby(HERO_ITEMS->slots[2].moby);
         HERO_ITEMS->slots[2].moby = 0;
     }
     if (!HERO_ITEMS->slots[2].moby && !disabled) {
@@ -206,11 +206,11 @@ void SpawnHeroItemMobies_pal(void)
         disabled = 1;
     if (disabled) {
         if (HERO_ITEMS->slots[1].moby) {
-            moby_mark_spawned(HERO_ITEMS->slots[1].moby);
+            DeleteMoby(HERO_ITEMS->slots[1].moby);
             HERO_ITEMS->slots[1].moby = 0;
         }
         if (HERO_ITEMS->slots[1].other) {
-            moby_mark_spawned(HERO_ITEMS->slots[1].other);
+            DeleteMoby(HERO_ITEMS->slots[1].other);
             HERO_ITEMS->slots[1].other = 0;
         }
     }

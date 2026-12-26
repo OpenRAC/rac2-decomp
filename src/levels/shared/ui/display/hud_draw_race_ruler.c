@@ -48,16 +48,16 @@ extern void gfx_draw_rounded_box(int, int, int, int, int, int);
 extern void text_draw_medium(int, int, unsigned long long, char *, int);
 extern int text_draw_centered_medium(int, int, unsigned long long, char *, int);
 extern int text_draw_centered_large(int, int, unsigned long long, char *, int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern float math_fabs(float);
 extern void add_vectors(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecScale(void *, void *, float);
 extern float FastVecDot(void *, void *);
 extern void transform_vector(void *, void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float fast_arc_tan(float, float);
 extern void set_identity_matrix(void *);
 extern void euler_to_matrix(void *, void *);
 extern void matrix_from_basis_rows(void *, void *);
@@ -258,7 +258,7 @@ s32 hud_draw_race_ruler(void)
         menu_draw_box_two_labels();
     if (g_race_banner_timer > 0) {
         DrawRaceTimerHud(player);
-        math_fast_float_d(&g_race_banner_timer);
+        fast_dec_word_timer(&g_race_banner_timer);
         if (g_race_banner_timer == 0xAD)
             PlayMobySound(0xD, 0, player);
     /* The racer's heading is more than 90 degrees off the route: show a warning box, probably
@@ -296,7 +296,7 @@ s32 hud_draw_race_ruler(void)
     if ((u32)(player[0xBC] - 1) < 4 || g_race_time_ticks < 0x3C)
         hud_draw_race_banner(player);
     if (g_popup_resource_table != 0) {
-        { float q = math_fast_sin_or_cos_b(0.56217057f) / math_fast_sin_or_cos_a(0.56217057f); u8 *cam = g_water_camera; F(cam, 0xB0) = q; }
+        { float q = FastSin(0.56217057f) / FastCos(0.56217057f); u8 *cam = g_water_camera; F(cam, 0xB0) = q; }
         UpdateViewContext();
         { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x2D); gfx_draw_scaled_object_two_axes(spr, 10.0f, 0x60442D00, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
         { void *spr = (void *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x2E); gfx_draw_scaled_object_two_axes(spr, 10.0f, 0x55F0C070, (float)LY(spr, 10.0f), 1.0f, 1.0f, 0.0f); }
@@ -436,7 +436,7 @@ s32 hud_draw_race_ruler(void)
             fa = -1.0f;
         player_marker_y = (int)(fa * 13.0f) + 0x24;
         arrow_icon = (u8 *)(u32)table_find_by_id((void *)(u32)(g_popup_resource_table + 0x8710), 0x3E);
-        route_angle = mat_fast_helper_a(g_route_frame_delta, D_L04_001B31A0_view[1]);
+        route_angle = fast_arc_tan(g_route_frame_delta, D_L04_001B31A0_view[1]);
         j = 0;
         none = -1; /* FAKEMATCH: set-once -1 after j = 0 puts j's daddu fp before the hoisted -1 (0x1070/0x1090) */
         one2 = 1;
@@ -541,7 +541,7 @@ s32 hud_draw_race_ruler(void)
         VU1_addGSregister(0x47, 0x5360B);
         if (player[0x20] != 3) {
             view_angle = F(vars, 0x28C) * 0.008726647f;
-            { float q = math_fast_sin_or_cos_b(view_angle) / math_fast_sin_or_cos_a(view_angle); u8 *cam = g_water_camera; F(cam, 0xB0) = q; }
+            { float q = FastSin(view_angle) / FastCos(view_angle); u8 *cam = g_water_camera; F(cam, 0xB0) = q; }
             UpdateViewContext();
         }
     }

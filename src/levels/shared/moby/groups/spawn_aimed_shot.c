@@ -3,10 +3,10 @@
 typedef int Quad128 __attribute__((mode(TI)));
 
 extern char *CreateMoby(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void func_002A0F48(void *);
 extern char *moby_get_private_value_0(char *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern int save_is_record_value(int, int);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
@@ -82,7 +82,7 @@ char *SpawnAimedShot(Quad128 *origin, char *owner, char *target)
                 qcopy(&position, point);
                 collision = moby_get_private_value_0(target);
                 if (collision) {
-                    cam_compute_view_direction(point, &normal, 1);
+                    gravity_get_up_direction(point, &normal, 1);
                     FastVecScale(&normal, &normal, *(float *)(collision + 0x10));
                     FastVecAdd(&position, &position, &normal);
                 }
@@ -113,7 +113,7 @@ char *SpawnAimedShot(Quad128 *origin, char *owner, char *target)
         ownerKind = *(short *)(owner + 0xAA);
         state->ownerKind = ownerKind;
         if (!save_is_record_value(ownerKind, ownerIndex)) {
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return 0;
         }
         state->frame = 0;

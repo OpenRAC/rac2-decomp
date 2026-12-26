@@ -10,11 +10,11 @@
 #include "common.h"
 typedef unsigned int Quad __attribute__((mode(TI)));
 typedef union { Quad q; float f[4]; } Vec;
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern int math_random_int_below(int);
 extern int math_random_int_range(int, int);
 extern float math_random_float_range(float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void FastVecAdd(void *, void *, void *);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -23,9 +23,9 @@ extern int PlayMobySound(int, int, char *);
 extern char *part_spawn_blast_effect_moby_pal(char *, void *, void *, float);
 extern int coll_sweep_from_object(char *, float, void *, int, float, float, int, int, int);
 extern void part_spawn_masked_debris_pal(char *, int, float, void *, float, float, float, unsigned char);
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 extern float math_step_value_toward_target(void *, float, void *, float, float, float);
-extern char *part_spawn_burst_pal(void *, void *, int, int, int, int, float, float, float, float, float);
+extern char *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, float, float, float, float);
 typedef struct { char pad[0x140]; Vec position; char gap[0x10]; float scale; int unused; int duration, timer; char gap2[0x10]; float speed; int unused2, limit; } Effect;
 extern Effect g_camera_state;
 
@@ -48,7 +48,7 @@ void hit_reaction_burst_update_pal(char *obj) {
         obj[0x20]=1;
         return;
     case 1:
-        hit=part_find_owned_effect_slot(obj,0x10000,0);
+        hit=moby_get_hit(obj,0x10000,0);
         if (hit) {
           if (*(short *)(*(char **)(hit+0x20)+0xAA)!=0x8B8) {
             if (math_random_int_below(3)==1) {
@@ -65,7 +65,7 @@ void hit_reaction_burst_update_pal(char *obj) {
         *(unsigned char *)(obj+0xA8)=255;
         return;
     case 2:
-        if (math_fast_float_d(state)) {
+        if (fast_dec_word_timer(state)) {
             float unit = 1.0f;
             PlayMobySound(0,0,obj);
             frame.random.q=0;
@@ -80,11 +80,11 @@ void hit_reaction_burst_update_pal(char *obj) {
             g_camera_state.timer=0;
             coll_sweep_from_object(obj,3.0f,obj+0x10,0x10000,3.0f,1.0f,0,1,0);
             part_spawn_masked_debris_pal(obj,0xEF,3.0f,&frame.random,6.0f,3.0f,6.0f,255);
-            moby_mark_spawned(obj);
+            DeleteMoby(obj);
         }
         return;
     case 3:
-        if (math_fast_float_d(state)) {obj[0x20]=2; return;}
+        if (fast_dec_word_timer(state)) {obj[0x20]=2; return;}
         math_step_value_toward_target(obj+0x18,state->height,&state->speed,0.040000003f,0.040000003f,0.40000004f);
         *(float *)(obj+0xF0)=FastAddRotations(*(float *)(obj+0xF0),math_random_int_range(-10,10)*0.017453294f);
         *(float *)(obj+0xF4)=FastAddRotations(*(float *)(obj+0xF4),math_random_int_range(-10,10)*0.017453294f);
@@ -108,7 +108,7 @@ void hit_reaction_burst_update_pal(char *obj) {
     FastVecAdd(&frame.direction,&frame.direction,&frame.pos);
     vec_scale_to_length(&frame.pos,velocity,math_random_float_range(0.0f,1.0f)*speed);
     FastVecAdd(&frame.pos,&frame.pos,position);
-    particle=part_spawn_burst_pal(&frame.pos,&frame.direction,17,60,0x606060,3,80000.0f,40000.0f,1.0f,-0.0002f,0.0f);
+    particle=part_spawn_cloud_pal(&frame.pos,&frame.direction,17,60,0x606060,3,80000.0f,40000.0f,1.0f,-0.0002f,0.0f);
     if (particle) {
         particle[2]=*g_particle_l06_byte_ptr;
         particle[3]=0x44;
@@ -123,5 +123,5 @@ void hit_reaction_burst_update_pal(char *obj) {
         }
     }
     obj+=0x10;
-    part_spawn_burst_pal(obj,&frame.direction,6,127,0xB0B0B0,3,80000.0f,40000.0f,1.0f,-0.0004f,0.0f);
+    part_spawn_cloud_pal(obj,&frame.direction,6,127,0xB0B0B0,3,80000.0f,40000.0f,1.0f,-0.0004f,0.0f);
 }

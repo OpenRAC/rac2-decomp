@@ -6,20 +6,20 @@ extern void vec_scale_to_length(char *a0, void *a1, float f12);
 extern void FastVecAdd(void *a0, void *a1, void *a2);
 extern s32 g_hero_l11_input_blocked __attribute__((sda));
 extern char g_sound_state[];
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern int FloatToInt(float);
 extern void moby_set_state(void *, int, int);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern void get_moby_color(void *, void *, void *, void *);
 extern void moby_update_ground_check(void *);
 extern float moby_update_aim_target_strength_pal(void *, void *);
-extern void *part_find_owned_effect_slot(void *, unsigned int, int);
+extern void *moby_get_hit(void *, unsigned int, int);
 extern float fast_vec_dist(void *, void *);
 extern int snd_is_voice_playing_for_owner(void *, int);
 extern void snd_stop_voice(int);
 extern int PlayMobySound(int, int, char *);
 extern void matrix_from_basis_rows(void *, void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void gfx_start_color_fade_pal(void *, void *);
 extern void vec_random_direction(void *, float, float);
 extern void FastVecSub(void *, void *, void *);
@@ -80,7 +80,7 @@ void drone_launcher_update_state_pal(char *moby)
         g_hero_l11_input_blocked == 0) {
         *(u16 *)(moby + 0x34) |= 0x400;
         if (*(u8 *)(moby + 0x31) != 0) {
-            if (fast_vec_dist(moby + 0x10, g_hero_l11_position) < 24.0f) {
+            if (fast_vec_dist(moby + 0x10, g_camera_l11_position) < 24.0f) {
                 moby_update_ground_check(moby);
                 *(u8 *)(moby + 0x6F) = 0x16;
             }
@@ -106,7 +106,7 @@ void drone_launcher_update_state_pal(char *moby)
         *(int *)(vars + 0x98) &= ~0x10;
     else
         *(int *)(vars + 0x98) |= 0x10;
-    slot = (char *)part_find_owned_effect_slot(moby, 0x10000, 0);
+    slot = (char *)moby_get_hit(moby, 0x10000, 0);
     if (slot != 0) {
         effect_obj = *(u8 **)(slot + 0x20);
         if (effect_obj != 0) {
@@ -151,7 +151,7 @@ void drone_launcher_update_state_pal(char *moby)
     }
     if (*(short *)(vars + 0x1FC) != 0) {
         matrix_from_basis_rows(vars + 0x170, moby + 0xC0);
-        cam_compute_view_direction(moby + 0x10, vars + 0x1A0, 0);
+        gravity_get_up_direction(moby + 0x10, vars + 0x1A0, 0);
         if (arena_is_point_in_inner_zone(*(u8 **)(moby + 0xB8), (u8 *)(moby + 0x10)) == 0) {
             *(int *)(vars + 0x20) = 0;
             moby_set_state(moby, 0xE, 4);

@@ -6,11 +6,11 @@ extern f32 FastAddRotations(f32 a0, f32 a1);
 
 extern f32 math_fabs(f32 a0);
 
-extern s32 math_fast_float_d(void *a0);
+extern s32 fast_dec_word_timer(void *a0);
 
-extern s32 vec_fast_helper_a(void *a0);
+extern s32 fast_dec_byte_timer(void *a0);
 
-extern void moby_mark_spawned(void *a0);
+extern void DeleteMoby(void *a0);
 
 /* The scale factor of the state's two velocity halves, reached through $gp. */
 extern f32 g_debris_velocity_scale __attribute__((sda));
@@ -38,13 +38,13 @@ void debris_update_falling_piece(u8 *moby_arg) {
     value_a = math_fabs(*(f32 *)(moby + 0xF0));
     if (value_a > 0.78539824f)
         *(s32 *)(vars + 0x24) = -*(s32 *)(vars + 0x24);
-    if (math_fast_float_d(vars + 0x1C) != 0) {
-        moby_mark_spawned(moby);
+    if (fast_dec_word_timer(vars + 0x1C) != 0) {
+        DeleteMoby(moby);
     } else if (moby[0x31] == 0) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     } else if (*(s32 *)(vars + 0x1C) < 0x1E) {
-        if (vec_fast_helper_a(moby + 0x23) != 0)
-            moby_mark_spawned(moby);
+        if (fast_dec_byte_timer(moby + 0x23) != 0)
+            DeleteMoby(moby);
     }
 }
 

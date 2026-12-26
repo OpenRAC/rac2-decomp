@@ -1,10 +1,10 @@
 #include "include_asm.h"
 #include "common.h"
 
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int math_random_int_range(int, int);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float math_random_signed_float_range(float, float);
 extern float math_random_float_range(float, float);
 extern int FloatToInt(float);
@@ -15,7 +15,7 @@ extern void *aranos_spark_spawn(void *, void *, int, float, int, int);
 
 extern void gfx_init_large_sprite_packet_b(char *);
 extern long long GetEffectTextureDescriptor(int);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_distance_xy(void *, void *);
 extern float math_random_angle(void);
 extern void euler_to_matrix(void *, void *);
@@ -24,7 +24,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
 extern void draw_world_quad(void *, void *, int);
 typedef struct { char pad[0x140]; float x,y,z; } AimVector10;
-extern AimVector10 g_scalar_transition_state;
+extern AimVector10 g_camera_l00_state;
 /* Draws a two-layer glowing sprite stretched between a point and the hero, used for the tutorial aim marker. */
 void tutorial_draw_aim_marker_sprite(int unused, char *pos, int color, int first, int second, float scale)
 {
@@ -49,19 +49,19 @@ void tutorial_draw_aim_marker_sprite(int unused, char *pos, int color, int first
     *(long long *)(sprite + 120) = texture;
     *(long long *)(sprite + 128) = 0xFF9000000260LL;
     *(long long *)(sprite + 136) = 0x8000000048LL;
-    dx = g_scalar_transition_state.x - *(float *)pos;
-    dy = g_scalar_transition_state.y - *(float *)(pos + 4);
+    dx = g_camera_l00_state.x - *(float *)pos;
+    dy = g_camera_l00_state.y - *(float *)(pos + 4);
     *(int *)(sprite + 76) = color + first;
     *(int *)(sprite + 72) = color + first;
     *(int *)(sprite + 68) = color + first;
     *(int *)(sprite + 64) = color + first;
     rotation[3] = 0;
-    rotation[2] = mat_fast_helper_a(dx, dy);
-    rotation[1] = -mat_fast_helper_a(vec_distance_xy(pos, &g_scalar_transition_state.x),
-                              g_scalar_transition_state.z - *(float *)(pos + 8));
+    rotation[2] = fast_arc_tan(dx, dy);
+    rotation[1] = -fast_arc_tan(vec_distance_xy(pos, &g_camera_l00_state.x),
+                              g_camera_l00_state.z - *(float *)(pos + 8));
     rotation[0] = math_random_angle();
     euler_to_matrix(matrix, rotation);
-    FastVecSub(mid_offset, &g_scalar_transition_state.x, pos);
+    FastVecSub(mid_offset, &g_camera_l00_state.x, pos);
     vec_scale_to_length(mid_offset, mid_offset, 0.5f);
     matrix[12] = *(float *)(pos) + mid_offset[0];
     matrix[13] = *(float *)(pos + 4) + mid_offset[1];
@@ -160,19 +160,19 @@ void particle_burst_emitter_update(unsigned char *moby) {
         vars[0] = 0;
     }
     if (moby[0x20] == 1) {
-        if (math_fast_float_d(vars)) {
+        if (fast_dec_word_timer(vars)) {
             moby[0x20] = 2;
             vars[0] = math_random_int_range(50, 120);
         }
     }
     if (moby[0x20] == 2) {
-        if (math_fast_float_d(vars + 1)) {
+        if (fast_dec_word_timer(vars + 1)) {
             moby[0x20] = 1;
             vars[1] = math_random_int_range(10, 25);
         } else {
-            velocity[0] = math_fast_sin_or_cos_a(*(float *)(moby + 0xf8) - 1.570796489715576171875f)
+            velocity[0] = FastCos(*(float *)(moby + 0xf8) - 1.570796489715576171875f)
                    * 0.416666686534881591797f;
-            velocity[1] = math_fast_sin_or_cos_b(*(float *)(moby + 0xf8) - 1.570796489715576171875f)
+            velocity[1] = FastSin(*(float *)(moby + 0xf8) - 1.570796489715576171875f)
                    * 0.416666686534881591797f;
             velocity[2] = 0.0f;
             origin = moby + 0x10;
@@ -274,7 +274,7 @@ extern char g_default_vector[] __attribute__((sda));
 extern char g_str_aranos_debug_message[];
 typedef struct { char pad[0x30]; int phase, frame; char pad2[0x15c]; int first, second; } Controller10;
 extern Controller10 g_tutorial_probe_context;
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void enemy_spawn_child_parts(int, void *, int, int);
 extern void enemy_attach_turn_child_parts(int, float, void *, int, void *);
 extern float FastAddRotations(float, float);
@@ -303,10 +303,10 @@ void aranos_controller_update(unsigned char *object)
             }
         }
         if (vars[17] != -1) {
-            moby_mark_spawned(g_moby_array_base + (vars[17] << 8));
+            DeleteMoby(g_moby_array_base + (vars[17] << 8));
         }
         if (vars[16] != -1) {
-            moby_mark_spawned(g_moby_array_base + (vars[16] << 8));
+            DeleteMoby(g_moby_array_base + (vars[16] << 8));
         }
         break;
     case 1:
@@ -321,10 +321,10 @@ void aranos_controller_update(unsigned char *object)
                 other->field98 = 0;
                 other->flags = (other->flags | 0x41) & 0xefff;
                 if (vars[17] != -1) {
-                    moby_mark_spawned(g_moby_array_base + (vars[17] << 8));
+                    DeleteMoby(g_moby_array_base + (vars[17] << 8));
                 }
                 if (vars[16] != -1) {
-                    moby_mark_spawned(g_moby_array_base + (vars[16] << 8));
+                    DeleteMoby(g_moby_array_base + (vars[16] << 8));
                 }
                 if (*(unsigned short *)(object + 0xb2) & 1) {
                     counter = g_moby_nibble_table + (((short)*(unsigned short *)(object + 0xb2) >> 1) + (g_current_map_index << 10));
@@ -363,14 +363,14 @@ void aranos_controller_update(unsigned char *object)
         }
         if (g_game_l00_mode != 2) {
             if (vars[9]) {
-                moby_mark_spawned((void *)vars[9]);
-                moby_mark_spawned((void *)vars[10]);
+                DeleteMoby((void *)vars[9]);
+                DeleteMoby((void *)vars[10]);
                 vars[9] = 0;
                 vars[10] = 0;
             }
             if (vars[12]) {
-                moby_mark_spawned((void *)vars[12]);
-                moby_mark_spawned((void *)vars[13]);
+                DeleteMoby((void *)vars[12]);
+                DeleteMoby((void *)vars[13]);
                 vars[12] = 0;
                 vars[13] = 0;
             }

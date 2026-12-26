@@ -10,9 +10,9 @@ extern void FastVecSub(float *, float *, float *);
 extern void FastVecScale(void *, void *, float);
 
 extern float vec_length_xy(void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float,float);
+extern float FastCos(float);
+extern float FastSin(float);
+extern float fast_arc_tan(float,float);
 extern int coll_check_ground_below_point(void *,void *,int,float,float);
 extern int math_blend_scaled_count(float,void *,void *,int,float,int);
 extern float coll_probe_ground_height_below(void *,int,float);
@@ -42,11 +42,11 @@ int moby_move_toward_target_pal(char *moby,MovementConfig *config,float *target,
     if (max_step<config->f[0x10/4]) config->f[0x10/4]=max_step;
     else if (config->f[0x10/4]<-max_step) config->f[0x10/4]=-max_step;
     if (config->i[0x38/4]&4) {
-        move[0]=math_fast_sin_or_cos_a(config->f[0x4C/4])*config->f[0x10/4];
-        move[1]=math_fast_sin_or_cos_b(config->f[0x4C/4])*config->f[0x10/4];
+        move[0]=FastCos(config->f[0x4C/4])*config->f[0x10/4];
+        move[1]=FastSin(config->f[0x4C/4])*config->f[0x10/4];
     } else {
-        move[0]=math_fast_sin_or_cos_a(F(moby,0xF8))*config->f[0x10/4];
-        move[1]=math_fast_sin_or_cos_b(F(moby,0xF8))*config->f[0x10/4];
+        move[0]=FastCos(F(moby,0xF8))*config->f[0x10/4];
+        move[1]=FastSin(F(moby,0xF8))*config->f[0x10/4];
     }
     if (config->i[0x38/4]&1) move[2]=0;
     else { move[2]=config->f[0x18/4]; config->f[0x18/4]-=0.0036000002f; }
@@ -54,7 +54,7 @@ int moby_move_toward_target_pal(char *moby,MovementConfig *config,float *target,
     FastVecAdd(test,moby+0x10,move);
     test[2]=F(moby,0x18)-config->f[0x30/4];
     if (coll_check_ground_below_point(test,moby,config->i[0x38/4]&0x20,config->f[8/4],config->f[12/4])) {
-        step=mat_fast_helper_a(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal));
+        step=fast_arc_tan(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal));
         first=g_probe_hit.fields[10];
         if (step>0.5f) {
             if (vec_length_xy(move)>0.1f) {
@@ -63,7 +63,7 @@ int moby_move_toward_target_pal(char *moby,MovementConfig *config,float *target,
                 probe[2]=F(moby,0x18)-config->f[0x30/4];
                 if (coll_check_ground_below_point(probe,moby,config->i[0x38/4]&0x20,config->f[8/4],config->f[12/4])) {
                     second=g_probe_hit.fields[10];
-                    if (mat_fast_helper_a(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal))>=0.5f) {
+                    if (fast_arc_tan(g_probe_hit.normal[2],vec_length_xy(g_probe_hit.normal))>=0.5f) {
                         flags=0x22;
                         if ((config->i[0x38/4]&8) && second<height && first<height) flags=8;
                     }

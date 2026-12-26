@@ -17,7 +17,7 @@ extern int coll_test_point(void *,int,float,void *);
 extern void moby_transform_joint_to_world(void *,int,void *);
 extern int CollLine(void *,void *,int,void *,void *);
 extern float fast_vec_dist(void *,void *);
-extern void FastVecSub(void *,void *,void *),vec_fast_normalize(void *,void *,void *);
+extern void FastVecSub(void *,void *,void *),reflect_vector(void *,void *,void *);
 extern void FastVecScale(void *,void *,float);
 extern void SpawnExplosionEffects(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern int snd_play_from_class_bank(int,int,void *,int),GetCollHitMaterial(void);
@@ -84,7 +84,7 @@ int vehicle_handle_collision(char *object, void *prev_pos)
             g_hero_state.contact=result;
         } else {
             qcopy(vars,g_collision_l08_hit_point+0x10);
-            vec_fast_normalize(vars+0x20,vars+0x20,g_collision_l08_hit_point+0x20);
+            reflect_vector(vars+0x20,vars+0x20,g_collision_l08_hit_point+0x20);
             FastVecScale(vars+0x20,vars+0x20,g_vehicle_collision_velocity_scale);
             fall_speed=g_vehicle_fall_speed*0.00027777778450399637f;
             *(float *)(vars+0x28)-=fall_speed;

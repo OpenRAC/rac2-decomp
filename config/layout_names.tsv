@@ -35,7 +35,7 @@ D_00189EA0_1	g_hero_position_vectors	vector array starting at g_hero_position; e
 D_00189EA0_2	g_charge_boots_hero_position	alias of D_00189EA0 (g_hero_position); distance and height to the pickup are tested against it
 D_0018A0E0_1	g_hero_up_vector	Vector at g_hero_state_block that is scaled by a particle factor and added to its position; cam_advance_orbit_transition and the billboard builders cross the same vector with a view axis to build a basis, i.e. as the up reference
 D_0018C0B0_1	g_hero_moby_as_id	names.tsv: D_0018C0B0 is g_hero_moby; int alias used as the default id in part_spawn_effect_from_record
-D_0018C0B4_1	g_game_mode_absolute	absolute-addressed alias of D_0018C0B4 (g_game_mode), compared with mode 49
+D_0018C0B4_1	g_hero_current_state_absolute	absolute-addressed alias of D_0018C0B4 (g_hero_current_state), compared with mode 49
 D_001A63A8_3	g_scene_music_state	view of g_music_state at 0x1A63A8; scene reset forces state at +114, cutscene start waits on its state and progress
 D_001A63A8_4	g_music_stream_state	its +0x48..+0x84 fields are passed to snd_play_stream_by_id and snd_start_music_stream; same address as g_music_state
 D_001A72E0_1	g_vram_zbuffer_restore_address	Shifted by 13 into GS register 0x4E (ZBUF) to restore the z-buffer after the flash is drawn
@@ -717,7 +717,7 @@ ref_L00_003E6F48_00	g_blast_owned_piece_pool	Base of 320 records of 128 bytes ea
 ref_L00_003EC078_00	g_synthenoid_exhaust_particle_desc_a	particle spawn descriptor number 1 passed to part_spawn_object_relative_particle by synthenoid_emit_exhaust; retail level 0 addresses gp offset to 001B07D0
 ref_L00_003EC078_01	g_synthenoid_exhaust_particle_desc_b	particle spawn descriptor number 2 passed to part_spawn_object_relative_particle by synthenoid_emit_exhaust; retail level 0 addresses gp offset to 001B07E0
 ref_L00_003EC078_02	g_synthenoid_exhaust_particle_desc_c	particle spawn descriptor number 3 passed to part_spawn_object_relative_particle by synthenoid_emit_exhaust; retail level 0 addresses gp offset to 001B07F0
-ref_L00_003F5870_00	g_vaporizer_joint_use_local_up	when nonzero the joint up axis (0,0,1) is replaced through cam_compute_view_direction with flag 1 at the joint position
+ref_L00_003F5870_00	g_vaporizer_joint_use_local_up	when nonzero the joint up axis (0,0,1) is replaced through gravity_get_up_direction with flag 1 at the joint position
 ref_L00_003F5870_01	g_vaporizer_joint_offset_w	float 0.1 stored into the w component of each joint offset
 ref_L00_003FE310_00	g_muzzle_spark_burst_template	0x50 byte level data record: part_spawn_muzzle_spark_burst writes the scaled direction into it and passes it to moby_spawn_template_effect
 ref_L00_003FE8D0_00	g_tetrabomb_bomb_slot_count	number of pointer slots at vars+0x10 cleared on setup; only tetrabomb_gun_update calls this and fills those slots with spawned bombs
@@ -1004,7 +1004,7 @@ ref_L11_00447360_00	g_joba_moby_list_head	head of the moby list walked via moby+
 ref_L11_00459F30_0	g_beam_strips_l11_middle_color	stored into all four vertex colors of middle_strip
 ref_L11_00459F30_1	g_beam_strips_l11_outer_color	stored into all four vertex colors of outer_strip
 ref_L11_00459F30_2	g_beam_strips_l11_inner_color	stored into all four vertex colors of inner_strip
-ref_L11_00459F30_4	g_camera_l11_position	minus the beam start gives the view vector crossed with the beam axis, as g_camera_l02_position does in the level 02 copy
+ref_L11_00459F30_4	g_beam_l11_camera_position	links to the camera position of this level, for the beam (was g_camera_l11_position)
 ref_L12_00388038_02	g_todano_reset_chain_head	Head of a chain linked at +0x28; linked_chain_reset walks it, clearing +0x98 and changing the flags at +0x34
 ref_L12_00389F80_00	g_homing_follower_check_moby_base	homing_follower_update indexes it by state+0xE0 << 8 (moby stride) and passes the result to moby_is_state_two
 ref_L12_00389F80_01	g_homing_follower_parent_moby_base	indexed by state+0xE0 << 8 and passed as the parent to moby_transform_point_and_rotation_by_parent
@@ -1051,7 +1051,7 @@ ref_L16_00405818_36	g_beam_l16_rgba_h_blue	same position in the code as g_beam_r
 ref_L16_00405818_37	g_beam_l16_base_length_a	same position in the code as g_beam_l23_base_length_a in the twin gfx_l23_draw_glowing_beam; offsets the quad base along the beam direction
 ref_L16_00405818_38	g_beam_l16_base_length_b	same position in the code as g_beam_l23_base_length_b in the twin gfx_l23_draw_glowing_beam; offsets the quad base along the beam direction
 ref_L16_00405818_39	g_beam_l16_base_length_c	same position in the code as g_beam_base_length_c in the twin gfx_l23_draw_glowing_beam; offsets the quad base along the beam direction
-ref_L16_00405818_40	g_camera_l16_position	same position in the code as g_camera_l23_position in the twin gfx_l23_draw_glowing_beam; subtracted from the object position to get the view vector
+ref_L16_00405818_40	g_beam_l16_camera_position	links to the camera position of this level, for the beam (was g_camera_l16_position)
 ref_L16_00405818_41	g_beam_l16_length	negated and used to scale the beam direction to the tip, where the L23 twin uses vars->len
 ref_L16_00405818_42	g_beam_l16_width	length of the side vector of the shaft quad, where the L23 twin uses vars->width
 ref_L16_00405818_43	g_beam_l16_glow_size	size argument of the two billboard glows, where the L23 twin uses vars->glow
@@ -1215,7 +1215,7 @@ ref_L22_003FB310_05	g_spinning_effect_hop_distance_forward	positive distance alo
 ref_L22_003FB310_06	g_spinning_effect_hop_distance_back	negated distance used for the other branch of the random hop
 ref_L22_003FB310_07	g_spinning_effect_far_hero_distance	when hero distance reaches this, byte +0x23 is set to 255
 ref_L22_003FB310_08	g_spinning_effect_fallback_position	copied to object position when the hop leaves CollLine hitting
-ref_L22_003FB310_09	g_spinning_effect_reusable_moby	on expiry this object gets state 0x62 instead of moby_mark_spawned
+ref_L22_003FB310_09	g_spinning_effect_reusable_moby	on expiry this object gets state 0x62 instead of DeleteMoby
 ref_L22_003FB9B8_00	g_spinning_spark_min_life	lower bound of the random life per spark
 ref_L22_003FB9B8_01	g_spinning_spark_max_life	upper bound of the random life per spark
 ref_L22_003FB9B8_02	g_spinning_spark_min_speed	lower bound of random speed, scaled by 1/60
@@ -1247,8 +1247,8 @@ ref_L22_003FD958_02	g_spark_burst_alt_speed_min	low bound of the random speed, t
 ref_L22_003FD958_03	g_spark_burst_alt_speed_max	high bound of the random speed, times 1/60
 ref_L22_003FD958_04	g_spark_burst_alt_long_color	colour argument of the full-life part_spawn_ground_effect call
 ref_L22_003FD958_05	g_spark_burst_alt_short_color	colour argument of the half-life part_spawn_ground_effect call
-ref_L22_003FD958_06	g_spark_burst_alt_effect_arg	last argument of both part_spawn_ground_effect calls
-ref_L22_003FD958_07	g_spark_burst_alt_effect_type	type argument of both part_spawn_ground_effect calls
+ref_L22_003FD958_06	g_spark_burst_alt_gravity	the gravity argument of part_spawn_ground_effect (was g_spark_burst_alt_effect_arg)
+ref_L22_003FD958_07	g_spark_burst_alt_life	the life argument of part_spawn_ground_effect; PAL scales it to 50 Hz (was g_spark_burst_alt_effect_type)
 ref_L24_003EFA38_00	g_thermanator_game_time	element 0 is the cycle counter for gfx_blend_colors_by_cycle, where the boot thermanator passes g_game_time[0]
 ref_L24_003EFA38_01	g_thermanator_level_beam_colors	four colours blended in pairs into the two gauge_popup_show colours, as g_thermanator_beam_colors in the boot unit
 ref_L26_003DC128_00	g_moby_l26_alert_group_lists	moby_l26_set_group_alert_flag indexes it by the object group byte at +0x21 and gets the u16 list of member ids, ended by the high bit

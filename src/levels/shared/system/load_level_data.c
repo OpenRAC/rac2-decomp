@@ -174,7 +174,7 @@ extern Boot00618 g_copy_setup_data;
 typedef struct { int stage, busy; int *archive0; int archive1; } ArchiveLoad;
 extern ArchiveLoad g_loader_archives MACRO_ADDR;
 extern char g_hero_state[];
-extern char g_scalar_transition_state[];
+extern char g_camera_l00_state[];
 extern char g_level_clear_area_a[];
 extern int g_is_pal_video MACRO_ADDR;
 extern float g_frame_rate_scale MACRO_ADDR;
@@ -287,11 +287,11 @@ extern char *g_level_blob_ptr MACRO_ADDR;
 extern int load_read_disc_with_pause(void *, int, int);
 extern void FlushCache(int);
 extern int fast_decompress(void *, void *);
-extern void mem_clear(void *, int, int);
+extern void FastMemSet(void *, int, int);
 extern void moby_clear_object_slots(void);
 extern void func_001163A0(int);
 extern void SetFrameTimingMode(int);
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern void gfx_apply_display_config(void);
 extern void SetBackgroundColor(int, int, int);
 extern void gfx_start_dma_channel0_and_wait(void *);
@@ -303,7 +303,7 @@ extern float FastVecLength(void *);
 extern float math_max_float(float, float);
 extern void scale_vector(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 extern int FloatToInt(float);
 extern float IntToFloat(int);
 extern void shrub_process_render_data(void *);
@@ -351,9 +351,9 @@ char *LoadLevelData(int reload)
     FlushCache(0);
     fast_decompress((void *)g_loader_archives.archive1, hdr);
     FlushCache(0);
-    mem_clear(g_hero_state, 0, 0x2540);
-    mem_clear(g_scalar_transition_state, 0, 0x410);
-    mem_clear(g_level_clear_area_a, 0, 0x180);
+    FastMemSet(g_hero_state, 0, 0x2540);
+    FastMemSet(g_camera_l00_state, 0, 0x410);
+    FastMemSet(g_level_clear_area_a, 0, 0x180);
     moby_clear_object_slots();
     func_001163A0(1234);
     if (g_is_pal_video) {
@@ -368,8 +368,8 @@ char *LoadLevelData(int reload)
     g_collision_result.iC = 0;
     g_collision_result.i10 = 0;
     g_collision_result.i14 = 0;
-    mem_fast_helper_b(g_level_clear_area_b, 0x1C000);
-    mem_fast_helper_b(g_level_clear_area_c, 0xC0);
+    FastMemZero16(g_level_clear_area_b, 0x1C000);
+    FastMemZero16(g_level_clear_area_c, 0xC0);
 
     /* section 0: the level header */
     p = SECTION_00618(0);
@@ -433,9 +433,9 @@ char *LoadLevelData(int reload)
     g_light_distance_param = 0x1F4000;
     SetBackgroundColor(g_hud_float_params.i23C, g_hud_float_params.i240, g_hud_float_params.i244);
     gfx_start_dma_channel0_and_wait(g_gfx_dma_chain_buffer);
-    mem_fast_helper_b(g_light_table, 0x100);
-    mem_fast_helper_b(g_effect_slot_records, 0x180);
-    mem_fast_helper_b(g_level_block_buffer, 0x400);
+    FastMemZero16(g_light_table, 0x100);
+    FastMemZero16(g_effect_slot_records, 0x180);
+    FastMemZero16(g_level_block_buffer, 0x400);
 
     /* section 4: up to twelve 64-byte records */
     {
@@ -551,12 +551,12 @@ char *LoadLevelData(int reload)
         g_level_zero_word_second = 0;
         g_level_zero_word_third = 0;
         if (g_tie_count)
-            mem_clear(g_tie_table, 0, g_tie_count << 5);
+            FastMemSet(g_tie_table, 0, g_tie_count << 5);
         heap = ALIGN64_00618(heap);
         g_tie_matrix_table = (Matrix00618 *)heap;
         heap += g_tie_count << 6;
         if (g_tie_count)
-            mem_clear(g_tie_matrix_table, 0, g_tie_count << 6);
+            FastMemSet(g_tie_matrix_table, 0, g_tie_count << 6);
         instance_data = heap;
         last = -1;
         g_tie_table_end = g_tie_table + g_tie_count;
@@ -658,7 +658,7 @@ char *LoadLevelData(int reload)
             }
         }
         if (size)
-            mem_fast_helper_c(base, (char *)(((int)section + 0xF) & ~0xF), size);
+            FastMemCopy(base, (char *)(((int)section + 0xF) & ~0xF), size);
     }
     g_level_load_context.mark54 = heap;
 
@@ -674,17 +674,17 @@ char *LoadLevelData(int reload)
         g_shrub_count = n;
         heap += n << 5;
         if (n)
-            mem_clear(g_shrub_table, 0, n << 5);
+            FastMemSet(g_shrub_table, 0, n << 5);
         heap = ALIGN64_00618(heap);
         g_shrub_matrix_table = (Matrix00618 *)heap;
         heap += g_shrub_count << 6;
         if (g_shrub_count)
-            mem_clear(g_shrub_matrix_table, 0, g_shrub_count << 6);
+            FastMemSet(g_shrub_matrix_table, 0, g_shrub_count << 6);
         g_shrub_data_table = (unsigned char *)heap;
         heap += g_shrub_count * 0x60;
         heap = ALIGN64_00618(heap);
         if (g_shrub_count)
-            mem_clear(g_shrub_data_table, 0, g_shrub_count * 0x60);
+            FastMemSet(g_shrub_data_table, 0, g_shrub_count * 0x60);
         last = -1;
         g_level_l00_pointer_table[1] = (int)g_shrub_data_table;
         g_shrub_table_end = g_shrub_table + g_shrub_count;
@@ -812,7 +812,7 @@ char *LoadLevelData(int reload)
             }
         }
         if (size)
-            mem_fast_helper_c((char *)tmp, (char *)(((int)section + 0xF) & ~0xF), size);
+            FastMemCopy((char *)tmp, (char *)(((int)section + 0xF) & ~0xF), size);
     }
 
     /* section 8: 32-byte records */
@@ -825,7 +825,7 @@ char *LoadLevelData(int reload)
         g_camera_def_count = n;
         heap += n << 5;
         if (n)
-            mem_clear(g_camera_def_table, 0, n << 5);
+            FastMemSet(g_camera_def_table, 0, n << 5);
         heap = ALIGN64_00618(heap);
         if (g_camera_def_count > 0) {
             Cam00618 *entry = g_camera_def_table;
@@ -864,7 +864,7 @@ char *LoadLevelData(int reload)
             g_sound_state.table = (SoundInstance *)heap;
             heap += size;
             heap = ALIGN64_00618(heap);
-            mem_clear(g_sound_state.table, 0, size);
+            FastMemSet(g_sound_state.table, 0, size);
             for (i = 0; i < g_sound_state.count; i++) {
                 SoundInstance *entry = g_sound_state.table + i;
 
@@ -893,9 +893,9 @@ char *LoadLevelData(int reload)
         n2 = *(int *)p;
         p += 0xC;
         g_moby_array_base[0] = (Moby00618 *)heap;
-        mem_clear(heap, 0, (n + n2) << 8);
-        mem_clear(g_collectible_value_table, 0, 0xC0);
-        mem_clear(g_collectible_bonus_table, 0, 0xC0);
+        FastMemSet(heap, 0, (n + n2) << 8);
+        FastMemSet(g_collectible_value_table, 0, 0xC0);
+        FastMemSet(g_collectible_bonus_table, 0, 0xC0);
         for (i = 0; i < n; i++) {
             int cls;
             int w2;
@@ -1117,7 +1117,7 @@ char *LoadLevelData(int reload)
                 char *src = pvar_index + blob_table[k].offset;
 
                 g_camera_def_table[i].i1C = (int)heap;
-                mem_fast_helper_c(heap, src, size);
+                FastMemCopy(heap, src, size);
                 blob_table[k].offset = (int)heap;
                 heap += size;
             }
@@ -1132,7 +1132,7 @@ char *LoadLevelData(int reload)
                 char *src = pvar_index + blob_table[k].offset;
 
                 g_sound_state.table[i].i8 = (int)heap;
-                mem_fast_helper_c(heap, src, size);
+                FastMemCopy(heap, src, size);
                 blob_table[k].offset = (int)heap;
                 heap += size;
             }
@@ -1150,7 +1150,7 @@ char *LoadLevelData(int reload)
                     char *src = pvar_index + blob_table[k].offset;
 
                     m->pvars = (int)heap;
-                    mem_fast_helper_c(heap, src, size);
+                    FastMemCopy(heap, src, size);
                     blob_table[k].offset = (int)heap;
                     heap += size;
                 }
@@ -1214,8 +1214,8 @@ char *LoadLevelData(int reload)
         q = (char *)offsets + (n << 2);
         heap = ALIGN64_00618(heap);
         if (size)
-            mem_fast_helper_c(base, q, size);
-        mem_clear(g_turn_state_table, 0, 0x3C0);
+            FastMemCopy(base, q, size);
+        FastMemSet(g_turn_state_table, 0, 0x3C0);
         for (i = 0; i < n; i++, offsets++) {
             tmp = *offsets;
             if (tmp >= 0) {
@@ -1267,7 +1267,7 @@ char *LoadLevelData(int reload)
         heap += size;
         heap = ALIGN64_00618(heap);
         if (size)
-            mem_fast_helper_c(base, q, size);
+            FastMemCopy(base, q, size);
         q += size;
         blob_table = (PvarBlockEntry *)SECTION_00618(0x5C);
         for (i = 0; i < n; i++) {
@@ -1296,7 +1296,7 @@ char *LoadLevelData(int reload)
         q += 0x10;
         heap = ALIGN64_00618(heap);
         if (size)
-            mem_fast_helper_c(g_path_data, src, size);
+            FastMemCopy(g_path_data, src, size);
         for (i = 0; i < g_path_count; i++) {
             g_launch_path_table[i] = g_path_data + *(int *)q;
             q += 4;
@@ -1336,7 +1336,7 @@ char *LoadLevelData(int reload)
         heap += size;
         heap = ALIGN64_00618(heap);
         if (size)
-            mem_fast_helper_c(rail_data, src, size);
+            FastMemCopy(rail_data, src, size);
         for (i = 0; i < g_rail_count; i++) {
             g_rail_table[i].data = rail_data + *(int *)q;
             q += 4;
@@ -1355,7 +1355,7 @@ char *LoadLevelData(int reload)
         heap += n * 0x90;
         heap = ALIGN64_00618(heap);
         if (n)
-            mem_clear(g_collision_pill_table, 0, n * 0x90);
+            FastMemSet(g_collision_pill_table, 0, n * 0x90);
         for (i = 0; i < g_collision_pill_count; i++) {
             mem_copy_aligned(g_collision_pill_table + i * 0x90, q, 0x90);
             q += 0x80;
@@ -1374,7 +1374,7 @@ char *LoadLevelData(int reload)
         heap += n << 7;
         heap = ALIGN64_00618(heap);
         if (n)
-            mem_clear(g_aranos_launch_poses, 0, n << 7);
+            FastMemSet(g_aranos_launch_poses, 0, n << 7);
         for (i = 0; i < g_collision_sphere_count; i++) {
             mem_copy_aligned(g_aranos_launch_poses + (i << 7), q, 0x80);
             q += 0x80;
@@ -1391,7 +1391,7 @@ char *LoadLevelData(int reload)
         heap += n << 7;
         heap = ALIGN64_00618(heap);
         if (n)
-            mem_clear(g_collision_sphere_table, 0, n << 7);
+            FastMemSet(g_collision_sphere_table, 0, n << 7);
         for (i = 0; i < g_collision_cylinder_count; i++) {
             mem_copy_aligned(g_collision_sphere_table + (i << 7), q, 0x80);
             q += 0x80;
@@ -1408,7 +1408,7 @@ char *LoadLevelData(int reload)
         heap += n << 7;
         heap = ALIGN64_00618(heap);
         if (n)
-            mem_clear(g_collision_cylinder_table, 0, n << 7);
+            FastMemSet(g_collision_cylinder_table, 0, n << 7);
         for (i = 0; i < g_collision_record_count; i++) {
             mem_copy_aligned(g_collision_cylinder_table + (i << 7), q, 0x80);
             q += 0x80;
@@ -1462,7 +1462,7 @@ char *LoadLevelData(int reload)
     g_level_state_word_second = -1;
     g_level_state_word_first = 0;
     g_level_state_word_third = 0;
-    mem_fast_helper_b(g_level_clear_area_d, 0x200);
+    FastMemZero16(g_level_clear_area_d, 0x200);
 
     if (g_current_map_index >= 0) {
         g_hero_moby_default.hero = 0;
@@ -1552,7 +1552,7 @@ char *LoadLevelData(int reload)
             g_region_members_table = (int)heap;
             bytes = g_region_group_table->count * 0x1C;
             heap += bytes;
-            mem_clear((void *)g_region_members_table, 0, bytes);
+            FastMemSet((void *)g_region_members_table, 0, bytes);
         }
         {
             int j;
@@ -1616,7 +1616,7 @@ char *LoadLevelData(int reload)
             int i;
 
             occlusion_by_id = g_level_ushort_table;
-            mem_clear(occlusion_by_id, -1, 0x10000);
+            FastMemSet(occlusion_by_id, -1, 0x10000);
             for (i = 0; i < n3; i++) {
                 if ((unsigned)(q[i * 2 + 1] + 0x4000) < 0x8000)
                     occlusion_by_id[q[i * 2 + 1] + 0x4000] = q[i * 2];
@@ -1673,7 +1673,7 @@ char *LoadLevelData(int reload)
 
             occlusion_by_id = g_level_ushort_table;
             q = &occlusion_data[n1 * 2 + 4];
-            mem_clear(occlusion_by_id, 0xFFFEFFFE, 0x8000);
+            FastMemSet(occlusion_by_id, 0xFFFEFFFE, 0x8000);
             for (i = 0; i < n2; i++) {
                 if ((unsigned)q[i * 2 + 1] < 0x4000)
                     occlusion_by_id[q[i * 2 + 1]] = q[i * 2];

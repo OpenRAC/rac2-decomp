@@ -20,7 +20,7 @@ typedef struct L05Slot40 {
 extern L05Slot40 g_slot_value_table[];
 extern void resident_msg_box_init_localized(int, int, int);
 extern int snd_play_from_class_bank(int, int, char *, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int g_active_effect_moby __attribute__((sda));
 
 extern void space_pickup_draw_red_glow(char *);
@@ -69,7 +69,7 @@ void space_pickup_home_and_heal(char *object)
             g_slot_value_table[slot].value += add;
             if (g_slot_value_table[slot].limit < g_slot_value_table[slot].value)
                 g_slot_value_table[slot].value = g_slot_value_table[slot].limit;
-            moby_mark_spawned(object);
+            DeleteMoby(object);
             return;
         }
     }

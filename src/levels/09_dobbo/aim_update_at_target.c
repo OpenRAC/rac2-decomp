@@ -1,10 +1,10 @@
 #include "common.h"
 
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern float vec_distance_xy(void *, void *);
 extern void FastVecSub(float *, const float *, const float *);
 extern float vec_length_xy(void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float fast_subtract_rotations(float, float);
 extern int coll_process_hit(void *, int, void *, void *, float);
 extern void moby_transform_joint_point(char *, int, void *);
@@ -40,8 +40,8 @@ int aim_update_at_target(unsigned char *moby, int register_overlay) {
         done = 1;
         target_point = vars + 0x390;
         FastVecSub(vec, (float *)target_point, (float *)(vars + 0x370));
-        yaw = mat_fast_helper_a(vec[0], vec[1]);
-        pitch = -mat_fast_helper_a(vec_length_xy(vec), vec[2]);
+        yaw = fast_arc_tan(vec[0], vec[1]);
+        pitch = -fast_arc_tan(vec_length_xy(vec), vec[2]);
         angle = fast_subtract_rotations(yaw, *(float *)(moby + 0xF8));
         *(float *)(vars + 0x278) = angle;
         *(float *)(vars + 0x3DC) = angle;
@@ -53,7 +53,7 @@ int aim_update_at_target(unsigned char *moby, int register_overlay) {
         if (register_overlay != 0) {
             qcopy(vec + 4, hit_point);
             vec[7] = *(float *)(vars + 0x434) * 1.4f;
-            if (math_fast_helper_a(vec + 4, (float)*(short *)(moby + 0x32)) != -1) {
+            if (fast_bsphere_check(vec + 4, (float)*(short *)(moby + 0x32)) != -1) {
                 gfx_add_draw_callback_third(target_marker_draw, moby);
             }
         }

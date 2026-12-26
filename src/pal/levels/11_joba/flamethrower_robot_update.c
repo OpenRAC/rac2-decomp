@@ -43,7 +43,7 @@ extern void turret_enemy_update_b_pal(u8 *);
 extern void moby_set_state(u8 *, s32, s32);
 extern s32 math_random_int_below(s32);
 extern void anim_start_blended_pal(u8 *, s32, s32, s32);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float FastDiffRots(float, float);
 extern void FastVecSub(void *, void *, void *);
 extern float vec_get_heading_angle(u8 *, void *, u8 *);
@@ -65,7 +65,7 @@ extern s32 enemy_aim_at_group_entity_in_cone_c_pal(u8 *);
 extern s32 moby_turn_toward_target_and_step_pal(u8 *, float *, float);
 extern int coll_update_controller_pal(u8 *, void *, void *);
 extern s32 moby_step_controller_pal(u8 *, void *, float);
-extern s32 math_fast_helper_a(void *, float);
+extern s32 fast_bsphere_check(void *, float);
 extern void moby_transform_joint_point(u8 *, s32, void *);
 extern void moby_transform_joint_to_world(u8 *, s32, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -75,7 +75,7 @@ extern float math_random_float_range(float, float);
 extern float math_random_signed_float_range(float, float);
 extern void *part_spawn_gravity_fade(void *, void *, s32, u32, s32, s32, s32, float, float, float, s32);
 extern s32 coll_sweep_from_object(void *, void *, float, u32, float, float, s32, s32, s32);
-extern void *part_spawn_burst_pal(void *, void *, s32, s32, u32, s32, float, float, float, float, float);
+extern void *part_spawn_cloud_pal(void *, void *, s32, s32, u32, s32, float, float, float, float, float);
 extern s32 math_random_int_range(s32, s32);
 extern int coll_check_move_to_point_pal(u8 *, void *);
 extern float moby_get_anim_value(u8 *);
@@ -143,7 +143,7 @@ void flamethrower_l11_robot_update_pal(u8 *object)
         angle = vec_get_heading_angle(object, &work[0], state + 0x230);
     } else {
         pos = object + 0x10;
-        heading = mat_fast_helper_a(target.f[0] - *(float *)(object + 0x10), target.f[1] - *(float *)(object + 0x14));
+        heading = fast_arc_tan(target.f[0] - *(float *)(object + 0x10), target.f[1] - *(float *)(object + 0x14));
         angle = FastDiffRots(heading, *(float *)(object + 0xF8));
     }
     range = fast_vec_dist(pos, &target);
@@ -254,7 +254,7 @@ void flamethrower_l11_robot_update_pal(u8 *object)
             work[1].f[2] = *(float *)(object + 0x18);
             work[1].f[3] = 2.0f;
             work[0].quad = work[1].quad;
-            if (object[0x31] || math_fast_helper_a(work, 128.0f) > 0) {
+            if (object[0x31] || fast_bsphere_check(work, 128.0f) > 0) {
                 s32 i;
                 s32 j;
                 moby_transform_joint_point(object, 4, &work[2]);
@@ -289,7 +289,7 @@ void flamethrower_l11_robot_update_pal(u8 *object)
                 particle.f[2] = 0.1f;
                 particle.f[3] = 1.0f;
                 for (j = 0; j < 2; j++) {
-                    u8 *part = part_spawn_burst_pal(&near_point, tmpl, 12, 60, 0x606060, 3,
+                    u8 *part = part_spawn_cloud_pal(&near_point, tmpl, 12, 60, 0x606060, 3,
                         105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
                     if (part) {
                         part[2] = *g_flamethrower_palette.ids;

@@ -2,7 +2,7 @@
 
 #include "common.h"
 extern float vec_length_xy(char *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern void FastVecScale(char *, char *, float);
 extern void FastVecAdd(char *, char *, char *);
 extern void func_001290E0(int *, int *);
@@ -28,7 +28,7 @@ void hero_cancel_velocity_into_wall_pal(void)
     if (!(0.0f < *(float *)(p + 0x238)))
         return;
     distance = vec_length_xy(p + 0x230);
-    angle = mat_fast_helper_a(*(float *)(p + 0x238), distance);
+    angle = fast_arc_tan(*(float *)(p + 0x238), distance);
     if (!(angle >= 0.8726646900177002f))
         return;
     qcopy(vector, p + 0x230);

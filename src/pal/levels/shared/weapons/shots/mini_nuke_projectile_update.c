@@ -26,7 +26,7 @@ extern int CollLine(void *, void *, int, void *, void *);
 extern int PlayMobySound(int, int, char *);
 extern char *ref_L00_003E7270_00(BounceWord128 *, BounceWord128 *);
 extern void table_clear_entry_flag(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float FastAddRotations(float, float);
 extern void part_queue_ground_shadow(void *, float);
 extern float g_nuke_move_speed;
@@ -108,7 +108,7 @@ void mini_nuke_projectile_update_pal(unsigned char *object) {
         spawn = ref_L00_003E7270_00((BounceWord128 *)(object + 0x10), (BounceWord128 *)(state + 0x20));
         BI(spawn, 0xB8) = BI(state, 0x30);
         table_clear_entry_flag(BI(state, 0x34));
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     BF(object, 0xF0) = FastAddRotations(BF(object, 0xF0), BF(state, 0x10));
@@ -118,6 +118,6 @@ void mini_nuke_projectile_update_pal(unsigned char *object) {
         BF(object, 0x14) < 2.0f || BF(object, 0x14) > 1021.0f ||
         BF(object, 0x18) < 2.0f || BF(object, 0x18) > 1021.0f) {
         table_clear_entry_flag(BI(state, 0x34));
-        moby_mark_spawned(object);
+        DeleteMoby(object);
     }
 }

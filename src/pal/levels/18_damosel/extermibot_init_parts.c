@@ -6,7 +6,7 @@ extern float IntToFloat(int);
 extern u8 *CreateMoby(int);
 extern void func_002A0F48(u8 *);
 extern void moby_transform_joint_to_world(int, int, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void vec_random_direction(void *, float, float);
 extern int math_random_int_below(int);
 extern int path_build_route_nodes(u8 *, int, u8 *, int);
@@ -104,7 +104,7 @@ void extermibot_init_parts_pal(u8 *moby) {
 
 fail:
     /* One release path for both failed spawns. */
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
     return;
 
 spawned:

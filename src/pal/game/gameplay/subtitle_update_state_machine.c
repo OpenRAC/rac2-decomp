@@ -55,7 +55,7 @@ extern unsigned int g_pad_pressed_flags;
 extern unsigned int g_pad_held_flags;
 extern unsigned int g_frame_counter[] __attribute__((sda));
 
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern void subtitle_init_state(void);
 extern void text_mark_entry_recent(int);
 extern int ForceClaimNotice(int, int, int);
@@ -107,7 +107,7 @@ void subtitle_update_state_machine_pal(void)
             return;
         if (g_subtitle_state.entry >= 0) {
             if (!g_subtitle_state.flag3A) {
-                if (!math_fast_float_d(&g_subtitle_state.countdown))
+                if (!fast_dec_word_timer(&g_subtitle_state.countdown))
                     return;
                 subtitle_init_state();
                 g_subtitle_state.flag3A++;

@@ -12,12 +12,12 @@ typedef struct {
 } DobboBeamQuad;
 
 extern float g_quad_l09_corner_table[4][4] __attribute__((sda)); /* quad corners */
-extern char g_camera_l09_position[];                            /* camera position */
+extern char g_camera_l09_position[]; /* camera position */
 
 extern u64 GetEffectTextureDescriptor(int);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern float math_fast_sin_or_cos_a(float), math_fast_sin_or_cos_b(float);
-extern float mat_fast_helper_a(float, float), vec_length_xy(void *), FastAddRotations(float, float);
+extern float FastCos(float), FastSin(float);
+extern float fast_arc_tan(float, float), vec_length_xy(void *), FastAddRotations(float, float);
 extern void FastVecSub(void *, void *, void *), euler_rotation_basis(void *, void *);
 extern void FastVecScale(void *, void *, float), transform_vector(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *), draw_world_quad(void *, void *, int);
@@ -45,8 +45,8 @@ void gfx_draw_spinning_layered_quads(char *moby) {
     moby_transform_joint_to_world(moby, 8, joint_frame[3]);
     joint_frame[3][3] = 1.0f;
     angle = *(float *)(pvars + 0x380);
-    joint_frame[0][0] = math_fast_sin_or_cos_a(angle);
-    joint_frame[0][1] = math_fast_sin_or_cos_b(angle);
+    joint_frame[0][0] = FastCos(angle);
+    joint_frame[0][1] = FastSin(angle);
     joint_frame[0][2] = 0.0f;
     quad.b = GetEffectTex(0xB);
     quad.c = 0x0000FF9000000260ULL;
@@ -56,8 +56,8 @@ void gfx_draw_spinning_layered_quads(char *moby) {
     qcopy(camera_mat[3], joint_frame[3]);
     camera_mat[3][3] = 1.0f;
     FastVecSub(to_camera, g_camera_l09_position, camera_mat[3]);
-    rot[2] = mat_fast_helper_a(to_camera[0], to_camera[1]);
-    rot[1] = -mat_fast_helper_a(vec_length_xy(to_camera), to_camera[2]);
+    rot[2] = fast_arc_tan(to_camera[0], to_camera[1]);
+    rot[1] = -fast_arc_tan(vec_length_xy(to_camera), to_camera[2]);
     rot[0] = 0.0f;
     euler_rotation_basis(camera_basis, rot);
     qcopy(camera_mat[0], camera_basis[0]);
@@ -148,8 +148,8 @@ void beam_draw_tip_glow(char *moby)
     quad.a = 0;
     VU1_addGSregister(0x47, 0x51001);
     FastVecSub(to_camera, g_camera_l09_position, pos);
-    rot[2] = mat_fast_helper_a(to_camera[0], to_camera[1]);
-    rot[1] = -mat_fast_helper_a(vec_length_xy(to_camera), to_camera[2]);
+    rot[2] = fast_arc_tan(to_camera[0], to_camera[1]);
+    rot[1] = -fast_arc_tan(vec_length_xy(to_camera), to_camera[2]);
     rot[0] = 0.0f;
     euler_rotation_basis(mat, rot);
     quad.uv[0] = 1.0f;

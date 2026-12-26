@@ -3,14 +3,14 @@
 /* func_PAL_0032F3B8, the PAL copy of func_0032DA58: the same C, where the small-data timers
    are ints scaled for 50 Hz, and each float goes straight to its field ahead of the next scale. */
 extern char *CreateMoby(int);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecCross(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecScale(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
 extern float math_random_angle(void), IntToFloat(int);
 extern int CollLine(void *, void *, int, void *, int);
-extern int math_fast_helper_a(void *, float);
+extern int fast_bsphere_check(void *, float);
 extern void part_emit_blast_and_shake_pal(void *, void *);
 extern char g_camera_eye_state[];
 extern float g_blast_moby_height_limit __attribute__((sda));
@@ -32,7 +32,7 @@ char *part_spawn_blast_effect_moby_pal(int unused, float *position, float *direc
         *(char *)(self + 0x20) = 0;
         qcopy(self + 0x10, position);
         *(float *)(self + 0x1C) = 1.0f;
-        cam_compute_view_direction(self + 0x10, basis, 1);
+        gravity_get_up_direction(self + 0x10, basis, 1);
         qcopy(self + 0xC0, direction);
         FastVecCross(self + 0xD0, self + 0xC0, basis);
         vec_scale_to_length(self + 0xD0, self + 0xD0, 1.0f);
@@ -65,7 +65,7 @@ char *part_spawn_blast_effect_moby_pal(int unused, float *position, float *direc
             *(float *)(state + 0x38) = 1.0f / IntToFloat(*(short *)(state + 0x36));
             qcopy(sphere, self + 0x10);
             sphere[3] = 1.0f;
-            if (math_fast_helper_a(sphere, 128.0f) == 1) {
+            if (fast_bsphere_check(sphere, 128.0f) == 1) {
                 *(short *)(state + 0x34) = (((int)(g_blast_moby_state_short_b) * 5 + 2) / 6);
                 *(float *)(state + 0x3C) = 1.0f / IntToFloat(*(short *)(state + 0x34));
                 *(int *)(state + 0x40) = (((int)(g_blast_moby_state_word) * 5 + 2) / 6);

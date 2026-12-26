@@ -31,14 +31,14 @@ typedef struct {
     unsigned char x22c3;
 } PlayerVelocityState;
 extern PlayerVelocityState g_hero_state;
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float vec_length_xy(void *);
 extern float cam_get_view_space_vector_length(void *);
 extern float FastVecDot(void *,void *);
 extern void FastVecSub(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
-extern void vec_fast_normalize_helper(void *,void *,float);
+extern void vec_set_length_xy(void *,void *,float);
 extern void vec_scale_to_length(void *,void *,float);
 extern void cam_set_view_space_height(void *,void *,float);
 extern void cam_set_view_space_vector_length(void *,void *,float);
@@ -55,8 +55,8 @@ void hero_approach_velocity(float rate) {
         angle=g_hero_state.x1a0;speed=g_hero_state.x1b0;
         if(g_hero_state.x229c==4 && g_hero_state.x524 && g_hero_state.x287) speed=0.0833333358f;
         if(g_hero_state.x34a && g_hero_state.x2294==14 && speed>0.0166666675f) speed=0.0166666675f;
-        target_velocity[0]=math_fast_sin_or_cos_a(angle)*speed;
-        target_velocity[1]=math_fast_sin_or_cos_b(angle)*speed;
+        target_velocity[0]=FastCos(angle)*speed;
+        target_velocity[1]=FastSin(angle)*speed;
         target_velocity[2]=g_hero_state.xf8;
         alignment=-(g_hero_state.xf0*target_velocity[0]+g_hero_state.xf4*target_velocity[1]);
         target_length=vec_length_xy(target_velocity);current_length=vec_length_xy((char *)&g_hero_state+0xf0);
@@ -71,7 +71,7 @@ void hero_approach_velocity(float rate) {
         if(alignment<1.0f) alignment=1.0f;
         rate*=alignment;
         FastVecSub(target_velocity,target_velocity,(char *)&g_hero_state+0xf0);
-        if(vec_length_xy(target_velocity)>rate) vec_fast_normalize_helper(target_velocity,target_velocity,rate);
+        if(vec_length_xy(target_velocity)>rate) vec_set_length_xy(target_velocity,target_velocity,rate);
         FastVecAdd((char *)&g_hero_state+0xf0,(char *)&g_hero_state+0xf0,target_velocity);
         *(VelocityQuad *)source_vec=*(VelocityQuad *)((char *)&g_hero_state+0xa60);
         g_hero_state.x1b4=g_hero_state.x178-hero_get_speed_along_forward(source_vec);

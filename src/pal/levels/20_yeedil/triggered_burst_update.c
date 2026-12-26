@@ -5,7 +5,7 @@ extern char *D_L20_001B2F9C_1 __attribute__((sda));
 extern float g_burst_trigger_progress __attribute__((sda));
 extern char g_effect_color_table[];
 extern char D_L20_001A8F20_1[];
-extern void *part_find_owned_effect_slot(char *, int, int);
+extern void *moby_get_hit(char *, int, int);
 extern void moby_set_state(char *, int, int);
 extern void vec_local_offset_to_world(char *, char *, f32, f32, f32);
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int,
@@ -14,8 +14,8 @@ extern void part_spawn_masked_debris_pal(char *, int, float *, float, float, flo
 extern void part_spawn_scaled_bolts_pal(char *, int, f32);
 extern int PlayMobySound(int, int, char *);
 extern int flag_set_first_pending(char *);
-extern int math_fast_float_d(char *);
-extern void moby_mark_spawned(char *);
+extern int fast_dec_word_timer(char *);
+extern void DeleteMoby(char *);
 
 /* Updates moby class 4890: waits for its trigger, puts out a burst of effects and a sound, then removes itself after a short timer (PAL). */
 void triggered_l20_burst_update_pal(char *moby_arg) {
@@ -33,7 +33,7 @@ void triggered_l20_burst_update_pal(char *moby_arg) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        value = part_find_owned_effect_slot(moby, 0x04010000, 0);
+        value = moby_get_hit(moby, 0x04010000, 0);
         if (value == 0) {
             value = 0xFF;
         } else if (*(int *)state != 0) {
@@ -83,8 +83,8 @@ void triggered_l20_burst_update_pal(char *moby_arg) {
             *(u8 *)(moby + 0x31) = 0;
             *(u32 *)(state + 8) = 0x64;
         }
-        if (math_fast_float_d(state + 8) != 0) {
-            moby_mark_spawned(moby);
+        if (fast_dec_word_timer(state + 8) != 0) {
+            DeleteMoby(moby);
         }
         break;
     }

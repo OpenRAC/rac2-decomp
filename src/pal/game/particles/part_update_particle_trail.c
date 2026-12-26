@@ -6,7 +6,7 @@ typedef union { U128 q; float f[4]; } SplitVector;
 extern int FastDecTimer(short *);
 extern void part_kill(void *);
 extern float IntToFloat(int);
-extern int moby_forward_two_values_and_amount(int,int,float);
+extern int color_tween(int,int,float);
 extern void FastVecAdd(void *,void *,void *);
 extern void vec_transform_or_copy(void *,void *);
 extern int g_game_time[] __attribute__((sda));
@@ -30,7 +30,7 @@ void part_update_particle_trail_pal(char *self) {
     }
     ratio = IntToFloat(*(short *)(self+0xA));
     ratio /= IntToFloat(*(short *)(p+0x18));
-    *(int *)(self+4) = moby_forward_two_values_and_amount(*(int *)(p+0x14),*(int *)(p+0x10),ratio);
+    *(int *)(self+4) = color_tween(*(int *)(p+0x14),*(int *)(p+0x10),ratio);
     FastVecAdd(self+0x10,self+0x10,p);
     *(float *)(p+8) -= *(float *)(p+0xC);
     qcopy(&saved,self+0x10);

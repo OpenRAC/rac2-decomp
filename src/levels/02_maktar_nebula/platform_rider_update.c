@@ -19,7 +19,7 @@ extern void transform_vector(void *, void *, void *);
 
 extern float FastAddRotations(float, float);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 typedef struct {
     char pad0[0x20];
@@ -94,7 +94,7 @@ void platform_rider_update(Actor *actor) {
         break;
     case 2:
         state->angle = FastAddRotations(state->angle, g_platform_rider_angle_speed * 0.0002908882452175021f);
-        state->ly = g_platform_rider_amplitude * math_fast_sin_or_cos_b(state->angle);
+        state->ly = g_platform_rider_amplitude * FastSin(state->angle);
         soundSlot = g_sound_state + state->slot * 0x70;
         if (*(int *)(soundSlot + 0x88) != (int)actor || *(unsigned char *)(soundSlot + 0x74) == 0)
             state->slot = PlayMobySound(0, 4, actor);

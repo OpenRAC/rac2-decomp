@@ -1,7 +1,7 @@
 #include "common.h"
 extern float math_random_angle(void);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern int FloatToInt(float);
 extern void moby_set_state(char *, int, int);
 extern void *part_spawn_object_following_effect(void *, char *, int, float, int, int, float, int, int, int);
@@ -38,7 +38,7 @@ void tether_anchor_update(char *actor) {
         ((float *)&offset)[1] = -1.25f;
         ((float *)&offset)[2] = -2.0f;
         vars->angle = FastAddRotations(vars->angle, 0.05235988646745682f);
-        brightness = FloatToInt((math_fast_sin_or_cos_b(vars->angle) * 4.0f - 3.0f) * 208.0f);
+        brightness = FloatToInt((FastSin(vars->angle) * 4.0f - 3.0f) * 208.0f);
         if (brightness > 208) brightness = 208;
         else if (brightness < 80) brightness = 80;
         if (g_platform_actor_ref[0] != 0 && *(short *)(g_platform_actor_ref[0] + 0xAA) == 0xA61 /* moby class 2657 */ && brightness >= 101) {

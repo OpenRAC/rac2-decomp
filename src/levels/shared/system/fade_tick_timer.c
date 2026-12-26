@@ -2,10 +2,10 @@
 #include "names.h"
 
 extern unsigned char g_fade_timer[];
-extern int math_fast_float_d(void *p);
+extern int fast_dec_word_timer(void *p);
 
 /* Advances the resident fade timer by one step. */
 void fade_tick_timer(void)
 {
-    math_fast_float_d(g_fade_timer);
+    fast_dec_word_timer(g_fade_timer);
 }

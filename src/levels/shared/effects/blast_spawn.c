@@ -10,16 +10,16 @@ typedef struct {
 
 extern char *CreateMoby(int);
 extern void euler_rotation_basis(void *, void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern float FastVecDot(void *, void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void FastVecScale(void *, void *, float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastCos(float);
 extern void quaternion_to_rotation_basis(void *, void *);
 extern void multiply_matrix3x3(void *, void *, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern char *g_blast_moby __attribute__((sda));
 extern char g_hero_moby[];
 
@@ -48,16 +48,16 @@ char *blast_spawn(TI128 *position, TI128 *direction)
         basis = p + 0xC0;
         axis = p + 0xE0;
         euler_rotation_basis(basis, *(char **)g_hero_moby + 0xF0);
-        cam_compute_view_direction(point, &local.v2, 1);
+        gravity_get_up_direction(point, &local.v2, 1);
         vec_scale_to_length(&local.v2, &local.v2, 1.0f);
         FastVecCross(&local.v1, axis, &local.v2);
         half = FastVecDot(axis, &local.v2) * 0.5f;
-        FastVecScale(&local.v0, &local.v1, math_fast_sin_or_cos_b(half));
-        *(float *)((char *)&local.v0 + 12) = math_fast_sin_or_cos_a(half);
+        FastVecScale(&local.v0, &local.v1, FastSin(half));
+        *(float *)((char *)&local.v0 + 12) = FastCos(half);
         quaternion_to_rotation_basis(&local.v0, local.matrix);
         multiply_matrix3x3(basis, local.matrix, basis);
         if (g_blast_moby != 0)
-            moby_mark_spawned(g_blast_moby);
+            DeleteMoby(g_blast_moby);
         g_blast_moby = p;
     }
     return p;

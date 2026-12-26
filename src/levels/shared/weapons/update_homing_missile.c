@@ -7,8 +7,8 @@
  * keep t alive in a saved register. */
 extern int save_is_record_value(int, int);
 extern void FastVecScale(char *, char *, float);
-extern void cam_compute_view_direction(void *, void *, int);
-extern int coll_is_living_hittable_target(char *);
+extern void gravity_get_up_direction(void *, void *, int);
+extern int moby_is_health_empty(char *);
 extern char *moby_get_private_value_0(char *);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -16,13 +16,13 @@ extern float FastVecLength(void *);
 extern void part_steer_effect_direction(int, void *, int);
 extern void vec_transform_or_copy(void *, void *);
 extern float FastAddRotations(float, float);
-extern void moby_update_color_scale(char *);
+extern void moby_update_pulsating_scale(char *);
 extern void vec_scale_to_length(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
 extern void part_l00_spawn_spark_burst_3(void *, int, int);
 extern int weapon_start_health_drain(void *, int, int);
 extern int PlayMobySound(int, int, char *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void part_spawn_small_spark_spray(void *);
 extern int math_random_int_below(int);
 extern float math_random_float_range(float, float);
@@ -31,7 +31,7 @@ extern char *part_spawn_gravity_fade(void *, void *, int, unsigned int, int, int
 /* func_L00_002E6EF8 in 23 programs, its twin in levels 08, 09, 19 and 30. */
 extern void ref_L00_003E2510_00(void *, void *);
 extern void table_clear_entry_flag(int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern char g_item_slot_to_record[];
 typedef struct { unsigned char flag[4]; unsigned char enabled; char pad[0x6B]; float damage; char tail[0x6C]; } WeaponStatsEntry;
 extern WeaponStatsEntry g_weapon_l00_table[];
@@ -60,16 +60,16 @@ void UpdateHomingMissile(char *missile)
 
     if (!save_is_record_value(*(int *)(vars + 0x18), *(int *)(vars + 0x14))) {
         table_clear_entry_flag(*(int *)(vars + 0x34));
-        moby_mark_spawned(missile);
+        DeleteMoby(missile);
         return;
     }
-    cam_compute_view_direction(missile + 0x10, scratch, 1);
+    gravity_get_up_direction(missile + 0x10, scratch, 1);
     qcopy(previous, missile + 0x10);
     target = *(char **)(vars + 0x1C);
     if (target) {
         if (*(unsigned char *)(target + 0x20) == 0xFE) goto clear_target;
         if (*(unsigned char *)(target + 0x20) == 0xFD) goto clear_target;
-        if (coll_is_living_hittable_target(target)) goto clear_target;
+        if (moby_is_health_empty(target)) goto clear_target;
         {
             { float *t = delta;
             FastVecSub(t, *(char **)(vars + 0x1C) + 0x10, missile + 0x10);
@@ -103,7 +103,7 @@ target_done:
         *(float *)(missile + 0xF0) = FastAddRotations(*(float *)(missile + 0xF0), *(float *)(vars + 0x44));
         *(float *)(missile + 0xF4) = FastAddRotations(*(float *)(missile + 0xF4), *(float *)(vars + 0x48));
         *(float *)(missile + 0xF8) = FastAddRotations(*(float *)(missile + 0xF8), *(float *)(vars + 0x4C));
-        moby_update_color_scale(missile);
+        moby_update_pulsating_scale(missile);
         *(char **)(damage_info + 0x10) = missile;
         *(int *)(damage_info + 0x14) = 0x10000;
         *(float *)(damage_info + 0x1C) = ((WeaponStatsEntry *)((unsigned char)g_item_slot_to_record[0x1E] * 0xE0 + (char *)g_weapon_l00_table))->damage;
@@ -125,7 +125,7 @@ target_done:
             *(char **)(vars + 0x1C) = 0;
             *(unsigned short *)(missile + 0x34) |= 0x41;
             *(int *)(vars + 0x38) = 6;
-        } else if (math_fast_float_d(vars + 0x38)) {
+        } else if (fast_dec_word_timer(vars + 0x38)) {
             part_spawn_small_spark_spray(missile + 0x10);
             *(unsigned char *)(missile + 0x20) = 1;
             *(char **)(vars + 0x1C) = 0;
@@ -158,9 +158,9 @@ target_done:
         ref_L00_003E2510_00(glowing_trail_update, missile);
         break;
     case 1:
-        if (math_fast_float_d(vars + 0x38)) {
+        if (fast_dec_word_timer(vars + 0x38)) {
             table_clear_entry_flag(*(int *)(vars + 0x34));
-            moby_mark_spawned(missile);
+            DeleteMoby(missile);
             return;
         }
         ref_L00_003E2510_00(glowing_trail_update, missile);
@@ -170,6 +170,6 @@ target_done:
         *(float *)(missile + 0x14) < 2.0f || *(float *)(missile + 0x14) > 1021.0f ||
         *(float *)(missile + 0x18) < 2.0f || *(float *)(missile + 0x18) > 1021.0f) {
         table_clear_entry_flag(*(int *)(vars + 0x34));
-        moby_mark_spawned(missile);
+        DeleteMoby(missile);
     }
 }

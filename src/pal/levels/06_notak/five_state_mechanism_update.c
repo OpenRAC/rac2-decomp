@@ -6,7 +6,7 @@
 
 #include "common.h"
 extern void moby_set_byte_on_group(int, int);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void *D_L06_002E1F00[];
 
@@ -54,7 +54,7 @@ c2:
     anim_start_blended_pal(moby, 2, 0, 0);
     goto done;
 c3:
-    if (math_fast_float_d(state) == 0)
+    if (fast_dec_word_timer(state) == 0)
         goto done;
     *(unsigned char *)(moby + 0x20) = 4;
     if (*(unsigned char *)(moby + 0x43) == 3)

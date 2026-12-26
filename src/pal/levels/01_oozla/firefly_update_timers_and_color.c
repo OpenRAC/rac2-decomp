@@ -1,7 +1,7 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int math_random_int_range(int, int);
 typedef struct ObjectView {
     char pad0[0x20];
@@ -43,13 +43,13 @@ void firefly_update_timers_and_color_pal(ObjectView *moby)
         }
     }
     if (state->f114 != 1) {
-        math_fast_float_d(&state->timer238);
+        fast_dec_word_timer(&state->timer238);
     }
     if (moby->f96 <= 0xFFFD) {
         moby->f96 = moby->f96 + 1;
     }
-    math_fast_float_d(&state->timer230);
-    math_fast_float_d(&state->timer23C);
+    fast_dec_word_timer(&state->timer230);
+    fast_dec_word_timer(&state->timer23C);
     /* Pack the current colour as 0x80BBGGRR, then blend it towards the target. */
     get_moby_color(moby, &red, &green, &blue);
     {

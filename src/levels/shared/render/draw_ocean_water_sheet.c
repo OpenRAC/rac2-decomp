@@ -38,7 +38,7 @@ extern int FastTweenColor(int, int, float);
 extern void FastVecScale(void *, void *, float);
 extern void part_draw_glint_effect(int, void *, void *, void *, int);
 extern float vec_length_xy(void *);
-extern void math_trap_always(void);
+extern void raise_kernel_trap(void);
 
 /* Draws the level's water sheet: a fading edge strip and two scrolling layers of grid cells
  * around the camera. RAC1's draw_pokitaru_ocean is its counterpart. */
@@ -224,7 +224,7 @@ void DrawOceanWaterSheet(unsigned char *owner)
                 }
                 count += 4;
                 if (count >= 64)
-                    math_trap_always();
+                    raise_kernel_trap();
             }
             part_draw_glint_effect(count, g_glint_cell_positions, g_glint_cell_colors, g_glint_cell_uvs, 1);
         }

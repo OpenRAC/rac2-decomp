@@ -10,7 +10,7 @@ typedef struct {
 
 extern u8 *CreateMoby(s32);
 extern void moby_init_child_from_parent(u8 *, u8 *);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 vec_length_xy(void *);
 extern f32 g_spark_shot_speed_scale __attribute__((sda));
 
@@ -23,8 +23,8 @@ u8 *spark_shot_spawn(u8 *owner, void *position, f32 *velocity, s32 value)
         vars = *(SpawnVars **)(object + 0x68);
         moby_init_child_from_parent(object, owner);
         qcopy(object + 0x10, position);
-        *(f32 *)(object + 0xF8) = mat_fast_helper_a(velocity[0], velocity[1]);
-        *(f32 *)(object + 0xF4) = -mat_fast_helper_a(vec_length_xy(velocity), velocity[2]);
+        *(f32 *)(object + 0xF8) = fast_arc_tan(velocity[0], velocity[1]);
+        *(f32 *)(object + 0xF4) = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
         qcopy(vars, velocity);
         vars->value = value;
         vars->timer = 0x5A;

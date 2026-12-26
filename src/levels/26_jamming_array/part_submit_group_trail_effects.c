@@ -68,7 +68,7 @@ extern int moby_apply_damage_to_object(void *, void *, int);
 extern void moby_l26_set_group_alert_flag(void *);
 extern int weapon_select_aim_target(void *, int, void *, int, float, float);
 extern void matrix_from_basis_rows(void *, void *);
-extern void cam_compute_view_direction(char *, char *, int);
+extern void gravity_get_up_direction(char *, char *, int);
 extern void group_destroy_attached_parts(char *, char *);
 
 /* Sets up a flying creature on its first frame. Each frame after that it reacts to the hero being
@@ -114,7 +114,7 @@ int flying_creature_update_state(unsigned char *object) {
     if (moby_apply_damage_to_object(object, private + 0x50, 0)) moby_l26_set_group_alert_flag(object);
     *(short *)(private + 0x224) = weapon_select_aim_target(object, *(int *)(private + 0x210), 0, 0, 16.0f, 0.0f);
     matrix_from_basis_rows(private + 0x230, object + 0xC0);
-    cam_compute_view_direction((char *)object + 0x10, private + 0x260, 0);
+    gravity_get_up_direction((char *)object + 0x10, private + 0x260, 0);
     if ((unsigned char)private[0x2E] == 2) {
         group_destroy_attached_parts((char *)object, private + 0x270);
         return 1;

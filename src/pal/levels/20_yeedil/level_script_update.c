@@ -56,7 +56,7 @@ extern int g_level_script_flags[] __attribute__((sda));
 extern void anim_start_startup_animations(void *);
 extern void UpdateEquipmentPieces(void *);
 extern void math_store_angle_update_result(char *,float *,s32,s32,float);
-extern void mem_clear(void *,int,int);
+extern void FastMemSet(void *,int,int);
 extern void moby_transform_joint_point(void *,int,void *);
 extern void moby_transform_joint_to_world(void *,int,void *);
 extern void copy_matrix3x4(void *,void *);
@@ -124,7 +124,7 @@ void level_script_update_pal(void *incoming)
                 {
                     YeedilCameraPrefix *camera = &g_yeedil_camera_prefix;
                     if (g_yeedil_state_prefix.state == lower) {
-                        mem_clear(camera,0,0x50);
+                        FastMemSet(camera,0,0x50);
                         g_level_script_flags[0] = 1;
                         camera->scale = 0.8f;
                     }

@@ -14,7 +14,7 @@ extern int CollLine(void *,void *,int,void *,void *);
 extern int flag_is_third_pending_set(void *);
 extern void part_l11_spawn_impact_burst_pal(float *,int);
 extern void moby_set_flag_bit(void *,int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float math_random_float_range(float,float);
 extern int math_random_int_range(int,int);
 extern void *part_spawn_ground_effect(void *,int,float,float,unsigned int,int,int,void *,float,int);
@@ -49,7 +49,7 @@ void thrown_l11_projectile_update_pal(char *moby) {
                 part_l11_spawn_impact_burst_pal(impact,6);
                 moby_set_flag_bit(moby,1);
             }
-            moby_mark_spawned(moby); return;
+            DeleteMoby(moby); return;
         }
         size=math_random_float_range(1,4);
         sign=math_random_int_range(25,35); if(!sign) sign--;
@@ -76,7 +76,7 @@ void thrown_l11_projectile_update_pal(char *moby) {
                     part_l11_spawn_impact_burst_pal(impact,3);
                     moby_set_flag_bit(moby,1);
                 }
-                moby_mark_spawned(moby); return;
+                DeleteMoby(moby); return;
             }
             vec_scale_to_length(pos,vars+0x20,2.0000002f);
             FastVecAdd(vars,vars,pos);
@@ -91,5 +91,5 @@ void thrown_l11_projectile_update_pal(char *moby) {
         }
         return;
     }
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }

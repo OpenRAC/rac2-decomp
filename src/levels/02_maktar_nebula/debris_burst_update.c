@@ -18,7 +18,7 @@ extern const struct Pair g_debris_burst_params_b;
 extern const TI128 g_debris_burst_colors[2];
 extern void part_explode_object_into_pieces(void *, void *, void *, void *, s32, s32, s32, s32, s32, unsigned char, s32);
 extern void vec_local_offset_to_world(char *, char *, float, float, float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern int math_random_int_range(int, int);
 extern void part_l00_spawn_spark_burst(void *,void *,float,void *,float,int,unsigned char,float,float,float);
@@ -47,7 +47,7 @@ void debris_burst_update(u8 *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (math_fast_float_d(state) != 0) {
+        if (fast_dec_word_timer(state) != 0) {
             vec_local_offset_to_world((char *)moby, (char *)effect_pos, zero_vec[0], zero_vec[1], zero_vec[2]);
             SpawnExplosion(effect_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0,
                           *(float *)(moby + 0x2C) * 3.5f, 20.0f, 0, 0, 0, 0);
@@ -56,7 +56,7 @@ void debris_burst_update(u8 *moby) {
         }
         break;
     case 2:
-        if (math_fast_float_d(state + 4) != 0 || *(s32 *)(state + 4) >= 0x5B) {
+        if (fast_dec_word_timer(state + 4) != 0 || *(s32 *)(state + 4) >= 0x5B) {
             *(TI128 *)effect_pos = 0;
             effect_pos[1] = -0.016666668f;
             effect_pos[2] = 0.050000004f;

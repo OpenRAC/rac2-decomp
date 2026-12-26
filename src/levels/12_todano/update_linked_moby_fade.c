@@ -3,7 +3,7 @@
 extern s32 flag_is_third_pending_set(void);
 extern void snd_stop_voice(s32);
 extern s32 PlayMobySound(s32, s32, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void set_moby_color(void *, s32, s32, s32);
 extern void coll_push_out_of_rectangle(void *, void *);
 extern s32 FloatToInt(f32);
@@ -71,7 +71,7 @@ kill: {
                 snd_stop_voice(id);
         }
         *(s32 *)(state + 0x10) = -1;
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
 
@@ -142,7 +142,7 @@ update:
             gfx_free_point_light(*(s16 *)(state + 0xE));
             *(s16 *)(state + 0xE) = -1;
         }
-        moby_mark_spawned(object);
+        DeleteMoby(object);
         return;
     }
     }

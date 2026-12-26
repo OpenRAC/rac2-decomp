@@ -17,8 +17,8 @@ extern float g_museum_dust_range_c_min[] SDATA(D_L30_001B1838);
 extern float g_museum_dust_range_c_max[] SDATA(D_L30_001B183C);
 extern int GetCollHitMaterial(void);
 extern float math_random_float_range(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastVecLength(void *);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -62,9 +62,9 @@ void part_spawn_museum_dust_burst(char *moby, void *position, int count,
         int i;
         for (i = 0; i < count; i++) {
             float x, y;
-            x = math_fast_sin_or_cos_a(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            x = FastCos(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
             offset[0] = x * math_random_float_range(min_radius, max_radius);
-            y = math_fast_sin_or_cos_b(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
+            y = FastSin(math_random_float_range(-3.1415927410125732f, 3.1415927410125732f));
             y *= math_random_float_range(min_radius, max_radius);
             offset[1] = y;
             offset[2] = 0;

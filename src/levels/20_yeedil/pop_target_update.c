@@ -31,7 +31,7 @@ extern float coll_probe_ground_height_below(char *, int, float);
 
 extern float math_fabs(float);
 
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 
 /* The object's state block (only the fields this body touches). */
 typedef struct {
@@ -81,7 +81,7 @@ void pop_target_update(char *moby) {
     if (((g_frame_l20_counter & 0xF) == (((int)moby >> 8) & 0xF)
          && 5.0f < math_fabs(*(float *)(moby + 0x18)
                                  - coll_probe_ground_height_below(moby + 0x10, 0, 0.5f)))
-        || (state->xAC != 0 && math_fast_float_d(&state->xA8) != 0)) {
+        || (state->xAC != 0 && fast_dec_word_timer(&state->xA8) != 0)) {
         moby_vanish_with_effect(moby);
     } else {
         path_follow_pop_on_touch(moby);

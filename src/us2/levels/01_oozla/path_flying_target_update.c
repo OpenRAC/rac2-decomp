@@ -15,12 +15,12 @@ extern int g_flying_target_tick_count __attribute__((sda));
 extern int g_current_map_index MACRO_ADDR;
 extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_flying_path_mode;
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern float fast_vec_dist(void *,void *);
 extern float math_fabs(float);
 extern void path_sample_position(float,void *,int,void *,void *,int);
 extern void anim_start_blended(void *,int,int,int);
-extern void *part_find_owned_effect_slot(void *,int,int);
+extern void *moby_get_hit(void *,int,int);
 extern void matrix_mul_vec3(void *,void *,void *);
 extern int snd_play_from_global_bank(int,int,int);
 extern void value_set_entry_by_index_us2(int,int);
@@ -32,7 +32,7 @@ extern float coll_probe_ground_height_below(void *,int,float);
 extern void moby_set_state(void *,int,int);
 extern void OozlaSpawnSplashParticles(void *);
 extern void part_spawn_scaled_bolts(void *,int,float);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 /* Flies a target along its path. When it is shot it falls into the water, makes a splash and disappears. */
 void path_flying_target_update_us2(u8 *object)
 {
@@ -42,7 +42,7 @@ void path_flying_target_update_us2(u8 *object)
     int mode, count;
     switch (object[0x20]) {
     case 0:
-        if (I(state,0x50) == -1) { moby_mark_spawned(object); return; }
+        if (I(state,0x50) == -1) { DeleteMoby(object); return; }
         g_flying_target_tick_count = 0;
         first = fast_vec_dist(path + 0x10,path + 0x20);
         last = fast_vec_dist(path + 0x10,path + I(path,0)*16);
@@ -64,7 +64,7 @@ void path_flying_target_update_us2(u8 *object)
                 if (object[0x43] != 0) anim_start_blended(object,0,0,10);
             } else if (object[0x43] != 1) anim_start_blended(object,1,0,10);
         }
-        if (!part_find_owned_effect_slot(object,0x10000,0)) return;
+        if (!moby_get_hit(object,0x10000,0)) return;
         F(state,0x60) = g_flying_target_speed_scale * 0.008333334f;
         matrix_mul_vec3(state+0x60,state+0x60,object+0xC0);
         count = g_flying_target_tick_count + 1;
@@ -100,7 +100,7 @@ void path_flying_target_update_us2(u8 *object)
             part_spawn_scaled_bolts(object,1,0.0f);
         }
         F(object,0x18) += F(state,0x68);
-        if (math_fast_float_d(state+0x78)) moby_mark_spawned(object);
+        if (fast_dec_word_timer(state+0x78)) DeleteMoby(object);
         return;
     default:
         return;

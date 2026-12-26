@@ -10,7 +10,7 @@ typedef struct { u8 p00[0x10]; V4 v10; u8 p20[0x48]; N *f68; u8 p6C[0x54]; V4 vC
 typedef struct { u8 p0[0x150]; V4 v150; u8 p160[0x2294-0x160]; s32 i2294; } TrailHero;
 extern TrailHero g_hero_state;
 extern s32 g_game_time __attribute__((sda));
-extern f32 math_random_angle(void), math_fast_sin_or_cos_a(f32), math_fast_sin_or_cos_b(f32);
+extern f32 math_random_angle(void), FastCos(f32), FastSin(f32);
 extern f32 math_random_float_range(f32, f32);
 extern void matrix_mul_vec3(V4 *, V4 *, V4 *);
 extern void FastVecAdd(V4 *, V4 *, V4 *);
@@ -37,8 +37,8 @@ void beam_spawn_trail_particles_pal(X *beam) {
     u8 *spark;
 
     trail = beam->f68;
-    spark_vel.f[0] = math_fast_sin_or_cos_a(math_random_angle()) * 0.05f;
-    spark_vel.f[1] = math_fast_sin_or_cos_b(math_random_angle()) * 0.05f;
+    spark_vel.f[0] = FastCos(math_random_angle()) * 0.05f;
+    spark_vel.f[1] = FastSin(math_random_angle()) * 0.05f;
     spark_vel.f[2] = 0.0f;
     spark_vel.f[2] = -math_random_float_range(0.01f, 0.03f);
     matrix_mul_vec3(&spark_vel, &spark_vel, &beam->vC0);

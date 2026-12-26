@@ -8,7 +8,7 @@
    split address the lui is scheduled first). */
 #include "common.h"
 
-extern void *part_find_owned_effect_slot(void *, int, int);
+extern void *moby_get_hit(void *, int, int);
 extern float moby_update_aim_target_strength(void *, void *);
 extern void gfx_start_color_fade(void *, void *);
 extern void gfx_update_color_fade(void *, void *);
@@ -31,7 +31,7 @@ extern int math_random_int_range(int, int);
 extern char *SpawnExplosion(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_spawn_masked_debris(void *, int, void *, float, float, float, float, int);
 extern void SetDeathBits(void *, int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 
 extern float g_launch_platform_lift_max __attribute__((sda));
 extern float g_launch_platform_spin_x_max __attribute__((sda));
@@ -96,7 +96,7 @@ void launch_platform_update(PlatformObject *self) {
     float offset[4];
     float tip[4];
 
-    dt = moby_update_aim_target_strength(self, part_find_owned_effect_slot(self, 0x10000, 0));
+    dt = moby_update_aim_target_strength(self, moby_get_hit(self, 0x10000, 0));
     s->timer -= dt;
     if (dt > 0.0f) {
         gfx_start_color_fade(self, s->effect);
@@ -189,7 +189,7 @@ void launch_platform_update(PlatformObject *self) {
         part_spawn_masked_debris(self, 0x1FF, g_effect_color_table, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
         PlayMobySound(1, 0, self);
         SetDeathBits(self, 0, 3);
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         return;
     }
     if (self->frames <= 0xFFFE) {

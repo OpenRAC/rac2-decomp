@@ -6,7 +6,7 @@
 typedef int Quadword __attribute__((mode(TI)));
 
 extern float FastVecLength(void *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern void vec_set_direction_with_complement(float *, float *, float);
 extern void multiply_quaternions(void *, void *, void *);
 
@@ -20,8 +20,8 @@ void coll_clamp_movement_vector(void *unused, float *output, const Quadword *inp
 
     vector = *input;
     halfLength = FastVecLength(&vector) * 0.5f;
-    lowLimit = math_fast_sin_or_cos_b(0.013089971616864204f);
-    highLimit = math_fast_sin_or_cos_b(0.02617994323372841f);
+    lowLimit = FastSin(0.013089971616864204f);
+    highLimit = FastSin(0.02617994323372841f);
     if (lowLimit < halfLength)
         halfLength = lowLimit;
     vec_set_direction_with_complement((float *)&vector, (float *)&vector, halfLength);

@@ -32,7 +32,7 @@ extern float g_rotor_random_spin_rate __attribute__((sda));
 extern void anim_start_blended(void *, int, int, int);
 extern float math_random_float_range(float, float);
 extern int math_random_int_below(int);
-extern void mem_clear(unsigned int *, unsigned int, int);
+extern void FastMemSet(unsigned int *, unsigned int, int);
 extern void AttachManipulator(unsigned char *, unsigned int, unsigned char *);
 
 /* Re-aims the object: resets the measured state, draws a random angle and
@@ -64,9 +64,9 @@ void rotor_reaim_random_spin(char *obj)
         spin_rate = g_rotor_random_spin_rate;
     *(short *)(state + 0x2EE) = 0;
     *(float *)(state + 0x2DC) = spin_rate;
-    mem_clear((unsigned int *)(state + 0x220), 0, 0x40);
+    FastMemSet((unsigned int *)(state + 0x220), 0, 0x40);
     AttachManipulator((unsigned char *)obj, 2, (unsigned char *)(state + 0x220));
-    mem_clear((unsigned int *)(state + 0x260), 0, 0x40);
+    FastMemSet((unsigned int *)(state + 0x260), 0, 0x40);
     AttachManipulator((unsigned char *)obj, 3, (unsigned char *)(state + 0x260));
 }
 
@@ -163,7 +163,7 @@ extern void FastVecAdd(void *, void *, void *);
 extern void FastVecCross(void *, void *, void *);
 extern unsigned long GetEffectTextureDescriptor(int);
 extern void draw_world_quad(void *, void *, int);
-extern char g_hero_l11_position[];
+extern char g_camera_l11_position[];
 extern int g_joba_beam_first_stage_registers __attribute__((sda));
 extern int g_joba_beam_first_stage_color __attribute__((sda));
 /* The two uv columns: macro-addressed tables, so each base is one la. */
@@ -182,8 +182,8 @@ void joba_draw_beam_first_stage(char *obj, void *q)
     quad_frame.saved = *(TI128 *)q;
     vars = *(char **)(obj + 0x68);
     FastVecSub(quad_frame.c, vars, vars + 0x10);
-    FastVecSub(quad_frame.a, vars, g_hero_l11_position);
-    FastVecSub(quad_frame.b, vars + 0x10, g_hero_l11_position);
+    FastVecSub(quad_frame.a, vars, g_camera_l11_position);
+    FastVecSub(quad_frame.b, vars + 0x10, g_camera_l11_position);
     FastVecCross(quad_frame.a, quad_frame.a, quad_frame.c);
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.1f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);
@@ -222,8 +222,8 @@ void joba_draw_beam_second_stage(char *obj, void *q)
     quad_frame.saved = *(TI128 *)q;
     vars = *(char **)(obj + 0x68);
     FastVecSub(quad_frame.c, vars, vars + 0x10);
-    FastVecSub(quad_frame.a, vars, g_hero_l11_position);
-    FastVecSub(quad_frame.b, vars + 0x10, g_hero_l11_position);
+    FastVecSub(quad_frame.a, vars, g_camera_l11_position);
+    FastVecSub(quad_frame.b, vars + 0x10, g_camera_l11_position);
     FastVecCross(quad_frame.a, quad_frame.a, quad_frame.c);
     vec_scale_to_length(quad_frame.a, quad_frame.a, 0.05f);
     FastVecCross(quad_frame.b, quad_frame.b, quad_frame.c);

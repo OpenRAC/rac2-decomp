@@ -60,15 +60,15 @@ extern float *moby_get_private_value_0(char *);
 extern int moby_is_in_special_class_range(char *);
 extern int get_ammo(int);
 extern void hud_add_moby_marker(char *, unsigned int, int, int, int, int, float, float, float);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern int AcquireEntitySlot(char *, int, int *);
 extern char *level_get_slot_body(int, int);
 extern int *level_get_slot_header(int, int);
 extern char *mem_round_up_to_16(char *);
-extern void mem_fast_helper_b(void *, int);
+extern void FastMemZero16(void *, int);
 extern void ref_L00_003E3A18_00(int);
 extern s32 hero_l00_set_move_state(int, int);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int weapon_spend_ammo(int, int);
 extern void start_equipped_item_animation(void);
 extern int actuator_play_waves(void *);
@@ -77,7 +77,7 @@ extern int PlayMobySound(int, int, char *);
 extern void actuator_end_looping_waves(int);
 extern int FastDecTimer(short *);
 extern void AimAndSpawnBeamWithMuzzleFlashes(char *);
-extern int vec_fast_helper_b(float *);
+extern int fast_dec_float_timer(float *);
 extern int gfx_add_point_light(float, void *, unsigned int, float);
 extern void moby_transform_joint_to_world(char *, int, void *);
 extern float IntToFloat(int);
@@ -177,7 +177,7 @@ void vaporizer_update(u8 *object)
         data->scoped = 0;
         data->cooldown = 0.36666667461395264f;
         object[0x20] = 3;
-        angle = mat_fast_helper_a(1.0f, g_fast_math_ratio);
+        angle = fast_arc_tan(1.0f, g_fast_math_ratio);
         angle += angle;
         data->initialFov = angle;
         data->zoomFov = angle + (0.174532949924469f - angle) * 0.25f;
@@ -205,10 +205,10 @@ void vaporizer_update(u8 *object)
             }
             cursor = mem_round_up_to_16(cursor);
             offsets[0] = cursor - base;
-            mem_fast_helper_b(cursor, 0x120);
+            FastMemZero16(cursor, 0x120);
             cursor = mem_round_up_to_16(cursor + 0x120);
             offsets[1] = cursor - base;
-            mem_fast_helper_b(cursor, 0x1E00);
+            FastMemZero16(cursor, 0x1E00);
         }
         if (data->resource >= 0) ref_L00_003E3A18_00(data->resource);
         break;
@@ -242,7 +242,7 @@ void vaporizer_update(u8 *object)
         g_zoom_fov_value_c = vertical;
         canFire = 1;
         if (g_hero_state.scope) {
-            if (!math_fast_float_d(&g_hero_state.delay)) canFire = 0;
+            if (!fast_dec_word_timer(&g_hero_state.delay)) canFire = 0;
         } else g_hero_state.delay = 40;
         if (g_hero_state.blocked == 0 && (g_pad_state[0x1A4/4] & g_hero_state.input) && canFire) {
             if (weapon_spend_ammo(-1, 1)) {
@@ -270,11 +270,11 @@ void vaporizer_update(u8 *object)
         }
         break;
     case 3:
-        if (vec_fast_helper_b(&data->cooldown)) object[0x20] = 1;
+        if (fast_dec_float_timer(&data->cooldown)) object[0x20] = 1;
         break;
     }
     if (data->flashTimer) {
-        if (math_fast_float_d(&data->flashTimer)) {
+        if (fast_dec_word_timer(&data->flashTimer)) {
             if (data->light >= 0) gfx_free_point_light(data->light);
             data->light = -1;
         } else {

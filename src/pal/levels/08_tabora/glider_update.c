@@ -1,13 +1,13 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern u8 g_hero_position_vec[];
 extern f32 fast_vec_dist(void *, void *);
 extern f32 IntToFloat(int);
 extern f32 math_fabs(f32);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern float FastAddRotations(float, float);
 typedef struct {
     u8 pad00[0x20];
@@ -59,12 +59,12 @@ extern void hero_reset_position_and_direction_pal(u8 *, u8 *, s32, s32);
 extern void help_unlock_entry(s32);
 extern void value_set_entry_by_index_pal(s32, s32);
 extern int MemcardSave(s32, s32);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern f32 math_random_angle(void);
 extern s32 math_random_int_range(s32, s32);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 
 /* Updates the Glider moby (class 3675): it rises into place, turns slowly, and when the hero is near it plays a sound and removes itself (PAL version). */
 void glider_update_pal(u8 *self) {
@@ -74,7 +74,7 @@ void glider_update_pal(u8 *self) {
     switch (self[0x20]) {
     case 0:
         if (g_inventory_have_flags[13] != 0) {
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             break;
         }
         *(float *)(self + 0x18) = *(float *)(self + 0x18) + 0.75f;
@@ -109,7 +109,7 @@ void glider_update_pal(u8 *self) {
         help_unlock_entry(0x15);
         value_set_entry_by_index_pal(0x122B, -1);
         MemcardSave(0, -1);
-        moby_mark_spawned(self);
+        DeleteMoby(self);
         break;
     }
 }

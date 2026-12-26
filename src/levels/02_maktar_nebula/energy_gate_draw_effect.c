@@ -30,7 +30,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_transform_by_object_or_given(char *, char *, char *, char *);
 extern void FastVecScale(void *, void *, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern u32 FastTweenColor(u32, u32, float);
 extern void FillQuadPacket(EffectPacket *, u32, u32, float *, EffectVector *, s32);
 extern void *memset(void *, s32, u32);
@@ -85,7 +85,7 @@ void energy_gate_draw_effect(u8 *object)
     vec_transform_by_object_or_given((char *)object, (char *)&direction, (char *)&direction, 0);
     if (direction.f[0] < 0.0f)
         FastVecScale(context, context, -1.0f);
-    phase = math_fast_sin_or_cos_b(*(float *)(state + 0x2C)) * 0.5f + 0.5f;
+    phase = FastSin(*(float *)(state + 0x2C)) * 0.5f + 0.5f;
     primary_color = FastTweenColor(palette.word[0], palette.word[1], phase);
     secondary_color = FastTweenColor(palette.word[2], palette.word[3], phase);
     fade = *(float *)(state + 0x20);

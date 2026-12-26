@@ -42,13 +42,13 @@ extern float FastAddRotations(float angle, float step);
 extern float FastVecLength(void *v);
 extern float math_random_angle(void);
 extern int func_001163B0(void);
-extern int math_fast_float_d(void *a0);
+extern int fast_dec_word_timer(void *a0);
 extern void FastVecAdd(void *dst, void *a, void *b);
 extern void FastVecSub(void *dst, void *a, void *b);
 extern void matrix_mul_vec3(void *dst, void *src, void *matrix);
 extern void FastVecScale(void *dst, void *src, float scale);
 extern void math_apply_axis_rotation_to_quat(void *dst, void *src, void *matrix, float angle);
-extern void *part_spawn_burst_pal(void *position, void *velocity, int a2, int a3, int color, int t1,
+extern void *part_spawn_cloud_pal(void *position, void *velocity, int a2, int a3, int color, int t1,
                            float f12, float f13, float f14, float f15, float f16);
 extern void *part_spawn_trailing_spark(void *a0, void *a1, int a2, int a3, int a4, int a5, float f12);
 extern void make_hit_descriptor(void *impact, int attacker, int flags, float damage, void *direction);
@@ -61,7 +61,7 @@ extern void SpawnExplosionEffects_pal(void *owner, void *direction, void *positi
                           float scale, int sound, float blast, int shake, int debris, int quality,
                           int channels, int flags);
 extern int PlayMobySound(int a0, int a1, void *object);
-extern void moby_mark_spawned(void *object);
+extern void DeleteMoby(void *object);
 
 /* Moves a projectile along its velocity (state = object +0x68, velocity at state +0x00),
    spinning +0xF0. Unless the level is busy on an odd frame it leaves a drifting trail particle
@@ -104,7 +104,7 @@ void spark_projectile_update_pal(u8 *object)
                       scratch.payload.effects.point.f);
         vec_scale_to_length(scratch.payload.effects.point.f, state, math_random_float_range(0.0f, 1.0f) * length);
         FastVecAdd(scratch.payload.effects.point.f, scratch.payload.effects.point.f, object + 0x10);
-        part_spawn_burst_pal(object + 0x10, scratch.payload.effects.velocity.f, 6, 127, 0xB0B0B0, 3,
+        part_spawn_cloud_pal(object + 0x10, scratch.payload.effects.velocity.f, 6, 127, 0xB0B0B0, 3,
                       40000.0f, 1000.0f, 1.0f, -0.00039999998989515007f, 0.0f);
         scratch.payload.effects.axis.q = 0;
         scratch.payload.effects.axis.f[2] = 0.01f;
@@ -125,7 +125,7 @@ void spark_projectile_update_pal(u8 *object)
     scratch.payload.impact.kind = 4;
     collision = CollLine(object + 0x10, scratch.predicted, 0, object, &scratch.payload.impact);
     if (collision || coll_test_point(object + 0x10, 1, object, 0.3f)
-        || math_fast_float_d(state + 0x38)) {
+        || fast_dec_word_timer(state + 0x38)) {
         hit = g_collision_hit_object;
         if (hit) {
             if (hit == P(state, 0x3C)) {
@@ -139,12 +139,12 @@ void spark_projectile_update_pal(u8 *object)
             SpawnExplosionEffects_pal(object, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 10, 0.0f, 0.0f, 9.0f,
                           0.666f, -1, 0.0f, 0, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, object);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
         } else {
             SpawnExplosionEffects_pal(object, g_default_particle_vec, 0, 0.0f, 0.0f, 0, 2, 8, 0.0f, 0.0f, 9.0f,
                           0.5f, -1, 0.0f, 0, 1, -1, 0, 0x810001);
             PlayMobySound(0, 0, object);
-            moby_mark_spawned(object);
+            DeleteMoby(object);
         }
     } else
         qcopy(object + 0x10, scratch.predicted);

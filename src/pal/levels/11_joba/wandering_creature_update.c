@@ -20,13 +20,13 @@ extern float FastAddRotations(float, float);
 extern void vec_build_spherical_offset(float *, float, float, float);
 extern int hero_set_control_motion_and_step(char *, void *);
 extern float MobySpringTurn(void *, float *, float, float, float, float);
-extern void moby_mark_spawned(void *);
-extern float mat_fast_helper_a(float, float);
+extern void DeleteMoby(void *);
+extern float fast_arc_tan(float, float);
 extern void math_update_wrapped_angle_offset(float *, float *, float *, float, float, float);
 extern int moby_l01_turn_toward_target_pal(char *, char *);
 extern void vec_random_direction(float *, float, float);
 extern u8 *debris_l11_spawn_piece_pal(u8 *, float *, float *);
-extern void *part_find_owned_effect_slot(void *, unsigned int, int);
+extern void *moby_get_hit(void *, unsigned int, int);
 extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 #define VF(offset) (*(float *)(vars + (offset)))
 #define VI(offset) (*(int *)(vars + (offset)))
@@ -109,7 +109,7 @@ void wandering_l11_creature_update_pal(u8 *moby) {
             MobySpringTurn(moby, (float *)(vars + 0x13C), angle, 0.000199999995f, 0.00200000009f, 0.04f);
         }
         if (vec_distance_xy(moby + 0x10, g_hero_position) > 64.0f) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         math_update_wrapped_angle_offset((float *)moby, (float *)(vars + 0x148), (float *)(vars + 0x14C), g_wander_angle_param, g_wander_angle_speed * 0.0003490659f, -1.0f);
@@ -121,7 +121,7 @@ void wandering_l11_creature_update_pal(u8 *moby) {
         vec_build_spherical_offset(motion, VF(0x138), angle, 2.96706009f);
         FastVecAdd((float *)(moby + 0x10), (float *)(moby + 0x10), motion);
         if (vec_distance_xy(moby + 0x10, g_hero_position) > 64.0f) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         break;
@@ -129,10 +129,10 @@ void wandering_l11_creature_update_pal(u8 *moby) {
         path = g_path_l11_table[VI(0x140)];
         distance = vec_distance_xy(moby + 0x10, path + 4 + VI(0x144) * 4);
         point = (float *)((u8 *)path + VI(0x144) * 16);
-        angle = mat_fast_helper_a(distance, point[6] - *(float *)(moby + 0x18));
+        angle = fast_arc_tan(distance, point[6] - *(float *)(moby + 0x18));
         vec_build_spherical_offset(motion, 0.14000001f, *(float *)(moby + 0xF8), angle);
         point = (float *)((u8 *)path + VI(0x144) * 16);
-        angle = mat_fast_helper_a(point[4] - *(float *)(moby + 0x10), point[5] - *(float *)(moby + 0x14));
+        angle = fast_arc_tan(point[4] - *(float *)(moby + 0x10), point[5] - *(float *)(moby + 0x14));
         MobySpringTurn(moby, (float *)(vars + 0x13C), angle, 9.99999975e-05f, 0.00100000005f, 0.02f);
         FastVecAdd((float *)(moby + 0x10), (float *)(moby + 0x10), motion);
         if (moby[0x43] != 4) anim_start_blended_pal(moby, 4, 0, 8);
@@ -177,7 +177,7 @@ void wandering_l11_creature_update_pal(u8 *moby) {
     if (timer < 65535) *(short *)(moby + 0x96) = timer + 1;
     if (moby[0x42] == 4) *(float *)(moby + 0x48) = 2.5f;
     else if (moby[0x42]) *(float *)(moby + 0x48) = 1.0f;
-    if (part_find_owned_effect_slot(moby, 0x10000, 0)) {
+    if (moby_get_hit(moby, 0x10000, 0)) {
         int i;
         for (i = 0; i < 14; i++) {
             u8 *particle;
@@ -186,7 +186,7 @@ void wandering_l11_creature_update_pal(u8 *moby) {
             particle[0x30] = *(u16 *)(particle + 0x32) = 255;
         }
         ++g_creature_burst_count;
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     } else {
         value_set_and_smooth_pal(moby, (float *)(vars + 0x160), 2.5f, 0, 1);
     }

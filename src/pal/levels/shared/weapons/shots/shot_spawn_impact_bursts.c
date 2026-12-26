@@ -1,7 +1,7 @@
 #include "names.h"
 /* func_PAL_L05_003D3098, the PAL copy of func_L05_003CF350: the same C, where rename func_002BDCE8 becomes func_PAL_002BE9A8. */
 #include "common.h"
-extern char *part_find_owned_effect_slot(char *, unsigned int, int);
+extern char *moby_get_hit(char *, unsigned int, int);
 extern int moby_class_id_to_table_index(int);
 extern float g_shot_reach_table[] SDATA(D_L05_001AFB68);
 extern int g_burst_kind_table[] SDATA(D_L05_001AFB80);
@@ -12,7 +12,7 @@ extern float g_burst_speed_size __attribute__((sda));
 extern float g_burst_offset_length __attribute__((sda));
 extern float g_burst_angle_rate __attribute__((sda));
 extern float g_burst_spread_scale __attribute__((sda));
-extern char g_origin_vec[];
+extern char g_camera_l05_position[];
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecCross(void *, void *, void *);
@@ -37,7 +37,7 @@ int shot_spawn_impact_bursts_pal(char *obj)
     float radius, speed, angle, count, spread, size, a, b;
     int full;
 
-    r = part_find_owned_effect_slot(obj, 0x230000, 0);
+    r = moby_get_hit(obj, 0x230000, 0);
     full = 255;
     *(unsigned char *)(obj + 0xa8) = full;
     if (r) {
@@ -54,8 +54,8 @@ int shot_spawn_impact_bursts_pal(char *obj)
                     speed *= 3.0f;
                 vec_scale_to_length(base, r + 0x10, speed);
                 if ((unsigned char)r[0x28] != 0 && math_random_int_below(4) == 0) {
-                    FastVecSub(offset, obj + 0x10, g_origin_vec);
-                    FastVecCross(center, offset, g_origin_vec + 0x250);
+                    FastVecSub(offset, obj + 0x10, g_camera_l05_position);
+                    FastVecCross(center, offset, g_camera_l05_position + 0x250);
                     math_apply_axis_rotation_to_quat(offset, center, offset, math_random_angle());
                     vec_scale_to_length(offset, offset, g_burst_offset_length * 0.020000001f);
                     FastVecAdd(base, base, offset);
@@ -113,8 +113,8 @@ int shot_spawn_impact_bursts_pal(char *obj)
             count = (float)g_burst_particle_count_table[index];
             qcopy(center, obj + 0x10);
             if ((unsigned char)r[0x28] == 0) {
-                vec_scale_to_length(base, g_origin_vec + 0x230, speed * 0.5f);
-                vec_scale_to_length(vel, g_origin_vec + 0x230, 0.5f);
+                vec_scale_to_length(base, g_camera_l05_position + 0x230, speed * 0.5f);
+                vec_scale_to_length(vel, g_camera_l05_position + 0x230, 0.5f);
                 FastVecAdd(center, center, vel);
                 angle = 0.060000002f;
                 if (*(short *)(obj + 0xaa) == 0x955) {

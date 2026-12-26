@@ -16,7 +16,7 @@ extern void gfx_resident_table_reset(void);
 extern void set_identity_matrix(void *);
 extern void vec_clear_128(void *);
 extern float FastAddRotations(float, float);
-extern void mat_fast_helper_b(void *, void *);
+extern void euler_to_matrix_ee(void *, void *);
 extern void gfx_process_view_entry(int);
 extern void gfx_link_packet_chain(void);
 extern void VU1_addGSregister(int, unsigned long long);
@@ -50,7 +50,7 @@ void cam_build_view_transforms(void)
             vec[2] = FastAddRotations(g_sky_shell_base_yaw, 0.125f);
             break;
         }
-        mat_fast_helper_b(g_sky_shell_matrix, vec);
+        euler_to_matrix_ee(g_sky_shell_matrix, vec);
         qcopy(g_sky_shell_matrix_translation, g_sky_shell_position);
         gfx_process_view_entry(i);
     }

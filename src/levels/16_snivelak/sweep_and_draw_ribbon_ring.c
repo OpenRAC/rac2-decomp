@@ -10,8 +10,8 @@ extern f32 g_ribbon_inner_uv_end[] MACRO_ADDR;
 extern f32 g_ribbon_outer_uv_start[] MACRO_ADDR;
 extern f32 g_ribbon_outer_uv_end[] MACRO_ADDR;
 extern RingPoint g_particle_template MACRO_ADDR;
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern void FastVecAdd(char *, char *, char *);
 /* Integer-bank order: request, owner, flags, vector; independent f12: distance. */
 extern void make_hit_descriptor(char *, char *, s32, char *, f32);
@@ -32,8 +32,8 @@ void SweepAndDrawRibbonRing(char *self) {
     s32 i, j, k;
     for (i = 0, point = points; i < 32; i++, point++) {
         angle = (f32)(i << 1) * 0.09817477315664291f - 3.141592741012573f;
-        point->v.x = math_fast_sin_or_cos_a(angle) * *(f32 *)(st + 0x2C);
-        point->v.y = math_fast_sin_or_cos_b(angle) * *(f32 *)(st + 0x2C);
+        point->v.x = FastCos(angle) * *(f32 *)(st + 0x2C);
+        point->v.y = FastSin(angle) * *(f32 *)(st + 0x2C);
         point->v.z = 0;
         FastVecAdd((char *)point, (char *)point, self + 0x10);
         point->v.w = g_ribbon_inner_uv_start;

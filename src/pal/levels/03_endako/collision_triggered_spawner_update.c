@@ -23,12 +23,12 @@ extern float g_target_l03_angle_degrees __attribute__((sda));
 extern char g_vec4_offset_table[] SDATA(D_L03_001B0470);
 extern int g_current_map_index MACRO_ADDR;
 extern int g_frame_l03_counter;
-extern char *part_find_owned_effect_slot(char *, int, int);
+extern char *moby_get_hit(char *, int, int);
 extern void moby_set_state(char *, int, int);
 extern void value_set_entry_by_index_pal(int, int);
 extern int PlayMobySound(int, int, char *);
-extern void vec_copy_helper_a(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void set_vector_unit_z(void *);
+extern void vec_set_length_xy(void *, void *, float);
 extern void FastVecCross(void *, void *, void *);
 extern void vec_set_direction_with_complement(void *, void *, float);
 extern void cam_moby_init_tracking_pal(char *, int, int, void *, void *, u8, float);
@@ -41,7 +41,7 @@ extern void vec_random_direction(void *, float, float);
 extern void trash_can_debris_update_pal(char *);
 extern int math_random_int_below(int), cam_moby_update_pal(char *);
 extern char *cam_moby_create_pal(char *, int, int, int, void *, void *, void *, u8, float, float);
-extern float math_fast_sin_or_cos_b(float), FastVecDot(void *, void *), FastVecLength(void *);
+extern float FastSin(float), FastVecDot(void *, void *), FastVecLength(void *);
 extern float math_random_signed_float_range(float, float), math_random_float_range(float, float), math_random_angle(void);
 
 /* Initializes the triggered motion, sheds debris while moving, and emits the
@@ -54,7 +54,7 @@ void collision_triggered_spawner_update_pal(char *obj)
     float temporary[4] __attribute__((aligned(16)));
     float angles[4] __attribute__((aligned(16)));
     char *vars = *(char **)(obj + 0x68);
-    char *collision = part_find_owned_effect_slot(obj, 0x10000, 0);
+    char *collision = moby_get_hit(obj, 0x10000, 0);
     int i, dialogue;
     float value;
 
@@ -86,21 +86,21 @@ void collision_triggered_spawner_update_pal(char *obj)
                 ++*cell;
         }
         PlayMobySound(0, 0, obj);
-        vec_copy_helper_a(velocity);
+        set_vector_unit_z(velocity);
         if (collision)
-            vec_fast_normalize_helper(target, collision + 0x10, g_target_approach_speed * 0.020000001f);
+            vec_set_length_xy(target, collision + 0x10, g_target_approach_speed * 0.020000001f);
         else
-            vec_fast_normalize_helper(target, g_hero_state.position, g_target_approach_speed * 0.020000001f);
+            vec_set_length_xy(target, g_hero_state.position, g_target_approach_speed * 0.020000001f);
         target[2] = g_target_height_speed * 0.020000001f;
         FastVecCross(position, velocity, target);
-        value = math_fast_sin_or_cos_b(g_target_l03_angle_degrees * 0.0003490659f);
+        value = FastSin(g_target_l03_angle_degrees * 0.0003490659f);
         vec_set_direction_with_complement(position, position, value * 0.5f);
         cam_moby_init_tracking_pal(obj, 0, -1, target, position, 255, 15.0f);
         *(int *)(obj + 0x98) = *(int *)(*(char **)(obj + 0x24) + 0x10);
         moby_set_state(obj, 2, -1);
         break;
     case 2:
-        vec_copy_helper_a(target);
+        set_vector_unit_z(target);
         value = FastVecDot(obj + 0xE0, target);
         if ((g_frame_l03_counter & 3) == (((int)obj >> 8) & 3) && value < 0.9f && value > 0.1f) {
             int kind;

@@ -11,7 +11,7 @@ int get_pal_return_value_a(void) {
 
 
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern char *moby_get_controller(void *);
 extern float FastAddRotations(float, float);
 extern int FastDecTimer(short *);
@@ -26,7 +26,7 @@ int moby_turn_toward_target_and_step_pal(char *self, float *target, float amount
     float angle;
     if (data == 0)
         return 8;
-    angle = mat_fast_helper_a(target[0] - *(float *)(self + 0x10),
+    angle = fast_arc_tan(target[0] - *(float *)(self + 0x10),
                          target[1] - *(float *)(self + 0x14));
     angle = FastAddRotations(angle, amount);
     if (*(float *)(data + 0xDC) != 0.0f) {

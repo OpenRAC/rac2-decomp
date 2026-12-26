@@ -26,7 +26,7 @@ extern void counter_tick_release_sounds(unsigned char *);
 extern void dobbo_handle_damage_pal(unsigned char *);
 extern int PlayMobySound(int, int, void *);
 extern void moby_transform_joint_to_world(void *, int, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void SetDeathBits(void *, int, int);
 extern void FastVecSub(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
@@ -125,7 +125,7 @@ void beam_link_emitter_update_pal(unsigned char *moby)
                         second_link[0x20] != 253)
                         ReserveDobboPairSlot(first_link, second_link, 1, 0);
                     else
-                        moby_mark_spawned(first_link);
+                        DeleteMoby(first_link);
                 }
             }
             func_002A7750_3(moby, 3, -1);
@@ -162,7 +162,7 @@ void beam_link_emitter_update_pal(unsigned char *moby)
         SpawnExplosionEffects(moby, &point, &direction, 0, 0, 10, 3, 16, 4, 2, 9, 1, -1, 15, 1, 1, -1, 0,
                       0x810001);
         PlayMobySound(3, 0, moby);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     counter_tick_release_sounds(moby);

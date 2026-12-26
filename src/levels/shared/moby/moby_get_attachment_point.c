@@ -63,7 +63,7 @@ extern char g_camera_l00_position[];
 
 extern void FastVecSub(char *, char *, char *);
 
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 
 extern float math_random_float_range(float, float);
 
@@ -75,7 +75,7 @@ extern float FastAddRotations(float, float);
 
 extern void vec_build_spherical_offset(float *, float, float, float);
 
-extern void *part_spawn_burst(float *, float *, int, int, unsigned int, int,
+extern void *part_spawn_cloud(float *, float *, int, int, unsigned int, int,
                           float, float, float, float, float);
 
 /* Measured partial layouts; original type and game roles are unknown. */
@@ -172,7 +172,7 @@ typedef struct {
     float z_148;
 } L00AimVector;
 
-extern L00AimVector g_scalar_transition_state;
+extern L00AimVector g_camera_l00_state;
 extern void func_3EA860(char *);
 extern int func_2E67A0(int);
 extern float func_2EE7A8(float, float);
@@ -210,12 +210,12 @@ void gfx_draw_aimed_glow_sprite(char *unused, char *position, int color, float a
     *(long long *)(work + 0x70) = 0;
     *(int *)(work + 0xDC) = 0;
 
-    yaw = func_2EE7A8(g_scalar_transition_state.x_140 - *(float *)(position + 0),
-                        g_scalar_transition_state.y_144 - *(float *)(position + 4));
+    yaw = func_2EE7A8(g_camera_l00_state.x_140 - *(float *)(position + 0),
+                        g_camera_l00_state.y_144 - *(float *)(position + 4));
     *(float *)(work + 0xD8) = yaw;
 
-    pitch = func_2EE7A8(func_2EE2E8(position, &g_scalar_transition_state.x_140),
-                         g_scalar_transition_state.z_148 - *(float *)(position + 8));
+    pitch = func_2EE7A8(func_2EE2E8(position, &g_camera_l00_state.x_140),
+                         g_camera_l00_state.z_148 - *(float *)(position + 8));
     *(float *)(work + 0xD4) = -pitch;
     *(float *)(work + 0xD0) = func_31A888();
     func_2EE970((char *)work + 0x90, (char *)work + 0xD0);
@@ -278,11 +278,11 @@ extern int g_tutorial_points;
 
 extern void BuildObjectAttachmentTransforms(char *, void *, int, int, int, int, int, int);
 
-extern void moby_mark_spawned(char *);
+extern void DeleteMoby(char *);
 
 extern void euler_rotation_basis(void *, void *);
 
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 
 extern void math_update_wrapped_angle_offset(char *, void *, void *, float, float, float);
 
@@ -334,7 +334,7 @@ void rotating_parts_update(char *self)
         }
         BuildObjectAttachmentTransforms(self, st->entries, 0x50, *((int *)&st->id + 1), *(int *)&st->id, st->flags, 7, 0);
         if (!st->present) {
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             break;
         }
         if (!st->mode) {
@@ -344,7 +344,7 @@ void rotating_parts_update(char *self)
         }
         if (st->firstAngle != 0.0f)
             st->firstAngle *= 0.01745329424738884f;
-        st->firstVelocity = math_fast_sin_or_cos_b(st->firstAngle) * st->firstSpeed;
+        st->firstVelocity = FastSin(st->firstAngle) * st->firstSpeed;
         self[0x20] = 1;
         break;
     case 1:
@@ -559,7 +559,7 @@ void synthenoid_spawn_or_kilonoid(char *spawnPos, int classId)
 
 extern void FastVecSub(char *local, char *first, char *second);
 
-extern float mat_fast_helper_a(float a, float b);
+extern float fast_arc_tan(float a, float b);
 
 extern void FastVecScale(char *dst, char *src, float scale);
 
@@ -578,7 +578,7 @@ extern void vec_build_spherical_offset(float *p, float a, float b, float c);
 extern char *SpawnSpinningSparkParticle(char *p, float fa, float fb, float fc, float fd, int v, char *local,
                             unsigned int color, int flag);
 
-extern void *part_spawn_burst(float *out, float *dir, int a, int b, unsigned int color, int id,
+extern void *part_spawn_cloud(float *out, float *dir, int a, int b, unsigned int color, int id,
                            float fa, float fb, float fc, float fd, float fe);
 
 extern char g_camera_l00_position[];
@@ -607,7 +607,7 @@ void part_l00_spawn_impact_spark_burst(float *origin)
     char *extra;
 
     FastVecSub((char *)toCamera, g_camera_l00_position, (char *)origin);
-    ang = mat_fast_helper_a(toCamera[0], toCamera[1]);
+    ang = fast_arc_tan(toCamera[0], toCamera[1]);
 
     for (i = 19; i >= 0; i--) {
         randomValue = math_random_float_range(0.2f, 3.0f);
@@ -635,7 +635,7 @@ void part_l00_spawn_impact_spark_burst(float *origin)
         spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
         spawnPos[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
         spawnPos[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);
-        part_spawn_burst(spawnPos, direction, 30, 127, 0x007F7F7F, id,
+        part_spawn_cloud(spawnPos, direction, 30, 127, 0x007F7F7F, id,
                       math_random_float_range(0.1f, 0.5f) * 210000.0f, 500.0f, 1.0f, 0.0f, 1.0f);
     }
 }
@@ -659,7 +659,7 @@ void part_spawn_small_spark_burst(float *origin)
     int i;
 
     FastVecSub((char *)toCamera, g_camera_l00_position, (char *)origin);
-    ang = mat_fast_helper_a(toCamera[0], toCamera[1]);
+    ang = fast_arc_tan(toCamera[0], toCamera[1]);
 
     for (i = 19; i >= 0; i--) {
         scale = math_random_float_range(0.5f, 1.0f);
@@ -672,7 +672,7 @@ void part_spawn_small_spark_burst(float *origin)
         spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
         spawnPos[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
         spawnPos[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);
-        part_spawn_burst(spawnPos, direction, 30, 127, 0x007F7F7F, id,
+        part_spawn_cloud(spawnPos, direction, 30, 127, 0x007F7F7F, id,
                       math_random_float_range(0.05f, 0.2f) * speed, 500.0f, 1.0f, 0.0f, 1.0f);
     }
 }

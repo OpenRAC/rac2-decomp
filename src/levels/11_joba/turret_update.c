@@ -29,13 +29,13 @@ extern struct { u8 pad[0x1a0]; s32 held, pressed; } g_pad_state __attribute__((n
 extern f32 g_l11_turret_shot_radius __attribute__((sda)), g_l11_turret_shot_height_offset __attribute__((sda));
 extern TurretVec g_l11_turret_muzzle_offset SDATA(D_L11_001B0CA0);
 extern TurretBeam g_turret_beam_table[];
-extern struct { u8 pad[0x160]; f32 unk160; s32 pad164, unk168, unk16C; f32 unk170; s32 pad174, unk178; } g_hero_l11_state_block;
+extern struct { u8 pad[0x160]; f32 unk160; s32 pad164, unk168, unk16C; f32 unk170; s32 pad174, unk178; } g_camera_l11_state;
 extern s32 FastDecTimer(void *);
 extern void moby_transform_joint_to_world(void *, s32, void *);
-extern f32 math_fast_sin_or_cos_a(f32);
-extern f32 math_fast_sin_or_cos_b(f32);
+extern f32 FastCos(f32);
+extern f32 FastSin(f32);
 extern void FastVecAdd(void *, void *, void *);
-extern void mem_fast_helper_b(void *, s32);
+extern void FastMemZero16(void *, s32);
 extern void cam_set_mode_state(s32);
 extern s32 hero_l11_set_move_state(s32, s32);
 extern void anim_start_blended(void *, s32, s32, s32);
@@ -44,7 +44,7 @@ extern f32 fast_vec_dist(void *, void *);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 FastAddRotations(f32, f32);
 extern f32 fast_subtract_rotations(f32, f32);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern void matrix_mul_vec3(void *, void *, void *);
 extern s32 part_l00_alloc_effect_slot_2(void *, f32, f32, f32, f32, f32);
 extern s32 PlayMobySound(s32, s32, void *);
@@ -103,11 +103,11 @@ void TurretUpdate(TurretMoby *moby) {
             g_hero_state.mode != 0x14 && g_hero_state.mode != 7 && g_hero_state.state != 0x39 && g_hero_l11_action_block_flag == 0) {
             qcopy_nc(&g_hero_state.pos, &seat);
             qcopy_nc(&g_hero_state.rot, moby->rot);
-            offset.f[0] = math_fast_sin_or_cos_a(g_hero_state.rot.f[2]) * -0.4f;
-            offset.f[1] = math_fast_sin_or_cos_b(g_hero_state.rot.f[2]) * -0.4f;
+            offset.f[0] = FastCos(g_hero_state.rot.f[2]) * -0.4f;
+            offset.f[1] = FastSin(g_hero_state.rot.f[2]) * -0.4f;
             offset.f[2] = 0.0f;
             FastVecAdd(&g_hero_state.pos, &g_hero_state.pos, &offset);
-            mem_fast_helper_b(&g_hero_state.velocity, 0xA0);
+            FastMemZero16(&g_hero_state.velocity, 0xA0);
             if (g_pad_state.pressed & 0x10) {
                 cam_set_mode_state(0);
                 hero_l11_set_move_state(0, 1);
@@ -157,7 +157,7 @@ void TurretUpdate(TurretMoby *moby) {
             if (g_hero_state.ground != moby) {
                 yaw = FastAddRotations(vars->yaw_speed,
                 FastAddRotations(fast_subtract_rotations(
-                    mat_fast_helper_a(g_hero_state.pos.f[0] - moby->pos[0], g_hero_state.pos.f[1] - moby->pos[1]),
+                    fast_arc_tan(g_hero_state.pos.f[0] - moby->pos[0], g_hero_state.pos.f[1] - moby->pos[1]),
                     moby->rot[2]), 3.14159298f) * 0.01f) * 0.9f;
                 vars->yaw_speed = yaw;
                 moby->rot[2] = FastAddRotations(moby->rot[2], yaw);
@@ -251,11 +251,11 @@ void TurretUpdate(TurretMoby *moby) {
                     moby_transform_joint_to_world(moby, 0, &muzzle);
                     robot_spawn_debris(moby, &shot, &muzzle, 0, 6.0f);
                     PlayMobySound(1, 0, moby);
-                    g_hero_l11_state_block.unk160 = 0.03f;
-                    g_hero_l11_state_block.unk168 = 10;
-                    g_hero_l11_state_block.unk170 = 0.03f;
-                    g_hero_l11_state_block.unk178 = 7;
-                    g_hero_l11_state_block.unk16C = 0;
+                    g_camera_l11_state.unk160 = 0.03f;
+                    g_camera_l11_state.unk168 = 10;
+                    g_camera_l11_state.unk170 = 0.03f;
+                    g_camera_l11_state.unk178 = 7;
+                    g_camera_l11_state.unk16C = 0;
                     vars->barrel = 0;
                     for (i = 0; i < 5; i++) {
                         rnd.q = 0;
@@ -279,11 +279,11 @@ void TurretUpdate(TurretMoby *moby) {
                     moby_transform_joint_to_world(moby, 1, &muzzle);
                     robot_spawn_debris(moby, &shot, &muzzle, 0, 6.0f);
                     PlayMobySound(1, 0, moby);
-                    g_hero_l11_state_block.unk160 = 0.03f;
-                    g_hero_l11_state_block.unk168 = 10;
-                    g_hero_l11_state_block.unk170 = 0.03f;
-                    g_hero_l11_state_block.unk178 = 7;
-                    g_hero_l11_state_block.unk16C = 0;
+                    g_camera_l11_state.unk160 = 0.03f;
+                    g_camera_l11_state.unk168 = 10;
+                    g_camera_l11_state.unk170 = 0.03f;
+                    g_camera_l11_state.unk178 = 7;
+                    g_camera_l11_state.unk16C = 0;
                     vars->barrel = 1;
                     for (i = 0; i < 5; i++) {
                         rnd.q = 0;

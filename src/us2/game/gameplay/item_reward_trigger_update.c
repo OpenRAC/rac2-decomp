@@ -17,7 +17,7 @@ extern int req_push_queue(void *, int);
 extern int req_launch_queued(void *);  /* its result is tested elsewhere */
 extern void data_set_small_value_and_refresh(int, int);
 extern int MemcardSave(int, int);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern void moby_mark_table_entry_flagged(int);
 extern void moby_set_state(void *, int, int);
 extern int IsPointInCuboid(void *, int);
@@ -69,7 +69,7 @@ void item_reward_trigger_update_us2(Thing *moby)
     case 0:
         if ((vars->item != -1 && g_map_visited_flags[vars->item] != 0)
             || (moby->group != 0xFF && (g_moby_group_flags[moby->group + g_current_map_index * 16] & 0x80))) {
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             break;
         }
         moby_set_state(moby, 1, -1);
@@ -189,7 +189,7 @@ void item_reward_trigger_update_us2(Thing *moby)
             data_set_small_value_and_refresh(vars->tail.low, 1);
         else if ((played != 0 || vars->tail.b.had != 0) && vars->count != vars->tail.low)
             MemcardSave(0, -1);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         break;
     }
 }

@@ -3,7 +3,7 @@ extern float IntToFloat(int);
 extern int FloatToInt(float);
 extern unsigned char g_sound_state[];
 extern void snd_stop_voice(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int snd_is_voice_playing_for_owner(void *, int);
 extern int PlayMobySound(int, int, void *);
 extern int snd_set_slot_field(int, int);
@@ -13,7 +13,7 @@ extern int snd_set_voice_pitch_bend(int, int);
 void racer_update_engine_sounds(unsigned char *racer, unsigned char *vars)
 {
     float elapsed, amount, original;
-    if (*(int *)(vars + 0x32c) && math_fast_float_d(vars + 0x324)) {
+    if (*(int *)(vars + 0x32c) && fast_dec_word_timer(vars + 0x324)) {
         int handle = *(int *)(vars + 0x328);
         if (handle != -1) {
             unsigned char *record = g_sound_state + handle * 0x70;

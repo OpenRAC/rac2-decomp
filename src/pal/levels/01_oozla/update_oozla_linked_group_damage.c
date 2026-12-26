@@ -8,10 +8,10 @@ extern u8 *g_moby_l01_table;
 extern s32 g_swamp_monster_thresholds[] __attribute__((sda));
 extern u8 *D_L01_001B255C_base[] __asm__("D_L01_001B255C") __attribute__((sda));
 extern u16 *g_group_list_table[];
-extern u8 g_hero_position[], g_level_origin_vec[];
+extern u8 g_hero_position[], g_camera_l01_position[];
 extern u8 g_water_l01_height[] __attribute__((sda));
 extern f32 g_angle_limit_radians;
-extern u8 *part_find_owned_effect_slot(void *, s32, s32);
+extern u8 *moby_get_hit(void *, s32, s32);
 extern f32 moby_update_aim_target_strength_pal(void *, void *);
 extern u8 *moby_get_private_value_0(void *);
 extern void gfx_start_color_fade_pal(void *, void *);
@@ -23,7 +23,7 @@ extern s32 math_random_int_below(s32);
 extern void vec_add_random_offset(void *, f32);
 extern f32 level_get_water_height_pal(void);
 extern f32 math_random_float_range(f32, f32);
-extern void *part_spawn_drifting(void *, void *, u32, f32, f32);
+extern void *part_spawn_ripple(void *, void *, u32, f32, f32);
 extern int weapon_select_aim_target(void *, s32, s32, s32, f32, f32);
 extern f32 fast_vec_dist(void *, void *);
 extern void moby_update_ground_check(void *);
@@ -44,7 +44,7 @@ void UpdateOozlaLinkedGroupDamage_pal(u8 *moby)
     u16 cls;
 
     if (moby[0x95] == 1 || ((moby[0x95] >= 5 && moby[0x95] <= 6) && 0.0f < *(f32 *)(state + 0x20))) {
-        effect = part_find_owned_effect_slot(moby, 0x10000, 0);
+        effect = moby_get_hit(moby, 0x10000, 0);
         if (*(short *)(state + 0x26) >= 1)
             effect = 0;
         damage = moby_update_aim_target_strength_pal(moby, effect);
@@ -134,11 +134,11 @@ void UpdateOozlaLinkedGroupDamage_pal(u8 *moby)
         ((f32 *)pos)[2] = level_get_water_height_pal();
         damage = math_random_float_range(0.5f, 3.0f);
         color = ((math_random_int_below(6) + 20) << 24) | 0x5060;
-        part_spawn_drifting(&pos, g_water_l01_height, color, damage, 14400.001f);
+        part_spawn_ripple(&pos, g_water_l01_height, color, damage, 14400.001f);
     }
     weapon_select_aim_target(moby, *(s32 *)(state + 0xF0), 0, moby[0x95] < 5, 0.0f, 0.0f);
     kind = moby[0x31];
-    if (kind && fast_vec_dist(moby + 0x10, g_level_origin_vec) < 48.0f) {
+    if (kind && fast_vec_dist(moby + 0x10, g_camera_l01_position) < 48.0f) {
         moby_update_ground_check(moby);
         moby[0x6F] = 45;
     }

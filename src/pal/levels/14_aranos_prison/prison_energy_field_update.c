@@ -40,7 +40,7 @@ extern void get_moby_color(void *, int *, int *, int *);
 extern void set_moby_color(void *, int, int, int);
 extern void moby_set_state(void *, int, int);
 extern int flag_set_first_pending(void *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int FastTweenColor(int, int, float);
 extern void gfx_add_draw_callback_third(void (*)(char *), char *);
 extern int hero_is_current_selected_id(void *);
@@ -101,10 +101,10 @@ void prison_energy_field_update_pal(FieldMob *self) {
             state->requested = 0;
             state->emitTimer = ((s32)(g_emitter_emit_timer) * 5 + 2) / 6;
         }
-        if (math_fast_float_d(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
             moby_set_state(self, 1, -1);
         }
-        if (math_fast_float_d(&state->emitTimer)) {
+        if (fast_dec_word_timer(&state->emitTimer)) {
             part_l14_spawn_flash(self);
             state->emitTimer = ((s32)(g_emitter_emit_timer) * 5 + 2) / 6;
         }
@@ -134,10 +134,10 @@ void prison_energy_field_update_pal(FieldMob *self) {
             state->timer = ((s32)(state->openTime) * 5 + 2) / 6;
             state->emitTimer = ((s32)(g_emitter_emit_timer) * 5 + 2) / 6;
         }
-        if (math_fast_float_d(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
             moby_set_state(self, 3, -1);
         }
-        if (math_fast_float_d(&state->emitTimer)) {
+        if (fast_dec_word_timer(&state->emitTimer)) {
             part_l14_spawn_flash(self);
             state->emitTimer = ((s32)(g_emitter_emit_timer) * 5 + 2) / 6;
         }
@@ -169,7 +169,7 @@ void prison_energy_field_update_pal(FieldMob *self) {
         if (state->proximity && self->position[2] > g_hero_height_limit) {
             state->timer = ((s32)(state->activeTime) * 5 + 2) / 6;
         }
-        if (math_fast_float_d(&state->timer)) {
+        if (fast_dec_word_timer(&state->timer)) {
             moby_set_state(self, 4, -1);
         }
         break;

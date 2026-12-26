@@ -103,7 +103,7 @@ extern int moby_count_used_child_slots(char *);
 extern int flag_set_first_pending(void *);
 extern int IsPointInCuboid(void *, int);
 extern void moby_wake_children(char *);
-extern int math_fast_float_d(int *);
+extern int fast_dec_word_timer(int *);
 extern int hero_is_current_selected_id(void *);
 extern float fast_vec_dist(void *, void *);
 extern int PlayMobySound(int, int, void *);
@@ -201,7 +201,7 @@ void swinging_mover_update(char *self)
             moby_wake_children(self);
             *(int *)(vars + 0x8C) = 100;
         }
-        math_fast_float_d((int *)(vars + 0x8C));
+        fast_dec_word_timer((int *)(vars + 0x8C));
         if (hero_is_current_selected_id(self) == 0) {
             if (!(fast_vec_dist(g_hero_position, self + 0x10) < 30.0f)) {
                 break;
@@ -527,7 +527,7 @@ extern float g_wobble_frequency __attribute__((sda));
 extern float g_wobble_phase_divisor __attribute__((sda));
 extern void FastVecAdd(void *, void *, void *);
 extern void gfx_world_to_screen_unit(void *, float *, float *);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float moby_get_state_progress(char *);
 extern float math_wrap_angle_two_pi(float);
 
@@ -554,10 +554,10 @@ void gfx_calc_wobble_quad_corner(char *object, L14Swing *packet, int index, floa
     FastVecAdd(packet->rows[index], packet->rows[index], offset);
     gfx_world_to_screen_unit(packet->rows[index], &packet->pairs[index][0], &packet->pairs[index][1]);
     packet->pairs[index][0] += (1.0f - moby_get_state_progress(object)) * g_wobble_quad_offset
-        * math_fast_sin_or_cos_b(math_wrap_angle_two_pi((g_wobble_frequency + g_wobble_frequency) * (moby_get_state_progress(object) * 3.1415927f)
+        * FastSin(math_wrap_angle_two_pi((g_wobble_frequency + g_wobble_frequency) * (moby_get_state_progress(object) * 3.1415927f)
                                           + (float)row * 3.1415927f / g_wobble_phase_divisor));
     packet->pairs[index][1] += (1.0f - moby_get_state_progress(object)) * g_wobble_quad_offset
-        * math_fast_sin_or_cos_b(math_wrap_angle_two_pi((g_wobble_frequency + g_wobble_frequency) * (moby_get_state_progress(object) * 3.1415927f)
+        * FastSin(math_wrap_angle_two_pi((g_wobble_frequency + g_wobble_frequency) * (moby_get_state_progress(object) * 3.1415927f)
                                           + (float)column * 3.1415927f / g_wobble_phase_divisor));
     if (1.0f < packet->pairs[index][0])
         packet->pairs[index][0] = 1.0f;

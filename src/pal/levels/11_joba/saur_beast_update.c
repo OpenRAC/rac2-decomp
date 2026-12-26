@@ -32,21 +32,21 @@ extern s32 point_in_path_xy(void *, void *, s32);
 extern s32 moby_dispatch_action_by_kind(u8 *, void *);
 extern void SetDeathBits_pal(u8 *, s32, s32);
 extern void part_queue_moby_for_glow(u8 *, s32, void *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern f32 math_random_float_range(f32, f32);
-extern s32 math_fast_float_d(void *);
+extern s32 fast_dec_word_timer(void *);
 extern f32 ApproachValue(f32 *, f32, f32);
 extern void moby_wander_around_home_point_pal(u8 *, void *, f32, f32);
 extern s32 path_follow_nodes_pal(u8 *, void *);
 extern s32 path_set_follower_nodes(u8 *, void *, s32, s32);
 extern f32 moby_turn_toward_position(u8 *, void *, void *, f32, f32, f32);
 extern f32 vec_distance_xy(void *, void *);
-extern f32 mat_fast_helper_a(f32, f32);
+extern f32 fast_arc_tan(f32, f32);
 extern f32 FastDiffRots(f32, f32);
 extern s32 moby_l01_turn_toward_target_pal(u8 *, void *);
 extern void moby_transform_joint_to_world(u32 a0, s32 a1, f32 *a2);
-extern f32 math_fast_sin_or_cos_a(f32 a0);
-extern f32 math_fast_sin_or_cos_b(f32 a0);
+extern f32 FastCos(f32 a0);
+extern f32 FastSin(f32 a0);
 extern void FastVecScale(void *, void *, f32);
 extern void make_hit_descriptor(void *, void *, s32, f32, void *);
 extern s32 coll_process_hit(void *, f32, s32, void *, void *);
@@ -229,7 +229,7 @@ void saur_beast_update_pal(u8 *moby) {
     switch (moby[0x20]) {
     case 1:
         if (*(f32 *)(vars + 0x290) > 0.2f) {
-            math_fast_float_d(vars + 0x28C);
+            fast_dec_word_timer(vars + 0x28C);
             if (*(s32 *)(vars + 0x28C) >= 0x12)
                 *(f32 *)(vars + 0x124) = 0.080000006f;
             else
@@ -289,7 +289,7 @@ void saur_beast_update_pal(u8 *moby) {
         path_follow_nodes_pal(moby, g_path_l11_table[*(s32 *)(vars + 0x2C4)]);
         break;
     case 11:
-        math_fast_float_d(vars + 0x28C);
+        fast_dec_word_timer(vars + 0x28C);
         if (*(s32 *)(vars + 0x28C) >= 0x12)
             ApproachValue((f32 *)(vars + 0x124), 0.080000006f, 0.0028000001f);
         else
@@ -330,14 +330,14 @@ void saur_beast_update_pal(u8 *moby) {
         *(s32 *)(vars + 0x280) = *(s32 *)(vars + 0x280) + 1;
         if (*(u8 **)(vars + 0x27C) != 0) {
             if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0x80 / 4]) < 20.0f &&
-                FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+                FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                                  ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) < 0.17453295f) {
                 anim_play_on_self_and_owner(moby, 9, 6, 0, 8);
                 moby_set_state(moby, 0x12, -1);
             }
         } else {
             if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0x80 / 4]) < 2.7f &&
-                FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+                FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                                  ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) < 0.3490659f) {
                 anim_play_on_self_and_owner(moby, 0xC, 0, 0, 4);
                 moby_set_state(moby, 0x15, -1);
@@ -366,8 +366,8 @@ void saur_beast_update_pal(u8 *moby) {
         u8 req[0x30] __attribute__((aligned(16)));
 
         moby_transform_joint_to_world((u32)moby, 1, pos);
-        dir[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8));
-        dir[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8));
+        dir[0] = FastCos(*(f32 *)(moby + 0xF8));
+        dir[1] = FastSin(*(f32 *)(moby + 0xF8));
         dir[2] = 2.0f;
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
@@ -387,8 +387,8 @@ void saur_beast_update_pal(u8 *moby) {
         {
         f32 off[4] __attribute__((aligned(16)));
         moby_set_controller_speed_limits(moby, 0.006f, 0.040000003f, 0.0016755164f, 0.12566373f);
-        off[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 4.0f;
-        off[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 4.0f;
+        off[0] = FastCos(*(f32 *)(moby + 0xF8)) * 4.0f;
+        off[1] = FastSin(*(f32 *)(moby + 0xF8)) * 4.0f;
         off[2] = 0.0f;
         FastVecAdd(off, p, off);
         moby_l01_turn_toward_target_pal(moby, &((Hero *)g_hero_state)->f[0x80 / 4]);
@@ -411,8 +411,8 @@ void saur_beast_update_pal(u8 *moby) {
         u8 req[0x30] __attribute__((aligned(16)));
 
         moby_transform_joint_to_world((u32)moby, 1, pos);
-        dir[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8));
-        dir[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8));
+        dir[0] = FastCos(*(f32 *)(moby + 0xF8));
+        dir[1] = FastSin(*(f32 *)(moby + 0xF8));
         dir[2] = 2.0f;
         qcopy(scaled, dir);
         FastVecScale(scaled, scaled, 2.5f);
@@ -432,7 +432,7 @@ void saur_beast_update_pal(u8 *moby) {
 
         vec_scale_to_length(v, moby + 0xC0, -5.5f);
         FastVecAdd(v, v, moby + 0x10);
-        moby_move_to_target_temp_limits_pal(moby, v, mat_fast_helper_a(v[0] - *(f32 *)(moby + 0x10), v[1] - *(f32 *)(moby + 0x14)), 0x10, -1.0f, -1.0f);
+        moby_move_to_target_temp_limits_pal(moby, v, fast_arc_tan(v[0] - *(f32 *)(moby + 0x10), v[1] - *(f32 *)(moby + 0x14)), 0x10, -1.0f, -1.0f);
         }
         if (*(u16 *)(moby + 0x96) >= 0x65) {
             *(f32 *)(vars + 0x164) = 0.0012f;
@@ -483,8 +483,8 @@ void saur_beast_update_pal(u8 *moby) {
 
         if (*(u8 **)(vars + 0x27C) != 0 && moby[0x42] == 9) {
             moby_transform_joint_to_world(*(u32 *)(*(u8 **)(*(u8 **)(vars + 0x27C) + 0x68) + 0x278), 0, v0);
-            v10[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 0.1f;
-            v10[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 0.1f;
+            v10[0] = FastCos(*(f32 *)(moby + 0xF8)) * 0.1f;
+            v10[1] = FastSin(*(f32 *)(moby + 0xF8)) * 0.1f;
             v10[2] = 0.0f;
             FastVecAdd(v0, v0, v10);
             v0[2] -= 0.05f;
@@ -511,7 +511,7 @@ void saur_beast_update_pal(u8 *moby) {
             coll_test_hit_at_bone(moby, 1.0f, *(f32 *)(vars + 0x2B4), 1, 1, 1.0f, 0, 1, 0);
         if (moby[0x60] & 2) {
             if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0x80 / 4]) < 2.7f &&
-                FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+                FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                                  ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) < 0.3490659f) {
                 anim_play_on_self_and_owner(moby, 0xC, 0, 0, 8);
                 moby_set_state(moby, 0x15, -1);
@@ -534,7 +534,7 @@ void saur_beast_update_pal(u8 *moby) {
         if (moby[0x60] & 2) {
             if (vec_distance_xy(moby + 0x10, &((Hero *)g_hero_state)->f[0x80 / 4]) < 25.0f && *(u8 **)(vars + 0x27C) != 0 &&
                 *(s32 *)(vars + 0x2A0) < 3) {
-                if (FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+                if (FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                                      ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) > 0.087266475f) {
                     moby_set_state(moby, 0x18, -1);
                     anim_play_on_self_and_owner(moby, 0xF, 4, 0, 8);
@@ -562,14 +562,14 @@ void saur_beast_update_pal(u8 *moby) {
             f32 v0[4] __attribute__((aligned(16)));
             f32 v10[4] __attribute__((aligned(16)));
 
-            if (FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+            if (FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                                  ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) < 0.78539824f) {
                 s32 k;
                 u8 *l;
 
                 moby_transform_joint_to_world(*(u32 *)(*(u8 **)(*(u8 **)(vars + 0x27C) + 0x68) + 0x278), 0, v0);
-                v10[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 0.1f;
-                v10[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 0.1f;
+                v10[0] = FastCos(*(f32 *)(moby + 0xF8)) * 0.1f;
+                v10[1] = FastSin(*(f32 *)(moby + 0xF8)) * 0.1f;
                 v10[2] = 0.0f;
                 FastVecAdd(v0, v0, v10);
                 v0[2] -= 0.05f;
@@ -594,14 +594,14 @@ void saur_beast_update_pal(u8 *moby) {
                 u8 *l;
 
                 moby_transform_joint_to_world(*(u32 *)(*(u8 **)(*(u8 **)(vars + 0x27C) + 0x68) + 0x278), 0, v0);
-                v10[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 0.1f;
-                v10[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 0.1f;
+                v10[0] = FastCos(*(f32 *)(moby + 0xF8)) * 0.1f;
+                v10[1] = FastSin(*(f32 *)(moby + 0xF8)) * 0.1f;
                 v10[2] = 0.0f;
                 FastVecAdd(v0, v0, v10);
                 v0[2] -= 0.05f;
                 *(TI128 *)(vars + 0x230) = *(TI128 *)v0;
-                v10[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 25.0f;
-                v10[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 25.0f;
+                v10[0] = FastCos(*(f32 *)(moby + 0xF8)) * 25.0f;
+                v10[1] = FastSin(*(f32 *)(moby + 0xF8)) * 25.0f;
                 v10[2] = 0.0f;
                 FastVecAdd(v10, v10, moby + 0x10);
                 FastVecSub(vars + 0x250, v10, v0);
@@ -630,8 +630,8 @@ void saur_beast_update_pal(u8 *moby) {
                 s32 n;
 
                 moby_transform_joint_to_world(*(u32 *)(*(u8 **)(*(u8 **)(vars + 0x27C) + 0x68) + 0x278), 0, v0);
-                v10[0] = math_fast_sin_or_cos_a(*(f32 *)(moby + 0xF8)) * 0.1f;
-                v10[1] = math_fast_sin_or_cos_b(*(f32 *)(moby + 0xF8)) * 0.1f;
+                v10[0] = FastCos(*(f32 *)(moby + 0xF8)) * 0.1f;
+                v10[1] = FastSin(*(f32 *)(moby + 0xF8)) * 0.1f;
                 v10[2] = 0.0f;
                 FastVecAdd(v0, v0, v10);
                 v0[2] -= 0.05f;
@@ -771,12 +771,12 @@ void saur_beast_update_pal(u8 *moby) {
         break;
     }
     case 24:
-        if (FastDiffRots(*(f32 *)(moby + 0xF8), mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+        if (FastDiffRots(*(f32 *)(moby + 0xF8), fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                              ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14))) <= 0.087266475f) {
             anim_play_on_self_and_owner(moby, 9, 6, 0, 8);
             moby_set_state(moby, 0x12, -1);
         } else {
-            moby_step_controller_pal(moby, moby + 0x10, mat_fast_helper_a(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
+            moby_step_controller_pal(moby, moby + 0x10, fast_arc_tan(((Hero *)g_hero_state)->f[0x80 / 4] - *(f32 *)(moby + 0x10),
                                                            ((Hero *)g_hero_state)->f[0x84 / 4] - *(f32 *)(moby + 0x14)));
         }
         break;
@@ -799,6 +799,6 @@ void saur_beast_update_pal(u8 *moby) {
     if (*(f32 *)(moby + 0x18) < 74.0f) {
         SetDeathBits_pal(moby, 0, 3);
         g_active_rider_count[0] = g_active_rider_count[0] - 1;
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }

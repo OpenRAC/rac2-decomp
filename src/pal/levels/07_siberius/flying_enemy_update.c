@@ -12,7 +12,7 @@ extern char g_default_vector[] __attribute__((sda));
 extern char g_str_flying_enemy_debug[];
 
 extern int robot_init_check_health_pal(char *);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int flag_set_second_pending(char *);
 extern void moby_set_controller_speed_limits(void *, float, float, float, float);
 extern float math_fabs(float);
@@ -20,7 +20,7 @@ extern void moby_set_state(char *, int, int);
 extern void anim_start_blended_pal(void *, int, int, int);
 extern int math_random_int_range(int, int);
 extern float vec_distance_xy(void *, void *);
-extern void *part_find_owned_effect_slot(void *, u32, s32);
+extern void *moby_get_hit(void *, u32, s32);
 extern int moby_dispatch_action_by_kind(char *, char *);
 extern int PlayMobySound(int, int, char *);
 extern void matrix_mul_vec3(void *, void *, void *);
@@ -38,7 +38,7 @@ extern float math_step_value_toward_target(void *, void *, float, float, float, 
 extern void STUB_printf(const char *, ...);
 extern void euler_rotation_basis(void *, void *);
 extern void FastVecSub(void *, void *, void *);
-extern float mat_fast_helper_a(float, float);
+extern float fast_arc_tan(float, float);
 extern float vec_length_xy(void *);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
 extern float fast_vec_dist(void *, void *);
@@ -59,7 +59,7 @@ void flying_l07_l00_enemy_update_pal(char *moby)
     char *vars = *(char **)(moby + 0x68);
 
     if (robot_init_check_health_pal(moby) != 0) {
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
 
@@ -111,7 +111,7 @@ void flying_l07_l00_enemy_update_pal(char *moby)
                 anim_start_blended_pal(moby, 0x19, 0, 3);
             *(int *)(vars + 0x2B0) = 1;
         }
-        effect_slot = part_find_owned_effect_slot(*(char **)(vars + 0x2AC), 0x10000, 0);
+        effect_slot = moby_get_hit(*(char **)(vars + 0x2AC), 0x10000, 0);
         if (effect_slot != 0 && *(s16 *)(vars + 0x26) <= 0) {
             *(float *)(vars + 0x20) -= *(float *)(effect_slot + 0x2C);
             *(u8 *)(*(char **)(vars + 0x2AC) + 0xA8) = 0xFF;
@@ -167,7 +167,7 @@ void flying_l07_l00_enemy_update_pal(char *moby)
             PlayMobySound(0xC, 0, moby);
             child = *(char **)(vars + 0x2AC);
             if (child != 0 && *(s16 *)(child + 0xAA) == 0xAB7)
-                moby_mark_spawned(child);
+                DeleteMoby(child);
             *(Quadword *)point = 0;
             point[2] = 0.75f;
             *(u16 *)(moby + 0x34) |= 0x41;
@@ -178,7 +178,7 @@ void flying_l07_l00_enemy_update_pal(char *moby)
             SpawnExplosion_pal(point, 0, 5, 5, 5, 0, 0, 0, 0.5f, 20.0f, 1, 0, 0, 0);
             robot_spawn_death_debris_pal(moby);
             SetDeathBits_pal(moby, 0, 3);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
         if (flags & 2) {
@@ -267,7 +267,7 @@ void flying_l07_l00_enemy_update_pal(char *moby)
             *(int *)(moby + 0x98) = *(int *)(*(char **)(moby + 0x24) + 0x10);
             child = *(char **)(vars + 0x2AC);
             if (*(s16 *)(child + 0xAA) == 0xAB7)
-                moby_mark_spawned(child);
+                DeleteMoby(child);
             *(float *)(vars + 0x30) = 0.5f;
             *(u16 *)(moby + 0x34) |= 0x1000;
         }
@@ -310,8 +310,8 @@ void flying_l07_l00_enemy_update_pal(char *moby)
         qcopy(point, vars + 0x380);
         point[2] -= 3.0f;
         FastVecSub(delta, point, moby + 0x10);
-        *(float *)(moby + 0xF8) = mat_fast_helper_a(delta[0], delta[1]);
-        *(float *)(moby + 0xF4) = mat_fast_helper_a(vec_length_xy(delta), delta[2]);
+        *(float *)(moby + 0xF8) = fast_arc_tan(delta[0], delta[1]);
+        *(float *)(moby + 0xF4) = fast_arc_tan(vec_length_xy(delta), delta[2]);
         euler_rotation_basis(moby + 0xC0, moby + 0xF0);
         vec_spring_to_target(moby + 0x10, point, vars + 0x280, 0.020000001f, 0.0f, 0.40000004f);
         if (fast_vec_dist(moby + 0x10, point) < 0.4f) {
@@ -333,14 +333,14 @@ void flying_l07_l00_enemy_update_pal(char *moby)
         moby_set_controller_speed_limits(moby, 0.0016000001f, 0.040000003f, 0.0016755164f, 0.12566373f);
         if (vec_distance_xy(moby + 0x10, *(char **)(vars + 0x240) + 0x10) < 2.8f
             && FastDiffRots(*(float *)(moby + 0xF8),
-                             mat_fast_helper_a(*(float *)(vars + 0x230) - *(float *)(moby + 0x10),
+                             fast_arc_tan(*(float *)(vars + 0x230) - *(float *)(moby + 0x10),
                                            *(float *)(vars + 0x234) - *(float *)(moby + 0x14))) < 0.38397247f) {
         } else if (vec_distance_xy(moby + 0x10, *(char **)(vars + 0x240) + 0x10) > 2.8f) {
             moby_turn_toward_target_and_step_pal(moby, vars + 0x230, *(float *)(vars + 0x284));
         } else {
             char *target = *(char **)(vars + 0x240);
             moby_step_controller_pal(moby, moby + 0x10,
-                          mat_fast_helper_a(*(float *)(target + 0x10) - *(float *)(moby + 0x10),
+                          fast_arc_tan(*(float *)(target + 0x10) - *(float *)(moby + 0x10),
                                         *(float *)(target + 0x14) - *(float *)(moby + 0x14)));
         }
         if (*(u8 *)(moby + 0x42) == 0x1C)
@@ -352,7 +352,7 @@ void flying_l07_l00_enemy_update_pal(char *moby)
             gfx_add_draw_callback_third(robot_draw_joint_flash, moby);
         target = *(char **)(vars + 0x240);
         moby_step_controller_pal(moby, moby + 0x10,
-                      mat_fast_helper_a(*(float *)(target + 0x10) - *(float *)(moby + 0x10),
+                      fast_arc_tan(*(float *)(target + 0x10) - *(float *)(moby + 0x10),
                                     *(float *)(target + 0x14) - *(float *)(moby + 0x14)));
         break;
     }

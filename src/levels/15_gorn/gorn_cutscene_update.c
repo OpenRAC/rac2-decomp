@@ -42,7 +42,7 @@ extern s32 level_get_saved_value(void);
 extern void entry_spawn_list_objects_with_flag(u8 *a0, s32 a1);
 extern void *level_find_object_by_class_id(int);
 extern int group_count_alive(void *);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void effect_remove_family_mobys(void);
 extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecAdd(void *, void *, void *);
@@ -93,7 +93,7 @@ void gorn_cutscene_update(u8 *moby)
         u8 *target_pos;
         float distance;
 
-        if (math_fast_float_d(vars + 0x6C) == 0)
+        if (fast_dec_word_timer(vars + 0x6C) == 0)
             return;
         *(int *)(vars + 0x6C) = 60;
         effect_remove_family_mobys();
@@ -127,7 +127,7 @@ void gorn_cutscene_update(u8 *moby)
         moby[0x20] = 3;
         g_gorn_cutscene_started_flag = 1;
     } else if (g_gorn_cutscene_active_flag != 0) {
-        if (math_fast_float_d(vars + 0x6C) == 0)
+        if (fast_dec_word_timer(vars + 0x6C) == 0)
             return;
         *(int *)(vars + 0x6C) = 10;
         g_challenge_completed_a++;
@@ -139,7 +139,7 @@ void gorn_cutscene_update(u8 *moby)
         g_gorn_cutscene_active_flag = 0;
         hero_set_state_value_c(1);
         moby_mark_flag_and_append_to_list(0x10);
-    } else if (math_fast_float_d(vars + 0x6C) != 0) {
+    } else if (fast_dec_word_timer(vars + 0x6C) != 0) {
         entry_init_all_registered();
         gorn_finish_challenge_stage(moby, 0);
     }

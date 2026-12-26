@@ -31,7 +31,7 @@ extern char g_coll_hit_normal[];
 extern char g_hero_state[];
 extern char *g_camera_state_ptr __attribute__((nosda));
 extern int g_resident_data_base[] MACRO_ADDR;
-extern int g_game_mode __attribute__((nosda));
+extern int g_hero_current_state __attribute__((nosda));
 extern int g_pad_held_flags __attribute__((nosda));
 extern int g_current_game_mode __attribute__((sda));
 extern float g_ridden_vehicle_rate __attribute__((sda));
@@ -68,19 +68,19 @@ extern void vec_transform_or_copy(void *, void *);
 extern void shop_trigger_current_state_effect(void *, void *);
 extern void vec_add_object_direction_scaled(void *, void *, float);
 extern unsigned int stub_empty_8(int, int);
-extern void part_setup_object_effect_entry(void *, void *, void *);
+extern void cam_switch_to_camera_27(void *, void *, void *);
 extern void anim_start_blended(void *, int, int, int);
 extern int PlayMobySound(int, int, void *);
 extern void pad_read_clamped_stick_us2(void *), moby_steer_heading_to_aim(void *), vehicle_update_speed_and_move(void *);
 extern void moby_push_nearby_away(void *), snd_play_on_threshold_crossing(void);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern int CollideSweptSphere(UpdateQuery *);
 extern int weapon_get_group(int);
 extern void vec_clear_128(void *);
 extern float FastVecLength(void *);
 extern char *part_spawn_blast_effect_moby(void *, void *, void *, float);
 extern void QueueRadialMobyImpacts(void *);
-extern void table_clear_entry_flag(int), slot_free(int), moby_mark_spawned(void *);
+extern void table_clear_entry_flag(int), slot_free(int), DeleteMoby(void *);
 extern void copy_matrix_rotation(void *, void *), mat_get_euler_angles(void *, void *);
 extern int moby_transform_point_and_rotation_by_parent(void *, void *, void *, void *, void *, void *);
 extern void euler_rotation_basis(void *, void *), vehicle_update_gun_aiming_us2(void *);
@@ -177,7 +177,7 @@ void vehicle_update_ridden_us2(char *moby)
             qcopy(moby + 0x10, &collision->point);
             ForceClaimNotice(6, 0, 1);
             stub_empty_8(28, 1);
-            part_setup_object_effect_entry(moby + 0x10, moby + 0xF0, moby);
+            cam_switch_to_camera_27(moby + 0x10, moby + 0xF0, moby);
             STATE(moby) = 2;
             anim_start_blended(moby, 1, 0, 10);
             I(moby, 0x48) = 0;
@@ -186,7 +186,7 @@ void vehicle_update_ridden_us2(char *moby)
     case 2:
         STATE(moby) = 3;
         PlayMobySound(2, 0, moby);
-        if (g_game_mode != 28 || g_current_game_mode == 2) {
+        if (g_hero_current_state != 28 || g_current_game_mode == 2) {
             cam_call_helper();
             STATE(moby) = 9;
             I(vars, 0x60) = 0;
@@ -198,7 +198,7 @@ void vehicle_update_ridden_us2(char *moby)
         vehicle_update_speed_and_move(moby);
         moby_push_nearby_away(moby);
         snd_play_on_threshold_crossing();
-        if (math_fast_float_d(g_hud_timer_b)) {
+        if (fast_dec_word_timer(g_hud_timer_b)) {
             STATE(moby) = 9;
             I(vars, 0x60) = 10;
         }
@@ -206,7 +206,7 @@ void vehicle_update_ridden_us2(char *moby)
             STATE(moby) = 9;
             I(vars, 0x60) = 10;
         }
-        if (g_game_mode != 28 || g_current_game_mode == 2) {
+        if (g_hero_current_state != 28 || g_current_game_mode == 2) {
             cam_call_helper();
             STATE(moby) = 9;
             I(vars, 0x60) = 0;
@@ -252,13 +252,13 @@ void vehicle_update_ridden_us2(char *moby)
         object_set_root_data_active();
         /* fall through */
     case 5:
-        if (math_fast_float_d(vars + 0x60)) {
+        if (fast_dec_word_timer(vars + 0x60)) {
             PlayMobySound(1, 0, moby);
             vec_scale_to_length(&scratch.rotation, moby + 0xC0, 1.0f);
             part_spawn_blast_effect_moby(moby, moby + 0x10, &scratch.rotation, F(moby, 0x18));
             STATE(moby) = 6;
             *(unsigned short *)(moby + 0x34) |= 0x41;
-            if (g_game_mode != 28 || g_current_game_mode == 2) {
+            if (g_hero_current_state != 28 || g_current_game_mode == 2) {
                 cam_call_helper();
                 I(vars, 0x60) = 0;
             } else
@@ -269,15 +269,15 @@ void vehicle_update_ridden_us2(char *moby)
     case 6:
         QueueRadialMobyImpacts(moby);
         F(vars, 0x64) += g_ridden_vehicle_rate * 0.016666668f;
-        if (math_fast_float_d(vars + 0x60) && !I(vars, 0x68))
+        if (fast_dec_word_timer(vars + 0x60) && !I(vars, 0x68))
             STATE(moby) = 8;
         break;
     case 7:
-        if (math_fast_float_d(vars + 0x60))
+        if (fast_dec_word_timer(vars + 0x60))
             STATE(moby) = 8;
         break;
     case 8:
-        if (g_game_mode == 28)
+        if (g_hero_current_state == 28)
             stub_empty_8(0, 1);
         if (*(short *)(g_camera_state_ptr + 0x86) == 27)
             cam_call_helper();
@@ -287,7 +287,7 @@ void vehicle_update_ridden_us2(char *moby)
         slot_free(I(vars, 0x74));
         g_hud_timer_b_state = 0;
         level_store_value_pair_us2(0, 0);
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
         return;
     }
     if (STATE(moby) >= 2 && g_turret_target_moby[0]) {

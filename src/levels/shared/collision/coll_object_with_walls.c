@@ -10,7 +10,7 @@ extern void FastVecSub(float *,void *,void *);
 extern void vec_scale_to_length(float *,float *,float);
 extern float FastVecDot(float *,float *);
 extern void FastVecScale(float *,float *,float);
-extern void vec_fast_normalize(void *,void *,void *);
+extern void reflect_vector(void *,void *,void *);
 extern void FastVecAdd(void *,void *,void *);
 
 typedef struct { char pad[0x10]; Quad position; char pad20[0x48]; char *data; } CollisionObject;
@@ -33,12 +33,12 @@ void coll_object_with_walls(CollisionObject *object)
             dot=FastVecDot(normal,(float *)vector);
             FastVecScale(projection,normal,dot);
             FastVecSub(remaining,vector,projection);
-            vec_fast_normalize(vector,remaining,&g_collision_position[1]);
+            reflect_vector(vector,remaining,&g_collision_position[1]);
             FastVecAdd(vector,vector,projection);
         } else {
             float vertical=*(float *)(data+0x38);
             *(float *)(data+0x38)=0;
-            vec_fast_normalize(data+0x30,data+0x30,&g_collision_position[1]);
+            reflect_vector(data+0x30,data+0x30,&g_collision_position[1]);
             *(float *)(data+0x38)=vertical;
         }
     }

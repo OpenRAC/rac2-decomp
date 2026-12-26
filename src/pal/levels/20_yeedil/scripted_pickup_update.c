@@ -1,11 +1,11 @@
 #include "include_asm.h"
 
 #include "common.h"
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern int flag_is_third_pending_set(void *);
 extern void moby_mark_table_entry_flagged(u8);
 extern float IntToFloat(int);
-extern int math_fast_float_d(void *);
+extern int fast_dec_word_timer(void *);
 extern void group_raise_from_saved_heights(void *);
 extern void hero_exit_vehicle_mode_pal(void *);
 extern void level_capture_checkpoint_state(void *, void *);
@@ -42,7 +42,7 @@ void scripted_pickup_update_pal(ScriptMoby *self) {
         int bits;
 
         if (state->target < 0 || state->group < 0 || state->parameter < 0) {
-            moby_mark_spawned(self);
+            DeleteMoby(self);
             break;
         }
         uid = self->uid;
@@ -92,7 +92,7 @@ void scripted_pickup_update_pal(ScriptMoby *self) {
         break;
     }
     case 2:
-        math_fast_float_d(&state->timer);
+        fast_dec_word_timer(&state->timer);
         group_raise_from_saved_heights(self);
         if (state->timer == 0) {
             char *hero = g_hero_state;

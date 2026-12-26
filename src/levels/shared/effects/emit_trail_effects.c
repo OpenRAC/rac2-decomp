@@ -9,8 +9,8 @@ extern TrailParticleSizes g_trail_particle_sizes;
 extern int g_trail_size_index __attribute__((sda));
 extern float math_random_float_range(float, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecScale(void *, void *, float);
 extern float FastVecDot(void *, void *);
 extern void FastVecAdd(void *, void *, void *);
@@ -55,8 +55,8 @@ void EmitTrailEffects(char *owner, void *pos, void *dir, float length)
         type = 2;
     for (i = 0; i < count; i++) {
         angle = FastAddRotations(angle, inc);
-        frame.offset[0] = math_fast_sin_or_cos_a(angle);
-        frame.offset[1] = math_fast_sin_or_cos_b(angle);
+        frame.offset[0] = FastCos(angle);
+        frame.offset[1] = FastSin(angle);
         frame.offset[2] = 0.3f;
         magnitude = FastVecDot(frame.offset, frame.step);
         FastVecScale(frame.point, frame.offset,

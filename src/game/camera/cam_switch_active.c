@@ -49,7 +49,7 @@ extern CameraSystem g_active_camera;
 extern char g_camera_buffer[];
 extern CameraDefinition *g_camera_definition_table __attribute__((sda));
 extern int FloatToInt(float);
-extern void mem_fast_helper_c(void *, void *, int);
+extern void FastMemCopy(void *, void *, int);
 extern void moby_call_handler_second(char *);
 extern void cam_copy_working_data(void);
 
@@ -117,7 +117,7 @@ void cam_switch_active(char *camera)
     prev->handoff = 0;
     prev->cut = 0;
     g_active_camera.previous = prev;
-    mem_fast_helper_c(g_camera_buffer, g_camera_buffer - 0x280, 0x280);
+    FastMemCopy(g_camera_buffer, g_camera_buffer - 0x280, 0x280);
     g_active_camera.previous->buffer = g_camera_buffer;
     g_active_camera.current = next;
     next->buffer = g_camera_buffer - 0x280;

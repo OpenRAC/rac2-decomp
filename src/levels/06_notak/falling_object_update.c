@@ -10,14 +10,14 @@ extern int g_model_compare_value __attribute__((sda));
 extern Collision g_collision_l06_result;
 extern Material g_material_l06_table[];
 extern void FastVecAdd(void *, void *, void *);
-extern void cam_compute_view_direction(void *, void *, int);
+extern void gravity_get_up_direction(void *, void *, int);
 extern void FastVecScale(void *, void *, float);
-extern void part_spawn_spark_puff(void *);
-extern void vec_fast_normalize_helper(void *, void *, float);
+extern void part_spawn_random_bubble(void *);
+extern void vec_set_length_xy(void *, void *, float);
 extern int CollLine(void *, void *, int, void *, void *);
-extern void vec_fast_normalize(void *, void *, void *);
+extern void reflect_vector(void *, void *, void *);
 extern void vec_scale_to_length(void *, void *, float);
-extern int math_fast_float_d(char *);
+extern int fast_dec_word_timer(char *);
 extern void table_clear_entry_flag(int);
 extern void part_spawn_big_explosion(void *, void *, void *);
 extern void part_l00_spawn_impact_burst(void *, void *, void *);
@@ -96,8 +96,8 @@ extern int PlayMobySound(int, int, Moby *);
 extern void snd_stop_voice(int);
 extern int IsPointInCuboid(void *, int);
 extern float fast_vec_dist(void *, void *);
-extern float math_fast_sin_or_cos_a(float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastCos(float);
+extern float FastSin(float);
 extern void FastVecSub(void *, void *, void *);
 extern void mat_combine_and_store(void *, void *, void *, void *);
 
@@ -141,9 +141,9 @@ void falling_l06_object_update(char *obj) {
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
     FastVecAdd(position, position, ctx);
-    cam_compute_view_direction(position, &frame.surface, 0);
+    gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
-    part_spawn_spark_puff(obj);
+    part_spawn_random_bubble(obj);
     frame.packet.moby = obj;
     frame.packet.flags = 0x830000;
     if (*(int *)(ctx + 0x18) < 0x122)
@@ -151,7 +151,7 @@ void falling_l06_object_update(char *obj) {
     frame.packet.enabled = 1;
     frame.packet.material = (g_bouncing_weapon_index + g_material_l06_table)->material;
     qcopy(&frame.packet.vector, ctx);
-    vec_fast_normalize_helper(&frame.packet.vector, &frame.packet.vector, 1.0f);
+    vec_set_length_xy(&frame.packet.vector, &frame.packet.vector, 1.0f);
     frame.packet.kind = 2;
     frame.packet.vector.f[3] = 5627.925f;
     frame.packet.class_id = *(unsigned short *)(obj + 0xAA);
@@ -176,7 +176,7 @@ void falling_l06_object_update(char *obj) {
                 void *dest = obj + 0x10;
                 qcopy(dest, source);
             }
-            vec_fast_normalize(&frame.velocity, ctx, &reread->normal);
+            reflect_vector(&frame.velocity, ctx, &reread->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &reread->normal, 1.0f);
         } else {
@@ -185,11 +185,11 @@ void falling_l06_object_update(char *obj) {
                 goto finish;
             obj[0xBC] = 1;
             qcopy(position, &collision->point);
-            vec_fast_normalize(&frame.velocity, ctx, &collision->normal);
+            reflect_vector(&frame.velocity, ctx, &collision->normal);
             vec_scale_to_length(&frame.velocity, &frame.velocity, 0.033333335f);
             vec_scale_to_length(&frame.normal, &collision->normal, 1.0f);
         }
-    } else if (math_fast_float_d(ctx + 0x18)) {
+    } else if (fast_dec_word_timer(ctx + 0x18)) {
         obj[0xBC] = 1;
         FastVecAdd((char *)&frame.velocity, (char *)&frame.velocity, ctx);
     }
@@ -311,7 +311,7 @@ Moby *SpawnSpawnerChild(Moby *parent, Quad *position)
     return result;
 }
 
-extern void *part_find_owned_effect_slot(char *a0, int a1, int a2);
+extern void *moby_get_hit(char *a0, int a1, int a2);
 
 extern float moby_update_aim_target_strength(char *a0, int a1);
 
@@ -324,7 +324,7 @@ extern void gfx_update_color_fade(char *a0, char *a1);
 /* runs a moby's timer down and picks the dying or the revived path from what is left */
 void spawner_update_damage_timer(char *moby, char *vars)
 {
-    float damage_step = moby_update_aim_target_strength(moby, part_find_owned_effect_slot(moby, 0xC30000, 0));
+    float damage_step = moby_update_aim_target_strength(moby, moby_get_hit(moby, 0xC30000, 0));
 
     if (damage_step > 0.0f) {
         float time_left = *(float *)(vars + 0x20) - damage_step;
@@ -370,7 +370,7 @@ int flock_count_members_find_free(int spawner_moby, char *vars_in)
 
 /* func_L06_003F3EF0 is defined in L06_003F3EF0-helpers.c. */
 
-extern void moby_mark_spawned(char *a0);
+extern void DeleteMoby(char *a0);
 
 /* clears one word of a 0x75D moby's state block when it is neither dying nor gone */
 void flock_release_member(char *moby, char *vars)
@@ -384,7 +384,7 @@ void flock_release_member(char *moby, char *vars)
         spawner_vars += *(unsigned char *)(vars + 0x1C);
         spawner_vars[40] = 0;
     }
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }
 
 
@@ -398,7 +398,7 @@ void moby_clear_shared_and_delete(char *moby)
 
         for (i = 5; i >= 0; i--)
             g_child_slot_used[i] = 0;
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
 }
 
@@ -457,8 +457,8 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
         break;
     case 2:
         if (fast_vec_dist(moby->position, state->home) > 0.04f) {
-            movement[0] = math_fast_sin_or_cos_a(moby->rotation[2] + 1.57079649f) * 0.05f;
-            movement[1] = math_fast_sin_or_cos_b(moby->rotation[2] + 1.57079649f) * 0.05f;
+            movement[0] = FastCos(moby->rotation[2] + 1.57079649f) * 0.05f;
+            movement[1] = FastSin(moby->rotation[2] + 1.57079649f) * 0.05f;
             movement[2] = 0.0f;
             FastVecAdd(moby->position, moby->position, movement);
             if (state->step < 104)
@@ -486,8 +486,8 @@ void UpdateHeightTriggeredPlatform(Moby *moby)
                 IsPointInCuboid(g_hero_state.position, state->zone) &&
                 g_hero_state.position[2] < moby->position[2])
                 break;
-            movement[0] = math_fast_sin_or_cos_a(moby->rotation[2] - 1.57079649f) * 0.05f;
-            movement[1] = math_fast_sin_or_cos_b(moby->rotation[2] - 1.57079649f) * 0.05f;
+            movement[0] = FastCos(moby->rotation[2] - 1.57079649f) * 0.05f;
+            movement[1] = FastSin(moby->rotation[2] - 1.57079649f) * 0.05f;
             movement[2] = 0.0f;
             FastVecAdd(moby->position, moby->position, movement);
             if (state->step >= 61)
@@ -542,6 +542,6 @@ void flock_release_second_member(char *moby, char *vars)
         spawner_vars += *(unsigned char *)(vars + 0x1C);
         spawner_vars[40] = 0;
     }
-    moby_mark_spawned(moby);
+    DeleteMoby(moby);
 }
 

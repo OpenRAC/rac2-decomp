@@ -66,7 +66,7 @@ extern void vec_scale_to_length(void *out, void *in, float length);
 extern void FastVecAdd(void *out, void *a, void *b);
 extern float ApproachValue(float *value, float target, float step);
 extern float FastAddRotations(float angle, float delta);
-extern int math_fast_float_d(int *timer);   /* counts down; nonzero once it has run out */
+extern int fast_dec_word_timer(int *timer);   /* counts down; nonzero once it has run out */
 extern void part_spawn_two_colored_sparkles(Moby *actor, void *position);
 extern void *pair_game_spawn_shot(Moby *owner, void *position, void *velocity, void *player);
 extern void pair_game_apply_centre_pull(float y, float z, float strength, float *vy, float *vz);
@@ -126,7 +126,7 @@ void UpdatePairedActorMovement(Moby *object)
         }
 
         /* Fire on circle or square once the reload timer has run out. */
-        if (!context->phase && math_fast_float_d(&context->timers[i])
+        if (!context->phase && fast_dec_word_timer(&context->timers[i])
             && (pressed[i] & (PAD_CIRCLE | PAD_SQUARE))) {
             muzzle.q = 0;
             muzzle.v[1] = context->velocities[i].v[1];

@@ -3,7 +3,7 @@
 #include "common.h"
 extern void path_sample_position(char *, int, float *, float *, int, float);
 extern float FastAddRotations(float, float);
-extern float math_fast_sin_or_cos_b(float);
+extern float FastSin(float);
 extern float math_random_float_range(float, float);
 extern float g_bob_l06_amplitude __attribute__((sda));
 
@@ -93,7 +93,7 @@ void UpdatePathMobySpacing(char *moby)
                  (float *)(moby + 0x10), (float *)(moby + 0xF0), 0, *(float *)(state + 0x10));
     phase = FastAddRotations(*(float *)(state + 0x4C), *(float *)(state + 0x50));
     *(float *)(state + 0x4C) = phase;
-    *(float *)(moby + 0x18) += g_bob_l06_amplitude * math_fast_sin_or_cos_b(phase);
+    *(float *)(moby + 0x18) += g_bob_l06_amplitude * FastSin(phase);
     length = **(int **)(state + 0x30);
     pathPosition = *(float *)(state + 0x10) + *(float *)(state + 0x14);
     *(float *)(state + 0x10) = pathPosition;

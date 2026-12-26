@@ -17,9 +17,9 @@ extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float
 extern int projectile_compute_flight_time(float, float, float, float);
 extern int math_random_int_below(int);
 extern float IntToFloat(int);
-extern float math_fast_float_g(float);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastNormalizeAngle(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float g_leader_vertical_speed_max __attribute__((sda));
 extern float g_debris_angle_x_max_deg __attribute__((sda));
 extern float g_debris_angle_y_max_deg __attribute__((sda));
@@ -153,9 +153,9 @@ void group_launcher_update_pal(u8 *moby)
             PlayMobySound(0, 0, moby);
         }
         if (vars->amplitude >= 0.1f) {
-            object->rotation[0] = vars->amplitude * math_fast_sin_or_cos_b(math_fast_float_g(
+            object->rotation[0] = vars->amplitude * FastSin(FastNormalizeAngle(
                 IntToFloat(object->timer) * 6.28318548f / vars->period));
-            object->rotation[1] = vars->amplitude * math_fast_sin_or_cos_a(math_fast_float_g(
+            object->rotation[1] = vars->amplitude * FastCos(FastNormalizeAngle(
                 IntToFloat(object->timer) * 6.28318548f / vars->period));
             vars->amplitude *= g_debris_wave_scale;
             vars->period *= g_debris_wave_scale;

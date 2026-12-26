@@ -4,12 +4,12 @@
 typedef int BC540Quad __attribute__((mode(TI)));
 
 extern float math_random_float_range(float, float), math_random_angle(void), FastAddRotations(float, float);
-extern void moby_mark_spawned(void *);
+extern void DeleteMoby(void *);
 extern char *moby_l00_spawn_child(void *, int, int);
 extern void vec_scale_to_length(void *, void *, float), FastVecAdd(void *, void *, void *);
 extern void *breakable_spawn_copy(void *, void *);
 extern int PlayMobySound(int, int, void *);
-extern char *part_find_owned_effect_slot(void *, int, int);
+extern char *moby_get_hit(void *, int, int);
 extern void SetDeathBits(void *, int, int);
 extern void moby_transform_joint_to_world(void *, int, void *);
 extern void anim_start_blended(void *, int, int, int);
@@ -46,7 +46,7 @@ void breakable_l01_debris_update(char *moby)
             if(!(save_byte&7)) goto initial_path;
 remove_initial:
             moby_l00_spawn_child(moby,0xA29,0);
-            moby_mark_spawned(moby);
+            DeleteMoby(moby);
             return;
         }
 initial_path:
@@ -63,7 +63,7 @@ initial_path:
         *(unsigned char *)(moby+0x20)=1;
     }
     else {
-    hit_moby=part_find_owned_effect_slot(moby,0x4010000,0);
+    hit_moby=moby_get_hit(moby,0x4010000,0);
     if(hit_moby && *(float *)(hit_moby+0x2C)>0.0f) {
         size_ratio=*(float *)(moby+0x2C)/ *(float *)(*(char **)(moby+0x24)+0x24);
         scale=size_ratio;
@@ -99,7 +99,7 @@ initial_path:
             save_index=(*(short *)(moby+0xB2)>>1)+(g_current_map_index<<10);
             if((g_moby_nibble_table[save_index]&7)!=7) g_moby_nibble_table[save_index]++;
         }
-        moby_mark_spawned(moby);
+        DeleteMoby(moby);
     }
     }
     if(*(unsigned char *)(moby+0xBC)) {

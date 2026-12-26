@@ -34,7 +34,7 @@ typedef struct {
 
 extern HeroState g_hero_state;
 
-extern s32 math_fast_float_d(s32 *timer);
+extern s32 fast_dec_word_timer(s32 *timer);
 extern void moby_get_facing_direction(void *position, void *out);
 extern void part_claim_trail_node(void *owner, void *offset, s32 alpha);
 
@@ -65,7 +65,7 @@ void part_update_debris_pieces(void *owner)
             piece->angle = FastAddRotations(piece->angle, piece->turn);
             vec_scale_to_length(facing, facing, 0.04f);
             FastVecAdd(piece->offset, piece->offset, facing);
-            if (math_fast_float_d(timer)) {
+            if (fast_dec_word_timer(timer)) {
                 piece->owner = 0;
             }
         }

@@ -28,8 +28,8 @@ extern char ref_L04_0046CFB8_00[];
 extern float g_projection_scale_float[];
 extern int IsPointInCuboid(void *, int);
 extern void cam_init_follow_offset(void *, int);
-extern float math_fast_sin_or_cos_b(float);
-extern float math_fast_sin_or_cos_a(float);
+extern float FastSin(float);
+extern float FastCos(float);
 extern float math_random_float_range(float, float);
 extern void UpdateViewContext(void);
 extern void cam_look_at_player(void *);
@@ -58,8 +58,8 @@ void UpdateRegionCamera(char *obj)
                 if (g_cam_side_flip) g_cam_side_flip = 0;
                 else g_cam_side_flip = 1;
                 cam_init_follow_offset(obj, 1);
-                sine = math_fast_sin_or_cos_b(0.562170565f);
-                g_projection_scale_float[0] = sine / math_fast_sin_or_cos_a(0.562170565f);
+                sine = FastSin(0.562170565f);
+                g_projection_scale_float[0] = sine / FastCos(0.562170565f);
                 UpdateViewContext();
                 g_cam_transition_flag = 0;
                 g_cam_prev_follow_index = g_cam_follow_index;
@@ -88,8 +88,8 @@ void UpdateRegionCamera(char *obj)
             }
             if (g_cam_transition_flag) {
                 float half = g_cam_fov * .5f;
-                float sine2 = math_fast_sin_or_cos_b(half);
-                g_projection_scale_float[0] = sine2 / math_fast_sin_or_cos_a(half);
+                float sine2 = FastSin(half);
+                g_projection_scale_float[0] = sine2 / FastCos(half);
                 UpdateViewContext();
                 cam_look_at_player(obj);
             } else {
