@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -78,7 +79,7 @@ void UpdateJobaClassSelectionMenu(Moby *object)
         if (state->selected_challenge==0) {
             state->challenge=(unsigned short)state->selected_challenge;
             state->wave=0;
-            g_game_flag_table[0x49]=state->selected_challenge;
+            g_game_flag_table[PROGRESS_JOBA_ARENA_CHOICE]=state->selected_challenge;
             moby_set_state(object,8,-1);
             cam_set_mode_state(2);
             hero_start_loader_state(0);
@@ -92,7 +93,7 @@ void UpdateJobaClassSelectionMenu(Moby *object)
         }
         state->challenge=(unsigned short)state->selected_challenge;
         state->wave=0;
-        g_game_flag_table[0x49]=state->selected_challenge;
+        g_game_flag_table[PROGRESS_JOBA_ARENA_CHOICE]=state->selected_challenge;
         moby_set_state(object,8,-1);
         cam_set_mode_state(2);
         hero_start_loader_state(0);

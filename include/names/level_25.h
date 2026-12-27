@@ -68,8 +68,8 @@
 #define g_camera_eye_l25                  D_L25_001B9200
 #define g_hit_result_l25                  D_L25_001BF658
 #define g_target_list_l25                 D_L25_001FB120
-#define g_level_challenge_state_l25       D_L25_00221850
-#define g_level_object_list_l25           D_L25_00225910
+#define g_space_mission_state_l25         D_L25_00221850
+#define g_space_enemy_kinds_l25           D_L25_00225910
 #define g_tether_segment_starts_l25       D_L25_0023AFF0
 #define g_tether_chain_steps_l25          D_L25_0023B000
 #define g_tether_chain_positions_l25      D_L25_0023B010

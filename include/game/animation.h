@@ -11,7 +11,7 @@ struct MoveController;
 
 extern void AdvanceAndDecodeAnimationFrames(void *, void *state);
 extern void SetCamera5Pose(void *position, void *rotation, int mode, int duration, int flags);
-extern int anim_copy_entry_data(struct Moby *source, int row_index, int entry_index, int dest);
+extern int anim_copy_entry_data(struct Moby *source, int row_index, int entry_index, void *dest);
 extern void anim_sample_key_track(float time, float step, void *track, void *key_index, void *fraction, void *result);
 extern void anim_start_blended(struct Moby *object, int animation, int frame, int rate);
 extern void anim_start_blended_with_flags(void *m, int anim, int f41, int frames, int flags);

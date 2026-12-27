@@ -47,7 +47,7 @@ void swamp_monster_arm_init(Moby *moby)
     vars->field2e = 3;
     vars->fieldbc = 0;
     if (vars->fieldb8 != -1)
-        path_compute_segment_lengths_l01((u32)g_paths_l01[vars->fieldb8]);
+        path_compute_segment_lengths_l01(g_paths_l01[vars->fieldb8]);
     vars->fieldf0 = vars->fielde8;
     if (vars->fielddd)
         moby->flags |= MOBY_MIRRORED;

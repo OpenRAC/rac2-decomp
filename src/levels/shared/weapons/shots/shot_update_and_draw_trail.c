@@ -8,6 +8,7 @@
    The shift loop runs over its own base pointer so loop strength reduction
    produces the offset-plus-base pointers; alpha and glow are set after the count test. */
 #include "structs/moby.h"
+#include "pvars/homing_missile.h"
 #include "structs/vector.h"
 extern void DrawFadingDualRibbon(VecQuad *,int,int,int,unsigned int,unsigned int,float,float,float);
 extern float g_shot_trail_scroll_offset __attribute__((sda));
@@ -15,32 +16,32 @@ extern float g_shot_trail_scroll_offset __attribute__((sda));
 void shot_update_and_draw_trail(void *self)
 {
     Moby *object=self;
-    char *state=object->pvars;
+    HomingMissileVars *vars=object->pvars;
     VecQuad **table,*history;
-    int bank=*(int *)state,index,count,n,firstCount,alpha,glow;
+    int bank=vars->ribbon,index,count,n,firstCount,alpha,glow;
     unsigned int color,edge;
     float fraction;
-    table=(VecQuad **)level_get_slot_body(*(int *)(state+0x18),*(int *)(state+0x14));
-    if(!table) { effect_slot_free(*(int *)(state+0x34)); DeleteMoby(object); return; }
-    for(index=0;index<*(int *)(state+0x10);index++) vec_transform_or_copy(table[bank]+index,table[bank]+index);
+    table=(VecQuad **)level_get_slot_body(vars->slot_class,vars->slot_index);
+    if(!table) { effect_slot_free(vars->effect_slot); DeleteMoby(object); return; }
+    for(index=0;index<vars->trail_length;index++) vec_transform_or_copy(table[bank]+index,table[bank]+index);
     if(object->state==0) {
-        *(int *)(state+0x10)+=1;
-        if(*(int *)(state+0x10)>=40) *(int *)(state+0x10)=40;
-        n=*(int *)(state+0x10)-1;
+        vars->trail_length+=1;
+        if(vars->trail_length>=40) vars->trail_length=40;
+        n=vars->trail_length-1;
         if(n>0) { VecQuad *h=table[bank]; for(;n>0;n--) h[n]=h[n-1]; }
         history=table[bank]; *history=*(VecQuad *)object->position; ((float *)history)[3]=0.05f;
     }
     g_shot_trail_scroll_offset-=0.1f;
     if(g_shot_trail_scroll_offset<=-7.0f) g_shot_trail_scroll_offset+=7.0f;
-    count=*(int *)(state+0x10); if(count<2) return;
+    count=vars->trail_length; if(count<2) return;
     firstCount=20; if(count<=19) firstCount=count;
     alpha=255; glow=64;
     if(object->state==1) {
-        fraction=IntToFloat(*(int *)(state+0x38)); fraction/=IntToFloat(6);
+        fraction=IntToFloat(vars->timer); fraction/=IntToFloat(6);
         alpha=FloatToInt(IntToFloat(255)*fraction);
         glow=FloatToInt(IntToFloat(64)*fraction);
     }
     color=((unsigned int)alpha<<24)|0xffffff; edge=((unsigned int)glow<<24)|0x2020ff;
     DrawFadingDualRibbon(table[bank],23,14,firstCount,color,edge,0.0f,4.0f,g_shot_trail_scroll_offset);
-    if(*(int *)(state+0x10)>20) DrawFadingDualRibbon(table[bank],23,14,*(int *)(state+0x10),color,edge,0.0f,4.0f,g_shot_trail_scroll_offset);
+    if(vars->trail_length>20) DrawFadingDualRibbon(table[bank],23,14,vars->trail_length,color,edge,0.0f,4.0f,g_shot_trail_scroll_offset);
 }

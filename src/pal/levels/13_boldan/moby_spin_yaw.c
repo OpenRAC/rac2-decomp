@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/cuboid.h"
 #include "pal_frames.h"
 #include "pvars/trigger_hint.h"
@@ -39,7 +40,7 @@ void moby_spin_yaw_small_pal(Moby *moby) {
     moby->rot[1] = FastAddRotations(moby->rot[1], 0.020943955f);
 }
 
-extern u8 g_progress_statistics[];
+extern UsageStat g_progress_statistics[];
 extern u32 g_frame_counter[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 extern s32 g_scene_trigger_flag_alt[] __attribute__((sda));

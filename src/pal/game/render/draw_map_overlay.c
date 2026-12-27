@@ -6,6 +6,7 @@
  */
 
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/hud.h"
 #include "structs/level_chunks.h"
 #include "units.h"
@@ -27,50 +28,6 @@ typedef struct TagPtr { DmaTag *p; } TagPtr;
 typedef struct { s32 flags; u8 pad4[12]; } MapIdFlags;
 
 typedef struct {
-    s16 id; /* 0x00 */
-    u16 pad02;
-    u16 flags;       /* 0x04 */
-    u16 texture_id;  /* 0x06 */
-    s16 frame_index; /* 0x08 */
-    u16 pad0A[2];
-    s16 label_width;    /* 0x0E */
-    s16 label_height;   /* 0x10 */
-    s16 label_offset_x; /* 0x12 */
-    s16 label_offset_y; /* 0x14 */
-    u16 pad16;
-    f32 x;      /* 0x18 */
-    f32 y;      /* 0x1C */
-    f32 angle;  /* 0x20 */
-    s32 active; /* 0x24 */
-} MapIcon;
-
-typedef struct {
-    s32 cell;
-    s32 pad[3];
-} MapHighlightedCell;
-
-typedef struct {
-    u8 pad0[0x8];
-    s32 marks_enabled; /* 0x08 */
-    u8 padC[0xC];
-    s32 z;          /* 0x18 */
-    s32 grid;       /* 0x1C */
-    MapIcon *icons; /* 0x20 */
-    s32 enabled;    /* 0x24 */
-    u8 pad28[0x4];
-    s32 show_markers;            /* 0x2C */
-    MapHighlightedCell marks[8]; /* 0x30 */
-    u8 padB0[0x4];
-    f32 zoom[21];     /* 0xB4 */
-    s32 offset_x[21]; /* 0x108 */
-    s32 offset_y[21]; /* 0x15C */
-    u8 pad1A4[0x84];
-    s32 selected_map; /* 0x234 */
-    u8 pad22C[0x14];
-    s32 texture_address; /* 0x24C */
-} MapOverlayState;
-
-typedef struct {
     s32 x0;
     s32 y0;
     s32 x1;
@@ -81,7 +38,7 @@ typedef struct {
 
 extern TagPtr g_dma_packet_cursor MACRO_ADDR;
 extern ScreenWidth g_screen_width MACRO_ADDR;
-extern MapOverlayState g_map_overlay_state NOT_SDA;
+extern MapOverlay g_map_overlay_state NOT_SDA;
 extern HudState g_hud_state MACRO_ADDR;
 extern MapIdFlags g_map_id_flags[] NOT_SDA;
 extern s32 g_current_map_index MACRO_ADDR;
@@ -130,7 +87,7 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
     s32 dx, dy;
     s32 i, j;
     s32 cell, cell_y, cell_x;
-    MapHighlightedCell *highlighted_cell;
+    MapCachedRow *cached_row;
     MapIconBounds *r;
     MapIconBounds *icon_bounds;
     MapIcon *icon;
@@ -153,7 +110,7 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
     s32 tile_limit;
 
     if (g_map_icons_hidden) return;
-    if (g_map_overlay_state.enabled == 0 || g_map_overlay_state.selected_map >= 21) {
+    if (g_map_overlay_state.enabled == 0 || g_map_overlay_state.loaded_level >= 21) {
         /* The inner block lets the window's stack slots go before the label code reuses them. */
         {
             FontWindow text_window;
@@ -174,7 +131,7 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
             return;
         }
     }
-    if (g_map_overlay_state.selected_map < 0) {
+    if (g_map_overlay_state.loaded_level < 0) {
         return;
     }
 
@@ -183,7 +140,7 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
     map_y0 = 0x800;
     mirror_sign = 1;
     {
-        s32 selected = g_map_overlay_state.selected_map;
+        s32 selected = g_map_overlay_state.loaded_level;
         s32 ox = g_map_overlay_state.offset_x[selected] >> 15;
         s32 oy = g_map_overlay_state.offset_y[selected] >> 15;
         zoom = g_map_overlay_state.zoom[selected];
@@ -217,7 +174,7 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
     g_dma_packet_cursor.p->vif1 = VIF_DIRECT(5);
     g_dma_packet_cursor.p++;
     background_tex0 =
-        GetFrameTexture(GetIconFrame(0xE999, g_map_overlay_state.selected_map));
+        GetFrameTexture(GetIconFrame(0xE999, g_map_overlay_state.loaded_level));
     packet_words = (u64 *)g_dma_packet_cursor.p;
     packet_words[0] = GIF_REGLIST_END(7);
     packet_words[1] = GS_REGS_SPRITE;
@@ -240,7 +197,7 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
     g_dma_packet_cursor.p->addr = 0;
     g_dma_packet_cursor.p->vif0 = 0;
     g_dma_packet_cursor.p->vif1 = VIF_DIRECT(5);
-    map_tex0 = (u64)((g_map_overlay_state.texture_address >> 8) | (8 << 14) | (0x13 << 20) | (9 << 26)) |
+    map_tex0 = (u64)((g_map_overlay_state.image_vram >> 8) | (8 << 14) | (0x13 << 20) | (9 << 26)) |
                ((u64)9 << 30) | ((u64)1 << 34) | ((u64)palette_block << 37) |
                ((long)0x8000000000000000ULL);
     tag = g_dma_packet_cursor.p;
@@ -261,12 +218,12 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
     g_dma_packet_cursor.p = (DmaTag *)((u8 *)g_dma_packet_cursor.p + 0x50);
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR);
 
-    if (g_map_overlay_state.show_markers != 0 && g_map_overlay_state.marks_enabled != 0) {
+    if (g_map_overlay_state.show_markers != 0 && g_map_overlay_state.row_buffer != 0) {
         dx = map_x1 - map_x0;
         dy = map_y1 - map_y0;
-        highlighted_cell = g_map_overlay_state.marks;
-        for (i = 0; i < 8; i++, highlighted_cell++) {
-            cell = highlighted_cell->cell;
+        cached_row = g_map_overlay_state.cached_rows;
+        for (i = 0; i < 8; i++, cached_row++) {
+            cell = cached_row->row;
             if (cell >= 0) {
                 cell_x = cell % 16;
                 cell_y = cell / 16;
@@ -279,7 +236,7 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
 
     if (g_map_overlay_state.icons != 0) {
         icon_bounds = ((MapIconBounds *)0x70000000);
-        icon_scale = (g_map_overlay_state.zoom[g_map_overlay_state.selected_map] * 2.0f + 5.0f) / 13.0f;
+        icon_scale = (g_map_overlay_state.zoom[g_map_overlay_state.loaded_level] * 2.0f + 5.0f) / 13.0f;
         if (!(g_map_overlay_state.icons[0].flags & 4)) {
             MapIconBounds *r;
             s32 i;
@@ -307,7 +264,7 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
                     texture_info =
                         &g_hud_state.images[g_hud_state.frames[image_index].image];
                     if (g_map_overlay_state.icons[i].flags & 0x200) {
-                        draw_scale = g_map_overlay_state.zoom[g_map_overlay_state.selected_map];
+                        draw_scale = g_map_overlay_state.zoom[g_map_overlay_state.loaded_level];
                     } else {
                         draw_scale = icon_scale;
                     }
@@ -419,7 +376,7 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
                                 icon_bounds[i].y1 = g_map_icon_y1;
                             }
                             if (g_map_overlay_state.icons[i].flags & 0x200) {
-                                draw_scale = g_map_overlay_state.zoom[g_map_overlay_state.selected_map];
+                                draw_scale = g_map_overlay_state.zoom[g_map_overlay_state.loaded_level];
                             } else {
                                 draw_scale = icon_scale;
                             }
@@ -535,7 +492,7 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
         }
     }
 
-    if (g_current_map_index == g_map_overlay_state.selected_map) {
+    if (g_current_map_index == g_map_overlay_state.loaded_level) {
         s32 image_index;
         f32 draw_scale;
         f32 angle;
@@ -543,7 +500,7 @@ void DrawMapOverlay_pal(s32 paging, s32 set_clip) {
         f32 pos[2];
 
         image_index = GetIconFrame(0xE99A, 5);
-        draw_scale = ((g_map_overlay_state.zoom[g_map_overlay_state.selected_map] * 4.0f + 10.0f) * 0.75f) / 13.0f;
+        draw_scale = ((g_map_overlay_state.zoom[g_map_overlay_state.loaded_level] * 4.0f + 10.0f) * 0.75f) / 13.0f;
         angle = g_hero.motion.rot[2];
         flip = g_hero.state.control_mode == HERO_MODE_GRIND;
         if (flip) {

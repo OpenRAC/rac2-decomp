@@ -7,8 +7,8 @@
 #include "game/moby.h"
 
 extern void *state_get_stored_pointer_value(u8 *a0);
-extern void level_append_object(u8 *a0, s32 a1, s32 a2, s32 a3);
-extern s32 list_count_ready_objects(u8 *a0);
+extern void space_add_enemy_kind(u8 *a0, s32 a1, s32 a2, s32 a3);
+extern s32 space_count_active_in_group(u8 *a0);
 extern void feltzin_target_spawner_init_pal(u8 *a0);
 extern void feltzin_target_spawn_random_pal(u8 *a0);
 extern u32 g_moby_group_lists_l05[];
@@ -31,7 +31,7 @@ void feltzin_target_spawner_update_pal(Moby *moby)
         feltzin_target_spawner_init_pal(moby);
         if (vars->is_done == 0)
             return;
-        level_append_object(moby, 0, 0, 0);
+        space_add_enemy_kind(moby, 0, 0, 0);
         return;
     }
 
@@ -41,7 +41,7 @@ void feltzin_target_spawner_update_pal(Moby *moby)
     if (fast_dec_word_timer(&vars->delay) == 0)
         return;
     target = 0;
-    n = list_count_ready_objects(moby);
+    n = space_count_active_in_group(moby);
 
     if (n >= 2) {
         s32 count = math_random_int_range(0, n - 1);

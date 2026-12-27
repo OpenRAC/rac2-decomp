@@ -113,7 +113,7 @@ void game_update_frame_us2(void) {
     }
     {
         Hero *q = &g_hero;
-        light_moby_from_zones((int)q->moby);
+        light_moby_from_zones(q->moby);
     }
     weapon_update_equipped_effect();
     UpdateHeroMobyProbedHeightBounds();

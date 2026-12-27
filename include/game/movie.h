@@ -18,7 +18,7 @@ extern void load_run_async_and_wait(void *arg, int *status);
 extern int mpeg_add_stream_callback(struct VideoDec *dec, int type, int number, int (*callback)(void *, void *,
     void *), void *arg);
 extern int mpeg_audio_init(char *audio, void *data, int size, char *staging);
-extern void mpeg_begin_movie_playback(s32 sector, s32 size, s32 file_entry, s32 mode, s32 flag);
+extern void mpeg_begin_movie_playback(s32 sector, s32 size, void *file_entry, s32 mode, s32 flag);
 extern int mpeg_dec_callback_add_dma(void);
 extern int mpeg_dec_callback_get_timestamp(void *unusedArg, void *reply);
 extern int mpeg_dec_callback_restore_state(void);

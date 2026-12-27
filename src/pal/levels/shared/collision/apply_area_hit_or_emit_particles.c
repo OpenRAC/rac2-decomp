@@ -12,7 +12,7 @@ extern int g_turret_target_moby_l00;
 extern Moby *g_nearby_mobys_l00[] __attribute__((nosda));
 extern void *SpawnExplosion_pal(void *, float, float, int, int, int, int, int, int, int, int, int, int, int);
 extern int coll_process_hit(void *, int, void *, void *, float);
-extern int weapon_start_health_drain_pal(char *, int, int);
+extern int weapon_start_health_drain_pal(char *, int, Moby *);
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
 
 /* Apply the configured area hit, or emit eight pairs of particles around the impact.
@@ -44,7 +44,7 @@ void ApplyAreaHitOrEmitParticles_pal(Moby *object, Vec4 *source)
         scratch.u.request.source_class = (u16)object->oclass;
         count = coll_process_hit(&scratch.position, 1, g_hero.moby, &scratch.u.request, 2.0f);
         for (i = 0; i < count; i++)
-            weapon_start_health_drain_pal(g_nearby_mobys_l00[i], 0x42, (int)object->parent);
+            weapon_start_health_drain_pal(g_nearby_mobys_l00[i], 0x42, object->parent);
     } else {
         int negative;
         Vec4 *jitter, *zero;

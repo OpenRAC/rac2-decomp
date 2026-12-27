@@ -9,7 +9,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-extern s32 coll_process_hit(s32, f32, s32, s32, s32);
+extern s32 coll_process_hit(void *, f32, s32, Moby *, void *);
 
 extern unsigned int g_nearby_mobys_l00[];
 
@@ -31,7 +31,7 @@ void projectile_damage_nearby_on_hit(Moby *moby, HoverbombProjectileVars *vars, 
     s.kind = 3;
     s.strength = 2;
     s.source_class = (u16)moby->oclass;
-    count = coll_process_hit((int)position, 6.0f, 1, (int)g_hero.moby, (int)&s);
+    count = coll_process_hit(position, 6.0f, 1, g_hero.moby, &s);
     if (g_weapon_table_l00[g_item_slot_to_record[ITEM_HOVERBOMB_GUN]].level != 0) {
         p = g_nearby_mobys_l00;
         for (i = 0; i < count; i++)

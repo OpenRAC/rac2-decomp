@@ -26,7 +26,7 @@ void part_init_effect_table(u32 table)
 
 
 /* Updates the effect records of an owner: they fade, turn and drift more and more slowly, and some grow. */
-void part_update_effect_records(u32 owner)
+void part_update_effect_records(void *owner)
 {
     int i;
     u32 offset;

@@ -2,6 +2,7 @@
 #define PVARS_JOBA_ARENA_H
 
 #include "structs/moby_blocks.h"
+#include "structs/cam_override.h"
 
 struct Moby;
 
@@ -33,17 +34,10 @@ typedef struct JobaArenaVars {
     /* 0x0D0 */ s32 ribbon_phase;
     /* 0x0D4 */ f32 ribbon_level;
     /* 0x0D8 */ f32 weights[10];
-    /* 0x100 */ s32 count_1;
-    /* 0x104 */ s32 count_2;
-    /* 0x108 */ s32 count_3;
-    /* 0x10C */ s32 count_4;
-    /* 0x110 */ s32 count_5;
-    /* 0x114 */ s32 count_6;
-    /* 0x118 */ s32 count_7;
-    /* 0x11C */ s32 count_8;
+    /* 0x100 */ s32 placed[8]; /* enemies of each kind that came into the arena */
     /* 0x120 */ s32 enemy_counts[5];
     /* 0x134 */ s32 kill_counts[3];
-    /* 0x140 */ s32 active;
+    /* 0x140 */ s32 enemies_left;
     /* 0x144 */ f32 round_energy;
     /* 0x148 */ f32 round_health;
     /* 0x14C */ f32 score_now;
@@ -54,11 +48,11 @@ typedef struct JobaArenaVars {
     /* 0x164 */ s32 current_door;
     /* 0x168 */ s32 center_cuboid;
     /* 0x16C */ u8 pad_16C[0x4];
-    /* 0x170 */ s32 camera_guide;
+    /* 0x170 */ CamOverride *camera_guide;
     /* 0x174 */ u8 pad_174[0xC];
-    /* 0x180 */ struct Moby *target;
+    /* 0x180 */ struct Moby *boss;
     /* 0x184 */ void *watched_enemy;
-    /* 0x188 */ u8 pad_188[0x4];
+    /* 0x188 */ s32 challenge_frames;
     /* 0x18C */ s32 spawn_slot;
     /* 0x190 */ s32 action_delay;
     /* 0x194 */ f32 turn_total;

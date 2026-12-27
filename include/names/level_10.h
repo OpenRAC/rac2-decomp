@@ -149,7 +149,7 @@
 #define g_paths_l10                        D_L10_001FE340
 #define g_spinning_particle_bytes_l10      D_L10_001FF36C
 #define g_unused_pointer_table             D_L10_0020B1E0
-#define g_level_challenge_state_l10        D_L10_00221CD0
+#define g_space_mission_state_l10          D_L10_00221CD0
 #define g_player_view_mode_l10             D_L10_00221CFC
 #define g_tie_class_ids_l10                D_L10_002273C0
 #define g_lightning_strip_points_l10       D_L10_00234600

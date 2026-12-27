@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/ui.h"
 #include "enums/hero_state.h"
 #include "structs/ship_item.h"
@@ -13,14 +14,13 @@
 #include "game/camera.h"
 #include "game/movie.h"
 #include "pvars/gorn_controller.h"
-#include "globals/game_flag_table.h"
-#include "globals/gorn_challenge_vars.h"
+#include "structs/space_mission.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
-extern GornChallengeVars g_level_challenge_state_l15;
+extern SpaceMissionState g_space_mission_state_l15;
 extern ShipItem g_ship_items_l15[];
-extern GameFlagTable g_game_flag_table;
+extern u8 g_game_flag_table[];
 extern Moby *g_moby_pool_start_l15;
 extern s32 g_gorn_timer_start_value;
 extern s32 g_gorn_timer_limit_value;
@@ -63,7 +63,7 @@ extern s32 moby_apply_hit_damage_l15(Moby *moby, s32 keep);
    State 0 sets up the mission state, its callbacks and the controller's timers, finds
    the first record of g_ship_items_l15 with both fields set and loads the saved
    completion counts. State 1 runs the shared update and the chosen kind's handler.
-   State 3 waits for cam_is_mode_active, then counts the round and goes back to state 1. */
+   State 3 waits for ship_is_after_scene, then counts the round and goes back to state 1. */
 void UpdateGornController(Moby *moby)
 {
     GornControllerVars *vars = moby->pvars;
@@ -77,10 +77,10 @@ void UpdateGornController(Moby *moby)
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->state = 1;
-        g_level_challenge_state_l15.initial = vars->index;
-        g_level_challenge_state_l15.scale = 8.0f;
+        g_space_mission_state_l15.arena_sphere = vars->index;
+        g_space_mission_state_l15.ship_speed = 8.0f;
         g_selected_mission_kind_l15 = -2;
-        g_level_challenge_state_l15.unk_024 = 1;
+        g_space_mission_state_l15.enabled = 1;
         g_hud_blink_moby_l15 = moby;
         g_feltzin_needs_reset_l15 = 1;
         g_gorn_weapon_slot_index = 0;
@@ -103,20 +103,20 @@ void UpdateGornController(Moby *moby)
         vars->unk_68 = 360;
         g_gorn_timer_start_value = 540;
         g_gorn_timer_limit_value = 360;
-        g_level_challenge_state_l15.reset = mission_reset_counters;
-        g_level_challenge_state_l15.reset_all = mission_reset_counters_alt;
+        g_space_mission_state_l15.reset = mission_reset_counters;
+        g_space_mission_state_l15.reset_all = mission_reset_counters_alt;
         g_gorn_save_loaded_flag = 0;
-        g_level_challenge_state_l15.on_hit = moby_apply_hit_damage_l15;
-        g_level_challenge_state_l15.controller = moby;
-        hero_set_state_value_a(1);
-        hero_set_state_value_b(0);
-        while (!g_ship_items_l15[slot_find_active_in_chain(g_gorn_weapon_slot_index)].is_active
-               || !g_ship_items_l15[slot_find_active_in_chain(g_gorn_weapon_slot_index)].is_selectable)
+        g_space_mission_state_l15.on_hit = moby_apply_hit_damage_l15;
+        g_space_mission_state_l15.controller = moby;
+        space_set_no_enemies(1);
+        space_set_is_race(0);
+        while (!g_ship_items_l15[ship_item_find_active_version(g_gorn_weapon_slot_index)].is_active
+               || !g_ship_items_l15[ship_item_find_active_version(g_gorn_weapon_slot_index)].is_selectable)
             ++g_gorn_weapon_slot_index;
-        completed0 = g_game_flag_table.completions_06B[0];
-        completed1 = g_game_flag_table.completions_06B[1];
-        completed2 = g_game_flag_table.completions_06B[2];
-        completed3 = g_game_flag_table.completions_06B[3];
+        completed0 = g_game_flag_table[PROGRESS_GORN_CHALLENGES];
+        completed1 = g_game_flag_table[PROGRESS_GORN_CHALLENGES + 1];
+        completed2 = g_game_flag_table[PROGRESS_GORN_CHALLENGES + 2];
+        completed3 = g_game_flag_table[PROGRESS_GORN_CHALLENGES + 3];
         g_challenge_callback_a = mission_reset_counters;
         g_challenge_callback_b = mission_reset_counters_alt;
         g_challenge_completed_b = completed1;
@@ -134,8 +134,8 @@ void UpdateGornController(Moby *moby)
         /* One 1 for the stores and the test below: literal 1s compile differently. */
         s32 on = 1;
 
-        level_select_random_object();
-        level_store_pair_with_increment((s32)(g_hud_scale_l15 * -230.0f + 0.5f), 2);
+        space_pick_attacking_kind();
+        subtitle_set_offset((s32)(g_hud_scale_l15 * -230.0f + 0.5f), 2);
         if (!g_gorn_hud_first_flag) {
             moby_set_flag_bit(&g_moby_pool_start_l15[vars->moby], 1);
             g_gorn_hud_first_flag = on;
@@ -146,7 +146,7 @@ void UpdateGornController(Moby *moby)
 
         hero_set_move_state_l00(HERO_STATE_RIDE, 0);
         if (g_feltzin_needs_reset_l15) {
-            hero_set_state_value_c(on);
+            space_set_ship_stopped(on);
             g_selected_mission_kind_l15 = LockedEntryMenuInput();
             if (g_selected_mission_kind_l15 != -2)
                 ship_save_transform_state();
@@ -162,10 +162,10 @@ void UpdateGornController(Moby *moby)
             g_gorn_save_loaded_flag = 1;
         }
         if (fast_dec_word_timer(&vars->unk_68))
-            g_level_challenge_state_l15.timer = 0;
+            g_space_mission_state_l15.cease_fire = 0;
         else
-            g_level_challenge_state_l15.timer = 1;
-        hero_set_state_value_c(0);
+            g_space_mission_state_l15.cease_fire = 1;
+        space_set_ship_stopped(0);
         if (g_selected_mission_kind_l15 != -2 && g_level_frame_count_l15 >= 3) {
             switch (g_selected_mission_kind_l15) {
             case 0:
@@ -192,9 +192,9 @@ void UpdateGornController(Moby *moby)
     case 2:
         break;
     case 3:
-        if (!cam_is_mode_active()) {
-            g_level_challenge_state_l15.timer = 0;
-            g_level_challenge_state_l15.rounds++;
+        if (!ship_is_after_scene()) {
+            g_space_mission_state_l15.cease_fire = 0;
+            g_space_mission_state_l15.wave++;
             moby->state = 1;
         }
         break;

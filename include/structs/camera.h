@@ -296,6 +296,16 @@ typedef struct TargetLook {
 } TargetLook;
 
 /* The camera block. */
+#define CAM_DEFAULT_FOV 1.1243411f /* 64.42 degrees */
+
+/* CameraSystem.fov_mode: how the field of view gets to its goal (cam_set_fov). */
+enum CamFovMode {
+    CAM_FOV_SET = 0,
+    CAM_FOV_LINEAR = 1,
+    CAM_FOV_COSINE = 2,
+    CAM_FOV_SPRING = 3
+};
+
 typedef struct CameraSystem {
     /* 0x000 */ f32 to_view[4][4]; /* from the level to the view, without the place of the eye */
     /* 0x040 */ f32 view_matrix[4][4]; /* to pixels */
@@ -316,17 +326,17 @@ typedef struct CameraSystem {
     /* 0x3C0 */ f32 unk_3C0[2]; /* only cleared, together with the next two */
     /* 0x3C8 */ f32 water_offset; /* height of the eye above the water surface (assumed) */
     /* 0x3CC */ f32 unk_3CC;
-    /* 0x3D0 */ s32 unk_3D0;
-    /* 0x3D4 */ f32 unk_3D4;
-    /* 0x3D8 */ f32 unk_3D8;
-    /* 0x3DC */ f32 unk_3DC;
-    /* 0x3E0 */ f32 unk_3E0;
-    /* 0x3E4 */ s32 unk_3E4;
-    /* 0x3E8 */ u8 mode;
-    /* 0x3E9 */ u8 active;
-    /* 0x3EA */ s16 unk_3EA;
-    /* 0x3EC */ f32 unk_3EC;
-    /* 0x3F0 */ f32 unk_3F0;
+    /* 0x3D0 */ f32 fov_velocity;
+    /* 0x3D4 */ f32 fov_goal; /* the field of view, in radians */
+    /* 0x3D8 */ f32 fov;
+    /* 0x3DC */ f32 fov_stiffness; /* of the spring, for CAM_FOV_SPRING */
+    /* 0x3E0 */ f32 fov_damping;
+    /* 0x3E4 */ f32 fov_max_step;
+    /* 0x3E8 */ u8 fov_mode; /* enum CamFovMode */
+    /* 0x3E9 */ u8 fov_changes; /* 0 once fov is at its goal */
+    /* 0x3EA */ s16 fov_frames; /* left, for the two blends */
+    /* 0x3EC */ f32 fov_rate; /* 1 / the frames of the blend */
+    /* 0x3F0 */ f32 fov_start; /* of the blend */
     /* 0x3F4 */ u8 pad_3F4[0xC];
     /* 0x400 */ s32 in_water; /* the eye is under the water surface */
     /* 0x404 */ s32 water_frames; /* counts up; starts at 0 when in_water changes (assumed) */

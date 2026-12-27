@@ -171,8 +171,8 @@ int update_playback_scene_pal(void)
             }
             {
                 char *p;
-                for (p=g_moby_pool_end[0];*(unsigned char *)((u8 *)p + 0x20)!=255;p+=0x100) {
-                    if (!(*(unsigned char *)((u8 *)p + 0x20)&0x80) && (*(short *)((u8 *)p + 0xAA)==0x4A || *(short *)((u8 *)p + 0xAA)==0xCB)) *(unsigned short *)((u8 *)p + 0x34)&=0xFF7F;
+                for (p=g_moby_pool_end[0];((Moby *)p)->state!=255;p+=0x100) {
+                    if (!(((Moby *)p)->state&0x80) && (((Moby *)p)->oclass==0x4A || ((Moby *)p)->oclass==0xCB)) ((Moby *)p)->flags&=0xFF7F;
                 }
             }
             if ((&g_hero_moby_default)->mode==0) {

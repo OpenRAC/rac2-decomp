@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/pad.h"
@@ -15,7 +16,8 @@
 #include "game/render.h"
 
 extern int g_current_game_mode_l03, g_current_map_index, g_frame_counter;
-extern u8 g_subtitle_history[], g_sound_state[];
+extern u8 g_sound_state[];
+extern UsageStat g_subtitle_history[];
 extern u16 g_infiltrator_ball_id[];
 extern u8 *g_scene_switch_moby_l03 MACRO_ADDR;
 extern float g_white_fade_alt;

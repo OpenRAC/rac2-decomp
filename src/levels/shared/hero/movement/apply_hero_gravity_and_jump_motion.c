@@ -82,7 +82,7 @@ void ApplyHeroGravityAndJumpMotion(void)
                     Hero *hero = position - 0x80;
 
                     if (!hero->past_jump_apex) {
-                        snd_update_slot_object(4, ((int)hero->moby), 13);
+                        snd_update_slot_object(4, hero->moby, 13);
                     } else {
                         int index = hero->sound_slots[4];
 

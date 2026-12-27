@@ -25,11 +25,11 @@ void space_spawn_enemy_wave(Moby *obj)
     obj->state = 1;
     list = g_moby_list_head_l05;
     while (list != 0) {
-        if (*(short *)(list + 0xAA) == 0x12B3) {
+        if (((Moby *)list)->oclass == 0x12B3) {
             obj->light = *(long long *)(list + 0x38);
             break;
         }
-        list = *(unsigned char **)(list + 0x28);
+        list = ((Moby *)list)->next;
     }
     entry = &g_cuboids_l05[info->start_point];
     entry->position[3] = 1.0f;
@@ -39,11 +39,11 @@ void space_spawn_enemy_wave(Moby *obj)
     }
     list = g_moby_list_head_l05;
     while (list != 0) {
-        if (*(short *)(list + 0xAA) == 0x12B6) {
+        if (((Moby *)list)->oclass == 0x12B6) {
             obj->light = *(long long *)(list + 0x38);
             break;
         }
-        list = *(unsigned char **)(list + 0x28);
+        list = ((Moby *)list)->next;
     }
     for (i = 0; i < info->second_count; i++) {
         math_random_point_in_box_transformed(buf, entry);

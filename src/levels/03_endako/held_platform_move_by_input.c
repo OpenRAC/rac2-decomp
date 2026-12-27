@@ -48,7 +48,7 @@ void held_platform_move_by_input(Moby *moby)
         matrix_mul_vec3(target_velocity,target_velocity,scratch.m);
         held_moby=vars->contact;
         if(held_moby) {
-            if(held_moby->oclass==0xb85 /* moby class 2949 */) FastVecScale(target_velocity,target_velocity,g_held_platform_special_move_scale*(1.0f/60.0f));
+            if(held_moby->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_3) FastVecScale(target_velocity,target_velocity,g_held_platform_special_move_scale*(1.0f/60.0f));
             else FastVecScale(target_velocity,target_velocity,g_held_platform_other_move_scale*(1.0f/60.0f));
         } else FastVecScale(target_velocity,target_velocity,g_held_platform_move_scale*(1.0f/60.0f));
     } else {
@@ -64,7 +64,7 @@ void held_platform_move_by_input(Moby *moby)
     b[2]=0;
     held_moby=vars->contact;
     if(held_moby) {
-        if(held_moby->oclass==0xb85 /* moby class 2949 */) vec_clamp_length(b,g_held_platform_special_clamp_scale*0.00027777778f);
+        if(held_moby->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_3) vec_clamp_length(b,g_held_platform_special_clamp_scale*0.00027777778f);
         else vec_clamp_length(b,g_held_platform_other_clamp_scale*PER_SEC_SQ(1));
     } else {
         vec_clamp_length(b,g_held_platform_clamp_scale*PER_SEC_SQ(1));

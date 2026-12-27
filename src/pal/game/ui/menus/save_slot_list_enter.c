@@ -11,11 +11,11 @@ extern volatile int g_menu_panel_active;
 extern UiState *g_ui __attribute__((sda));
 
 /* Prepares a menu page when it opens and clears its two image slots. */
-int save_slot_list_enter_pal(char *object)
+int save_slot_list_enter_pal(MenuSlotList *list)
 {
     menu_stream_chunk_table_init(1);
-    *(int *)(object + 0x48) = menu_stream_chunk_claim_free(0);
-    *(int *)(object + 0x4C) = 0;
+    list->buffer[0] = menu_stream_chunk_claim_free(0);
+    list->buffer[1] = 0;
     menu_clear_block_fields();
     menu_clear_counter();
     if (g_menu_panel_active != 0 && g_ui != 0)

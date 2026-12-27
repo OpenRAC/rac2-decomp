@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/part_tex_by_type.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
@@ -23,7 +24,7 @@ extern Vec4 g_sound_slot_positions[], g_sound_slot_matrices[][4];
 extern float g_beam_slot_uv_scroll[16] MACRO_ADDR;
 extern float g_glow_size_peak __attribute__((sda)), g_glow_size_base __attribute__((sda));
 extern float g_glow_width_scale __attribute__((sda));
-extern SparkBank g_particle_texture_table_l09;
+extern PartTexByType g_particle_texture_table_l09;
 extern void *g_sound_slot_ptrs[16][2];
 
 /* Draws one glowing beam link between two points, with a bright core and a soft glow, and sometimes throws sparks. */
@@ -153,7 +154,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
                 particle = part_spawn_short_lived(packets[0].corners[rand() & 3], spark_velocity, alpha * 64 / 100,
                                              g_sound_slot_ptrs[slot][0]);
                 if (particle) {
-                    particle->texture = *g_particle_texture_table_l09.bank;
+                    particle->texture = *g_particle_texture_table_l09.spark_colors;
                     output = (SparkOutput *)particle->data;
                     output->inverse = 1.0f / IntToFloat(particle->timer);
                     output->color = 0x7F3F20;
@@ -161,7 +162,7 @@ void DrawBeamLinkStrip(int tex0, int tex1, void *points, int inner, int outer, i
                     particle = part_spawn_short_lived(packets[0].corners[rand() & 3], spark_velocity, alpha * 127 / 100,
                                                  g_sound_slot_ptrs[slot][0]);
                     if (particle) {
-                        particle->texture = *g_particle_texture_table_l09.bank;
+                        particle->texture = *g_particle_texture_table_l09.spark_colors;
                         output = (SparkOutput *)particle->data;
                         output->inverse = 1.0f / IntToFloat(particle->timer);
                         output->color = 0xFFFFFF;

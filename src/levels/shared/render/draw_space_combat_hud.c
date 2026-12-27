@@ -220,7 +220,7 @@ int DrawSpaceCombatHud(void) {
     }
     if (g_pickup_message_kind != -1 && ship->behavior != 10) {
         switch (g_pickup_message_kind) {
-        case 0: ui_show_help_short_l00((int)GetLocalizedString(0x2FA3), -1); break;
+        case 0: ui_show_help_short_l00(GetLocalizedString(0x2FA3), -1); break;
         case 2: GetLocalizedString(0x1241); resident_msg_box_init_localized(0x1241, pvars->second_ammo_step, -1); break;
         case 1: GetLocalizedString(0x1240); resident_msg_box_init_localized(0x1240, g_pickup_message_amount, -1); break;
         }

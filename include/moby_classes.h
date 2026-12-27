@@ -32,10 +32,14 @@
 #define MOBY_CLASS_PURPLE_NANOTECH_CRATE                0x200 /* Purple Nanotech Crate */
 #define MOBY_CLASS_DECOY_GLOVE                          0x232 /* Decoy Glove */
 #define MOBY_CLASS_HELIPACK                             0x25F /* Helipack */
+#define MOBY_CLASS_PROXIMITY_EFFECT                     0x27D /* runs proximity_effect_update */
+#define MOBY_CLASS_COLLECTABLE_PICKUP_NOTAK             0x2EE /* runs collectable_pickup_update */
 #define MOBY_CLASS_SWINGSHOT_NODE                       0x2F6 /* Swingshot Node */
+#define MOBY_CLASS_LINK_WATCHER                         0x31A /* runs link_watcher_update */
 #define MOBY_CLASS_SWINGSHOT_NODE_2                     0x323 /* Swingshot Node */
 #define MOBY_CLASS_SPAWN_POINT                          0x325 /* Spawn Point */
 #define MOBY_CLASS_TAXI                                 0x330 /* Taxi */
+#define MOBY_CLASS_FALLING_DEBRIS                       0x43E /* runs entity_age_and_blend */
 #define MOBY_CLASS_PLATINUM_BOLT                        0x46E /* Platinum Bolt */
 #define MOBY_CLASS_TELEPORTER                           0x46F /* Teleporter */
 #define MOBY_CLASS_MEGACORP_VENDOR_LOGO                 0x477 /* Megacorp Vendor Logo */
@@ -49,10 +53,15 @@
 #define MOBY_CLASS_LANCER                               0x5D2 /* Lancer */
 #define MOBY_CLASS_HOVERBOMB_PROJECTILE                 0x5D8 /* Hoverbomb Projectile */
 #define MOBY_CLASS_SEEKER_PROJECTILE                    0x5D9 /* Seeker Projectile */
+#define MOBY_CLASS_HOMING_SHOT_6                        0x5DA /* runs homing_shot_update_l00 */
+#define MOBY_CLASS_STATE_MACHINE_ENEMY                  0x7E5 /* runs enemy_update_state_machine */
 #define MOBY_CLASS_FIREBOOT_WEAPON                      0x820 /* Fireboot Weapon */
 #define MOBY_CLASS_DYNAMO                               0x825 /* Dynamo */
+#define MOBY_CLASS_HOVER_VEHICLE                        0x853 /* runs UpdateHoverVehicleMoby */
+#define MOBY_CLASS_RIDEABLE                             0x85C /* runs RideableMobyUpdate */
 #define MOBY_CLASS_ELECTROLYZER                         0x870 /* Electrolyzer */
 #define MOBY_CLASS_CHOPPER                              0x879 /* Chopper */
+#define MOBY_CLASS_HIT_REACTION_BURST                   0x8B8 /* runs hit_reaction_burst_update */
 #define MOBY_CLASS_LEVITATOR_PAD                        0x8E2 /* Levitator Pad */
 #define MOBY_CLASS_ENEMY_HOVERBIKE_RACER                0x8EF /* Enemy Hoverbike Racer */
 #define MOBY_CLASS_WATERFALL                            0x8F6 /* Waterfall */
@@ -64,14 +73,17 @@
 #define MOBY_CLASS_WATER                                0x908 /* Water */
 #define MOBY_CLASS_SEESAW_BEAM                          0x90D /* Seesaw Beam */
 #define MOBY_CLASS_BRIDGEBOT                            0x940 /* Bridgebot */
+#define MOBY_CLASS_SPACE_PICKUP_HEAL                    0x946 /* runs space_pickup_home_and_heal */
 #define MOBY_CLASS_EXPLOSIVE_CRATE_2                    0x94C /* Explosive Crate */
 #define MOBY_CLASS_HYPNOMATIC                           0x950 /* Hypnomatic */
+#define MOBY_CLASS_SPACE_ENEMY                          0x957 /* runs space_enemy_move_and_fire */
 #define MOBY_CLASS_GADGEBOT                             0x964 /* Gadgebot */
 #define MOBY_CLASS_DESERT_CRYSTAL_SHELL                 0x96A /* Desert Crystal Shell */
 #define MOBY_CLASS_CRYSTAL_SHELL_SHARD                  0x96D /* Crystal Shell Shard */
 #define MOBY_CLASS_CRYSTAL_SHELL_SHARD_2                0x96E /* Crystal Shell Shard */
 #define MOBY_CLASS_CRYSTAL_SHELL_SHARD_3                0x96F /* Crystal Shell Shard */
 #define MOBY_CLASS_FAN                                  0x979 /* Fan */
+#define MOBY_CLASS_SPACE_ENEMY_GUNNER                   0x97C /* runs space_enemy_aim_and_fire */
 #define MOBY_CLASS_ELEVATOR_FACTORY                     0x982 /* Elevator Factory */
 #define MOBY_CLASS_ELEVATOR_RES                         0x983 /* Elevator - Res */
 #define MOBY_CLASS_TUBE_START                           0x985 /* Tube Start */
@@ -87,12 +99,18 @@
 #define MOBY_CLASS_TRASH_CAN                            0x9B1 /* Trash Can */
 #define MOBY_CLASS_SCENERY_SHIP                         0x9B7 /* Scenery Ship */
 #define MOBY_CLASS_SPITTING_DUNE_CRAWLER                0x9C6 /* Spitting Dune Crawler */
+#define MOBY_CLASS_MEGACORP_GLADIATOR                   0x9CA /* Megacorp Gladiator, runs armed_enemy_update_combat */
 #define MOBY_CLASS_CHAINBLADE                           0x9F8 /* Chainblade */
+#define MOBY_CLASS_TABLE_POSITIONED                     0xA24 /* runs table_positioned_update */
+#define MOBY_CLASS_DEBRIS_PIECE                         0xA27 /* runs debris_piece_update_l01 */
+#define MOBY_CLASS_DEBRIS_PIECE_2                       0xA28 /* runs debris_piece_update_l01 */
 #define MOBY_CLASS_B2_BRAWLER_LEGS                      0xA44 /* B2 Brawler Legs */
 #define MOBY_CLASS_MUTANT_FIREFLY                       0xA49 /* Mutant Firefly */
 #define MOBY_CLASS_B2_BRAWLER_HEAD                      0xA4B /* B2 Brawler Head */
 #define MOBY_CLASS_MEGACORP_CHICKENBOT                  0xA4E /* Megacorp Chickenbot */
 #define MOBY_CLASS_SWAMP_MONSTER_II                     0xA54 /* Swamp Monster II */
+#define MOBY_CLASS_TABLE_POSITIONED_B                   0xA55 /* runs table_positioned_b_update */
+#define MOBY_CLASS_LAUNCH_SPAWNER                       0xA58 /* runs LaunchSpawnerMobyUpdate */
 #define MOBY_CLASS_MINI_NUKE                            0xA5A /* Mini-Nuke */
 #define MOBY_CLASS_HOVERBOMB_GUN                        0xA5B /* Hoverbomb Gun */
 #define MOBY_CLASS_SHIELD_CHARGER                       0xA5C /* Shield Charger */
@@ -103,23 +121,37 @@
 #define MOBY_CLASS_SWAMP_MONSTER_I_ARM                  0xA8D /* Swamp Monster I Arm */
 #define MOBY_CLASS_SWAMP_MONSTER_I_EYE                  0xA8E /* Swamp Monster I Eye */
 #define MOBY_CLASS_SLOT_MACHINE                         0xA9C /* Slot Machine */
+#define MOBY_CLASS_LAUNCHED_PROJECTILE                  0xA9E /* runs launched_projectile_update */
+#define MOBY_CLASS_EFFECT_SPAWNER                       0xAA4 /* runs effect_spawner_update_l02 */
 #define MOBY_CLASS_ELEVATOR                             0xAAA /* Elevator */
+#define MOBY_CLASS_ACTOR_PREPARED                       0xAAF /* runs actor_prepare_first_frame */
 #define MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX              0xAB8 /* Hoverbike Race Item Box */
+#define MOBY_CLASS_AMMO_PICKUP                          0xAE0 /* runs AmmoPickupUpdate */
 #define MOBY_CLASS_BLITZ_CANNON                         0xAF1 /* Blitz Cannon */
 #define MOBY_CLASS_MULTI_STAR                           0xAF6 /* Multi-Star */
 #define MOBY_CLASS_KILONOID                             0xB02 /* Kilonoid */
+#define MOBY_CLASS_MSR_CHAINSAW_MODEL                   0xB22 /* MSR I - Chainsaw Model, runs combat_actor_update */
 #define MOBY_CLASS_INFILTRATOR_BALL                     0xB28 /* Infiltrator Ball */
 #define MOBY_CLASS_INFILTRATOR_LOCK                     0xB29 /* Infiltrator Lock */
 #define MOBY_CLASS_MUTANT_MUCKDWELLER                   0xB2B /* Mutant Muckdweller */
 #define MOBY_CLASS_ENEMY_HOVERBIKE                      0xB2D /* Enemy Hoverbike */
+#define MOBY_CLASS_COLLIDING_TRAIL_PROJECTILE           0xB2E /* runs UpdateCollidingTrailProjectile */
 #define MOBY_CLASS_ARACHNOID                            0xB3A /* Arachnoid */
+#define MOBY_CLASS_DEBRIS_PIECE_3                       0xB3D /* runs debris_piece_update_l04 */
+#define MOBY_CLASS_DEBRIS_PIECE_4                       0xB3E /* runs debris_piece_update_l04 */
+#define MOBY_CLASS_DEBRIS_PIECE_5                       0xB3F /* runs debris_piece_update_l04 */
+#define MOBY_CLASS_DEBRIS_PIECE_6                       0xB40 /* runs debris_piece_update_l04 */
+#define MOBY_CLASS_BOLT_CRANK_2                         0xB57 /* runs UpdateBoltCrank */
 #define MOBY_CLASS_SPIDER_BOT                           0xB58 /* Spider Bot */
+#define MOBY_CLASS_YAW_SPINNER                          0xB5B /* runs moby_spin_yaw */
 #define MOBY_CLASS_PROTOPET                             0xB69 /* Protopet */
+#define MOBY_CLASS_PULSING_PLATFORM_TRIGGER             0xB6B /* runs pulsing_platform_trigger_update */
 #define MOBY_CLASS_DESER_RIDER_JOBA                     0xB7C /* Deser Rider (Joba) */
 #define MOBY_CLASS_GRULCH                               0xB88 /* Grulch */
 #define MOBY_CLASS_SPACE_TOURIST                        0xBB8 /* Space Tourist */
 #define MOBY_CLASS_MEGACORP_ROBOT_GUARD                 0xBBF /* Megacorp Robot Guard */
 #define MOBY_CLASS_TWO_HEADED_SMOLGIAN_SNAPPER          0xBCB /* Two-headed Smolgian snapper */
+#define MOBY_CLASS_ELEVATOR_2                           0xBF5 /* runs elevator_update_l02 */
 #define MOBY_CLASS_VAPORIZER                            0xC04 /* Vaporizer */
 #define MOBY_CLASS_HEAVY_LANCER                         0xC05 /* Heavy Lancer */
 #define MOBY_CLASS_MINI_NUKE_PROJECTILE                 0xC07 /* Mini Nuke Projectile */
@@ -131,21 +163,28 @@
 #define MOBY_CLASS_METEOR_GUN                           0xC59 /* Meteor Gun */
 #define MOBY_CLASS_MINITURRET_GLOVE                     0xC5A /* Miniturret Glove */
 #define MOBY_CLASS_TELEPORTER_2                         0xC60 /* Teleporter */
+#define MOBY_CLASS_BEAM_EMITTER                         0xC82 /* runs beam_emitter_update */
 #define MOBY_CLASS_SYNTHENOID                           0xCB2 /* Synthenoid */
 #define MOBY_CLASS_MEGACORP_HOVER_TANK                  0xCBC /* Megacorp Hover Tank */
 #define MOBY_CLASS_AMMO                                 0xCDB /* Ammo */
 #define MOBY_CLASS_GRAVITY_BOMB                         0xCE3 /* Gravity Bomb */
 #define MOBY_CLASS_HK_22                                0xCEE /* HK-22 */
+#define MOBY_CLASS_BOUNCING_EXPLOSIVE                   0xCF3 /* runs UpdateBouncingExplosive */
 #define MOBY_CLASS_JOBA_TRIBESMAN                       0xCF5 /* Joba Tribesman */
+#define MOBY_CLASS_VAPORIZER_BOLT                       0xCF7 /* runs vaporizer_bolt_update */
 #define MOBY_CLASS_JOBIAN_SAUR_BEAST                    0xD07 /* Jobian Saur-Beast */
+#define MOBY_CLASS_BREAKABLE_PIECE                      0xD0D /* runs breakable_piece_update */
 #define MOBY_CLASS_MEGACORP_TROOPER_TORSO               0xD0E /* Megacorp Trooper Torso */
 #define MOBY_CLASS_MEGACORP_TROOPER_LEGS                0xD0F /* Megacorp Trooper Legs */
+#define MOBY_CLASS_BURST_DEBRIS                         0xD3B /* runs burst_debris_update */
 #define MOBY_CLASS_UNKNOWN_THIEFS_WEAPON                0xD45 /* Unknown Thief's Weapon */
+#define MOBY_CLASS_MOVING_PLATFORM                      0xD49 /* runs moving_platform_update */
 #define MOBY_CLASS_TRAIN_WITH_RAIL                      0xD5C /* Train with Rail */
 #define MOBY_CLASS_TRAIN                                0xD9B /* Train */
 #define MOBY_CLASS_SLIM_COGNITO_BUTTON                  0xDDC /* Slim Cognito Button */
 #define MOBY_CLASS_SLIM_COGNITO_SHIP                    0xE0D /* Slim Cognito Ship */
 #define MOBY_CLASS_BOUNCER                              0xE14 /* Bouncer */
+#define MOBY_CLASS_JOBA_SHOT                            0xE20 /* runs joba_shot_update */
 #define MOBY_CLASS_TETRABOMB_GUN                        0xE2F /* Tetrabomb Gun */
 #define MOBY_CLASS_THE_MYSTIC                           0xE3E /* The Mystic */
 #define MOBY_CLASS_GLIDER_2                             0xE5B /* Glider */
@@ -154,17 +193,24 @@
 #define MOBY_CLASS_TANKBOT_GLOVE                        0xE7A /* Tankbot Glove */
 #define MOBY_CLASS_SHEEP                                0xE7D /* Sheep */
 #define MOBY_CLASS_GIANT_CLANK_PAD                      0xE80 /* Giant Clank Pad */
+#define MOBY_CLASS_SPARK_POD                            0xE93 /* runs spark_pod_update */
 #define MOBY_CLASS_SHADY_SALESMAN                       0xE95 /* Shady Salesman */
 #define MOBY_CLASS_HEAVY_BOUNCER                        0xE9E /* Heavy Bouncer */
 #define MOBY_CLASS_BLACK_SHEEPINATOR                    0xEAD /* Black Sheepinator */
 #define MOBY_CLASS_DARK_SHEEP                           0xEB0 /* Dark Sheep */
 #define MOBY_CLASS_ZODIAC                               0xEC8 /* Zodiac */
+#define MOBY_CLASS_HOMING_SHOT_7                        0xED7 /* runs homing_shot_update_3_l00 */
 #define MOBY_CLASS_CLANK_ZAPPER                         0xED8 /* Clank Zapper */
+#define MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET             0xEDB /* runs triggered_move_to_target_update */
 #define MOBY_CLASS_RECEIVER_BOT                         0xEE1 /* Receiver Bot */
 #define MOBY_CLASS_MINING_VEHICLE                       0xEEF /* Mining Vehicle */
 #define MOBY_CLASS_EXTERMIBOT_LEGS                      0xF0A /* Extermibot Legs */
 #define MOBY_CLASS_EXTERMIBOT_TORSO                     0xF0B /* Extermibot Torso */
+#define MOBY_CLASS_MUSEUM_VEHICLE                       0xF2F /* runs MuseumVehicleUpdate */
+#define MOBY_CLASS_ENDAKO_BREAKABLE                     0xF37 /* runs endako_breakable_update */
+#define MOBY_CLASS_DESTRUCTIBLE_OBJECT_EFFECTS          0xF3E /* runs UpdateDestructibleObjectEffects */
 #define MOBY_CLASS_ARCTIC_LEVIATHAN                     0xF57 /* Arctic Leviathan */
+#define MOBY_CLASS_FELTZIN_ENEMY_A                      0xF73 /* runs feltzin_enemy_a_update */
 #define MOBY_CLASS_MOTHERSHIP_BOSS_PART                 0xF7F /* Mothership Boss Part */
 #define MOBY_CLASS_SPACE_TOURIST_2                      0xF91 /* Space Tourist */
 #define MOBY_CLASS_TV_SCREENS                           0xFA0 /* TV Screens */
@@ -172,6 +218,7 @@
 #define MOBY_CLASS_THERM_WATER                          0xFB2 /* Therm Water */
 #define MOBY_CLASS_MUTANT_TEST_SQUIRREL                 0xFB4 /* Mutant Test-Squirrel */
 #define MOBY_CLASS_GADGETRON_HOUND_OF_CUDDLY_DEATH      0xFB6 /* Gadgetron Hound of Cuddly Death */
+#define MOBY_CLASS_THREE_CHILD_BREAK_CONTROLLER         0xFB8 /* runs three_child_break_controller_update */
 #define MOBY_CLASS_ELEVATOR_DAM                         0xFD8 /* Elevator Dam */
 #define MOBY_CLASS_SECRET_DOOR                          0xFD9 /* Secret Door */
 #define MOBY_CLASS_MEGACORP_SWEEPER_BOT                 0xFF3 /* Megacorp Sweeper Bot */
@@ -198,11 +245,23 @@
 #define MOBY_CLASS_SPACESHIP_ATTACHMENT_14              0x10E1 /* Spaceship Attachment */
 #define MOBY_CLASS_SPACESHIP_ATTACHMENT_15              0x10E3 /* Spaceship Attachment */
 #define MOBY_CLASS_SPACESHIP_ATTACHMENT_16              0x10E5 /* Spaceship Attachment */
+#define MOBY_CLASS_SPARK_ORB                            0x10EA /* runs spark_orb_update */
+#define MOBY_CLASS_TRIGGERED_MOVER                      0x10ED /* runs triggered_mover_update_l18 */
+#define MOBY_CLASS_SPACE_PICKUP_B                       0x10F9 /* runs space_pickup_home_and_reward_b */
 #define MOBY_CLASS_JOBA_BIRD                            0x1105 /* Joba Bird */
+#define MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET_2           0x1146 /* runs triggered_move_to_target_update */
+#define MOBY_CLASS_SPACE_PICKUP_A                       0x117C /* runs space_pickup_home_and_reward_a */
+#define MOBY_CLASS_SPACE_PICKUP_C                       0x117D /* runs space_pickup_home_and_reward_c */
+#define MOBY_CLASS_SPACE_PICKUP_D                       0x117F /* runs space_pickup_home_and_reward_d */
+#define MOBY_CLASS_SPARK_ORB_2                          0x118C /* runs spark_orb_update */
 #define MOBY_CLASS_TESLA_BARRIER                        0x1192 /* Tesla Barrier */
 #define MOBY_CLASS_NANOTECH_UPGRADE                     0x11C4 /* Nanotech Upgrade */
+#define MOBY_CLASS_BOSS_PART                            0x120F /* runs boss_part_update */
+#define MOBY_CLASS_HOVERING_OBJECT                      0x1259 /* runs hovering_object_update */
 #define MOBY_CLASS_ARENA_CROWD                          0x126E /* Arena Crowd */
 #define MOBY_CLASS_LAMP                                 0x12FA /* Lamp */
+#define MOBY_CLASS_TIMER_TRIGGER                        0x133A /* runs timer_trigger_update */
+#define MOBY_CLASS_RISE_FALL                            0x135F /* runs rise_fall_moby_update */
 #define MOBY_CLASS_MINITURRET                           0x1366 /* Miniturret */
 #define MOBY_CLASS_MEGATURRET                           0x1367 /* Megaturret */
 
@@ -507,6 +566,7 @@
 #define MOBY_CLASS_LIGHTNING_STRIP_REFRESH_CALL_CTOR    0x133E /* runs lightning_strip_refresh_call_ctor */
 #define MOBY_CLASS_LAMP_CONTROLLER_8                    0x1340 /* runs lamp_controller_update */
 #define MOBY_CLASS_LAMP_CONTROLLER_9                    0x134B /* runs lamp_controller_update */
+#define MOBY_CLASS_PARENTED_EXPLOSION                   0x139C /* runs parented_explosion_update */
 #define MOBY_CLASS_EXPLOSION_3                          0x139D /* runs explosion_update */
 #define MOBY_CLASS_SPARK_EFFECT                         0x139E /* runs spark_effect_update_l00 */
 #define MOBY_CLASS_EXPLOSION_RELEASE_HANDLE             0x139F /* runs explosion_release_handle */

@@ -378,4 +378,10 @@ typedef char MobyBlocksSizeCheck[(sizeof(ColorFade) == 0x10 && sizeof(TargetInfo
                                   && sizeof(AimTarget) == 0x20 && sizeof(WanderState) == 0x30 && sizeof(MobyRide) == 0x40
                                   && sizeof(MobyPush) == 0x50 && sizeof(MobySway) == 0xB0 && sizeof(Knockback) == 0x60 && sizeof(MobyBlocks) == 0x20) ? 1 : -1];
 
+/* What Moby.pvars of an enemy starts with, for code that handles any kind of enemy. */
+typedef struct EnemyVars {
+    /* 0x00 */ MobyBlocks blocks;
+    /* 0x20 */ TargetInfo info;
+} EnemyVars;
+
 #endif /* STRUCTS_MOBY_BLOCKS_H */

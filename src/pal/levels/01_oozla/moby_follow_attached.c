@@ -10,7 +10,7 @@
 
 #include "pvars/muckdweller.h"
 #include "structs/moby.h"
-extern MobyEntry *g_moby_pool_start_l01 __attribute__((sda));
+extern Moby *g_moby_pool_start_l01 __attribute__((sda));
 extern LevelPath *g_paths_l01[] NOT_SDA;
 
 /* Pulls an object toward the platform or rider object its state points at, easing it each frame (PAL copy). */
@@ -60,7 +60,7 @@ void moby_follow_attached_pal(void *moby_arg, void *fallback) {
             Moby *other = state->move.ground_moby;
             if (other && (other->oclass == MOBY_CLASS_WATER_SURFACE ||
                           other->oclass == MOBY_CLASS_OOZLA_TILTING_LIFT))
-                state->group_index = (MobyEntry *)other - g_moby_pool_start_l01;
+                state->group_index = (Moby *)other - g_moby_pool_start_l01;
         }
     }
 }

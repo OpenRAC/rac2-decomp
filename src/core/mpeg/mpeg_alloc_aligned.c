@@ -142,7 +142,7 @@ int mpeg_decode_or_skip_frame(void *mpeg, int frame_index, int frame_limit) {
     } else {
         skipped = 1;
         result = mpeg_prepare_frame_buffers(decoder, 0);
-        mpeg_send_event_one((int)wrapper);
+        mpeg_send_event_one(wrapper);
     }
     mpeg_finish_picture_decode(decoder, decoder->unk118, decoder->unk004);
     if (decoder->unk174 != 3 && skipped == 0) {

@@ -351,17 +351,17 @@ f32 g_effect_float_param DATA_SECTION(D_L16_001B15B8) = {
 #include "data_inc/D_L16_001B15B8.inc"
 };
 
-f32 g_effect_field_a DATA_SECTION(D_L16_001B15BC) = {
+f32 D_L16_001B15BC DATA_SECTION(D_L16_001B15BC) = {
 #include "data_inc/D_L16_001B15BC.inc"
 };
 
-f32 g_effect_field_b DATA_SECTION(D_L16_001B15C0) = {
+f32 D_L16_001B15C0 DATA_SECTION(D_L16_001B15C0) = {
 #include "data_inc/D_L16_001B15C0.inc"
 };
 
-f32 g_effect_angle_degrees DATA_SECTION(D_L16_001B15C4) = 0;
+f32 D_L16_001B15C4 DATA_SECTION(D_L16_001B15C4) = 0;
 
-Words128 g_effect_quad_pad DATA_SECTION(D_L16_001B15D0) = {
+Words128 D_L16_001B15D0 DATA_SECTION(D_L16_001B15D0) = {
 #include "data_inc/D_L16_001B15D0.inc"
 };
 

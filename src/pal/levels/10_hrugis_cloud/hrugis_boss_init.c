@@ -7,14 +7,14 @@
 #include "vector_math.h"
 #include "structs/flight_motion.h"
 
-extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
+extern void space_enemy_spawn_pal(u8 *arg0, s32 a1);
 
 /* Sets the Hrugis boss up: its state, health, size and timers (PAL copy of hrugis_boss_init). */
 void hrugis_boss_init_pal(Moby *moby) {
     HrugisCloudBossVars *vars = moby->pvars;
 
     moby_get_motion_data(moby)->max_health = 0x1E;
-    moby_init_spawned_sub_object_pal(moby, 1);
+    space_enemy_spawn_pal(moby, 1);
     vars->info.health = 30.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;

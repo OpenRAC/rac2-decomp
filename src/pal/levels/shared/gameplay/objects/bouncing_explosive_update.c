@@ -46,7 +46,7 @@ extern char *part_spawn_spinning_spark_pal(Vec4 *, float, float, float, int, con
 extern void SpawnExplosionEffects_pal(void *, float, void *, float, void *, int, int, int,
                          float, float, float, float, int, float, int, int, int, int, int);
 extern int coll_process_hit(Vec4 *, int, char *, HitInfo *, float);
-extern int weapon_start_health_drain_pal(char *, int, int);
+extern int weapon_start_health_drain_pal(char *, int, Moby *);
 
 void bouncing_explosive_update_pal(Moby *object)
 {
@@ -208,7 +208,7 @@ void bouncing_explosive_update_pal(Moby *object)
         snd_play_from_class_bank(5, 0, object, 0xb02);
         SpawnExplosionEffects_pal(object, 0.0f, (&state->velocity), 0.0f, (Vec4 *)object->position, 5, 2, 4,
                      6.0f, 2.0f, 9.0f, 1.0f, 0, 15.0f, 1, 1, -1, 0, 0x810001);
-        part_init_effect_record((char *)&scratch.request, (int)object, 0x810000, damage);
+        part_init_effect_record((char *)&scratch.request, object, 0x810000, damage);
         scratch.request.kind = 2;
         scratch.request.strength = 1;
         scratch.request.source_class = (u16)object->oclass;
@@ -217,7 +217,7 @@ void bouncing_explosive_update_pal(Moby *object)
         int remaining = count;
         hit = g_nearby_mobys_l00;
         do {
-            weapon_start_health_drain_pal(*hit, 61, (int)object->parent);
+            weapon_start_health_drain_pal(*hit, 61, object->parent);
             ++hit;
             --remaining;
         } while (remaining != 0);

@@ -28,7 +28,7 @@ void moby_update_timers_attachment(char *moby)
     Moby *moby_ptr = moby;
     YetiVars *vars_addr = moby_ptr->pvars;
 
-    fast_dec_word_timer((int)&vars_addr->hit_delay);
+    fast_dec_word_timer(&vars_addr->hit_delay);
     fast_dec_word_timer((int)vars_addr + 0x234);
     if (moby_ptr->state_time < 0xFFFF) {
         moby_ptr->state_time += 1;

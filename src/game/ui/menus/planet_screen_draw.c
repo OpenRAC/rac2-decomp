@@ -340,7 +340,7 @@ u8 *tab_screen_construct(UiTabScreen *self) {
 
 /* stores three consecutive words; byte-identical across all 27 levels. */
 /* Stores the three entry tables used by the tabs of the menu. */
-void tab_screen_set_tables(UiTabScreen *self, s32 first, s32 second, s32 third) { *(s32 *)self->tab_rows = first; *(s32 *)&self->tab_rows[1] = second; *(s32 *)&self->tab_rows[2] = third; }
+void tab_screen_set_tables(UiTabScreen *self, void *first, void *second, void *third) { *(s32 *)self->tab_rows = first; *(s32 *)&self->tab_rows[1] = second; *(s32 *)&self->tab_rows[2] = third; }
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Turns the menu on or off by storing a flag. */

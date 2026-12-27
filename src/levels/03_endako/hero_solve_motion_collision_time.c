@@ -204,7 +204,7 @@ s32 level_count_active_entries(void)
     return count;
 }
 
-extern MoveController *moby_get_vars_word_18(char *a0);
+extern MoveController *moby_get_move_controller(char *a0);
 /* The callee's parameters are listed in the order the retail code sets the
    registers up in: int, int, float, int, float, float. */
 extern int moby_move_to_target_temp_limits(char *a0, char *a1, float f12, char *a2, float f13, float f14);
@@ -213,7 +213,7 @@ extern int moby_move_to_target_temp_limits(char *a0, char *a1, float f12, char *
 /* Works out which way an enemy should turn toward its target, adding a sideways sway that flips direction every so often. */
 int enemy_aim_toward_target(Moby *self, float *target, char *third, float amount, float f13, float f14)
 {
-    MoveController *data = moby_get_vars_word_18(self);
+    MoveController *data = moby_get_move_controller(self);
     float angle;
 
     if (data == 0)
@@ -268,7 +268,7 @@ void flying_object_update_splash(Moby *obj) {
     frame.packet.kind = 2;
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.strength = 1;
-    if (CollLine(&frame.old, position, 0x10, obj, (int)&frame.packet)) {
+    if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         if (!GetCollHitMaterial() && ctx->unk_08 < 0.0f) {
             char *effect;
             Vec4 *spread;

@@ -51,7 +51,7 @@ extern void exit_run_atexit(int) __attribute__((noreturn));
  /* exit */
 extern void debug_print_stub(void *, ...);
 
-extern int dbc_set_dma_buffer(int);
+extern int dbc_set_dma_buffer(void *);
 
 /* rac1-decomp src/core/001236F0.c: func_00123F30 */
 /* sceMcSync(mode, &cmd, &result): polls the pending memory card command
@@ -261,6 +261,6 @@ int sceDbcInit(void) {
         dbc_port_link_states[i] = 0;
     }
     debug_print_stub(str_dbc_sif_dma_addr_fmt, dbc_work_area);
-    dbc_set_dma_buffer((int)dbc_work_area);
+    dbc_set_dma_buffer(dbc_work_area);
     return 1;
 }

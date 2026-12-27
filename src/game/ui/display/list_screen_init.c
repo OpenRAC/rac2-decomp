@@ -123,7 +123,7 @@ void circle_menu_init_entries(UiCircleMenu *obj, int *iconIds, char *table)
 
     for (i = 3; i >= 0; i--) {
         if (*iconIds != 0) {
-            sprite_init(icon, g_circle_menu_icon_data, (int)obj->pool);
+            sprite_init(icon, g_circle_menu_icon_data, obj->pool);
             *(int *)widget_get_colors(icon) = *iconColor;
             sprite_set_image(icon, g_ui[0]->images, *iconIds);
         } else {

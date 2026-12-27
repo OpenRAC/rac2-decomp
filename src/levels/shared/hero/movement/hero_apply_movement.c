@@ -12,7 +12,7 @@ void hero_apply_movement(void)
     float oldPosition[4],horizontal[4],vertical[4];
     float limit,saved;
     qcopy(oldPosition,g_hero.motion.pos);
-    UpdateHeroAttachment((int)g_hero.ledge_moby,g_hero.motion.platform_delta,g_hero.motion.rot);
+    UpdateHeroAttachment(g_hero.ledge_moby,g_hero.motion.platform_delta,g_hero.motion.rot);
     if (g_hero.state.current==HERO_STATE_WRENCH_SLAM || g_hero.state.current==HERO_STATE_GIANT_CLANK_JUMP || g_hero.state.current==HERO_STATE_GIANT_CLANK_FALL || g_hero.state.current==HERO_STATE_BOUNCE_JUMP) {
         if (g_hero.collision_off_frames==0 && cam_get_view_space_vector_length(g_hero.motion.velocity)>g_hero.capsule_radius-0.02f)
             cam_set_view_space_vector_length(g_hero.motion.velocity,g_hero.motion.velocity,g_hero.capsule_radius-0.02f);

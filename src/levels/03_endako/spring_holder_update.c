@@ -22,14 +22,16 @@ extern CollisionHit g_collision_hit_l03;
 extern void moby_start_fall_state(char *, char *);
 extern void laser_bot_set_state_copy_vector(char *, char *);
 extern void held_platform_move_by_input(char *);
-extern void object_store_mode_release(char *, s32);
+extern void object_store_mode_release(char *, Moby *);
 extern void robot_set_speed_state(char *, char *);
 
 /* Updates the held object, vertical spring motion and three track scales. */
 /* Per-frame update of moby class 2378: a platform that holds an object, bobs up and down on a spring and lowers it onto the ground or another moby. */
 void spring_holder_update(Moby *moby)
 {
-    char buf[0x30] __attribute__((aligned(16)));
+    Vec4 hook __attribute__((aligned(16)));
+    Vec4 rest __attribute__((aligned(16)));
+    f32 speed;
     SpringHolderVars *vars = moby->pvars;
 
     s32 i, landed;
@@ -48,11 +50,11 @@ void spring_holder_update(Moby *moby)
         vars->slot = -1;
         vec_clear_128((char *)vars + 0xE0);
         vars->base_z = moby->position[2];
-        qcopy(buf, moby->position);
-        *(f32 *)(buf + 8) += 20.0f;
-        qcopy(buf + 0x10, moby->position);
-        *(f32 *)(buf + 0x18) += 1.0f;
-        if (!CollLine(buf + 0x10, buf, 0, moby, 0)) {
+        qcopy(&hook, moby->position);
+        hook.f[2] += 20.0f;
+        qcopy(&rest, moby->position);
+        rest.f[2] += 1.0f;
+        if (!CollLine(&rest, &hook, 0, moby, 0)) {
             DeleteMoby(moby);
             return;
         }
@@ -68,8 +70,8 @@ void spring_holder_update(Moby *moby)
             if (g_pad_state.pressed & (PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) {
                 if (vars->contact) {
                     switch (vars->contact->oclass) {
-                    case 0xB85 /* moby class 2949 */:
-                    case 0xCFC /* moby class 3324 */:
+                    case MOBY_CLASS_EXPLOSIVE_CRATE_3:
+                    case MOBY_CLASS_EXPLOSIVE_CRATE_4:
                         moby_start_fall_state(vars->contact, (char *)vars + 0xE0);
                         break;
                     case MOBY_CLASS_MEGACORP_LASER_BOT:
@@ -77,7 +79,7 @@ void spring_holder_update(Moby *moby)
                         break;
                     }
                     vars->contact->collision =
-                        *(s32 *)(*(char **)(((void *)vars->contact) + 0x24) + 0x10);
+                        vars->contact->pclass->collision;
                     vars->timer = 30;
                     vars->contact = 0;
                     vars->velocity = 0;
@@ -109,28 +111,28 @@ void spring_holder_update(Moby *moby)
             vars->has_sound = 1;
         }
         held_platform_move_by_input(moby);
-        moby_transform_joint_to_world(moby, 2, buf);
-        if (coll_test_point(buf, 0, moby, 1.0f) || vars->length < g_spring_holder_min_height) {
+        moby_transform_joint_to_world(moby, 2, &hook);
+        if (coll_test_point(&hook, 0, moby, 1.0f) || vars->length < g_spring_holder_min_height) {
             contact = g_collision_hit_l03.moby;
             landed = 1;
             if (contact) {
                 switch (contact->oclass) {
                 case MOBY_CLASS_EXPLOSIVE_CRATE_3:
                     height = contact->position[2] + 2.7f;
-                    if (height < *(f32 *)(buf + 8)) {
+                    if (height < hook.f[2]) {
                         landed = 0;
                     } else {
-                        vars->length += height - *(f32 *)(buf + 8);
+                        vars->length += height - hook.f[2];
                         vars->contact = contact;
                     }
                     break;
                 case MOBY_CLASS_EXPLOSIVE_CRATE_4: {
                     f32 height = contact->position[2] + 2.7f;
 
-                    if (height < *(f32 *)(buf + 8)) {
+                    if (height < hook.f[2]) {
                         landed = 0;
                     } else {
-                        vars->length += height - *(f32 *)(buf + 8);
+                        vars->length += height - hook.f[2];
                         if (contact->state < 2) {
                             vars->contact = contact;
                         }
@@ -139,10 +141,10 @@ void spring_holder_update(Moby *moby)
                 }
                 case MOBY_CLASS_MEGACORP_LASER_BOT:
                     height = contact->position[2] + 2.0f;
-                    if (height < *(f32 *)(buf + 8)) {
+                    if (height < hook.f[2]) {
                         landed = 0;
                     } else {
-                        vars->length += height - *(f32 *)(buf + 8);
+                        vars->length += height - hook.f[2];
                         moby_set_flag_bit(contact, 1);
                         vars->contact = contact;
                     }
@@ -165,44 +167,44 @@ void spring_holder_update(Moby *moby)
         f32 height, y;
         Moby *held = vars->contact;
 
-        qcopy(buf, held->position);
+        qcopy(&hook, held->position);
         switch (held->oclass) {
-        case 0xB85 /* moby class 2949 */:
-            *(f32 *)(buf + 8) += 2.2f;
+        case MOBY_CLASS_EXPLOSIVE_CRATE_3:
+            hook.f[2] += 2.2f;
             break;
-        case 0xCFC /* moby class 3324 */:
+        case MOBY_CLASS_EXPLOSIVE_CRATE_4:
             height = 2.2f;
-            y = *(f32 *)(buf + 8);
+            y = hook.f[2];
             goto add_height;
         case MOBY_CLASS_MEGACORP_LASER_BOT:
         default:
-            y = *(f32 *)(buf + 8);
+            y = hook.f[2];
             height = 2.0f;
         add_height:
-            *(f32 *)(buf + 8) = y + height;
+            hook.f[2] = y + height;
             break;
         }
-        moby_transform_joint_to_world(moby, 2, buf + 0x10);
-        *(f32 *)(buf + 0x20) = FastVecLength((char *)vars + 0xE0);
-        distance = vec_distance_xy(buf + 0x10, buf);
-        math_approach_target_with_braking(&vars->stretch_speed, *(f32 *)(buf + 8) - *(f32 *)(buf + 0x18),
+        moby_transform_joint_to_world(moby, 2, &rest);
+        speed = FastVecLength((char *)vars + 0xE0);
+        distance = vec_distance_xy(&rest, &hook);
+        math_approach_target_with_braking(&vars->stretch_speed, hook.f[2] - rest.f[2],
             PER_SEC_SQ(20), PER_SEC_SQ(20), PER_SEC(10));
         vars->length += vars->stretch_speed;
-        math_approach_target_with_braking((f32 *)(buf + 0x20), distance, PER_SEC_SQ(20), PER_SEC_SQ(20), PER_SEC(10));
-        FastVecSub((char *)vars + 0xE0, buf, buf + 0x10);
+        math_approach_target_with_braking(&speed, distance, PER_SEC_SQ(20), PER_SEC_SQ(20), PER_SEC(10));
+        FastVecSub((char *)vars + 0xE0, &hook, &rest);
         vars->velocity = 0;
-        vec_clamp_length((char *)vars + 0xE0, *(f32 *)(buf + 0x20));
+        vec_clamp_length((char *)vars + 0xE0, speed);
         FastVecAdd(moby->position, moby->position, (char *)vars + 0xE0);
         path_push_point_away(vars->wall_path, moby->position, moby->position, 1.25f);
-        if (fast_vec_dist(buf + 0x10, buf) < 0.01f) {
+        if (fast_vec_dist(&rest, &hook) < 0.01f) {
             moby_set_state(moby, 2, -1);
             vars->velocity = 0;
             vars->stretch_speed = 0;
             switch (vars->contact->oclass) {
-            case 0xB85 /* moby class 2949 */:
-            case 0xCFC /* moby class 3324 */:
+            case MOBY_CLASS_EXPLOSIVE_CRATE_3:
+            case MOBY_CLASS_EXPLOSIVE_CRATE_4:
                 PlayMobySound(2, 0, moby);
-                object_store_mode_release(vars->contact, (s32)moby);
+                object_store_mode_release(vars->contact, moby);
                 break;
             case MOBY_CLASS_MEGACORP_LASER_BOT:
                 PlayMobySound(2, 0, moby);
@@ -214,7 +216,7 @@ void spring_holder_update(Moby *moby)
     }
     }
     if (vars->contact) {
-        vars->contact->collision = *(s32 *)(*(char **)(((void *)vars->contact) + 0x24) + 0x10);
+        vars->contact->collision = vars->contact->pclass->collision;
     }
     {
         s32 j;

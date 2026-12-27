@@ -106,7 +106,7 @@ void UpdateHeroHeldObject(void) {
         FastVecScale(point, obj->bsphere, scale);
         vec_scale_to_length(a, obj->rot_rows[1], height * -1.2f);
         FastVecAdd(a, a, point);
-        if (CollLine((char *)g_camera_l00.pos, a, 0, (int)g_hero.moby, 0)) {
+        if (CollLine((char *)g_camera_l00.pos, a, 0, g_hero.moby, 0)) {
             target = (g_hero.held_offset - height) + fast_vec_dist(g_coll_hit_position_l00, point);
             g_hero.held_offset_goal = target;
             if (target > 0.0f)

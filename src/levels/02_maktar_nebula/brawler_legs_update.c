@@ -501,7 +501,7 @@ void brawler_legs_update(Actor *self)
             vec_scale_to_length(direction, direction, math_random_float_range(PER_SEC(5), PER_SEC(7)));
             direction[2] += PER_SEC(4);
             if (self->state->launcher) {
-                part_spawn_flying_fragment(self->state->launcher, 0xA4C /* moby class 2636 */, self->state->launcher->position, self->state->launcher->rot, 300, 0, direction,
+                part_spawn_flying_fragment(self->state->launcher, MOBY_CLASS_ROTATING_BOUNCING_EFFECT, self->state->launcher->position, self->state->launcher->rot, 300, 0, direction,
                         (float *)&g_zero_vector_l02, &g_zero_vector_l02, PER_SEC_SQ(5));
                 part_spawn_green_glitter(self, &g_zero_vector_l02);
                 DeleteMoby(self->state->launcher);

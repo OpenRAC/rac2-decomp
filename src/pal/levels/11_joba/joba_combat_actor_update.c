@@ -58,7 +58,7 @@ extern void fighter_count_frame_check_contact(void *);
 extern int joba_turn_toward_group_entity_pal(void *);
 extern void joba_fighter_walk_dust_pal(void *, void *);
 extern float MobySpringTurn(void *, float, float, float, float *, float);
-extern void joba_damage_objects_in_radius(void *, int, float, float, float, float, float, float, float);
+extern void joba_damage_objects_in_radius(void *, f32 *, float, float, float, float, float, float, float);
 extern int coll_test_hit_at_bone(void *, float, float, int, int, float, int, int, int);
 
 /* Per-frame update of a Joba arena fighter: it walks to a spot, picks fights, turns toward and chases the player, and swings at them (PAL version). */
@@ -189,7 +189,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
             else joba_fighter_walk_dust_pal(fighter, target);
         }
         moby_transform_joint_to_world(fighter, 1, scratch);
-        joba_damage_objects_in_radius(fighter, (int)scratch, g_fighter_damage_radius, 0.0f, 100.0f, g_fighter_damage_param_a,
+        joba_damage_objects_in_radius(fighter, scratch, g_fighter_damage_radius, 0.0f, 100.0f, g_fighter_damage_param_a,
                           g_fighter_hit_param_a, g_fighter_hit_param_c, g_fighter_hit_param_e);
         if (distance < 2.7f && delta < 0.3490659f) moby_set_state(fighter, 11, -1);
         if (fighter->state_time > PAL_FRAMES(g_fighter_state_timeout)) moby_set_state(fighter, 6, -1);
@@ -229,7 +229,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
             MobySpringTurn(fighter, heading, 0.001f, 0.01f, &vars->turn_rate, 0.1f);
         }
         moby_transform_joint_to_world(fighter, 1, scratch);
-        joba_damage_objects_in_radius(fighter, (int)scratch, g_fighter_damage_radius, (float)vars->contact_damage, 100.0f, g_fighter_damage_param_b,
+        joba_damage_objects_in_radius(fighter, scratch, g_fighter_damage_radius, (float)vars->contact_damage, 100.0f, g_fighter_damage_param_b,
                           g_fighter_hit_param_b, g_fighter_hit_param_c, g_fighter_hit_param_e);
         if (g_hero.damage_source_moby == fighter) moby_set_state(fighter, 10, -1);
         if (0.38397247f < delta) moby_set_state(fighter, 8, -1);
@@ -245,7 +245,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
         FastVecAdd(scratch, fighter->position, scratch);
         moby_turn_toward_target_l01_pal(fighter, scratch);
         moby_transform_joint_to_world(fighter, 1, hit_pos);
-        joba_damage_objects_in_radius(fighter, (int)hit_pos, g_fighter_damage_radius, (float)vars->contact_damage, 100.0f, g_fighter_damage_param_b,
+        joba_damage_objects_in_radius(fighter, hit_pos, g_fighter_damage_radius, (float)vars->contact_damage, 100.0f, g_fighter_damage_param_b,
                           g_fighter_hit_param_b, g_fighter_hit_param_d, g_fighter_hit_param_f);
         if (fighter->anim_flags & 2) moby_set_state(fighter, 8, -1);
         break;
@@ -260,7 +260,7 @@ void joba_combat_actor_update_pal(Moby *fighter)
         moby_turn_toward_target_l01_pal(fighter, scratch);
         MobySpringTurn(fighter, heading, 0.001f, 0.01f, &vars->turn_rate, 0.1f);
         moby_transform_joint_to_world(fighter, 1, hit_pos);
-        joba_damage_objects_in_radius(fighter, (int)hit_pos, g_fighter_damage_radius, 0.0f, 100.0f, g_fighter_damage_param_a,
+        joba_damage_objects_in_radius(fighter, hit_pos, g_fighter_damage_radius, 0.0f, 100.0f, g_fighter_damage_param_a,
                           g_fighter_hit_param_a, g_fighter_hit_param_c, g_fighter_hit_param_e);
         if (fighter->anim_flags & 2) fighter_choose_action(fighter);
         break;

@@ -151,7 +151,7 @@ destroy:
     }
 
     if (obj->state) {
-        if (!obj->next_seq && FastDecTimer((int)&((BoltPurchaseVars *)data)->idle_delay))
+        if (!obj->next_seq && FastDecTimer(&((BoltPurchaseVars *)data)->idle_delay))
             ((BoltPurchaseVars *)data)->idle_delay = FloatToInt(math_random_float_range(1200.f, 2400.f));
         else if ((obj->anim_flags & 2) && obj->next_seq)
             anim_start_blended(obj, 0, 0, 10);
@@ -161,21 +161,21 @@ destroy:
     active = 0;
     if (!obj->next_seq) {
         active = 1;
-        if (vec_distance_xy((int)obj->position, g_hero.motion.pos) < 8.f
+        if (vec_distance_xy(obj->position, g_hero.motion.pos) < 8.f
             && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
                                                          g_hero.motion.body_center[1] - obj->position[1])) < DEG(90)) {
             if (FastVecLength(g_hero.motion.displacement) > .01f) ((BoltPurchaseVars *)data)->look_frames = 120;
-            else fast_dec_word_timer((int)&((BoltPurchaseVars *)data)->look_frames);
+            else fast_dec_word_timer(&((BoltPurchaseVars *)data)->look_frames);
         } else if (((BoltPurchaseVars *)data)->look_frames) {
             ((BoltPurchaseVars *)data)->look_frames = 0;
             qcopy((void *)((BoltPurchaseVars *)data)->unk_100, g_hero.motion.body_center);
         }
-        if (fast_dec_word_timer((int)&((BoltPurchaseVars *)data)->look_delay)) {
+        if (fast_dec_word_timer(&((BoltPurchaseVars *)data)->look_delay)) {
             ((BoltPurchaseVars *)data)->look_delay = FloatToInt(math_random_float_range(180.f, 300.f));
             ang = FastAddRotations(obj->rot[2], math_random_float_range(-90.f, 90.f) * DEG(1));
             pitch = math_random_float_range(0.f, 30.f) * DEG(1);
-            vec_build_spherical_offset((int)((BoltPurchaseVars *)data)->unk_100, 6.f, ang, pitch);
-            FastVecAdd((int)((BoltPurchaseVars *)data)->unk_100, (int)((BoltPurchaseVars *)data)->unk_100, (int)obj->position);
+            vec_build_spherical_offset(((BoltPurchaseVars *)data)->unk_100, 6.f, ang, pitch);
+            FastVecAdd(((BoltPurchaseVars *)data)->unk_100, ((BoltPurchaseVars *)data)->unk_100, obj->position);
         }
         if (((BoltPurchaseVars *)data)->look_frames) {
             qcopy(&target, g_hero.motion.body_center);
@@ -195,12 +195,12 @@ destroy:
         else if (yaw < -DEG(90)) yaw = -DEG(90);
         if (pitch > .52359885f) pitch = .52359885f;
         else if (pitch < -.52359885f) pitch = -.52359885f;
-        ((BoltPurchaseVars *)data)->pitch = pitch;
-        ((BoltPurchaseVars *)data)->head_yaw = yaw * .6f;
-        ((BoltPurchaseVars *)data)->neck_yaw = yaw * .4f;
+        ((BoltPurchaseVars *)data)->head_turn.goal[1] = pitch;
+        ((BoltPurchaseVars *)data)->head_turn.goal[2] = yaw * .6f;
+        ((BoltPurchaseVars *)data)->neck_turn.goal[2] = yaw * .4f;
     }
 
-    if (g_cheats) ((BoltPurchaseVars *)data)->talk_distance = 2.75f;
+    if (g_cheats) ((BoltPurchaseVars *)data)->head_turn.scale = 2.75f;
     update_joint(obj, data, 0, speed, .3f);
     update_joint(obj, data + 0x80, 1, speed, .3f);
 }

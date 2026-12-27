@@ -88,7 +88,7 @@ void gfx_reset_buffer_slot_table(void)
 
 /* shared native body of family 5a29d35dd7a7809a */
 /* Sends some 16-byte records to the buffer, and stores a new slot that reserves room for the records. Returns the slot number, or a negative error if there is no room. */
-int gfx_alloc_buffer_slot(int tag, int sendCount, int recordCount, int label)
+int gfx_alloc_buffer_slot(void *tag, int sendCount, int recordCount, void *label)
 {
     int request[4];
     int slot, index;

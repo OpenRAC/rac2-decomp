@@ -23,7 +23,7 @@ extern char *g_hud_timer_a_state_l16 MACRO_ADDR;
 extern char *g_sweeping_laser_target_b MACRO_ADDR;
 extern Vec4 g_zero_vector_l16 MACRO_ADDR;
 extern void DrawBeamQuads(void *);
-extern void make_hit_descriptor(char *,int,int,float,ParticleTemplate *);
+extern void make_hit_descriptor(char *,Moby *,int,float,ParticleTemplate *);
 extern void tracked_moby_set_state_pal(int,int);
 extern void global_object_start_pal(char *,int);
 
@@ -63,7 +63,7 @@ void sweeping_laser_update_pal(Moby *object)
         break;
     }
     gfx_add_draw_callback_first(DrawBeamQuads,object);
-    make_hit_descriptor((char *)&local.request,(int)object,1,4.0f,(ParticleTemplate *)&g_zero_vector_l16);
+    make_hit_descriptor((char *)&local.request,object,1,4.0f,(ParticleTemplate *)&g_zero_vector_l16);
     local.request.source_class=(u16)object->oclass;
     ((float *)&local.beam)[0]=FastCos(object->rot[2])*25.0f;
     ((float *)&local.beam)[1]=FastSin(object->rot[2])*25.0f;

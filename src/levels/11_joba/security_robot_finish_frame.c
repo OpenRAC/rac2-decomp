@@ -47,7 +47,7 @@ typedef struct JobaSmasherRobotVars {
 extern void *part_spawn_ground_effect(void *, unsigned int, float, float, int, unsigned int, int, char *, float, int);
 extern Vec4 g_zero_vector_l11 __attribute__((sda));
 
-extern void arena_add_waiting_fighter(s32 a0, int a1);
+extern void arena_add_waiting_fighter(Moby *a0, int a1);
 extern void security_robot_destroy_held_item(char *self, VecQuad *pos);
 extern void gfx_draw_two_layer_glow_sprite(char *a0, char *a1, float a2, int a3, int a4, int a5);
 extern void func_32E480(char *a0, char *a1, float f12, float f13, float f14,
@@ -322,7 +322,7 @@ void security_robot_deactivate(char *object_arg)
     object->collision = 0;
     state = object->pvars;
     if (state->alert_kind == 1)
-        arena_add_waiting_fighter((s32)object->parent, 0xD98);
+        arena_add_waiting_fighter(object->parent, 0xD98);
     state->alert_kind = 0;
     state->partner = 0;
     if (state->child != 0) {
@@ -355,7 +355,7 @@ void security_robot_kill(Moby *object, int skip_fade, int reset_now)
 
     state->info.health = 0;
     if (state->alert_kind == 1)
-        arena_add_waiting_fighter((s32)object->parent, 0xD98);
+        arena_add_waiting_fighter(object->parent, 0xD98);
     state->alert_kind = 0;
     state->partner = 0;
     if (state->child != 0) {
@@ -413,7 +413,7 @@ void smasher_robot_update_pairing(Moby *object) {
             weapon_select_aim_target(object, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->target_moby = state->aim.moby;
     } else {
-        if (arena_consume_waiting_fighter((int)object->parent, object->oclass) == MOBY_CLASS_RATCHET)
+        if (arena_consume_waiting_fighter(object->parent, object->oclass) == MOBY_CLASS_RATCHET)
             goto done;
         state->alert_kind = 1;
         state->hits_left =
@@ -477,7 +477,7 @@ void smasher_robot_init(Moby *object, int mode, int active) {
     }
 }
 
-extern void arena_add_waiting_fighter(int, int);
+extern void arena_add_waiting_fighter(Moby *, int);
 extern char *SpawnExplosion(char *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, int);
 
@@ -489,7 +489,7 @@ void smasher_robot_deactivate(Moby *object) {
     int i;
 
     if (state->alert_kind == 1)
-        arena_add_waiting_fighter((int)object->parent, 0xDCF /* moby class 3535 */);
+        arena_add_waiting_fighter(object->parent, MOBY_CLASS_SMASHER_ROBOT);
     state->alert_kind = 0;
     state->target_moby = 0;
     if (object->in_view != 0) {

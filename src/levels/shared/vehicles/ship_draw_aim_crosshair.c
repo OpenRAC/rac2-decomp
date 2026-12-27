@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hero_ship.h"
 #include "structs/camera.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -27,7 +28,7 @@ extern float g_ship_crosshair_scale SDATA(D_L05_001B1C98);
 /* Draws the ship's aiming mark as four small sprites facing the camera. */
 void ship_draw_aim_crosshair(Moby *object)
 {
-    unsigned char *state = object->pvars;
+    HeroShipVars *state = object->pvars;
     WorldQuad packet;
     float matrix[4][4];
     int i, j;
@@ -45,7 +46,7 @@ void ship_draw_aim_crosshair(Moby *object)
     packet.alpha = blend;
     packet.colors[0] = packet.colors[1] = packet.colors[2] = packet.colors[3] = g_ship_crosshair_color;
     packet.clamp = GS_CLAMP_REPEAT;
-    qcopy(matrix[3], state + 0x20);
+    qcopy(matrix[3], state->aim_point);
     FastVecSub(matrix[0], g_camera_l05.pos, matrix[3]);
     vec_scale_to_length(matrix[0], matrix[0], 1.0f);
     FastVecCross(matrix[1], matrix[0], g_camera_l05.matrix[2]);

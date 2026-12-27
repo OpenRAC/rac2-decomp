@@ -7,7 +7,7 @@ extern void mpeg_wait_ipu_idle(void *);
 
 
 /* mpeg_read_ipu_vlc_code returns a short: its epilogue sign-extends $v0. */
-extern short mpeg_read_ipu_vlc_code(int, int);
+extern short mpeg_read_ipu_vlc_code(void *, int);
 
 extern void mpeg_skip_bits(void *, int);
 
@@ -49,7 +49,7 @@ int mpeg_decode_macroblock_modes(void *decoder_ptr, int *mb_type_out, int *motio
     IPU_CTRL = (IPU_CTRL & 0xF8FFFFFF) | (decoder->picture_coding_type << 24);
     dct_type_ptr = dct_type_out;
     field_select = field_select_out;
-    mb_type_bits = mpeg_read_ipu_vlc_code((int)decoder, 1);
+    mb_type_bits = mpeg_read_ipu_vlc_code(decoder, 1);
     *mb_type_out = mb_type_bits;
     if (mb_type_bits == 0) {
         mpeg_report_error(decoder, invalid_macroblock_type_error_message);

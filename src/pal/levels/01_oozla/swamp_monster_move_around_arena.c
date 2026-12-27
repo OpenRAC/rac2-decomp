@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "game/math.h"
 #include "game/moby.h"
@@ -10,7 +11,7 @@
 #include "pvars/swamp_monster.h"
 extern int moby_turn_toward_target_l01_pal(void *, void *);
 extern int moby_step_at_own_position_factor_pal(void *, float);
-extern SwampPatrolPositions *g_cuboids_l01[] __attribute__((sda));
+extern Cuboid *g_cuboids_l01[] __attribute__((sda));
 extern float g_swamp_monster_arena_turn_angle __attribute__((sda));
 
 /* Moves the Swamp Monster II around the arena centre towards its target, and returns its distance to the target (PAL version). */

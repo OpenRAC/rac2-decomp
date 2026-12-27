@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "globals/player_stats.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
@@ -15,7 +16,6 @@
 extern CheckpointState g_level_checkpoint_l12;
 
 typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
-typedef struct { V rows[8]; } Transform;
 
 /* The moby's variables (at +0x68). */
 typedef struct {
@@ -43,8 +43,8 @@ typedef struct {
     V rotation;             /* 0xF0 */
 } Moby7CA8;
 
-extern Transform *g_cuboids_l12[] __attribute__((sda));
-extern Transform *g_path_waypoint_table_gp SDATA(D_L12_001B2F8C) __attribute__((sda));
+extern Cuboid *g_cuboids_l12[] __attribute__((sda));
+extern Cuboid *g_path_waypoint_table_gp SDATA(D_L12_001B2F8C) __attribute__((sda));
 extern u8 *g_hud_timer_a_state_l12[] __attribute__((sda));
 extern CollisionHit g_collision_hit_l12;
 extern u8 g_moby_nibble_table[];
@@ -100,12 +100,12 @@ active:
         matrix_mul_vec3(&direction, &direction, &g_cuboids_l12[0][vars->transform]);
         length = FastVecLength(&direction);
         {
-            V *transform = &g_cuboids_l12[0][vars->transform].rows[7];
+            V *transform = g_cuboids_l12[0][vars->transform].rotation;
             vars->depth = 1;
             euler_rotation_basis(rotation, transform);
         }
         matrix_from_basis_rows(matrix, rotation);
-        matrix_mul_vec3(&hit, &g_barrier_hit_local_point, &g_cuboids_l12[0][vars->base].rows[4]);
+        matrix_mul_vec3(&hit, &g_barrier_hit_local_point, g_cuboids_l12[0][vars->base].inverse);
         ray_start.q = 0;
         ray_end.q = 0;
         ray_start.f.x = 1;
@@ -114,15 +114,15 @@ active:
         ray_end.f.w = 1;
         FastVecAdd(&ray_start, &ray_start, &hit);
         matrix_mul_vec3(&ray_start, &ray_start, &g_cuboids_l12[0][vars->base]);
-        FastVecSub(&ray_end, &g_cuboids_l12[0][vars->base].rows[3], &ray_start);
-        FastVecAdd(&ray_start, &g_cuboids_l12[0][vars->base].rows[3], &ray_start);
+        FastVecSub(&ray_end, g_cuboids_l12[0][vars->base].position, &ray_start);
+        FastVecAdd(&ray_start, g_cuboids_l12[0][vars->base].position, &ray_start);
         ray_start.f.z += 2.5f;
         ray_end.f.z += 2.5f;
         vars->hit = 0;
         push_dir.q = 0;
         if (CollLine(&ray_start, &ray_end, 0x12, 0, 0)) {
             Vec4 *collision = &g_collision_hit_l12.point;
-            V *transform = &g_cuboids_l12[0][vars->transform].rows[3];
+            V *transform = g_cuboids_l12[0][vars->transform].position;
             vars->hit = 1;
             FastVecSub(&offset, collision, transform);
             transform_vector(&offset, &offset, matrix);
@@ -144,7 +144,7 @@ active:
         qcopy(&point, ((V *)g_hero.motion.pos));
         point.f.z += g_barrier_point_z_offset;
         if (IsPointInCuboid(&point, vars->transform)) {
-            FastVecSub(&offset, ((V *)g_hero.motion.pos), &g_cuboids_l12[0][vars->transform].rows[3]);
+            FastVecSub(&offset, ((V *)g_hero.motion.pos), g_cuboids_l12[0][vars->transform].position);
             transform_vector(&offset, &offset, matrix);
             offset.f.z = -offset.f.z / -length;
             if (offset.f.z < vars->depth - (g_barrier_depth_margin_back / length) * 1.5f ||
@@ -157,9 +157,9 @@ active:
                 QueueMobyImpact(g_hero.moby, &impulse);
             }
         }
-        point.f.z = g_cuboids_l12[0][vars->transform].rows[3].f.z;
+        point.f.z = g_cuboids_l12[0][vars->transform].position[2];
         if (IsPointInCuboid(&point, vars->transform)) {
-            FastVecSub(&offset, &point, &g_cuboids_l12[0][vars->transform].rows[3]);
+            FastVecSub(&offset, &point, g_cuboids_l12[0][vars->transform].position);
             transform_vector(&offset, &offset, matrix);
             {
                 f32 numerator = -offset.f.z;
@@ -198,8 +198,8 @@ active:
         if (tracked_object_is_open() && !tracked_moby_is_active()) {
             u8 *player = g_hud_timer_a_state_l12[0];
             qcopy_nc(&normal, player + 0x10);
-            if (math_fabs(*(f32 *)(player + 0x18) - g_cuboids_l12[0][vars->transform].rows[3].f.z) < 2)
-                normal.f.z = g_path_waypoint_table_gp[vars->transform].rows[3].f.z;
+            if (math_fabs(*(f32 *)(player + 0x18) - g_cuboids_l12[0][vars->transform].position[2]) < 2)
+                normal.f.z = g_path_waypoint_table_gp[vars->transform].position[2];
             if (IsPointInCuboid(&normal, vars->transform))
                 tracked_moby_set_state(1, -1);
         }

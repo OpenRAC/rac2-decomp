@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "game/audio.h"
 #include "game/moby.h"
 #include "globals/shooter_mount_entry.h"
@@ -9,7 +10,7 @@
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
 
-extern ShooterMountEntry *g_cuboids_l07 MACRO_ADDR;
+extern Cuboid *g_cuboids_l07 MACRO_ADDR;
 extern void homing_bomb_init(u8 *a, u8 *b, void *c, f32 d);
 
 /* Picks an active moby from the group at pvars +0x184 and, if there is one, plays sound 5 and
@@ -26,5 +27,5 @@ void group_spawn_member_effect(Moby *moby)
         return;
     moby_transform_joint_to_world(moby, 0, launch_pos);
     PlayMobySound(5, 0, moby);
-    homing_bomb_init(bomb, moby, launch_pos, g_cuboids_l07[pvars->mount_index].z + 0.5f);
+    homing_bomb_init(bomb, moby, launch_pos, g_cuboids_l07[pvars->mount_index].position[2] + 0.5f);
 }

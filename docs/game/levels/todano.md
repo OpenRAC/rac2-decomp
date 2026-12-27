@@ -10,8 +10,8 @@ The code is in [`src/levels/12_todano/`](../../../src/levels/12_todano) (70 file
 |---|---|---|
 | Explore the Weapons Facility | from the start | `menu_test_both_status_flags` says so |
 | Bring Qwark Collectible to Armory Employee | scene 117 has played | the hero has the Armor Magnetizer |
-| Search the rocket silo | progress flag 0x22 is set | the player has the coordinates of Boldan (level 13) |
-| Investigate the facility interior | progress flag 0x23 is set | the hero has the Sheepinator |
+| Search the rocket silo | progress flag `ROCKET_SILO_SEEN` is set | the player has the coordinates of Boldan (level 13) |
+| Investigate the facility interior | progress flag `TODANO_INTERIOR_SEEN` is set | the hero has the Sheepinator |
 
 ## Enemies in the Monsterpedia
 

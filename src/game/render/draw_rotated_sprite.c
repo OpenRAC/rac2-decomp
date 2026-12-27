@@ -32,7 +32,7 @@ extern s8 *volatile g_dma_packet_cursor;
 
 /* Draws a picture on the screen, turned by an angle around its centre. */
 void DrawRotatedSprite(s32 tex_width, s32 tex_height, s64 texture_word, f32 center_x, f32 center_y, f32 half_height, f32 half_width, f32 angle) {
-    s8 points[0x68];
+    f32 side[4], up[4], center[4], corners[4][4];
     s64 giftag ;
     s64 register_list ;
     s64 rgba ;
@@ -47,20 +47,20 @@ void DrawRotatedSprite(s32 tex_width, s32 tex_height, s64 texture_word, f32 cent
     s64 corner3_xyz;
     s64 corner4_xyz;
 
-    *(f32 *)(points + 0x20) = center_x;
-    *(f32 *)(points + 0x24) = center_y;
-    *(f32 *)(points + 0x0) = half_width * FastSin(angle);
-    *(f32 *)(points + 0x4) = half_width * FastCos(angle);
-    *(f32 *)(points + 0x10) = -half_height * FastCos(angle);
-    *(f32 *)(points + 0x14) = half_height * FastSin(angle);
-    FastVecAdd(points + 0x30, points + 0x20, points);
-    FastVecSub(points + 0x30, points + 0x30, points + 0x10);
-    FastVecAdd(points + 0x40, points + 0x20, points);
-    FastVecAdd(points + 0x40, points + 0x40, points + 0x10);
-    FastVecSub(points + 0x50, points + 0x20, points);
-    FastVecSub(points + 0x50, points + 0x50, points + 0x10);
-    FastVecSub(points + 0x60, points + 0x20, points);
-    FastVecAdd(points + 0x60, points + 0x60, points + 0x10);
+    center[0] = center_x;
+    center[1] = center_y;
+    side[0] = half_width * FastSin(angle);
+    side[1] = half_width * FastCos(angle);
+    up[0] = -half_height * FastCos(angle);
+    up[1] = half_height * FastSin(angle);
+    FastVecAdd(corners[0], center, side);
+    FastVecSub(corners[0], corners[0], up);
+    FastVecAdd(corners[1], center, side);
+    FastVecAdd(corners[1], corners[1], up);
+    FastVecSub(corners[2], center, side);
+    FastVecSub(corners[2], corners[2], up);
+    FastVecSub(corners[3], center, side);
+    FastVecAdd(corners[3], corners[3], up);
 
     (*(s32 *)((s8 *)g_dma_packet_cursor + 0)) = DMA_CNT(7);
     giftag = ((s64)0xB400 << 48) | 0x8001;
@@ -82,16 +82,16 @@ void DrawRotatedSprite(s32 tex_width, s32 tex_height, s64 texture_word, f32 cent
     GS_VALUE(packet, 1) = register_list;
     GS_VALUE(packet, 3) = prim;
     GS_VALUE(packet, 4) = rgba;
-    corner1_xyz = ((s64)((s32)*(f32 *)(points + 0x30) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x34) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
+    corner1_xyz = ((s64)((s32)corners[0][0] + g_screen_offset_x - 8)) | ((s64)((s32)corners[0][1] + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
     GS_VALUE(packet, 7) = uv_far;
     GS_VALUE(packet, 6) = corner1_xyz;
-    corner2_xyz = ((s64)((s32)*(f32 *)(points + 0x40) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x44) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
+    corner2_xyz = ((s64)((s32)corners[1][0] + g_screen_offset_x - 8)) | ((s64)((s32)corners[1][1] + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
     GS_VALUE(packet, 9) = 0;
     GS_VALUE(packet, 8) = corner2_xyz;
-    corner3_xyz = ((s64)((s32)*(f32 *)(points + 0x50) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x54) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
+    corner3_xyz = ((s64)((s32)corners[2][0] + g_screen_offset_x - 8)) | ((s64)((s32)corners[2][1] + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
     GS_VALUE(packet, 10) = corner3_xyz;
     GS_VALUE(packet, 11) = v_max;
-    corner4_xyz = ((s64)((s32)*(f32 *)(points + 0x60) + g_screen_offset_x - 8)) | ((s64)((s32)*(f32 *)(points + 0x64) + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
+    corner4_xyz = ((s64)((s32)corners[3][0] + g_screen_offset_x - 8)) | ((s64)((s32)corners[3][1] + g_screen_offset_y - 8) << 16) | ((s64)g_hud_z << 32);
     GS_VALUE(packet, 13) = 0;
     GS_VALUE(packet, 12) = corner4_xyz;
     g_dma_packet_cursor = (s8 *)g_dma_packet_cursor + 0x70;

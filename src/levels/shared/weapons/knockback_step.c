@@ -147,7 +147,7 @@ int knockback_step(Moby *moby, Knockback *knock) {
         int remaining = count;
         do {
             if (moby_is_in_special_class_range(*list_ptr) != 0) {
-                moby_queue_hit((char *)*list_ptr, (int)moby, 0x10000, moby->position, knock->velocity, 1.0f);
+                moby_queue_hit((char *)*list_ptr, moby, 0x10000, moby->position, knock->velocity, 1.0f);
             }
             list_ptr++;
         } while (--remaining != 0);

@@ -91,7 +91,7 @@ void chopper_update(Moby *object)
         } else if(fast_dec_word_timer(&ctx->unk_10)) {finished=1;object->state=1;}
         if(triggered || secondary || finished) {
             weapon_spend_ammo(-1,1);PlayMobySound(2,0,object);
-            result=guided_rocket_create(object,object->position,triggered,ctx->unk_00,(int)ctx->target_14,1);
+            result=guided_rocket_create(object,object->position,triggered,ctx->unk_00,ctx->target_14,1);
             if(result) *(void **)(result+0xB8)=object;
         }
         return;

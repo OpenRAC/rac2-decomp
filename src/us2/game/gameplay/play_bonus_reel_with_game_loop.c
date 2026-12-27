@@ -1,4 +1,5 @@
 #include "names.h"
+#include "structs/moby.h"
 /* PlayBonusReelWithGameLoop_us2, the USA v2.00 copy of PlayBonusReelWithGameLoop: the same C, where rename mc_update_state becomes mc_update_state_us2; rename cutscene_update_scripted_actors becomes cutscene_update_scripted_actors_us2; rename RenderFrame becomes RenderFrame_us2. */
 #include "common.h"
 #include "structs/draw.h"
@@ -10,7 +11,7 @@
 #include "globals/scene_playback_state.h"
 #include "globals/moby_pool_start.h"
 
-extern MobyPoolStart *g_moby_pool_start MACRO_ADDR;
+extern Moby *g_moby_pool_start MACRO_ADDR;
 extern ScenePlaybackState g_scene_playback_state;
 extern int g_current_game_mode;
 extern int g_requested_game_mode;
@@ -29,8 +30,8 @@ extern int sceGsSyncV(int);
 /* Plays the bonus reel while the game loop keeps running (USA v2.00). */
 int PlayBonusReelWithGameLoop_us2(int unused)
 {
-    MobyPoolStart *prev;
-    MobyPoolStart *entry;
+    Moby *prev;
+    Moby *entry;
     int i;
     int update_result;
 
@@ -42,7 +43,7 @@ int PlayBonusReelWithGameLoop_us2(int unused)
             do {
                 entry = g_scene_playback_state.objects[i];
                 if (entry != 0 && prev != entry) {
-                    entry->previous = prev;
+                    entry->next = prev;
                     prev = entry;
                 }
             } while (0);

@@ -218,7 +218,7 @@ void linked_object_watcher_update(Moby *moby)
         for (i = 0; i < 8; i++) {
             unsigned char *linked = (unsigned char *)&base->bsphere[(ids[i]) * 64];
             if (linked != 0 && linked[0x20] != 0xFE && linked[0x20] != 0xFD)
-                cls[i] = *(short *)(linked + 0xAA);
+                cls[i] = ((Moby *)linked)->oclass;
             else
                 cls[i] = -1;
         }
@@ -239,7 +239,7 @@ void linked_object_watcher_update(Moby *moby)
             unsigned char *linked;
             if (id != -1 && (saved_class = cls[i]) != -1) {
                 linked = (unsigned char *)&base->bsphere[id * 64];
-                if (linked != 0 && *(short *)(linked + 0xAA) == saved_class && linked[0x20] != 0xFE && linked[0x20] != 0xFD) {
+                if (linked != 0 && ((Moby *)linked)->oclass == saved_class && linked[0x20] != 0xFE && linked[0x20] != 0xFD) {
                     alive_count++;
                     continue;
                 }

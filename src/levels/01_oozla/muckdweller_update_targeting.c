@@ -11,7 +11,7 @@ extern CameraSystem g_camera_l01;
 extern int g_level_frame_count_l01 __attribute__((sda));
 extern Moby *g_moby_pool_start_l01 __attribute__((sda));
 extern float level_get_water_height(void);
-extern void muckdweller_alert_group(int), part_spawn_moving_bubbles(void *);
+extern void muckdweller_alert_group(Moby *), part_spawn_moving_bubbles(void *);
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
 
 /* Refresh linked targets and choose the nearest live member of the object's group. */
@@ -28,7 +28,7 @@ void muckdweller_update_targeting(Moby *object)
     }
     if (moby_apply_damage_to_object(object, &state->reaction.fade.timer, 0)) {
         state->reaction.area_path = state->info.health <= 0 ? -1 : state->move.area_path;
-        muckdweller_alert_group((int)object);
+        muckdweller_alert_group(object);
     }
     weapon_select_aim_target(object, state->aim_target, 0, 0, 0, 0);
     if (state->linked_moby != -1) {

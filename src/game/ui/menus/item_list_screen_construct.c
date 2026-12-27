@@ -111,7 +111,7 @@ void item_list_screen_reset(UiItemListScreen *owner)
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Stores an extra value in the menu. */
-void item_list_screen_set_extra_value(UiItemListScreen *menu, s32 value) { menu->extra_value = value; }
+void item_list_screen_set_extra_value(UiItemListScreen *menu, void *value) { menu->extra_value = value; }
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Returns the extra value stored in the menu. */

@@ -196,7 +196,7 @@ extern int g_cutscene_end_callback[] __attribute__((sda));
 extern int g_cutscene_end_callback_arg __attribute__((sda));
 
 /* Stores two values for later use. */
-void game_set_stored_value_pair(int first, int second) {
+void game_set_stored_value_pair(int first, struct Moby *second) {
     g_cutscene_end_callback[0] = first;
     g_cutscene_end_callback_arg = second;
 }

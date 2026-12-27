@@ -16,7 +16,7 @@ typedef struct AranosGfxDraw2Vars {
 
 /* Plays one sound effect derived from the owner's state block and then queues the level jingle. */
 /* Scans the four slot words at state+0x20; at the first one that is set and passes IsPointInCuboid,
-   makes sure the pool record at state+0x14 exists and writes g_searchlight_effect_x/BC into its first two
+   makes sure the pool record at state+0x14 exists and writes g_searchlight_cam_dist/BC into its first two
    floats. If none passes, frees the record. */
 /* The light object: state byte, an update flag, the visibility flags, its state block,
    a frame counter and a word cleared when it shuts down. */

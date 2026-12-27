@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "pal_frames.h"
 #include "structs/vector.h"
 #include "structs/ui_pal.h"
@@ -124,7 +125,7 @@ char *list_screen_construct_pal(UiListScreen *object)
 extern Vec2f g_list_screen_title_pos, g_list_screen_list_pos, g_list_screen_prev_pos, g_list_screen_next_pos;
 extern Vec2f g_list_screen_scale __attribute__((sda));
 extern Vec2f D_001ADD00_gp __asm__("D_001ADD00__gp") __attribute__((section(".sdata")));
-extern char g_map_overlay_state[];
+extern MapOverlay g_map_overlay_state;
 extern int g_menu_text_id_table[];
 extern char g_circle_menu_icon_data[];
 
@@ -136,7 +137,7 @@ int list_screen_layout_pal(UiListScreen *screen, int unused)
 {
     Vec2f picture0_offset, picture2_offset, picture3_offset, picture1_offset;
     Vec2f title, list, prev, next;
-    char *overlay;
+    MapOverlay *overlay;
     int index;
 
     memset(&picture0_offset, 0, 8);
@@ -179,9 +180,9 @@ int list_screen_layout_pal(UiListScreen *screen, int unused)
                   prev.y + screen->position[1], 0.0f, 0.0f);
     widget_set_position(&screen->labels[8], next.x + screen->position[0],
                   next.y + screen->position[1], 0.0f, 0.0f);
-    overlay = g_map_overlay_state;
-    text_format_location_name(screen->text, *(int *)(overlay + 0x230));
-    index = g_menu_text_id_table[*(int *)(overlay + 0x230) * 2 + 1];
+    overlay = &g_map_overlay_state;
+    text_format_location_name(screen->text, overlay->level);
+    index = g_menu_text_id_table[overlay->level * 2 + 1];
     if (index >= 0)
         label_set_text(&screen->labels[8], GetLocalizedString(index));
     else

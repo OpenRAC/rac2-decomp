@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -131,12 +132,12 @@ void snivelak_update_pal(Moby *moby)
     switch (moby->behavior) {
     case 0:
         if (IsPointInCuboid(g_hero.motion.pos, state->entry_area) ||
-            (IsPointInCuboid(g_hero.motion.pos, state->exit_area) && g_game_flag_table[0x83] == 1)) {
+            (IsPointInCuboid(g_hero.motion.pos, state->exit_area) && g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN] == 1)) {
             flags = g_game_flag_table;
             if (!flags[0x83]) {
                 if (req_push_queue(&g_request_queue_l16, 132)) {
                     req_launch_queued((RequestQueueData *)&g_request_queue_l16);
-                    game_set_stored_value_pair((int)snivelak_finish_boss_intro_state_pal, (int)moby);
+                    game_set_stored_value_pair((int)snivelak_finish_boss_intro_state_pal, moby);
                     flags[0x83] = 1;
                     state->intro_started = 1;
                 }
@@ -263,7 +264,7 @@ void snivelak_update_pal(Moby *moby)
         math_approach_target_with_direction_mode(heading1, angle, PAL_ACCEL(DEG_PER_SEC(3)), PAL_ACCEL(DEG_PER_SEC(3)), PAL_SPEED(PER_SEC(DEG(360))), &state->turn_velocity, 0);
         if (fast_dec_word_timer(&state->fire_timer)) {
             snivelak_drop_falling_shot_pal(moby);
-            snd_start_in_slot(17, 0, (int)moby);
+            snd_start_in_slot(17, 0, moby);
             state->fire_timer = PAL_FRAMES(math_random_int_range(45, 75));
         }
         if (vec_distance_xy(moby->position, g_hero.motion.pos) > 16.0f || math_fabs(g_hero.motion.pos[2] - state->floor_height) > 10.0f) moby_set_state(moby, 2, -1);
@@ -483,12 +484,12 @@ void snivelak_update_pal(Moby *moby)
         state->body_mode = 0;
         state->vertical_speed -= 0.008f;
         moby->position[2] += state->vertical_speed;
-        if (moby->state_time > 75 && g_game_flag_table[0x83] != 2 && req_push_queue(&g_request_queue_l16, 133)) {
+        if (moby->state_time > 75 && g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN] != 2 && req_push_queue(&g_request_queue_l16, 133)) {
             moby_set_state(moby, 19, -1);
             req_push_queue(&g_request_queue_l16, 17);
             req_push_queue(&g_request_queue_l16, 134);
             req_launch_queued((RequestQueueData *)&g_request_queue_l16);
-            game_set_stored_value_pair((int)snivelak_clean_up_boss_and_free_pal, (int)moby);
+            game_set_stored_value_pair((int)snivelak_clean_up_boss_and_free_pal, moby);
         }
         break;
     case 19:

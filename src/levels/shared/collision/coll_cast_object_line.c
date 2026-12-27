@@ -25,7 +25,7 @@ int coll_cast_object_line(void *owner, void *start, void *end, s32 queryMode,
     FastVecScale(&direction, &direction, scale);
     direction.f[2] = 1.0f;
     direction.f[3] = HIT_PUSH_MARK;
-    make_hit_descriptor((char *)&query, (int)object, queryMode, (Quad16 *)&direction, distance);
+    make_hit_descriptor((char *)&query, object, queryMode, (Quad16 *)&direction, distance);
     query.kind = first;
     query.strength = second;
     query.source_class = (u16)object->oclass;

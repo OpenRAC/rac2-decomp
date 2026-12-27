@@ -4,7 +4,6 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-#include "globals/hud_float_params.h"
 /* cam_update_screen_fade_pal, the PAL copy of cam_update_screen_fade: the same C, where the duration
    g_screen_fade_duration becomes (g_screen_fade_duration * 5 + 2) / 6. The division guard of that scale must
    end reorg's forward search from the first call (retail keeps its slot empty), hence

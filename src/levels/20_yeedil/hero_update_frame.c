@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "enums/level.h"
 #include "structs/hero.h"
 #include "game/hero.h"
@@ -37,7 +38,7 @@ extern s32 g_current_map_index;
 /* 0x140000 - 0x69A2 : the byte the retail reads absolutely. */
 extern u8 g_hero_frame_flag __attribute__((nosda));
 
-extern char g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern float g_hero_frame_time __attribute__((nosda));
 
 /* The calls hero_update_frame_l20 makes. */
@@ -125,5 +126,5 @@ void hero_update_frame_l20(void)
             receiver_bot_start_sequence(*(int *)(g + 0x2290));
     }
     UpdateHeroMobyProbedHeightBounds();
-    light_moby_from_zones((int)g_hero.moby);
+    light_moby_from_zones(g_hero.moby);
 }

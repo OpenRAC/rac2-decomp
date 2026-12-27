@@ -206,7 +206,7 @@ extern CounterState g_bolt_counter_state __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int level_has_value_pair(void);
-extern void ui_set_bolt_counter(int);
+extern void ui_set_bolt_counter(void *);
 extern void hud_reset_bolt_counter_display(void);
 
 /* Moves the shown bolt count (g_player_bolts is the real one) to the real count: a change opens a
@@ -222,7 +222,7 @@ void UpdateBoltCounter(void)
 
     if (level_has_value_pair())
         return;
-    ui_set_bolt_counter((int)&g_bolt_counter_state.shown);
+    ui_set_bolt_counter(&g_bolt_counter_state.shown);
     if (g_current_game_mode[0] == GAME_MODE_VENDOR && g_player_bolts.bolts < g_bolt_counter_state.shown) {
         hud_reset_bolt_counter_display();
     } else {
@@ -763,7 +763,7 @@ void hud_update_counter_element(HudElement *element)
 extern void ui_show_help_long(int, int);
 
 /* Calls two sound helpers, the second with sound number 13. */
-void hud_play_sound_effect(int arg) {
+void hud_play_sound_effect(void *arg) {
     ui_show_help_long(arg, 1);
     ForceClaimNotice(13, 0, 1);
 }

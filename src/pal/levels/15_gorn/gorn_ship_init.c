@@ -16,14 +16,14 @@
 #include "structs/lightning_bolt.h"
 #include "game/text.h"
 
-extern void moby_set_record_callback(int, void *);
+extern void moby_set_record_callback(Moby *, void *);
 
 /* Measured prefixes with integer/float views of the same game records. */
 typedef union { float f[0x80 / 4]; unsigned short h[0x80 / 2]; unsigned char b[0x80]; } GornOwnerFields;
 
 /* ---- shared declarations ---- */
 
-extern void moby_init_spawned_sub_object_pal(char *object, int flag);
+extern void space_enemy_spawn_pal(char *object, int flag);
 
 extern void gorn_ship_init_pal(Moby *);
 
@@ -45,7 +45,7 @@ void gorn_ship_init_pal(Moby *moby)
     char *position = moby->position;
     motion_data = moby_get_motion_data((unsigned char *)moby);
     motion_data->max_health = FloatToInt(150.0f);
-    moby_init_spawned_sub_object_pal(moby, 1);
+    space_enemy_spawn_pal(moby, 1);
     state->info.health = 150.0f;
     moby->state = 1;
     moby->update_dist = 255;
@@ -129,8 +129,8 @@ void gorn_ship_init_pal(Moby *moby)
     state->joint19_part.offset.f[3] = 1.0f;
     state->timer_444 = 250;
     state->gun_side = 0;
-    level_set_object_state_field((int)moby, 0xFFFF);
-    moby_set_record_callback((int)moby, (void *)1);
+    enemy_ship_set_marker_value(moby, 0xFFFF);
+    moby_set_record_callback(moby, (void *)1);
 }
 
 /* The level's id lists: the number of groups, the table of the groups' lists (part_a pointer, read

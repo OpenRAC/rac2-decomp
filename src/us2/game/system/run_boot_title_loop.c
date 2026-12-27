@@ -112,9 +112,9 @@ void RunBootTitleLoop_us2(void)
         loaded = 1;
         if (((MemoryCardState *)&g_memcard_state)->state < CARD_FORMAT && ((MemoryCardState *)&g_memcard_state)->job < 0) {
             if (((MemoryCardState *)&g_memcard_state)->card[0].type != CARD_TYPE_PS2)
-                gfx_draw_splash_screen_frame((int)g_splash_screen_buffer_a);
+                gfx_draw_splash_screen_frame(g_splash_screen_buffer_a);
             else if (((MemoryCardState *)&g_memcard_state)->card[0].save_index != CARD_ERROR)
-                gfx_draw_splash_screen_frame((int)g_splash_screen_buffer_b);
+                gfx_draw_splash_screen_frame(g_splash_screen_buffer_b);
             if (((MemoryCardState *)&g_memcard_state)->job < 0) {
                 ((MemoryCardState *)&g_memcard_state)->job = CARD_LOOK_FOR_SAVES;
                 ((MemoryCardState *)&g_memcard_state)->job_card = 0;
@@ -244,7 +244,7 @@ void RunBootTitleLoop_us2(void)
                 req_push_queue(&g_request_queue, sequence[1]);
                 req_launch_queued((LoaderMovie *)&g_request_queue);
             } else {
-                tex_upload_blocks_return_setup((int)(background_image + 0x10), g_vram_cursor[3], 512, 416);
+                tex_upload_blocks_return_setup((background_image + 0x10), g_vram_cursor[3], 512, 416);
                 game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 6, 0, 0);
             }
             break;

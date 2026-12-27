@@ -42,7 +42,7 @@ extern s32  g_movie_mode;
 extern s32 g_movie_flag __attribute__((sda));
 
 /* Starts playing a movie: remembers where it is on the disc and fades out to begin it. */
-void mpeg_begin_movie_playback(s32 sector, s32 size, s32 file_entry, s32 mode, s32 flag)
+void mpeg_begin_movie_playback(s32 sector, s32 size, void *file_entry, s32 mode, s32 flag)
 {
 
     g_sound_state.reverb_commands = g_sound_state.reverb_commands | REVERB_OFF;

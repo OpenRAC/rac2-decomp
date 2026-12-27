@@ -51,7 +51,7 @@ int title_page_update(void)
                 g_save_menu_screen = 12;
                 g_save_menu_flags &= ~2;
             }
-            menu_start_action((int)&request);
+            menu_start_action(&request);
         }
     }
     return result;

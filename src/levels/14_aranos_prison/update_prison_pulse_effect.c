@@ -2,6 +2,7 @@
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
+#include "pvars/prison_spark.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -12,115 +13,64 @@ extern void DrawAnimatedPrisonQuads(char *);
 extern int g_level_frame_count_l14;
 extern int D_L14_001B20C8_1 __attribute__((sda));
 extern float g_spark_quad_angles[32], g_spark_quad_progress[32];
-typedef struct {
-    float w00;
-    int w04;
-    float w08;
-    unsigned int w0c;
-    int w10;
-    float w14;
-    float w18;
-    int w1c;
-    float w20;
-    float w24;
-    float w28;
-    float w2c;
-    unsigned int w30;
-    unsigned int w34;
-    unsigned int w38;
-    unsigned int w3c;
-    unsigned int w40;
-    unsigned int w44;
-    unsigned int w48;
-    unsigned int w4c;
-    int range[2];
-    int w58;
-    int w5c;
-    float w60;
-    float w64;
-    float w68;
-    float w6c;
-    float w70;
-    float w74;
-    float w78;
-    float w7c;
-    float currentScale;
-    float baseScale;
-    float pulseScale;
-    int w8c;
-    int pulseFrames;
-    int w94;
-    int w98;
-    float w9c;
-    float wa0;
-    float wa4;
-    int wa8;
-    float wac;
-    int wb0;
-    float wb4;
-    int wb8;
-    float wbc;
-    unsigned int wc0;
-    int sound;
-} PrisonEffectState;
 /* Initializes the pulse effect, maintains its sound and draw callback, and fades its scale. */
 void UpdatePrisonPulseEffect(Moby *self)
 {
-    PrisonEffectState *s = self->pvars;
+    PrisonSparkVars *vars = self->pvars;
     int i;
     switch ((unsigned char)(s8)self->state) {
     case 0:
-        s->w00=0;
-        s->w04=69; s->w08=1.2f; s->w0c=0x50000080;
-        s->w20=2.0f; s->w24=4.2f; s->w28=3.1f; s->w2c=3.7f;
-        s->w30=0x80000080; s->w34=0x80000080;
-        s->w38=0x80200060; s->w3c=0x80808080; s->w40=0x80200060;
-        s->w44=0x80300050; s->w48=0x80202880; s->w4c=0x80606020;
-        for (i=1;i>=0;i--) s->range[i]=i*50;
-        s->w10=300;
-        s->w60=-0.125f; s->w64=0.133f;
-        s->w68=0.241f; s->w6c=-0.221f;
-        s->w18=1.2f; s->w70=0.6f;
-        s->w74=0.5f; s->w78=0.4f;
-        s->w7c=0.7f;
-        s->w1c=54;
-        s->w94=0x28280080; s->w98=0x0a800000;
-        s->wa0=0.9f; s->wa4=0.1f;
-        s->wa8=20; s->wac=s->w14=0.8f;
-        s->wb0=70; s->wb4=s->w9c=2.0f;
+        vars->glow_angle=0;
+        vars->glow_texture=69; vars->glow_scale=1.2f; vars->glow_color=0x50000080;
+        vars->ring_rate[0]=2.0f; vars->ring_rate[1]=4.2f; vars->ring_rate[2]=3.1f; vars->ring_rate[3]=3.7f;
+        vars->ring_start_color[0]=0x80000080; vars->ring_start_color[1]=0x80000080;
+        vars->ring_start_color[2]=0x80200060; vars->ring_start_color[3]=0x80808080; vars->ring_end_color[0]=0x80200060;
+        vars->ring_end_color[1]=0x80300050; vars->ring_end_color[2]=0x80202880; vars->ring_end_color[3]=0x80606020;
+        for (i=1;i>=0;i--) vars->ring_timer[i]=i*50;
+        vars->ring_frames=300;
+        vars->ring_turns[0]=-0.125f; vars->ring_turns[1]=0.133f;
+        vars->ring_turns[2]=0.241f; vars->ring_turns[3]=-0.221f;
+        vars->ring_scale=1.2f; vars->unk_70[0]=0.6f;
+        vars->unk_70[1]=0.5f; vars->unk_70[2]=0.4f;
+        vars->unk_70[3]=0.7f;
+        vars->ring_texture=54;
+        vars->spark_start_color=0x28280080; vars->spark_end_color=0x0a800000;
+        vars->spark_end_scale=0.9f; vars->spark_start_scale=0.1f;
+        vars->spark_frames=20; vars->spark_peak=vars->ring_peak=0.8f;
+        vars->spark_texture=70; vars->spark_distance=vars->unk_9C=2.0f;
         for(i=0;i<32;i++) {
             g_spark_quad_angles[i]=math_random_float_range(-PI,PI);
             g_spark_quad_progress[i]=(float)i*0.03125f;
         }
-        s->wb8=71; s->wbc=1.0f;
-        s->wc0=0x80800000;
+        vars->core_texture=71; vars->core_scale=1.0f;
+        vars->core_color=0x80800000;
         self->in_view=0; self->flags|=MOBY_HIDDEN;
-        s->sound=-1;
+        vars->sound=-1;
         moby_set_state(self,1,-1);
         break;
     case 1:
-        if ((void *)g_sound_state.voices[s->sound].moby!=self ||
-            !g_sound_state.voices[s->sound].state)
-            s->sound=PlayMobySound(0,4,self);
+        if ((void *)g_sound_state.voices[vars->sound].moby!=self ||
+            !g_sound_state.voices[vars->sound].state)
+            vars->sound=PlayMobySound(0,4,self);
         gfx_add_draw_callback_third(DrawAnimatedPrisonQuads,self);
         if(flag_is_third_pending_set(self)) {
-            if(D_L14_001B20C8_1<50) s->baseScale=0;
+            if(D_L14_001B20C8_1<50) vars->base_size=0;
             moby_set_state(self,2,-1);
         }
         break;
     case 2: {
-        int sound=s->sound;
+        int sound=vars->sound;
         if(sound!=-1 && (void *)g_sound_state.voices[sound].moby==self &&
             g_sound_state.voices[sound].state) snd_stop_voice(sound);
-        s->sound=-1;
+        vars->sound=-1;
         if(flag_set_first_pending(self)) self->collision=0;
-        if(s->baseScale>0.5f) {
+        if(vars->base_size>0.5f) {
             gfx_add_draw_callback_third(DrawAnimatedPrisonQuads,self);
-            s->baseScale-=0.05f;
+            vars->base_size-=0.05f;
         }
         break;
     }
     }
-    s->currentScale=s->baseScale+s->pulseScale*
-        FastSin(math_wrap_angle_full_turn((float)g_level_frame_count_l14*(2 * PI)/(float)s->pulseFrames));
+    vars->size=vars->base_size+vars->pulse_size*
+        FastSin(math_wrap_angle_full_turn((float)g_level_frame_count_l14*(2 * PI)/(float)vars->pulse_frames));
 }

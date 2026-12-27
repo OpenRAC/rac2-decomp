@@ -805,63 +805,63 @@ f32 g_arena_fighter_velocity_scale DATA_SECTION(D_L11_001B15B8) = {
 #include "data_inc/D_L11_001B15B8.inc"
 };
 
-f32 g_arena_camera_guide_a_x DATA_SECTION(D_L11_001B15BC) = {
+f32 D_L11_001B15BC DATA_SECTION(D_L11_001B15BC) = {
 #include "data_inc/D_L11_001B15BC.inc"
 };
 
-f32 g_arena_camera_guide_a_y DATA_SECTION(D_L11_001B15C0) = {
+f32 D_L11_001B15C0 DATA_SECTION(D_L11_001B15C0) = {
 #include "data_inc/D_L11_001B15C0.inc"
 };
 
-f32 g_arena_camera_guide_a_z DATA_SECTION(D_L11_001B15C4) = {
+f32 D_L11_001B15C4 DATA_SECTION(D_L11_001B15C4) = {
 #include "data_inc/D_L11_001B15C4.inc"
 };
 
-f32 g_arena_camera_guide_b_x DATA_SECTION(D_L11_001B15C8) = {
+f32 D_L11_001B15C8 DATA_SECTION(D_L11_001B15C8) = {
 #include "data_inc/D_L11_001B15C8.inc"
 };
 
-f32 g_arena_camera_guide_b_y DATA_SECTION(D_L11_001B15CC) = {
+f32 D_L11_001B15CC DATA_SECTION(D_L11_001B15CC) = {
 #include "data_inc/D_L11_001B15CC.inc"
 };
 
-f32 g_arena_camera_guide_b_z DATA_SECTION(D_L11_001B15D0) = {
+f32 D_L11_001B15D0 DATA_SECTION(D_L11_001B15D0) = {
 #include "data_inc/D_L11_001B15D0.inc"
 };
 
-f32 g_arena_camera_guide_c_x DATA_SECTION(D_L11_001B15D4) = {
+f32 D_L11_001B15D4 DATA_SECTION(D_L11_001B15D4) = {
 #include "data_inc/D_L11_001B15D4.inc"
 };
 
-f32 g_arena_camera_guide_c_y DATA_SECTION(D_L11_001B15D8) = {
+f32 D_L11_001B15D8 DATA_SECTION(D_L11_001B15D8) = {
 #include "data_inc/D_L11_001B15D8.inc"
 };
 
-f32 g_arena_camera_guide_c_z DATA_SECTION(D_L11_001B15DC) = {
+f32 D_L11_001B15DC DATA_SECTION(D_L11_001B15DC) = {
 #include "data_inc/D_L11_001B15DC.inc"
 };
 
-f32 g_arena_camera_guide_d_x DATA_SECTION(D_L11_001B15E0) = {
+f32 D_L11_001B15E0 DATA_SECTION(D_L11_001B15E0) = {
 #include "data_inc/D_L11_001B15E0.inc"
 };
 
-f32 g_arena_camera_guide_d_y DATA_SECTION(D_L11_001B15E4) = {
+f32 D_L11_001B15E4 DATA_SECTION(D_L11_001B15E4) = {
 #include "data_inc/D_L11_001B15E4.inc"
 };
 
-f32 g_arena_camera_guide_d_z DATA_SECTION(D_L11_001B15E8) = {
+f32 D_L11_001B15E8 DATA_SECTION(D_L11_001B15E8) = {
 #include "data_inc/D_L11_001B15E8.inc"
 };
 
-f32 g_arena_camera_guide_e_x DATA_SECTION(D_L11_001B15EC) = {
+f32 D_L11_001B15EC DATA_SECTION(D_L11_001B15EC) = {
 #include "data_inc/D_L11_001B15EC.inc"
 };
 
-f32 g_arena_camera_guide_e_y DATA_SECTION(D_L11_001B15F0) = {
+f32 D_L11_001B15F0 DATA_SECTION(D_L11_001B15F0) = {
 #include "data_inc/D_L11_001B15F0.inc"
 };
 
-f32 g_arena_camera_guide_e_z DATA_SECTION(D_L11_001B15F4) = {
+f32 D_L11_001B15F4 DATA_SECTION(D_L11_001B15F4) = {
 #include "data_inc/D_L11_001B15F4.inc"
 };
 

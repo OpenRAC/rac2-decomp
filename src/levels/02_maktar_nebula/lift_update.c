@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/voice.h"
@@ -21,13 +22,7 @@ extern void scale_vector(void *, void *, float);
 extern u8 g_moby_group_flags[];
 extern u8 g_inventory_have_flags[] __attribute__((sda));
 extern s32 g_current_map_index[] MACRO_ADDR;
-typedef struct {
-    Vec4 axes[3];
-    Vec4 position;
-    u8 pad40[0x30];
-    Vec4 rotation;
-} LiftNode;
-extern LiftNode *g_cuboids_l02 MACRO_ADDR;
+extern Cuboid *g_cuboids_l02 MACRO_ADDR;
 extern s32 g_level_frame_count_l02[] MACRO_ADDR;
 extern float g_black_fade_l02[] MACRO_ADDR;
 extern float g_lift_target_speed __attribute__((sda));
@@ -95,8 +90,8 @@ void lift_update_l02(Moby *object)
         if (object->next_seq != 2)
             anim_start_blended(object, 2, 0, 1);
         index = state->stops[0];
-        qcopy_nc(&state->start_position, &g_cuboids_l02[index].position);
-        qcopy_nc(&state->start_rotation, &g_cuboids_l02[index].rotation);
+        qcopy_nc(&state->start_position, g_cuboids_l02[index].position);
+        qcopy_nc(&state->start_rotation, g_cuboids_l02[index].rotation);
         break;
     }
     case 4:
@@ -111,7 +106,7 @@ void lift_update_l02(Moby *object)
         }
         break;
     case 1: {
-        LiftNode *record;
+        Cuboid *record;
         if (state->unk_78 != -1 && g_inventory_have_flags[0x1E]) {
             DeleteMoby(object);
             return;
@@ -135,15 +130,15 @@ void lift_update_l02(Moby *object)
             float current;
             side = (state->unk_BC + 1) & 1;
             record = &g_cuboids_l02[state->stops[side]];
-            distance = vec_distance_xy(g_hero.motion.pos, &record->position);
+            distance = vec_distance_xy(g_hero.motion.pos, record->position);
             record = &g_cuboids_l02[state->stops[state->unk_BC]];
-            current = vec_distance_xy(g_hero.motion.pos, &record->position);
+            current = vec_distance_xy(g_hero.motion.pos, record->position);
             if (distance < current) {
                 s32 index;
                 state->unk_BC = side;
                 index = state->stops[side];
-                qcopy_nc(&state->start_position, &g_cuboids_l02[index].position);
-                qcopy_nc(&state->start_rotation, &g_cuboids_l02[index].rotation);
+                qcopy_nc(&state->start_position, g_cuboids_l02[index].position);
+                qcopy_nc(&state->start_rotation, g_cuboids_l02[index].rotation);
                 qcopy_nc(object->position, &state->start_position);
                 qcopy_nc(object->rot, &state->start_rotation);
             }
@@ -151,7 +146,7 @@ void lift_update_l02(Moby *object)
         break;
     }
     case 2: {
-        LiftNode *record;
+        Cuboid *record;
         s32 count;
         u32 layer;
         if (g_hero.grounded_frames == 0) {
@@ -231,16 +226,16 @@ void lift_update_l02(Moby *object)
             state->unk_BC = (state->unk_BC + 1) & 1;
             {
                 s32 index = state->stops[state->unk_BC];
-                qcopy_nc(&state->start_position, &g_cuboids_l02[index].position);
-                qcopy_nc(&state->start_rotation, &g_cuboids_l02[index].rotation);
+                qcopy_nc(&state->start_position, g_cuboids_l02[index].position);
+                qcopy_nc(&state->start_rotation, g_cuboids_l02[index].rotation);
             }
             euler_rotation_basis(object->rot_rows, &state->start_rotation);
             record = &g_cuboids_l02[state->launch_nodes[state->unk_BC]];
             FastVecScale(&launch, record, -0.9f);
-            FastVecAdd(&launch, &launch, &record->position);
-            qcopy_nc(&rotation, (&record->rotation));
+            FastVecAdd(&launch, &launch, record->position);
+            qcopy_nc(&rotation, (record->rotation));
             hero_reset_position_and_direction(&launch, &rotation, 0, 1);
-            hero_start_target_state(&record->position, 1, record->rotation.f[2]);
+            hero_start_target_state(record->position, 1, record->rotation[2]);
             cam_set_mode_state(0);
             cam_reset_entry(state->cameras[state->unk_BC]);
             lift_apply_wobble(object);

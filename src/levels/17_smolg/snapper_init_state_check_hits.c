@@ -96,7 +96,7 @@ void snapper_init_state_check_hits(Moby *moby)
     }
     if(moby->in_view && fast_vec_dist(moby->position,(char *)g_camera_l17.pos)<24.0f) {moby_update_ground_check(moby);moby->shadow_range=22;}
     hit_record=moby_get_hit(moby,0x10000,1);
-    if (!(hit_record && hit_record->source && (hit_record->source->oclass==0x31a /* moby class 794 */ || hit_record->source->oclass==MOBY_CLASS_LINKED_MOBY_CONTROLLER || hit_record->source->oclass==MOBY_CLASS_LINKED_MOBY_GROUP))) {
+    if (!(hit_record && hit_record->source && (hit_record->source->oclass==MOBY_CLASS_LINK_WATCHER || hit_record->source->oclass==MOBY_CLASS_LINKED_MOBY_CONTROLLER || hit_record->source->oclass==MOBY_CLASS_LINKED_MOBY_GROUP))) {
         if(moby->state!=1) moby_apply_damage_to_object(moby,&vars->reaction,0);
     } else if(hit_record) moby->hit_slot=255;
     vars->sees_target=weapon_select_aim_target(moby, vars->area, 0.0f, 0.0f, 0, 0);

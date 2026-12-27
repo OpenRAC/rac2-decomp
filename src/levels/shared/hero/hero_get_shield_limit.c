@@ -4,7 +4,7 @@
 extern ShipItem g_ship_items_alt[];
 /* Returns the limit of the active slot of kind 6, or 0. */
 int hero_get_shield_limit(void) {
-    int slot = slot_find_active_in_chain(SHIP_ITEM_SHIELD);
+    int slot = ship_item_find_active_version(SHIP_ITEM_SHIELD);
     if (slot >= 0) {
         return g_ship_items_alt[slot].max_ammo;
     }

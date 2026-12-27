@@ -13,8 +13,8 @@ void cloud_destroy_leftover_objects(void) {
     while (object) {
         kind = object->oclass;
         if (kind == MOBY_CLASS_CLOUD_OBJECT ||
-            kind == MOBY_CLASS_CLOUD_OBJECT_2 || kind == MOBY_CLASS_CLOUD_OBJECT_3 || kind == 0x10F9 /* moby class 4345 */ || kind == 0x946 /* moby class 2374 */ ||
-            kind == MOBY_CLASS_HOMING_PICKUP || kind == 0x117C /* moby class 4476 */ || kind == 0x117D /* moby class 4477 */ || kind == 0x117F /* moby class 4479 */)
+            kind == MOBY_CLASS_CLOUD_OBJECT_2 || kind == MOBY_CLASS_CLOUD_OBJECT_3 || kind == MOBY_CLASS_SPACE_PICKUP_B || kind == MOBY_CLASS_SPACE_PICKUP_HEAL ||
+            kind == MOBY_CLASS_HOMING_PICKUP || kind == MOBY_CLASS_SPACE_PICKUP_A || kind == MOBY_CLASS_SPACE_PICKUP_C || kind == MOBY_CLASS_SPACE_PICKUP_D)
             DeleteMoby(object);
         object = object->next;
     }

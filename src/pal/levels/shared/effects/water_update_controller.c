@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/path.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -34,15 +35,15 @@ extern u16 g_particle_life_reload;
 
 /* Toggle the water controller, animate its height, and disturb its ripple tiles. */
 void water_update_controller_pal(char *self) {
-    char *vars = *(char **)((u8 *)*(char **)((u8 *)self + 0x28) + 0x68);
+    char *vars = ((Moby *)(*(char **)((u8 *)self + 0x28)))->pvars;
     float x, y, half, r;
 
-    if (*(unsigned char *)((u8 *)*(char **)((u8 *)self + 0x28) + 0xBC) >= *(unsigned char *)((u8 *)vars + 0x15)) {
-        STUB_printf(g_str_water_controller_fmt, *(short *)((u8 *)*(char **)((u8 *)self + 0x28) + 0xB2),
-                      *(short *)((u8 *)*(char **)((u8 *)self + 0x28) + 0xAA), *(unsigned char *)((u8 *)*(char **)((u8 *)self + 0x28) + 0xBC),
+    if (((Moby *)(*(char **)((u8 *)self + 0x28)))->command >= *(unsigned char *)((u8 *)vars + 0x15)) {
+        STUB_printf(g_str_water_controller_fmt, ((Moby *)(*(char **)((u8 *)self + 0x28)))->uid,
+                      ((Moby *)(*(char **)((u8 *)self + 0x28)))->oclass, ((Moby *)(*(char **)((u8 *)self + 0x28)))->command,
                       *(unsigned char *)((u8 *)vars + 0x15));
-        *(unsigned char *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x20) = 2;
-        *(unsigned char *)((u8 *)*(char **)((u8 *)self + 0x28) + 0xBC) = 0;
+        ((Moby *)(*(char **)((u8 *)self + 0x28)))->state = 2;
+        ((Moby *)(*(char **)((u8 *)self + 0x28)))->command = 0;
         *(short *)((u8 *)vars + 0x16) = 50;
         *(unsigned char *)((u8 *)vars + 0x14) ^= 1;
         water_select_table_slot(*(char **)((u8 *)self + 0x28), *(int *)((u8 *)self + 0x1C), *(int *)((u8 *)self + 0x18));
@@ -62,10 +63,10 @@ void water_update_controller_pal(char *self) {
     if (*(int *)((u8 *)vars + 0x20) != -1) {
         LevelPath *p = g_paths_l04[*(int *)((u8 *)vars + 0x20)];
         if (point_in_path_xy(g_hero.motion.pos, p->points, p->count))
-            ((Hero *)&g_hero)->water_surface_z = *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18);
+            ((Hero *)&g_hero)->water_surface_z = ((Moby *)(*(char **)((u8 *)self + 0x28)))->position[2];
     }
     half = (*(float *)(vars) - *(float *)((u8 *)vars + 4)) * 0.5f;
-    *(float *)((u8 *)*(char **)((u8 *)self + 0x28) + 0x18) =
+    ((Moby *)(*(char **)((u8 *)self + 0x28)))->position[2] =
         *(float *)((u8 *)vars + 4) + (FastCos(*(float *)((u8 *)vars + 8)) * half + half);
     if ((u32)g_hero.state.control_mode != 20 && (u32)g_hero.state.control_mode != 25 &&
         (u32)g_hero.state.current != HERO_STATE_DYING && (u32)g_hero.state.current != HERO_STATE_DEADLY_GROUND_SINK &&

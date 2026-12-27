@@ -17,7 +17,7 @@ void light_spot_add_nearby_object(Moby *object)
     Moby *owner = (void *)state->owner;
     char *position;
 
-    if (owner->oclass != 0x957 /* moby class 2391 */)
+    if (owner->oclass != MOBY_CLASS_SPACE_ENEMY)
         return;
     position = object->position;
     if (fast_vec_dist(position, g_light_spot_position) > 15.0f)

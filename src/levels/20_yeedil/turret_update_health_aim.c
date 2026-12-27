@@ -42,7 +42,7 @@ void turret_update_health_aim(Moby *moby) {
         hitter = hit->source;
         if ((unsigned int *)hitter != 0) {
             hit_class = hitter->oclass;
-            if (hit_class == 0x12F2 /* moby class 4850 */ || hit_class == 0x12EF /* moby class 4847 */) {
+            if (hit_class == MOBY_CLASS_PROJECTILE_5 || hit_class == MOBY_CLASS_TARGETED_PROJECTILE_BURSTS) {
                 hit = 0;
             }
         }

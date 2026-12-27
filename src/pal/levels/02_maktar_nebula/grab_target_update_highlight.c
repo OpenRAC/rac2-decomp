@@ -30,8 +30,8 @@ void grab_target_update_highlight_pal(Moby *self) {
         }
     } else {
         if (g_black_fade_l02 >= 1.0f) {
-            hero_reset_position_and_direction((int)g_hero.motion.pos,
-                              (int)g_cuboids_l02[state->cuboid_index].rotation, 0, 1);
+            hero_reset_position_and_direction(g_hero.motion.pos,
+                              g_cuboids_l02[state->cuboid_index].rotation, 0, 1);
             g_hero.move_lock_timer = 8;
         }
     }

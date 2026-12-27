@@ -6,10 +6,10 @@
 
 #include "pvars/feltzin_enemy_c.h"
 #include "structs/moby.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 
-extern void moby_init_spawned_sub_object_pal(char *object, int flag);
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern void space_enemy_spawn_pal(char *object, int flag);
+extern SpaceMissionState g_space_mission_state_l05;
 extern Cuboid *g_spheres_l05 __attribute__((sda));
 
 /* Sets up a new enemy: starts it at a random spot around its spawn point and resets its timers (faster movement). */
@@ -22,8 +22,8 @@ void feltzin_enemy_init_position_fast_pal(Moby *obj)
     obj->state = 1;
     obj->flags = obj->flags | MOBY_OWN_MATRIX;
     moby_get_motion_data(obj)->max_health = 5;
-    moby_init_spawned_sub_object_pal(obj, 1);
-    table = &g_spheres_l05[g_level_challenge_state_l05.count];
+    space_enemy_spawn_pal(obj, 1);
+    table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     state->delay = 0;
     state->info.health = 5.0f;
     obj->scale = 0.08f;

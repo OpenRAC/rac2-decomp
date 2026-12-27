@@ -50,7 +50,7 @@ void UpdateLightingEnvironment(void)
                 || math_fabs(light->radius - state->position[3]) > 1.0f) {
                 qcopy(state->position, light->position);
                 if (state->state == 1) {
-                    CreatePointLight(i);
+                    light_list_parts(i);
                     state->state = 2;
                 } else if (state->state == 2) {
                     gfx_refresh_light_parts(i);

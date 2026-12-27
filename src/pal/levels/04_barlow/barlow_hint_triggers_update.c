@@ -1,10 +1,11 @@
 #include "common.h"
+#include "enums/progress_flag.h"
+#include "structs/usage_stat.h"
 #include "pal_frames.h"
 #include "game/math.h"
 #include "game/text.h"
 #include "game/ui.h"
 #include "game/render.h"
-#include "globals/game_flag_table.h"
 #include "globals/lens_flare.h"
 /* barlow_hint_triggers_update_pal, the PAL copy of barlow_hint_triggers_update: Barlow level object update (hint
  * triggers and the vendor checks). The same C, where the time is scaled to 50 Hz at each read and
@@ -27,9 +28,8 @@
 #include "structs/hero.h"
 #include "game/system.h"
 #include "enums/item_id.h"
-typedef struct { unsigned short count, pad; unsigned int maximum; int levels; } Statistics;
-extern Statistics g_subtitle_history[], g_progress_statistics[], g_statistics_table[];
-extern GameFlagTable g_game_flag_table;
+extern UsageStat g_subtitle_history[], g_progress_statistics[], g_statistics_table[];
+extern u8 g_game_flag_table[];
 extern char g_subtitle_state_l04[];
 extern unsigned char g_barlow_hint_inside_flag, g_barlow_hint_seen_flag;
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
@@ -45,7 +45,7 @@ extern float screen_query_point_value(void *);
 extern void gfx_draw_lens_flare_l04(void);
 static __inline__ unsigned int BarlowLevelBit(int level) { return 1 << level; }
 
-static __inline__ unsigned int BarlowHintPlayed(Statistics *hint, int level) { return hint->levels & BarlowLevelBit(level); }
+static __inline__ unsigned int BarlowHintPlayed(UsageStat *hint, int level) { return hint->level_mask & BarlowLevelBit(level); }
 
 typedef struct { char pad[0x14]; unsigned char active; } BarlowVendor;
 
@@ -68,32 +68,32 @@ void barlow_hint_triggers_update_pal(Moby *moby)
         if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_0C) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && !g_barlow_hint_inside_flag) {
             if (++vars->frames>1200) { subtitle_request_voice_line(0x9DE,0x35); vars->frames=0; }
         }
-        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_28) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && g_barlow_hint_inside_flag && (g_hero.state.current==HERO_STATE_IDLE || g_hero.state.current==HERO_STATE_RUN) && (((g_game_flag_table.pad_000[116]>>g_current_map_index)^1)&1)) {
-            prev_time=g_subtitle_history[35].maximum;
+        if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_28) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && g_barlow_hint_inside_flag && (g_hero.state.current==HERO_STATE_IDLE || g_hero.state.current==HERO_STATE_RUN) && (((g_game_flag_table[PROGRESS_LEVEL_HINTS_A]>>g_current_map_index)^1)&1)) {
+            prev_time=g_subtitle_history[35].last_time;
             if(PAL_FRAMES(g_frame_counter)-prev_time>250 || !prev_time) subtitle_request_voice_line(0x9CC,0x23);
-            else if(prev_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[35].maximum=PAL_FRAMES(g_frame_counter);
+            else if(prev_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[35].last_time=PAL_FRAMES(g_frame_counter);
         }
-        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_40)) g_game_flag_table.pad_000[116]|=BarlowLevelBit(g_current_map_index);
-        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_08) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && !g_barlow_hint_seen_flag && g_subtitle_history[49].levels>=0) subtitle_request_voice_line(0x9DA,0x31);
+        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_40)) g_game_flag_table[PROGRESS_LEVEL_HINTS_A]|=BarlowLevelBit(g_current_map_index);
+        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_08) && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && !g_barlow_hint_seen_flag && (s32)g_subtitle_history[49].level_mask >= 0) subtitle_request_voice_line(0x9DA,0x31);
         if(g_hero.state.control_mode==HERO_MODE_WATER_SURFACE && !*(int *)g_subtitle_state_l04 && *(int *)(g_subtitle_state_l04 + 0x24)==-1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_14)) {
                 ++vars->inside_frames;
                 if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_14) && vars->inside_frames>200) {
-                    prev_time=g_subtitle_history[50].maximum;
+                    prev_time=g_subtitle_history[50].last_time;
                     if(PAL_FRAMES(g_frame_counter)-prev_time>900 || !prev_time) subtitle_request_voice_line(0x9DB,0x32);
-                    else if(prev_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[50].maximum=PAL_FRAMES(g_frame_counter);
+                    else if(prev_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[50].last_time=PAL_FRAMES(g_frame_counter);
                 }
         } else {
             if(g_hero.state.control_mode==HERO_MODE_SWIM) g_subtitle_history[50].count=65535;
             else vars->inside_frames=0;
         }
-        if(!(g_game_flag_table.pad_000[117]&16) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_44) && g_hero.pack_disabled && (PAL_FRAMES(g_frame_counter)-g_progress_statistics[38].maximum>360000 || !g_progress_statistics[38].count)) {
-            g_game_flag_table.pad_000[117]|=16; hud_queue_hint_message(0xA3C,0x93);
+        if(!(g_game_flag_table[PROGRESS_LEVEL_HINTS_B]&16) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_44) && g_hero.pack_disabled && (PAL_FRAMES(g_frame_counter)-g_progress_statistics[38].last_time>360000 || !g_progress_statistics[38].count)) {
+            g_game_flag_table[PROGRESS_LEVEL_HINTS_B]|=16; hud_queue_hint_message(0xA3C,0x93);
         }
-        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_48) && PAL_FRAMES(g_frame_counter)-g_progress_statistics[20].maximum>60000 && !(BarlowHintPlayed(&g_subtitle_history[32], g_current_map_index))) subtitle_request_voice_line(0x9C9,0x20);
+        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_48) && PAL_FRAMES(g_frame_counter)-g_progress_statistics[20].last_time>60000 && !(BarlowHintPlayed(&g_subtitle_history[32], g_current_map_index))) subtitle_request_voice_line(0x9C9,0x20);
         if(g_item_owned_flags[ITEM_THERMANATOR] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_2C)) {
-            prev_time=g_subtitle_history[51].maximum;
+            prev_time=g_subtitle_history[51].last_time;
             if(PAL_FRAMES(g_frame_counter)-prev_time>900 || !prev_time) subtitle_request_voice_line(0x9DC,0x33);
-            else if(prev_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[51].maximum=PAL_FRAMES(g_frame_counter);
+            else if(prev_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[51].last_time=PAL_FRAMES(g_frame_counter);
             if(g_hero.items[0].item_id==ITEM_THERMANATOR && g_hero.items[0].moby) {
                 char *vehicle=g_hero.items[0].moby->pvars;
                 if(*(int *)(vehicle + 0x54) && !*(int *)(vehicle + 0x5C)) g_subtitle_history[51].count=65535;
@@ -104,20 +104,20 @@ void barlow_hint_triggers_update_pal(Moby *moby)
             if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_20)) {
                 if(!vendor->active && !g_barlow_vendor_hint_done) {
                     if(g_subtitle_history[52].count) {
-                        if(PAL_FRAMES(g_frame_counter)-g_subtitle_history[52].maximum>900 || !g_subtitle_history[52].maximum) subtitle_request_voice_line(0x9DD,0x34);
-                        else if(g_subtitle_history[52].maximum<PAL_FRAMES(g_frame_counter)) g_subtitle_history[52].maximum=PAL_FRAMES(g_frame_counter);
+                        if(PAL_FRAMES(g_frame_counter)-g_subtitle_history[52].last_time>900 || !g_subtitle_history[52].last_time) subtitle_request_voice_line(0x9DD,0x34);
+                        else if(g_subtitle_history[52].last_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[52].last_time=PAL_FRAMES(g_frame_counter);
                         return;
                     }
                     if(g_subtitle_history[52].count<65535) g_subtitle_history[52].count++;
-                    if(g_subtitle_history[52].maximum<PAL_FRAMES(g_frame_counter)) g_subtitle_history[52].maximum=PAL_FRAMES(g_frame_counter);
-                    g_subtitle_history[52].levels = (g_subtitle_history[52].levels | BarlowLevelBit(g_current_map_index)) | 0x80000000;
+                    if(g_subtitle_history[52].last_time<PAL_FRAMES(g_frame_counter)) g_subtitle_history[52].last_time=PAL_FRAMES(g_frame_counter);
+                    g_subtitle_history[52].level_mask = (g_subtitle_history[52].level_mask | BarlowLevelBit(g_current_map_index)) | 0x80000000;
                     return;
                 }
             }
             if(vendor->active && g_barlow_vendor_seen_inactive) { g_barlow_vendor_hint_done=1; g_subtitle_history[52].count=65535; }
             else if(!vendor->active) g_barlow_vendor_seen_inactive=1;
         }
-        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04) && PAL_FRAMES(g_frame_counter)-g_progress_statistics[9].maximum>90000 && !(BarlowHintPlayed(&g_subtitle_history[12], g_current_map_index))) subtitle_request_voice_line(0x9B5,12);
+        if(IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04) && PAL_FRAMES(g_frame_counter)-g_progress_statistics[9].last_time>90000 && !(BarlowHintPlayed(&g_subtitle_history[12], g_current_map_index))) subtitle_request_voice_line(0x9B5,12);
         break;
     }
     g_lens_flare_state_l04.intensity=screen_query_point_value(moby);

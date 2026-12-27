@@ -7,7 +7,7 @@
 
 extern CameraSystem g_camera;
 
-extern VecQuad hero_copy_vector_to_out(int, VecQuad *);
+extern VecQuad hero_copy_vector_to_out(void *, VecQuad *);
 
 /* Works out how far, as a signed angle, a point in front of the camera is turned away from the object. */
 float cam_compute_signed_angle_to_point(Camera *moby, float distance) {
@@ -21,7 +21,7 @@ float cam_compute_signed_angle_to_point(Camera *moby, float distance) {
     float length;
     float angle;
 
-    hero_copy_vector_to_out((int)moby, (VecQuad *)base);
+    hero_copy_vector_to_out(moby, (VecQuad *)base);
     FastVecScale(offset, camera + 8, distance);
     FastVecAdd(offset, offset, base);
     FastVecSub(to_point, offset, moby->pos);

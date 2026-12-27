@@ -34,7 +34,7 @@ int options_page_update_pal(void)
             char *data = tab_screen_get_selected_entry(&g_ui[0]->tab_screen);
             message.key = *(unsigned short *)(data + 8);
             message.value = *(int *)(data + 0xC);
-            menu_start_action((int)&message);
+            menu_start_action(&message);
         }
     }
     return result;

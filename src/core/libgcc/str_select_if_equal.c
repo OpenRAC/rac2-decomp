@@ -75,7 +75,7 @@ int eh_get_record_field2(short *record) {
 }
 
 
-extern void *eh_get_saved_register_addr(int, void *, int);
+extern void *eh_get_saved_register_addr(int, void *, void *);
 extern void *func_001153D4(void *, const void *, unsigned int);
 
 /* Copies one saved register slot from one stack frame record to another. */
@@ -227,7 +227,7 @@ void *eh_throw_helper(struct eh_context *eh, void *pc, frame_state *my_udata,
 	 hitting the beginning of the next region.  */
       {
         s64 value = *(s64 *)eh_get_saved_register_addr (udata->retaddr_column, udata,
-					    (int)sub_udata);
+					    sub_udata);
         pc = (void *)((int)value - 1);
       }
     }
@@ -277,7 +277,7 @@ void *eh_throw_helper(struct eh_context *eh, void *pc, frame_state *my_udata,
 
 	  {
 	    s64 value = *(s64 *)eh_get_saved_register_addr (udata->retaddr_column, udata,
-						(int)sub_udata);
+						sub_udata);
 	    pc = (void *)((int)value - 1);
 	  }
 	}

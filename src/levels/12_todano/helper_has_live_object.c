@@ -135,7 +135,7 @@ void guard_reattach_helpers(Moby *guard)
 
     if (head == 0)
         return;
-    if (head->fAA != 0x114B /* moby class 4427 */)
+    if (head->fAA != MOBY_CLASS_TROOPER_TORSO)
         return;
     if (head->f20 == 0xFE)
         return;

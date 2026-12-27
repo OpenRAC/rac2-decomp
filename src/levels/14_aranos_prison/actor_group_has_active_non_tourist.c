@@ -26,7 +26,7 @@ int actor_group_has_active_non_tourist(Moby *self)
     base = g_moby_pool_start_l14;
     for (;;) {
         e = (unsigned char *)&base->bsphere[((*p & 0x7FFF)) * 64];
-        if ((signed char)e[0x20] >= 0 && *(short *)(e + 0xAA) != MOBY_CLASS_SPACE_TOURIST_2)
+        if ((signed char)e[0x20] >= 0 && ((Moby *)e)->oclass != MOBY_CLASS_SPACE_TOURIST_2)
             return 1;
         if ((short)*p < 0)
             break;

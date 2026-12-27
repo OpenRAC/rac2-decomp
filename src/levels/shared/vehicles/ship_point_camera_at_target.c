@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_flight.h"
 #include "structs/camera.h"
 #include "vector_math.h"
 
@@ -9,7 +10,7 @@ void ship_point_camera_at_target(void *target, void *position)
 {
     Camera *camera = (unsigned char *)g_camera_l05.current;
     float up[4];
-    if (camera->id == 25) {
+    if (camera->id == CAMERA_ID_SHIP) {
         qcopy(camera->pos, position);
         FastVecSub(camera, target, camera->pos);
         vec_scale_to_length(camera, camera, 1.0f);

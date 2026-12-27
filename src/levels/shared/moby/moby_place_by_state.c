@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "structs/camera.h"
@@ -205,13 +206,13 @@ void portal_update(Moby *obj) {
         if (g_moby_group_flags[obj->mission + level_row] & 0x80) {
             if (vars->linked_moby) moby_set_flag_bit(&g_moby_pool_start_l02[vars->linked_moby], 1);
         }
-        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && g_game_flag_table[0x71] == 26) {
+        if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA && g_game_flag_table[PROGRESS_SHIP_ARRIVAL_SCENE] == 26) {
             state_set_flag_one();
-            g_game_flag_table[0x71] = 1;
+            g_game_flag_table[PROGRESS_SHIP_ARRIVAL_SCENE] = 1;
             part_start_record_effect_by_index(vars->first_record, vars->second_record);
             level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
-            if (g_map_visited_flags[4] && !g_game_flag_table[0xa5]) {
-                g_game_flag_table[0xa5] = 1;
+            if (g_map_visited_flags[4] && !g_game_flag_table[PROGRESS_MAKTAR_LINE_PLAYED]) {
+                g_game_flag_table[PROGRESS_MAKTAR_LINE_PLAYED] = 1;
                 snd_play_indexed(4);
             }
         }
@@ -234,7 +235,7 @@ void portal_update(Moby *obj) {
                 if (g_pad_state.pressed & PAD_TRIANGLE) {
                     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
                     data_set_small_value_and_refresh(dest_level, 1);
-                    if (dest_level == 26) g_game_flag_table[1] = 1;
+                    if (dest_level == 26) g_game_flag_table[PROGRESS_JAMMING_ARRAY_FOUND] = 1;
                 }
             }
         }

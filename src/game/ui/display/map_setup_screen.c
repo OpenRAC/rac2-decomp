@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/ui.h"
@@ -10,7 +11,7 @@
 /* Map screen setup: UI map coefficients, then load and unpack the level map.
  * Own unit for -G64 small data and the SN la-addend assembler option. */
 #include "enums/item_id.h"
-extern int g_map_overlay_state[];
+extern MapOverlay g_map_overlay_state;
 extern int g_current_map_index_small[] __attribute__((sda));
 extern char g_disc_table_bytes[];
 extern int g_map_overlay_pairs[][2];
@@ -34,13 +35,13 @@ void map_setup_screen(void)
     int record_count;
     int none = -1;
 
-    g_map_overlay_state[4] = 1;
+    g_map_overlay_state.unk_010 = 1;
     { int i; for (i = 0; i < 21; i++) {
-        g_map_overlay_state[0x108 / 4 + i] = g_map_overlay_pairs[i][0];
-        ((float *)g_map_overlay_state)[0xB4 / 4 + i] = 0.65f;
-        g_map_overlay_state[0x15C / 4 + i] = g_map_overlay_pairs[i][1];
+        g_map_overlay_state.offset_x[i] = g_map_overlay_pairs[i][0];
+        g_map_overlay_state.zoom[i] = 0.65f;
+        g_map_overlay_state.offset_y[i] = g_map_overlay_pairs[i][1];
     } }
-    g_map_overlay_state[0x238 / 4] = none;
+    g_map_overlay_state.own_picture = none;
     map_set_current_and_refresh(g_current_map_index_small[0]);
     { int i; for (i = 0; i < 21; i++) {
         float scale_x, scale_y;
@@ -76,48 +77,48 @@ void map_setup_screen(void)
         g_map_coefficient_table_gp[i].scale_y = scale_y;
         g_map_coefficient_table_gp[i].offset_y = v0 - scale_y * y0;
     } }
-    if ((((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state[0x230 / 4]].size != 0 && !g_item_owned_flags[ITEM_MAPPER])
-        || (((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state[0x230 / 4]].size != 0 && g_item_owned_flags[ITEM_MAPPER])) {
-        g_map_overlay_state[0x28 / 4] = 1;
+    if ((((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state.level].size != 0 && !g_item_owned_flags[ITEM_MAPPER])
+        || (((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state.level].size != 0 && g_item_owned_flags[ITEM_MAPPER])) {
+        g_map_overlay_state.has_picture = 1;
         if (g_item_owned_flags[ITEM_MAPPER])
-            record_count = ((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state[0x230 / 4]].size << 7;
+            record_count = ((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state.level].size << 7;
         else
-            record_count = ((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state[0x230 / 4]].size << 7;
+            record_count = ((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state.level].size << 7;
         scratch = g_map_scratch_buffer;
         packed = scratch + 0x9A800;
         if (g_item_owned_flags[ITEM_MAPPER]) {
-            load_read_disc_with_pause(packed, ((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state[0x230 / 4]].sector + ((DiscTable *)g_disc_table_bytes)->menu_base, ((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state[0x230 / 4]].size);
-            g_map_overlay_state[0x23C / 4] = 1;
+            load_read_disc_with_pause(packed, ((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state.level].sector + ((DiscTable *)g_disc_table_bytes)->menu_base, ((DiscTable *)g_disc_table_bytes)->full_maps[g_map_overlay_state.level].size);
+            g_map_overlay_state.own_is_full = 1;
         } else {
-            load_read_disc_with_pause(packed, ((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state[0x230 / 4]].sector + ((DiscTable *)g_disc_table_bytes)->menu_base, ((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state[0x230 / 4]].size);
-            g_map_overlay_state[0x23C / 4] = 0;
+            load_read_disc_with_pause(packed, ((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state.level].sector + ((DiscTable *)g_disc_table_bytes)->menu_base, ((DiscTable *)g_disc_table_bytes)->maps[g_map_overlay_state.level].size);
+            g_map_overlay_state.own_is_full = 0;
         }
-        g_map_overlay_state[0x238 / 4] = gfx_alloc_buffer_slot(packed, record_count, 0x3C00, g_str_map_gfx_alloc_name);
-        g_map_overlay_state[0x240 / 4] = record_count;
+        g_map_overlay_state.own_picture = gfx_alloc_buffer_slot(packed, record_count, 0x3C00, g_str_map_gfx_alloc_name);
+        g_map_overlay_state.own_size = record_count;
         fast_decompress(packed, scratch);
         {
             int size = ((int *)scratch)[1] - ((int *)scratch)[0];
-            g_map_overlay_state[0] = (int)hud_alloc_mem(size, 0, g_str_map_hud_alloc_name, 0x2EB);
-            FastMemCopy((void *)g_map_overlay_state[0], scratch + ((int *)scratch)[0], size);
+            g_map_overlay_state.rows = hud_alloc_mem(size, 0, g_str_map_hud_alloc_name, 0x2EB);
+            FastMemCopy(g_map_overlay_state.rows, scratch + ((int *)scratch)[0], size);
         }
-        g_map_overlay_state[0] += 8;
-        g_map_overlay_state[1] = g_map_overlay_state[0];
+        g_map_overlay_state.rows += 8;
+        g_map_overlay_state.row_offsets = g_map_overlay_state.rows;
         {
             int size = ((int *)scratch)[2] - ((int *)scratch)[1];
-            g_map_overlay_state[5] = (int)hud_alloc_mem(size, 0, g_str_map_hud_alloc_name, 0x2FC);
-            FastMemCopy((void *)g_map_overlay_state[5], scratch + ((int *)scratch)[1], size);
+            g_map_overlay_state.chunks = hud_alloc_mem(size, 0, g_str_map_hud_alloc_name, 0x2FC);
+            FastMemCopy(g_map_overlay_state.chunks, scratch + ((int *)scratch)[1], size);
         }
-        g_map_overlay_state[2] = (int)hud_alloc_mem(0x1000, 0, g_str_map_hud_alloc_name, 0x303);
+        g_map_overlay_state.row_buffer = hud_alloc_mem(0x1000, 0, g_str_map_hud_alloc_name, 0x303);
         for (i = 0; i < 8; i++) {
-            g_map_overlay_state[0x30 / 4 + i * 4] = -1;
-            g_map_overlay_state[0x34 / 4 + i * 4] = -1;
-            g_map_overlay_state[0x38 / 4 + i * 4] = g_map_overlay_state[2] + (i << 9);
+            g_map_overlay_state.cached_rows[i].row = -1;
+            g_map_overlay_state.cached_rows[i].frame = -1;
+            g_map_overlay_state.cached_rows[i].pixels = g_map_overlay_state.row_buffer + (i << 9);
         }
-        g_map_overlay_state[3] = (int)hud_alloc_mem(0x8000, 0, g_str_map_hud_alloc_name, 0x30C);
-        if (save_test_flag_bit(g_map_overlay_state[0x230 / 4]))
-            map_decode_occlusion((char *)g_map_overlay_state[3], g_map_occlusion_data + (g_map_overlay_state[0x230 / 4] << 11), g_map_overlay_state[5]);
+        g_map_overlay_state.mask = hud_alloc_mem(0x8000, 0, g_str_map_hud_alloc_name, 0x30C);
+        if (save_test_flag_bit(g_map_overlay_state.level))
+            map_decode_occlusion(g_map_overlay_state.mask, g_map_occlusion_data + (g_map_overlay_state.level << 11), g_map_overlay_state.chunks);
         else
-            map_build_mask_bitmap((u8 *)g_map_overlay_state[3], (u8 *)g_map_overlay_state[0], (short *)g_map_overlay_state[1]);
+            map_build_mask_bitmap(g_map_overlay_state.mask, g_map_overlay_state.rows, g_map_overlay_state.row_offsets);
         {
             int i, j;
             float limit = 256.0f, center = 15.5f;
@@ -127,15 +128,15 @@ void map_setup_screen(void)
                 for (j = 0; j < 32; j++) {
                     float dx = center - (float)j;
                     if (dx * dx + dy2 > limit)
-                        ((u8 *)g_map_overlay_state + 0x1B0)[j / 8 + (i << 2)] |= 1 << (j % 8);
+                        g_map_overlay_state.circle[i][j / 8] |= 1 << (j % 8);
                 }
             }
         }
     } else {
-        g_map_overlay_state[0] = 0;
-        g_map_overlay_state[2] = 0;
-        g_map_overlay_state[3] = 0;
-        g_map_overlay_state[1] = 0;
-        g_map_overlay_state[0x28 / 4] = 0;
+        g_map_overlay_state.rows = 0;
+        g_map_overlay_state.row_buffer = 0;
+        g_map_overlay_state.mask = 0;
+        g_map_overlay_state.row_offsets = 0;
+        g_map_overlay_state.has_picture = 0;
     }
 }

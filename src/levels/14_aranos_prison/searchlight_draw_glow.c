@@ -51,8 +51,8 @@ void searchlight_draw_glow(Moby *self)
     VU1_addGSregister(GS_REG_ZBUF, 0x1000000UL | (g_vram_zbuffer_address >> 13));
 }
 
-extern float g_searchlight_effect_x __attribute__((sda));
-extern float g_searchlight_effect_y __attribute__((sda));
+extern float g_searchlight_cam_dist __attribute__((sda));
+extern float g_searchlight_cam_height __attribute__((sda));
 
 /* While the hero is inside one of the four cuboids listed in the pvars, holds a camera override
    slot and writes the two effect settings into it; otherwise releases the slot. */
@@ -64,18 +64,18 @@ void part_update_slot_triggered_record(Moby *self)
 
     for (i = 0; i < 4; i++, cuboid_id++) {
         if (*cuboid_id != -1 && IsPointInCuboid(g_hero.motion.pos, *cuboid_id) != 0) {
-            if (vars->searchlight == 0) {
-                vars->searchlight = cam_alloc_override_slot(5);
+            if (vars->camera == 0) {
+                vars->camera = cam_alloc_override_slot(5);
             }
-            (((Vec2f *)vars->searchlight))->x = g_searchlight_effect_x;
-            (((Vec2f *)vars->searchlight))->y = g_searchlight_effect_y;
+            vars->camera->dist = g_searchlight_cam_dist;
+            vars->camera->height = g_searchlight_cam_height;
             return;
         }
     }
 
-    if (vars->searchlight != 0) {
-        cam_end_override(vars->searchlight);
-        vars->searchlight = 0;
+    if (vars->camera != 0) {
+        cam_end_override(vars->camera);
+        vars->camera = 0;
     }
 }
 
@@ -110,7 +110,7 @@ extern float g_searchlight_level_offset SDATA(D_L14_001B17C8);
 extern float g_searchlight_approach_rate SDATA(D_L14_001B17D0);
 extern float g_searchlight_decay_rate MACRO_ADDR;
 
-extern void ui_show_help_short_l00(int, int);
+extern void ui_show_help_short_l00(void *, int);
 
 /* A prison searchlight: waits for the alarm, sweeps while it lasts, then fades out. */
 /* Updates the prison searchlight: waits for the alarm, sweeps its beam, then fades out. */
@@ -133,7 +133,7 @@ void searchlight_update(PrisonLight *object)
         if (object->update)
             part_spawn_spark_side(object);
         if (moby_get_hit(object, 0x10000, 0) || flag_is_third_pending_set(object)) {
-            ui_show_help_short_l00((int)g_searchlight_handler_data_a, 240);
+            ui_show_help_short_l00(g_searchlight_handler_data_a, 240);
             moby_set_state(object, 2, -1);
         }
         if ((void *)g_sound_state.voices[state->sound].moby != object || !g_sound_state.voices[state->sound].state)
@@ -158,7 +158,7 @@ void searchlight_update(PrisonLight *object)
             snd_stop_voice(state->sound);
         state->sound = -1;
         if (!g_hero.vehicle_mode) {
-            ui_show_help_short_l00((int)g_searchlight_handler_data_b, 240);
+            ui_show_help_short_l00(g_searchlight_handler_data_b, 240);
             flags = object->flags;
             object->pending = 0;
             flags |= 0x41;
@@ -301,7 +301,7 @@ void moby_activate_group_entities(Moby *self)
             entity = D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8);
             if (entity == 0)
                 break;
-            moby_set_flag_bit((int)entity, 1);
+            moby_set_flag_bit(entity, 1);
         }
     }
 }

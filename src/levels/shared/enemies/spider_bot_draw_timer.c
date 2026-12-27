@@ -44,12 +44,12 @@ int spider_bot_draw_timer(void)
     half = 0.5f;
     one = 1;
     entry = 0x8710;
-    id = image_table_find((int)((u8 *)g_ui_alt[0] + entry), 0xC1);
+    id = image_table_find(((u8 *)g_ui_alt[0] + entry), 0xC1);
     y = hud_coord(w, g_hud_scale_l00[0], half, one);
     ox = -0.5f;
     sc = 1.0f;
     gfx_draw_scaled_object_two_axes(id, 0x60442D00, 454.0f, (float)y, ox, sc, z = 0.0f);
-    id = image_table_find((int)((u8 *)g_ui_alt[0] + entry), 0xC2);
+    id = image_table_find(((u8 *)g_ui_alt[0] + entry), 0xC2);
     y = hud_coord(w, g_hud_scale_l00[0], half, one);
     gfx_draw_scaled_object_two_axes(id, 0x55F0C070, 454.0f, (float)y, ox, sc, z);
     math_split_time_into_parts(g_global_object_timer[0], &minutes, &seconds, &hundredths);

@@ -44,7 +44,7 @@ void platform_sink_when_hit(Moby *moby) {
     hit_source = moby_get_hit(moby, 1, 0);
     if ((hit_source != NULL) && (hit_class_data = (*(void **)((s8 *)hit_source + 0x20)), (hit_class_data != NULL))) {
         class_id = (hit_class_data->unk_AA);
-        if ((class_id == 0xB24 /* moby class 2852 */) || (class_id == MOBY_CLASS_SWAMP_MONSTER_II)) {
+        if ((class_id == MOBY_CLASS_FALLING_OBJECT_2) || (class_id == MOBY_CLASS_SWAMP_MONSTER_II)) {
             attached = vars->attached;
             if (attached != NULL) {
                 attached_state = (attached->state);

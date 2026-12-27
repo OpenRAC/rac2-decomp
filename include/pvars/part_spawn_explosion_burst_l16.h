@@ -5,7 +5,7 @@
 
 /*
  * Classes 3758, 3777, 4458, 4581, 4840, 5021.
- * Its update: explosion_update, moby_register_callback, museum_run_follow_up_step, timed_effect_update.
+ * Its update: explosion_update, screen_flash_update, museum_run_follow_up_step, timed_effect_update.
  */
 typedef struct PartL16SpawnExplosionBurstVars {
     /* 0x00 */ s16 unk_00;

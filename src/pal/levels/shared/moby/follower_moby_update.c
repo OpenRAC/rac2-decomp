@@ -38,7 +38,7 @@ void follower_moby_update_pal(Moby *obj)
         if (!state_get_stored_pointer_value()) return;
         moby_init_reach_and_position_pal(obj);
         vec_clear_128(a);
-        if (vars->hasCallback) level_append_object(obj, moby_activate_link_list, 0, 0);
+        if (vars->hasCallback) space_add_enemy_kind(obj, moby_activate_link_list, 0, 0);
         return;
     case 1:
         follower_update_l05_pal(obj);
@@ -57,7 +57,7 @@ void follower_moby_update_pal(Moby *obj)
                 }
             }
             if (common->is_on_screen && common->sees_target) moby_spawn_effect_once_pal(obj);
-            if (moby_can_take_next_step(obj)) follower_start_wander_pal(obj);
+            if (space_enemy_can_attack(obj)) follower_start_wander_pal(obj);
             fast_dec_word_timer(vars->block1B8);
             qcopy(b, obj->position);
             b[3] = obj->bsphere[3] * 0.00097656f;
@@ -70,7 +70,7 @@ void follower_moby_update_pal(Moby *obj)
         moby_check_player_in_view_and_range(obj, 0, 176.0f);
         if (common->is_active == 1) {
             if (common->sees_target) moby_spawn_effect_once_pal(obj);
-            if (moby_can_take_next_step(obj)) follower_start_wander_pal(obj);
+            if (space_enemy_can_attack(obj)) follower_start_wander_pal(obj);
             fast_dec_word_timer(vars->block1B8);
             moby_spawn_trail_marks_pal(obj);
         }

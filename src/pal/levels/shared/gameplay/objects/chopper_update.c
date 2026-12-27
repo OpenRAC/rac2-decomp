@@ -19,7 +19,7 @@ extern unsigned char g_chopper_weapon_index;
 extern void weapon_update_target_lock_pal(void *), weapon_release_shot_slots(void);
 extern void hud_add_moby_marker(void *,float,unsigned int,void *,int,float,int,float,int);
 extern void start_equipped_item_animation_pal(void);
-extern char *guided_rocket_create_pal(void *,void *,int,void *,int,int);
+extern char *guided_rocket_create_pal(void *,void *,int,void *,Moby *,int);
 /* Runs the Chopper and Multi-Star weapon: sets up its shot slots, then fires when the button is
  * pressed and the weapon is ready. (PAL) */
 void chopper_update_pal(Moby *object)
@@ -97,7 +97,7 @@ void chopper_update_pal(Moby *object)
         } else if(fast_dec_word_timer(&ctx->unk_10)) {finished=1;object->state=1;}
         if(triggered || secondary || finished) {
             weapon_spend_ammo(-1,1);PlayMobySound(2,0,object);
-            result=guided_rocket_create_pal(object,object->position,triggered,ctx->unk_00,(int)ctx->target_14,1);
+            result=guided_rocket_create_pal(object,object->position,triggered,ctx->unk_00,ctx->target_14,1);
             if(result) *(void **)(result+0xB8)=object;
         }
         return;

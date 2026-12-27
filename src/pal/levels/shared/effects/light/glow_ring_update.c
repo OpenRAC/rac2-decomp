@@ -41,7 +41,7 @@ void glow_ring_update_l05_pal(Moby *object)
                          0.008f, 0.0024f, 0.6f);
         }
         if (scale < 0.5f) {
-            slot_add_value_clamped(3, 10);
+            ship_item_add_ammo(3, 10);
             resident_msg_box_init_localized_pal(0x1287, 10, -1);
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             DeleteMoby(object);

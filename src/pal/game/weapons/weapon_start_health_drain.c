@@ -63,7 +63,7 @@ int weapon_start_health_drain_pal(Moby *target,int weapon_id,int owner)
             TargetInfo *health=moby_get_target_info(target);
             if(!health || health->health<=0.0f) return 1;
         }
-        if(moby_find_entry_index_by_id((int)target)!=-1) return 1;
+        if(moby_find_entry_index_by_id(target)!=-1) return 1;
         {
             for(i=0;i<30;i++) {
                 if(!g_health_drain_slots[i].object) {

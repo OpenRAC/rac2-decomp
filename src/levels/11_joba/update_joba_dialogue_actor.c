@@ -48,7 +48,7 @@ void UpdateJobaDialogueActor(Moby *moby) {
         break;
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key(moby);
             if (req_push_queue(&g_request_queue_l11, 0x70)) {
                 req_launch_queued(&g_request_queue_l11);
                 moby_set_state(moby, 2, -1);
@@ -71,7 +71,7 @@ void UpdateJobaDialogueActor(Moby *moby) {
     case 3:
         if (g_level_event_flag_c &&
             IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key(moby);
             if (req_push_queue(&g_request_queue_l11, 0x71)) {
                 req_launch_queued(&g_request_queue_l11);
                 game_set_slowdown_factor();
@@ -161,12 +161,12 @@ void UpdateJobaDialogueActor(Moby *moby) {
             pitch = DEG(30);
         else if (pitch < -DEG(30))
             pitch = -DEG(30);
-        data->pitch = pitch;
-        data->unk_068 = angle * 0.6f;
-        data->unk_0E8 = angle * 0.4f;
+        data->head_turn.goal[1] = pitch;
+        data->head_turn.goal[2] = angle * 0.6f;
+        data->neck_turn.goal[2] = angle * 0.4f;
     }
     if (g_cheats)
-        data->unk_070 = 2.75f;
+        data->head_turn.scale = 2.75f;
     for (i = 0; i < 2; i++)
         joint_turn_update(moby, (unsigned char *)data + i * 0x80, i, speed, 0.3f);
 }

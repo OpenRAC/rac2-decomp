@@ -37,7 +37,7 @@ void drone_launcher_update_state_pal(Moby *moby)
     int voice_index;
     Impact *slot;
     VoicePoolRow *entry;
-    u8 *other;
+    Moby *other;
 
     if (moby->state == 0) {
         *(s32 *)&vars->blocks.move = (int)&vars->move.radius;
@@ -101,9 +101,9 @@ void drone_launcher_update_state_pal(Moby *moby)
     if (slot != 0) {
         other = *(u8 **)(&slot->source);
         if (other != 0) {
-            if (*(short *)(other + 0xAA) == 0xA03)
+            if (other->oclass == 0xA03)
                 *(int *)(&slot->damage) = 0;
-            else if (moby->in_view == 0 && *(short *)(other + 0xAA) == 0xB89)
+            else if (moby->in_view == 0 && other->oclass == 0xB89)
                 *(int *)(&slot->damage) = 0;
         }
     }

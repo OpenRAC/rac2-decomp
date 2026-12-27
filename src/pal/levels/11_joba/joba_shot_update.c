@@ -33,7 +33,7 @@ extern CollisionHit g_collision_hit_l11;
 /* Whether the moby hit belongs to the same class as this one's owner. */
 static inline int func_IsOwnerClass(Moby *hit,JobaShot2Vars *vars) {
  int same=0;
- if(hit && vars->unbreakable)same=hit->oclass==*(s16 *)((vars->unbreakable)+0xAA);
+ if(hit && vars->unbreakable)same=hit->oclass==((Moby *)(vars->unbreakable))->oclass;
  return same;
 }
 extern Vec4 g_zero_vector_l11;

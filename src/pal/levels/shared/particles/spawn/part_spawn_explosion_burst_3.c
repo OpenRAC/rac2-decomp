@@ -1,4 +1,5 @@
 #include "names.h"
+#include "globals/part_tex_by_type.h"
 /* part_spawn_explosion_burst_l16_pal, the PAL copy of part_spawn_explosion_burst_l16: the same C, where the emitter count
  * g_explosion_flash_life_l16 and every math_random_int_range lifetime take the 50 Hz scale, the per-frame floats grow
  * by 6/5 (0.0040555 by 36/25), 16 becomes 13, and the two fire loops count up.
@@ -23,7 +24,7 @@ extern float g_explosion_outer_scale_l16 __attribute__((sda));
 extern int g_explosion_flash_life_l16 __attribute__((sda));
 extern float g_zero_vector_l16[4] MACRO_ADDR;
 extern CameraSystem g_camera_l16;
-extern PartTexByTypeData g_particle_texture_table_l16;
+extern PartTexByType g_particle_texture_table_l16;
 
 extern u8 *part_spawn_trail_2_pal(void *, void *, int, float);
 extern char *part_spawn_shockwave_ring_pal(void *, void *, void *, int, int, int, int, int, float);
@@ -82,7 +83,7 @@ void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
         {
             Particle *effect = part_spawn_fading_drift(position, velocity, PAL_FRAMES(life), 0x20FF00, -(spin_speed * 2), 48, 48, size * 1260000.0f, vars->spread * 4200.0f, 0.00584f, 0);
             if (effect)
-                effect->texture = g_particle_texture_table_l16.material[0];
+                effect->texture = g_particle_texture_table_l16.spark_colors[0];
         }
     }
     for (ne = 0; ne < vars->ring_size; ne++) {

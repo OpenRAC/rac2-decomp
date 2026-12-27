@@ -25,7 +25,7 @@ extern void anim_start_blended_pal(void *, int, int, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
 extern int moby_apply_damage_to_object_pal(void *, void *, int);
 extern void part_spawn_spinning_pairs_l04_pal(void *, int);
-extern void gfx_start_color_fade_pal(int, char *);
+extern void gfx_start_color_fade_pal(Moby *, char *);
 extern void tribesman_alert_group(void *);
 extern void SetDeathBits_pal(void *, int, int);
 
@@ -301,7 +301,7 @@ int joba_rider_update_pal(Moby *moby)
         }
         state->damage_taken = 0;
         state->fade.color[0] = 0xd2;
-        gfx_start_color_fade_pal((int)moby, &state->fade);
+        gfx_start_color_fade_pal(moby, &state->fade);
         if (moby->behavior != 2) tribesman_alert_group(moby);
         if ((unsigned int)(hit_result - 4) < 2 && g_moby_group_count_l11 >= moby->group &&
             moby_count_group_not_in_state(moby->group, -1) >= 2) {

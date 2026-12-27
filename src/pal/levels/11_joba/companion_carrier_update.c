@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/race_challenge_entry.h"
 #include "structs/cuboid.h"
 #include "pal_units.h"
 #include "vector_math.h"
@@ -20,7 +21,7 @@ extern void anim_start_blended_pal(char *, int, int, int);
 extern u8 *hoverbike_bomb_spawn_pal(u8 *, u8 *, u8 *, float);
 extern void func_PAL_002A0F68(char *);
 extern int g_current_race_index_l11[] NOT_SDA __attribute__((sda));
-extern CarrierEntryEntry g_race_challenge_table_l11[];
+extern RaceChallengeEntry g_race_challenge_table_l11[];
 extern Moby *g_moby_pool_start_l11[] NOT_SDA __attribute__((sda));
 extern Cuboid *g_cuboids_l11[] NOT_SDA __attribute__((sda));
 extern float g_carrier_float_params SDATA(D_L11_001B2388);

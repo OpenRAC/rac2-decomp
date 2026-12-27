@@ -42,7 +42,7 @@ extern int g_yeedil_death_trail_count __attribute__((sda));
 extern float g_yeedil_death_accel_range_b[] MACRO_ADDR;
 extern float g_death_height_l20 __attribute__((sda));
 
-extern void moby_queue_hit(char *object, int kind, int bits, float strength, void *position, void *vector);
+extern void moby_queue_hit(char *object, Moby *kind, int bits, float strength, void *position, void *vector);
 extern char *debris_spawn_piece_l20(char *, char *, char *, char *);
 
 /* Runs the big enemy death. It stops its sounds, removes nearby leftovers, damages everything in its two groups and bursts out sparks and debris. */
@@ -87,7 +87,7 @@ void yeedil_boss_explode_death(Moby *self) {
         char *bound;
 
         for (;;) {
-            unsigned short type = *(unsigned short *)(other + 0xAA);
+            unsigned short type = (u16)((Moby *)other)->oclass;
 
             if ((unsigned short)(type - 0x1233 /* moby classes 4659, 4660 */) >= 2 && (short)type != 0x1231) {
                 if ((short)type != 0x1232) {
@@ -97,7 +97,7 @@ void yeedil_boss_explode_death(Moby *self) {
                     }
                 }
             }
-            if (!(math_fabs(self->position[2] - *(float *)((u8 *)other + 0x18)) < 10.0f)) {
+            if (!(math_fabs(self->position[2] - ((Moby *)other)->position[2]) < 10.0f)) {
                 bound = g_moby_pool_end_l20;
             } else {
                 DeleteMoby(other);
@@ -137,7 +137,7 @@ objectsDone:
                     }
                     damage = (float)info->max_health * 0.25f;
                 }
-                moby_queue_hit(member, (int)g_hero.moby, 0x10000, damage, member->position, &g_zero_vector_l20);
+                moby_queue_hit(member, g_hero.moby, 0x10000, damage, member->position, &g_zero_vector_l20);
             }
         }
     }
@@ -163,7 +163,7 @@ objectsDone:
                     }
                     damage = (float)info->max_health * 0.25f;
                 }
-                moby_queue_hit(member, (int)g_hero.moby, 0x10000, damage, member->position, &g_zero_vector_l20);
+                moby_queue_hit(member, g_hero.moby, 0x10000, damage, member->position, &g_zero_vector_l20);
             }
         }
     }

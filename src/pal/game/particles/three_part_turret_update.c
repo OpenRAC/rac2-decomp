@@ -63,8 +63,8 @@ extern void STUB_printf(const char *, ...);
 extern void gfx_register_world_draw_callback(void (*)(Moby *), Moby *);
 extern void anim_start_blended_pal(Moby *, int, int, int);
 extern int coll_test_hit_at_bone(Moby *, int, float, float, int, float, int, int, int);
-extern float math_spring_float_to_goal(s32, float, s32, float, float, float);
-extern float vec_spring_to_target(s32, s32, s32, float, float, float);
+extern float math_spring_float_to_goal(f32 *, float, void *, float, float, float);
+extern float vec_spring_to_target(f32 *, void *, void *, float, float, float);
 extern int moby_dispatch_action_by_kind_pal(Moby *, void *);
 extern int moby_turn_toward_target_and_step_pal(Moby *, float *, float);
 extern int moby_step_controller_pal(Moby *, void *, float);
@@ -165,8 +165,8 @@ void three_part_turret_update_pal(Moby *self)
     case TURRET_DROPS:
         vars->ticks++;
         moby_turn_toward_position(self, g_hero.moby, vars->turn, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal((s32)&self->rot[1], 0.0f, (s32)vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
-        math_spring_float_to_goal((s32)&self->rot[0], 0.0f, (s32)vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
+        math_spring_float_to_goal(&self->rot[1], 0.0f, vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
+        math_spring_float_to_goal(&self->rot[0], 0.0f, vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
         {
         float level = coll_probe_ground_height_below(self->position, 0, 0.5f);
         if (self->position[2] - level > 0.05f) {
@@ -184,8 +184,8 @@ void three_part_turret_update_pal(Moby *self)
     case TURRET_FALLS:
         vars->ticks++;
         moby_turn_toward_position(self, g_hero.moby, vars->turn, 0.001f, 0.01f, 0.1f);
-        math_spring_float_to_goal((s32)&self->rot[1], 0.0f, (s32)vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
-        math_spring_float_to_goal((s32)&self->rot[0], 0.0f, (s32)vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
+        math_spring_float_to_goal(&self->rot[1], 0.0f, vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
+        math_spring_float_to_goal(&self->rot[0], 0.0f, vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
         ground = coll_probe_ground_height_below(self->position, 0, 0.5f);
         goal = ground - 3.0f;
         if (self->position[2] - ground > 0.05f) {
@@ -203,7 +203,7 @@ void three_part_turret_update_pal(Moby *self)
         }
         break;
     case 7:
-        math_spring_float_to_goal((s32)&self->rot[1], 0.0f, (s32)vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
+        math_spring_float_to_goal(&self->rot[1], 0.0f, vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
         euler_rotation_basis(((unsigned char *)self->rot_rows[0]), ((float *)self->rot));
         moby_turn_toward_position(self, g_hero.moby, vars->turn, 0.001f, 0.01f, 0.1f);
         ground = coll_probe_ground_height_below(self->position, 0, 0.5f);
@@ -229,7 +229,7 @@ void three_part_turret_update_pal(Moby *self)
         self->rot[2] = fast_arc_tan(delta.f[0], delta.f[1]);
         self->rot[1] = fast_arc_tan(vec_length_xy(&delta), delta.f[2]);
         euler_rotation_basis(((unsigned char *)self->rot_rows[0]), ((float *)self->rot));
-        vec_spring_to_target((s32)self->position, (s32)&target, (s32)vars->height, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(20)));
+        vec_spring_to_target(self->position, &target, vars->height, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(20)));
         if (fast_vec_dist(self->position, &target) < 0.4f) {
             if (self->next_seq != 14) anim_start_blended_pal(self, 14, 0, 8);
             moby_set_state(self, 7, -1);

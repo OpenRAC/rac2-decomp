@@ -13,7 +13,7 @@
 #include "globals/spark_slot_entry.h"
 
 extern SparkSlotEntry g_spark_slot_records[];
-extern int StartAttachedEffect_pal(char *target, int kind, int value);
+extern int StartAttachedEffect_pal(char *target, int kind, Moby *value);
 extern void part_spawn_spark_burst_2_l00_pal(void *pos, void *direction, int count, unsigned int color);
 static inline WeaponRow *Class3BBB68At(int index)
 {
@@ -90,7 +90,7 @@ void effect_update_spark_slots_pal(Moby *owner)
             packet.mode = 3;
             packet.id = owner->oclass;
             QueueMobyImpact(slot->target, &packet);
-            StartAttachedEffect_pal(slot->target, 0x3E, (int)owner->parent);
+            StartAttachedEffect_pal(slot->target, 0x3E, owner->parent);
             PlayMobySound(1, 0, owner);
             vec_scale_to_length(v, v, -1.0f);
             part_spawn_spark_burst_2_l00_pal(&slot->pos, v, 9, 0xFF0000);

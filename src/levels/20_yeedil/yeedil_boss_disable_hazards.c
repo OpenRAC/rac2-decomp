@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* The bound of the object bank, read through $gp in the third test's delay slot. */
 extern u32 g_moby_pool_end_l20 __attribute__((sda));
@@ -17,11 +18,11 @@ void yeedil_boss_disable_hazards(void) {
     if (D_L20_001B2FA0_abs < (u32)base) {
         return;
     }
-    if (*(u8 *)(base + 0x20) == 0xFF) {
+    if (((Moby *)base)->state == 0xFF) {
         return;
     }
     for (;;) {
-        u16 id = *(u16 *)(base + 0xAA);
+        u16 id = (u16)((Moby *)base)->oclass;
 
         if ((u16)(id - 0x1233 /* moby classes 4659, 4660 */) >= 2 && (s16)id != 0x1231) {
             if ((s16)id != 0x1232 /* moby class 4658 */) {
@@ -30,14 +31,14 @@ void yeedil_boss_disable_hazards(void) {
             }
         }
         base[0x31] = 0;
-        *(u16 *)(base + 0x34) |= 1;
+        ((Moby *)base)->flags |= 1;
         bound = D_L20_001B2FA0_abs;
     next:
         base += 0x100;
         if (bound < (u32)base) {
             return;
         }
-        if (*(u8 *)(base + 0x20) != 0xFF) {
+        if (((Moby *)base)->state != 0xFF) {
             continue;
         }
         return;

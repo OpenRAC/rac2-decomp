@@ -173,8 +173,7 @@ void gfx_scale_draw_packet_corners(char *packet, float scale)
 }
 
 /* Draws a sprite at a position, facing the camera, with a given color, brightness, size and tilt. */
-void gfx_draw_facing_sprite(float *pos, int color, int alpha, char *texture_id, int blend_mode,
-                                        char *direction, float size, float roll)
+void gfx_draw_facing_sprite(float *pos, int color, int alpha, char *texture_id, void *blend_mode, char *direction, float size, float roll)
 {
     WorldQuad packet;
     float matrix[16];

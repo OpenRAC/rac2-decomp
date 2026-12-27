@@ -4,7 +4,7 @@
 #include "enums/level.h"
 #include "structs/hero.h"
 extern s32 *g_camera_defs_l00[] __attribute__((sda));
-extern void volume_camera_swing_pal(s32);
+extern void volume_camera_swing_pal(void *);
 extern int g_current_map_index;
 
 /* Checks whether a camera volume moby may trigger, from its type and the game state, then runs the shared handler. */
@@ -41,6 +41,6 @@ s32 cam_volume_update_pal(Camera *moby)
         *(u16 *)(state + 0x2E) = 0;
         return 0;
     }
-    volume_camera_swing_pal((s32)moby);
+    volume_camera_swing_pal(moby);
     return 0;
 }

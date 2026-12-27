@@ -12,7 +12,7 @@
 #include "game/collision.h"
 #include "structs/impact.h"
 extern void enemy_attach_turn_child_parts(float, char *, char *, s32, void *);
-extern s32 arena_is_point_in_inner_zone(s32, char *);
+extern s32 arena_is_point_in_inner_zone(Moby *, char *);
 extern CameraSystem g_camera_l11;
 extern Vec4 g_zero_vector_l11 __attribute__((sda));
 extern s32 g_hollow_world_alt;
@@ -84,7 +84,7 @@ void smasher_robot_update_aim_and_init(Moby *object)
         if (state->can_turn) {
             matrix_from_basis_rows(state->last_target, object->rot_rows);
             gravity_get_up_direction(object->position, state->up, 0);
-            if (!arena_is_point_in_inner_zone((int)object->parent, object->position)) {
+            if (!arena_is_point_in_inner_zone(object->parent, object->position)) {
                 state->info.health = 0;
                 moby_set_state(object, 11, 5);
             }

@@ -2,6 +2,7 @@
 #define PVARS_BOLDAN_VERTICAL_PLATFORM_H
 
 #include "structs/moby_blocks.h"
+#include "structs/cam_override.h"
 
 /*
  * Class 4461.
@@ -22,7 +23,7 @@ typedef struct BoldanVerticalPlatformVars {
     /* 0xA0 */ u8 pad_A0[0x10];
     /* 0xB0 */ s32 sound_id;
     /* 0xB4 */ s32 unk_B4;
-    /* 0xB8 */ void *camera;
+    /* 0xB8 */ CamOverride *camera;
     /* 0xBC */ s32 has_camera;
 } BoldanVerticalPlatformVars;
 

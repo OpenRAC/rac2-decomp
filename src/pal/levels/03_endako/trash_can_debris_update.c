@@ -29,7 +29,7 @@ void trash_can_debris_update_pal(Moby *moby)
                 int remaining = count;
                 char **nearby_list = g_nearby_mobys_l03;
                 do {
-                    int type = *(s16 *)(*nearby_list + 0xAA);
+                    int type = ((Moby *)(*nearby_list))->oclass;
                     if (type == MOBY_CLASS_MEGACORP_SWEEPER_BOT || type == MOBY_CLASS_MEGACORP_LASER_BOT)
                         moby_set_state(moby, 3, -1);
                     --remaining;

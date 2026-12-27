@@ -7,7 +7,7 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void UpdateHeroAttachment_pal(int, void *, void *);
+extern void UpdateHeroAttachment_pal(struct Moby *, void *, void *);
 extern void EaseHeroPositionToGoal_pal(void);
 
 /* Apply the hero's velocity and surface motion, then measure resolved displacement. */
@@ -15,7 +15,7 @@ void ApplyHeroMotionAndResolveCollisions_pal(void) {
     float old[4], horizontal[4], flat[4];
 
     qcopy(old, g_hero.motion.pos);
-    UpdateHeroAttachment_pal((int)g_hero.ledge_moby, (Vec4f *)g_hero.motion.platform_delta,
+    UpdateHeroAttachment_pal(g_hero.ledge_moby, (Vec4f *)g_hero.motion.platform_delta,
                       g_hero.motion.rot);
     if (g_hero.state.current == HERO_STATE_WRENCH_SLAM || g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP ||
         g_hero.state.current == HERO_STATE_GIANT_CLANK_FALL || g_hero.state.current == HERO_STATE_BOUNCE_JUMP) {

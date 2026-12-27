@@ -49,7 +49,7 @@ extern void *memset(void *, int, int);
 
 extern void *memcpy(void *, const void *, unsigned int);
 
-extern int sceDbcCreateSocket(void *, int, int);
+extern int sceDbcCreateSocket(void *, void *, int);
 
 extern char pad2_sockets_b[] __asm__("D_00143640");
 
@@ -151,7 +151,7 @@ int scePad2CreateSocket(void *param, char *buf) {
     }
     desc.w0 |= 1;
     desc.mode = 1;
-    socket_id = sceDbcCreateSocket(&desc, (int)buf, (int)buf + 0x80);
+    socket_id = sceDbcCreateSocket(&desc, buf, (int)buf + 0x80);
     if (socket_id < 0) {
         return socket_id;
     }

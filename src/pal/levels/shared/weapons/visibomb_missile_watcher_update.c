@@ -20,7 +20,7 @@ void visibomb_missile_watcher_update_pal(Moby *object)
 {
     VisibombMissileVars *state;
     Moby *target = 0;
-    char *node;
+    Moby *node;
     char *slot;
     char *pos;
     int none;
@@ -29,8 +29,8 @@ void visibomb_missile_watcher_update_pal(Moby *object)
     state = object->pvars;
     if (g_hero.state.current != HERO_STATE_VISIBOMB)
         goto reset;
-    for (node = g_moby_list_head_l00[0]; node != 0; node = *(char **)(node + 0x28)) {
-        if (*(short *)(node + 0xAA) == 0xAC) {
+    for (node = g_moby_list_head_l00[0]; node != 0; node = node->next) {
+        if (node->oclass == 0xAC) {
             target = node;
             break;
         }

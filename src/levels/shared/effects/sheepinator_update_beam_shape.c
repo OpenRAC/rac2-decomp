@@ -68,7 +68,7 @@ extern Vec4 g_sheepinator_ribbon_surface_a[][20];
 
 extern void DrawScrollingRingMesh();
 extern Particle *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
-extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, int);
+extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, Moby *);
 
 /* Moves and bends the Sheepinator beam toward its target, adds sparks along it, and moves three travelling sparks. */
 void sheepinator_update_beam_shape(Moby *object)
@@ -218,9 +218,9 @@ void sheepinator_update_beam_shape(Moby *object)
         math_apply_axis_rotation_to_quat(up, up, side, side_jitter);
         count = FloatToInt(beam_length * 1.2f / g_sheepinator_beam_segment_length);
         if ((void *)obj->owner != 0) count *= 3;
-        particle = part_spawn_owned_particle(scale * 0.1f, scale, temp, count, color, 0, sign, up, (int)obj->owner);
+        particle = part_spawn_owned_particle(scale * 0.1f, scale, temp, count, color, 0, sign, up, obj->owner);
         if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
-        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, temp, count, 0x7F7F7F7F, 1, -sign, up, (int)obj->owner);
+        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, temp, count, 0x7F7F7F7F, 1, -sign, up, obj->owner);
         if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
         }
     }

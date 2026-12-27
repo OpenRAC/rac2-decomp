@@ -26,8 +26,6 @@
 #include "game/moby.h"
 #include "pvars/damosel_group_trigger.h"
 
-typedef f32 Vec4[4];
-
 /* One entry for each scene, and aliases that are part of the object. What they are is assumed from
    part_start_timed_sequence. KEPT: declared with one word, the size that the object notes. */
 extern s32 g_selected_object_vec_table[1] __attribute__((sda)); /* g_selected_object_vec_table */
@@ -63,7 +61,7 @@ void part_update_timed_sequence(Moby *moby)
     if (intro_frames < frame) {
         SetCamera5Mode(1, 0);
     }
-    object_copy_vector_to_selected(((Vec4 *)g_selected_object_vec_table)[sequence->chosen]);
-    cam_set_state_rotation(((Vec4 *)g_camera_rotation_table)[sequence->chosen]);
+    object_copy_vector_to_selected(((Vec4 *)g_selected_object_vec_table)[sequence->chosen].f);
+    cam_set_state_rotation(((Vec4 *)g_camera_rotation_table)[sequence->chosen].f);
     sequence->is_active++;
 }

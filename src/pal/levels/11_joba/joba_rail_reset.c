@@ -52,7 +52,7 @@ typedef struct {
     f32 rotZ;
 } L11Moby;
 extern int part_spawn_damage_debris_pal(char *, char *, char *);
-extern f32 *arena_get_center_point(s32 a0);
+extern f32 *arena_get_center_point(Moby *a0);
 extern f32 g_joba_orbit_radius __attribute__((sda));
 extern f32 g_orbit_enemy_start_z __attribute__((sda));
 
@@ -85,10 +85,10 @@ void joba_rail_reset_pal(Moby *moby_bytes) {
     moby_set_state(moby_bytes, 2, 2);
     vars->unk_250 = 0;
     trig = FastCos(vars->unk_250);
-    rail_point = arena_get_center_point((s32)moby->parent);
+    rail_point = arena_get_center_point(moby->parent);
     moby->position[0] = g_joba_orbit_radius * trig + rail_point[0];
     trig = FastSin(vars->unk_250);
-    rail_point = arena_get_center_point((s32)moby->parent);
+    rail_point = arena_get_center_point(moby->parent);
     new_y = g_joba_orbit_radius * trig + rail_point[1];
     moby->position[2] = g_orbit_enemy_start_z;
     moby->rot[1] = -DEG(90);

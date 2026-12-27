@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/menu_item.h"
 
 extern int g_menu_entry_ids[];
@@ -6,7 +7,7 @@ extern LevelMenuText g_menu_source_entries_l00[];
 extern char g_menu_entry_callback_l00[];
 extern MenuPageItem g_menu_entry_table_l00[];
 extern int * volatile g_map_id_list_l00 __attribute__((sda));
-extern struct { char pad[0x230]; int selected; } g_map_overlay_state_l00;
+extern MapOverlay g_map_overlay_state_l00;
 
 /* Fills the menu entry table from the entry ids and selects the entry matching the current
    choice (USA v2.00). Always returns 0. */
@@ -24,7 +25,7 @@ int menu_fill_entries_from_item_list_l16_us2(char *moby) {
     *(int *)(moby + 0x40) = 0;
     *(unsigned int *)(moby + 0x30) |= 0x8000;
     for (i = 0, menu_entry = items[0]; menu_entry; menu_entry = g_map_id_list_l00[++i]) {
-        if (g_map_overlay_state_l00.selected == menu_entry) {
+        if (g_map_overlay_state_l00.level == menu_entry) {
             *(int *)(moby + 0x40) = i;
             break;
         }

@@ -24,8 +24,8 @@ extern int security_robot_try_start_attack(char *);
 extern int AimAtGroupEntityInCone(char *);
 extern void security_robot_pick_wander_point(char *,char *);
 extern void security_robot_destroy_held_item(char *,void *);
-extern char *arena_get_center_point(int);
-extern int arena_is_point_in_polygon(int,void *);
+extern char *arena_get_center_point(Moby *);
+extern int arena_is_point_in_polygon(Moby *,void *);
 extern void part_spawn_masked_debris(char *,int,void *,float,float,float,float,int);
 
 /* Per-frame update of the Joba security robot (moby class 3480): it patrols, walks to the hero, attacks, gets knocked out and gets thrown away when destroyed. */
@@ -67,7 +67,7 @@ void security_robot_update(Moby *self)
     switch (self->behavior) {
     case 2:
         if (flag_set_second_pending(self)) {
-            p=arena_get_center_point((int)self->parent);
+            p=arena_get_center_point(self->parent);
             if (self->next_seq!=3) anim_start_blended(self,3,0,10);
             self->command=0;
             security_robot_pick_wander_point(self,p);
@@ -158,8 +158,8 @@ void security_robot_update(Moby *self)
             }
         }
         if (self->command==1) {
-            if (arena_is_point_in_polygon((int)self->parent,point)) moby_set_state(self,4,2);
-            moby_turn_toward_target_l01(self,arena_get_center_point((int)self->parent));
+            if (arena_is_point_in_polygon(self->parent,point)) moby_set_state(self,4,2);
+            moby_turn_toward_target_l01(self,arena_get_center_point(self->parent));
         }
         break;
     case 7:
@@ -242,7 +242,7 @@ void security_robot_update(Moby *self)
         break;
     case 18:
         if (flag_set_first_pending(self)) {
-            FastVecSub(state->move.velocity,arena_get_center_point((int)self->parent),point);
+            FastVecSub(state->move.velocity,arena_get_center_point(self->parent),point);
             state->move.velocity[2]=0;
             vec_scale_to_length(state->move.velocity,state->move.velocity,math_random_float_range(3.0f,5.0f)*PER_SEC(1));
             state->active=0;
@@ -264,7 +264,7 @@ void security_robot_update(Moby *self)
         vec_copy(temp, matrix);
         moby_rotate_about_point(self,temp,state->turn_center[0],state->turn_center[1],state->turn_center[2]);
         euler_rotation_basis(self->rot_rows,self->rot);
-        p=arena_get_center_point((int)self->parent);
+        p=arena_get_center_point(self->parent);
         if (self->position[2]<*(float *)(p+8)+5.0f || !math_random_int_below(450) || self->state_time>300) {
             self->collision=0;
             moby_set_anim_type_three(self,0,-1);

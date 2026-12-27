@@ -24,7 +24,7 @@ char *beam_trace_and_apply_damage(char *source, char *start, char *end, HitInfo 
     FastVecSub(impactInfo, end, start);
     vec_scale_to_length(impactInfo, impactInfo, 1.5f);
     impactInfo->push.f[3] = 5627.925f;
-    if (CollLine(start, end, 0x10, (int)g_hero.moby, 0) != 0) {
+    if (CollLine(start, end, 0x10, g_hero.moby, 0) != 0) {
         FastVecSub(ray, end, start);
         vec_scale_to_length(ray, ray, 1.0f);
         FastVecSub(ray, g_collision_hit_l00.point.f, start);

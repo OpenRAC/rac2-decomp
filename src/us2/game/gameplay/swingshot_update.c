@@ -46,7 +46,7 @@ void swingshot_update_us2(Moby *moby)
        units per frame. */
     hook_vars = 0;
     if (swingshot_vars->hook == 0) {
-        swingshot_vars->hook = (u8 *)swingshot_hook_spawn((s32)moby, PER_SEC(48));
+        swingshot_vars->hook = (u8 *)swingshot_hook_spawn(moby, PER_SEC(48));
         if (swingshot_vars->hook == 0)
             goto have;
     }

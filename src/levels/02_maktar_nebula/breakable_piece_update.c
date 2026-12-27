@@ -59,7 +59,7 @@ void breakable_piece_update(Moby *moby) {
                 velocity[1] = math_random_signed_float_range(D_L02_001B2020_1[1], D_L02_001B2020_1[5]) * PER_SEC(1);
                 velocity[2] = math_random_float_range(D_L02_001B2020_1[2], D_L02_001B2020_1[6]) * PER_SEC(1);
                 matrix_mul_vec3(velocity, velocity, moby->rot_rows);
-                cam_moby_create((char *)moby, 2, 0xD0D /* moby class 3341 */, i, (char *)moby->position, (char *)moby->rot, velocity, 0xFF, sizeB, sizeA);
+                cam_moby_create((char *)moby, 2, MOBY_CLASS_BREAKABLE_PIECE, i, (char *)moby->position, (char *)moby->rot, velocity, 0xFF, sizeB, sizeA);
             }
         }
         *(VecQuad *)velocity = 0;

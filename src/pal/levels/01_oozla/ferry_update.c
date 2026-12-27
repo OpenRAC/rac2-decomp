@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/camera.h"
+#include "structs/cam_override.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 
@@ -34,7 +35,7 @@ typedef struct FerryUpdateVars {
     /* 0x29C */ f32 unk_29C;
     /* 0x2A0 */ u8 pad_2A0[0x8];
     /* 0x2A8 */ f32 unk_2A8;
-    /* 0x2AC */ void *child;
+    /* 0x2AC */ CamOverride *camera;
     /* 0x2B0 */ f32 lookahead;
     /* 0x2B4 */ f32 rate_2B4;
     /* 0x2B8 */ f32 rate_2B8;
@@ -51,27 +52,6 @@ typedef struct FerryUpdateVars {
 } FerryUpdateVars;
 
 struct RumbleWave;
-typedef struct {
-    float f0;
-    float f4;
-    float f8;
-    float f12;
-    float f16;
-    float f20;
-    unsigned char f24;
-    unsigned char f25;
-    short f26;
-    unsigned char f28;
-    unsigned char f29;
-    unsigned char f30;
-    unsigned char f31;
-    unsigned char pad32[16];
-    short f48;
-    short f50;
-    int f52;
-    int f56;
-    int f60;
-} PoolRecord64;
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern LevelPath *g_paths_l01[];
@@ -86,7 +66,7 @@ extern void anim_start_blended_pal(unsigned char *, int, int, int);
 extern float math_approach_target_with_direction_mode(float *, float, float *, int, float, float, float);
 extern void value_set_and_smooth_pal(void *, float *, float, int, int);
 extern char *part_spawn_ripple(void *, float, float, void *, int);
-extern PoolRecord64 *cam_alloc_override_slot_pal(int);
+extern CamOverride *cam_alloc_override_slot_pal(int);
 
 /* Updates the swamp ferry: it waits for its levers, carries the hero along a path over the water, bobs on the surface and kicks up bubbles. */
 void ferry_update_pal(Moby *moby)
@@ -96,6 +76,7 @@ void ferry_update_pal(Moby *moby)
     LevelPath *outbound = g_paths_l01[context->unk_290];
     LevelPath *inbound = g_paths_l01[context->unk_294];
     char *child;
+    CamOverride *cam;
     Moby *other;
     Impact *hit;
     float surface;
@@ -114,7 +95,7 @@ void ferry_update_pal(Moby *moby)
             qcopy(moby->position, outbound->points);
             moby->rot[2] = fast_arc_tan(outbound->points[1].x - moby->position[0], outbound->points[1].y - moby->position[1]);
             context->unk_2D4 = moby->position[2];
-            context->child = 0;
+            context->camera = 0;
             animation = moby->next_seq;
             if (animation != (rand() & 1)) {
                 index = rand() & 1;
@@ -258,7 +239,7 @@ void ferry_update_pal(Moby *moby)
         }
         if ((context->unk_298 == -1 && target.f[3] != 12345.0f) ||
             g_hero.ground_moby != moby || !g_hero.grounded_frames) {
-            if (context->child) { cam_end_override(context->child); context->child = 0; }
+            if (context->camera) { cam_end_override(context->camera); context->camera = 0; }
             break;
         }
         index = context->unk_298;
@@ -270,14 +251,14 @@ void ferry_update_pal(Moby *moby)
             }
         }
         if (target.f[3] == 12345.0f) {
-            if (!context->child) {
-                context->child = (char *)cam_alloc_override_slot_pal(5);
-                if (!context->child) break;
+            if (!context->camera) {
+                context->camera = cam_alloc_override_slot_pal(5);
+                if (!context->camera) break;
             }
-            child = context->child;
-            FastVecSub(child+0x20, &target, g_hero.motion.pos);
-            ((PoolRecord64 *)child)->f31 = 1;
-            ((PoolRecord64 *)child)->f52 = 3;
+            cam = context->camera;
+            FastVecSub(&cam->dir, &target, g_hero.motion.pos);
+            cam->look_dir_release = 1;
+            cam->turn_speed = 3;
         }
         break;
     }
@@ -325,7 +306,7 @@ void ferry_update_pal(Moby *moby)
             child = part_spawn_ripple(&target, rate, 15600.001f, g_water_height_l01, ((u32)(i+20)<<24)|0x5060);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
-        if (context->child) { cam_end_override(context->child); context->child = 0; }
+        if (context->camera) { cam_end_override(context->camera); context->camera = 0; }
         break;
     }
     case 6: {

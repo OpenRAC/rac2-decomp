@@ -99,7 +99,7 @@ extern float g_cam_follow_height_target __attribute__((sda)), g_cam_follow_rate_
 extern float g_cam_follow_timer_threshold __attribute__((sda)), g_cam_follow_speed_max __attribute__((sda));
 extern int g_cam_follow_mode_flag __attribute__((sda));
 extern float g_follow_cam_lerp_factor_l00;
-extern int coll_process_hit(void *,int,int,int,float);
+extern int coll_process_hit(void *,int,Moby *,int,float);
 /* follow_camera_set_up_spring in most levels; its twin func_L16_0042FB58 in levels 16, 22, 23 and 26. */
 
 /* Per-frame follow camera update (US2 copy of cam_follow_update): applies the camera settings for the hero's current state, tracks the lock-on target and eases the follow speed. */
@@ -287,7 +287,7 @@ void cam_follow_update_us2(CameraMoby *camera_moby)
         }
     }
     state[4]=0;
-    hit_count=coll_process_hit(g_hero.motion.pos,1,(int)g_hero.moby,0,15.0f);
+    hit_count=coll_process_hit(g_hero.motion.pos,1,g_hero.moby,0,15.0f);
     if (hit_count>0) {
     int targetIndex;
     for(targetIndex=0;targetIndex<hit_count;targetIndex++) {

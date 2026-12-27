@@ -181,7 +181,7 @@ void hopping_enemy_update_us2(Moby *moby) {
         break;
     case HOPPING_ENEMY_CHASES:
         if (flag_set_first_pending(moby) && moby->next_seq!=6) anim_start_blended(moby,6,0,5);
-        if (!(moby->state_time&3)) vars->side=(float)moby_count_group_side_from_object(moby,(int)g_hero.moby,-1)*DEG(5);
+        if (!(moby->state_time&3)) vars->side=(float)moby_count_group_side_from_object(moby,g_hero.moby,-1)*DEG(5);
         moby_step_shared_movement(moby,&vars->aim,1);
         moby_turn_toward_target_limited(moby);
         if (vars->move.target_distance<=1.25f) moby_set_state(moby,HOPPING_ENEMY_BITES,-1);

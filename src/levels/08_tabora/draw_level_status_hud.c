@@ -246,7 +246,7 @@ int DrawLevelStatusHud(void)
                 int x, y;
                 char *line;
                 str = GetLocalizedString(0x31E0);
-                thread_call_var_args_worker((s32)text,(s32)str,FloatToInt(*(float *)(vars + 0x68)));
+                thread_call_var_args_worker(text,str,FloatToInt(*(float *)(vars + 0x68)));
                 line = text;
                 x = g_screen_width-g_hud_bar_text_x_margin;
                 y = g_screen_height-hud_coord(g_hud_mode_l08, (float)g_hud_bar_label_y_offset, 0.5f, 1, -6.0f);

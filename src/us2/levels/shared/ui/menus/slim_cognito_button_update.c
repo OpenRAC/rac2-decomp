@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "enums/level.h"
@@ -48,10 +49,10 @@ void slim_cognito_button_update_us2(Moby *moby) {
     TryClaimNotice(1,0x12EB,1);
     if(hero_is_allowed_for_mode(1) && (g_pad_state.pressed&PAD_TRIANGLE)) moby_set_state(moby,2,-1);
    }
-   if(!g_game_flag_table[0x8c] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_0C)) {
+   if(!g_game_flag_table[PROGRESS_SLIM_COGNITO_MET] && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_0C)) {
     scene_index=-1;
     switch(g_current_map_index[0]) {case LEVEL_ENDAKO:scene_index=0x35;break;case LEVEL_TABORA:scene_index=0x5c;break;case LEVEL_BOLDAN:scene_index=0x79;break;}
-    if(scene_index!=-1 && req_push_queue(&g_request_queue_l03,scene_index)) {req_launch_queued(&g_request_queue_l03);g_game_flag_table[0x8c]=1;moby_set_state(moby,4,-1);}
+    if(scene_index!=-1 && req_push_queue(&g_request_queue_l03,scene_index)) {req_launch_queued(&g_request_queue_l03);g_game_flag_table[PROGRESS_SLIM_COGNITO_MET]=1;moby_set_state(moby,4,-1);}
    }
   }
   moby->collision=0; moby->flags=(moby->flags|(MOBY_HIDDEN | MOBY_NO_ANIM))&0xefff;

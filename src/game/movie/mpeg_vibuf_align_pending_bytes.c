@@ -172,7 +172,7 @@ typedef struct { MpegVibufAlignHeader header; char body[12]; } MpegDecSendPacket
 extern MpegVibufAlignHeader g_mpeg_packet_header;
 
 extern s32 mpeg_copy_split_buffer(u32 first_address, s32 first_count, u32 second_address,
-                         s32 second_count, u32 packet, s32 header_size, s32 unused1,
+                         s32 second_count, void *packet, s32 header_size, s32 unused1,
                          s32 unused2);
 
 /* These wrappers have different targets in the level programs. */
@@ -193,7 +193,7 @@ s32 mpeg_dec_send_packet(u8 *decoder)
     }
     result = mpeg_copy_split_buffer((first_address & 0x0FFFFFFF) | 0x20000000, first_count,
                             (second_address & 0x0FFFFFFF) | 0x20000000, second_count,
-                            (u32)&packet, 4, 0, 0);
+                            &packet, 4, 0, 0);
     mpeg_dec_add_pending_bytes_any(g_movie_player_state[0] + 0xD9048, result);
     mpeg_vibuf_align_pending_bytes(decoder + 0x48);
     if (*(s32 *)(decoder + 0xA8) == 0) {

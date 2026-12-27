@@ -101,7 +101,7 @@ void cycling_platform_update_pal(Moby *moby) {
         state->lower_delay = PAL_FRAMES(state->lower_delay);
         state->upper_delay = PAL_FRAMES(state->upper_delay);
         moby_set_flag_bit(moby, 1);
-        moby_set_state((int)moby, 4, -1);
+        moby_set_state(moby, 4, -1);
         break;
     case 1:
         if (flag_set_first_pending(moby) != 0) {
@@ -109,7 +109,7 @@ void cycling_platform_update_pal(Moby *moby) {
             state->timer = state->duration;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
-            moby_set_state((int)moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         {
             int duration = state->duration;
@@ -125,7 +125,7 @@ void cycling_platform_update_pal(Moby *moby) {
             state->timer = state->start_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
-            moby_set_state((int)moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 3:
@@ -134,7 +134,7 @@ void cycling_platform_update_pal(Moby *moby) {
             state->timer = state->lower_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
-            moby_set_state((int)moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         {
             int duration = state->duration;
@@ -150,7 +150,7 @@ void cycling_platform_update_pal(Moby *moby) {
             state->timer = state->upper_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
-            moby_set_state((int)moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     }

@@ -206,7 +206,7 @@ void UpdateBouncingExplosive(Moby *object)
         damage = (&g_weapon_table_l00[g_kilonoid_weapon_index])->damage_more[0];
         snd_play_from_class_bank(5, 0, object, 0xb02);
         SpawnExplosionEffects(object, &state->velocity, object->position, 0.0f, 0.0f, 5, 2, 4, 6.0f, 2.0f, 9.0f, 1.0f, 0, 15.0f, 1, 1, -1, 0, 0x810001);
-        part_init_effect_record((char *)&scratch.request, (int)object, 0x810000, damage);
+        part_init_effect_record((char *)&scratch.request, object, 0x810000, damage);
         scratch.request.kind = 2;
         scratch.request.strength = 1;
         scratch.request.source_class = (u16)object->oclass;

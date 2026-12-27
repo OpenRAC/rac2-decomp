@@ -244,7 +244,7 @@ void hero_start_pose_offset(float angle_x, float angle_y, float angle_z)
 }
 
 /* Copies a 36-byte global record onto the stack, substitutes a default id when the argument is zero, and calls one helper with the id, the count 9 and two fixed global addresses. */
-void part_spawn_effect_from_record(int id)
+void part_spawn_effect_from_record(void *id)
 {
     PartEffectRecordState buf;
 

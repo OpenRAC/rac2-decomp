@@ -20,7 +20,7 @@ void ApplyHeroVelocityAndResolveDisplacement(void) {
     float flat[4];
 
     qcopy(old, g_hero.motion.pos);
-    UpdateHeroAttachment((s32)g_hero.ledge_moby, g_hero.motion.platform_delta,
+    UpdateHeroAttachment(g_hero.ledge_moby, g_hero.motion.platform_delta,
                       g_hero.motion.rot);
     if (g_hero.state.current == HERO_STATE_WRENCH_SLAM || g_hero.state.current == HERO_STATE_GIANT_CLANK_JUMP ||
         g_hero.state.current == HERO_STATE_GIANT_CLANK_FALL || g_hero.state.current == HERO_STATE_BOUNCE_JUMP) {

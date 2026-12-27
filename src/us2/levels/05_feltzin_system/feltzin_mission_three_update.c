@@ -1,15 +1,16 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/cuboid.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/text.h"
 #include "game/hero.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 
 extern void UpdateFeltzinMissionReward_us2(u8 *a0, s32 a1);
 extern s32 g_feltzin_challenge_active __attribute__((sda));
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern SpaceMissionState g_space_mission_state_l05;
 extern s32 g_level_frame_count_l05;
 extern Cuboid *g_spheres_l05;
 
@@ -20,26 +21,26 @@ void feltzin_mission_three_update_us2(u8 *moby) {
     u8 **objects;
 
     if (g_feltzin_challenge_active == 0) {
-        g_level_challenge_state_l05.pending = 0;
+        g_space_mission_state_l05.cease_fire = 0;
         g_feltzin_challenge_active = 1;
         music_Unpause();
-        entry_init_all_registered();
-        hero_set_state_value_a(0);
-        objects = level_get_object_list();
+        space_reset_enemy_kinds();
+        space_set_no_enemies(0);
+        objects = space_get_enemy_kinds();
         count = level_get_saved_value();
         if (count > 0) {
             remaining = count;
             do {
-                if (*(s16 *)(*objects + 0xAA) == 0xF73) {
-                    entry_spawn_list_objects_with_flag(*objects, 1);
-                    moby_scatter_group_on_radius(*objects, g_spheres_l05[g_level_challenge_state_l05.count].position, 64.0f);
-                    moby_set_group_random_push(*objects, g_spheres_l05[g_level_challenge_state_l05.count].position, 64.0f);
+                if (((Moby *)(*objects))->oclass == 0xF73) {
+                    space_spawn_enemy_group(*objects, 1);
+                    moby_scatter_group_on_radius(*objects, g_spheres_l05[g_space_mission_state_l05.arena_sphere].position, 64.0f);
+                    moby_set_group_random_push(*objects, g_spheres_l05[g_space_mission_state_l05.arena_sphere].position, 64.0f);
                 }
                 remaining--;
                 objects++;
             } while (remaining);
         }
     }
-    if (g_level_challenge_state_l05.objectives == 0 && g_level_frame_count_l05 >= 6)
+    if (g_space_mission_state_l05.enemies == 0 && g_level_frame_count_l05 >= 6)
         UpdateFeltzinMissionReward_us2(moby, 2);
 }

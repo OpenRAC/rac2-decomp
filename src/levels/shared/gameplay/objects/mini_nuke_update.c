@@ -30,7 +30,7 @@ extern float g_nuke_fall_speed __attribute__((sda));
 extern int g_nuke_fire_held;
 extern Moby *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, NukeAimQueryConfig *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, int);
-extern char *mini_nuke_projectile_spawn(int, char *, char *);
+extern char *mini_nuke_projectile_spawn(Moby *, char *, char *);
 
 /* Updates the Mini-Nuke moby: picks an aim target and fires when the player presses the button. */
 void mini_nuke_update_l00(Moby *object) {
@@ -79,7 +79,7 @@ void mini_nuke_update_l00(Moby *object) {
                 start_equipped_item_animation();
                 state->rumble = actuator_play_waves(g_mini_nuke_rumble_waves);
                 anim_start_blended_with_flags(object, 2, 0, 2, 0);
-                mini_nuke_projectile_spawn((int)object, (char *)&position, (char *)&config);
+                mini_nuke_projectile_spawn(object, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, object);
                 {
                 WeaponRow *tu = (WeaponRow *)&g_weapon_table_l00[g_gravity_bomb_weapon_index[0]].is_weapon;

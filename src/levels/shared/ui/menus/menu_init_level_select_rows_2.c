@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/menu_item.h"
 
 extern int g_menu_entry_ids[];
@@ -7,7 +8,7 @@ extern char g_level_select_callback[];
 extern MenuPageItem g_level_select_rows_l08[];
 /* Reloaded at each search step in retail. */
 extern int * volatile g_map_id_list_l08 __attribute__((sda));
-extern struct { char pad[0x230]; int selected; } g_map_overlay_state_l08;
+extern MapOverlay g_map_overlay_state_l08;
 
 /* Fills the level menu rows from the level order list and selects the row for the current level. */
 int menu_init_level_select_rows_l08(char *obj) {
@@ -24,7 +25,7 @@ int menu_init_level_select_rows_l08(char *obj) {
     *(int *)(obj + 0x40) = 0;
     *(unsigned int *)(obj + 0x30) |= 0x8000;
     for (i = 0, entry = list[0]; entry; entry = g_map_id_list_l08[++i]) {
-        if (g_map_overlay_state_l08.selected == entry) {
+        if (g_map_overlay_state_l08.level == entry) {
             *(int *)(obj + 0x40) = i;
             break;
         }

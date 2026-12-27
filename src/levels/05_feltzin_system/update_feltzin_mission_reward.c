@@ -72,7 +72,7 @@ void UpdateFeltzinMissionReward(Moby *actor, int mission)
         feltzin_mission_clamp_save_counts();
         MemcardSave(0, -1);
     }
-    hero_set_state_value_c(1);
+    space_set_ship_stopped(1);
     if (fast_dec_word_timer(&state->warmup) == 0) {
         unsigned int buttons = g_pad_state.pressed;
         int completed = buttons & 0x40;
@@ -80,7 +80,7 @@ void UpdateFeltzinMissionReward(Moby *actor, int mission)
             g_feltzin_menu_started = 0;
             state->warmup = 5400;
             FadeToBlack(30);
-            hero_set_state_value_c(0);
+            space_set_ship_stopped(0);
             state->fifth = 120;
             state->delay = 7200;
             if (g_feltzin_challenge_data_gp[0] != 0) {

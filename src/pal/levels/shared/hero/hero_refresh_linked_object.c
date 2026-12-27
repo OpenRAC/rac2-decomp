@@ -11,7 +11,7 @@ extern float g_cam_rotation_param;
 extern int g_spherical_world_l00;
 extern void TranslateObjectAndView_pal(char *, float *);
 extern void cam_follow_update_pal(char *);
-extern void cam_follow_run_frame_pal(int);
+extern void cam_follow_run_frame_pal(void *);
 extern void weapon_reset_view_state_pal(char *);
 
 /* Builds the hero's 16-byte block from the hero record and the parameter block, stores the
@@ -39,6 +39,6 @@ void hero_refresh_linked_object_pal(char *camera)
     TranslateObjectAndView_pal(self, (float *)movement);
     cam_follow_update_pal(self);
     cam_follow_update_collision(self);
-    cam_follow_run_frame_pal((int)self);
+    cam_follow_run_frame_pal(self);
     weapon_reset_view_state_pal(self);
 }

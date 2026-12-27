@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/part_tex_by_type.h"
 #include "structs/particle.h"
 #include "game/particles.h"
 #include "vector_math.h"
@@ -9,7 +10,7 @@ typedef struct Gparticle {
     char pad0[2];
     unsigned char f2;
 } Gparticle;
-extern ParticleTextureTable g_particle_texture_table;
+extern PartTexByType g_particle_texture_table;
 extern Vec4 g_zero_vector __attribute__((sda));
 
 /* Spawns eight pairs of grey and blue puffs around a point halfway along the velocity. */
@@ -37,9 +38,9 @@ void SpawnRandomParticlePairs_pal(VecQuad *a0, void *velocity)
         rnd = math_random_int_below(0xFF);
         p = part_spawn_gravity_fade(pos, &g_zero_vector, 3, 0x808080, rnd, 0x7F, 0x3F, size, size, 0.0f, 1);
         if (p != 0)
-            p->texture = g_particle_texture_table.f16_c[1];
+            p->texture = g_particle_texture_table.burst_colors[1];
         p = part_spawn_gravity_fade(pos, &g_zero_vector, 3, 0x406080, rnd, 0x10, 8, size, size, 0.0f, 1);
         if (p != 0)
-            p->texture = *g_particle_texture_table.unk_0D4;
+            p->texture = *g_particle_texture_table.spark_colors;
     } while (i >= 0);
 }

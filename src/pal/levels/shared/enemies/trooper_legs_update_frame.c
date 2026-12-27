@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/impact.h"
 #include "structs/camera.h"
 #include "moby_classes.h"
 #include "enums/level.h"
@@ -12,7 +13,7 @@
 #include "globals/target_slot_entry.h"
 
 typedef struct __attribute__((packed)) { u64 fields[6]; } AnimationParameters;
-extern TargetSlotEntry g_impact_queue_l09[];
+extern Impact g_impact_queue_l09[];
 extern CameraSystem g_camera_l09;
 extern int g_current_map_index MACRO_ADDR;
 extern Moby *g_moby_pool_start_l09 __attribute__((sda));
@@ -41,10 +42,10 @@ void trooper_legs_update_frame_pal(Moby *object)
         if (child && child->oclass == MOBY_CLASS_MEGACORP_TROOPER_TORSO && child->state != MOBY_FREE && child->state != MOBY_DELETED) {
             if (child->hit_slot != MOBY_NO_HIT) {
                 int index = child->hit_slot;
-                TargetSlotEntry *slots = g_impact_queue_l09;
-                if (slots[index].owner == child) {
+                Impact *slots = g_impact_queue_l09;
+                if (slots[index].target == child) {
                     object->hit_slot = index;
-                    slots[object->hit_slot].owner = object;
+                    slots[object->hit_slot].target = object;
                 }
             }
         }

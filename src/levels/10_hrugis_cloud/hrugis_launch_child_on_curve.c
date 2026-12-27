@@ -7,10 +7,10 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "globals/mission_state.h"
+#include "structs/space_mission.h"
 
 extern Cuboid *g_spheres_l10 MACRO_ADDR;
-extern MissionState g_level_challenge_state_l10;
+extern SpaceMissionState g_space_mission_state_l10;
 extern f32 g_child_curve_distance NOT_SDA;
 extern s32 g_boss_flag_a __attribute__((sda));
 
@@ -33,7 +33,7 @@ void hrugis_launch_child_on_curve(Moby *moby) {
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
     if (vars->childpos) return;
-    record = SpawnFreeLevelObjectById(0xF8D, 1);
+    record = space_spawn_enemy(0xF8D, 1);
     vars->childpos = record;
     distance = g_child_curve_distance;
     best = 0;
@@ -46,7 +46,7 @@ void hrugis_launch_child_on_curve(Moby *moby) {
         }
     }
     if (!best) return;
-    target = &g_spheres_l10[g_level_challenge_state_l10.idx];
+    target = &g_spheres_l10[g_space_mission_state_l10.arena_sphere];
     childpos = vars->childpos->position;
     qcopy(childpos, best->position);
     FastVecSub(delta, target->position, childpos);

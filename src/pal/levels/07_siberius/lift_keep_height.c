@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/moby_blocks.h"
 #include "structs/camera.h"
 #include "game/moby.h"
@@ -11,7 +12,7 @@
 #include "structs/hero.h"
 
 extern Moby *g_moby_pool_start_l07[] __attribute__((sda));
-extern ShooterMountEntry *g_cuboids_l07[] __attribute__((sda));
+extern Cuboid *g_cuboids_l07[] __attribute__((sda));
 extern CameraSystem g_camera_l07;
 extern f32 g_platform_height_tolerance __attribute__((sda));
 extern f32 g_lift_height_offset __attribute__((sda));
@@ -22,7 +23,7 @@ void lift_keep_height_pal(Moby *moby)
 {
     SimplePlatformVars *state = moby->pvars;
     Moby *lift = &g_moby_pool_start_l07[0][state->linked_moby];
-    f32 height_diff = moby->position[1] - g_cuboids_l07[0][state->cuboid_index].y;
+    f32 height_diff = moby->position[1] - g_cuboids_l07[0][state->cuboid_index].position[1];
     f32 step, saved_yaw;
     f32 max_step = 0.20000002f;
     MobyRide *lift_parent;

@@ -11,7 +11,7 @@ s32 D_L05_002A1800[1] DATA_SECTION(D_L05_002A1800) = {
 
 s32 g_ship_combo_enabled DATA_SECTION(D_L05_002A18E0) = 0;
 
-s32 g_ship_mode_words[10] DATA_SECTION(D_L05_002A1940) = {
+s32 D_L05_002A1940[10] DATA_SECTION(D_L05_002A1940) = {
 #include "data_inc/D_L05_002A1940.inc"
 };
 

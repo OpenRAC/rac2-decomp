@@ -1,6 +1,8 @@
 #include "common.h"
+#include "units.h"
 #include "structs/path.h"
 #include "pvars/launched_projectile.h"
+#include "pvars/oozla_launcher.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -17,7 +19,7 @@ extern s32 AdvancePointAlongPolyline(u8 *object, u8 *entry, void *out, s32 curre
 void launched_projectile_update(Moby *moby)
 {
     LaunchedProjectileVars *vars = moby->pvars;
-    u8 *launcher_vars = *(u8 **)((vars->launcher) + 0x68);
+    OozlaLauncherVars *launcher = vars->launcher->pvars;
     LevelPath *path_table;
     VoicePoolRow *sound_handle;
     f32 move_delta[4];
@@ -27,19 +29,19 @@ void launched_projectile_update(Moby *moby)
     path_table = g_paths_l01[vars->path];
     vars->segment =
         AdvancePointAlongPolyline(moby, path_table, moby->position, vars->segment, 1,
-                          *(f32 *)(launcher_vars + 0x20) * 0.016666668f);
+                          launcher->speed * PER_SEC(1));
     if (moby->position[2] < vars->last_position[2]) {
         if (!(vars->flags & 0x80)) {
             PlayMobySound(1, 0, moby);
             vars->flags = vars->flags | 0x80;
         }
-        g_moby_pool_start_l01[*(s32 *)(*(u8 **)((vars->launcher) + 0x68) + 0xC)].command = 1;
+        g_moby_pool_start_l01[((OozlaLauncherVars *)vars->launcher->pvars)->falling_moby].command = 1;
     }
     sound_handle = VOICE_ROW(vars->sound);
     if ((u8 *)sound_handle->voice.moby != moby || sound_handle->voice.state == VOICE_FREE)
         vars->sound = PlayMobySound(0, 4, moby);
     if (vars->segment == path_table->count - 1) {
-        g_moby_pool_start_l01[*(s32 *)(*(u8 **)((vars->launcher) + 0x68) + 0xC)].command = 0;
+        g_moby_pool_start_l01[((OozlaLauncherVars *)vars->launcher->pvars)->falling_moby].command = 0;
         DeleteMoby(moby);
     } else {
         FastVecSub(move_delta, moby->position, vars->last_position);

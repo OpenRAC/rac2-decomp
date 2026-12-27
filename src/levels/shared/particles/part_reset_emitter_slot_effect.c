@@ -3,6 +3,8 @@
  * functions stay together because they are one compiled object.
  */
 #include "common.h"
+#include "structs/cuboid.h"
+#include "pvars/hero_ship.h"
 #include "structs/flight_motion.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -25,7 +27,7 @@
 #include "game/render.h"
 #include "game/particles.h"
 #include "game/system.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 
 /* ---- Burst of points ---- */
 
@@ -125,106 +127,100 @@ void gfx_init_beam_packet(WorldQuad *quad)
 /* ---- Mobys of the level ---- */
 
 /* A ball in space, in which mobys of a challenge appear. */
-typedef struct {
-    /* 0x00 */ f32 radius;
-    /* 0x04 */ u8 unk_04[0x2C];
-    /* 0x30 */ f32 center[4];
-    /* 0x40 */ u8 unk_40[0x40];
-} SpawnArea;
 
-extern SpawnArea *g_spheres_l05 __attribute__((sda));
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern Cuboid *g_spheres_l05 __attribute__((sda));
+extern SpaceMissionState g_space_mission_state_l05;
 
 /* Starts a moby at a random place in the area of the current challenge, very small at first. */
 void moby_init_effect_from_table(Moby *moby)
 {
     PointRouteVars *vars = moby->pvars;
-    SpawnArea *area;
+    Cuboid *area;
     float distance, yaw, pitch;
 
     moby->state = 1;
     moby->flags = moby->flags | MOBY_OWN_MATRIX;
     moby_get_motion_data(moby)->max_health = 1;
-    moby_init_spawned_sub_object(moby, 1);
-    area = g_spheres_l05 + g_level_challenge_state_l05.count;
+    space_enemy_spawn(moby, 1);
+    area = g_spheres_l05 + g_space_mission_state_l05.arena_sphere;
     vars->timer = 120;
     vars->sound_1C0 = -1;
     vars->sound_1C4 = -1;
     vars->info.health = 1.0f;
-    distance = math_random_float_range(0.0f, area->radius);
+    distance = math_random_float_range(0.0f, area->axes[0][0]);
     yaw = math_random_angle();
     pitch = math_random_angle();
     vec_build_spherical_offset(moby->position, distance, yaw, pitch);
-    FastVecAdd(moby->position, area->center, moby->position);
+    FastVecAdd(moby->position, area->position, moby->position);
     vars->has_arrived = 0;
     moby->scale = 0.02f;
 }
 
 /* Moves the fifteen parts of a moby along with it, those that are there. */
-void moby_sync_equipment_parts(Moby *moby)
+void ship_place_pieces(Moby *moby)
 {
-    PointRouteVars *vars;
+    HeroShipVars *vars;
 
     vars = moby->pvars;
-    if (vars->mobys_40[0] != 0) {
-        equipment_copy_owner_transform(moby, vars->mobys_40[0]);
-        refresh_moby_spatial_bounds_from_basis(vars->mobys_40[0]);
+    if (vars->pieces[0] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces[0]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces[0]);
     }
-    if (vars->mobys_40[1] != 0) {
-        equipment_copy_owner_transform(moby, vars->mobys_40[1]);
-        refresh_moby_spatial_bounds_from_basis(vars->mobys_40[1]);
+    if (vars->pieces[1] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces[1]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces[1]);
     }
-    if (vars->mobys_40[2] != 0) {
-        equipment_copy_owner_transform(moby, vars->mobys_40[2]);
-        refresh_moby_spatial_bounds_from_basis(vars->mobys_40[2]);
+    if (vars->pieces[2] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces[2]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces[2]);
     }
-    if (vars->mobys_40[3] != 0) {
-        equipment_copy_owner_transform(moby, vars->mobys_40[3]);
-        refresh_moby_spatial_bounds_from_basis(vars->mobys_40[3]);
+    if (vars->pieces[3] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces[3]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces[3]);
     }
-    if (vars->mobys_40[4] != 0) {
-        moby_copy_transform(moby, vars->mobys_40[4]);
-        refresh_moby_spatial_bounds_from_basis(vars->mobys_40[4]);
+    if (vars->pieces[4] != 0) {
+        moby_copy_transform(moby, vars->pieces[4]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces[4]);
     }
-    if (vars->moby_AC != 0) {
-        equipment_copy_owner_transform(moby, vars->moby_AC);
-        refresh_moby_spatial_bounds_from_basis(vars->moby_AC);
+    if (vars->piece_5 != 0) {
+        equipment_copy_owner_transform(moby, vars->piece_5);
+        refresh_moby_spatial_bounds_from_basis(vars->piece_5);
     }
-    if (*(Moby **)((u8 *)vars + 0x1F0) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1F0));
-        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x1F0));
+    if (vars->pieces_6[0] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces_6[0]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces_6[0]);
     }
-    if (*(Moby **)((u8 *)vars + 0x1F4) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1F4));
-        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x1F4));
+    if (vars->pieces_6[1] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces_6[1]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces_6[1]);
     }
-    if (*(Moby **)((u8 *)vars + 0x1F8) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1F8));
-        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x1F8));
+    if (vars->pieces_6[2] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces_6[2]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces_6[2]);
     }
-    if (*(Moby **)((u8 *)vars + 0x1FC) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x1FC));
-        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x1FC));
+    if (vars->pieces_6[3] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces_6[3]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces_6[3]);
     }
-    if (*(Moby **)((u8 *)vars + 0x200) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x200));
-        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x200));
+    if (vars->pieces_6[4] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces_6[4]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces_6[4]);
     }
-    if (*(Moby **)((u8 *)vars + 0x204) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x204));
-        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x204));
+    if (vars->pieces_6[5] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces_6[5]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces_6[5]);
     }
-    if (*(Moby **)((u8 *)vars + 0x208) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x208));
-        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x208));
+    if (vars->pieces_6[6] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces_6[6]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces_6[6]);
     }
-    if (*(Moby **)((u8 *)vars + 0x274) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x274));
-        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x274));
+    if (vars->pieces_13[0] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces_13[0]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces_13[0]);
     }
-    if (*(Moby **)((u8 *)vars + 0x278) != 0) {
-        equipment_copy_owner_transform(moby, *(Moby **)((u8 *)vars + 0x278));
-        refresh_moby_spatial_bounds_from_basis(*(Moby **)((u8 *)vars + 0x278));
+    if (vars->pieces_13[1] != 0) {
+        equipment_copy_owner_transform(moby, vars->pieces_13[1]);
+        refresh_moby_spatial_bounds_from_basis(vars->pieces_13[1]);
     }
 }
 

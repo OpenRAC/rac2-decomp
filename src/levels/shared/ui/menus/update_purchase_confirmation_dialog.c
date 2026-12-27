@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/ship_item.h"
 #include "structs/pad.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
@@ -8,7 +9,7 @@
 #include "game/ui.h"
 
 extern VendorState g_vendor_menu_state_l00;
-extern MenuResetRows g_ship_items_l00[15];
+extern ShipItem g_ship_items_l00[15];
 
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern int g_previous_pad_pressed __attribute__((sda));
@@ -35,7 +36,7 @@ void UpdatePurchaseConfirmationDialog(int *result, int *unused)
             if (g_player_bolts.counter >= cost) {
                 g_player_bolts.counter -= cost;
                 g_player_bolts.last_item = g_vendor_menu_state_l00.ship_look;
-                g_ship_items_l00[g_vendor_menu_state_l00.rows.ship_parts[index].part].unk_000[6] = 1;
+                g_ship_items_l00[g_vendor_menu_state_l00.rows.ship_parts[index].part].is_owned = 1;
                 shop_build_vendor_list_by_flags();
                 if (g_vendor_menu_state_l00.row_count < g_vendor_menu_state_l00.selected) g_vendor_menu_state_l00.selected = g_vendor_menu_state_l00.row_count;
                 PlayMobySound(7, 17, g_vendor_menu_state_l00.moby);

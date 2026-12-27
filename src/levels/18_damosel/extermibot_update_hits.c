@@ -42,7 +42,7 @@ void extermibot_update_hits(Moby *object)
     hit = moby_get_hit(object, 0x10000, 1);
     if (hit != 0) {
         if (*(u8 **)(&hit->source) != 0) {
-            if (*(s16 *)(*(u8 **)(&hit->source) + 0xAA) == MOBY_CLASS_EXTERMIBOT_LEGS || *(s16 *)(*(u8 **)(&hit->source) + 0xAA) == 0xF9E /* moby class 3998 */)
+            if (hit->source->oclass == MOBY_CLASS_EXTERMIBOT_LEGS || hit->source->oclass == MOBY_CLASS_FIREBALL)
                 *(s32 *)(&hit->damage) = 0;
         }
         if ((u8)(object->state - 1) < 2)

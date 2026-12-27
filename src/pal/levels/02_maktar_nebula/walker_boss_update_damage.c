@@ -16,7 +16,7 @@ extern const int D_L02_001B359C_1[] __attribute__((sda));
 extern int g_boss_damage_totals[];
 extern void brawler_switch_off_actor(char *);
 extern float moby_update_aim_target_strength_pal(char *, void *);
-extern void gfx_start_color_fade_pal(int, char *);
+extern void gfx_start_color_fade_pal(Moby *, char *);
 extern int weapon_select_aim_target(char *, int, int, int, float, float);
 extern void chainblade_advance_health_phase(char *);
 extern void arena_set_current_boss(void *, void *);
@@ -80,7 +80,7 @@ void walker_boss_update_damage_pal(Moby *moby) {
             vars->info.health -= damage_amount;
             { int at = vars->info.hit_kind * 4 + 0xE0; *(int *)((char *)g_boss_damage_totals + at) += (int)(damage_amount * 32.0f); }
             if (vars->flash == 0)
-                gfx_start_color_fade_pal((int)moby, &vars->flash);
+                gfx_start_color_fade_pal(moby, &vars->flash);
             if (damage_amount > 3.0f && moby->state == 6 && moby->seq == 7) {
                 vars->previous_state = moby->state;
                 legs_moby2 = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + D_L02_001B359C_1[0]);

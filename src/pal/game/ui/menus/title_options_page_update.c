@@ -6,7 +6,7 @@
 extern UiState *g_ui;
 extern int resident_list_menu_update(int);
 extern char *list_menu_get_selected_record_pal(void *);
-extern void menu_start_action_pal(int);
+extern void menu_start_action_pal(void *);
 
 /* Handles input for a list menu page: confirms or closes, passes buttons on, and starts the selected record action on X (PAL). */
 int title_options_page_update_pal(void)
@@ -26,7 +26,7 @@ int title_options_page_update_pal(void)
             char *data = list_menu_get_selected_record_pal(&g_ui->list_menu);
             message.key = *(unsigned short *)(data + 8);
             message.value = *(int *)(data + 0xC);
-            menu_start_action_pal((int)&message);
+            menu_start_action_pal(&message);
         }
     }
     return result;

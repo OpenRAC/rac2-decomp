@@ -62,14 +62,14 @@ void todano_scene_update_events_us2(void)
         char *slot = (char *)((u8 *)&g_scene_playback_state_l12 + (obj_index) * 4);
 
         obj = *(char **)(slot + 0x18C);
-        if (obj && *(short *)(obj + 0xAA) == 0xE29) {
-            *(unsigned short *)(obj + 0x34) |= 0x800;
+        if (obj && ((Moby *)obj)->oclass == 0xE29) {
+            ((Moby *)obj)->flags |= 0x800;
         }
         if (((Moby *)obj)->oclass == 0xD54) {
             UpdateEquipmentPieces_us2(obj);
         }
-        if (obj && *(short *)(obj + 0xAA) == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
-            char *p = *(char **)(obj + 0x68);
+        if (obj && ((Moby *)obj)->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33) {
+            char *p = ((Moby *)obj)->pvars;
             if (p) {
                 math_store_angle_update_result(obj, p + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
             }

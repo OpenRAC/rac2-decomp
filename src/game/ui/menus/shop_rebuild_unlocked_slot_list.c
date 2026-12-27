@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "game/gameplay.h"
 #include "structs/vendor.h"
 
@@ -27,7 +28,7 @@ void shop_rebuild_unlocked_slot_list(void)
     g_shop_bolts_level_override = 0;
     for (i = g_shop_saved_bolts_level != 0 ? g_shop_saved_bolts_level + 1 : 1; i < 5; i++) {
         if ((unsigned int)i >= 8 ||
-            ((g_game_flag_table[0x8D] >> i) & 1) == 0) {
+            ((g_game_flag_table[PROGRESS_ARMOR_BOUGHT] >> i) & 1) == 0) {
             if (flag_is_byte_set() == 0)
                 continue;
         }

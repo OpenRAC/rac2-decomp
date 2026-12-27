@@ -74,7 +74,7 @@ void projectile_update_l02(Moby *moby)
         if ((char *)sound_slot->voice.moby != moby || !sound_slot->voice.state) {
             pvars->sound_id = PlayMobySound(0, 4, moby);
         }
-        if (CollLine(&old_position, moby->position, 0, (int)moby->parent, 0)) {
+        if (CollLine(&old_position, moby->position, 0, moby->parent, 0)) {
             hit_moby = g_collision_hit_l02.moby;
             if (hit_moby) {
                 make_hit_descriptor(&hit_packet, moby, 0x10001, pvars, pvars->damage);

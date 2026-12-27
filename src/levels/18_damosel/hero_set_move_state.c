@@ -413,7 +413,7 @@ s32 hero_set_move_state_l18(s32 action, s32 animate) {
         g_hero.state.control_mode = HERO_MODE_GRIND; g_hero.camera_id = HERO_CAMERA_RAIL; g_hero.blink_range = 0x68; g_hero.grind_direction = 1; g_hero.grind_yaw_offset = -DEG(90); g_hero.rail_off_frames = 0; g_hero.rail_drop_frames = 0; g_hero.grind_anim_variant = 0;
         if (g_hero.state.prev_control_mode != HERO_MODE_GRIND) { g_hero.grind_slope_speed = 0; g_hero.grind_pose = -1; g_hero.grind_base_speed = 0.0f; }
         saved_distance = g_hero.rail_seg_frac; g_hero.grind_roll = 0; g_hero.unk_6B4 = 0; g_hero.unk_6BE = 0; g_hero.grind_hook_flying = 0; g_hero.rail_gap_ahead = 0; g_hero.rail_gap_reached = 0; g_hero.rail_jump_queued = 0; spline_segment = g_hero.rail_segment; segment_distance = saved_distance;
-        Spline_AdvanceByDistance((s32)g_hero.rail_spline, spline_point, &spline_segment, &segment_distance, g_hero.rail_spline_loops, 1.0f);
+        Spline_AdvanceByDistance(g_hero.rail_spline, spline_point, &spline_segment, &segment_distance, g_hero.rail_spline_loops, 1.0f);
         FastVecSub(dir, spline_point, g_hero.motion.pos);
         if (FastVecLength(dir) > 0.001f) {
             vec_scale_to_length(dir, dir, 1.0f);
@@ -458,8 +458,8 @@ s32 hero_set_move_state_l18(s32 action, s32 animate) {
         if (g_hero.state.current == HERO_STATE_FATAL_FALL) {
             g_hero.state.control_mode = HERO_MODE_DYING;
             if (g_hero.vehicle_mode == HERO_AS_CLANK) {
-                if (g_current_map_index == LEVEL_ENDAKO) snd_start_in_slot(17, 0, (s32)g_hero.moby);
-                else if (g_current_map_index == LEVEL_ARANOS_PRISON) snd_start_in_slot(21, 0, (s32)g_hero.moby);
+                if (g_current_map_index == LEVEL_ENDAKO) snd_start_in_slot(17, 0, g_hero.moby);
+                else if (g_current_map_index == LEVEL_ARANOS_PRISON) snd_start_in_slot(21, 0, g_hero.moby);
             }
         }
         g_hero.fall_state_gravity = PER_SEC_SQ(22);

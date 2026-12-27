@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/vector.h"
 #include "structs/ui.h"
 #include "game/gameplay.h"
@@ -69,9 +70,9 @@ char *list_screen_construct(UiListScreen *object)
 
 extern void widget_set_scale(void *, float, float, float, float);
 extern void widget_set_position(void *, float, float, float, float);
-extern void label_set_text(void *, int);
+extern void label_set_text(void *, void *);
 extern Vec2f g_list_screen_title_pos, g_list_screen_list_pos, g_list_screen_prev_pos, g_list_screen_next_pos, g_list_screen_scale;
-extern char g_map_overlay_state[];
+extern MapOverlay g_map_overlay_state;
 extern int g_menu_text_id_table[];
 extern char g_circle_menu_icon_data[];
 
@@ -84,7 +85,7 @@ int list_screen_layout(UiListScreen *screen, int unused)
 {
     Vec2f picture0_offset, picture2_offset, picture3_offset, picture1_offset;
     Vec2f title, list, prev, next, scale;
-    char *overlay;
+    MapOverlay *overlay;
     int index;
 
     memset(&picture0_offset, 0, 8);
@@ -128,13 +129,13 @@ int list_screen_layout(UiListScreen *screen, int unused)
                   prev.y + screen->position[1], 0.0f, 0.0f);
     widget_set_position(&screen->labels[8], next.x + screen->position[0],
                   next.y + screen->position[1], 0.0f, 0.0f);
-    overlay = g_map_overlay_state;
-    text_format_location_name(screen->text, *(int *)(overlay + 0x230));
-    index = g_menu_text_id_table[*(int *)(overlay + 0x230) * 2 + 1];
+    overlay = &g_map_overlay_state;
+    text_format_location_name(screen->text, overlay->level);
+    index = g_menu_text_id_table[overlay->level * 2 + 1];
     if (index >= 0)
         label_set_text(&screen->labels[8], GetLocalizedString(index));
     else
-        label_set_text(&screen->labels[8], (int)g_circle_menu_icon_data);
+        label_set_text(&screen->labels[8], g_circle_menu_icon_data);
     return 0;
 }
 

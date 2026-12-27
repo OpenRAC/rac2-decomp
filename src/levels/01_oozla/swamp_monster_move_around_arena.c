@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -17,7 +18,7 @@
 
 /* The table pointer, read with retail's absolute macro load at each use
    (docs/build/compiler-notes.md, incomplete sda array read as element 0). */
-extern SwampPatrolPositions *g_cuboids_l01[] __attribute__((sda));
+extern Cuboid *g_cuboids_l01[] __attribute__((sda));
 extern float g_swamp_monster_arena_turn_angle __attribute__((sda));
 
 /* Moves the Swamp Monster II around the arena centre towards its target, and returns its distance to the target. */

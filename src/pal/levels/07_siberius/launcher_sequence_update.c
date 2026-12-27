@@ -16,7 +16,7 @@ extern void path_reset_follower_to_point(char *);
 extern float SteerTowardTarget_pal(char *);
 extern void entity_launch_member_a_pal(char *, void *, void *, char *, int);
 extern void entity_launch_member_b_pal(char *, void *, void *, char *, int);
-extern float moby_update_aim_target_strength_pal(char *, int);
+extern float moby_update_aim_target_strength_pal(char *, void *);
 extern void part_spawn_masked_debris_pal(char *, int, void *, int, float, float, float, float);
 extern char *part_spawn_blast_effect_moby_pal(char *, void *, void *, float);
 extern CameraSystem g_camera_l07;
@@ -144,7 +144,7 @@ void launcher_sequence_update_pal(char *moby_arg)
             state->f118 += state->f114;
             if (30.0f < state->f118) {
                 if (moby->in_view == 0) {
-                    DeleteMoby((int)moby);
+                    DeleteMoby(moby);
                     return;
                 }
             }
@@ -160,7 +160,7 @@ void launcher_sequence_update_pal(char *moby_arg)
         float damage;
 
         slot_id = moby_get_hit(moby, 0x10000, 0);
-        damage = moby_update_aim_target_strength_pal(moby, (int)slot_id);
+        damage = moby_update_aim_target_strength_pal(moby, slot_id);
         ApproachValue(&state->f20, 0.0f, damage);
         moby->hit_slot = 0xFF;
         if (state->f20 == 0.0f) {
@@ -169,7 +169,7 @@ void launcher_sequence_update_pal(char *moby_arg)
             vec_scale_to_length(blast_dir, blast_dir, 1.0f);
             part_spawn_blast_effect_moby_pal(moby, moby->position, blast_dir, 0.0f);
             PlayMobySound(2, 0, moby);
-            DeleteMoby((int)moby);
+            DeleteMoby(moby);
         }
     }
 }

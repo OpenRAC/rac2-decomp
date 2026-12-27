@@ -227,7 +227,7 @@ void chickenbot_state_machine_update_pal(Moby *o)
         if (flag_set_first_pending(o) && o->next_seq != 6)
             anim_start_blended_pal(o, 6, 0, 4);
         if (!(o->state_time & 3))
-            vars->unk_31C = moby_count_group_side_from_object(o, (int)g_hero.moby, -1) * DEG(5);
+            vars->unk_31C = moby_count_group_side_from_object(o, g_hero.moby, -1) * DEG(5);
         moby_run_entry_hook_by_mode_pal(o, vars->aim.position, 1);
         turret_clamp_aim_yaw_pitch(o);
         if (vars->move.target_distance <= 1.25f)

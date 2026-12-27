@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/path.h"
 #include "structs/collision.h"
 #include "units.h"
@@ -204,8 +205,8 @@ void debris_piece_update_l04(Moby *moby)
 BatchA_A04_u32 race_get_course_win_count(BatchA_A04_u8 *course_index) {
     BatchA_A04_u32 level = g_current_map_index[0];
     BatchA_A04_u32 count = 0;
-    if (level == LEVEL_BARLOW) count = g_game_flag_table[(BatchA_A04_u32)course_index + 0x4D];
-    else if (level == LEVEL_JOBA) count = g_game_flag_table[(BatchA_A04_u32)course_index + 0x57];
+    if (level == LEVEL_BARLOW) count = g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_BARLOW_RACES_WON];
+    else if (level == LEVEL_JOBA) count = g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_JOBA_RACES_WON];
     return count;
 }
 
@@ -215,8 +216,8 @@ void race_increment_course_win_count(BatchA_A04_u8 *course_index)
 {
     BatchA_A04_u32 level = g_current_map_index[0];
 
-    if (level == LEVEL_BARLOW) g_game_flag_table[(BatchA_A04_u32)course_index + 0x4D]++;
-    else if (level == LEVEL_JOBA) g_game_flag_table[(BatchA_A04_u32)course_index + 0x57]++;
+    if (level == LEVEL_BARLOW) g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_BARLOW_RACES_WON]++;
+    else if (level == LEVEL_JOBA) g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_JOBA_RACES_WON]++;
 }
 
 /* shared native body of family A04-table-select: reads the state-selected byte */
@@ -226,8 +227,8 @@ unsigned int race_get_course_finish_count(unsigned char *course_index)
     unsigned int level = g_current_map_index[0];
     unsigned int count = 0;
 
-    if (level == LEVEL_BARLOW) count = g_game_flag_table[(unsigned int)course_index + 0x52];
-    else if (level == LEVEL_JOBA) count = g_game_flag_table[(unsigned int)course_index + 0x5C];
+    if (level == LEVEL_BARLOW) count = g_game_flag_table[(unsigned int)course_index + PROGRESS_BARLOW_RACES_RIDDEN];
+    else if (level == LEVEL_JOBA) count = g_game_flag_table[(unsigned int)course_index + PROGRESS_JOBA_RACES_RIDDEN];
     return count;
 }
 
@@ -237,8 +238,8 @@ void race_increment_course_finish_count(BatchA_A04_u8 *course_index)
 {
     BatchA_A04_u32 level = g_current_map_index[0];
 
-    if (level == LEVEL_BARLOW) g_game_flag_table[(BatchA_A04_u32)course_index + 0x52]++;
-    else if (level == LEVEL_JOBA) g_game_flag_table[(BatchA_A04_u32)course_index + 0x5C]++;
+    if (level == LEVEL_BARLOW) g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_BARLOW_RACES_RIDDEN]++;
+    else if (level == LEVEL_JOBA) g_game_flag_table[(BatchA_A04_u32)course_index + PROGRESS_JOBA_RACES_RIDDEN]++;
 }
 
 extern BatchA_A04_u8 *g_particle_pool_alt __attribute__((sda));

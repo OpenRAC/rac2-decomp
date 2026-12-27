@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "structs/draw.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -38,22 +39,10 @@ typedef struct { char p0[0x3e24]; int base; char p1[0x48f0-0x3e28]; UploadPair e
 /* The streamed parts table: the base sector at 0x3E24 and a sector/size
    pair per set of parts. */
 typedef struct { int sector, size; } PartsFile;
-typedef struct {
-    char pad0[0x3E24];
-    int base;              /* 0x3E24 */
-    PartsFile files[1];    /* 0x3E28 */
-} PartsToc;
-extern PartsToc g_disc_table;
+extern DiscTable g_disc_table;
 /* The record a part load reads: per part, its offset and a count. */
 typedef struct { int offset, count; } PartEntry;
-typedef struct {
-    char pad0[0x30];
-    int index;             /* 0x30 */
-    char pad34[0x70 - 0x34];
-    PartEntry *rec;        /* 0x70 */
-    int parts[0x46];       /* 0x74 */
-} PartsState;
-extern PartsState g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 
 /* Loads a set of parts from the disc into the record buffer and points each part at its data. */
 void load_parts_set_from_disc_pal(int index, int flag)
@@ -61,16 +50,16 @@ void load_parts_set_from_disc_pal(int index, int flag)
     PartEntry *entry;
     int i;
 
-    load_start_disc_read((int)g_scene_playback_state.rec, g_disc_table.files[index].sector + g_disc_table.base,
-                  g_disc_table.files[index].size);
+    load_start_disc_read((int)g_scene_playback_state.destination, g_disc_table.scene_files[index].sector + g_disc_table.scene_base,
+                  g_disc_table.scene_files[index].size);
     if (flag != 0) {
         snd_pump_music_and_disc_read_pal(0);
         FadeToBlack(flag);
     }
-    g_scene_playback_state.index = index;
+    g_scene_playback_state.selected = index;
     snd_pump_music_and_disc_read_pal(1);
-    for (i = 0, entry = g_scene_playback_state.rec; i < 0x46 && entry->count != 0; i++, entry++) {
+    for (i = 0, entry = g_scene_playback_state.destination; i < 0x46 && entry->count != 0; i++, entry++) {
         int offset = entry->offset + 0x800;
-        g_scene_playback_state.parts[i] = (int)g_scene_playback_state.rec + offset;
+        g_scene_playback_state.entries[i] = (int)g_scene_playback_state.destination + offset;
     }
 }

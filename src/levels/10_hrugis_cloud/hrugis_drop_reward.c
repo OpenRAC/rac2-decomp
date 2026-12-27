@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_mission.h"
 #include "structs/ship_item.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
@@ -7,7 +8,7 @@
 
 extern ShipItem g_ship_items_l10[];
 /* Spawn counters: [22..27] per kind, [28] the total. */
-extern int g_level_challenge_state_l10[];
+extern SpaceMissionState g_space_mission_state_l10;
 extern int g_current_map_index __attribute__((sda));
 extern int g_map_play_counts[];
 /* The spawners return the new object, or 0. */
@@ -27,24 +28,24 @@ void hrugis_drop_reward(char *object, int bonus)
             if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto ordinary;
             space_pickup_spawn(object);
-            g_level_challenge_state_l10[24]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.shields++;
+            g_space_mission_state_l10.pickups.total++;
             break;
         case 5:
             slot = ship_item_get_owned_level(SHIP_ITEM_TORPEDO);
             if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_a(object);
-            g_level_challenge_state_l10[26]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.torpedoes++;
+            g_space_mission_state_l10.pickups.total++;
             break;
         case 6:
             slot = ship_item_get_owned_level(SHIP_ITEM_MINE);
             if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_b(object);
-            g_level_challenge_state_l10[22]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.mines++;
+            g_space_mission_state_l10.pickups.total++;
             break;
         case 7:
             slot = ship_item_get_owned_level(SHIP_ITEM_NUKE);
@@ -55,14 +56,14 @@ void hrugis_drop_reward(char *object, int bonus)
                 break;
             }
             moby_spawn_class_c(object);
-            g_level_challenge_state_l10[27]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.class_c++;
+            g_space_mission_state_l10.pickups.total++;
             break;
         default:
         ordinary:
             pickup_spawn_homing(object);
-            g_level_challenge_state_l10[23]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.homing++;
+            g_space_mission_state_l10.pickups.total++;
             break;
         }
     }
@@ -72,8 +73,8 @@ void hrugis_drop_reward(char *object, int bonus)
             chance = 11;
         if (chance >= math_random_int_below(100)) {
             space_pickup_spawn(object);
-            g_level_challenge_state_l10[24]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.shields++;
+            g_space_mission_state_l10.pickups.total++;
         }
     }
 }

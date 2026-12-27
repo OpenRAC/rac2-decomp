@@ -7,7 +7,7 @@
 #include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern void UpdateHeroAttachment_pal(u32, void *, void *);
+extern void UpdateHeroAttachment_pal(struct Moby *, void *, void *);
 extern void EaseHeroPositionToGoal_pal(void);
 
 /* Integrate hero motion, resolve contacts, and measure the resulting displacement. */
@@ -19,14 +19,14 @@ void HeroApplyMotionCollision_pal(void)
     int state;
 
     qcopy(initial.f, g_hero.motion.pos);
-    UpdateHeroAttachment_pal((u32)g_hero.ledge_moby, g_hero.motion.platform_delta, g_hero.motion.rot);
+    UpdateHeroAttachment_pal(g_hero.ledge_moby, g_hero.motion.platform_delta, g_hero.motion.rot);
     state = g_hero.state.current;
     if (state == HERO_STATE_WRENCH_SLAM || state == HERO_STATE_GIANT_CLANK_JUMP || state == HERO_STATE_GIANT_CLANK_FALL || state == HERO_STATE_BOUNCE_JUMP) {
         if (g_hero.collision_off_frames == 0) {
             magnitude = cam_get_view_space_vector_length(g_hero.motion.velocity);
             limit = g_hero.capsule_radius - 0.02f;
             if (limit < magnitude)
-                cam_set_view_space_vector_length(g_hero.motion.velocity, (int)g_hero.motion.velocity, limit);
+                cam_set_view_space_vector_length(g_hero.motion.velocity, g_hero.motion.velocity, limit);
         }
         component = cam_get_view_space_height(g_hero.motion.velocity);
         if (component < -g_hero.ground_distance) {
@@ -77,8 +77,8 @@ void HeroApplyMotionCollision_pal(void)
         magnitude = 0.0f;
     vec_scale_to_length(g_hero.motion.resolved_velocity_xy, planar.f, magnitude);
     qcopy(vertical.f, g_hero.motion.velocity);
-    cam_set_view_space_vector_length(vertical.f, (int)vertical.f, 0.0f);
-    cam_set_view_space_vector_length(g_hero.motion.resolved_velocity_z, (int)g_hero.motion.resolved_velocity_z, 0.0f);
+    cam_set_view_space_vector_length(vertical.f, vertical.f, 0.0f);
+    cam_set_view_space_vector_length(g_hero.motion.resolved_velocity_z, g_hero.motion.resolved_velocity_z, 0.0f);
     vec_scale_to_length(g_hero.motion.resolved_velocity_z, g_hero.motion.resolved_velocity_z, 1.0f);
     magnitude = FastVecDot(g_hero.motion.resolved_velocity_z, vertical.f);
     if (magnitude < 0.0f)

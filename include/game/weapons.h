@@ -12,12 +12,12 @@ struct Moby;
 struct Projectile4482Vars;
 
 extern void UpdateWeaponAmmoPickup(struct Moby *object);
-extern void charge_shot_start_effect(struct Moby *moby, s32 param, s32 mode);
+extern void charge_shot_start_effect(struct Moby *moby, void *param, s32 mode);
 extern void glow_effect_init_vars(struct Moby *self);
-extern char *gravity_bomb_spawn_projectile(int owner, char *position, char *direction);
+extern char *gravity_bomb_spawn_projectile(struct Moby *owner, char *position, char *direction);
 extern char *guided_rocket_create(struct Moby *owner, void *position, int aim_from_view, int slot_id,
     char *fallback_target, int from_hero);
-extern void homing_shot_spawn_explosion(struct Moby *moby, void *normal, int hitTarget);
+extern void homing_shot_spawn_explosion(struct Moby *moby, void *normal, struct Moby *hitTarget);
 extern char *homing_shot_spawn_l00(char *position, struct Moby *source, struct Moby *target);
 extern char *hoverbomb_create_projectile(char *owner, void *pos, void *vel);
 extern int knockback_step(struct Moby *moby, struct Knockback *knock);
@@ -38,15 +38,16 @@ extern void rocket_draw_ribbon_strip(void *self, int color, int alpha);
 extern void seeker_apply_projectile_hit(struct Moby *moby, void *direction, void *position);
 extern void sheep_shot_resolve_hit(struct Moby *arg, void *p);
 extern void shot_damage_around(char *moby, char *vars, char *position);
-extern void shot_draw_impact_beam(struct Moby *obj, void *source, int flags);
+extern void shot_draw_impact_beam(struct Moby *obj, void *source, struct Moby *flags);
 extern void shot_init_tables(void);
 extern char *shot_moby_create(void *position, void *direction, float value60, float value68, float value70,
     float value74, unsigned char color0, unsigned char color1, unsigned char color2, unsigned char color3,
     unsigned short flags, void *owner);
 extern void shot_spawn_fragments(struct Moby *object);
 extern void shot_update_and_draw_trail(void *self);
-extern void synthenoid_compute_orbit_point(void *unused, char *vars);
-extern void synthenoid_update_movement(struct Moby *object, char *state);
+struct SynthenoidVars;
+extern void synthenoid_compute_orbit_point(void *unused, struct SynthenoidVars *vars);
+extern void synthenoid_update_movement(struct Moby *object, struct SynthenoidVars *vars);
 extern void vaporizer_bolt_draw_beam_rings(struct Moby *object);
 extern void vaporizer_bolt_draw_sparks(struct Moby *object);
 extern char *vaporizer_bolt_spawn(char *position, char *velocity, int id, int mode);

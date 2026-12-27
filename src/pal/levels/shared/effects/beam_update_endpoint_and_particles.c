@@ -63,9 +63,9 @@ void beam_update_endpoint_and_particles_pal(Moby *object)
             if(!g_collision_hit_l02.moby) part_spawn_impact_particles_pal(&g_collision_hit_l02.point,5,0);
             else if(g_collision_hit_l02.moby->collision) part_spawn_impact_particles_pal(&g_collision_hit_l02.point,10,1);
             part_spawn_spark_ring_burst_pal(object,&g_collision_hit_l02.point);
-            part_init_effect_record(&impact,(int)object,0x810001,state->unk_64);
+            part_init_effect_record(&impact,object,0x810001,state->unk_64);
             impact.kind=2;impact.strength=1;
-            impact.source_class=*(u16 *)((state->unk_50)+0xAA);
+            impact.source_class=(u16)((Moby *)(state->unk_50))->oclass;
             coll_process_hit(&g_collision_hit_l02.point,16,object,&impact,0.8f);
             DeleteMoby(object);
             return;

@@ -28,7 +28,7 @@ void update_ship_weapon_menu_enable_us2(void) {
    mission_select_reset_us2();
    g_ship_weapon_menu_enabled=enabled;
    if(enabled==1) {
-    menu_set_field_144(g_ui[0]+0x3CD48,(int)&g_ship_weapon_menu_list);
+    menu_set_field_144(g_ui[0]+0x3CD48,&g_ship_weapon_menu_list);
     circle_menu_init_entries_us2(g_ui[0]+0x3F7B0,&g_ship_weapon_menu_circle,g_ship_weapon_menu_items);
     circle_menu_set_radius_us2(g_ui[0]+0x3F7B0,36.0f);
     circle_menu_set_selection_us2(g_ui[0]+0x3F7B0,-1);

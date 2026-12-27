@@ -104,7 +104,7 @@ void blast_update_pal(Blast *blast)
                 for (; i < count; i++) {
                     if ((*(unsigned long long *)((char *)list[i] + 0x30) & 0x500000000000ULL) &&
                         (char *)list[i] != g_hero.moby &&
-                        *(short *)((char *)list[i] + 0xAA) != 3303 && *(short *)((char *)list[i] + 0xAA) != 3000) {
+                        ((Moby *)list[i])->oclass != 3303 && ((Moby *)list[i])->oclass != 3000) {
                         FastVecSub(scratch, (char *)list[i] + 0x10, g_hero.motion.body_center);
                         vec_scale_to_length(scratch, scratch, 1.0f);
                         vec_scale_to_length(hit_info, hit_info, 1.0f);
@@ -114,7 +114,7 @@ void blast_update_pal(Blast *blast)
                         hit.direction[3] = 5627.925f;
                         hit.kind = 5;
                         hit.mode = 3;
-                        hit.classid = *(short *)((char *)list[i] + 0xAA);
+                        hit.classid = ((Moby *)list[i])->oclass;
                         QueueMobyImpact(list[i], hit_info);
                     }
                 }

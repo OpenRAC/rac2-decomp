@@ -251,7 +251,7 @@ game/camera/cam_select_coll_masks	game/00271FD8-g8
 game/camera/cam_set_from_selected_record	game/002E6A60
 game/camera/cam_set_state_rotation	game/0032EB28-qcopy
 game/camera/cam_set_transition_frames	game/00272198-rc2
-game/camera/cam_set_value_target	game/0026FF08-rc2
+game/camera/cam_set_fov	game/0026FF08-rc2
 game/camera/cam_switch_active	game/00270598
 game/camera/cam_switch_to_camera_27	game/00335798-g8-qcopy
 game/camera/cam_update_active	game/00270A48
@@ -779,7 +779,7 @@ game/render/ship_page_update	game/002D3390-002D36A0-g8
 game/render/skill_points_page_draw	game/002CFDA8-g8
 game/render/tex_build_draw_packets	game/00292328-g8
 game/render/tex_draw_batches	game/002932B8
-game/render/tex_relocate_block	game/002934F8
+game/render/moby_class_relocate	game/002934F8
 game/render/tex_upload_object_textures	game/0029DE38-g8
 game/render/tex_upload_queued_blocks	game/0034EB20
 game/render/transition_render_scene	game/002E8BA8-g8
@@ -825,7 +825,7 @@ game/system/load_data_and_setup_callback	game/002F5220-g8
 game/system/load_disc_table_entry_for_draw	game/002925F0-g8
 game/system/load_init_random_scene	game/002E7018-scene-g8
 game/system/load_pack_single_texture	game/00292408
-game/system/load_register_class_cache_object	game/00291758-g8
+game/system/register_moby_class	game/00291758-g8
 game/system/load_relocate_data_table_offsets	game/00279828-g8
 game/system/load_slot_menu_update	game/002DCFE8-g32
 game/system/load_start_disc_entry	game/002942A0-g8

@@ -41,7 +41,7 @@ void sequenced_child_spawn(Moby *self)
             offset[0] = 0.0f;
         }
     }
-    child = (Moby *)projectile_spawn_targeted((int)self, spawnPos, vars->slot, (char *)offset, vars->turn_rate, 4.0f, 8.0f, 0.5f);
+    child = (Moby *)projectile_spawn_targeted(self, spawnPos, vars->slot, (char *)offset, vars->turn_rate, 4.0f, 8.0f, 0.5f);
     if (child != 0) {
         SequencedChildPart *childVars;
         weapon_spend_ammo(-1, 1);

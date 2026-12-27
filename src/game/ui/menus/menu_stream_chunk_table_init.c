@@ -169,13 +169,13 @@ int menu_stream_chunk_clear_latch(int key)
 }
 
 /* Sets up a menu text box rectangle that covers the whole menu, with the text centred. */
-void pack_image_descriptor(unsigned short *box,u8 *menu) {
+void pack_image_descriptor(unsigned short *box,MenuScreen *screen) {
  box[0]=0;
- box[1]=*(unsigned short *)(menu+0x24);
+ box[1]=screen->height;
  box[2]=0;
- box[3]=*(unsigned short *)(menu+0x20);
- box[4]=*(s32 *)(menu+0x20)>>1;
- box[5]=*(s32 *)(menu+0x24)>>1;
+ box[3]=screen->width;
+ box[4]=screen->width>>1;
+ box[5]=screen->height>>1;
  box[8]=0x10;box[9]=0;
 }
 

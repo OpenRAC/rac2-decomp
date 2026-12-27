@@ -173,7 +173,7 @@ void level_run_update(void) {
 
 /* Draws a framed text box with the HUD object of the level data, if level data is loaded. The
    arguments are passed on unchanged to text_draw_framed_box. */
-void level_forward_draw_args(int box, int style, int text, int mode, int center, int length, int single, int first, int second, int third)
+void level_forward_draw_args(void *box, int style, int text, int mode, int center, int length, int single, int first, void *second, void *third)
 {
     int level_data = D_L00_001A904C_6;
 

@@ -65,7 +65,7 @@ void decoy_update_pal(Moby *actor) {
         part_steer_effect_direction(state->effect_slot, state->destination, 0);
         vec_add_object_direction_scaled(actor->position, state->destination, 0.0044f);
         vec_transform_or_copy(actor->position, actor->position);
-        shop_trigger_current_state_effect((int)state->destination, (int)state->destination);
+        shop_trigger_current_state_effect(state->destination, state->destination);
         scratch.ignore[0] = 0; scratch.ignore[1] = 0x232;
         qcopy(&scratch.phase.query.start, &scratch.oldPosition);
         qcopy(&scratch.phase.query.end, actor->position);
@@ -130,14 +130,14 @@ response_done:
         break;
     case 6:
         effect_slot_free(state->effect_slot);
-        if (!state->is_listed) RemoveMobyFromIndexList((int)actor, g_decoy_moby_index_list_l00);
+        if (!state->is_listed) RemoveMobyFromIndexList(actor, g_decoy_moby_index_list_l00);
         DeleteMoby(actor);
         return;
     }
     if ((u32)(((u8 *)actor)[0x20] - 2) < 3 && state->parent) {
         copy_matrix_rotation(scratch.phase.attachment.transform, actor->rot_rows);
         mat_get_euler_angles((float *)scratch.phase.attachment.transform, scratch.phase.attachment.angles.f);
-        if (moby_transform_point_and_rotation_by_parent((int)actor, (int)state->parent, actor->position, &scratch.phase.attachment.angles, actor->position, &scratch.phase.attachment.adjusted))
+        if (moby_transform_point_and_rotation_by_parent(actor, state->parent, actor->position, &scratch.phase.attachment.angles, actor->position, &scratch.phase.attachment.adjusted))
             euler_rotation_basis(actor->rot_rows, &scratch.phase.attachment.adjusted);
     }
 }

@@ -186,7 +186,7 @@ void part_spawn_timed_effect_near_anchor(Moby *object)
     }
 }
 
-extern s32 arena_is_point_in_inner_zone(s32, void *);
+extern s32 arena_is_point_in_inner_zone(Moby *, void *);
 extern CameraSystem g_camera_l11;
 extern s32 g_hollow_world_alt;
 extern void security_robot_deactivate(void *);
@@ -272,7 +272,7 @@ void turret_enemy_update(Moby *object)
         if (state->f36E) {
             matrix_from_basis_rows(state->basis, ((float *)object->rot_rows[0]));
             gravity_get_up_direction(object->position, state->anchor, 0);
-            if (!arena_is_point_in_inner_zone((s32)object->parent, object->position) && object->behavior != 8) {
+            if (!arena_is_point_in_inner_zone(object->parent, object->position) && object->behavior != 8) {
                 state->health = 0;
                 moby_set_state(object, 18, 8);
             }
@@ -361,7 +361,7 @@ void turret_enemy_update_b(Moby *object)
             matrix_from_basis_rows(state->rot_rows, object->rot_rows);
             pos = object->position;
             gravity_get_up_direction(pos, state->up, 0);
-            if (arena_is_point_in_inner_zone((s32)object->parent, pos) == 0) {
+            if (arena_is_point_in_inner_zone(object->parent, pos) == 0) {
                 state->info.health = 0;
                 moby_set_state(object, 0xC, 4);
             }

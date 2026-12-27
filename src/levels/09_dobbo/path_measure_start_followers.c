@@ -40,13 +40,13 @@ void path_measure_start_followers(Moby *moby) {
         LevelPath *path = g_paths_l09[(u32)pvars->path];
         pvars->save = 0;
         pvars->keep = 0.0f;
-        Spline_AdvanceByDistance((s32)path, (s32)moby->position, (s32)&pvars->save, (s32)&pvars->keep,
+        Spline_AdvanceByDistance(path, moby->position, &pvars->save, &pvars->keep,
                       pvars->wrap, pvars->path_side * pvars->path_distance);
         pvars->point_fraction = 0.0f;
         pvars->point_index = 0;
         /* Both followers are placed on the first path, the second one using the other path's
            total length. */
-        Spline_AdvanceByDistance((s32)path, (s32)moby->position, (s32)&pvars->point_index, (s32)&pvars->point_fraction,
+        Spline_AdvanceByDistance(path, moby->position, &pvars->point_index, &pvars->point_fraction,
                       pvars->wrap, pvars->path_side * pvars->goal_distance);
     } else {
         pvars->point_index = 0;

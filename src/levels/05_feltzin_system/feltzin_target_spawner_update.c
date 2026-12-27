@@ -10,8 +10,8 @@
 #include "game/text.h"
 
 extern void *state_get_stored_pointer_value(u8 *a0);
-extern void level_append_object(u8 *a0, s32 a1, s32 a2, s32 a3);
-extern s32 list_count_ready_objects(u8 *a0);
+extern void space_add_enemy_kind(u8 *a0, s32 a1, s32 a2, s32 a3);
+extern s32 space_count_active_in_group(u8 *a0);
 extern void feltzin_target_spawner_init(Moby *a0);
 extern void feltzin_target_spawn_random(u8 *a0);
 
@@ -35,7 +35,7 @@ void feltzin_target_spawner_update(Moby *moby)
         feltzin_target_spawner_init(moby);
         if (vars->is_done == 0)
             return;
-        level_append_object(moby, 0, 0, 0);
+        space_add_enemy_kind(moby, 0, 0, 0);
         return;
     }
 
@@ -45,7 +45,7 @@ void feltzin_target_spawner_update(Moby *moby)
     if (fast_dec_word_timer(&vars->delay) == 0)
         return;
     target = 0;
-    n = list_count_ready_objects(moby);
+    n = space_count_active_in_group(moby);
 
     if (n >= 2) {
         s32 count = math_random_int_range(0, n - 1);
@@ -79,11 +79,11 @@ void feltzin_target_spawner_init(Moby *moby) {
     moby->flags |= MOBY_OWN_MATRIX;
     moby->state = 1;
     *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 0xA;
-    moby_init_spawned_sub_object(moby, 1);
+    space_enemy_spawn(moby, 1);
     vars->delay = 0;
     vars->count = 0;
     vars->info.health = 10.0f;
-    level_set_object_state_field(moby, 0xFFFF);
+    enemy_ship_set_marker_value(moby, 0xFFFF);
 }
 
 /* shared native body of family 5a97ab89858c */

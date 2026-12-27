@@ -50,7 +50,7 @@ void part_spawn_spark_and_smoke_burst(s32 owner, VecQuad *drift, s32 is_quiet, M
     Moby *piece;
 
     vectors.drift = start_drift;
-    FastVecSub(&vectors, owner, (int)offset->position);
+    FastVecSub(&vectors, owner, offset->position);
     vec_scale_to_length(&vectors, &vectors, 0.01f);
     while (spark_index < FloatToInt(intensity * 30.0f)) {
         spark_index += 1;

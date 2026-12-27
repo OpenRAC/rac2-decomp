@@ -116,7 +116,7 @@ void door_update_pal(Moby *object)
     case 1:
         if ((g_moby_group_flags[object->mission + g_current_map_index * 16] & 0x80) || flag_is_third_pending_set(object)) {
             if (g_current_map_index == LEVEL_GRELBIN)
-                snd_start_in_slot(18, 0, (int)object);
+                snd_start_in_slot(18, 0, object);
             object->behavior = 2;
         }
         break;

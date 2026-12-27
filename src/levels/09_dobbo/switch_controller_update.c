@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/cuboid.h"
 #include "structs/music.h"
 #include "structs/checkpoint.h"
@@ -62,15 +63,15 @@ void switch_controller_update(Moby *obj)
                     }
                 }
             }
-            if ((u8)g_game_flag_table[0x2D] && data->reward_moby != -1) {
+            if ((u8)g_game_flag_table[PROGRESS_BACK_FROM_DOBBO_ORBIT] && data->reward_moby != -1) {
                 char *other;
                 state_set_flag_one();
                 other = D_L09_001B285C_1;
                 other += data->reward_moby << 8;
                 hero_reset_position_and_direction(other+0x10,other+0xF0,0,1);
-                g_game_flag_table[0x2D] = 0;
+                g_game_flag_table[PROGRESS_BACK_FROM_DOBBO_ORBIT] = 0;
             }
-            if ((u8)g_game_flag_table[0x1E]) {
+            if ((u8)g_game_flag_table[PROGRESS_DOBBO_SWITCH_USED]) {
                 index4 = data->first_switch;
                 if (index4 != -1 && data->first_value != -1)
                     *(s32 *)(*(char **)(g_moby_pool_start_l09+(index4<<8)+0x68)) = data->first_value;
@@ -91,8 +92,8 @@ inactive:
 after_active:
                 dobbo_release_linked_if_ready(obj);
             }
-            if (!(u8)g_game_flag_table[0xA3]) {
-                g_game_flag_table[0xA3] = 1;
+            if (!(u8)g_game_flag_table[PROGRESS_DOBBO_SAVED]) {
+                g_game_flag_table[PROGRESS_DOBBO_SAVED] = 1;
                 MemcardSave(0,-1);
             }
         }
@@ -184,7 +185,7 @@ after_release:
             moby_set_state(obj,1,-1);
         } else if (g_hero.grounded_frames && dobbo_check_hero_trigger(data->trigger_id_0C,-1)) {
             dobbo_activate_linked_if_valid(data->moby_index_30,1,1,-1);
-            g_game_flag_table[0x1E] = 1;
+            g_game_flag_table[PROGRESS_DOBBO_SWITCH_USED] = 1;
             index10 = data->first_switch;
             if (index10 != -1 && data->first_value != -1)
                 *(s32 *)(*(char **)(g_moby_pool_start_l09+(index10<<8)+0x68)) = data->first_value;

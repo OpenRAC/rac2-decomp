@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/draw.h"
 #include "enums/game_mode.h"
 #include "game/render.h"
@@ -7,7 +8,7 @@
 #include "globals/moby_pool_start.h"
 /* PlayBonusReelWithGameLoop_pal, the PAL copy of PlayBonusReelWithGameLoop: the same C, where rename cutscene_start_scripted becomes cutscene_start_scripted_pal; rename mc_update_state becomes mc_update_state_pal; rename pad_poll_ports becomes pad_poll_ports_pal; rename cutscene_update_scripted_actors becomes cutscene_update_scripted_actors_pal; rename RenderFrame becomes RenderFrame_pal; rename cutscene_end_scripted becomes cutscene_end_scripted_pal. */
 
-extern MobyPoolStart *g_moby_pool_start MACRO_ADDR;
+extern Moby *g_moby_pool_start MACRO_ADDR;
 extern ScenePlaybackState g_scene_playback_state;
 extern int g_current_game_mode;
 extern int g_requested_game_mode;
@@ -28,8 +29,8 @@ extern void cutscene_end_scripted_pal(void);
 /* Plays a bonus reel scene: starts it, runs the frame loop while the scene is active, then ends it. Returns whether the player skipped it. */
 int PlayBonusReelWithGameLoop_pal(int unused)
 {
-    MobyPoolStart *previous_entry;
-    MobyPoolStart *entry;
+    Moby *previous_entry;
+    Moby *entry;
     int i;
     int update_result;
 
@@ -41,7 +42,7 @@ int PlayBonusReelWithGameLoop_pal(int unused)
             do {
                 entry = g_scene_playback_state.objects[i];
                 if (entry != 0 && previous_entry != entry) {
-                    entry->previous = previous_entry;
+                    entry->next = previous_entry;
                     previous_entry = entry;
                 }
             } while (0);

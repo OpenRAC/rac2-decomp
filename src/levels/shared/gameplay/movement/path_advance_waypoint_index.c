@@ -5,7 +5,7 @@
 extern LevelPath *g_paths_l18[];
 
 /* Advances or reverses a waypoint index when the object reaches the current point. */
-s32 path_advance_waypoint_index(Moby *self, char *point, s32 route, s16 *index, s32 reverse, f32 radius) {
+s32 path_advance_waypoint_index(Moby *self, char *point, s32 route, s16 *index, void *reverse, f32 radius) {
     LevelPath *path = g_paths_l18[route];
     qcopy(point, (char *)&path->points[*index]);
     if (reverse) {

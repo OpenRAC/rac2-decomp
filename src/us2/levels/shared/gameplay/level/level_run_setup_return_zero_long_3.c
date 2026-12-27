@@ -33,17 +33,10 @@
 /* rac1-decomp src/core/001138A8.c: func_001138A8 */
 /* ---- Pause menu ---- */
 
-/* The first part of PauseMenu in src/game/particles/part_update_fading_drift_alt.c. KEPT: a shorter copy, since the
+/* The first part of MenuSystem in src/game/particles/part_update_fading_drift_alt.c. KEPT: a shorter copy, since the
    object notes the size of an extern. */
-typedef struct {
-    /* 0x000 */ u8 unk_000[0x14];
-    /* 0x014 */ MenuPage *current;
-    /* 0x018 */ MenuPage *next; /* the page asked for */
-    /* 0x01C */ u8 unk_01C[0x118];
-    /* 0x134 */ s32 close_locked; /* not 0: the buttons do not close the menu */
-} PauseMenu;
 
-extern PauseMenu g_menu_system_l00;
+extern MenuSystem g_menu_system_l00;
 
 extern void SetupGifPaging(long arg);
 /* KEPT: the same two by other linker names, which are part of the object. */

@@ -18,8 +18,6 @@ extern void part_spawn_ring_of_sparks_l18(void *,int);
 extern int coll_process_hit(void *, float, int, void *, int);
 extern Vec4 g_zero_vector_alt MACRO_ADDR;
 extern CollisionHit g_collision_hit_l18;
-typedef union { u8 b[0x100]; s16 h[0x80]; u16 u[0x80]; s32 i[0x40]; float f[0x40]; u8 *p[0x40]; VecQuad q[0x10]; } ObjectView;
-#define OBJ ((ObjectView *)obj)
 #define STATE (st)
 #define COLL (&D_L18_001BFC00)
 extern u8 *g_nearby_mobys_l18[];
@@ -53,28 +51,28 @@ static inline float clamp_speed(float speed, float low, float high) {
     return speed;
 }
 /* Updates a bouncing fireball (moby class 3998): it flies and bounces off walls leaving sparks, then slows and fades, and finally explodes and hurts nearby targets. */
-void fireball_update(u8 *obj) {
+void fireball_update(Moby *obj) {
     float delta[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
     float temp[4] __attribute__((aligned(16)));
-    FireballVars *st=OBJ->p[0x1a], *p;
+    FireballVars *st=obj->pvars, *p;
     Moby *other;
     u8 **targets;
-    int i, hit_count, mode=obj[0x20], amount, red,green,blue;
+    int i, hit_count, mode=obj->state, amount, red,green,blue;
     float fade, radius, minimum;
     switch(mode) {
     case 0: case 1:
         if(flag_set_first_pending(obj)) PlayMobySound(1,0,obj);
-        FastVecAdd(delta,(char *)obj+0x10,st->velocity);
+        FastVecAdd(delta,obj->position,st->velocity);
         st->velocity[2]-=st->velocity[3];
-        if(obj[0x20]==1 && st->velocity[2]<0) moby_set_state(obj,0,-1);
+        if(obj->state==1 && st->velocity[2]<0) moby_set_state(obj,0,-1);
         FastDecTimer(&st->life);
         {s16 life=st->life;
         if(life) {
             for(i=0;i<g_fireball_spark_count;i++) {
                 float life_ratio, denominator, speed_jitter, trail_fraction;
                 Particle *spark;
-                vec_copy(temp, obj+0x10);
+                vec_copy(temp, obj->position);
                 trail_fraction=(float)i; trail_fraction*=0.3333f;
                 LerpVector4(pos,temp,delta,trail_fraction);
                 {s16 particleLifetime=120;
@@ -89,15 +87,15 @@ void fireball_update(u8 *obj) {
             }
         }
         }
-        if(CollLine(obj+0x10,delta,0,obj,0) && !same_group(st)) qcopy(obj+0x10,&COLL->point.q);
-        else qcopy(obj+0x10,delta);
-        if(coll_test_point(obj+0x10,0,obj,g_fireball_collision_radius) && (obj[0x20]==0 || OBJ->f[0x6]-COLL->point.f[2]<0)) {
+        if(CollLine(obj->position,delta,0,obj,0) && !same_group(st)) qcopy(obj->position,&COLL->point.q);
+        else qcopy(obj->position,delta);
+        if(coll_test_point(obj->position,0,obj,g_fireball_collision_radius) && (obj->state==0 || obj->position[2]-COLL->point.f[2]<0)) {
             if(!same_group(st)) {
                 vec_scale_to_length(pos,(char *)(u8 *)&COLL->normal.q,g_fireball_collision_radius);
-                FastVecAdd((char *)obj+0x10,(char *)(u8 *)&COLL->point.q,pos);
+                FastVecAdd(obj->position,(char *)(u8 *)&COLL->point.q,pos);
                 reflect_vector(st->velocity,st->velocity,&COLL->normal.q);
                 PlayMobySound(1,0,obj);
-                if (obj[0x20] == 0) {
+                if (obj->state == 0) {
                     moby_set_state(obj,1,-1);
                     if(++st->bounces==1) {
                         vec_set_length_xy(st->velocity,st->velocity,g_fireball_normalize_speed*PER_SEC(1));
@@ -128,27 +126,27 @@ void fireball_update(u8 *obj) {
         fade=(float)st->frames_left*st->life_step;
         red=FloatToInt((delta[0]-255.0f)*fade+255.0f);
         green=FloatToInt(delta[1]*fade); blue=FloatToInt(delta[2]*fade);
-        {u32 color=(u32)blue<<16; color|=0xff000000; color|=green<<8; color|=red; OBJ->i[0x1e]=color;}
+        {u32 color=(u32)blue<<16; color|=0xff000000; color|=green<<8; color|=red; obj->glow_color=color;}
         {float speed=st->velocity[3]*((g_fireball_speed_scale-1.0f)+1.0f);
         minimum=g_fireball_min_speed*PER_SEC(1);
         st->velocity[3]=speed;
         if(speed<minimum) st->velocity[3]=minimum;}
         vec_scale_to_length(st->velocity,st->velocity,st->velocity[3]);
-        FastVecAdd((char *)obj+0x10,(char *)obj+0x10,st->velocity);
+        FastVecAdd(obj->position,obj->position,st->velocity);
         if(fast_dec_word_timer(&st->frames_left)) moby_set_state(obj,3,-1);
         break;
     /* Explodes, then damages whatever is inside a growing radius. */
     case 3:
         if(flag_set_first_pending(obj)) {
-            part_spawn_ring_of_sparks_l18(obj+0x10,g_fireball_ring_spark_count);
-            SpawnExplosionEffects(obj,st->velocity,obj+0x10,0,0,3,3,5,1,0.2f,9,1,-1,0,1,1,-1,0,0x810001);
+            part_spawn_ring_of_sparks_l18(obj->position,g_fireball_ring_spark_count);
+            SpawnExplosionEffects(obj,st->velocity,obj->position,0,0,3,3,5,1,0.2f,9,1,-1,0,1,1,-1,0,0x810001);
             PlayMobySound(0,0,obj);
         }
         else {
-        if(g_fireball_grow_frames+g_fireball_fade_frames<OBJ->u[0x4b]) {DeleteMoby(obj);return;}
+        if(g_fireball_grow_frames+g_fireball_fade_frames<obj->state_time) {DeleteMoby(obj);return;}
         radius=g_fireball_radius;
-        if(OBJ->u[0x4b]<g_fireball_grow_frames) radius=radius*(float)OBJ->u[0x4b]/(float)g_fireball_grow_frames;
-        hit_count=coll_process_hit(obj+0x10, radius, 0, obj, 0);
+        if(obj->state_time<g_fireball_grow_frames) radius=radius*(float)obj->state_time/(float)g_fireball_grow_frames;
+        hit_count=coll_process_hit(obj->position, radius, 0, obj, 0);
         if(!hit_count) break;
         if(hit_count>0) {
         int remaining;
@@ -166,11 +164,11 @@ void fireball_update(u8 *obj) {
         }
         break;
     }
-    if(OBJ->u[0x4b]<65535) OBJ->u[0x4b]++;
+    if(obj->state_time<65535) obj->state_time++;
     {
         float speed, angle;
-        if(obj[0x20]<2) speed=vec_length_xy(st->velocity);
-        else if(obj[0x20]==2) speed=st->velocity[3];
+        if(obj->state<2) speed=vec_length_xy(st->velocity);
+        else if(obj->state==2) speed=st->velocity[3];
         else return;
         speed=clamp_speed(speed,0.0033333336f,PER_SEC(6));
         speed-=0.0033333336f;
@@ -179,7 +177,7 @@ void fireball_update(u8 *obj) {
         angle*=7.0f;
         angle+=1.0f;
         angle*=DEG(1);
-        OBJ->f[0x3d]=FastAddRotations(angle,OBJ->f[0x3d]);
+        obj->rot[1]=FastAddRotations(angle,obj->rot[1]);
     }
-    if(OBJ->f[0x4]<2 || OBJ->f[0x4]>1021 || OBJ->f[0x5]<2 || OBJ->f[0x5]>1021 || OBJ->f[0x6]<2 || OBJ->f[0x6]>1021)DeleteMoby(obj);
+    if(obj->position[0]<2 || obj->position[0]>1021 || obj->position[1]<2 || obj->position[1]>1021 || obj->position[2]<2 || obj->position[2]>1021)DeleteMoby(obj);
 }

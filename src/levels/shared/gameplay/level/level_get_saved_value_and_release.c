@@ -30,34 +30,35 @@ void level_set_counter_plus_one(int value) {
     g_level_counter = value + 1;
 }
 
-extern int g_level_object_count __attribute__((sda));
-extern int g_level_object_list[];
-extern int g_level_object_data[];
-extern int g_level_object_callbacks[];
-extern int g_level_object_extras[];
+extern int g_space_enemy_kind_count __attribute__((sda));
+extern int g_space_enemy_kinds[];
+extern int g_space_enemy_kind_on_spawn[];
+extern int g_space_enemy_kind_on_update[];
+extern int g_space_enemy_kind_on_reset[];
 
-/* Adds an object and its callback to the end of the live object list. */
-void level_append_object(int object, int data, int callback, int extra) {
-    int count = g_level_object_count;
-    g_level_object_list[count] = object;
-    g_level_object_data[count] = data;
-    g_level_object_callbacks[count] = callback;
-    g_level_object_extras[count] = extra;
-    g_level_object_count = count + 1;
+/* Adds a kind of enemy: the moby that leads its group, and what runs when the kind spawns, is
+   updated and is reset. */
+void space_add_enemy_kind(struct Moby *object, int data, int callback, int extra) {
+    int count = g_space_enemy_kind_count;
+    g_space_enemy_kinds[count] = object;
+    g_space_enemy_kind_on_spawn[count] = data;
+    g_space_enemy_kind_on_update[count] = callback;
+    g_space_enemy_kind_on_reset[count] = extra;
+    g_space_enemy_kind_count = count + 1;
 }
 
 /* Walk the live object list and return the first one whose id matches. */
 /* Standalone declarations recovered from src/levels/shared/gameplay/level/level_get_saved_value_and_release.c. */
-extern int g_level_object_count __attribute__((sda));
+extern int g_space_enemy_kind_count __attribute__((sda));
 
-extern int g_level_object_list[];
+extern int g_space_enemy_kinds[];
 
-/* Returns the first live object with the given class id, or 0. */
-void *level_find_object_by_class_id(int classId) {
+/* Returns the leader of the enemies with that class, or 0. */
+void *space_find_enemy_kind(int classId) {
     int i;
 
-    for (i = 0; i < g_level_object_count; i++) {
-        Moby *item = (char *)g_level_object_list[i];
+    for (i = 0; i < g_space_enemy_kind_count; i++) {
+        Moby *item = (char *)g_space_enemy_kinds[i];
 
         if (item->oclass == classId)
             return (int)item;

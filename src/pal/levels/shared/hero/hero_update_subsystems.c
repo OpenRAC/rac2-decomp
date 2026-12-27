@@ -29,7 +29,7 @@ void hero_update_subsystems_pal(void) {
             ApplyHeroAxisScales();
             coll_clear_map_bits_around_pos((char *)hero->motion.pos);
             UpdateHeroMobyProbedHeightBounds();
-            light_moby_from_zones((int)hero->moby);
+            light_moby_from_zones(hero->moby);
         }
     }
 }

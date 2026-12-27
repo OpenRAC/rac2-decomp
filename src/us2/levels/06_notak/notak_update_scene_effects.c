@@ -4,6 +4,7 @@
  * keeps the offset out of a hoisted add, so loop.c still moves 0xFA0 in its first pass.
  */
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/particle.h"
@@ -25,14 +26,8 @@ typedef struct {
     unsigned char frame;
 } ParticleTail;
 
-typedef struct {
-    unsigned char before_active[0x30]; int active;
-    unsigned char before_count[0x10]; short count;
-    unsigned char before_objects[0x146];
-    Moby *objects[0];
-} ScenePrefix;
 
-extern ScenePrefix g_scene_playback_state_l06;
+extern ScenePlaybackState g_scene_playback_state_l06;
 extern int g_current_map_index MACRO_ADDR;
 extern Particle *SpawnSpinningSparkParticle(void *, float, float, float, int, void *, float, int, int);
 
@@ -48,7 +43,7 @@ void notak_update_scene_effects_us2(void)
     anim_start_startup_animations();
 
     for (i = 0; i < g_scene_playback_state_l06.count; i++) {
-        Moby *obj = ((ScenePrefix *)((int *)&g_scene_playback_state_l06 + i))->objects[0];
+        Moby *obj = ((ScenePlaybackState *)((int *)&g_scene_playback_state_l06 + i))->objects[0];
 
         if (obj && obj->oclass == 0xE29)
             obj->flags |= 0x800;
@@ -62,7 +57,7 @@ void notak_update_scene_effects_us2(void)
         }
     }
 
-    if (g_current_map_index != LEVEL_NOTAK || g_scene_playback_state_l06.active)
+    if (g_current_map_index != LEVEL_NOTAK || g_scene_playback_state_l06.selected)
         return;
 
     ship = g_scene_playback_state_l06.objects[2];

@@ -67,7 +67,7 @@ extern Vec4 g_lightning_ribbon_surface_a[][20];
 
 extern void DrawBeamRingAndRailEffects();
 extern Particle *part_spawn_ground_effect(void *, int, float, float, int, int, int, void *, float, int);
-extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, int);
+extern Particle *part_spawn_owned_particle(float, float, void *, int, int, int, int, void *, Moby *);
 
 /* Per-frame update of the lightning beam weapon. It finds where the beam ends, bends a chain of 12 points toward it, builds the glowing ribbon around each point, spawns sparks, and moves three travelling light pulses along the chain. */
 void lightning_beam_update_l00(Moby *moby)
@@ -217,9 +217,9 @@ void lightning_beam_update_l00(Moby *moby)
         math_apply_axis_rotation_to_quat(up, up, side, tilt_jitter);
         count = FloatToInt(dist * 1.2f / g_lightning_segment_length_l00);
         if ((void *)vars->owner != 0) count *= 3;
-        particle = part_spawn_owned_particle(scale * 0.1f, scale, scratch, count, color, 0, sign, up, (int)vars->owner);
+        particle = part_spawn_owned_particle(scale * 0.1f, scale, scratch, count, color, 0, sign, up, vars->owner);
         if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
-        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, scratch, count, 0x7F7F7F7F, 1, -sign, up, (int)vars->owner);
+        particle = part_spawn_owned_particle(scale * 0.07f, scale * 0.7f, scratch, count, 0x7F7F7F7F, 1, -sign, up, vars->owner);
         if (particle) particle->texture = g_part_tex_fading_drift_table_l00[0][6];
         }
     }

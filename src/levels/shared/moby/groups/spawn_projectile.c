@@ -50,17 +50,9 @@ typedef struct {
     int pad4C;
     Vec4 backup;
 } ProjectileVars;
-typedef struct {
-    char pad[0x18];
-    char *moby;
-    int count;
-    Vec4 point;
-    Vec4 pushOut;
-    Vec4 normal;
-} ProjectileCollision;
 
 extern void projectile_damage_nearby_on_hit(void *, void *, void *, int);
-extern ProjectileCollision g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern int g_spherical_world MACRO_ADDR;
 
 /* Spawns a projectile moby at `position' and fills in its variables, then tests the first frame
@@ -421,7 +413,7 @@ int path_find_between_nodes(unsigned char from, unsigned char to, unsigned char 
 /* A variadic forwarder whose whole retail body is the register save area the EE compiler
    emits for a variadic function: four named integer arguments consume $a0-$a3, so the
    variadic ones are saved out of $t0-$t3 and $f12/$f18. Nothing else is left of it. */
-void stub_empty_variadic(int a0, int a1, int a2, int a3, ...)
+void stub_empty_variadic(int a0, int a1, int a2, float *a3, ...)
 {
 }
 

@@ -41,7 +41,7 @@ void moby_reset_matching_effects_alt(Moby *moby) {
         if (g_cheats != 0) {
             for (i = 0; i < g_scene_playback_state_l04.count; i++) {
                 elem = (u32 *)g_scene_playback_state_l04.objects[i];
-                if (*(s16 *)((u8 *)elem + 0xAA) == moby->oclass) {
+                if (((Moby *)elem)->oclass == moby->oclass) {
                     if (g_effect_reset_byte_b == 0) {
                         AttachManipulator(elem, 0, &g_cutscene_scratch_d_l04);
                         g_effect_match_values_l04 = 2.75f;

@@ -10,11 +10,11 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/render.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 
 
 extern void *state_get_stored_pointer_value(char *object);
-extern void level_append_object(char *object, int a1, int a2, int a3);
+extern void space_add_enemy_kind(char *object, int a1, int a2, int a3);
 extern void follower_update_l05_pal(char *object);
 extern void follower_start_wander_pal(char *object);
 extern Moby *g_moby_pool_start_l05 __attribute__((sda));
@@ -46,7 +46,7 @@ void feltzin_enemy_a_update_pal(Moby *object)
         feltzin_enemy_init_position_pal(object);
         vec_clear_128(buf);
         if (state->is_leaving != 0)
-            level_append_object(object, 0, 0, 0);
+            space_add_enemy_kind(object, 0, 0, 0);
         return;
     }
     info = (FeltzinEnemyTarget *)moby_get_motion_data(object);
@@ -74,7 +74,7 @@ void feltzin_enemy_a_update_pal(Moby *object)
             }
             if (info->sees_target != 0)
                 feltzin_enemy_fire_burst_shot_pal(object);
-            if (moby_can_take_next_step(object) != 0)
+            if (space_enemy_can_attack(object) != 0)
                 follower_start_wander_pal(object);
             fast_dec_word_timer(&state->delay);
             tail_trail_spawn_marks_a_pal(object);
@@ -86,8 +86,8 @@ void feltzin_enemy_a_update_pal(Moby *object)
 }
 
 
-extern void moby_init_spawned_sub_object_pal(char *object, int flag);
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern void space_enemy_spawn_pal(char *object, int flag);
+extern SpaceMissionState g_space_mission_state_l05;
 extern Cuboid *g_spheres_l05 __attribute__((sda));
 
 /* Sets up a new enemy: starts it at a random spot around its spawn point and resets its timers. */
@@ -100,8 +100,8 @@ void feltzin_enemy_init_position_pal(char *obj)
     ((Moby *)obj)->state = 1;
     ((Moby *)obj)->flags = ((Moby *)obj)->flags | 0x100;
     moby_get_motion_data(obj)->max_health = 0x14;
-    moby_init_spawned_sub_object_pal(obj, 1);
-    table = &g_spheres_l05[g_level_challenge_state_l05.count];
+    space_enemy_spawn_pal(obj, 1);
+    table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     state->sound_26C = -1;
     state->sound_270 = -1;
     state->info.health = 20.0f;
@@ -166,7 +166,7 @@ void feltzin_enemy_b_update_pal(Moby *object)
             int *p;
             int i;
 
-            level_append_object(object, (int)beam_clear_record_owners, 0, 0);
+            space_add_enemy_kind(object, (int)beam_clear_record_owners, 0, 0);
             base = g_beam_records;
             p = (int *)(base + 0x27F0);
             i = 0x7F;
@@ -200,7 +200,7 @@ void feltzin_enemy_b_update_pal(Moby *object)
             }
             if (r->is_on_screen != 0 && r->sees_target != 0)
                 feltzin_enemy_fire_shot_pal(object);
-            if (moby_can_take_next_step(object) != 0)
+            if (space_enemy_can_attack(object) != 0)
                 follower_start_wander_pal(object);
             fast_dec_word_timer(&state->delay);
             tail_trail_spawn_marks_b_pal(object);

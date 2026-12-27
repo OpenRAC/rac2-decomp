@@ -10,7 +10,7 @@ void flying_object_restore_state(Moby *self) {
     FlyingEnemy3987Vars *state = self->pvars;
     FlightMotion *motion = moby_get_motion_data(self);
     motion->max_health = 10;
-    moby_init_spawned_sub_object(self, 1);
+    space_enemy_spawn(self, 1);
     state->info.health = 10.0f;
     self->state = 1;
     self->update_dist = 255;

@@ -34,7 +34,7 @@ void popup_init (UiPopup *popup, UiPool *parent)
   sprite_init (&popup->highlight, g_circle_menu_icon_data_l04, parent);
   cell = widget_get_colors (&popup->highlight);
   *(s32 *) cell = 0x70FFFEED;
-  sprite_set_image (&popup->highlight, (int)g_ui_l04->images, 214);
+  sprite_set_image (&popup->highlight, g_ui_l04->images, 214);
   popup_init_texts_hidden (popup);
   popup->flag = 0;
 }

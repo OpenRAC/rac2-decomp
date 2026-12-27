@@ -39,5 +39,5 @@ void cam_reset_default(void)
         target[0]=hero_position[0]; target[1]=hero_position[1]; target[2]=hero_position[2];
       }
     }
-    cam_init_blend_values_l00();
+    cam_init_fov_l00();
 }

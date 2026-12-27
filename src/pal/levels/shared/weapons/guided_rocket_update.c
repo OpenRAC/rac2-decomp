@@ -29,8 +29,8 @@ extern f32 g_guided_rocket_turn_rate __attribute__((sda));
 extern Moby *SelectBestTargetInCone(void *, void *, int *, float, float, int, int, int,
                            float, float, float, int, int);
 extern void part_spawn_hit_sparks_l00_pal(void *, int, int);
-extern int StartAttachedEffect_pal(char *, int, int);
-extern char *guided_rocket_create_pal(int, void *, int, int, int, int);
+extern int StartAttachedEffect_pal(char *, int, Moby *);
+extern char *guided_rocket_create_pal(Moby *, void *, int, int, int, int);
 extern void part_spawn_explosion_with_sparks_pal(void *, void *, int, float, float);
 extern void rocket_draw_trail_pal(void *);
 
@@ -225,9 +225,9 @@ void guided_rocket_update_pal(Moby *rocket)
                     rocket->state = 1;
                 }
                 if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level != 0) {
-                    StartAttachedEffect_pal((char *)g_collision_hit_l00.moby, 0x41, (int)rocket->parent);
+                    StartAttachedEffect_pal((char *)g_collision_hit_l00.moby, 0x41, rocket->parent);
                 } else {
-                    StartAttachedEffect_pal((char *)g_collision_hit_l00.moby, 0x16, (int)rocket->parent);
+                    StartAttachedEffect_pal((char *)g_collision_hit_l00.moby, 0x16, rocket->parent);
                 }
             } else {
                 PlayMobySound(2, 0, rocket);
@@ -261,7 +261,7 @@ void guided_rocket_update_pal(Moby *rocket)
                     split_angle = math_random_signed_float_range(DEG(45), DEG(80));
                     math_build_axis_angle_quat(vec_b, vec_a, split_angle);
                     vec_rotate_by_quaternion(vars, vars, vec_b);
-                    split_rocket = guided_rocket_create_pal((int)rocket->parent, rocket->position, 0, vars->slot_handle, 0, 0);
+                    split_rocket = guided_rocket_create_pal(rocket->parent, rocket->position, 0, vars->slot_handle, 0, 0);
                     if (split_rocket != 0) {
                         split_vars = split_rocket->pvars;
                         rocket->scale = rocket->scale * 0.5f;

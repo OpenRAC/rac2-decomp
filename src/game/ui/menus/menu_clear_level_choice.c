@@ -438,7 +438,7 @@ void resident_msg_box_init_localized(int first, int second, int third) { if (g_u
 extern void msg_box_init_short(void *, int, int);
 
 /* Passes two values to the first menu panel, if the menu system exists. */
-void resident_msg_box_init_short_alt(int first, int second) {
+void resident_msg_box_init_short_alt(void *first, int second) {
     if (g_ui != 0)
         msg_box_init_short(&g_ui->hud, first, second);
 }

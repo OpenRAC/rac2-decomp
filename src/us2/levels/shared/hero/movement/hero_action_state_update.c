@@ -126,7 +126,7 @@ s32 hero_apply_hazard_contact_l22_us2(s32);
 s32 nearest_rail_point(s8 *, void **, VecQuad *, void *, void *, s32 *, void *, s32, s32);
 extern char g_camera_l22[];
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
-s32 player_slot_has_object(u32 a0);
+s32 player_slot_has_object(Moby *a0);
 extern void euler_rotation_basis(void *, void *);
 
 /* The per-frame update of the hero's action states on the space level: checks hazards, death, falls and ledges, handles the weapon wheel button, then runs the code of the current action (walking, jumping, swimming, ledge moves and so on) and reacts to state changes. */
@@ -2462,7 +2462,7 @@ void hero_action_state_update_us2(void) {
             hero_set_move_state_l22_us2(HERO_STATE_GIANT_CLANK_PUNCH, 1);
             break;
         }
-        if ((PadPressedWithin(PAD_TRIANGLE, 8, NULL) != 0) && (player_slot_has_object((u32)g_hero.moby) == 0)) {
+        if ((PadPressedWithin(PAD_TRIANGLE, 8, NULL) != 0) && (player_slot_has_object(g_hero.moby) == 0)) {
             if (g_hero.giant_clank_weapon[3] != 0) {
                 hero_set_move_state_l22_us2(HERO_STATE_GIANT_CLANK_TRIANGLE_ATTACK, 1);
                 g_hero.giant_clank_weapon[3]--;

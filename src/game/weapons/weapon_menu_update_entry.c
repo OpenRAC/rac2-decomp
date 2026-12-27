@@ -33,7 +33,7 @@ void weapon_menu_update_entry(void)
         g_weapon_menu_entry.selected = selected;
         g_weapon_menu_entry.handle = hud_set_slot_contents(0x10, label,
             hud_init_counter_32x32, gauge_update_fade_counters, hud_return_zero,
-            (int)&g_item_ammo_counts[selected],
+            &g_item_ammo_counts[selected],
             g_weapon_table[*lookup].max_ammo);
         return;
     }
@@ -43,7 +43,7 @@ void weapon_menu_update_entry(void)
             g_weapon_menu_entry.handle = -1;
         }
         g_hero.vehicle_hud_element = hud_set_slot_contents(0x10, 0xFFFF,
-            hud_init_counter_element, hud_update_counter_element, menu_draw_progress_bar_panel, (int)&g_hero.vehicle_hud_time, 0xC8);
+            hud_init_counter_element, hud_update_counter_element, menu_draw_progress_bar_panel, &g_hero.vehicle_hud_time, 0xC8);
     } else if (g_weapon_menu_entry.handle != -1) {
         hud_set_element_flags(g_weapon_menu_entry.handle, 0);
         g_weapon_menu_entry.handle = -1;

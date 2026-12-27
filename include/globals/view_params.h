@@ -3,20 +3,22 @@
 #include "common.h"
 #include "structs/vector.h"
 
-/* The record of g_view_params: ViewP fov and clip. */
+/* What the camera sees: the angles of view, the matrices, the size of the screen and the fog (g_view_params). */
 typedef struct ViewParams {
-    /* 0x000 */ s32 fog_color;
-    /* 0x004 */ s32 unk_004;
-    /* 0x008 */ s32 unk_008;
-    /* 0x00C */ s32 unk_C;
+    /* 0x000 */ s32 fog_color; /* this and the next three are one GIF tag */
+    /* 0x004 */ s32 tag_prim;
+    /* 0x008 */ s32 tag_registers;
+    /* 0x00C */ s32 tag_registers_high;
     /* 0x010 */ Vec4 regs[5];
     /* 0x060 */ Vec4 gif[4];
     /* 0x0A0 */ f32 near_clip;
     /* 0x0A4 */ f32 far_clip;
     /* 0x0A8 */ f32 aspect_x;
     /* 0x0AC */ f32 aspect_y;
-    /* 0x0B0 */ f32 fov;
-    /* 0x0B4 */ u8 pad_0B4[0xC];
+    /* 0x0B0 */ f32 fov; /* across; this and the next are the tangents of half the angle */
+    /* 0x0B4 */ f32 fov_y;
+    /* 0x0B8 */ f32 fov_inverse_cos;
+    /* 0x0BC */ f32 fov_y_inverse_cos;
     /* 0x0C0 */ f32 proj[16];
     /* 0x100 */ f32 proj2[16];
     /* 0x140 */ f32 proj3[16];
@@ -43,6 +45,9 @@ typedef struct ViewParams {
     /* 0x230 */ s32 fog_r;
     /* 0x234 */ s32 fog_g;
     /* 0x238 */ s32 fog_b;
+    /* 0x23C */ s32 background_r;
+    /* 0x240 */ s32 background_g;
+    /* 0x244 */ s32 background_b;
 } ViewParams;
 
 #endif

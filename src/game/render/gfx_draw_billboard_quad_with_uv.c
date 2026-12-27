@@ -10,7 +10,7 @@ extern void gfx_init_quad_packet_state(QuadPacket *, int, int, int);
 extern CameraSystem g_camera;
 extern Vec4 g_billboard_corners[];
 extern void draw_world_quad(void *, int, int);
-extern void gfx_world_to_screen_unit(int, float *, float *);
+extern void gfx_world_to_screen_unit(f32 *, float *, float *);
 
 /* Draws a camera-facing quad, then redraws it with texture coordinates from its projected
    corners. Assigning through value leaves one store after the join, its address computed
@@ -66,7 +66,7 @@ void gfx_draw_billboard_quad_with_uv(Vec4 *position, int alpha, float **uv,
         }
     } else {
         for (i = 0; i < 4; i++) {
-            gfx_world_to_screen_unit((int)packet.corners[i], packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit(packet.corners[i], packet.uv[i], &packet.uv[i][1]);
             if (i >> 1)
                 packet.uv[i][0] -= inset;
             else

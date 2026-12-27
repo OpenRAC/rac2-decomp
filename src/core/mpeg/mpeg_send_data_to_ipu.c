@@ -26,7 +26,7 @@ void mpeg_send_data_to_ipu(void *decoder, unsigned int address, int block_count)
     }
     mpeg_send_ipu_command(decoder, block_count | 0x70000000);
     event[0] = 4;
-    mpeg_dispatch_callback((int)dec->mpeg, event);
+    mpeg_dispatch_callback(dec->mpeg, event);
     while (((D3_CHCR >> 8) & 1) != 0) {
     }
     while (((int)IPU_CTRL) < 0) {

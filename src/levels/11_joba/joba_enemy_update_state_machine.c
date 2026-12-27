@@ -10,13 +10,13 @@
 #include "game/audio.h"
 #include "game/math.h"
 
-extern f32 *arena_get_center_point(s32);
+extern f32 *arena_get_center_point(Moby *);
 extern f32 math_signed_triangle_area(void *, void *, void *);
 extern void mat_build_direction_roll(void *, void *, f32);
 extern void joba_enemy_return_state(void *), joba_enemy_choose_attack_state(void *), joba_enemy_enter_hit_reaction(void *);
-extern void joba_enemy_reset(void *), joba_enemy_set_counters_one(void *), joba_enemy_set_counters_two(void *), joba_enemy_clear_counters(void *);
-extern int arena_launch_fighter_toward_target(s32, void *);
-extern s32 arena_get_fighter_count(s32);
+extern void joba_enemy_reset(void *), arachnoid_ready_beams(void *), arachnoid_charge_beams(void *), arachnoid_stop_beams(void *);
+extern int arena_launch_fighter_toward_target(Moby *, void *);
+extern s32 arena_get_fighter_count(Moby *);
 extern char *SpawnExplosion(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 extern f32 g_joba_attack_min_value __attribute__((sda));
 extern f32 g_joba_attack_max_value __attribute__((sda));
@@ -39,7 +39,7 @@ static __inline__ void SetAnimation(Moby *moby, s32 animation, s32 mode, s32 ble
 /* The two 16-bit counters at +0x278 and +0x27A, read as one value. */
 static __inline__ unsigned long CounterPair(ArachnoidVars *state)
 {
-    return state->hits_left;
+    return *(u32 *)state->beam_state;
 }
 /* State machine: self[0x20] picks the state and self[0xBC] holds the sub-state. Each state's
    setup runs when flag_set_first_pending reports the object's first pending flag as newly set. */
@@ -71,7 +71,7 @@ void joba_enemy_update_state_machine(Moby *self) {
     case 4:
         if (flag_set_first_pending(self)) {
             u8 *moby_position=self->position;
-            arena_center = arena_get_center_point(((s32)self->parent));
+            arena_center = arena_get_center_point(self->parent);
             if (math_signed_triangle_area(target_point,moby_position,arena_center) > 0) {
                 self->command = 1;
                 if (self->behavior == 1) SetAnimation(self,1,0,10);
@@ -116,17 +116,17 @@ void joba_enemy_update_state_machine(Moby *self) {
         copy_matrix3x4(roll_matrix,work_matrix);
         multiply_matrix3x3(self->rot_rows,roll_matrix,self->rot_rows);
         orbit_radius=g_joba_orbit_radius*(1-(pvars->move_frames*2.0f)/IntToFloat(g_joba_move_frame_count))*(1-(pvars->move_frames*2.0f)/IntToFloat(g_joba_move_frame_count));
-        self->position[0]=orbit_radius*FastCos(pvars->orbit_angle)+arena_get_center_point(((s32)self->parent))[0];
-        self->position[1]=orbit_radius*FastSin(pvars->orbit_angle)+arena_get_center_point(((s32)self->parent))[1];
+        self->position[0]=orbit_radius*FastCos(pvars->orbit_angle)+arena_get_center_point(self->parent)[0];
+        self->position[1]=orbit_radius*FastSin(pvars->orbit_angle)+arena_get_center_point(self->parent)[1];
         pvars->move_frames++;
         break;
     case 6:
         if (flag_set_first_pending(self)) {
-            SetAnimation(self,3,0,10); pvars->was_hit=0; self->command=0; joba_enemy_set_counters_one(self);
+            SetAnimation(self,3,0,10); pvars->was_hit=0; self->command=0; arachnoid_ready_beams(self);
         }
         anim_frame=moby_get_anim_value(self);
         if (!self->command && CounterPair(pvars)==0x10001 && self->seq==3 && anim_frame>30) {
-            joba_enemy_set_counters_two(self); self->command=1;
+            arachnoid_charge_beams(self); self->command=1;
         } else if (self->command==1 && self->seq==3 && (self->anim_flags&MOBY_ANIM_ENDED)) {
             SetAnimation(self,0,0,10); self->command=2;
         } else if (self->command==2 && CounterPair(pvars)==0) {
@@ -135,7 +135,7 @@ void joba_enemy_update_state_machine(Moby *self) {
         break;
     /* Send fighters at intervals until the arena is full or the time limit passes. */
     case 7:
-        if (flag_set_first_pending(self)) { SetAnimation(self,4,0,10); self->command=0; joba_enemy_set_counters_one(self); }
+        if (flag_set_first_pending(self)) { SetAnimation(self,4,0,10); self->command=0; arachnoid_ready_beams(self); }
         switch (self->command) {
         case 0:
             if (self->anim_flags&MOBY_ANIM_ENDED) { SetAnimation(self,5,0,10); self->command=1; self->state_time=g_joba_slam_frame_period-1; }
@@ -144,17 +144,17 @@ void joba_enemy_update_state_machine(Moby *self) {
             if (self->state_time % g_joba_slam_frame_period == 0) {
                 u8 *offset=work_matrix;
                 u8 *my_position=self->position;
-                arena_center=arena_get_center_point(((s32)self->parent));
+                arena_center=arena_get_center_point(self->parent);
                 FastVecSub(offset,my_position,arena_center);
                 *(s32 *)((u8 *)work_matrix + 8)=0;
                 vec_scale_to_length(offset,offset,g_joba_push_length);
-                arena_center=arena_get_center_point(((s32)self->parent));
+                arena_center=arena_get_center_point(self->parent);
                 FastVecAdd(offset,offset,arena_center);
                 if (self->behavior==2) *(f32 *)((u8 *)work_matrix + 8)=self->position[2]+g_joba_height_offset;
                 else if (self->behavior==1) *(f32 *)((u8 *)work_matrix + 8)=self->position[2]-g_joba_height_offset;
-                arena_launch_fighter_toward_target(((s32)self->parent),work_matrix);
+                arena_launch_fighter_toward_target(self->parent,work_matrix);
             }
-            if (arena_get_fighter_count(((s32)self->parent)) >= g_joba_max_fighter_count || self->state_time>g_joba_charge_frame_limit) {
+            if (arena_get_fighter_count(self->parent) >= g_joba_max_fighter_count || self->state_time>g_joba_charge_frame_limit) {
                 SetAnimation(self,6,0,10); self->command=2;
             }
             if (math_fabs(g_hero.motion.pos[2]-self->position[2]) < g_joba_height_tolerance) moby_set_state(self,5,-1);
@@ -167,13 +167,13 @@ void joba_enemy_update_state_machine(Moby *self) {
     case 8:
         if (flag_set_first_pending(self)) {
             SetAnimation(self,7,0,3);
-            if (*(u16 *)&pvars->hits_left<2 && *(u16 *)((u8 *)pvars + 0x27A)<2) { self->command=0; pvars->was_hit=0; joba_enemy_set_counters_one(self); }
+            if (pvars->beam_state[0]<2 && pvars->beam_state[1]<2) { self->command=0; pvars->was_hit=0; arachnoid_ready_beams(self); }
             else self->command=3;
             if (pvars->info.health<=0) moby_set_state(self,9,-1);
         }
         anim_frame=moby_get_anim_value(self);
         if (self->command==0 && CounterPair(pvars)==0x10001 && self->seq==7 && anim_frame>32) {
-            joba_enemy_set_counters_two(self); self->command=1;
+            arachnoid_charge_beams(self); self->command=1;
         } else if (self->command==1 && self->seq==7 && (self->anim_flags&MOBY_ANIM_ENDED)) {
             SetAnimation(self,0,0,10); self->command=2;
         } else if (self->command==2 && CounterPair(pvars)==0) {
@@ -183,17 +183,17 @@ void joba_enemy_update_state_machine(Moby *self) {
     /* Death: drift toward the arena center while falling, then explode. */
     case 9:
         if (flag_set_first_pending(self)) {
-            arena_center=arena_get_center_point(((s32)self->parent));
+            arena_center=arena_get_center_point(self->parent);
             FastVecSub(pvars->velocity,arena_center,self->position);
             pvars->velocity[2]=0;
             vec_scale_to_length(pvars->velocity,pvars->velocity,PER_SEC(10));
             self->anim_speed=g_joba_state_value_a;
-            joba_enemy_clear_counters(self);
+            arachnoid_stop_beams(self);
             self->flags&=0xEFFF;
         }
         pvars->velocity[2]-=PER_SEC_SQ(10);
         FastVecAdd(self->position,self->position,pvars->velocity);
-        arena_center=arena_get_center_point(((s32)self->parent));
+        arena_center=arena_get_center_point(self->parent);
         if (self->position[2]<arena_center[2]+5 || !math_random_int_below(0x1C2) || self->state_time>=301) {
             moby_set_anim_type_three(self,0,-1);
             joba_enemy_reset(self);

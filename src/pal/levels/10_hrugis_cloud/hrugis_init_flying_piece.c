@@ -7,13 +7,13 @@
 #include "game/moby.h"
 #include "game/gameplay.h"
 #include "pvars/mission_target.h"
-#include "globals/mission_state.h"
+#include "structs/space_mission.h"
 #include "structs/flight_motion.h"
 
-extern void moby_init_spawned_sub_object_pal(u8 *arg0, s32 a1);
+extern void space_enemy_spawn_pal(u8 *arg0, s32 a1);
 extern void hrugis_init_flying_piece_pal(Moby *arg0);
 
-extern MissionState g_level_challenge_state_l10;
+extern SpaceMissionState g_space_mission_state_l10;
 
 #define NOT_SDA __attribute__((section(".data")))
 
@@ -32,8 +32,8 @@ void hrugis_init_flying_piece_pal(Moby *moby) {
     moby->state = 1;
     moby->flags |= 0x100;
     moby_get_motion_data(moby)->max_health = 10;
-    moby_init_spawned_sub_object_pal(moby, 1);
-    spot = &g_spheres_alt[g_level_challenge_state_l10.idx];
+    space_enemy_spawn_pal(moby, 1);
+    spot = &g_spheres_alt[g_space_mission_state_l10.arena_sphere];
     vars->effect_id = -1;
     vars->info.health = 10.0f;
     vars->sound = 0;

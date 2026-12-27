@@ -62,13 +62,13 @@ void hero_update_lock_on_weapon_fire(void) {
                     }
                 }
                 if (g_hero.beam_target && (((HeroLockOnObject *)g_hero.beam_target))->type->kind == 5 && (((HeroLockOnObject *)g_hero.beam_target))->state != MOBY_FREE && (((HeroLockOnObject *)g_hero.beam_target))->state != MOBY_DELETED
-                    && CollLine(g_hero.glow_pos[3], (((HeroLockOnObject *)g_hero.beam_target))->pos, 0, (int)g_hero.moby, 0)) {
+                    && CollLine(g_hero.glow_pos[3], (((HeroLockOnObject *)g_hero.beam_target))->pos, 0, g_hero.moby, 0)) {
                     FastVecSub(scratch_vec, (((HeroLockOnObject *)g_hero.beam_target))->pos, g_hero.motion.pos);
                     if (vec_length_xy(scratch_vec) < 16.0f) {
                         record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                         if (record->unk_58 > 0) {
-                            if (record->level) clank_zapper_spawn(g_hero.glow_pos[3], (int)g_hero.moby, g_hero.beam_target, 1);
-                            else clank_zapper_spawn(g_hero.glow_pos[3], (int)g_hero.moby, g_hero.beam_target, 0);
+                            if (record->level) clank_zapper_spawn(g_hero.glow_pos[3], g_hero.moby, g_hero.beam_target, 1);
+                            else clank_zapper_spawn(g_hero.glow_pos[3], g_hero.moby, g_hero.beam_target, 0);
                             { WeaponRow *slot_record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                             g_hero.beam_timer = 120;
                             slot_record->unk_58--; }

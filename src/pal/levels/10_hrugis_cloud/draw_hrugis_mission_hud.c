@@ -12,7 +12,7 @@
 #include "game/ui.h"
 #include "game/moby.h"
 #include "game/math.h"
-#include "globals/mission_state.h"
+#include "structs/space_mission.h"
 #include "structs/moby.h"
 
 typedef struct { u8 bytes[16]; } HrugisMissionHudBlock;
@@ -57,7 +57,7 @@ extern f32 g_hud_scale_l10;
 extern s32 g_hud_mode_l10 MACRO_ADDR;
 extern s32 g_screen_width MACRO_ADDR;
 extern s32 g_mission_time_value MACRO_ADDR;
-extern MissionState g_level_challenge_state_l10;
+extern SpaceMissionState g_space_mission_state_l10;
 extern f32 g_hud_marker_x_l10, g_hud_marker_y_l10;
 extern char g_str_hud_score_format[], g_str_hud_time_format[], g_str_hud_value_format[];
 extern HrugisMissionHudBlock g_hud_color_block_first, g_hud_color_block_second, g_hud_color_block_third;
@@ -118,7 +118,7 @@ s32 DrawHrugisMissionHud_pal(void) {
     switch (g_selected_mission_kind) {
     case 0:
         draw_fading_hud_icon_pairs_pal(0, 1, 0, 1);
-        object = level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BOSS);
+        object = space_find_enemy_kind(MOBY_CLASS_HRUGIS_BOSS);
         if (object)
             score = group_count_alive(object);
         else
@@ -149,11 +149,11 @@ s32 DrawHrugisMissionHud_pal(void) {
         draw_fading_hud_icon_pairs_pal(0, 1, 1, 1);
         label = GetLocalizedString(0x10f3);
         fmt = g_str_hud_score_format;
-        sprintf(text, fmt, label, list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_FLYING_ENEMY_4)));
+        sprintf(text, fmt, label, space_count_active_in_group(space_find_enemy_kind(MOBY_CLASS_FLYING_ENEMY_4)));
         textX = g_hud_panel_second_x - 65;
         text_draw_medium(textX, label_y((void *)textX, g_hud_panel_second_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
         label = GetLocalizedString(0x10f4);
-        sprintf(text, fmt, label, list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_HRUGIS_BEAM)));
+        sprintf(text, fmt, label, space_count_active_in_group(space_find_enemy_kind(MOBY_CLASS_HRUGIS_BEAM)));
         textX = g_hud_panel_third_x - 65;
         text_draw_medium(textX, label_y((void *)textX, g_hud_panel_third_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
         break;
@@ -165,7 +165,7 @@ s32 DrawHrugisMissionHud_pal(void) {
         draw_fading_hud_icon_pairs_pal(0, 1, 0, 1);
         label = GetLocalizedString(0x10f5);
         fmt = g_str_hud_score_format;
-        sprintf(text, fmt, label, list_count_ready_objects(level_find_object_by_class_id(MOBY_CLASS_MISSION_TARGET_SHIP)));
+        sprintf(text, fmt, label, space_count_active_in_group(space_find_enemy_kind(MOBY_CLASS_MISSION_TARGET_SHIP)));
         textX2 = g_hud_panel_third_x - 70;
         text_draw_medium(textX2, label_y((void *)textX2, g_hud_panel_third_y - 8, g_hud_scale_l10, 0.5f, 1), 0x80808080, text, 128);
         break;
@@ -241,7 +241,7 @@ s32 DrawHrugisMissionHud_pal(void) {
         }
 
         /* Health bar: blinks below 30%. */
-        fill = g_level_challenge_state_l10.health * 0.01f;
+        fill = g_space_mission_state_l10.health * 0.01f;
         if (fill > 0.3f) {
             data->blinkOn = 1;
         } else if (fast_dec_word_timer(&data->blinkTimer)) {

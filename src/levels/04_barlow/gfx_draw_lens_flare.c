@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/impact.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
@@ -412,10 +413,10 @@ void barlow_item_pickup_trigger_update(Moby *object) {
     BarlowItemPickupVars *vars = object->pvars;
     Cuboid *record;
     if (object->state == 0) {
-        if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] == 0 && g_level_frame_count_l04[0] < 5) {
+        if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[PROGRESS_BARLOW_ITEM_ROOM_LEFT] == 0 && g_level_frame_count_l04[0] < 5) {
             record = &g_cuboids_l04[0][vars->cuboid];
             hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
-        } else if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[0x12] != 0) {
+        } else if (g_inventory_have_flags[0x1F] != 0 && g_game_flag_table[PROGRESS_BARLOW_ITEM_ROOM_LEFT] != 0) {
             DeleteMoby(object);
             return;
         } else {
@@ -426,7 +427,7 @@ void barlow_item_pickup_trigger_update(Moby *object) {
     if (object->state == 1) {
         if (IsPointInCuboid(g_hero.motion.pos, vars->volume) != 0) {
             if (g_inventory_have_flags[0x1F] != 0) {
-                g_game_flag_table[0x12] = 1;
+                g_game_flag_table[PROGRESS_BARLOW_ITEM_ROOM_LEFT] = 1;
                 DeleteMoby(object);
             }
         }

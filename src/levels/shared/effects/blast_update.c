@@ -56,8 +56,8 @@ void blast_update_l00(Moby *object)
         data->handle=AcquireEntitySlot(object,0,&allocation);
         mem=level_get_slot_body(object->oclass,data->handle);
         g_blast_alloc_base=mem;
-        g_blast_pool_2_l00=(BlastPiece *)mem_align_up_sixteen((int)(mem+0x50));
-        g_blast_ripple_particles_2_l00[0]=(int *)mem_align_up_sixteen((int)(g_blast_pool_2_l00+BLAST_PIECE_COUNT));
+        g_blast_pool_2_l00=(BlastPiece *)mem_align_up_sixteen((mem+0x50));
+        g_blast_ripple_particles_2_l00[0]=(int *)mem_align_up_sixteen((g_blast_pool_2_l00+BLAST_PIECE_COUNT));
         i=0;
         do { g_blast_ripple_particles_2_l00[0][i]=0; i++; } while(i<144);
         for(i=0;i<BLAST_PIECE_COUNT;i++) g_blast_pool_2_l00[i].owner=0;

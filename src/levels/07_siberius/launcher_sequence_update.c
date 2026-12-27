@@ -152,7 +152,7 @@ void launcher_sequence_update(char *moby_arg)
             pvars->exit_progress += pvars->exit_speed;
             if (30.0f < pvars->exit_progress) {
                 if (moby->in_view == 0) {
-                    DeleteMoby((int)moby);
+                    DeleteMoby(moby);
                     return;
                 }
             }
@@ -168,7 +168,7 @@ void launcher_sequence_update(char *moby_arg)
         float damage;
 
         hit_slot = moby_get_hit(moby, 0x10000, 0);
-        damage = moby_update_aim_target_strength(moby, (int)hit_slot);
+        damage = moby_update_aim_target_strength(moby, hit_slot);
         ApproachValue(&pvars->health, 0.0f, damage);
         moby->hit_slot = 0xFF;
         if (pvars->health == 0.0f) {
@@ -177,7 +177,7 @@ void launcher_sequence_update(char *moby_arg)
             vec_scale_to_length(blast_dir, blast_dir, 1.0f);
             part_spawn_blast_effect_moby(moby, moby->position, blast_dir, 0.0f);
             PlayMobySound(2, 0, moby);
-            DeleteMoby((int)moby);
+            DeleteMoby(moby);
         }
     }
 }

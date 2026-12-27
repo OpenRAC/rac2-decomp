@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -44,7 +45,7 @@ void hit_reaction_burst_update(char *moby) {
     case 1:
         hit=moby_get_hit(moby,0x10000,0);
         if (hit) {
-          if (*(short *)(*(char **)(&hit->source)+0xAA)!=0x8B8 /* moby class 2232 */) {
+          if (hit->source->oclass!=MOBY_CLASS_HIT_REACTION_BURST) {
             if (math_random_int_below(3)==1) {
                 vars->timer=math_random_int_range(20,10);
                 vars->height=((Moby *)moby)->position[2]+20.0f;

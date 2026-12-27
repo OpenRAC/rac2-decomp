@@ -10,17 +10,17 @@ int arena_is_wave_complete_l02(Moby *actor) {
     char *wave_entry = *(char **)(challenge_row + 0x4) + state->wave * 0x14;
     int ok;
 
-    ok = state->count_1 == *(short *)wave_entry;
-    if (state->count_2 != *(short *)(wave_entry + 2))
+    ok = state->placed[0] == *(short *)wave_entry;
+    if (state->placed[1] != *(short *)(wave_entry + 2))
         ok = 0;
-    if (state->count_3 != *(short *)(wave_entry + 4))
+    if (state->placed[2] != *(short *)(wave_entry + 4))
         ok = 0;
     ok &= 1;
-    if (state->count_4 != *(short *)(wave_entry + 6))
+    if (state->placed[3] != *(short *)(wave_entry + 6))
         ok = 0;
     if (*(unsigned char *)(wave_entry + 0x10))
-        ok &= state->count_5;
+        ok &= state->placed[4];
     if (*(unsigned char *)(wave_entry + 0x11))
-        ok &= state->count_6;
+        ok &= state->placed[5];
     return state->alive_count == 0 && ok != 0;
 }

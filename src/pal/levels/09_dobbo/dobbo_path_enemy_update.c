@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/path.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -15,16 +16,10 @@
 #include "structs/moby.h"
 
 /* Offsets from the sound-table anchor; the index stride is 0x70. */
-typedef struct {
-    u8 pad[0x74];
-    u8 active;
-    u8 pad2[0x13];
-    char *owner;
-} DobboSoundAnchor;
 
 extern s32 g_dobbo_timer_value __attribute__((sda));
 extern int g_dobbo_path_sound __attribute__((sda));
-extern char g_str_dobbo_path_debug[], g_hero_position[], g_sound_state[];
+extern char g_str_dobbo_path_debug[], g_hero_position[];
 extern struct {
     char pad[0x80];
     char position[0x10];
@@ -138,8 +133,8 @@ void dobbo_path_enemy_update_pal(Moby *obj)
         break;
     case 7:
         if (flag_set_first_pending(obj)) {
-            DobboSoundAnchor *entry = (DobboSoundAnchor *)(g_sound_state + vars->sound * 0x70);
-            if (entry->owner != obj || !entry->active)
+            VoicePoolRow *entry = VOICE_ROW(vars->sound);
+            if (entry->voice.moby != obj || !entry->voice.state)
                 vars->sound = PlayMobySound(g_dobbo_path_sound, 4, obj);
         }
         moby_turn_toward_target_and_step(obj, vars->aim.position, 0.0f);
@@ -162,8 +157,8 @@ void dobbo_path_enemy_update_pal(Moby *obj)
             STUB_printf(g_str_dobbo_path_debug, vars->sound, obj->uid);
             index = vars->sound;
             if (index != -1) {
-                DobboSoundAnchor *entry = (DobboSoundAnchor *)(g_sound_state + index * 0x70);
-                if (entry->owner == obj && entry->active)
+                VoicePoolRow *entry = VOICE_ROW(index);
+                if (entry->voice.moby == obj && entry->voice.state)
                     snd_stop_voice(index);
             }
             vars->sound = -1;
@@ -186,8 +181,8 @@ void dobbo_path_enemy_update_pal(Moby *obj)
     if ((u8)(s8)obj->state != 7) {
         index = vars->sound;
         if (index != -1) {
-            DobboSoundAnchor *entry = (DobboSoundAnchor *)(g_sound_state + index * 0x70);
-            if (entry->owner == obj && entry->active)
+            VoicePoolRow *entry = VOICE_ROW(index);
+            if (entry->voice.moby == obj && entry->voice.state)
                 snd_stop_voice(index);
         }
         vars->sound = -1;

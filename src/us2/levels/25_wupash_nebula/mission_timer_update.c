@@ -6,7 +6,7 @@
 #include "game/camera.h"
 #include "game/text.h"
 #include "structs/pad.h"
-#include "globals/hud_state_data.h"
+#include "structs/space_mission.h"
 #include "structs/usage_stat.h"
 /* mission_timer_update_us2, the USA v2.00 copy of mission_timer_update: the same C, where rename subtitle_request_voice_line becomes subtitle_request_voice_line_us2; rename level_store_value_pair becomes level_store_value_pair_us2. */
 /* mission_timer_update_us2, the level's mission update (setup, timer, completion).
@@ -16,7 +16,7 @@
    The timer y passes through label_y, the HUD label idiom (see its comment, and
    hud_draw_fading_icon_pairs.c). Its tests leave no instruction but keep the 1 in $s2 and decide
    the registers of the later quadword clears. Case 1 sets active = 1 again before
-   level_select_random_object: retail sets $s2 there (addiu s2,zero,1 at +0x158). The countdown from six is
+   space_pick_attacking_kind: retail sets $s2 there (addiu s2,zero,1 at +0x158). The countdown from six is
    in retail too (its backward branch and padding). */
 #include "pvars/mission_timer.h"
 #include "structs/moby.h"
@@ -24,7 +24,7 @@
 #include "structs/vector.h"
 #include "game/vehicles.h"
 
-extern HudStateData g_level_challenge_state_l25;
+extern SpaceMissionState g_space_mission_state_l25;
 extern UsageStat g_subtitle_history[];
 extern char *g_mission_moby __attribute__((sda));
 extern int g_hud_icon_a __attribute__((sda)), g_hud_icon_b __attribute__((sda));
@@ -82,28 +82,28 @@ void mission_timer_update_us2(Moby *mission_moby)
     switch (mission_moby->state) {
     case 0:
         
-        g_level_challenge_state_l25.scale=8.0f;
-        g_level_challenge_state_l25.death_callback=moby_tick_death_timer;
+        g_space_mission_state_l25.ship_speed=8.0f;
+        g_space_mission_state_l25.on_hit=moby_tick_death_timer;
         g_mission_moby=mission_moby;
         g_hud_icon_a=0; g_hud_icon_b=0;
         g_hud_icon_c=0; g_mission_timer_active=0;
         mission_moby->draw_dist=0x1ff; mission_moby->update_dist=0xff; mission_moby->state=1;
         vars->timer_2C=150; vars->time_left=300;
         vars->warning_time=180; vars->timer_34=720; vars->is_warning=0;
-        g_level_challenge_state_l25.health=(float *)vars->health_source;
-        g_level_challenge_state_l25.enabled=1;
+        g_space_mission_state_l25.arena_sphere=(float *)vars->health_source;
+        g_space_mission_state_l25.enabled=1;
         g_mission_timer_reset_value=540;
-        g_level_challenge_state_l25.owner=mission_moby;
+        g_space_mission_state_l25.controller=mission_moby;
         if (g_hero.moby) g_hero.moby->flags|=0x41;
     case 1:
         
         if (!g_subtitle_history[109].count) subtitle_request_voice_line_us2(0xa16,0x6d);
         
-        if (fast_dec_word_timer(&vars->timer_34)) g_level_challenge_state_l25.timer_visible=0;
-        else g_level_challenge_state_l25.timer_visible=1;
+        if (fast_dec_word_timer(&vars->timer_34)) g_space_mission_state_l25.cease_fire=0;
+        else g_space_mission_state_l25.cease_fire=1;
         active = 1;
-        level_select_random_object();
-        level_store_pair_with_increment(label_y(mission_moby, -230.0f, g_hud_scale_l25, 0.5f, 1),2);
+        space_pick_attacking_kind();
+        subtitle_set_offset(label_y(mission_moby, -230.0f, g_hud_scale_l25, 0.5f, 1),2);
         qcopy(mission_moby->position,(void *)((vars->entity_index<<8) + g_moby_pool_start_l25 + 0x10));
         if (g_pad_state.pressed&PAD_TRIANGLE) snd_play_from_class_bank(0,0,mission_moby,0xeee);
         if (g_ui_l25 && !g_mission_timer_active) {
@@ -113,12 +113,12 @@ void mission_timer_update_us2(Moby *mission_moby)
         /* Retail executes this counted wait before reading the mission state:
            6, decrement, padded backward bgez, decrement in its delay slot. */
         for (wait_counter=6; wait_counter>=0; wait_counter--) {}
-        if (g_level_challenge_state_l25.paused || g_level_frame_count_l25<6) break;
-        if (g_level_challenge_state_l25.completed<=0) {
-            g_level_challenge_state_l25.timer_visible=1;
+        if (g_space_mission_state_l25.enemies || g_level_frame_count_l25<6) break;
+        if (g_space_mission_state_l25.wave<=0) {
+            g_space_mission_state_l25.cease_fire=1;
             if (!fast_dec_word_timer(&vars->timer_2C)) break;
             vars->timer_2C=540;
-            ship_start_transition(&g_mission_transition_start,&g_mission_transition_end,240);
+            ship_start_scene(&g_mission_transition_start,&g_mission_transition_end,240);
             *(VecQuad *)target_pos_a=0; *(VecQuad *)target_pos_b=0;
             mission_moby->state=3;
             target_pos_a[0]=359.0f; target_pos_a[1]=440.0f; target_pos_a[2]=524.0f;
@@ -131,7 +131,7 @@ void mission_timer_update_us2(Moby *mission_moby)
             ship_point_camera_at_target(cam_pos,cam_look_at);
         } else {
             if (fast_dec_word_timer(&vars->timer_2C)) {
-                entry_init_all_registered(); level_store_value_pair_us2(0,0);
+                space_reset_enemy_kinds(); level_store_value_pair_us2(0,0);
                 g_mission_active_flag=1; data_set_small_value_and_refresh(2,1);
             } else {
                 if (!g_mission_family_mobys_removed) {
@@ -146,9 +146,9 @@ void mission_timer_update_us2(Moby *mission_moby)
         break;
     case 3:
         
-        if (!cam_is_mode_active()) {
-            g_level_challenge_state_l25.timer_visible=0;
-            g_level_challenge_state_l25.completed++;
+        if (!ship_is_after_scene()) {
+            g_space_mission_state_l25.cease_fire=0;
+            g_space_mission_state_l25.wave++;
             mission_moby->state=active;
         }
         break;

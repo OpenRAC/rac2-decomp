@@ -104,9 +104,9 @@ void entity_follow_platform(Moby *moby)
     SiberiusGroupEntityVars *vars = moby->pvars;
     char scratch[16];
 
-    moby_transform_point_and_rotation_by_parent(moby, (s32)vars->platform, moby->position, moby->rot, moby->position, moby->rot);
+    moby_transform_point_and_rotation_by_parent(moby, vars->platform, moby->position, moby->rot, moby->position, moby->rot);
     if (moby->state == 9)
-        moby_transform_point_and_rotation_by_parent(moby, (s32)vars->platform, vars->platform_rotation, scratch, vars->platform_rotation, scratch);
+        moby_transform_point_and_rotation_by_parent(moby, vars->platform, vars->platform_rotation, scratch, vars->platform_rotation, scratch);
 }
 
 /* Sets the +0x2D0 word of every entity of the object's group state to 1. */
@@ -164,7 +164,7 @@ void RideMobyBelow(Moby *moby)
         if (moby->state == 9 || moby->state == 11) {
             coll_apply_push_to_object(moby, platform, state->platform_position, state->platform_rotation, moby->position, moby->rot);
         } else {
-            moby_transform_point_and_rotation_by_parent(moby, (int)platform, moby->position, moby->rot, moby->position, moby->rot);
+            moby_transform_point_and_rotation_by_parent(moby, platform, moby->position, moby->rot, moby->position, moby->rot);
         }
         euler_rotation_basis(moby->rot_rows, moby->rot);
         mat_align_to_dir(moby->rot_rows, (state->platform) + 0xE0, 0);
@@ -183,7 +183,7 @@ void RideMobyBelow(Moby *moby)
 
 /* The 16-byte vector the object keeps. */
 
-extern char *SpawnExplosion(VecQuad *, float, int, int, int, int, int, int, int, int, int, int, int, float);
+extern char *SpawnExplosion(VecQuad *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 
 extern void part_spawn_masked_debris(char *, int, VecQuad *, float, float, float, float, int);
 
@@ -207,7 +207,7 @@ void entity_spawn_death_effects(Moby *moby)
     ((float *)burst_pos)[2] = 0.75f;
     matrix_mul_vec3(burst_pos, burst_pos, moby->rot_rows);
     FastVecAdd(burst_pos, burst_pos, moby->position);
-    SpawnExplosion(burst_pos, 0.6f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, (s32)vars->platform, 20.0f);
+    SpawnExplosion(burst_pos, 0.6f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, vars->platform, 20.0f);
     PlayMobySound(6, 0, moby);
     vec_scale_to_length(&impulse, vars->reaction.velocity, PER_SEC(3));
     part_spawn_masked_debris(moby, 1016, &impulse, 3.0f, 6.0f, 3.0f, 6.0f, 255);
@@ -280,7 +280,7 @@ void entity_spawn_death_effects_b(Moby *moby)
     position[2] = 0.75f;
     matrix_mul_vec3((VecQuad *)position, position, moby->rot_rows);
     FastVecAdd((VecQuad *)position, position, moby->position);
-    SpawnExplosion((VecQuad *)position, 0.6f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, (s32)state->platform, 20.0f);
+    SpawnExplosion((VecQuad *)position, 0.6f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, state->platform, 20.0f);
     PlayMobySound(9, 0, moby);
     vec_scale_to_length((VecQuad *)direction, state->reaction.velocity, PER_SEC(3));
     part_spawn_masked_debris(moby, 0x7f8, (VecQuad *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);
@@ -317,7 +317,7 @@ void timed_trigger_slots_update(Moby *moby)
         target_ids = vars + 8;
         for (i = 0; i < 8; i++) {
             if (target_ids[i] != -1) {
-                if (IsPointInCuboid((int)g_hero.motion.pos, *condition_ids) != 0) {
+                if (IsPointInCuboid(g_hero.motion.pos, *condition_ids) != 0) {
                     moby_set_group_enabled(target_ids[i], 1);
                     target_ids[i] = -1;
                 }

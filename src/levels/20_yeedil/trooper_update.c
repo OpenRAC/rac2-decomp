@@ -82,7 +82,7 @@ void trooper_update(Moby *object) {
             Moby *aimTarget = (void *)state->aim.moby;
             angle = fast_arc_tan(aimTarget->position[0] - object->position[0],
                                   aimTarget->position[1] - object->position[1]);
-            moby_start_effect_from_entry((int)object, angle);
+            moby_start_effect_from_entry(object, angle);
             if (FastDiffRots(object->rot[2], angle) < DEG(3))
                 moby_set_state(object, 4, -1);
         } else {

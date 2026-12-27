@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/cuboid.h"
 #include "structs/level_chunks.h"
 #include "moby_classes.h"
@@ -160,7 +161,7 @@ void UpdateArenaController(char *actor) {
     char message[112];
     blast_call_helper_no_args(actor);
     g_arena_active_l02 = 1;
-    g_game_flag_table[2] = g_game_flag_table[arena_get_challenge_save_index(0)] != 0;
+    g_game_flag_table[PROGRESS_ENERGY_BRIDGES_SEEN] = g_game_flag_table[arena_get_challenge_save_index(0)] != 0;
     switch (OBJ->state) {
     case 0:
         arena_reset_controller(actor);
@@ -222,8 +223,8 @@ void UpdateArenaController(char *actor) {
             gfx_add_draw_callback_first(gfx_draw_screen_wipe,actor);
             g_black_fade_l02=0;
             if (arena->fade>0) break;
-            if (!g_game_flag_table[5]) {
-                g_game_flag_table[5]=1; OBJ->command=1;
+            if (!g_game_flag_table[PROGRESS_MAKTAR_ARENA_ENTERED]) {
+                g_game_flag_table[PROGRESS_MAKTAR_ARENA_ENTERED]=1; OBJ->command=1;
                 moby_set_flag_bit(&g_moby_pool_start_l02[0][arena->gate1],1);
                 OBJ->state_time=0;
                 break;
@@ -240,7 +241,7 @@ void UpdateArenaController(char *actor) {
                 else if (OBJ->state_time>=61) cam_set_mode_state(2);
             } else {
                 arena->challenge=0; arena->wave=0;
-                g_game_flag_table[0x3c]=arena->menu_choice;
+                g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE]=arena->menu_choice;
                 moby_set_state(actor,8,-1);
                 cam_set_mode_state(2); hero_start_loader_state(0);
             }
@@ -298,7 +299,7 @@ void UpdateArenaController(char *actor) {
     case 7: {
         int choice;
         if (flag_set_first_pending(actor)) {
-            choice=g_game_flag_table[0x3c];
+            choice=g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE];
             if (choice && (!g_game_flag_table[arena_get_challenge_save_index(*(int *)((g_arena_challenge_table_2[choice]) + 8))] ||
                            (choice>=12 && !flag_is_byte_set()) ||
                            (choice==7 && !g_arena_choice_enabled[(WeaponRow *)&g_weapon_table_l02[0].is_weapon].level) ||
@@ -428,9 +429,9 @@ void UpdateArenaController(char *actor) {
             if(arena->slots[arena->spawn_slot] && moby_has_free_child_slot_state2(arena->slots[arena->spawn_slot])) {
                 int i;
                 for(i=arena->spawned_counts[3];i<*(short *)(wave_row + 6);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_PX6_BLADEBALL);
-                for(i=arena->spawned_counts[1];i<*(short *)(wave_row + 2);i++) spawned|=arena_claim_enemy(actor,0xb22 /* moby class 2850 */);
+                for(i=arena->spawned_counts[1];i<*(short *)(wave_row + 2);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MSR_CHAINSAW_MODEL);
                 for(i=arena->spawned_counts[2];i<*(short *)(wave_row + 4);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER);
-                for(i=arena->spawned_counts[0];i<*(short *)wave_row;i++) spawned|=arena_claim_enemy(actor,0x9ca /* moby class 2506 */);
+                for(i=arena->spawned_counts[0];i<*(short *)wave_row;i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MEGACORP_GLADIATOR);
             }
             if(!arena->spawned_counts[4] && *(unsigned char *)(wave_row + 0x10) && !arena->spawned_counts[5] && *(unsigned char *)(wave_row + 0x11)) {
                 char *a, *b;

@@ -62,7 +62,7 @@ void UpdatePathFollowing(Moby *object)
                 state->unk_326=0;
                 FastVecScale(node,object->rot_rows,g_enemy_probe_length);
                 FastVecAdd(node,node,object->position);
-            if (CollLine(object->position,node,17,object,0) && g_tether_hit_result_l23 && *(s16 *)(g_tether_hit_result_l23+0xAA)==0x7E5 /* moby class 2021 */) {
+            if (CollLine(object->position,node,17,object,0) && g_tether_hit_result_l23 && ((Moby *)g_tether_hit_result_l23)->oclass==MOBY_CLASS_STATE_MACHINE_ENEMY) {
                 choice=math_random_int_below(3);
                 switch (choice) {
                 case 0: side=1.0f; state->has_side=1; break;

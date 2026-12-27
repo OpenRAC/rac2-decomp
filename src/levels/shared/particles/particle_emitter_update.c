@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "pvars/particle_emitter.h"
@@ -13,15 +14,10 @@
 #include "game/hero.h"
 
 /* A box of the level: its three sides, its middle, and more that is not read here. 128 bytes. */
-typedef struct {
-    f32 sides[3][4];
-    f32 position[4];
-    u8 unk_40[0x40];
-} LevelBox;
 
 enum EmitterState { EMITTER_STARTS = 0, EMITTER_RUNS = 1 };
 
-extern LevelBox *g_cuboids_l04;
+extern Cuboid *g_cuboids_l04;
 extern Vec4 g_particle_positions[];
 extern u8 g_particle_mirror_flags[];
 extern s16 g_particle_fade_in_timers[];
@@ -42,7 +38,7 @@ void particle_emitter_update_l04(Moby *moby)
 {
     Vec4 bound, velocity, position;
     ParticleEmitterVars *emitter = moby->pvars;
-    LevelBox *box;
+    Cuboid *box;
     int i, end, color, spin_speed;
     float size, length;
     Particle *particle;
@@ -56,14 +52,14 @@ void particle_emitter_update_l04(Moby *moby)
             DeleteMoby(moby);
             return;
         }
-        emitter->link_radius = FastVecLength(g_cuboids_l04[emitter->box].sides[1]);
-        length = FastVecLength(g_cuboids_l04[emitter->box].sides[0]);
+        emitter->link_radius = FastVecLength(g_cuboids_l04[emitter->box].axes[1]);
+        length = FastVecLength(g_cuboids_l04[emitter->box].axes[0]);
         if (emitter->link_radius < length) {
             emitter->link_radius = length;
         }
         /* KEPT: unk_44 through a raw offset, which stores it later, as retail does. */
         *(f32 *)((char *)emitter + 0x44) = emitter->simple_count ? emitter->link_radius : 3.0f;
-        emitter->unk_50 = FastVecLength(g_cuboids_l04[emitter->box].sides[2]) * 0.5f;
+        emitter->unk_50 = FastVecLength(g_cuboids_l04[emitter->box].axes[2]) * 0.5f;
         emitter->first = math_add_to_running_total(emitter->count + emitter->simple_count);
         end = emitter->first + emitter->count;
         for (i = emitter->first; i < end; i++) {

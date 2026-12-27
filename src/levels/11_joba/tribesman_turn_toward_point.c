@@ -36,7 +36,7 @@ int tribesman_turn_toward_point(Moby *object, char *point, f32 value, f32 rate, 
         int nodeIndex = vars->node_index;
 
         targetAngle = 0.0f;
-        ComputeRegionRouteHeading(object->position, (int)point, &targetAngle, vars->route_nodes, nodeIndex, &vars->route_node,
+        ComputeRegionRouteHeading(object->position, point, &targetAngle, vars->route_nodes, nodeIndex, &vars->route_node,
                           &vars->route_next, extra, 0.4f);
         math_approach_target_with_direction_mode(&object->rot[2], targetAngle, &vars->brake, DEG(0.4f), DEG(0.2f), PER_SEC(DEG(720)), 0);
         if (FastDiffRots(object->rot[2], targetAngle) < DEG(30)) {

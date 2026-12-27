@@ -132,7 +132,7 @@ int cam_is_step_behind_plane(int camera, int index)
 }
 
 /* Checks whether the camera request slot holds this request and, if so, clears it. Returns -1 if the camera is not in the normal mode. */
-int cam_release_request_slot(int request)
+int cam_release_request_slot(void *request)
 {
     Camera *camera = g_camera_l00.current;
     FollowCameraState *state;

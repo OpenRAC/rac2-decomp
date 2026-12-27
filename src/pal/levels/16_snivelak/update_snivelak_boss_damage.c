@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -17,7 +18,7 @@ extern void SetMobyAndGroupsEnabled(u8 *, int);
 extern void snivelak_copy_position_pair_after_setup(u8 *);
 extern void anim_play_on_self_or_child(u8 *, int, int, float);
 extern void snivelak_clean_up_arena_mobys(u8 *);
-extern void gfx_start_color_fade_pal(int, char *);
+extern void gfx_start_color_fade_pal(Moby *, char *);
 extern float moby_update_aim_target_strength_pal(u8 *, void *);
 extern void snivelak_play_voice_cues_pal(u8 *);
 extern int weapon_select_aim_target(u8 *, int, void *, void *, float, float);
@@ -34,7 +35,7 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
     int i, threshold, sound;
     float quantum, amount, divisor;
     if (!moby->state) {
-        if (g_game_flag_table[0x83] == 2) {
+        if (g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN] == 2) {
             SetMobyAndGroupsEnabled(moby, 0);
             DeleteMoby(&g_moby_pool_start_l16[0][state->body_index]);
             DeleteMoby(moby);
@@ -79,7 +80,7 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
         snivelak_copy_position_pair_after_setup(moby);
         moby_set_state(moby, 1, 0);
         anim_play_on_self_or_child(moby, 0, 0, 0.0f);
-        if (g_game_flag_table[0x83] == 1) {
+        if (g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN] == 1) {
             snivelak_clean_up_arena_mobys(moby);
             SetMobyAndGroupsEnabled(moby, 1);
         } else SetMobyAndGroupsEnabled(moby, 0);
@@ -97,7 +98,7 @@ void UpdateSnivelakBossDamage_pal(Moby *moby)
             damage->damage *= 0.2f;
             if (attacker->oclass == MOBY_CLASS_LAVA_GUN) damage->damage *= 0.05f;
         }
-        else gfx_start_color_fade_pal((int)moby, (char *)(&state->fade));
+        else gfx_start_color_fade_pal(moby, (char *)(&state->fade));
         amount = moby_update_aim_target_strength_pal(moby, damage);
         ApproachValue(&state->info.health, 0.0f, amount);
         if (g_snivelak_target && moby->behavior != 3 && state->info.health < state->next_health) {

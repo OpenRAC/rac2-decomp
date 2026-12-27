@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/lens_flare.h"
 #include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "pvars/goal_controller.h"
@@ -107,7 +108,7 @@ void DrawThreeObjectCounters(Moby *object)
     text_draw_coloured(g_burst_text_params_a[4], g_burst_text_params_a[5], g_burst_text_params_b_gp, buffer, -1);
 }
 
-extern FlareState g_lens_flare_state_l00;
+extern LensFlare g_lens_flare_state_l00;
 extern int g_reticle_screen_params[] __attribute__((sda));
 /* Effect texture base (.bss, set by lens_flare_update); read as retail's tied lui/lw. */
 extern int g_lens_flare_textures[] __attribute__((sda));
@@ -130,8 +131,8 @@ void DrawLevelLensFlare(Moby *object)
     int *baseSize;
     int *texBase;
 
-    if (g_lens_flare_state_l00.active != 1 || (((Moby *)g_lens_flare_state_l00.target)->state & 0x80)) {
-        g_lens_flare_state_l00.active = 0;
+    if (g_lens_flare_state_l00.state != 1 || (((Moby *)g_lens_flare_state_l00.object)->state & 0x80)) {
+        g_lens_flare_state_l00.state = 0;
         return;
     }
     if (g_lens_flare_state_l00.intensity <= 0.0f)
@@ -146,9 +147,9 @@ void DrawLevelLensFlare(Moby *object)
     delta[0] = center[0] - screen.f[0];
     delta[1] = center[1] - screen.f[1];
     for (i = 0, texBase = g_lens_flare_textures; i < 14; ++i) {
-        texture = GetEffectTextureDescriptor(*texBase + g_lens_flare_state_l00.texture[i]);
-        offset[0] = delta[0] * g_lens_flare_state_l00.offset[i];
-        offset[1] = delta[1] * g_lens_flare_state_l00.offset[i];
+        texture = GetEffectTextureDescriptor(*texBase + g_lens_flare_state_l00.tex[i]);
+        offset[0] = delta[0] * g_lens_flare_state_l00.dist[i];
+        offset[1] = delta[1] * g_lens_flare_state_l00.dist[i];
         location[0] = center[0] + offset[0];
         location[1] = center[1] + offset[1];
         fade = distance - 5.0f;

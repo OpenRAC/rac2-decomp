@@ -3,6 +3,7 @@
 
 #include "structs/vector.h"
 #include "structs/moby_blocks.h"
+#include "structs/cam_override.h"
 
 /*
  * Class 2215.
@@ -25,7 +26,7 @@ typedef struct SmolgPathLiftVars {
     /* 0xCC */ s32 needs_trigger;
     /* 0xD0 */ s32 path_ref;
     /* 0xD4 */ s32 has_record;
-    /* 0xD8 */ void *record;
+    /* 0xD8 */ CamOverride *record;
     /* 0xDC */ u8 pad_DC[0x4];
     /* 0xE0 */ Vec4 velocity;
 } SmolgPathLiftVars;

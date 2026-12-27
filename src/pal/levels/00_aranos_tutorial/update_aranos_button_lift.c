@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/moby.h"
 #include "pal_units.h"
 #include "game/audio.h"
@@ -52,19 +53,12 @@ typedef struct LiftContext {
     int fA4;
     char smoothing[8];
 } LiftContext;
-typedef struct {
-    char pad00[0x74];
-    unsigned char playing;
-    char pad75[0x13];
-    LiftMoby *owner;
-} SoundSlot;
-extern unsigned char g_sound_state[];
 #define STOP_SOUND()                                                                  \
     {                                                                                 \
-        SoundSlot *slot;                                                              \
+        VoicePoolRow *slot;                                                           \
         handle = ctx->soundHandle;                                                    \
-        if (handle != -1 && (slot = (SoundSlot *)(handle * 0x70 + g_sound_state))->owner == obj \
-            && slot->playing)                                                         \
+        if (handle != -1 && (slot = VOICE_ROW(handle))->voice.moby == obj \
+            && slot->voice.state)                                                   \
             snd_stop_voice(handle);                                                    \
         ctx->soundHandle = -1;                                                        \
     }

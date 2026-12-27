@@ -42,6 +42,6 @@ s32 cam_volume_update(Camera *moby)
         *(u16 *)(state + 0x2E) = 0;
         return 0;
     }
-    volume_camera_swing((s32)moby);
+    volume_camera_swing(moby);
     return 0;
 }

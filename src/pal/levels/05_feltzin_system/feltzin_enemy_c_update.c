@@ -10,7 +10,7 @@
 #include "structs/flight_motion.h"
 
 extern void *state_get_stored_pointer_value(char *object);
-extern void level_append_object(char *object, int a1, int a2, int a3);
+extern void space_add_enemy_kind(char *object, int a1, int a2, int a3);
 extern void anim_start_blended_pal(char *object, int a1, int a2, int a3);
 extern void follower_update_l05_pal(char *object);
 extern void follower_start_wander_pal(char *object);
@@ -43,7 +43,7 @@ void feltzin_enemy_c_update_pal(Moby *object)
             int *p;
             int i;
 
-            level_append_object(object, 0, 0, 0);
+            space_add_enemy_kind(object, 0, 0, 0);
             base = g_beam_owned_records;
             p = (int *)(base + 0x27F0);
             i = 0x7F;
@@ -71,7 +71,7 @@ void feltzin_enemy_c_update_pal(Moby *object)
             }
             if (r->is_on_screen != 0 && r->sees_target != 0)
                 beam_fire_burst_pal(object);
-            if (moby_can_take_next_step(object) != 0)
+            if (space_enemy_can_attack(object) != 0)
                 follower_start_wander_pal(object);
             fast_dec_word_timer(&state->delay);
             qcopy(&buf, object->position);

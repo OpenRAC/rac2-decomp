@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
-#include "globals/screen_adjust_offsets.h"
 
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 extern int *volatile g_dma_packet_cursor MACRO_ADDR;
 
 /* Draws a screen-wide set of thin sprite strips that prepare the buffer used for shadows. */
@@ -19,8 +19,8 @@ void gfx_shadow_buffer_init_strips_draw(void)
     int step;
     long *corners;
 
-    screen_width = g_screen_adjust_offsets.width;
-    screen_height = g_screen_adjust_offsets.height;
+    screen_width = g_screen_adjust_offsets.display_width;
+    screen_height = g_screen_adjust_offsets.display_height;
     strip_count = screen_width / 32;
 
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX_FIXED);

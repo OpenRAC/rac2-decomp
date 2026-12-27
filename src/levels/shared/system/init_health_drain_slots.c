@@ -1,15 +1,11 @@
 #include "common.h"
+#include "globals/effect_params_entry.h"
 #include "game/gameplay.h"
 #include "globals/health_drain_slots.h"
 
-typedef struct {
-    float weight;
-    int count;
-    char remainder[8];
-} EffectTuning;
 
 extern HealthDrainSlots g_health_l00_drain_slots[30];
-extern EffectTuning g_effect_params_table_l00[];
+extern EffectParamsEntry g_effect_params_table_l00[];
 extern unsigned char *g_health_drain_moby __attribute__((sda));
 extern char g_effect_data_block_a[8] __attribute__((sda));
 extern char g_effect_data_block_b[8] __attribute__((sda));
@@ -26,8 +22,8 @@ extern float g_reset_decay_factor;
 void InitHealthDrainSlots(void)
 {
     int i;
-    EffectTuning *entry = g_effect_params_table_l00;
-    EffectTuning *table;
+    EffectParamsEntry *entry = g_effect_params_table_l00;
+    EffectParamsEntry *table;
 
     for (i = 0; i < 30; i++)
         g_health_l00_drain_slots[i].object = 0;
@@ -41,47 +37,47 @@ void InitHealthDrainSlots(void)
     g_reset_ptr_c = g_effect_data_block_c;
     entry = g_effect_params_table_l00;
     for (i = 0; i < 119; i++) {
-        entry->weight = 0.0f;
-        entry->count = 0;
-        entry[119].weight = 0.0f;
-        entry[119].count = 0;
+        entry->scale = 0.0f;
+        entry->ticks = 0;
+        entry[119].scale = 0.0f;
+        entry[119].ticks = 0;
         entry++;
     }
     table = g_effect_params_table_l00;
-    table[0x2A].weight = 1.0f; table[0x2A].count = 5;
-    table[0x47].weight = 1.0f; table[0x47].count = 5;
-    table[0x16].weight = 1.0f; table[0x16].count = 3;
-    table[0x41].weight = 1.0f; table[0x41].count = 3;
-    table[0x1A].weight = 1.0f; table[0x1A].count = 3;
-    table[0x44].weight = 1.0f; table[0x44].count = 3;
-    table[0x1D].weight = 2.0f; table[0x1D].count = 4;
-    table[0x3F].weight = 2.0f; table[0x3F].count = 4;
-    table[0x25].weight = 2.0f; table[0x25].count = 4;
-    table[0x4C].weight = 2.0f; table[0x4C].count = 4;
-    table[0x1B].weight = 2.0f; table[0x1B].count = 4;
-    table[0x45].weight = 2.0f; table[0x45].count = 4;
-    table[0x1C].weight = 2.0f; table[0x1C].count = 4;
-    table[0x3E].weight = 2.0f; table[0x3E].count = 4;
-    table[0x20].weight = 2.0f; table[0x20].count = 4;
-    table[0x4E].weight = 2.0f; table[0x4E].count = 4;
-    table[0x19].weight = 2.0f; table[0x19].count = 4;
-    table[0x46].weight = 2.0f; table[0x46].count = 4;
-    table[0x2A + 119].weight = 9.0f; table[0x2A + 119].count = 8;
-    table[0x47 + 119].weight = 9.0f; table[0x47 + 119].count = 8;
-    table[0x16 + 119].weight = 3.0f; table[0x16 + 119].count = 4;
-    table[0x41 + 119].weight = 3.0f; table[0x41 + 119].count = 4;
-    table[0x1A + 119].weight = 3.0f; table[0x1A + 119].count = 4;
-    table[0x44 + 119].weight = 3.0f; table[0x44 + 119].count = 4;
-    table[0x1D + 119].weight = 3.0f; table[0x1D + 119].count = 6;
-    table[0x3F + 119].weight = 3.0f; table[0x3F + 119].count = 6;
-    table[0x25 + 119].weight = 3.0f; table[0x25 + 119].count = 6;
-    table[0x4C + 119].weight = 3.0f; table[0x4C + 119].count = 6;
-    table[0x1B + 119].weight = 2.0f; table[0x1B + 119].count = 5;
-    table[0x45 + 119].weight = 2.0f; table[0x45 + 119].count = 5;
-    table[0x1C + 119].weight = 5.0f; table[0x1C + 119].count = 4;
-    table[0x3E + 119].weight = 5.0f; table[0x3E + 119].count = 4;
-    table[0x20 + 119].weight = 5.0f; table[0x20 + 119].count = 4;
-    table[0x4E + 119].weight = 5.0f; table[0x4E + 119].count = 4;
-    table[0x19 + 119].weight = 3.0f; table[0x19 + 119].count = 4;
-    table[0x46 + 119].weight = 3.0f; table[0x46 + 119].count = 4;
+    table[0x2A].scale = 1.0f; table[0x2A].ticks = 5;
+    table[0x47].scale = 1.0f; table[0x47].ticks = 5;
+    table[0x16].scale = 1.0f; table[0x16].ticks = 3;
+    table[0x41].scale = 1.0f; table[0x41].ticks = 3;
+    table[0x1A].scale = 1.0f; table[0x1A].ticks = 3;
+    table[0x44].scale = 1.0f; table[0x44].ticks = 3;
+    table[0x1D].scale = 2.0f; table[0x1D].ticks = 4;
+    table[0x3F].scale = 2.0f; table[0x3F].ticks = 4;
+    table[0x25].scale = 2.0f; table[0x25].ticks = 4;
+    table[0x4C].scale = 2.0f; table[0x4C].ticks = 4;
+    table[0x1B].scale = 2.0f; table[0x1B].ticks = 4;
+    table[0x45].scale = 2.0f; table[0x45].ticks = 4;
+    table[0x1C].scale = 2.0f; table[0x1C].ticks = 4;
+    table[0x3E].scale = 2.0f; table[0x3E].ticks = 4;
+    table[0x20].scale = 2.0f; table[0x20].ticks = 4;
+    table[0x4E].scale = 2.0f; table[0x4E].ticks = 4;
+    table[0x19].scale = 2.0f; table[0x19].ticks = 4;
+    table[0x46].scale = 2.0f; table[0x46].ticks = 4;
+    table[0x2A + 119].scale = 9.0f; table[0x2A + 119].ticks = 8;
+    table[0x47 + 119].scale = 9.0f; table[0x47 + 119].ticks = 8;
+    table[0x16 + 119].scale = 3.0f; table[0x16 + 119].ticks = 4;
+    table[0x41 + 119].scale = 3.0f; table[0x41 + 119].ticks = 4;
+    table[0x1A + 119].scale = 3.0f; table[0x1A + 119].ticks = 4;
+    table[0x44 + 119].scale = 3.0f; table[0x44 + 119].ticks = 4;
+    table[0x1D + 119].scale = 3.0f; table[0x1D + 119].ticks = 6;
+    table[0x3F + 119].scale = 3.0f; table[0x3F + 119].ticks = 6;
+    table[0x25 + 119].scale = 3.0f; table[0x25 + 119].ticks = 6;
+    table[0x4C + 119].scale = 3.0f; table[0x4C + 119].ticks = 6;
+    table[0x1B + 119].scale = 2.0f; table[0x1B + 119].ticks = 5;
+    table[0x45 + 119].scale = 2.0f; table[0x45 + 119].ticks = 5;
+    table[0x1C + 119].scale = 5.0f; table[0x1C + 119].ticks = 4;
+    table[0x3E + 119].scale = 5.0f; table[0x3E + 119].ticks = 4;
+    table[0x20 + 119].scale = 5.0f; table[0x20 + 119].ticks = 4;
+    table[0x4E + 119].scale = 5.0f; table[0x4E + 119].ticks = 4;
+    table[0x19 + 119].scale = 3.0f; table[0x19 + 119].ticks = 4;
+    table[0x46 + 119].scale = 3.0f; table[0x46 + 119].ticks = 4;
 }

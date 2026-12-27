@@ -46,7 +46,7 @@ extern void QueueMobyImpact(void *, void *);
 
 extern int moby_copy_vector_to_child();
 
-extern int moby_check_target_point_from_offset(s32, s32);
+extern int moby_check_target_point_from_offset(Moby *, s32);
 extern void AttachManipulator(s32, s32, s32);
 
 extern void text_show_message_at_moby(s32, s32, s32);
@@ -89,7 +89,7 @@ void projectile_update_bouncing_l22(Moby *moby) {
     work.packet.kind = 2;
     work.packet.source_class = (u16)moby->oclass;
     work.packet.strength = 1;
-    if (CollLine(&work.old, position, 0x10, moby, (int)&work.packet)) {
+    if (CollLine(&work.old, position, 0x10, moby, &work.packet)) {
         if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
             char *splash;
             Vec4 *spread;
@@ -191,7 +191,7 @@ void projectile_update_motion(Moby *moby) {
     work.packet.push.f[2] = 1.0f;
     work.packet.strength = 1;
     vars->unk_14++;
-    if (CollLine(&work.old, position, 0x10, moby, (int)&work.packet)) {
+    if (CollLine(&work.old, position, 0x10, moby, &work.packet)) {
         collision = ((CollisionHit *)&g_collision_result_l22);
         hit = collision->moby;
         if (hit) {
@@ -273,7 +273,7 @@ void flyer_update_timers_anim(s32 moby) {
     Moby *moby_copy = moby;
     FlyingEnemyVars *vars = moby_copy->pvars;
 
-    fast_dec_word_timer((int)&vars->attack_delay);
+    fast_dec_word_timer(&vars->attack_delay);
     FastDecTimer((s32)vars + 0x25C);
     if (moby_copy->state_time <= 0xFFFE)
         moby_copy->state_time = moby_copy->state_time + 1;
@@ -298,7 +298,7 @@ void moby_steer_toward_target_l22(Moby *moby, s32 target, s32 use_offset, f32 sp
         FastVecSub(steer, adjusted, moby->position);
         vec_scale_to_length(steer, steer, step);
     }
-    moby_check_target_point_from_offset((s32)moby, target);
+    moby_check_target_point_from_offset(moby, target);
     moby_copy_vector_to_child((s32)moby, steer);
 }
 

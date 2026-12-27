@@ -26,7 +26,7 @@
  * other arm is dead: it stops gcse propagating t over tracking_delta past the join, which would
  * keep t alive in a saved register. */
 extern void part_spawn_spark_burst_3_l00_pal(void *, int, int);
-extern int weapon_start_health_drain_pal(void *, int, int);
+extern int weapon_start_health_drain_pal(void *, int, Moby *);
 extern void part_spawn_small_spark_spray_pal(void *);
 /* gfx_add_draw_callback_third in 23 programs, its twin in levels 08, 09, 19 and 30. */
 extern CollisionHit g_collision_hit_l00;
@@ -50,7 +50,7 @@ void UpdateHomingMissile_pal(Moby *missile)
     float length, speed, scale;
     int random_value, i;
 
-    if (!save_is_record_value(vars->save_record, vars->save_index)) {
+    if (!save_is_record_value(vars->slot_class, vars->slot_index)) {
         effect_slot_free(vars->effect_slot);
         DeleteMoby(missile);
         return;
@@ -109,7 +109,7 @@ target_done:
             if (!g_collision_hit_l00.moby) part_spawn_spark_burst_3_l00_pal(g_collision_hit_l00.point.f, 15, 0);
             else if (g_collision_hit_l00.moby->collision) {
                 part_spawn_spark_burst_3_l00_pal(g_collision_hit_l00.point.f, 10, 1);
-                weapon_start_health_drain_pal(g_collision_hit_l00.moby, 0x1E, (int)missile->parent);
+                weapon_start_health_drain_pal(g_collision_hit_l00.moby, 0x1E, missile->parent);
             }
             PlayMobySound(0, 0, missile);
             missile->state = 1;

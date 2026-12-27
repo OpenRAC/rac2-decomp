@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -11,11 +12,6 @@ typedef struct {
 } CollisionPrimitive;
 
 /* A placed cuboid, sphere or cylinder: a transform, its position and its inverse. */
-typedef struct {
-    float matrix[12];
-    float position[4];
-    float inverse[16];
-} CollisionShape;
 
 typedef struct {
     float matrix[12];
@@ -25,9 +21,9 @@ typedef struct {
     char pad[12];
 } CollisionPill;
 
-extern CollisionShape *g_cuboids_l00 __attribute__((sda));
-extern CollisionShape *g_spheres_l00 __attribute__((sda));
-extern CollisionShape *g_cylinders __attribute__((sda));
+extern Cuboid *g_cuboids_l00 __attribute__((sda));
+extern Cuboid *g_spheres_l00 __attribute__((sda));
+extern Cuboid *g_cylinders __attribute__((sda));
 extern CollisionPill *g_clip_volumes __attribute__((sda));
 
 
@@ -43,7 +39,7 @@ int IsPointInCollisionPrimitive(VecQuad *position, CollisionPrimitive *primitive
     origin.q = *position;
     switch (primitive->type) {
     case 3: {
-        CollisionShape *cuboid = g_cuboids_l00 + primitive->index;
+        Cuboid *cuboid = g_cuboids_l00 + primitive->index;
 
         FastVecSub(local.f, point, cuboid->position);
         local.f[3] = 0.0f;
@@ -53,7 +49,7 @@ int IsPointInCollisionPrimitive(VecQuad *position, CollisionPrimitive *primitive
             && -1.0f <= transformed.f[2] && transformed.f[2] <= 1.0f;
     }
     case 6: {
-        CollisionShape *cylinder = g_cylinders + primitive->index;
+        Cuboid *cylinder = g_cylinders + primitive->index;
         int inside = 0;
 
         FastVecSub(local.f, point, cylinder->position);
@@ -64,8 +60,8 @@ int IsPointInCollisionPrimitive(VecQuad *position, CollisionPrimitive *primitive
         return inside;
     }
     case 5: {
-        CollisionShape *sphere = g_spheres_l00 + primitive->index;
-        float limit = FastVecLength(sphere->matrix) + radius;
+        Cuboid *sphere = g_spheres_l00 + primitive->index;
+        float limit = FastVecLength(sphere->axes) + radius;
 
         return fast_vec_dist(point, sphere->position) < limit;
     }

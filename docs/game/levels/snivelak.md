@@ -22,7 +22,7 @@ The code is in [`src/levels/16_snivelak/`](../../../src/levels/16_snivelak) (73 
 ## The boss in the giant robot (3961)
 
 `snivelak_update`. The robot has a body and two arms that are mobys of their own. Scene 132 starts the fight. If the player
-dies, `g_game_flag_table[0x83]` remembers that the scene was seen.
+dies, `g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN]` remembers that the scene was seen.
 
 | State | What it does | Goes on when |
 |---|---|---|
@@ -86,7 +86,7 @@ The rock comes from the left and the right side; each side can be used once (`le
 | 805 | [`checkpoint_trigger_update`](../../../src/levels/shared/gameplay/level/checkpoint_trigger_update.c) | **Spawn Point** \*. Applies a regional activation trigger and records its checkpoint flags. | 3 |
 | 832 | [`visibomb_missile_watcher_update`](../../../src/levels/shared/weapons/visibomb_missile_watcher_update.c) | Marks the object not drawable, finds the first object of the global list with id 0xAC and counts one more frame in the object's state; checks the sixteen-byte regions of the state against the target's position and releases the count as soon as one holds. | 1 |
 | 1134 | [`platinum_bolt_update`](../../../src/levels/shared/gameplay/objects/platinum_bolt_update.c) | **Platinum Bolt** \*. Updates the Platinum Bolt: it floats and spins, throws off sparkles, and is collected when the hero touches it. | 1 |
-| 2329 | [`field_override_update`](../../../src/levels/shared/gameplay/objects/field_override_update.c) | Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. | 3 |
+| 2329 | [`cam_override_moby_update`](../../../src/levels/shared/gameplay/objects/cam_override_moby_update.c) | Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. | 3 |
 | 2366 | [`UpdateOceanWaterSheet`](../../../src/levels/shared/effects/update_ocean_water_sheet.c) | Per-frame update of a water sheet moby: sets up its layer offsets on the first call, tells the hero state whether the sheet's water applies to him, scrolls the two texture layers with camera motion and time, bobs the surface on a 360-frame sine and registers the draw callback. | 1 |
 | 2480, 4747, 4928 | [`lamp_controller_update`](../../../src/levels/shared/math/math_random_curved_scale.c) | State machine of the controller object that owns a group id list. | 16 |
 | 3168 | [`teleporter_update_l02`](../../../src/levels/shared/gameplay/objects/teleporter_update_2.c) | **Teleporter** \*. Run the control's activation, orbit and captured-object transition states. | 2 |

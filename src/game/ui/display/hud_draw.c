@@ -162,7 +162,7 @@ extern char g_str_mpeg_feed_callback[];
 extern void mpeg_dec_get_free_regions(unsigned char *, int *, int *, int *, int *);
 extern int mpeg_dec_add_timestamp(char *, unsigned long long, unsigned long long, int, int);
 extern void mpeg_dec_add_pending_bytes(char *, int);
-extern void mpeg_set_debug_value(int);
+extern void mpeg_set_debug_value(void *);
 
 /* Callback that hands the next piece of movie data to the decoder and reports whether any data was taken. */
 int mpeg_feed_decoder_callback(u8 *unused, char *packet, char *read_buffer)
@@ -183,13 +183,13 @@ int mpeg_feed_decoder_callback(u8 *unused, char *packet, char *read_buffer)
                   &first_address, &first_count, &second_address, &second_count);
     result = mpeg_copy_split_buffer((first_address & 0x0FFFFFFF) | 0x20000000, first_count,
                            (second_address & 0x0FFFFFFF) | 0x20000000, second_count,
-                           data_address, first_size, (int)read_buffer, second_size);
+                           data_address, first_size, read_buffer, second_size);
     if (result > 0) {
         if (mpeg_dec_add_timestamp(g_movie_player_state[0] + 0xD9048,
                           GS_VALUE(packet, 2),
                           GS_VALUE(packet, 3),
                           first_address, result) == 0)
-            mpeg_set_debug_value((int)g_str_mpeg_feed_callback);
+            mpeg_set_debug_value(g_str_mpeg_feed_callback);
     }
     mpeg_dec_add_pending_bytes(g_movie_player_state[0] + 0xD9048, result);
     return result > 0;

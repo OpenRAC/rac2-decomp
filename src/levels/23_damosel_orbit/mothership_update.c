@@ -232,14 +232,14 @@ void mothership_update(Moby *moby) {
         for (; &g_mothership_moby_begin[i] < g_mothership_moby_end; i++) {
                 obj = &g_mothership_moby_begin[i];
                 class_id = obj->oclass;
-                if (class_id == 0x7E5 /* moby class 2021 */) {
+                if (class_id == MOBY_CLASS_STATE_MACHINE_ENEMY) {
                     g_mothership_crowd_mobys[crowd_count++] = obj;
-                } else if (class_id == 0x27D /* moby class 637 */) {
+                } else if (class_id == MOBY_CLASS_PROXIMITY_EFFECT) {
                     qcopy(vecs, obj->position);
                     qcopy(g_hero.motion.pos, obj->position);
                 } else if (class_id == 0xF7E /* moby class 3966 */) {
                     state->parts[part_count++] = obj;
-                } else if (class_id == 0x120F /* moby class 4623 */) {
+                } else if (class_id == MOBY_CLASS_BOSS_PART) {
                     state->m610 = obj;
                 } else if (class_id == 0x123C /* moby class 4668 */) {
                     state->m614 = obj;

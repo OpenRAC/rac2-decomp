@@ -42,7 +42,7 @@ extern void sceIpuInit(void);
 
 extern char mpeg_work_area_too_small_message[];
 
-extern void mpeg_init_counters(void *, int, int);
+extern void mpeg_init_counters(void *, void *, int);
 
 extern unsigned int mpeg_alloc_aligned(void *, char *, unsigned int, unsigned int);
 
@@ -292,7 +292,7 @@ int sceMpegCreate(void *mpeg, void *workarea, int size) {
     heap = &decoder->heap;
     *(int *)(mpeg_ptr + 0x40) = (int)decoder;
     avail_bytes -= 0x10C0;
-    mpeg_init_counters(heap, (int)((char *)decoder + 0x10C0), (int)avail_bytes);
+    mpeg_init_counters(heap, ((char *)decoder + 0x10C0), (int)avail_bytes);
     unset = -1;
 
     *(int *)(mpeg_ptr + 0x0) = 0;

@@ -12,7 +12,7 @@
 #include "globals/camera_position_data.h"
 
 extern Cuboid *g_cuboids_l16;
-extern CameraPositionData g_camera_eye_l16;
+extern Vec4 g_camera_eye_l16;
 extern float g_snivelak_rock_spawn_radius __attribute__((sda));
 extern float g_snivelak_rock_spawn_height __attribute__((sda));
 extern float g_snivelak_rock_flight_time __attribute__((sda));
@@ -32,7 +32,7 @@ u8 *snivelak_spawn_rock_projectile_pal(Moby *moby, int aimed)
         moby_set_state(object, 0, -1);
         motion = object->pvars;
         if (aimed) {
-            vec_copy(object->position, g_camera_eye_l16.position);
+            vec_copy(object->position, g_camera_eye_l16.f);
             object->position[2] += 20.0f;
             angle = FastAddRotations(fast_arc_tan(state->target->position[0] - object->position[0], state->target->position[1] - object->position[1]), (PI / 2));
             position[0] = FastCos(angle) * g_snivelak_rock_spawn_radius;

@@ -28,7 +28,7 @@ char *museum_explosion_spawn_pal(void *, float, int, int, int, int, int, int, in
 /* Updates a museum explosion test spot: with both buttons pressed in its zone it opens a tweak menu, and every 45 frames it spawns an explosion with the tweaked values (PAL version). */
 void museum_explosion_tweak_update_pal(char *obj) {
     char *state = *(char **)(obj + 0x68);
-    char *menu;
+    Moby *menu;
     long buttons;
     switch (*(unsigned char *)(obj + 0x20)) {
     case 0:
@@ -62,7 +62,7 @@ void museum_explosion_tweak_update_pal(char *obj) {
         }
         ForceClaimNotice(1, 0, 1);
         menu = *(char **)(state + 0x2C);
-        if (!menu || *(short *)(menu + 0xAA) != 0x118A || *(unsigned char *)(menu + 0x20) == 0xFE || *(unsigned char *)(menu + 0x20) == 0xFD) {
+        if (!menu || menu->oclass != 0x118A || menu->state == 0xFE || menu->state == 0xFD) {
             moby_set_state(obj, 1, -1);
         }
         break;

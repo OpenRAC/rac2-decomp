@@ -141,10 +141,10 @@
 #define g_beam_uv_u_table_l19               D_L19_001B1DE8
 #define g_beam_uv_v_table_l19               D_L19_001B1DEC
 #define g_carried_marker_radius             D_L19_001B1E94
-#define g_carried_marker_override_x         D_L19_001B1E98
-#define g_carried_marker_override_x_alt     D_L19_001B1E9C
-#define g_carried_marker_override_w         D_L19_001B1EA4
-#define g_carried_marker_override_z         D_L19_001B1EA8
+#define g_carried_marker_cam_dist_glider    D_L19_001B1E98
+#define g_carried_marker_cam_dist           D_L19_001B1E9C
+#define g_carried_marker_cam_elv            D_L19_001B1EA4
+#define g_carried_marker_cam_z_ofs          D_L19_001B1EA8
 #define g_carried_marker_cam_slot           D_L19_001B1EAC
 #define g_warp_trigger_radius               D_L19_001B1EB0
 #define g_warp_trigger_speed_in             D_L19_001B1EB4

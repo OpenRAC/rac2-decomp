@@ -48,7 +48,7 @@ void hero_try_surface_push_response(float amount, float minimum)
     cam_offset_point_in_view_space(probe, probe, hero->vehicle_mode == 2 ? -0.7f : -0.35f);
 
     enabled = 1.0f;
-    if (CollLine(push, probe, 4, (int)hero->moby, 0)) {
+    if (CollLine(push, probe, 4, hero->moby, 0)) {
         if (g_collision_hit_l00.surface > 0 &&
             cam_get_view_space_angle(g_collision_hit_l00.normal.f) <= DEG(50))
             enabled = 0.0f;

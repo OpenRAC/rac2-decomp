@@ -2,6 +2,7 @@
 #define PVARS_SIBERIUS_BOSS_H
 
 #include "structs/moby_blocks.h"
+#include "structs/cam_override.h"
 
 struct Moby;
 
@@ -46,7 +47,7 @@ typedef struct SiberiusBossVars {
     /* 0x444 */ s32 handler_a;
     /* 0x448 */ s32 length;
     /* 0x44C */ u8 pad_44C[0x4];
-    /* 0x450 */ void *camera;
+    /* 0x450 */ CamOverride *camera;
     /* 0x454 */ f32 hover_phase;
     /* 0x458 */ s32 shots_left;
     /* 0x45C */ u8 pad_45C[0x24];

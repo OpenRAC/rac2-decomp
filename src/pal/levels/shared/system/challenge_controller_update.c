@@ -1,4 +1,5 @@
 #include "names.h"
+#include "globals/view_params.h"
 #include "structs/cuboid.h"
 /* challenge_controller_update_pal, the PAL copy of challenge_controller_update: the same C with PAL's values and
  * callees, plus one addition: just before the move to state 9, _01's float at 0xB0 is saved in _00
@@ -87,8 +88,7 @@ typedef struct { u8 unknown00[0x380]; Matrix transform; } ChallengeGlobals;
 extern ChallengeGlobals g_directional_lights_l02;
 extern CameraSystem g_camera_l02;
 extern float g_fog_near_intensity_l02, g_fog_far_intensity_l02;
-typedef struct { u8 unknown00[0xB0]; float scale; } ViewScale;
-extern ViewScale g_view_params;
+extern ViewParams g_view_params;
 extern float ref_PAL_L02_003C6394_00;
 extern char g_str_challenge_debug_a_2_l02[], g_str_challenge_debug_b_2_l02[], g_str_challenge_debug_c_2_l02[];
 extern char g_str_challenge_debug_a_l02[], g_str_challenge_debug_b_l02[], g_str_challenge_debug_c_l02[], g_str_challenge_debug_d[];
@@ -337,8 +337,8 @@ void challenge_controller_update_pal(Moby *object)
             script_queue_keyed_request(state->selector, state->selectorMode);
             {
                 float angle = 0.56217057f;
-                ref_PAL_L02_003C6394_00 = g_view_params.scale;
-                g_view_params.scale = FastSin(angle) / FastCos(angle);
+                ref_PAL_L02_003C6394_00 = g_view_params.fov;
+                g_view_params.fov = FastSin(angle) / FastCos(angle);
                 UpdateViewContext();
             }
             moby_set_state(object, 9, -1);
@@ -411,7 +411,7 @@ void challenge_controller_update_pal(Moby *object)
                 }
                 g_fog_near_intensity_l02 = state->savedBrightness;
                 g_fog_far_intensity_l02 = state->savedAlpha;
-                g_view_params.scale = ref_PAL_L02_003C6394_00;
+                g_view_params.fov = ref_PAL_L02_003C6394_00;
                 UpdateViewContext();
                 game_mode_end(0, 0);
                 if (state->restoreMode != -1)

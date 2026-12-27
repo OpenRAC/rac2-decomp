@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/ship_flight.h"
+#include "pvars/hero_ship.h"
 #include "units.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
@@ -6,24 +8,23 @@
 
 
 /* Works out where the ship is aiming from its lean and turn, and stores that aim point in the driven moby. */
-void ship_update_aim_point(char *obj, Moby *moby)
+void ship_update_aim_point(Camera *camera, Moby *moby)
 {
-    CameraSystem *state = moby->pvars;
-    char *obj_alias = obj;
-    CameraSystem *input = (CameraSystem *)(*(char **)(obj + 0x70) + 0x50);
-    char blend[16];
-    char scratch[16];
+    HeroShipVars *state = moby->pvars;
+    ShipSteering *input = &((ShipCamState *)camera->state_buf)->steering;
+    float point[4];
+    float offset[4];
 
-    state->to_view[0][0] = (input->view_matrix[2][2]
-                            / (input->view_matrix[3][2] * DEG(1)))
-                           * state->follow.side_dist;
-    state->to_view[0][1] = (-input->view_matrix[2][1]
-                            / (input->view_matrix[3][1] * DEG(1)))
-                           * state->follow.up_dist;
-    FastVecScale(blend, obj_alias, state->follow.hero_dist);
-    FastVecAdd(blend, obj_alias + 0x30, blend);
-    FastVecScale(scratch, obj_alias + 0x10, state->to_view[0][0]);
-    FastVecAdd(blend, blend, scratch);
-    FastVecScale(scratch, obj_alias + 0x20, state->to_view[0][1]);
-    FastVecAdd(state->to_view[2], blend, scratch);
+    state->aim_side = (input->angles[2]
+                            / (input->limits[2] * DEG(1)))
+                           * state->aim_side_scale;
+    state->aim_up = (-input->angles[1]
+                            / (input->limits[1] * DEG(1)))
+                           * state->aim_up_scale;
+    FastVecScale(point, camera, state->aim_distance);
+    FastVecAdd(point, camera->pos, point);
+    FastVecScale(offset, camera->basis[1], state->aim_side);
+    FastVecAdd(point, point, offset);
+    FastVecScale(offset, camera->basis[2], state->aim_up);
+    FastVecAdd(state->aim_point, point, offset);
 }

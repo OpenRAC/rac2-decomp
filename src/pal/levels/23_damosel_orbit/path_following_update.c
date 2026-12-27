@@ -63,7 +63,7 @@ void path_following_update_pal(Moby *moby)
                 vars->unk_326=0;
                 FastVecScale(node,moby->rot_rows,g_enemy_probe_length);
                 FastVecAdd(node,node,moby->position);
-            if (CollLine(moby->position,node,17,moby,0) && g_tether_hit_result_l23 && *(s16 *)(g_tether_hit_result_l23+0xAA)==0x7E5) {
+            if (CollLine(moby->position,node,17,moby,0) && g_tether_hit_result_l23 && ((Moby *)g_tether_hit_result_l23)->oclass==0x7E5) {
                 choice=math_random_int_below(3);
                 switch (choice) {
                 case 0: side=1.0f; vars->has_side=1; break;

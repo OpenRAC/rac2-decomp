@@ -30,7 +30,7 @@ void part_start_record_effect_by_level_kind_pal(char *first, char *second, int e
         variant = 0x56;
         break;
     }
-    hero_reset_position_and_direction((int)first, (int)second, variant, 1);
+    hero_reset_position_and_direction(first, second, variant, 1);
     if (extra != -1)
         cam_reset_entry(extra);
 }

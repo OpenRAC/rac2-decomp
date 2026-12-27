@@ -1,15 +1,11 @@
 #include "common.h"
+#include "globals/wave_channels.h"
 #include "units.h"
 #include "vector_math.h"
 
 /* Scratch-array layout and pointer updates follow RAC1 actuator_CalcPower,
  * src/game/actuator.c (OpenRAC/Lombyte, GPL-3.0). */
-typedef struct {
-    unsigned char kind, permanent, output, multiply;
-    short delay, duration, frame, rise, fall;
-    unsigned char amplitude, bias;
-} WaveChannel;
-extern WaveChannel g_wave_channels[8];
+extern WaveChannels g_wave_channels[8];
 
 /* Adds up all active wave channels into two output values and returns how many channels are active. */
 int ActuatorCalcPower(int *power)
@@ -28,7 +24,7 @@ int ActuatorCalcPower(int *power)
         scratch[2][i] = 0;
     }
     for (i = 0; i < 8; i++) {
-        WaveChannel *channel;
+        WaveChannels *channel;
         int phase, value;
 
         if (!g_wave_channels[i].kind)

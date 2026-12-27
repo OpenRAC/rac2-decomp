@@ -643,7 +643,7 @@ f32 g_boss_cam_height DATA_SECTION(D_L07_001B10BC) = {
 #include "data_inc/D_L07_001B10BC.inc"
 };
 
-u32 g_boss_screen_color DATA_SECTION(D_L07_001B10C0) = {
+u32 D_L07_001B10C0 DATA_SECTION(D_L07_001B10C0) = {
 #include "data_inc/D_L07_001B10C0.inc"
 };
 

@@ -19,7 +19,7 @@ void tether_update_glow(Moby *moby) {
     DamoselEnemy2Vars *state = moby->pvars;
 
     if (state->joint2_part.attached == 0)
-        AttachManipulator((s32)state->target_moby, 2, &state->joint2_part);
+        AttachManipulator(state->target_moby, 2, &state->joint2_part);
     build_axis_rotation_quaternion(state->joint2_part.quat.f, 2, state->spin);
     state->spin = fast_subtract_rotations(state->spin,
                                             g_tether_glow_angle_degrees * DEG_PER_SEC(1));

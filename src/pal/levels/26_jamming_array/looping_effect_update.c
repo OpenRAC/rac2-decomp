@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/subtitle_state.h"
 #include "pal_frames.h"
 #include "structs/usage_stat.h"
 #include "game/moby.h"
@@ -23,7 +24,7 @@ extern UsageStat g_subtitle_history[];
 extern int g_level_frame_count_l26[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 
-extern LevelStateBlock g_subtitle_state_l26;
+extern SubtitleState g_subtitle_state_l26;
 extern UsageStat g_progress_statistics[];
 
 /* Sets up a looping effect and keeps it swaying (PAL). */
@@ -68,7 +69,7 @@ void jamming_array_update_subtitle_triggers_pal(char *moby_arg) {
         break;
     case 1:
         if (g_spherical_world_l26[0] != 0) {
-            if (g_subtitle_state_l26.unk_000 == 0 && g_subtitle_state_l26.unk_024 == -1) {
+            if (g_subtitle_state_l26.state == 0 && g_subtitle_state_l26.pending == -1) {
                 unsigned int flags = g_subtitle_history[28].level_mask;
                 flags &= (unsigned int)kind << g_current_map_index[0];
                 if (flags == 0) {

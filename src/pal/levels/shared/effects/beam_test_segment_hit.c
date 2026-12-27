@@ -12,7 +12,7 @@
 extern unsigned char g_beam_weapon_index[];
 extern CollisionHit g_collision_hit_l00;
 extern void SpawnConfiguredImpactEffects_pal(char *, void *);
-extern int weapon_start_health_drain_pal(void *, int, int);
+extern int weapon_start_health_drain_pal(void *, int, Moby *);
 
 /* Tests the beam moby's last step for a hit; on a hit spawns the impact effects, damages what was hit and returns 1. */
 int beam_test_segment_hit_pal(Moby *object, void *target)
@@ -36,7 +36,7 @@ int beam_test_segment_hit_pal(Moby *object, void *target)
     if (CollLine(target, local + 48, 0, g_hero.moby, local) != 0) {
         SpawnConfiguredImpactEffects_pal(object, g_collision_hit_l00.point.f);
         if ((void *)g_collision_hit_l00.moby != 0)
-            weapon_start_health_drain_pal((void *)g_collision_hit_l00.moby, 23, (int)object->parent);
+            weapon_start_health_drain_pal((void *)g_collision_hit_l00.moby, 23, object->parent);
         return 1;
     }
     return 0;

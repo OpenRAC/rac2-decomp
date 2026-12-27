@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "moby_classes.h"
 #include "structs/gs_packet.h"
 #include "structs/particle.h"
@@ -20,7 +21,6 @@
 #include "game/particles.h"
 #include "game/system.h"
 #include "game/ui.h"
-#include "globals/screen_adjust_offsets.h"
 
 extern int g_cinematic_phase_flag_l30 __attribute__((sda));
 extern unsigned char g_tweak_item_types[];
@@ -62,7 +62,7 @@ extern char g_str_effect_angle_a[];
 extern char g_str_effect_angle_b[];
 typedef struct { char pad[0x4c]; short minimum, maximum; } MuseumParticleBounds;
 
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 
 /* Restores a saved setting and removes the helper object this object created. */
 void museum_effect_object_release(Moby *moby) {
@@ -241,7 +241,7 @@ void UpdateMuseumParticleTester(Moby *moby) {
         }
         ForceClaimNotice(1, 0, 1);
         if (vars->child == 0
-            || vars->child->oclass != 0x118A /* moby class 4490 */
+            || vars->child->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU
             || (unsigned char)(((char *)vars->child))[0x20] == 0xFE
             || (unsigned char)(((char *)vars->child))[0x20] == 0xFD) {
             moby_set_state(moby, 1, -1);
@@ -271,7 +271,7 @@ void museum_draw_countdown_effect(Moby *moby) {
     if (vars->fade_end - *(short *)vars < 2 && vars->is_fading) {
         if (vars->has_glow) {
             VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
-            gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (unsigned long)(int)0x80808080);
+            gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.display_height, 0, g_screen_adjust_offsets.display_width, (unsigned long)(int)0x80808080);
         }
     }
     if (vars->has_light) {

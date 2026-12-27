@@ -28,7 +28,7 @@ void hit_spark_update(Moby *moby)
         hit = moby_get_hit(moby, 0x4010000, 0);
         if (hit) {
             hit = *(char **)(hit + 0x20);
-            if (hit && *(short *)(hit + 0xAA) == MOBY_CLASS_DYNAMO)
+            if (hit && ((Moby *)hit)->oclass == MOBY_CLASS_DYNAMO)
                 moby_set_state(moby, 3, -1);
             else moby_set_state(moby, 2, -1);
         }

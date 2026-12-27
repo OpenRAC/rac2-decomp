@@ -15,8 +15,8 @@
 extern int g_hollow_world_alt;
 extern void smasher_robot_update_aim_and_init_pal(char *);
 extern void anim_start_blended_pal(char *, int, int, int);
-extern char *arena_get_center_point(int);
-extern int arena_is_point_in_polygon(int, void *);
+extern char *arena_get_center_point(Moby *);
+extern int arena_is_point_in_polygon(Moby *, void *);
 extern void smasher_robot_pick_wander_point(char *, void *);
 extern void smasher_robot_start_turn_around(char *);
 extern int moby_turn_toward_target_l01_pal(char *, void *);
@@ -78,7 +78,7 @@ void smasher_robot_update_pal(Moby *object)
             if (object->next_seq != 10) anim_start_blended_pal(object, 10, 0, 8);
             object->command = 0;
             moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(8)), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
-            smasher_robot_pick_wander_point(object, arena_get_center_point((int)object->parent));
+            smasher_robot_pick_wander_point(object, arena_get_center_point(object->parent));
             object->state_time = 10000;
         }
         if (object->command == 1 && object->state_time > 250) {
@@ -114,8 +114,8 @@ void smasher_robot_update_pal(Moby *object)
             if (object->next_seq != 10) anim_start_blended_pal(object,10,0,8);
             object->command = 1;
         } else if (object->command == 1) {
-            if (arena_is_point_in_polygon((int)object->parent,position)) moby_set_state(object,4,2);
-            moby_turn_toward_target_l01_pal(object,arena_get_center_point((int)object->parent));
+            if (arena_is_point_in_polygon(object->parent,position)) moby_set_state(object,4,2);
+            moby_turn_toward_target_l01_pal(object,arena_get_center_point(object->parent));
         }
         break;
     case 5:
@@ -193,7 +193,7 @@ void smasher_robot_update_pal(Moby *object)
         break;
     case 11:
         if (flag_set_first_pending(object)) {
-            FastVecSub(state->move.velocity,arena_get_center_point((int)object->parent),position);
+            FastVecSub(state->move.velocity,arena_get_center_point(object->parent),position);
             state->move.velocity[2]=0;
             scale=math_random_float_range(3.0f,5.0f);
             vec_scale_to_length(state->move.velocity,state->move.velocity,scale*PAL_SPEED(PER_SEC(1)));
@@ -216,7 +216,7 @@ void smasher_robot_update_pal(Moby *object)
         FastVecScale(direction,matrix+12,scale);
         moby_rotate_about_point(object,direction,state->turn_center[0],state->turn_center[1],state->turn_center[2]);
         euler_rotation_basis(object->rot_rows,object->rot);
-        if (object->position[2]<*(float *)(arena_get_center_point((int)object->parent)+8)+5.0f ||
+        if (object->position[2]<*(float *)(arena_get_center_point(object->parent)+8)+5.0f ||
             !math_random_int_below(450) || object->state_time>300) {
             moby_set_anim_type_three_pal(object,0,-1); smasher_robot_deactivate_pal(object);
         }

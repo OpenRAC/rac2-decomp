@@ -15,7 +15,6 @@
 #include "structs/vector.h"
 
 extern Cuboid *g_cuboids_l12 MACRO_ADDR;
-typedef struct { u8 pad[0x74]; u8 active; u8 pad75[0x13]; u8 *owner; } LiftSound;
 extern u8 g_lift_sound_table[];
 extern u8 g_lift_sound_table_alt[];
 
@@ -72,14 +71,14 @@ void UpdateTodanoLift_pal(Moby *object)
         if (math_fabs(target - object->position[2]) < 0.8f) {
             index = data->sound;
             if (index != -1) {
-                LiftSound *sound = (LiftSound *)(index * 112 + (s32)g_lift_sound_table);
-                if (sound->owner == object && sound->active)
+                VoicePoolRow *sound = (VoicePoolRow *)(index * 112 + (s32)g_lift_sound_table);
+                if (sound->voice.moby == object && sound->voice.state)
                     snd_stop_voice(index);
             }
             data->sound = -1;
         } else {
-            LiftSound *sound = (LiftSound *)(data->sound * 112 + (s32)g_lift_sound_table_alt);
-            if (sound->owner != object || sound->active == 0)
+            VoicePoolRow *sound = (VoicePoolRow *)(data->sound * 112 + (s32)g_lift_sound_table_alt);
+            if (sound->voice.moby != object || sound->voice.state == 0)
                 data->sound = PlayMobySound(0, 4, object);
         }
     }

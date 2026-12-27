@@ -13,7 +13,7 @@
 extern unsigned char g_beam_weapon_index;
 extern CollisionHit g_collision_hit_l00;
 extern void ApplyAreaHitOrEmitParticles_pal(char *,char *);
-extern int weapon_start_health_drain_pal(char *,int,int);
+extern int weapon_start_health_drain_pal(char *,int,Moby *);
 
 /* Checks whether the bolt hit anything during its last step. If so it applies the hit effect and damage. Returns 1 when the bolt should stop. */
 int vaporizer_bolt_test_hit_pal(Moby *object,char *source)
@@ -43,7 +43,7 @@ int vaporizer_bolt_test_hit_pal(Moby *object,char *source)
         if ((char *)result->moby == 0) return 1;
         if (level_has_pending_inner_flag((char *)result->moby) != 0) return 1;
         if ((char *)result->moby != 0)
-            weapon_start_health_drain_pal((char *)result->moby,0x42,(int)object->parent);
+            weapon_start_health_drain_pal((char *)result->moby,0x42,object->parent);
     }
     return 0;
 }

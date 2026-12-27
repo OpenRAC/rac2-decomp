@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
-#include "globals/screen_adjust_offsets.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDraw19Vars {
@@ -17,7 +17,7 @@ typedef struct GfxDraw19Vars {
     /* 0x1C */ s32 unk_1C;
 } GfxDraw19Vars;
 
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 extern void gfx_draw_billboard_quad_jitter(void *, int, float, float, float, float, float, int);
 
 /* Draws the on-screen fade and the glow effect for a timed object as its countdown runs. */
@@ -26,7 +26,7 @@ void gfx_draw_timed_fade_glow(Moby *object) {
     if (state->progress - *(short *)state < 2 && state->unk_04) {
         if (state->unk_1C) {
             VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
-            gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (unsigned long)(int)0x80808080);
+            gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.display_height, 0, g_screen_adjust_offsets.display_width, (unsigned long)(int)0x80808080);
         }
     }
     if (state->unk_18) {

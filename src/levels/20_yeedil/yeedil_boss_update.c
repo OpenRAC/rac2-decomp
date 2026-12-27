@@ -53,7 +53,7 @@ extern char *yeedil_boss_launch_group_shot(char *);
 extern void yeedil_boss_explode_death(char *);
 extern int group_count_active_members(int);
 extern char *electric_orb_spawn(char *, char *);
-extern char *yeedil_enemy_spawn_shot(char *, char *, int, float, int, int);
+extern char *yeedil_enemy_spawn_shot(char *, char *, int, float, int, void *);
 extern void gfx_start_screen_effect(void);
 extern s32 g_current_game_mode_l20[] __attribute__((sda));
 /* The same word, read through $gp in some places and absolutely in others. */
@@ -280,7 +280,7 @@ void yeedil_boss_update(Moby *self) {
                 pvars->state_delay = g_yeedil_boss_state_value;
                 yeedil_boss_compute_shot_launch(self, (char *)&vecs[4], (char *)&vecs[8], &vecs[12]);
                 vecs[6] += 1.5f;
-                yeedil_enemy_spawn_shot(self, (char *)&vecs[4], 0x78, (f32)pvars->info.attack_damage[0], math_random_int_below(2), (int)&pvars->last_frame);
+                yeedil_enemy_spawn_shot(self, (char *)&vecs[4], 0x78, (f32)pvars->info.attack_damage[0], math_random_int_below(2), &pvars->last_frame);
             }
             if (g_yeedil_boss_frame_limit < (s32)self->state_time) {
                 moby_set_state(self, 1, -1);

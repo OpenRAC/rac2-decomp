@@ -83,7 +83,7 @@ s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep)
             if (moby_is_in_use(moby) != 0)
                 moby_release_from_group(moby);
             if (keep == 0)
-                moby_reset_action_state(moby);
+                space_enemy_reset(moby);
             destroyed = 1;
         }
     }

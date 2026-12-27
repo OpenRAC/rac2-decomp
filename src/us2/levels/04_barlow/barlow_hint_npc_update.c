@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "enums/game_mode.h"
@@ -16,7 +17,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "globals/game_flag_table.h"
 
 extern Moby *g_moby_pool_start_l04 MACRO_ADDR;
 extern RequestQueue g_request_queue_l04;
@@ -24,8 +24,7 @@ extern int g_current_game_mode_l04 MACRO_ADDR;
 extern int g_weapon_wheel_slot_seven_l04[] __attribute__((sda));
 extern u8 g_cheats MACRO_ADDR;
 extern u32 g_object_state_flags_b;
-typedef union { u8 b[0x200]; u32 w[0x80]; } GameFlags;
-extern GameFlagTable g_game_flag_table;
+extern u8 g_game_flag_table[];
 extern void conversation_clear_target_on_talk(void *);
 
 /* Per-frame update of Barlow's hint NPC: advances its conversation states and turns toward the hero or a periodically chosen idle target. */
@@ -51,7 +50,7 @@ void barlow_hint_npc_update_us2(Moby *object) {
         break;
     case 1:
         if (hero_is_reachable_for_count(object, 10, 6.5f)) {
-            level_apply_index_for_key((int)object);
+            level_apply_index_for_key(object);
             req_push_queue(&g_request_queue_l04, 0x3D);
             req_launch_queued(&g_request_queue_l04);
             moby_set_state(object, 2, -1);
@@ -74,8 +73,8 @@ void barlow_hint_npc_update_us2(Moby *object) {
         }
         break;
     case 3:
-        if (!((GameFlags *)&g_game_flag_table)->b[0xA4]) {
-            ((GameFlags *)&g_game_flag_table)->b[0xA4] = 1;
+        if (!g_game_flag_table[PROGRESS_BARLOW_HINT_GIVEN]) {
+            g_game_flag_table[PROGRESS_BARLOW_HINT_GIVEN] = 1;
             message = GetLocalizedString(0x31C3);
             settings_store_four(message, 0, GetLocalizedString(0x312C), 1);
             menu_set_size_limits(0x40, 0);
@@ -137,12 +136,12 @@ void barlow_hint_npc_update_us2(Moby *object) {
             pitch = DEG(10);
         else if (pitch < -DEG(10))
             pitch = -DEG(10);
-        data->pitch = pitch;
-        data->head_yaw = yaw * 0.6f;
-        data->head_turn.goal[2] = yaw * 0.4f;
+        data->head_turn.goal[1] = pitch;
+        data->head_turn.goal[2] = yaw * 0.6f;
+        data->neck_turn.goal[2] = yaw * 0.4f;
     }
     if (g_cheats)
-        data->unk_070 = 2.75f;
-    joint_turn_update(object, data, 0, rate, blend);
-    joint_turn_update(object, &data->head_turn, 1, rate, blend);
+        data->head_turn.scale = 2.75f;
+    joint_turn_update(object, &data->head_turn, 0, rate, blend);
+    joint_turn_update(object, &data->neck_turn, 1, rate, blend);
 }

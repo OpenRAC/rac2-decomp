@@ -7,7 +7,7 @@ extern u32 g_palette_upload_count __attribute__((sda));
 /* Builds the GS TEX0 value of an 8-bit texture of size 2^width_log2 by 2^height_log2, with its
    pixels and palette at the given VRAM addresses. While the 64-entry upload table has room, also
    queues the upload of the palette and pixel data. Returns the TEX0 value. */
-u64 register_8bit_texture(int width_log2, int height_log2, u32 clut_data, u32 texel_data, int clut_address, int texel_address)
+u64 register_8bit_texture(int width_log2, int height_log2, void *clut_data, void *texel_data, int clut_address, int texel_address)
 {
     int buffer_width;
     u64 tex0;

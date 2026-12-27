@@ -275,7 +275,7 @@ int joba_rider_update(Moby *moby)
         Moby *attacker = pvars->info.attacker;
         if (attacker != 0) {
             kind = attacker->oclass;
-            if (kind != 0x47 /* moby class 71 */ && kind != 0xdd9 /* moby class 3545 */ && kind != 0xd1b /* moby class 3355 */ && kind != 0xce7 /* moby class 3303 */ && kind != MOBY_CLASS_JOBIAN_SAUR_BEAST && kind != 0)
+            if (kind != MOBY_CLASS_WRENCH && kind != MOBY_CLASS_SHOT_2 && kind != MOBY_CLASS_THROWN_PROJECTILE && kind != MOBY_CLASS_HERO_LIGHTNING_BURST && kind != MOBY_CLASS_JOBIAN_SAUR_BEAST && kind != 0)
                 g_enemy_spawn_enabled = 0;
         }
         if (moby->command == 1 && hit_result != 1) {
@@ -304,7 +304,7 @@ int joba_rider_update(Moby *moby)
         }
         pvars->damage_taken = 0;
         pvars->fade.color[0] = 0xd2;
-        gfx_start_color_fade((int)moby, &pvars->fade);
+        gfx_start_color_fade(moby, &pvars->fade);
         if (moby->behavior != 2) tribesman_alert_group(moby);
         if ((unsigned int)(hit_result - 4) < 2 && g_moby_group_count_l11 >= moby->group &&
             moby_count_group_not_in_state(moby->group, -1) >= 2) {

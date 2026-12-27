@@ -76,7 +76,7 @@ initial_path:
             moby_transform_joint_to_world(moby,i,delta);
             position[2]=math_random_angle();
             for(j=2;j>=0;j--) {
-                debris_piece=debris_spawn_piece_l01(moby,0xA28 /* moby class 2600 */,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,rotation,0.0f);
+                debris_piece=debris_spawn_piece_l01(moby,MOBY_CLASS_DEBRIS_PIECE_2,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,rotation,0.0f);
                 *(float *)(debris_piece+0x2C)*=scale;
                 position[2]=FastAddRotations(position[2],DEG(120));
             }
@@ -87,7 +87,7 @@ initial_path:
         moby_transform_joint_to_world(moby,4,delta);
         qcopy(position,moby->rot);
         for(j=2;j>=0;j--) {
-            debris_piece=debris_spawn_piece_l01(moby,0xA27 /* moby class 2599 */,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,dimensions,0.0f);
+            debris_piece=debris_spawn_piece_l01(moby,MOBY_CLASS_DEBRIS_PIECE,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,dimensions,0.0f);
             *(float *)(debris_piece+0x2C)*=size_ratio;
             position[2]=FastAddRotations(position[2],DEG(120));
         }

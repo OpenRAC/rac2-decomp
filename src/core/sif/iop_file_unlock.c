@@ -44,7 +44,7 @@ extern int FsResetState;
 extern void iop_file_handle_reply();
 extern void fs_user_callback_handler();
 struct W4 { char b[4]; };
-extern void sceSifAddCmdHandler(int arg0, int arg1, int arg2);
+extern void sceSifAddCmdHandler(int arg0, int arg1, void *arg2);
 extern void iop_file_init_semaphores(void);
 
 /* rac1-decomp src/core/00119D88.c: func_0011DE08 */
@@ -60,8 +60,8 @@ s32 iop_file_init_client(void) {
     fs_user_callback.cb = 0;
     rq->data = 0;
     result = DIntr();
-    sceSifAddCmdHandler(0x80000011, (int)iop_file_handle_reply, (int)fs_receive_interrupt_handler_data);
-    sceSifAddCmdHandler(0x80000013, (int)fs_user_callback_handler, (int)rq);
+    sceSifAddCmdHandler(0x80000011, (int)iop_file_handle_reply, fs_receive_interrupt_handler_data);
+    sceSifAddCmdHandler(0x80000013, (int)fs_user_callback_handler, rq);
     if (result != 0) {
         EIntr();
     }

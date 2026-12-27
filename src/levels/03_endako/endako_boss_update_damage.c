@@ -134,7 +134,7 @@ void endako_boss_update_damage(Moby *entity) {
     entity->scale = entity->pclass->scale * g_endako_boss_damage_scale;
 
     hit = moby_get_hit(entity, 0x10000, 0);
-    if (hit && *(u8 **)(&hit->source) && *(s16 *)(*(u8 **)(&hit->source) + 0xAA) == 0x9DF /* moby class 2527 */) {
+    if (hit && *(u8 **)(&hit->source) && hit->source->oclass == MOBY_CLASS_INTERPOLATED_PARTICLE_EMITTER) {
         hit = 0;
     }
     amount = moby_update_aim_target_strength(entity, hit);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "pal_frames.h"
@@ -11,7 +12,6 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-#include "globals/screen_adjust_offsets.h"
 #include "structs/world_quad.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -30,7 +30,7 @@ extern short g_lightning_arc_alphas[] MACRO_ADDR;
 extern char g_lightning_arc_points[], g_scrolling_ribbon_points[];
 extern short g_ribbon_param_a_l00, g_ribbon_param_b_l00;
 extern CameraSystem g_camera_l00;
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 extern float g_scrolling_ribbon_param_a __attribute__((sda)), g_scrolling_ribbon_param_b __attribute__((sda)), g_scrolling_ribbon_param_c __attribute__((sda)), g_scrolling_ribbon_param_d __attribute__((sda));
 extern int g_effect_timer_limit_b __attribute__((sda)), g_effect_timer_limit_a __attribute__((sda));
 extern float g_effect_point_length __attribute__((sda)), g_effect_fade_alpha_scale __attribute__((sda));
@@ -115,6 +115,6 @@ void RenderRadialRingAndQuad_pal(Moby *object)
         *(int *)(&render.colors[1])=color;
         *(int *)(render.colors)=color;
         VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
-        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height,0,g_screen_adjust_offsets.width,*(unsigned int *)(render.colors));
+        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.display_height,0,g_screen_adjust_offsets.display_width,*(unsigned int *)(render.colors));
     }
 }

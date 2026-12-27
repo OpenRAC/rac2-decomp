@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/fading_text_layouts.h"
+#include "structs/gs.h"
 #include "structs/collision.h"
 #include "structs/draw.h"
 #include "structs/moby.h"
@@ -8,7 +10,6 @@
 #include "game/math.h"
 #include "structs/camera.h"
 #include "globals/view_params.h"
-#include "globals/screen_adjust_offsets.h"
 #include "globals/screen_width.h"
 
 extern void FadeToBlack(int frames);
@@ -59,11 +60,8 @@ extern void coll_prune_index_set_by_projection(Moby *, int, const float *);
 extern void vec_scale_by_direction(Moby *, float *, const float *);
 
 /* Measured partial layouts; original type and game roles are unknown. */
-typedef struct SlotValueRecord {
-    int v[10];
-} SlotValueRecord;
 
-extern SlotValueRecord g_fading_text_layouts_l04[];
+extern FadingTextLayouts g_fading_text_layouts_l04[];
 
 extern char g_fading_text_style[];
 
@@ -159,7 +157,7 @@ extern unsigned char *g_vis_previous_bitmap __attribute__((sda));
 extern void fast_mem_or16(void *, const void *, const void *, int);
 
 extern ScreenWidth g_screen_width __attribute__((sda));
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 
 /* Moves a game object toward its target using the saved path data, then turns it to match. */
 void path_apply_move_step(Moby *obj)
@@ -419,16 +417,16 @@ void table_set_slot_values(int value0, int value1, int value2, int value3, int v
 {
     if (slot >= 32)
         return;
-    g_fading_text_layouts_l04[slot].v[0] = value0;
-    g_fading_text_layouts_l04[slot].v[1] = value1;
-    g_fading_text_layouts_l04[slot].v[2] = value2;
-    g_fading_text_layouts_l04[slot].v[3] = value3;
-    g_fading_text_layouts_l04[slot].v[4] = value4;
-    g_fading_text_layouts_l04[slot].v[5] = value5;
-    g_fading_text_layouts_l04[slot].v[6] = value6;
-    g_fading_text_layouts_l04[slot].v[7] = value7;
-    g_fading_text_layouts_l04[slot].v[8] = value8;
-    g_fading_text_layouts_l04[slot].v[9] = value9;
+    g_fading_text_layouts_l04[slot].key = value0;
+    g_fading_text_layouts_l04[slot].base = value1;
+    g_fading_text_layouts_l04[slot].unk_008 = value2;
+    g_fading_text_layouts_l04[slot].unk_00C = value3;
+    g_fading_text_layouts_l04[slot].width = value4;
+    g_fading_text_layouts_l04[slot].top = value5;
+    g_fading_text_layouts_l04[slot].mode = value6;
+    g_fading_text_layouts_l04[slot].count = value7;
+    g_fading_text_layouts_l04[slot].step = value8;
+    g_fading_text_layouts_l04[slot].duration = value9;
 }
 
 /* Walk the item table from the current index, carrying the offset across entries of one group; return 1 when it lands inside an entry. */
@@ -691,8 +689,8 @@ void UpdateOcclusion(void)
 /* Sets up the screen size, edges and view limits from the display size. */
 void gfx_init_view_context(void)
 {
-    short width = g_screen_adjust_offsets.width;
-    short height = g_screen_adjust_offsets.height;
+    short width = g_screen_adjust_offsets.display_width;
+    short height = g_screen_adjust_offsets.display_height;
     int half_width = width >> 1;
     int half_height = height >> 1;
     float half_height_f;
@@ -710,7 +708,7 @@ void gfx_init_view_context(void)
     g_view_params.far_clip = 1048576.0f;
     g_view_params.fov = 0.62f;
     g_view_params.half_width = IntToFloat(width) * 0.5f;
-    half_height_f = IntToFloat(g_screen_adjust_offsets.height) * 0.5f;
+    half_height_f = IntToFloat(g_screen_adjust_offsets.display_height) * 0.5f;
     g_view_params.half_height = half_height_f;
     g_view_params.center_x4 = g_view_params.half_width * 4.0f;
     g_view_params.center_y4 = half_height_f * 4.0f;

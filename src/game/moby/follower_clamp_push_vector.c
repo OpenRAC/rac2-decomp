@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_mission.h"
 #include "structs/cuboid.h"
 #include "structs/collision.h"
 #include "structs/moby.h"
@@ -16,7 +17,7 @@
 
 extern CollisionHit g_collision_hit;
 extern Cuboid *g_spheres __attribute__((sda));
-extern int g_level_challenge_state[];
+extern SpaceMissionState g_space_mission_state;
 
 /* Keeps the follower's push vector inside its allowed range and stops it from going into walls or the ground. */
 void follower_clamp_push_vector(Moby *owner)
@@ -37,7 +38,7 @@ void follower_clamp_push_vector(Moby *owner)
     if (object == 0)
         return;
     pos = object->goal;
-    table = &g_spheres[g_level_challenge_state[0]];
+    table = &g_spheres[g_space_mission_state.arena_sphere];
     FastVecSub(offset, pos, table->position);
     dist = FastVecLength(offset);
     if (table->axes[0][0] < dist) {

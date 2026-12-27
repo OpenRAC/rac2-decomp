@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/camera.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -21,7 +22,7 @@ typedef union {
     u8 b[0x20];
     float f[8];
 } PositionView;
-extern HistoryView g_statistics_table;
+extern UsageStat g_statistics_table[];
 extern PlayerBolts g_player_bolts __attribute__((sda));
 extern unsigned g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
@@ -87,11 +88,11 @@ void receiver_bot_update_targeting_us2(Moby *o) {
                 hero_set_move_state_l18_us2(HERO_STATE_IDLE, 1);
             g_hero.move_lock_timer = 20;
             s->camera_speed = (vec_distance_xy(o->position,(PositionView *)g_camera_l18.pos)-g_receiver_targeting_distance) / g_receiver_targeting_frames;
-            if (g_statistics_table.uh[0x294/2] < 65535)
-                ++g_statistics_table.uh[0x294/2];
-            if (g_frame_counter[0] > g_statistics_table.ui[0x298/4])
-                g_statistics_table.ui[0x298/4] = g_frame_counter[0];
-            g_statistics_table.ui[0x29C/4] = (g_statistics_table.ui[0x29C/4] | (1 << g_current_map_index[0])) | 0x80000000;
+            if (g_statistics_table[55].count < 65535)
+                ++g_statistics_table[55].count;
+            if (g_frame_counter[0] > g_statistics_table[55].last_time)
+                g_statistics_table[55].last_time = g_frame_counter[0];
+            g_statistics_table[55].level_mask = (g_statistics_table[55].level_mask | (1 << g_current_map_index[0])) | 0x80000000;
             moby_set_flag_bit(o,0);
             s->take_over_timer = g_receiver_targeting_frames;
             moby_start_or_forward_anim(o,16,0,10.0f);

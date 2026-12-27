@@ -46,7 +46,7 @@ extern float g_score_digit_spacing_2 __attribute__((sda));   /* digit width */
 extern char g_str_score_comma_format_2[] NOT_SDA;               /* "," */
 extern char g_str_score_plain_format_2[] NOT_SDA;               /* "." */
 
-int save_slot_list_draw_us2(char *menu)
+int save_slot_list_draw_us2(MenuSlotList *list)
 {
     char text[80];
     SaveSlotRows *record;
@@ -58,7 +58,7 @@ int save_slot_list_draw_us2(char *menu)
     if (g_save_menu_screen == 10)
         return 2;
 
-    y = *(int *)(menu + 0x1C);
+    y = list->screen.y;
     SetupGifPaging(0);
     hud_draw_sprite(GetIconFrame(0xEAA9, 0), g_save_slot_icon_x, g_save_slot_icon_y_table[0], g_save_slot_icon_z, g_save_slot_icon_size_table[0], g_save_slot_icon_alpha);
 
@@ -69,7 +69,7 @@ int save_slot_list_draw_us2(char *menu)
             y += g_save_slot_line_height * 3;
         } else if (record->state == -1) {
             y += g_save_slot_line_height;
-            text_draw_centered_medium(*(int *)(menu + 0x18) + *(int *)(menu + 0x20) / 2, y + g_save_slot_text_y_offset, 0x80F0F0F0UL,
+            text_draw_centered_medium(list->screen.x + list->screen.width / 2, y + g_save_slot_text_y_offset, 0x80F0F0F0UL,
                           GetLocalizedString(0x2DAA), -1);
             y += g_save_slot_line_height;
             y += g_save_slot_line_height;
@@ -77,7 +77,7 @@ int save_slot_list_draw_us2(char *menu)
             hours = record->ticks / 216000;
             minutes = record->ticks / 3600 - hours * 60;
             color = 0x80F0F0F0;
-            if (*(int *)(menu + 0x40) == i)
+            if (list->selected == i)
                 color = 0x70FFFEED;
             if (hours > 99) {
                 hours = 99;

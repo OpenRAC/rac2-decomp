@@ -5,8 +5,8 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
-#include "globals/camera_override_slot.h"
-extern CameraOverrideSlot *g_camera_override_slot __attribute__((sda));
+#include "structs/cam_override.h"
+extern CamOverride *g_camera_override_slot __attribute__((sda));
 extern u32 g_shared_record_pending;
 
 /* case 0 spawns the object and points the actor at it; case 1 clears the
@@ -25,20 +25,20 @@ void shared_record_reset_update_pal(char *moby)
         u32 pending = g_shared_record_pending;
 
         if (pending == 0) {
-            g_camera_override_slot->unk_000 = -1.0f;
-            g_camera_override_slot->unk_004 = -1.0f;
-            g_camera_override_slot->unk_008 = -1.0f;
-            g_camera_override_slot->f0_c = -1.0f;
-            g_camera_override_slot->unk_010 = -1.0f;
-            g_camera_override_slot->unk_014 = -1.0f;
-            g_camera_override_slot->unk_018 = 0;
-            g_camera_override_slot->unk_019 = 0;
-            g_camera_override_slot->h1_a = 0;
-            g_camera_override_slot->b1_e = 0;
-            g_camera_override_slot->b1_f = 0;
-            g_camera_override_slot->unk_030 = 0;
-            g_camera_override_slot->unk_034 = 6;
-            g_camera_override_slot->unk_032 = 100;
+            g_camera_override_slot->dist = -1.0f;
+            g_camera_override_slot->height = -1.0f;
+            g_camera_override_slot->z_ofs = -1.0f;
+            g_camera_override_slot->elv = -1.0f;
+            g_camera_override_slot->fov = -1.0f;
+            g_camera_override_slot->slide_fac = -1.0f;
+            g_camera_override_slot->strafe = 0;
+            g_camera_override_slot->slide = 0;
+            g_camera_override_slot->disable_user_cam = 0;
+            g_camera_override_slot->look_dir_lock = 0;
+            g_camera_override_slot->look_dir_release = 0;
+            g_camera_override_slot->lock_timer = 0;
+            g_camera_override_slot->turn_speed = 6;
+            g_camera_override_slot->lock_timer_default = 100;
         } else {
             g_shared_record_pending = 0;
         }

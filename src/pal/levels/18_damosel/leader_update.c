@@ -15,7 +15,7 @@ extern int part_spawn_damage_debris_pal(void *, void *, void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, float, float, int, int, int, int, int, int, int, void *);
 extern Moby *g_moby_pool_start_l18;
 extern void extermibot_destroy_piece_and_parts_pal(u8 *);
-extern void extermibot_shrink_piece_and_parts(u8 *, int);
+extern void extermibot_shrink_piece_and_parts(u8 *, Moby *);
 extern void extermibot_advance_piece_to_state(u8 *);
 extern void leader_start_moving(u8 *);
 extern void leader_steer_pal(u8 *, int, int);
@@ -131,7 +131,7 @@ void leader_update_pal(Moby *moby) {
             moby->anim_speed = 1.0f;
             for (i = 0; i < 6; i++) {
                 if (vars->ids[i] != -1)
-                    extermibot_shrink_piece_and_parts(&g_moby_pool_start_l18[vars->ids[i]], (int)moby);
+                    extermibot_shrink_piece_and_parts(&g_moby_pool_start_l18[vars->ids[i]], moby);
             }
         } else if (moby->command == 0) {
             leader_steer_pal(moby, 1, 1);

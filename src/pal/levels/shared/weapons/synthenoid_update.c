@@ -1,5 +1,7 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/synthenoid.h"
+#include "structs/voice.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/math.h"
@@ -13,73 +15,10 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/weapons.h"
-typedef struct Object Object;
-typedef struct State State;
-typedef struct SynthenoidAnim {
-    char pad_0[36];
-    float scale;
-} SynthenoidAnim;
-struct State {
-    Vec4 vector0;
-    Vec4 velocity;
-    int timer;
-    char pad_24[1];
-    u8 count;
-    u8 flag;
-    s8 slot;
-    char pad_28[4];
-    int value2c;
-    int value30;
-    char pad_34[4];
-    int index;
-    char pad_3c[4];
-    int limit;
-    char pad_44[2];
-    s16 disabled;
-    float random0;
-    float random1;
-    int value50;
-    float random2;
-    char pad_58[8];
-    Vec4 last_position;
-};
-struct Object {
-    char pad_0[16];
-    Vec4 position;
-    u8 mode;
-    char pad_21[2];
-    u8 alpha;
-    SynthenoidAnim *animation;
-    char pad_28[4];
-    float scale;
-    u8 color;
-    char pad_31[1];
-    u16 color2;
-    u16 flags;
-    char pad_36[13];
-    u8 anim_id;
-    char pad_44[4];
-    float anim_speed;
-    char pad_4c[20];
-    u8 status;
-    char pad_61[7];
-    State *state;
-    char pad_6c[62];
-    s16 class_id;
-    char pad_ac[20];
-    Vec4 axis_x;
-    Vec4 axis_y;
-    Vec4 axis_z;
-    float angle_x;
-    float angle_y;
-    float angle_z;
-};
-typedef struct { char pad[0x74]; u8 active; char gap[0x13]; Object *owner; } SynthenoidSlot;
 extern int g_current_game_mode_l00 __attribute__((sda));
 extern int g_synthenoid_fade_frames __attribute__((sda));
 extern int g_synthenoid_state_value __attribute__((sda));
 extern unsigned char g_kilonoid_weapon_index[];
-extern char g_sound_state[];
 extern int g_current_map_index __attribute__((sda));
 extern int g_spherical_world_l00[] MACRO_ADDR;
 extern int g_turret_target_moby_l00 __attribute__((sda));
@@ -98,157 +37,157 @@ extern void *part_spawn_ground_effect(void *, int, int,int, int, void *, int,flo
 
 /* Update the three object states, emit fading particles, and orient the object
  * from the camera basis and its three stored angles. */
-void synthenoid_update_pal(Object *object)
+void synthenoid_update_pal(Moby *object)
 {
     Vec4 vector, matrix;
-    State *state;
-    SynthenoidSlot *entry;
+    SynthenoidVars *vars;
+    VoicePoolRow *entry;
     Moby *camera;
     float angle;
 
     if (!object)
         return;
-    state = object->state;
-    if (!state)
+    vars = object->pvars;
+    if (!vars)
         return;
     if (g_current_game_mode_l00) {
-        state->disabled = 1;
+        vars->is_hidden = 1;
         object->flags |= 0x41;
         return;
     }
-    if (state->disabled == 1)
+    if (vars->is_hidden == 1)
         object->flags &= 0xFFBE;
     if (g_weapon_table_l00[g_kilonoid_weapon_index[0]].level &&
-        object->mode != 2 && kilonoid_spawn(g_hero.moby, &object->position)) {
-        qzero(&state->velocity);
-        state->timer = g_synthenoid_fade_frames;
-        if (state->slot != -1) {
-            entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
-            if (entry->owner == object && entry->active)
-                snd_stop_voice(state->slot);
+        object->state != 2 && kilonoid_spawn(g_hero.moby, object->position)) {
+        qzero(vars->velocity);
+        vars->fade_frames = g_synthenoid_fade_frames;
+        if (vars->sound_slot != -1) {
+            entry = VOICE_ROW(vars->sound_slot);
+            if (entry->voice.moby == object && entry->voice.state)
+                snd_stop_voice(vars->sound_slot);
         }
-        state->slot = -1;
+        vars->sound_slot = -1;
         PlayMobySound(2, 0, object);
-        object->mode = 2;
+        object->state = 2;
         return;
     }
-    object->scale += (object->animation->scale - object->scale) * 0.1f;
-    switch (object->mode) {
+    object->scale += (object->pclass->scale - object->scale) * 0.1f;
+    switch (object->state) {
     case 0: {
-        SynthenoidSlot *entry;
+        VoicePoolRow *entry;
 
-        qzero(&state->vector0);
+        qzero(vars->goal);
         /* Velocity is disjoint from the scalar state fields written next. */
-        qzero_nc(&state->velocity);
-        state->flag = 0;
-        state->timer = 0;
-        if (object->anim_id)
+        qzero_nc(vars->velocity);
+        vars->stuck_frames = 0;
+        vars->fade_frames = 0;
+        if (object->next_seq)
             anim_start_blended_pal(object, 0, 0, 8);
-        object->color = 255;
-        object->color2 = 255;
-        state->count = 0;
-        state->value30 = 0;
-        state->value2c = PAL_FRAMES(g_synthenoid_state_value);
-        qcopy(&state->last_position, g_hero.motion.pos);
-        entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
-        if (entry->owner != object || !entry->active) {
-            state->slot = -1;
-            if (((SynthenoidSlot *)(g_sound_state - 0x70))->owner != object ||
-                !((SynthenoidSlot *)(g_sound_state - 0x70))->active)
-                state->slot = PlayMobySound(1, 4, object);
+        object->update_dist = 255;
+        object->draw_dist = 255;
+        vars->shots = 0;
+        vars->turn_velocity[0] = 0;
+        vars->unk_2C = PAL_FRAMES(g_synthenoid_state_value);
+        qcopy(vars->hero_position, g_hero.motion.pos);
+        entry = VOICE_ROW(vars->sound_slot);
+        if (entry->voice.moby != object || !entry->voice.state) {
+            vars->sound_slot = -1;
+            if (((VoicePoolRow *)((char *)&g_sound_state - sizeof(SoundVoice)))->voice.moby != object ||
+                !((VoicePoolRow *)((char *)&g_sound_state - sizeof(SoundVoice)))->voice.state)
+                vars->sound_slot = PlayMobySound(1, 4, object);
         }
-        qzero(&state->velocity);
-        state->random0 = math_random_angle();
-        state->random1 = math_random_angle();
-        state->random2 = math_random_angle();
-        state->value50 = 0;
-        object->mode = 1;
+        qzero(vars->velocity);
+        vars->wobble_angle_a = math_random_angle();
+        vars->wobble_angle_b = math_random_angle();
+        vars->bob_angle = math_random_angle();
+        vars->bob_height = 0;
+        object->state = 1;
         break;
     }
     case 1: {
-        SynthenoidSlot *entry;
+        VoicePoolRow *entry;
 
-        if ((object->status & 2) && object->anim_id != 1)
+        if ((object->anim_flags & 2) && object->next_seq != 1)
             anim_start_blended_pal(object, 1, 0, 10);
-        entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
-        if (entry->owner != object || !entry->active) {
-            state->slot = -1;
-            if (((SynthenoidSlot *)(g_sound_state - 0x70))->owner != object ||
-                !((SynthenoidSlot *)(g_sound_state - 0x70))->active)
-                state->slot = PlayMobySound(1, 4, object);
+        entry = VOICE_ROW(vars->sound_slot);
+        if (entry->voice.moby != object || !entry->voice.state) {
+            vars->sound_slot = -1;
+            if (((VoicePoolRow *)((char *)&g_sound_state - sizeof(SoundVoice)))->voice.moby != object ||
+                !((VoicePoolRow *)((char *)&g_sound_state - sizeof(SoundVoice)))->voice.state)
+                vars->sound_slot = PlayMobySound(1, 4, object);
         }
         if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP &&
-            vec_dist_squared(&state->last_position, g_hero.motion.pos) > 400.0f) {
+            vec_dist_squared(vars->hero_position, g_hero.motion.pos) > 400.0f) {
             if (g_current_map_index == LEVEL_SIBERIUS && g_hero.ground_moby &&
-                (((Object *)g_hero.ground_moby))->class_id == 0x11D9) {
-                FastVecSub(&vector, g_hero.motion.pos, &state->last_position);
-                FastVecAdd(&object->position, &object->position, &vector);
+                g_hero.ground_moby->oclass == 0x11D9) {
+                FastVecSub(&vector, g_hero.motion.pos, vars->hero_position);
+                FastVecAdd(object->position, object->position, &vector);
             } else {
-                if (state->slot != -1) {
-                    SynthenoidSlot *entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
-                    if (entry->owner == object && entry->active)
-                        snd_stop_voice(state->slot);
+                if (vars->sound_slot != -1) {
+                    VoicePoolRow *entry = VOICE_ROW(vars->sound_slot);
+                    if (entry->voice.moby == object && entry->voice.state)
+                        snd_stop_voice(vars->sound_slot);
                 }
-                state->slot = -1;
+                vars->sound_slot = -1;
                 object->alpha = 128;
                 /* These scalar writes do not access the velocity vector. */
-                qzero_nc(&state->velocity);
+                qzero_nc(vars->velocity);
                 object->flags &= 0xFDFF;
-                if (state->index != -1)
-                    g_synthenoid_slots[state->index] = 0;
+                if (vars->slot != -1)
+                    g_synthenoid_slots[vars->slot] = 0;
                 DeleteMoby(object);
                 return;
             }
         }
-        qcopy(&state->last_position, g_hero.motion.pos);
-        if (state->timer >= 18 && (object->status & 2)) {
-            if (object->anim_id != 1)
+        qcopy(vars->hero_position, g_hero.motion.pos);
+        if (vars->fade_frames >= 18 && (object->anim_flags & 2)) {
+            if (object->next_seq != 1)
                 anim_start_blended_pal(object, 1, 0, PAL_FRAMES(math_random_int_range(7, 12)));
             object->anim_speed = math_random_float_range(0.95f, 1.05f);
         }
-        if (state->count < state->limit && g_hero.state.control_mode != 22 &&
+        if (vars->shots < vars->max_shots && g_hero.state.control_mode != 22 &&
             g_hero.state.control_mode != HERO_MODE_DYING && !g_hero.vehicle_mode) {
-            synthenoid_compute_orbit_point(object, state);
-            synthenoid_update_movement_pal_2_l00(object, state);
+            synthenoid_compute_orbit_point(object, vars);
+            synthenoid_update_movement_pal_2_l00(object, vars);
         } else {
-            qzero(&state->velocity);
-            state->timer = g_synthenoid_fade_frames;
-            if (state->slot != -1) {
-                SynthenoidSlot *entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
-                if (entry->owner == object && entry->active)
-                    snd_stop_voice(state->slot);
+            qzero(vars->velocity);
+            vars->fade_frames = g_synthenoid_fade_frames;
+            if (vars->sound_slot != -1) {
+                VoicePoolRow *entry = VOICE_ROW(vars->sound_slot);
+                if (entry->voice.moby == object && entry->voice.state)
+                    snd_stop_voice(vars->sound_slot);
             }
-            state->slot = -1;
+            vars->sound_slot = -1;
             PlayMobySound(2, 0, object);
-            object->mode = 2;
+            object->state = 2;
         }
-        synthenoid_fire_homing_shot_pal(object, state);
+        synthenoid_fire_homing_shot_pal(object, vars);
         break;
     }
     case 2:
-        if (state->slot != -1) {
-            SynthenoidSlot *entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
-            if (entry->owner == object && entry->active)
-                snd_stop_voice(state->slot);
+        if (vars->sound_slot != -1) {
+            VoicePoolRow *entry = VOICE_ROW(vars->sound_slot);
+            if (entry->voice.moby == object && entry->voice.state)
+                snd_stop_voice(vars->sound_slot);
         }
-        state->slot = -1;
-        if (fast_dec_word_timer(&state->timer)) {
-            if (state->slot != -1) {
-                SynthenoidSlot *entry = (SynthenoidSlot *)(g_sound_state + state->slot * 112);
-                if (entry->owner == object && entry->active)
-                    snd_stop_voice(state->slot);
+        vars->sound_slot = -1;
+        if (fast_dec_word_timer(&vars->fade_frames)) {
+            if (vars->sound_slot != -1) {
+                VoicePoolRow *entry = VOICE_ROW(vars->sound_slot);
+                if (entry->voice.moby == object && entry->voice.state)
+                    snd_stop_voice(vars->sound_slot);
             }
-            state->slot = -1;
+            vars->sound_slot = -1;
             object->alpha = 128;
-            qzero(&state->velocity);
+            qzero(vars->velocity);
             object->flags &= 0xFDFF;
-            if (state->index != -1)
-                g_synthenoid_slots[state->index] = 0;
+            if (vars->slot != -1)
+                g_synthenoid_slots[vars->slot] = 0;
             DeleteMoby(object);
             return;
         }
         matrix.q = 0;
-        qcopy(&vector, &object->position);
+        qcopy(&vector, object->position);
         vec_add_random_offset(&vector, g_synthenoid_random_offset);
         {
             int red = (rand() + 0x30) & 0x3F;
@@ -263,7 +202,7 @@ void synthenoid_update_pal(Object *object)
             red |= blue << 16;
             color = red | (g_synthenoid_color_alpha << 24);
             direction = rand() % 2;
-            if (state->timer & 1)
+            if (vars->fade_frames & 1)
                 direction = -direction;
             id = math_random_int_range(g_synthenoid_id_min, g_synthenoid_id_max);
             scale = math_random_float_range(g_synthenoid_scale_min, g_synthenoid_scale_max);
@@ -272,49 +211,49 @@ void synthenoid_update_pal(Object *object)
         }
         object->flags |= 0x200;
         object->alpha -= 128 / g_synthenoid_fade_frames;
-        object->angle_z = FastAddRotations(object->angle_z, PAL_SPEED(PER_SEC(DEG(1440))));
+        object->rot[2] = FastAddRotations(object->rot[2], PAL_SPEED(PER_SEC(DEG(1440))));
         break;
     }
-    if (object->mode) {
+    if (object->state) {
         if (!g_turret_target_moby_l00) {
             if (g_hero.state.current == HERO_STATE_GRIND) {
-                FastVecAdd(&object->position, &object->position, g_hero.motion.resolved_velocity);
+                FastVecAdd(object->position, object->position, g_hero.motion.resolved_velocity);
             } else {
-                FastVecAdd(&vector, &object->position, g_hero.motion.platform_carry);
-                math_blend_vector_sine_ease(&object->position, &object->position, &vector, 0.4f);
-                lerp_vector(&object->position, &object->position, &vector, 0.625f);
+                FastVecAdd(&vector, object->position, g_hero.motion.platform_carry);
+                math_blend_vector_sine_ease(object->position, object->position, &vector, 0.4f);
+                lerp_vector(object->position, object->position, &vector, 0.625f);
             }
         }
-        vec_transform_or_copy(&object->position, &object->position);
+        vec_transform_or_copy(object->position, object->position);
         if (!g_spherical_world_l00[0])
             part_queue_ground_shadow(object, 0.3f);
-        synthenoid_emit_exhaust_pal(object, state);
+        synthenoid_emit_exhaust_pal(object, vars);
     }
     camera = g_hero.moby;
-    qcopy(&object->axis_x, camera->rot_rows[0]);
-    qcopy(&object->axis_y, camera->rot_rows[1]);
-    qcopy(&object->axis_z, camera->rot_rows[2]);
+    qcopy(object->rot_rows[0], camera->rot_rows[0]);
+    qcopy(object->rot_rows[1], camera->rot_rows[1]);
+    qcopy(object->rot_rows[2], camera->rot_rows[2]);
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
-        qcopy(&object->axis_x, camera->rot_rows[1]);
-        FastVecScale(&object->axis_y, camera->rot_rows[0], -1.0f);
+        qcopy(object->rot_rows[0], camera->rot_rows[1]);
+        FastVecScale(object->rot_rows[1], camera->rot_rows[0], -1.0f);
     }
-    angle = object->angle_z;
+    angle = object->rot[2];
     if (math_fabs(angle) > 0.00001f) {
-        math_build_axis_angle_quat(&vector, &object->axis_z, angle);
-        vec_rotate_by_quaternion(&object->axis_x, &object->axis_x, &vector);
-        vec_rotate_by_quaternion(&object->axis_y, &object->axis_y, &vector);
+        math_build_axis_angle_quat(&vector, object->rot_rows[2], angle);
+        vec_rotate_by_quaternion(object->rot_rows[0], object->rot_rows[0], &vector);
+        vec_rotate_by_quaternion(object->rot_rows[1], object->rot_rows[1], &vector);
     }
-    angle = object->angle_y;
+    angle = object->rot[1];
     if (math_fabs(angle) > 0.00001f) {
-        math_build_axis_angle_quat(&vector, &object->axis_y, angle);
-        vec_rotate_by_quaternion(&object->axis_x, &object->axis_x, &vector);
-        vec_rotate_by_quaternion(&object->axis_z, &object->axis_z, &vector);
+        math_build_axis_angle_quat(&vector, object->rot_rows[1], angle);
+        vec_rotate_by_quaternion(object->rot_rows[0], object->rot_rows[0], &vector);
+        vec_rotate_by_quaternion(object->rot_rows[2], object->rot_rows[2], &vector);
     }
-    angle = object->angle_x;
+    angle = object->rot[0];
     if (math_fabs(angle) > 0.00001f) {
-        math_build_axis_angle_quat(&vector, &object->axis_x, angle);
-        vec_rotate_by_quaternion(&object->axis_y, &object->axis_y, &vector);
-        vec_rotate_by_quaternion(&object->axis_z, &object->axis_z, &vector);
+        math_build_axis_angle_quat(&vector, object->rot_rows[0], angle);
+        vec_rotate_by_quaternion(object->rot_rows[1], object->rot_rows[1], &vector);
+        vec_rotate_by_quaternion(object->rot_rows[2], object->rot_rows[2], &vector);
     }
-    object->axis_x.f[3] = object->axis_y.f[3] = object->axis_z.f[3] = 0.0f;
+    object->rot_rows[0][3] = object->rot_rows[1][3] = object->rot_rows[2][3] = 0.0f;
 }

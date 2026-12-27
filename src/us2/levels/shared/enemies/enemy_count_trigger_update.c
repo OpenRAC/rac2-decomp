@@ -24,9 +24,9 @@ void enemy_count_trigger_update_us2(Moby *object) {
         if (g_current_map_index[0] == LEVEL_MAKTAR_NEBULA) {
             char *entry;
             int kind;
-            for (entry = g_moby_list_head_l02[0]; entry; entry = *(char **)(entry + 0x28)) {
-                kind = *(short *)(entry + 0xAA);
-                if ((kind == MOBY_CLASS_SLOT_MACHINE || kind == 0xD0D || kind == 0xAA4 || kind == 0xE93 || kind == 0x1259) && *(float *)(entry + 0x18) < 400.0f)
+            for (entry = g_moby_list_head_l02[0]; entry; entry = ((Moby *)entry)->next) {
+                kind = ((Moby *)entry)->oclass;
+                if ((kind == MOBY_CLASS_SLOT_MACHINE || kind == 0xD0D || kind == 0xAA4 || kind == 0xE93 || kind == 0x1259) && ((Moby *)entry)->position[2] < 400.0f)
                     ++g_hovering_object_count;
             }
         } else if (g_current_map_index[0] == LEVEL_ENDAKO) {
@@ -37,10 +37,10 @@ void enemy_count_trigger_update_us2(Moby *object) {
             if (entry) {
                 remaining = g_hovering_object_count;
                 do {
-                    kind = *(unsigned short *)(entry + 0xAA);
+                    kind = (u16)((Moby *)entry)->oclass;
                     if ((unsigned)(kind - 0xF37) < 2 || (short)kind == 0xF3E)
                         ++remaining;
-                    entry = *(char **)(entry + 0x28);
+                    entry = ((Moby *)entry)->next;
                 } while (entry);
                 g_hovering_object_count = remaining;
             }

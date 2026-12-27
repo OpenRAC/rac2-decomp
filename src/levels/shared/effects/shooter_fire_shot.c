@@ -39,7 +39,7 @@ u8 *shooter_fire_shot(Moby *moby, int side) {
     HitInfo hit __attribute__((aligned(16)));
 
     switch (moby->oclass) {
-    case MOBY_CLASS_RECEIVER_BOT_2: STUB_printf(g_shooter_class_data, 0xEC0 /* moby class 3776 */); break;
+    case MOBY_CLASS_RECEIVER_BOT_2: STUB_printf(g_shooter_class_data, MOBY_CLASS_RECEIVER_BOT_2); break;
     case MOBY_CLASS_RECEIVER_BOT: range = g_shot_range_receiver; speed = g_shot_speed_receiver; break;
     case 0xED4 /* moby class 3796 */:
     default: range = g_shot_range_default; speed = g_shot_speed_default; break;

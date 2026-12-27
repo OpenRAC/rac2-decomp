@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/impact.h"
 #include "structs/moby_blocks.h"
 #include "structs/path.h"
@@ -40,7 +41,7 @@ extern u8 *g_moby_pool_start_l01 __attribute__((sda));
 /* cutscene_trigger_update: scalar `sda` declarations under -G0 give retail's absolute accesses and
    its $gp loads in delay slots. */
 extern u8 g_swamp_cutscene_flag __attribute__((sda));
-extern u8 g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern RequestQueue g_request_queue_l01;
 extern Cuboid *g_cuboids_l01 __attribute__((sda));
 extern int g_current_game_mode_l01 __attribute__((sda));
@@ -233,7 +234,7 @@ void swamp_monster_apply_damage(Moby *moby)
         if (hit_source != 0 && 0.0f < damage) {
             if (moby->group != 0xFF && state->first_arm != -1) {
                 class_id = hit_source->source->oclass;
-                hit_duration = (class_id == 0xCE4 /* moby class 3300 */ || class_id == 0xCE5 /* moby class 3301 */) ? 60 : 0;
+                hit_duration = (class_id == MOBY_CLASS_GRAVITY_BOMB_PROJECTILE || class_id == MOBY_CLASS_BLAST) ? 60 : 0;
                 for (member_list = g_moby_group_lists_l01[moby->group];
                      moby->group != 0xFF && moby->group <= g_moby_group_count_l01[0] && member_list != 0 &&
                      ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_group_lists_l01[moby->group]);

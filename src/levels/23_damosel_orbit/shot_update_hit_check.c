@@ -45,7 +45,7 @@ void shot_update_hit_check(Moby *moby, void *origin) {
     }
     hitMoby = g_last_ray_hit.moby;
     if (hitMoby != 0) {
-        if (hitMoby->oclass == 0x7E5 /* moby class 2021 */) {
+        if (hitMoby->oclass == MOBY_CLASS_STATE_MACHINE_ENEMY) {
             return;
         }
         vec_scale_to_length(dir.v, (float *)payload, 1.0f);

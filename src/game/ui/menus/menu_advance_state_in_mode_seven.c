@@ -1,13 +1,8 @@
 #include "common.h"
+#include "globals/modal_state.h"
 
-typedef struct {
-    u8 prefix[0x40];
-    s32 mode;
-    u8 between[0x14];
-    s32 state;
-} StateTransitionView;
 
-extern StateTransitionView g_modal_state_l00;
+extern ModalState g_modal_state_l00;
 
 /* Owner-reviewed Qwen backlog: observed operations, not recovered original object boundaries. */
 
@@ -18,8 +13,8 @@ extern unsigned int g_menu_saved_state;
 /* Change resident state word from1 to2 only when the mode word equals7 */
 /* Moves the menu state from 1 to 2, but only while the menu mode is 7. */
 void menu_advance_state_in_mode_seven(void) {
-    if (g_modal_state_l00.mode == 7 && g_modal_state_l00.state == 1) {
-        g_modal_state_l00.state = 2;
+    if (g_modal_state_l00.mode == 7 && g_modal_state_l00.phase == 1) {
+        g_modal_state_l00.phase = 2;
     }
 }
 

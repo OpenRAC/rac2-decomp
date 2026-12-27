@@ -41,7 +41,7 @@ void part_update_colliding_pal(Particle_BE400 *particle)
     FastVecAdd(&next, position, &state->motion);
     collisionPosition = position;
     if (state->motion.f[0] != 0.0f || state->motion.f[1] != 0.0f || state->motion.f[2] != 0.0f) {
-        if (CollLine(collisionPosition, &next, 2, (int)g_hero.moby, 0)) {
+        if (CollLine(collisionPosition, &next, 2, g_hero.moby, 0)) {
             particle->position = *(VecQuad *)((u8 *)&g_collision_hit + 0x20);
             vec_clear_128(&state->motion);
             particle->size += particle->size;

@@ -88,7 +88,7 @@ void UpdateCountdownExplosive(Moby *self) {
             }
         }
         coll_sweep_from_object(self, (float *)((self->position)), (float)self->state_time * 0.5f, 0x830000, 5.0f, 1.0f, 0, 1, 0);
-        if ((char *)g_collision_hit_l02.moby && g_collision_hit_l02.moby->oclass == 0xC82 /* moby class 3202 */) math_step_int_toward_target(&state->frames, 0, 4);
+        if ((char *)g_collision_hit_l02.moby && g_collision_hit_l02.moby->oclass == MOBY_CLASS_BEAM_EMITTER) math_step_int_toward_target(&state->frames, 0, 4);
         if (self->state_time < 11) break;
         old = state->frames; state->frames = old + 1;
         if (old + 1 >= 8) {

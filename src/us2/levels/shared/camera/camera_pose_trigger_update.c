@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/camera.h"
 #include "enums/level.h"
 #include "structs/checkpoint.h"
@@ -28,8 +29,7 @@ extern CheckpointState g_level_checkpoint_l01;
    its parameter went unused. Retail still sets up the call: the move of the
    moby into $a0 takes the issue slot beside `sd $s3` and is deleted after
    scheduling ($a0 already holds it). That puts `li $s2,1` after `sd $s4`. */
-typedef struct { Vec4 forward[4]; Vec4 inverse[4]; } MotionPath;
-extern MotionPath *g_cuboids_l01[] __attribute__((sda));
+extern Cuboid *g_cuboids_l01[] __attribute__((sda));
 extern void cutscene_scale_big_heads(void *); /* the parameter is unused */
 
 typedef struct {
@@ -92,18 +92,18 @@ void camera_pose_trigger_update_us2(CamMoby *moby)
             qcopy(&position, g_camera_l01.pos);
             qcopy(&rotation, g_camera_l01.rot);
             if (vars->source == -1) hero_reset_position_and_direction(g_hero.motion.pos, g_hero.motion.rot, 0x6F, 1);
-            else hero_reset_position_and_direction(&g_cuboids_l01[0][vars->source].forward[3],
-                                  &g_cuboids_l01[0][vars->source].inverse[3], 0x6F, 1);
+            else hero_reset_position_and_direction(g_cuboids_l01[0][vars->source].position,
+                                  g_cuboids_l01[0][vars->source].rotation, 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);
-            else SetCamera5Pose(&g_cuboids_l01[0][vars->cam_index].forward[3],
-                              &g_cuboids_l01[0][vars->cam_index].inverse[3], 0, 0, 0);
+            else SetCamera5Pose(g_cuboids_l01[0][vars->cam_index].position,
+                              g_cuboids_l01[0][vars->cam_index].rotation, 0, 0, 0);
             g_cutscene_active_flag_l01[0] = 1;
             moby->state = 2;
             moby->active = 1;
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 1;
-            { int cam_index = vars->cam_index; MotionPath *base = g_cuboids_l01[0];
-            qcopy(&vars->position, &base[cam_index].forward[3]);
-            qcopy(&vars->rotation, &base[cam_index].inverse[3]); }
+            { int cam_index = vars->cam_index; Cuboid *base = g_cuboids_l01[0];
+            qcopy(&vars->position, base[cam_index].position);
+            qcopy(&vars->rotation, base[cam_index].rotation); }
         }
         if (g_current_map_index[0] == LEVEL_GRELBIN &&
             (IsPointInCuboid(g_hero.motion.pos, vars->trigger) || moby->active == 1 || flag_is_third_pending_set(moby)) &&
@@ -111,13 +111,13 @@ void camera_pose_trigger_update_us2(CamMoby *moby)
             qcopy(&position, g_camera_l01.pos);
             qcopy(&rotation, g_camera_l01.rot);
             if (vars->source == -1) hero_reset_position_and_direction(g_hero.motion.pos, g_hero.motion.rot, 0x6F, 1);
-            else hero_reset_position_and_direction(&g_cuboids_l01[0][vars->source].forward[3],
-                                  &g_cuboids_l01[0][vars->source].inverse[3], 0x6F, 1);
+            else hero_reset_position_and_direction(g_cuboids_l01[0][vars->source].position,
+                                  g_cuboids_l01[0][vars->source].rotation, 0x6F, 1);
             if (vars->mode) SetCamera5Pose(&position, &rotation, 2, vars->parameter, 0);
-            else if (g_current_map_index[0] == LEVEL_GRELBIN) SetCamera5Pose(&g_cuboids_l01[0][vars->cam_index].forward[3],
-                                                 &g_cuboids_l01[0][vars->cam_index].inverse[3], 1, 0, 0);
-            else SetCamera5Pose(&g_cuboids_l01[0][vars->cam_index].forward[3],
-                              &g_cuboids_l01[0][vars->cam_index].inverse[3], 0, 0, 0);
+            else if (g_current_map_index[0] == LEVEL_GRELBIN) SetCamera5Pose(g_cuboids_l01[0][vars->cam_index].position,
+                                                 g_cuboids_l01[0][vars->cam_index].rotation, 1, 0, 0);
+            else SetCamera5Pose(g_cuboids_l01[0][vars->cam_index].position,
+                              g_cuboids_l01[0][vars->cam_index].rotation, 0, 0, 0);
             { unsigned int save_index = moby->save_index;
             u8 *p;
             u8 b;
@@ -135,9 +135,9 @@ void camera_pose_trigger_update_us2(CamMoby *moby)
             } }
             ref_L01_00394240_02(0x6F, 1);
             if (vars->lock) g_weapon_wheel_slot_six_l01.busy = 1;
-            { int cam_index = vars->cam_index; MotionPath *base = g_cuboids_l01[0];
-            qcopy(&vars->position, &base[cam_index].forward[3]);
-            qcopy(&vars->rotation, &base[cam_index].inverse[3]); }
+            { int cam_index = vars->cam_index; Cuboid *base = g_cuboids_l01[0];
+            qcopy(&vars->position, base[cam_index].position);
+            qcopy(&vars->rotation, base[cam_index].rotation); }
         }
         break;
     case 2:

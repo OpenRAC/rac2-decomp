@@ -16,7 +16,7 @@ void vec_add_transformed_or_copy(void *dest, void *source, void *extra)
     int *state = g_turret_target_moby;
 
     if (state != 0) {
-        moby_transform_point_by_attachment((int)g_hero.moby, state, extra, &transformed);
+        moby_transform_point_by_attachment(g_hero.moby, state, extra, &transformed);
         FastVecAdd(dest, source, &transformed);
     } else {
         vec_copy(dest, source);

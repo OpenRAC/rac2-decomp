@@ -4,7 +4,7 @@
 #include "game/moby.h"
 
 #include "structs/vector.h"
-extern u8 *SpawnFreeLevelObjectById_pal(s32 a0, s32 a1);
+extern u8 *space_spawn_enemy_pal(s32 a0, s32 a1);
 extern void follower_start_random_push_pal(u8 *a0);
 
 /* Spawns a target moby at a random joint of the object and points it along that joint. */
@@ -15,7 +15,7 @@ void feltzin_target_spawn_random_pal(u8 *moby) {
     Moby *spawned;
     s32 point_index;
 
-    spawned = SpawnFreeLevelObjectById_pal(0x10F5, 1);
+    spawned = space_spawn_enemy_pal(0x10F5, 1);
     *(VecQuad *)v = 0;
     ((f32 *)v)[2] = 1.0f;
     if (spawned == 0)

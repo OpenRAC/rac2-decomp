@@ -247,7 +247,7 @@ void UpdateTodanoSubtitleTriggers(Moby *creature) {
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_08)) {
             Moby *watched = &g_moby_pool_start_l12[vars->linked_moby];
 
-            if (watched && watched->oclass == 0xFB8 /* moby class 4024 */ && watched->state != 254 && watched->state != 253) {
+            if (watched && watched->oclass == MOBY_CLASS_THREE_CHILD_BREAK_CONTROLLER && watched->state != 254 && watched->state != 253) {
                 if (vars->timer < 0)
                     vars->timer = 0x2A30;
                 else if (!vars->timer) {

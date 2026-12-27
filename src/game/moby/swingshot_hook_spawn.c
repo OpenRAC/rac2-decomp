@@ -43,7 +43,7 @@ s32 swingshot_hook_spawn(Moby *owner, f32 follow_distance) {
         hook->draw_dist = 0xFF;
         ((s8)hook->in_view) = 1;
         set_moby_color(hook, 0x80, 0x80, 0x80);
-        moby_transform_joint_to_world(owner, 0, (int)hook->position);
+        moby_transform_joint_to_world(owner, 0, hook->position);
         (*(VecQuad *)hook->rot_rows) = (*(VecQuad *)owner->rot_rows);
         (*(VecQuad *)hook->rot_rows[1]) = (*(VecQuad *)owner->rot_rows[1]);
         (*(VecQuad *)hook->rot_rows[2]) = (*(VecQuad *)owner->rot_rows[2]);

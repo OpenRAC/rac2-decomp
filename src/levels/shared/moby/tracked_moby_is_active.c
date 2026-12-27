@@ -108,7 +108,7 @@ extern int part_alloc_effect_slot_any(char *, float, float, float, int);
 char *projectile_spawn_small(Moby *parent, int arg, char *pos, char *dir)
 {
     float velocity[4];
-    Moby *object = CreateMoby(0xb2e /* moby class 2862 */);
+    Moby *object = CreateMoby(MOBY_CLASS_COLLIDING_TRAIL_PROJECTILE);
     CollidingTrailProjectileVars *state;
     float length;
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/menu_item.h"
 #include "structs/vector.h"
 #include "structs/menu.h"
@@ -7,13 +8,12 @@
 #include "game/text.h"
 #include "game/particles.h"
 #include "globals/weapon_entry_data.h"
-#include "globals/game_flag_table.h"
 
 /* Adapted from the public RAC1 pause-menu grid renderer (GPL-3.0). */
 
 extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern unsigned char g_item_slot_to_record[];
-extern GameFlagTable g_game_flag_table;
+extern u8 g_game_flag_table[];
 extern WeaponEntryData g_weapon_table[];
 extern MenuSystem g_menu_system;
 extern int g_help_entry_state[];
@@ -86,7 +86,7 @@ void DrawItemGrid(Grid *grid)
                 POSITION(grid->sprite, grid->iconStep, grid->iconOrigin, col, row);
             } else if (g_item_owned_flags[grid->cells[index].item] || grid->cells[index].item == 7 ||
                        (grid->cells[index].item == 55 &&
-                        (g_game_flag_table.first_084 || g_game_flag_table.second_086 || g_game_flag_table.third))) {
+                        (g_game_flag_table[PROGRESS_DISTRIBUTION_FACILITY_SEARCHED] || g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN] || g_game_flag_table[PROGRESS_MOONSTONES_TRADED]))) {
                 POSITION(grid->sprite, grid->iconStep, grid->iconOrigin, col, row);
                 widget_set_visible(grid->sprite, 1);
                 *(int *)widget_get_colors(grid->sprite) = 0x60F0F0B0;
@@ -115,14 +115,14 @@ void DrawItemGrid(Grid *grid)
                 if (grid->cells[index].item && grid->cells[index].item == grid->selectedItem &&
                     widget_is_visible(grid->sprite)) {
                     int count;
-                    label_set_text((int)grid->label, GetLocalizedString(WEAPON(grid->cells[index].item)->text_id));
+                    label_set_text(grid->label, GetLocalizedString(WEAPON(grid->cells[index].item)->text_id));
                     if (icon_get_id(grid->sprite) == WEAPON(49)->icon)
-                        label_set_text((int)grid->label, GetLocalizedString(WEAPON(49)->text_id));
+                        label_set_text(grid->label, GetLocalizedString(WEAPON(49)->text_id));
                     if (icon_get_id(grid->sprite) == WEAPON(55)->icon && !g_item_owned_flags[ITEM_HYPNOMATIC]) {
-                        count = !!g_game_flag_table.first_084 + !!g_game_flag_table.second_086 + !!g_game_flag_table.third;
+                        count = !!g_game_flag_table[PROGRESS_DISTRIBUTION_FACILITY_SEARCHED] + !!g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN] + !!g_game_flag_table[PROGRESS_MOONSTONES_TRADED];
                         if (count > 0) {
                             GridLabels labels = *(GridLabels *)g_grid_labels;
-                            label_set_text((int)grid->label, GetLocalizedString(labels.value[count]));
+                            label_set_text(grid->label, GetLocalizedString(labels.value[count]));
                         }
                     }
                     widget_set_position(grid->label, grid->labelOrigin[0] + grid->origin[0],

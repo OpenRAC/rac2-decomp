@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/camera.h"
+#include "pvars/siberius_boss.h"
 #include "units.h"
 #include "game/camera.h"
 #include "game/moby.h"
@@ -24,7 +25,7 @@ extern f32 g_boss_cam_distance __attribute__((sda));
 
 extern f32 g_boss_cam_height __attribute__((sda));
 
-extern u32 g_boss_screen_color __attribute__((sda));
+extern u32 g_boss_cam_turn_speed __attribute__((sda));
 
 extern f32 g_bomb_scale __attribute__((sda));
 
@@ -78,7 +79,7 @@ void beam_update(Moby *moby)
     gfx_add_draw_callback_first(DrawSegmentedBeam, beam_moby);
     if (0.333f < vars->strength) {
         beam_get_end_points(beam_moby, start_point, end_point);
-        coll_cast_object_line((u32)beam_moby->parent, start_point, end_point, 1, vars->distance, 1.0f, 0, 1, 0);
+        coll_cast_object_line(beam_moby->parent, start_point, end_point, 1, vars->distance, 1.0f, 0, 1, 0);
     }
 }
 
@@ -137,26 +138,24 @@ void boss_enter_second_phase(Moby *moby)
 
 /* Seeds the two shared field defaults, then fills the 0x450 record once. */
 
-typedef struct { f32 x, y; u8 pad08[0x2C]; u32 color; } Effect;
-typedef struct { u8 pad[0x450]; Effect *effect; } EffectState;
 /* Sets up the screen effect of the boss. For one variant it also creates the effect record once and fills it in. */
-void boss_setup_screen_effect(Moby *moby)
+void boss_setup_camera(Moby *moby)
 {
-    EffectState *vars = moby->pvars;
+    SiberiusBossVars *vars = moby->pvars;
 
     follow_camera_set_distance(0, g_boss_cam_distance, 0.003f);
     follow_camera_set_height(g_boss_cam_height, 0.003f);
     if (moby->behavior != 0) {
-        if (vars->effect == 0)
-            vars->effect = (Effect *)cam_alloc_override_slot(5);
+        if (vars->camera == 0)
+            vars->camera = cam_alloc_override_slot(5);
         {
             f32 x = g_boss_cam_distance;
             f32 y = g_boss_cam_height;
             u32 color;
-            vars->effect->x = x;
-            color = g_boss_screen_color;
-            vars->effect->y = y;
-            vars->effect->color = color;
+            vars->camera->dist = x;
+            color = g_boss_cam_turn_speed;
+            vars->camera->height = y;
+            vars->camera->turn_speed = color;
         }
     }
 }

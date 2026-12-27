@@ -174,7 +174,7 @@ int AdvancePathWaypoint(Moby *obj, char *path)
 void moby_follow_platform(Moby *object, MoveController *state)
 {
     if ((int)state->ground_moby != 0) {
-        if (moby_transform_point_and_rotation_by_parent(object, (int)state->ground_moby, object->position, object->rot, object->position,
+        if (moby_transform_point_and_rotation_by_parent(object, state->ground_moby, object->position, object->rot, object->position,
                          object->rot) != 0) {
             state->result |= 0x40;
         }
@@ -212,7 +212,7 @@ void moby_probe_ground(Moby *object, MoveController *state)
     }
 }
 
-extern float creature_turn_toward_target(char *, char *, char *, int);
+extern float creature_turn_toward_target(char *, char *, char *, void *);
 extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
 
@@ -222,7 +222,7 @@ void creature_compute_motion(Moby *object, MoveController *data, void *target, V
     float vertical;
     float heading, distance, speed, height, drop;
     if (!(data->flags & 0x10))
-        creature_turn_toward_target(object, data, (char *)input, (int)transform);
+        creature_turn_toward_target(object, data, (char *)input, transform);
     heading = 0.0f;
     if (!(data->flags & 0x10))
         heading = moby_measure_step_angle(object, input, transform);

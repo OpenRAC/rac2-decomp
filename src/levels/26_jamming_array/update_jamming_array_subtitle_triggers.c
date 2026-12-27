@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/subtitle_state.h"
 #include "structs/usage_stat.h"
 #include "pvars/jamming_array_subtitle_triggers.h"
 #include "structs/moby.h"
@@ -13,7 +14,7 @@ extern UsageStat g_subtitle_history[];
 extern int g_level_frame_count_l26[] __attribute__((sda));
 extern unsigned int g_frame_counter[] __attribute__((sda));
 
-extern LevelStateBlock g_subtitle_state_l26;
+extern SubtitleState g_subtitle_state_l26;
 extern UsageStat g_progress_statistics[];
 
 /* Per-frame update for the moby of class 4712: it plays a hint voice line (with subtitle) when the
@@ -33,7 +34,7 @@ void UpdateJammingArraySubtitleTriggers(char *moby) {
         break;
     case 1:
         if (g_spherical_world_l26[0] != 0) {
-            if (g_subtitle_state_l26.unk_000 == 0 && g_subtitle_state_l26.unk_024 == -1) {
+            if (g_subtitle_state_l26.state == 0 && g_subtitle_state_l26.pending == -1) {
                 unsigned int flags = g_subtitle_history[28].level_mask;
                 flags &= (unsigned int)kind << g_current_map_index[0];
                 if (flags == 0) {

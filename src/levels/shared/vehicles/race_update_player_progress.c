@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/path.h"
 #include "enums/level.h"
 #include "enums/item_id.h"
@@ -35,14 +36,6 @@ typedef struct {
     int boostRequests;
 } RaceRivalState;
 
-typedef struct RaceObject {
-    u8 pad00[0x10];
-    int position[4];
-    u8 state;
-    u8 pad21[0x68-0x21];
-    RaceRivalState *vars;
-    u8 pad6C[0x100-0x6C];
-} RaceObject;
 typedef struct {
     u8 pad000[0x190-0x0];
     int finish_line;
@@ -68,14 +61,14 @@ typedef struct {
     u8 pad39C[0x3A4-0x39C];
     int wrong_way_count;
     int path_change_timer;
-    RaceObject *tracked_racer;
-    RaceObject *nearest_racer;
+    Moby *tracked_racer;
+    Moby *nearest_racer;
     int tracked_time;
     float prev_route_distance;
     u8 pad3BC[0x48C-0x3BC];
     int x48C;
     u8 pad490[0x4C4-0x490];
-    RaceObject *boost_target;
+    Moby *boost_target;
     u8 pad4C8[0x63C-0x4C8];
     float x63C;
     u8 pad640[0x654-0x640];
@@ -114,7 +107,7 @@ extern u8 g_item_enabled_flags[] MACRO_ADDR;
 extern int g_race_best_times_primary[] __attribute__((sda));
 extern RaceChallengeEntry g_race_challenge_table[];
 extern LevelPath *g_paths_l04[];
-extern RaceObject *g_moby_pool_start_l04;
+extern Moby *g_moby_pool_start_l04;
 extern void racer_find_zone_slot(void *);
 extern float UpdateNearestRoutePoint(void *,void *,int *,int *,int,int);
 extern void UpdateRacerRanks(void *,int);
@@ -123,13 +116,13 @@ extern void race_increment_course_finish_count(int), race_increment_course_win_c
 extern int race_get_course_finish_count(int);
 
 /* Updates the player race each frame: follows the route position, counts laps, handles the finish with prizes and records, and works out the rank and the nearest rival, which may get a boost. */
-int race_update_player_progress(RaceObject *object,RaceState *state)
+int race_update_player_progress(Moby *object,RaceState *state)
 {
     float delta[4] __attribute__((aligned(16)));
     int oldPath, oldPoint, win_total, level, ticks, limit, done, empty, *bestTime;
     int *slot, i, rank;
     RoutePathEntry *route;
-    RaceObject *other;
+    Moby *other;
     RaceRivalState *vars, *loopVars;
     float my_distance, nearest_distance, otherTime, length, distance, start;
     racer_find_zone_slot(object);
@@ -246,7 +239,7 @@ int race_update_player_progress(RaceObject *object,RaceState *state)
         if (*slot==empty) continue;
         other=g_moby_pool_start_l04+*slot;
         if ((unsigned)(other->state-2)>=2) continue;
-        loopVars=other->vars;
+        loopVars=other->pvars;
         otherTime=loopVars->routeDistance;
         if (otherTime>700.0f && !loopVars->checkpointArmed) otherTime-=g_race_checkpoint_duration;
         if (!loopVars->finished) {
@@ -263,7 +256,7 @@ skipRank:
         if (distance<nearest_distance) {state->nearest_racer=other;nearest_distance=distance;}
     }
     if (state->nearest_racer) {
-        vars=state->nearest_racer->vars;
+        vars=state->nearest_racer->pvars;
         vars->nearestPlayer=1;
         if (nearest_distance<10.0f) {
             rank=(int)((4-g_current_race_index)*3.75f)+2+(int)(race_get_course_finish_count(g_current_race_index)*0.3f);

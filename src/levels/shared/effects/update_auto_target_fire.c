@@ -7,6 +7,7 @@
 #include "structs/particle.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "pvars/synthenoid.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
 #include "vector_math.h"
@@ -32,23 +33,12 @@ extern CameraSystem g_camera_l00;
 extern unsigned char *g_part_tex_ground_effect_l00 NOT_SDA;
 extern Vec4 g_zero_vector_l00 __attribute__((sda));
 
-typedef struct {
-    char pad[0x24];
-    unsigned char phase;
-    unsigned char shots;
-    char pad26[2];
-    char *target;
-    char pad2C[12];
-    int slot;
-    float cooldown;
-} AutoTargetFireState;
-
 /* Fires the Synthenoid's homing shot. When its cooldown has run out and the frame matches its
    slot (one frame in four), it looks for a target and remembers it in the state (0 if none or
    rejected). It shoots only in animation 2, more than 1.1 units above the hero along its own up
    axis and outside game mode 2: two sparks, a homing shot, a sound, then a new cooldown from the
    weapon's rate plus a random delay of up to 0.17. */
-void UpdateAutoTargetFire(Moby *moby, AutoTargetFireState *state)
+void UpdateAutoTargetFire(Moby *moby, SynthenoidVars *vars)
 {
     float muzzle_position[4], to_player[4], target[4], shot_offset[4];
     Moby *found;
@@ -58,22 +48,22 @@ void UpdateAutoTargetFire(Moby *moby, AutoTargetFireState *state)
     float dot;
     char *entry;
 
-    if (!fast_dec_float_timer(&state->cooldown) || g_level_frame_count_l00 % 4 != state->slot)
+    if (!fast_dec_float_timer(&vars->cooldown) || g_level_frame_count_l00 % 4 != vars->slot)
         return;
     moby_transform_joint_to_world(moby, 1, muzzle_position);
-    state->phase ^= 1;
+    vars->shot_phase ^= 1;
     found = moby_get_or_find_target(muzzle_position, g_camera_l00.matrix[0], g_homing_yaw_degrees * DEG(1), g_homing_pitch_degrees * DEG(1), g_homing_param, g_homing_yaw_degrees * DEG(1), g_homing_pitch_degrees * DEG(1), 0);
     if (found) {
         if ((found->oclass == MOBY_CLASS_RECEIVER_BOT || found->oclass == MOBY_CLASS_RECEIVER_BOT_2 || found->oclass == 0xED4 /* moby class 3796 */) &&
             *(unsigned char *)(found->pvars + 0x3B1) == 255) {
-            state->target = 0;
+            vars->target = 0;
             return;
         }
         if (found->oclass == MOBY_CLASS_ROBOT_2) {
-            state->target = 0;
+            vars->target = 0;
             return;
         }
-        state->target = found;
+        vars->target = found;
         if (moby->next_seq != 2)
             anim_start_blended(moby, 2, 0, 5);
         FastVecSub(to_player, moby->position, g_hero.motion.pos);
@@ -104,10 +94,10 @@ void UpdateAutoTargetFire(Moby *moby, AutoTargetFireState *state)
                 entry = (char *)&g_weapon_table_l00[selected].is_weapon;
             }
             dot = math_random_float_range(0.0f, 0.17f);
-            state->cooldown = 1.0f / *(float *)(entry + 0x54) + dot;
-            state->shots++;
+            vars->cooldown = 1.0f / *(float *)(entry + 0x54) + dot;
+            vars->shots++;
         }
     } else {
-        state->target = 0;
+        vars->target = 0;
     }
 }

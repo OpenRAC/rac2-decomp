@@ -2,7 +2,6 @@
 #include "structs/hud.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
-#include "globals/screen_adjust_offsets.h"
 #include "structs/screen_tint.h"
 #include "structs/gs.h"
 

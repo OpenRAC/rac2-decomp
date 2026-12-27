@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/race_challenge_entry.h"
 #include "structs/cuboid.h"
 #include "units.h"
 #include "vector_math.h"
@@ -25,7 +26,7 @@
 
 extern u8 *hoverbike_bomb_spawn(u8 *, u8 *, u8 *, float);
 extern int g_current_race_index_l11[] NOT_SDA __attribute__((sda));
-extern CarrierEntryEntry g_race_challenge_table_l11[];
+extern RaceChallengeEntry g_race_challenge_table_l11[];
 extern Moby *g_moby_pool_start_l11[] NOT_SDA __attribute__((sda));
 extern Cuboid *g_cuboids_l11[] NOT_SDA __attribute__((sda));
 /* The random bounds at 001B2388: lower, upper. Retail reads the lower through $gp and the

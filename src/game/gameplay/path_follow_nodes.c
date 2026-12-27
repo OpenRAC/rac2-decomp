@@ -13,8 +13,6 @@
 #include "structs/disc_table.h"
 #include "globals/scene_playback_state.h"
 
-typedef struct { float x; float y; int pad[2]; } PathFollowNodesRecord;
-
 extern void *func_L00_0032C638_1(void *, void *);
 
 extern int path_set_follower_nodes(void *, void *, int, int);
@@ -66,25 +64,25 @@ extern void snd_PlayVAGStreamByLocEx_CB(int, int, int, int, int, int, int, int, 
    once the moby is within the arrival radius of the target node. */
 int path_follow_nodes(Moby *moby, LevelPath *path)
 {
-    char *follower;
+    MoveController *follower;
     float heading;
 
-    follower = (char *)func_L00_0032C638_1(moby, path);
+    follower = func_L00_0032C638_1(moby, path);
     if (follower == 0)
         return 0;
-    if ((int)path != *(int *)(follower + 0xC4))
+    if (path != follower->path)
         path_set_follower_nodes(moby, path, -1, 0);
-    heading = fast_arc_tan(path->points[*(short *)(follower + 0xC8)].x - moby->position[0],
-                path->points[*(short *)(follower + 0xC8)].y - moby->position[1]);
-    moby_step_controller(moby, (PathFollowNodesRecord *)&path->points[*(short *)(follower + 0xCA)], heading);
-    if (vec_distance_xy(moby->position, (PathFollowNodesRecord *)&path->points[*(short *)(follower + 0xC8)])
-        <= *(float *)(follower + 0x34)) {
-        if (*(short *)(follower + 0xCA) == *(short *)(follower + 0xC8))
+    heading = fast_arc_tan(path->points[follower->path_point].x - moby->position[0],
+                path->points[follower->path_point].y - moby->position[1]);
+    moby_step_controller(moby, &path->points[follower->path_goal], heading);
+    if (vec_distance_xy(moby->position, &path->points[follower->path_point])
+        <= follower->arrive_distance) {
+        if (follower->path_goal == follower->path_point)
             return 1;
-        if (*(short *)(follower + 0xCA) < *(short *)(follower + 0xC8))
-            *(short *)(follower + 0xC8) = (unsigned short)*(short *)(follower + 0xC8) - 1;
+        if (follower->path_goal < follower->path_point)
+            follower->path_point = (unsigned short)follower->path_point - 1;
         else
-            *(short *)(follower + 0xC8) = (unsigned short)*(short *)(follower + 0xC8) + 1;
+            follower->path_point = (unsigned short)follower->path_point + 1;
     }
     return 0;
 }
@@ -394,7 +392,7 @@ int load_start_disc_read(int dest, int sector, int sectorCount)
 extern int load_start_disc_read(int, int, int);
 
 /* Starts a disc read and, if it started, remembers the two extra values for the completion callback. */
-int load_start_disc_read_with_callback(int dest, int sector, int sectorCount, int callback, int callback_arg)
+int load_start_disc_read_with_callback(int dest, int sector, int sectorCount, int callback, void *callback_arg)
 {
     int bytes = load_start_disc_read(dest, sector, sectorCount);
     if (bytes != 0) {

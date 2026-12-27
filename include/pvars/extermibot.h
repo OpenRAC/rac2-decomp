@@ -2,6 +2,7 @@
 #define PVARS_EXTERMIBOT_H
 
 #include "structs/moby_blocks.h"
+#include "structs/wobble_curve.h"
 
 struct Moby;
 
@@ -16,16 +17,7 @@ typedef struct ExtermibotVars {
     /* 0x100 */ MoveController move;
     /* 0x1F0 */ AimTarget aim;
     /* 0x210 */ u8 route_nodes[0x400];
-    /* 0x610 */ f32 cable_start[4];
-    /* 0x620 */ f32 cable_end[4];
-    /* 0x630 */ u8 pad_630[0x40];
-    /* 0x670 */ f32 swing_speeds_a[4];
-    /* 0x680 */ f32 swing_speeds_b[4];
-    /* 0x690 */ f32 swing_sizes_a[4];
-    /* 0x6A0 */ f32 swing_sizes_b[4];
-    /* 0x6B0 */ f32 cable_target[4];
-    /* 0x6C0 */ f32 cable_origin[4];
-    /* 0x6D0 */ u8 pad_6D0[0x80];
+    /* 0x610 */ WobbleCurve beams[2]; /* from the two tips of the arm to the same point */
     /* 0x750 */ f32 target_750[4];
     /* 0x760 */ f32 cable_goal[4];
     /* 0x770 */ f32 attached_position[4];

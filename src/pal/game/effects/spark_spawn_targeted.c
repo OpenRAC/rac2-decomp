@@ -92,7 +92,7 @@ void spark_spawn_targeted_pal(Moby *self, char *target, int count)
 }
 
 extern void part_spawn_hit_sparks_pal(void *pos, int count, int mode);
-extern int StartAttachedEffect_pal(char *target, int kind, int value);
+extern int StartAttachedEffect_pal(char *target, int kind, Moby *value);
 static inline WeaponRow *Class31DEE8At(int index)
 {
     return (WeaponRow *)&g_weapon_table[index].is_weapon;
@@ -173,7 +173,7 @@ void spark_update_targeted_pal(Moby *owner)
             QueueMobyImpact(slot->target, &packet);
             slot->hit = 1;
             part_spawn_hit_sparks_pal(slot->pos, 10, 1);
-            StartAttachedEffect_pal(slot->target, 28, (int)owner->parent);
+            StartAttachedEffect_pal(slot->target, 28, owner->parent);
         }
         if (fast_dec_word_timer(&slot->life)) {
             slot->owner = 0;

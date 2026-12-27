@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/cuboid.h"
 #include "structs/level_chunks.h"
 #include "moby_classes.h"
@@ -138,7 +139,7 @@ void UpdateArenaController_pal(char *actor) {
     char message[112];
     blast_call_helper_no_args(actor);
     g_arena_active_l02 = 1;
-    g_game_flag_table[2] = g_game_flag_table[arena_get_challenge_save_index(0)] != 0;
+    g_game_flag_table[PROGRESS_ENERGY_BRIDGES_SEEN] = g_game_flag_table[arena_get_challenge_save_index(0)] != 0;
     switch (OBJ->state) {
     case 0:
         arena_reset_controller(actor);
@@ -200,8 +201,8 @@ void UpdateArenaController_pal(char *actor) {
             gfx_add_draw_callback_first(gfx_draw_screen_wipe,actor);
             g_black_fade_l02=0;
             if (arena->fade>0) break;
-            if (!g_game_flag_table[5]) {
-                g_game_flag_table[5]=1; OBJ->command=1;
+            if (!g_game_flag_table[PROGRESS_MAKTAR_ARENA_ENTERED]) {
+                g_game_flag_table[PROGRESS_MAKTAR_ARENA_ENTERED]=1; OBJ->command=1;
                 moby_set_flag_bit(&g_moby_pool_start_l02[0][arena->gate1],1);
                 OBJ->state_time=0;
                 break;
@@ -218,7 +219,7 @@ void UpdateArenaController_pal(char *actor) {
                 else if (OBJ->state_time>=51) cam_set_mode_state(2);
             } else {
                 arena->cls=0; arena->wave=0;
-                g_game_flag_table[0x3c]=arena->result;
+                g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE]=arena->result;
                 moby_set_state(actor,8,-1);
                 cam_set_mode_state(2); hero_start_loader_state(0);
             }
@@ -276,7 +277,7 @@ void UpdateArenaController_pal(char *actor) {
     case 7: {
         int choice;
         if (flag_set_first_pending(actor)) {
-            choice=g_game_flag_table[0x3c];
+            choice=g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE];
             if (choice && (!g_game_flag_table[arena_get_challenge_save_index(*(int *)((g_arena_challenge_table_2[choice]) + 8))] ||
                            (choice>=12 && !flag_is_byte_set()) ||
                            (choice==7 && !g_arena_choice_enabled[(WeaponRow *)&g_weapon_table_l02[0].is_weapon].level) ||

@@ -3,7 +3,7 @@
 #include "pal_frames.h"
 #include "moby_classes.h"
 #include "enums/level.h"
-#include "pvars/kilonoid.h"
+#include "pvars/synthenoid.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -50,7 +50,7 @@ void kilonoid_update_pal(Moby *object)
 {
     float scratch[4];
     VecQuad zero;
-    KilonoidVars *vars;
+    SynthenoidVars *vars;
     Moby *hero_moby;
     int displaced, r, g, b, color, spin_direction, n;
     float f;
@@ -60,28 +60,28 @@ void kilonoid_update_pal(Moby *object)
     if (!vars)
         return;
     if (g_current_game_mode_l00) {
-        vars->is_fading = 1;
+        vars->is_hidden = 1;
         ((Moby *)object)->flags |= 0x41;
         return;
     }
-    if (vars->is_fading == 1) ((Moby *)object)->flags &= 0xffbe;
+    if (vars->is_hidden == 1) ((Moby *)object)->flags &= 0xffbe;
     object->scale += (object->pclass->scale-object->scale)*0.1f;
     switch (object->state) {
     case 0:
-        qzero_nc(vars);
-        qzero_nc(&vars->unk_10);
-        vars->unk_26 = 0;
+        qzero_nc(vars->goal);
+        qzero_nc(vars->velocity);
+        vars->stuck_frames = 0;
         vars->fade_frames = 0;
-        vars->is_fading = 0;
+        vars->is_hidden = 0;
         if (object->next_seq) anim_start_blended_pal(object, 0, 0, 8);
         object->update_dist = 255;
         ((short *)object)[0x32/2] = 255;
-        vars->hits = 0;
-        vars->unk_30 = 0;
-        vars->kilonoid_state = PAL_FRAMES(g_kilonoid_state_value);
+        vars->shots = 0;
+        vars->turn_velocity[0] = 0;
+        vars->unk_2C = PAL_FRAMES(g_kilonoid_state_value);
         vec_copy(vars->hero_position, g_hero.motion.pos);
         {
-            unsigned char *current = g_sound_state + (signed char)vars->sound_slot * 0x70;
+            unsigned char *current = g_sound_state + vars->sound_slot * 0x70;
             if (*(unsigned char **)(current+0x88) != object || !current[0x74]) {
                 unsigned char *fallback = g_sound_state - 0x70;
                 vars->sound_slot = -1;
@@ -89,17 +89,17 @@ void kilonoid_update_pal(Moby *object)
                     vars->sound_slot = PlayMobySound(1, 4, object);
             }
         }
-        qzero_nc(&vars->unk_10);
-        vars->height = math_random_angle();
-        vars->speed = math_random_angle();
-        vars->radius = math_random_angle();
-        vars->unk_50 = 0;
+        qzero_nc(vars->velocity);
+        vars->wobble_angle_a = math_random_angle();
+        vars->wobble_angle_b = math_random_angle();
+        vars->bob_angle = math_random_angle();
+        vars->bob_height = 0;
         object->state = 1;
         break;
     case 1:
         if ((object->anim_flags&MOBY_ANIM_ENDED) && object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 10);
         {
-            unsigned char *current = g_sound_state + (signed char)vars->sound_slot * 0x70;
+            unsigned char *current = g_sound_state + vars->sound_slot * 0x70;
             if (*(unsigned char **)(current+0x88) != object || !current[0x74]) {
                 unsigned char *fallback = g_sound_state - 0x70;
                 vars->sound_slot = -1;
@@ -114,10 +114,10 @@ void kilonoid_update_pal(Moby *object)
                 FastVecSub(scratch, g_hero.motion.pos, vars->hero_position);
                 FastVecAdd(object->position, object->position, scratch);
             } else {
-                ReleaseSound((signed char)vars->sound_slot, object);
+                ReleaseSound(vars->sound_slot, object);
                 vars->sound_slot = -1;
                 object->alpha = 128;
-                qzero_nc(&vars->unk_10);
+                qzero_nc(vars->velocity);
                 goto destroy;
             }
         }
@@ -126,13 +126,13 @@ void kilonoid_update_pal(Moby *object)
             if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, PAL_FRAMES(math_random_int_range(7, 12)));
             object->anim_speed = math_random_float_range(0.95f, 1.05f);
         }
-        if ((unsigned char)vars->hits<vars->max_hits && g_hero.state.control_mode != 22 && g_hero.state.control_mode != HERO_MODE_DYING && !g_hero.vehicle_mode) {
+        if (vars->shots<vars->max_shots && g_hero.state.control_mode != 22 && g_hero.state.control_mode != HERO_MODE_DYING && !g_hero.vehicle_mode) {
             part_place_around_hero(object, vars);
             synthenoid_update_movement_l00_pal(object, vars);
         } else {
-            qzero_nc(&vars->unk_10);
+            qzero_nc(vars->velocity);
             vars->fade_frames = g_kilonoid_fade_frames;
-            ReleaseSound((signed char)vars->sound_slot, object);
+            ReleaseSound(vars->sound_slot, object);
             vars->sound_slot = -1;
             PlayMobySound(2, 0, object);
             object->state = 2;
@@ -140,13 +140,13 @@ void kilonoid_update_pal(Moby *object)
         kilonoid_fire_shot_pal(object, vars);
         break;
     case 2:
-        ReleaseSound((signed char)vars->sound_slot, object);
+        ReleaseSound(vars->sound_slot, object);
         vars->sound_slot = -1;
         if (fast_dec_word_timer(&vars->fade_frames)) {
-            ReleaseSound((signed char)vars->sound_slot, object);
+            ReleaseSound(vars->sound_slot, object);
             vars->sound_slot = -1;
             object->alpha = 128;
-            qzero_nc(&vars->unk_10);
+            qzero_nc(vars->velocity);
 destroy:
             ((Moby *)object)->flags &= 0xfdff;
             if (vars->slot != -1)

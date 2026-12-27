@@ -95,37 +95,37 @@ f32 g_protopet_offset_vec[4] DATA_SECTION(D_L18_001B0420) = {
 #include "data_inc/D_L18_001B0420.inc"
 };
 
-f32 g_color_a_r DATA_SECTION(D_L18_001B0430) = {
+f32 D_L18_001B0430 DATA_SECTION(D_L18_001B0430) = {
 #include "data_inc/D_L18_001B0430.inc"
 };
 
-f32 g_color_a_g DATA_SECTION(D_L18_001B0434) = {
+f32 D_L18_001B0434 DATA_SECTION(D_L18_001B0434) = {
 #include "data_inc/D_L18_001B0434.inc"
 };
 
-f32 g_color_a_b DATA_SECTION(D_L18_001B0438) = {
+f32 D_L18_001B0438 DATA_SECTION(D_L18_001B0438) = {
 #include "data_inc/D_L18_001B0438.inc"
 };
 
-f32 g_color_b_r DATA_SECTION(D_L18_001B043C) = {
+f32 D_L18_001B043C DATA_SECTION(D_L18_001B043C) = {
 #include "data_inc/D_L18_001B043C.inc"
 };
 
-f32 g_color_b_g DATA_SECTION(D_L18_001B0440) = {
+f32 D_L18_001B0440 DATA_SECTION(D_L18_001B0440) = {
 #include "data_inc/D_L18_001B0440.inc"
 };
 
-f32 g_color_b_b DATA_SECTION(D_L18_001B0444) = 0;
+f32 D_L18_001B0444 DATA_SECTION(D_L18_001B0444) = 0;
 
-f32 g_color_c_r DATA_SECTION(D_L18_001B0448) = {
+f32 D_L18_001B0448 DATA_SECTION(D_L18_001B0448) = {
 #include "data_inc/D_L18_001B0448.inc"
 };
 
-f32 g_color_c_g DATA_SECTION(D_L18_001B044C) = {
+f32 D_L18_001B044C DATA_SECTION(D_L18_001B044C) = {
 #include "data_inc/D_L18_001B044C.inc"
 };
 
-f32 g_color_c_b DATA_SECTION(D_L18_001B0450) = {
+f32 D_L18_001B0450 DATA_SECTION(D_L18_001B0450) = {
 #include "data_inc/D_L18_001B0450.inc"
 };
 

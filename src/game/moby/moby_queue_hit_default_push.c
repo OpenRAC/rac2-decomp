@@ -28,6 +28,6 @@
 extern Vec4 g_zero_vector;
 
 /* Queues a hit for a moby (moby_queue_hit) with the default push. */
-void moby_queue_hit_default_push(s32 target, s32 source, s32 flags, s32 position, float damage) {
-    moby_queue_hit(target, source, flags, position, (s32)&g_zero_vector, damage);
+void moby_queue_hit_default_push(void *target, void *source, s32 flags, void *position, float damage) {
+    moby_queue_hit(target, source, flags, position, &g_zero_vector, damage);
 }

@@ -10,8 +10,8 @@ The code is in [`src/levels/06_notak/`](../../../src/levels/06_notak) (50 files)
 |---|---|---|
 | Search Canal City for thief | from the start | scene 74 has played |
 | Purchase Transmission | scene 74 has played | the player has the coordinates of Siberius (level 7) |
-| Investigate wharf area | progress flag 0x16 is set | progress flag 0x17 is set |
-| Explore the Promenade | from the start | progress flag 0x18 is set |
+| Investigate wharf area | progress flag `WHARF_SEEN` is set | progress flag `WHARF_INVESTIGATED` is set |
+| Explore the Promenade | from the start | progress flag `PROMENADE_EXPLORED` is set |
 
 ## Enemies in the Monsterpedia
 

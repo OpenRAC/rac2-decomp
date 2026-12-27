@@ -7,7 +7,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
-extern int coll_process_hit(float, void *, int, int, int);
+extern int coll_process_hit(float, void *, int, struct Moby *, void *);
 extern char *part_spawn_debris_two_mode_pal(void *, int, int, int, int, int, int, float, float);
 extern unsigned char *g_part_tex_burst_ember_table;
 extern char *g_particle_pool[] __attribute__((sda));
@@ -16,7 +16,7 @@ extern int rand(void);
 void part_kill(void *);
 int FastDecTimer(short *);
 extern int rand(void);
-extern int coll_process_hit(float, void *, int, int, int);
+extern int coll_process_hit(float, void *, int, struct Moby *, void *);
 
 /* Updates a burst ember in two modes: 0 emits debris and hurts the hero near it every ten
    frames; 1 is flying debris that fades its colour and size. */
@@ -36,7 +36,7 @@ void part_update_burst_ember_pal(char *p) {
   { 
   c.source=g_hero.moby;c.flags=0x10000;c.kind=2;c.source_class=0x820;c.strength=1;c.damage=1.0f;c.has_push=0; }
   if((g_level_frame_count[0]+*(unsigned char *)(q+0x17))%10==0)
-   coll_process_hit(0.2f,p+16,16,(int)c.source,(int)&c);
+   coll_process_hit(0.2f,p+16,16,c.source,&c);
   break;
  case 1:
   FastVecAdd(p+16,p+16,q);

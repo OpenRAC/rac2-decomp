@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/gs_packet.h"
@@ -7,7 +8,6 @@
 #include "vector_math.h"
 #include "game/collision.h"
 #include "game/math.h"
-#include "globals/screen_adjust_offsets.h"
 
 
 /* The private data of the object, as far as this file uses it. */
@@ -29,7 +29,7 @@ typedef struct BeamDrawVars {
 typedef struct { u8 pad[0x70]; long f70, f78, f80, f88; } QuadPacket;
 typedef struct { float vertex[4][4]; unsigned int color[4]; float uv[4][2]; long registers[4]; } EffectQuad;
 extern CameraSystem g_camera_l00;
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 extern float g_beam_ring_radius_scale __attribute__((sda));
 extern float g_beam_ring_spoke_length __attribute__((sda));
 extern float g_beam_ring_spoke_target __attribute__((sda));
@@ -149,6 +149,6 @@ void beam_draw_ring_and_core(Moby *moby)
         draw_world_quad(&quad, 0, 0);
         quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = (FloatToInt(g_beam_ring_alpha_scale_l00 * alpha) << 24) | 0x808080;
         VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
-        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, quad.color[0]);
+        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.display_height, 0, g_screen_adjust_offsets.display_width, quad.color[0]);
     }
 }

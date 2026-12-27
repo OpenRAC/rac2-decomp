@@ -38,7 +38,7 @@ void hrugis_beam_update_pal(Moby *moby) {
         }
         hrugis_beam_init_pal(moby);
         if (vars->is_leaving != 0) {
-            level_append_object(moby, moby_update_empty_2_l00, 0, 0);
+            space_add_enemy_kind(moby, moby_update_empty_2_l00, 0, 0);
         }
         vars->angle = math_random_angle();
         break;

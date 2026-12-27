@@ -27,7 +27,7 @@
 extern s32  g_glow_ring_entries[] __attribute__((sda));
 
 /* Frees every glow ring entry that belongs to the given object. */
-void glow_ring_free_entries(s32 owner) {
+void glow_ring_free_entries(struct Moby *owner) {
     s32 entry;
     s32 remaining;
 

@@ -79,7 +79,7 @@ void bouncer_update_pal(Moby *object) {
             weapon_spend_ammo(-1, 1);
             part_spawn_muzzle_spark_burst_pal(object, origin, aim);
             anim_start_blended_with_flags(object, 2, 0, 2, 0);
-            bouncer_spawn_debris((int)object, (int)origin, (int)aim);
+            bouncer_spawn_debris(object, origin, aim);
             start_equipped_item_animation_pal();
             state->timer = 13;
             state->handle = actuator_play_waves(&g_bouncer_rumble_waves);

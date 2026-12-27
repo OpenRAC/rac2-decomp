@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/scene_playback_state.h"
 #include "structs/level_memory.h"
 #include "structs/draw.h"
 #include "structs/moby.h"
@@ -105,7 +106,7 @@ extern Table2 Fee2b87d1_D_00152CD0;
 /* rac1-decomp src/core/kernel/exit.c: Exit() */
 void gfx_refresh_light_parts(int status) {
     gfx_flush_light_part_indices();
-    CreatePointLight(status);
+    light_list_parts(status);
 }
 
 /* One slot of the moby-part table the loader walks: six 16-bit indices into a
@@ -613,14 +614,7 @@ typedef struct {
 extern PartsToc parts_toc __asm__("D_0014B540");
 /* The record a part load reads: per part, its offset and a count. */
 typedef struct { int offset, count; } PartEntry;
-typedef struct {
-    char pad0[0x30];
-    int index;             /* 0x30 */
-    char pad34[0x70 - 0x34];
-    PartEntry *rec;        /* 0x70 */
-    int parts[0x46];       /* 0x74 */
-} PartsState;
-extern PartsState g_scene_playback_state;
+extern ScenePlaybackState g_scene_playback_state;
 
 /* Loads a set of parts from the disc into the record buffer and points each part at its data. */
 void load_parts_set_from_disc(int index, int flag)
@@ -628,17 +622,17 @@ void load_parts_set_from_disc(int index, int flag)
     PartEntry *entry;
     int i;
 
-    load_start_disc_read((int)g_scene_playback_state.rec, parts_toc.files[index].sector + parts_toc.base,
+    load_start_disc_read((int)g_scene_playback_state.destination, parts_toc.files[index].sector + parts_toc.base,
                   parts_toc.files[index].size);
     if (flag != 0) {
         snd_pump_music_and_disc_read(0);
         FadeToBlack(flag);
     }
-    g_scene_playback_state.index = index;
+    g_scene_playback_state.selected = index;
     snd_pump_music_and_disc_read(1);
-    for (i = 0, entry = g_scene_playback_state.rec; i < 0x46 && entry->count != 0; i++, entry++) {
+    for (i = 0, entry = g_scene_playback_state.destination; i < 0x46 && entry->count != 0; i++, entry++) {
         int offset = entry->offset + 0x800;
-        g_scene_playback_state.parts[i] = (int)g_scene_playback_state.rec + offset;
+        g_scene_playback_state.entries[i] = (int)g_scene_playback_state.destination + offset;
     }
 }
 
@@ -673,7 +667,7 @@ void load_clear_class_cache_table(void)
         table->slots[i] = -1;
 }
 
-extern s32 load_start_disc_entry(int, int, int, int);
+extern s32 load_start_disc_entry(int, int, void *, int);
 
 /* Looks the id up in the class table and starts loading it into the given cache slot if it is not already there. */
 void load_class_into_cache_slot(int id, int index)
@@ -686,7 +680,7 @@ void load_class_into_cache_slot(int id, int index)
     }
     if (i == 48) return;
     if (Fee2b87d1_D_00152CD0.slots[index] == i) return;
-    load_start_disc_entry(i, index, (int)((char *)&Fee2b87d1_D_00152CD0 + 0x40 + index * 0xC800), 0);
+    load_start_disc_entry(i, index, ((char *)&Fee2b87d1_D_00152CD0 + 0x40 + index * 0xC800), 0);
 }
 
 extern void load_class_into_cache_slot(int a0, int a1);
@@ -721,7 +715,7 @@ s32 load_is_class_cached(s32 value) {
 /* Loads one cached moby class: an optional texture part (data[2], when
    data[3] is set), decompressed into the decode buffer and, when it is a
    16x16-CLUT 8-bit image, uploaded to VRAM; then the class itself data[0],
-   decompressed into the same buffer and prepared by load_register_class_cache_object with the
+   decompressed into the same buffer and prepared by register_moby_class with the
    slot's one-entry material map and with g_moby_class_count set to the slot for the
    call. The offsets in data are relative to slot index's disc sector. Each
    of the loaded class's 32-byte entries (count at +13, table at +0x28) then
@@ -770,7 +764,7 @@ void load_cached_moby_class(int id, int index, int *data)
     saved = g_moby_class_count;
     work.map[0] = g_load_slots.map;
     g_moby_class_count = g_load_slots.slot;
-    load_register_class_cache_object(&g_decode_header, (char *)&g_load_slots - (g_load_slots.map << 4), work.map, id);
+    register_moby_class(&g_decode_header, (char *)&g_load_slots - (g_load_slots.map << 4), work.map, id);
     g_class_cache_sizes[g_load_slots.slot] = 0xFFF00000;
     loaded = g_moby_classes[g_moby_class_slots[id]];
     g_moby_class_count = saved;

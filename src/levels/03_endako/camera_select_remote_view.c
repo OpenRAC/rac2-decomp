@@ -1,12 +1,12 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "structs/camera.h"
 extern Moby *g_moby_pool_start_l03;
-typedef struct { char pad[0x30]; float pos[4]; char pad2[0x30]; float rot[4]; } CameraRemoteViewRecord;
-extern CameraRemoteViewRecord *g_cuboids_l03;
+extern Cuboid *g_cuboids_l03;
 extern int g_remote_view_index __attribute__((sda));
 extern float g_remote_view_angle __attribute__((sda)), g_remote_view_fov __attribute__((sda));
 extern CameraSystem g_camera_l03;
@@ -31,14 +31,14 @@ void camera_select_remote_view(Moby *obj, float *pos, float *rot)
         }
     }
     g_remote_view_index = state->current;
-    { CameraRemoteViewRecord *base = g_cuboids_l03; int index = state->indices[state->current];
-    qcopy(pos,base[index].pos);
-    qcopy(rot,base[index].rot); }
+    { Cuboid *base = g_cuboids_l03; int index = state->indices[state->current];
+    qcopy(pos,base[index].position);
+    qcopy(rot,base[index].rotation); }
     moby_copy_position_and_height(source,target);
     vec_clear_128(rot);
     rot[1]=FastAddRotations(-fast_arc_tan(vec_distance_xy(pos,target),target[2]-pos[2]),g_remote_view_angle*DEG(1));
     rot[2]=fast_arc_tan(target[0]-pos[0],target[1]-pos[1]);
-    g_camera_l03.unk_3D4=g_remote_view_fov;
-    g_camera_l03.active=1;
-    g_camera_l03.mode=0;
+    g_camera_l03.fov_goal=g_remote_view_fov;
+    g_camera_l03.fov_changes=1;
+    g_camera_l03.fov_mode=0;
 }

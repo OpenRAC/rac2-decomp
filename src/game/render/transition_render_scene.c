@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/hero_moby_default.h"
 #include "structs/draw.h"
 #include "structs/gs_packet.h"
 #include "structs/memcard.h"
@@ -17,8 +18,7 @@
 
 extern char g_str_transition_debug[];
 extern ViewParams g_view_params;
-typedef struct { char pad[0x64]; int variant; } SceneMenu;
-extern SceneMenu g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state;
 extern Moby *g_transition_effect_list MACRO_ADDR;
 extern int g_play_frame_count MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
@@ -46,7 +46,7 @@ void transition_render_scene(void) {
     g_view_params.fov = saved;
     UpdateViewContext();
     update_camera_view_matrices();
-    if (g_hero_moby_default.variant==4) {
+    if (g_hero_moby_default.scene==4) {
         SetupGifPaging(1);
         gfx_draw_overlay_quads();
         DoGifPaging();
@@ -54,7 +54,7 @@ void transition_render_scene(void) {
     DrawMobys();
     append_dma_tag(CHAIN_PART_DONE(CHAIN_MOBYS));
     SetupGifPaging(1);
-    if (g_hero_moby_default.variant==4 && g_scene_playback_state.frame>60) {
+    if (g_hero_moby_default.scene==4 && g_scene_playback_state.frame>60) {
         alpha = (g_scene_playback_state.frame-60)*2;
         if (alpha>128) alpha = 128;
         hud_draw_planet_name(alpha);

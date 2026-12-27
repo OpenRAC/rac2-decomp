@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/player_stats.h"
 #include "structs/pad.h"
 #include "structs/weapon_row.h"
@@ -122,7 +123,7 @@ extern void arena_draw_info_panel_pal(Moby *);
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
    12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
    g_weapon_table_l02 that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
-   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu_pal
+   g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu_pal
    runs; if neither test holds the callback arena_draw_info_panel_pal is registered for the object. */
 void menu_select_next_usable_pal(Moby *moby) {
     MaktarNebulaArenaVars *state = moby->pvars;
@@ -149,7 +150,7 @@ void menu_select_next_usable_pal(Moby *moby) {
                     continue;
             }
             state->selected_challenge = i;
-            g_game_flag_table[0x3C] = state->selected_challenge;
+            g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE] = state->selected_challenge;
             return;
         }
     } else if (PadPressedWithin(PAD_TRIANGLE, 0x32, 0) != 0) {

@@ -152,7 +152,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2317 | Seesaw Beam * | `UpdateLinkedObjectTilt` | 8 | 1 | 0x20 | [linked_object_tilt.h](../../include/pvars/linked_object_tilt.h) |
 | 2318 |  | `trail_follow_update` | 8 | 2 | 0xA0 | [trail2318.h](../../include/pvars/trail2318.h) |
 | 2322 |  | `spark_burst_on_hit_update` | 6 | 6 | 0x10 | [spark_burst_on.h](../../include/pvars/spark_burst_on.h) |
-| 2329 |  | `field_override_update` | 0, 4, 14, 16 | 21 | 0x50 | [field_override.h](../../include/pvars/field_override.h) |
+| 2329 |  | `cam_override_moby_update` | 0, 4, 14, 16 | 21 | 0x50 | [field_override.h](../../include/pvars/field_override.h) |
 | 2336 |  | `falling_breakable_update` | 17 | 11 | 0xC0 | [falling_breakable.h](../../include/pvars/falling_breakable.h) |
 | 2337 |  | `falling_breakable_update` | 17 | made by code |  | [falling_breakable.h](../../include/pvars/falling_breakable.h) |
 | 2338 |  | `UpdateRidePlatform` | 17 | 1 | 0x1E0 | [ride_platform.h](../../include/pvars/ride_platform.h) |
@@ -339,7 +339,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2792 |  | `elevator_platform_update` | 14 | 5 | 0x80 | [elevator_platform.h](../../include/pvars/elevator_platform.h) |
 | 2793 |  | `elevator_platform_update` | 14 | 1 | 0x80 | [elevator_platform.h](../../include/pvars/elevator_platform.h) |
 | 2795 |  | `flying_away_update` | 14 | 3 | 0x20 | [flying_away.h](../../include/pvars/flying_away.h) |
-| 2800 |  | `trigger_area_effect_update` | 1, 8, 9 | 5 | 0x50 |  |
+| 2800 |  | `camera_trigger_update` | 1, 8, 9 | 5 | 0x50 |  |
 | 2801 | Blitz Cannon | `UpdateSpreadWeapon` | 27 levels | made by code |  | [blitz_cannon.h](../../include/pvars/blitz_cannon.h) |
 | 2802 |  | `bobbing_update` | 14 | 5 | 0x20 | [bobbing.h](../../include/pvars/bobbing.h) |
 | 2803 |  | `path_follower_update_l02` | 2 | 4 | 0x210 | [maktar_path_follower.h](../../include/pvars/maktar_path_follower.h) |
@@ -352,7 +352,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2812 |  | `blast_hook_empty` | 7 levels | 83 |  |  |
 | 2813 |  |  | 8 levels | 48 |  |  |
 | 2814 |  | `UpdatePrisonEnergyField` | 14 | 19 | 0x90 |  |
-| 2818 | Kilonoid | `kilonoid_update` | 27 levels | made by code |  | [kilonoid.h](../../include/pvars/kilonoid.h) |
+| 2818 | Kilonoid | `kilonoid_update` | 27 levels | made by code |  | [synthenoid.h](../../include/pvars/synthenoid.h) |
 | 2819 |  |  | 8 levels | 120 |  |  |
 | 2823 |  | `water_raft_update` | 1 | 2 | 0xB0 | [water_raft.h](../../include/pvars/water_raft.h) |
 | 2826 | MSR II - Flamethrower Model | `flying_enemy_update_l00` | 0 | 14 | 0x4D0 |  |
@@ -511,7 +511,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 3206 |  | `enemy_update_explode` | 13, 16 | 31 | 0x130 |  |
 | 3207 |  | `decaying_enemy_update` | 13, 14, 16 | 22 | 0x130 | [decaying_enemy.h](../../include/pvars/decaying_enemy.h) |
 | 3208 |  |  | 0 | 1 |  |  |
-| 3209 |  | `homing_shot_update_4_l00` | 27 levels | made by code |  | [homing_shot3209.h](../../include/pvars/homing_shot3209.h) |
+| 3209 |  | `homing_shot_update_4_l00` | 27 levels | made by code |  | [homing_missile.h](../../include/pvars/homing_missile.h) |
 | 3210 | Thugs-4-Less Leader (Helicopter) | `endako_boss_update` | 3 | 1 | 0x420 | [endako_boss.h](../../include/pvars/endako_boss.h) |
 | 3211 |  | `hero_proximity_value_update` | 0 | 1 | 0x10 |  |
 | 3212 |  | `object_group_toggle_update` | 0, 11 | 12 | 0x20 | [object_group.h](../../include/pvars/object_group.h) |
@@ -1015,7 +1015,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 4578 |  |  | 7 | 3 |  |  |
 | 4579 |  |  | 19 | 36 |  |  |
 | 4580 |  | `UpdateMuseumExplosionTester` | 30 | 1 | 0x40 | [museum_explosion_tester.h](../../include/pvars/museum_explosion_tester.h) |
-| 4581 |  | `moby_register_callback` | 30 | made by code |  | [part_spawn_explosion_burst_l16.h](../../include/pvars/part_spawn_explosion_burst_l16.h) |
+| 4581 |  | `screen_flash_update` | 30 | made by code |  | [part_spawn_explosion_burst_l16.h](../../include/pvars/part_spawn_explosion_burst_l16.h) |
 | 4582 |  | `scrolling_stream_update` | 5, 10, 15, 25 | made by code |  | [scrolling_stream.h](../../include/pvars/scrolling_stream.h) |
 | 4583 |  | `object_group_pulse_colors` | 3 | 1 | 0x30 | [endako_object_group.h](../../include/pvars/endako_object_group.h) |
 | 4584 |  | `swinging_arm_update_l20` | 20 | 1 | 0x20 | [swinging_arm.h](../../include/pvars/swinging_arm.h) |
@@ -1201,7 +1201,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 5008 |  |  | 26 | 1 |  |  |
 | 5011 |  |  | 13 | 5 |  |  |
 | 5020 |  | `parented_explosion_update` | 27 levels | made by code |  | [parented_explosion.h](../../include/pvars/parented_explosion.h) |
-| 5021 |  | `explosion_update`, `moby_register_callback` … | 27 levels | made by code |  | [part_spawn_explosion_burst_l16.h](../../include/pvars/part_spawn_explosion_burst_l16.h) |
+| 5021 |  | `explosion_update`, `screen_flash_update` … | 27 levels | made by code |  | [part_spawn_explosion_burst_l16.h](../../include/pvars/part_spawn_explosion_burst_l16.h) |
 | 5022 |  | `spark_effect_update_l00` | 27 levels | made by code |  | [spark_records.h](../../include/pvars/spark_records.h) |
 | 5024 |  | `follow_target_update` | 27 levels | made by code |  | [emit_explosion_particles.h](../../include/pvars/emit_explosion_particles.h) |
 | 5050 |  | `effect_with_child_update` | 0, 3, 6, 9, 14, 18 | made by code |  | [effect_with.h](../../include/pvars/effect_with.h) |

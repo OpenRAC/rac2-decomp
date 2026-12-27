@@ -1,23 +1,23 @@
 /* Picks the hero's current weapon animation id. Own unit: -frac2-gcse-unsplit-edges lets PRE
    hoist the hero's high half above the first test, while each block forms its own low half. */
-#include "include_asm.h"
-#include "names.h"
+#include "common.h"
+#include "structs/hero.h"
+#include "structs/weapon_row.h"
+#include "structs/usage_stat.h"
 
-typedef unsigned char u8; typedef short s16; typedef unsigned short u16; typedef int s32; typedef unsigned int u32; typedef float f32;
-typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; } Hero;
-extern Hero g_hero;
+
 extern u8 g_item_slot_to_record[];
-extern char g_weapon_table_l04[];
+extern WeaponRow g_weapon_table_l04[];
 extern int hero_slot_item_id(int);
-typedef struct { u8 pad[0x28]; int v; } WeaponEntry;
+
 /* Returns the animation id for the weapon the hero is holding. */
 int hero_get_weapon_animation_id(char *a0)
 {
-    if (a0 != 0 && g_hero.b[0x22BA] != 0 && g_hero.h[0x24EC / 2] == 0) {
+    if (a0 != 0 && g_hero.item_anim_held != 0 && g_hero.item_near_wall == 0) {
         int idx = hero_slot_item_id(0);
-        return ((WeaponEntry *)(g_weapon_table_l04 + g_item_slot_to_record[idx] * 224))->v;
+        return (g_weapon_table_l04 + g_item_slot_to_record[idx])->fire_anim;
     }
-    if (g_hero.i[0x24CC / 4] != 1)
-        return g_hero.b[0x1492] ? 0x67 : 0;
+    if (g_hero.health.hp != 1)
+        return g_hero.on_ice_ground ? 0x67 : 0;
     return 0x51;
 }

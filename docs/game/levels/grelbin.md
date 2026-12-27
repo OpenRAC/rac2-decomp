@@ -11,7 +11,7 @@ The code is in [`src/levels/19_grelbin/`](../../../src/levels/19_grelbin) (36 fi
 | Find Angela | from the start | scene 150 has played |
 | Traverse the ice field | from the start | scene 152 has played |
 | Bring Moonstones to Mystic | scene 152 has played | scene 154 has played |
-| Trade moonstones for Hypnomatic Part | scene 154 has played | progress flag 0x89 is set (by `UpdateTwoItemTraderNpc`) |
+| Trade moonstones for Hypnomatic Part | scene 154 has played | progress flag `MOONSTONES_TRADED` is set (by `UpdateTwoItemTraderNpc`) |
 | Explore the caves | scene 154 has played | a flag of the save file is set |
 
 ## Enemies in the Monsterpedia

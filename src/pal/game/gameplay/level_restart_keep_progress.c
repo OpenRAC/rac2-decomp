@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
@@ -37,7 +38,7 @@ extern char g_save_packet_scratch[];
 extern PlayerProgressState g_player_bolts MACRO_ADDR;
 extern int g_equipment_bits MACRO_ADDR;
 extern int g_equipment_bits_gp SDATA(D_001A7AF0);
-extern unsigned char g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern unsigned char g_item_owned_flags[] MACRO_ADDR;
 extern int g_help_entry_state[];
 extern int g_item_ammo_counts[];

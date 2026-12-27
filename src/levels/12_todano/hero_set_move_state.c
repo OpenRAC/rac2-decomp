@@ -443,7 +443,7 @@ s32 hero_set_move_state_l12(s32 action, s32 animate) {
         f32 start;
         g_hero.state.control_mode = HERO_MODE_ZIPLINE; g_hero.camera_id = HERO_CAMERA_RAIL; g_hero.item_select_blocked = 1; g_hero.blink_range = 0x68; g_hero.zipline_end_frames = 0; g_hero.zipline_pull_speed = 0;
         start = g_hero.zipline_seg_frac; spline_segment = g_hero.zipline_segment; segment_distance = start;
-        Spline_AdvanceByDistance((s32)g_hero.zipline_spline, spline_point, &spline_segment, &segment_distance, g_hero.zipline_loops, 1.0f);
+        Spline_AdvanceByDistance(g_hero.zipline_spline, spline_point, &spline_segment, &segment_distance, g_hero.zipline_loops, 1.0f);
         FastVecSub(dir, spline_point, g_hero.motion.pos);
         if (FastVecLength(dir) > 0.001f) {
             vec_scale_to_length(dir, dir, 1.0f);
@@ -483,8 +483,8 @@ s32 hero_set_move_state_l12(s32 action, s32 animate) {
         if (g_hero.state.current == HERO_STATE_FATAL_FALL) {
             g_hero.state.control_mode = HERO_MODE_DYING;
             if (g_hero.vehicle_mode == HERO_AS_CLANK) {
-                if (g_current_map_index == LEVEL_ENDAKO) snd_start_in_slot(17, 0, (s32)g_hero.moby);
-                else if (g_current_map_index == LEVEL_ARANOS_PRISON) snd_start_in_slot(21, 0, (s32)g_hero.moby);
+                if (g_current_map_index == LEVEL_ENDAKO) snd_start_in_slot(17, 0, g_hero.moby);
+                else if (g_current_map_index == LEVEL_ARANOS_PRISON) snd_start_in_slot(21, 0, g_hero.moby);
             }
         }
         g_hero.fall_state_gravity = PER_SEC_SQ(22);

@@ -98,13 +98,13 @@ typedef struct {
     s32 extra;
 } PackedHeaderCountView;
 
-extern void moby_bob(u32 a0, void *a1, void *a2, f32 f0, f32 f1, f32 f2);
-extern void moby_wobble(u32 a0, void *a1, void *a2, f32 f0, f32 f1, f32 f2);
+extern void moby_bob(Moby *a0, void *a1, void *a2, f32 f0, f32 f1, f32 f2);
+extern void moby_wobble(Moby *a0, void *a1, void *a2, f32 f0, f32 f1, f32 f2);
 /* Starts the hero's turn-and-sway animation when in the matching state. */
 void hero_start_turn_sway_anim(void) {
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER)
         return;
-    moby_bob((u32)g_hero.moby, &g_hero.bob_phase, &g_hero.bob_offset,
+    moby_bob(g_hero.moby, &g_hero.bob_phase, &g_hero.bob_offset,
                   0.3f, DEG_PER_SEC(400), -1.0f);
 }
 
@@ -112,7 +112,7 @@ void hero_start_turn_sway_anim(void) {
 void hero_start_second_sway_anim(void) {
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER)
         return;
-    moby_wobble((u32)g_hero.moby, &g_hero.rock_phase_a, &g_hero.rock_phase_b,
+    moby_wobble(g_hero.moby, &g_hero.rock_phase_a, &g_hero.rock_phase_b,
                   DEG(10), PER_SEC(DEG(90)), PER_SEC(DEG(120)));
 }
 
@@ -1130,7 +1130,7 @@ typedef struct {
 } HeroTurnSwayTable;
 extern HeroTurnSwayTable g_water_splash_table;
 /* Adds one entry to the water splash table. */
-void water_add_splash_entry(u32 value, float factor) {
+void water_add_splash_entry(void *value, float factor) {
     g_water_splash_table.entries[g_water_splash_table.count].value = value;
     g_water_splash_table.entries[g_water_splash_table.count].factor = factor;
     g_water_splash_table.count++;

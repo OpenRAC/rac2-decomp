@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "enums/game_mode.h"
@@ -31,17 +32,9 @@ typedef struct {
     u8 status;
 } DobboInput;
 
-typedef struct {
-    char pad[0x1D];
-    u8 unlocked;
-    char pad1[0xF];
-    u8 started;
-    u8 completed;
-} DobboProgress;
-
 extern u8 g_npc_talk_flag MACRO_ADDR, g_cheats MACRO_ADDR;
 extern ScenePlayedBits g_scene_played_bits NOT_SDA;
-extern DobboProgress g_game_flag_table NOT_SDA;
+extern u8 g_game_flag_table[] NOT_SDA;
 extern char g_moby_group_flags[] NOT_SDA;
 extern RequestQueue g_request_queue_l09 NOT_SDA;
 extern int g_current_game_mode_l09 MACRO_ADDR, g_level_frame_count_l09 MACRO_ADDR;
@@ -78,13 +71,13 @@ void talking_npc_update(Moby *obj) {
         status = ((DobboInput *)&g_scene_played_bits)->status;
         if (status >> 7) {
             moby_set_state(obj, 6, -1);
-        } else if (g_game_flag_table.unlocked || (g_scene_played_bits.flags_060 & 8)) {
+        } else if (g_game_flag_table[PROGRESS_THUG_LEADER_SEEN] || (g_scene_played_bits.flags_060 & 8)) {
             moby_set_state(obj, 3, -1);
         } else {
             moby_set_state(obj, 1, -1);
         }
         if (obj->state == 3) {
-            if (!IsPointInCuboid(g_hero.motion.pos, data->cuboid_index) || !g_game_flag_table.unlocked) {
+            if (!IsPointInCuboid(g_hero.motion.pos, data->cuboid_index) || !g_game_flag_table[PROGRESS_THUG_LEADER_SEEN]) {
                 g_talking_npc_greeted = 1;
             }
         }
@@ -110,14 +103,14 @@ void talking_npc_update(Moby *obj) {
             obj->in_view = 1;
             obj->flags &= ~MOBY_HIDDEN;
             moby_set_state(obj, 3, -1);
-            g_game_flag_table.unlocked = 1;
-            g_game_flag_table.started = 1;
+            g_game_flag_table[PROGRESS_THUG_LEADER_SEEN] = 1;
+            g_game_flag_table[PROGRESS_BACK_FROM_DOBBO_ORBIT] = 1;
             data_set_small_value_and_refresh(22, 1);
         }
         break;
     case 3:
         if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index)) {
-            if (g_game_flag_table.completed) {
+            if (g_game_flag_table[PROGRESS_THUG_LEADER_DEFEATED]) {
                 if (req_push_queue(&g_request_queue_l09, 103)) {
                     req_push_queue(&g_request_queue_l09, 11);
                     level_apply_index_for_key(obj);
@@ -126,7 +119,7 @@ void talking_npc_update(Moby *obj) {
                     g_talking_npc_greeted = 1;
                     moby_set_state(obj, 5, -1);
                 }
-            } else if (g_level_frame_count_l09 < 10 && g_game_flag_table.unlocked && !g_talking_npc_greeted) {
+            } else if (g_level_frame_count_l09 < 10 && g_game_flag_table[PROGRESS_THUG_LEADER_SEEN] && !g_talking_npc_greeted) {
                 if (req_push_queue(&g_request_queue_l09, 102)) {
                     req_launch_queued(&g_request_queue_l09);
                     game_set_slowdown_factor();
@@ -173,7 +166,7 @@ void talking_npc_update(Moby *obj) {
         }
         break;
     case 6:
-        if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index) && g_level_frame_count_l09 < 10 && g_game_flag_table.unlocked
+        if (IsPointInCuboid(g_hero.motion.pos, data->cuboid_index) && g_level_frame_count_l09 < 10 && g_game_flag_table[PROGRESS_THUG_LEADER_SEEN]
             && !g_talking_npc_greeted) {
             if (req_push_queue(&g_request_queue_l09, 102)) {
                 req_launch_queued(&g_request_queue_l09);
@@ -259,13 +252,13 @@ void talking_npc_update(Moby *obj) {
         } else if (pitch < -DEG(30)) {
             pitch = -DEG(30);
         }
-        data->pitch = pitch;
-        data->head_yaw = yaw * 0.6f;
-        data->head_turn.goal[2] = yaw * 0.4f;
+        data->head_turn.goal[1] = pitch;
+        data->head_turn.goal[2] = yaw * 0.6f;
+        data->neck_turn.goal[2] = yaw * 0.4f;
     }
     if (g_cheats) {
-        data->unk_070 = 2.75f;
+        data->head_turn.scale = 2.75f;
     }
     updateJoint(obj, data, 0, speed, 0.3f);
-    updateJoint(obj, &data->head_turn, 1, speed, 0.3f);
+    updateJoint(obj, &data->neck_turn, 1, speed, 0.3f);
 }

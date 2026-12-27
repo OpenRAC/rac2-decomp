@@ -2,6 +2,7 @@
 #include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/receiver_bot.h"
+#include "pvars/banner.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
@@ -60,23 +61,22 @@ void enemy_reset_timer_by_kind(Moby *moby) {
 /* part_emit_fade_burst lives in the sibling small-data unit (probe_place_at_height.c): its
    controls are read through $gp in ordinary flow. */
 
-/* rotates the two 0xA0 blocks of the state's local frame into the shared matrices */
-
 /* Updates the spinning angles of two groups of parts and works out the rotation values for each. */
-void spinning_part_update_angles(Moby *moby) {
-    u8 *state = moby->pvars;
-    s32 i;
+void banner_swing_ribbons(Moby *moby) {
+    BannerVars *vars = moby->pvars;
+    s32 i, k;
+
     for (i = 0; i < 2; i++) {
-        u8 *partBlock = state + i * 0xA0;
-        s32 j;
-        for (j = 1; j >= 0; j--) {
-            *(f32 *)(partBlock + 0x40) = FastAddRotations(*(f32 *)(partBlock + 0x40), *(f32 *)(partBlock + 0x60));
-            *(f32 *)(partBlock + 0x44) = FastAddRotations(*(f32 *)(partBlock + 0x44), *(f32 *)(partBlock + 0x64));
-            *(f32 *)(partBlock + 0x48) = FastAddRotations(*(f32 *)(partBlock + 0x48), *(f32 *)(partBlock + 0x68));
-            *(f32 *)(partBlock + 0x20) = FastCos(*(f32 *)(partBlock + 0x40)) * *(f32 *)(partBlock + 0x80);
-            *(f32 *)(partBlock + 0x24) = FastSin(*(f32 *)(partBlock + 0x44)) * *(f32 *)(partBlock + 0x84);
-            *(f32 *)(partBlock + 0x28) = -FastSin(*(f32 *)(partBlock + 0x48)) * *(f32 *)(partBlock + 0x88);
-            partBlock += 0x10;
+        WobbleCurve *row = &vars->ribbons[i];
+
+        for (k = 1; k >= 0; k--) {
+            row->bend_angle[0][0] = FastAddRotations(row->bend_angle[0][0], row->bend_turn[0][0]);
+            row->bend_angle[0][1] = FastAddRotations(row->bend_angle[0][1], row->bend_turn[0][1]);
+            row->bend_angle[0][2] = FastAddRotations(row->bend_angle[0][2], row->bend_turn[0][2]);
+            row->bend[0][0] = FastCos(row->bend_angle[0][0]) * row->bend_size[0][0];
+            row->bend[0][1] = FastSin(row->bend_angle[0][1]) * row->bend_size[0][1];
+            row->bend[0][2] = -FastSin(row->bend_angle[0][2]) * row->bend_size[0][2];
+            row = (WobbleCurve *)row->end; /* the same fields for the other end */
         }
     }
 }

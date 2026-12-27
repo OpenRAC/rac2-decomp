@@ -1,17 +1,12 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "pal_frames.h"
 #include "structs/hero.h"
 #include "game/math.h"
 /* trigger_subtitle_in_cuboid_pal, the PAL copy of TriggerSubtitleInCuboid: the same C, where each read of the
    frame counter goes through the 50 Hz scale, PAL_FRAMES(x), 1080 becomes 900 and the
    queueing call is subtitle_request_voice_line_pal. Own unit for -frac2-gcse-unsplit-edges, like the template. */
-typedef struct {
-    unsigned short count, pad;
-    unsigned int time;
-    int levels;
-} SubtitleHistory;
-
-extern SubtitleHistory g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern unsigned int g_frame_counter[] __attribute__((sda));
 extern int g_current_map_index[] __attribute__((sda));
 extern int subtitle_request_voice_line_pal(int, int);
@@ -20,7 +15,7 @@ extern int subtitle_request_voice_line_pal(int, int);
 void trigger_subtitle_in_cuboid_pal(int key, int selection, int mode, int area, int exclude)
 {
     int limit = mode == 0 ? 1 : 65535;
-    SubtitleHistory *entry = &g_subtitle_history[selection];
+    UsageStat *entry = &g_subtitle_history[selection];
 
     if (entry->count < limit) {
         if (exclude != -1 && IsPointInCuboid(g_hero.motion.pos, exclude)) {
@@ -33,26 +28,26 @@ void trigger_subtitle_in_cuboid_pal(int key, int selection, int mode, int area, 
                 subtitle_request_voice_line_pal(key, selection);
                 break;
             case 1:
-                if (PAL_FRAMES(g_frame_counter[0]) - g_subtitle_history[selection].time > 900 || g_subtitle_history[selection].time == 0)
+                if (PAL_FRAMES(g_frame_counter[0]) - g_subtitle_history[selection].last_time > 900 || g_subtitle_history[selection].last_time == 0)
                     subtitle_request_voice_line_pal(key, selection);
-                else if (g_subtitle_history[selection].time < PAL_FRAMES(g_frame_counter[0]))
-                    g_subtitle_history[selection].time = PAL_FRAMES(g_frame_counter[0]);
+                else if (g_subtitle_history[selection].last_time < PAL_FRAMES(g_frame_counter[0]))
+                    g_subtitle_history[selection].last_time = PAL_FRAMES(g_frame_counter[0]);
                 break;
             case 2:
                 if (g_subtitle_history[selection].count != 0) {
-                    if (PAL_FRAMES(g_frame_counter[0]) - g_subtitle_history[selection].time > 900 || g_subtitle_history[selection].time == 0)
+                    if (PAL_FRAMES(g_frame_counter[0]) - g_subtitle_history[selection].last_time > 900 || g_subtitle_history[selection].last_time == 0)
                         subtitle_request_voice_line_pal(key, selection);
-                    else if (g_subtitle_history[selection].time < PAL_FRAMES(g_frame_counter[0]))
-                        g_subtitle_history[selection].time = PAL_FRAMES(g_frame_counter[0]);
+                    else if (g_subtitle_history[selection].last_time < PAL_FRAMES(g_frame_counter[0]))
+                        g_subtitle_history[selection].last_time = PAL_FRAMES(g_frame_counter[0]);
                     break;
                 }
                 g_subtitle_history[selection].count++;
-                if (g_subtitle_history[selection].time < PAL_FRAMES(g_frame_counter[0]))
-                    g_subtitle_history[selection].time = PAL_FRAMES(g_frame_counter[0]);
-                g_subtitle_history[selection].levels = (g_subtitle_history[selection].levels | (1 << g_current_map_index[0])) | 0x80000000;
+                if (g_subtitle_history[selection].last_time < PAL_FRAMES(g_frame_counter[0]))
+                    g_subtitle_history[selection].last_time = PAL_FRAMES(g_frame_counter[0]);
+                g_subtitle_history[selection].level_mask = (g_subtitle_history[selection].level_mask | (1 << g_current_map_index[0])) | 0x80000000;
                 break;
             case 3:
-                if (g_subtitle_history[selection].levels >= 0)
+                if ((s32)g_subtitle_history[selection].level_mask >= 0)
                     subtitle_request_voice_line_pal(key, selection);
                 break;
             }

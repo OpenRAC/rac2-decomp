@@ -34,7 +34,7 @@ extern void part_spawn_explosion_with_sparks_pal(void *,void *,int,float,float);
 extern void part_spawn_blast_sparks_pal(void *,void *);
 extern int coll_process_hit(void *,int,void *,int,float);
 extern void make_hit_descriptor(float,void *,void *,int,void *);
-extern int StartAttachedEffect_pal(void *,int,int);
+extern int StartAttachedEffect_pal(void *,int,Moby *);
 typedef struct { char pad[0x10]; float phase; int timer; float rate; int alpha, unused, count, handle; } State4BF0;
 
 /* Updates the Mini-Nuke blast: it grows, hurts everything inside its radius, shakes the camera, then fades out and removes itself (PAL: 50 Hz timings). */
@@ -61,8 +61,8 @@ void mini_nuke_blast_update_pal(Moby *object)
         data->handle=AcquireEntitySlot(object,0,&allocation);
         mem=level_get_slot_body(object->oclass,data->handle);
         g_blast_effect_records=mem;
-        g_blast_pool_l00=(char *)mem_align_size_16((int)(mem+0x50));
-        g_blast_ripple_particles_l00[0]=(int *)mem_align_size_16((int)(g_blast_pool_l00+0xA000));
+        g_blast_pool_l00=(char *)mem_align_size_16((mem+0x50));
+        g_blast_ripple_particles_l00[0]=(int *)mem_align_size_16((g_blast_pool_l00+0xA000));
         i=0;
         do { g_blast_ripple_particles_l00[0][i]=0; i++; } while(i<144);
         { char *p = g_blast_pool_l00+319*128+124;
@@ -93,7 +93,7 @@ void mini_nuke_blast_update_pal(Moby *object)
         scale*=8.0f;
         count=coll_process_hit(object->position,0,object,0,scale+0.001f);
         for(i=0;i<count;i++) {
-            if((moby_get_target_info(g_nearby_mobys_l00[i]) || (*(unsigned short *)(g_nearby_mobys_l00[i]+0x34)&0x4000)) && g_nearby_mobys_l00[i]!=g_hero.moby && *(short *)(g_nearby_mobys_l00[i]+0xAA)!=0xA5A) {
+            if((moby_get_target_info(g_nearby_mobys_l00[i]) || (((Moby *)g_nearby_mobys_l00[i])->flags&0x4000)) && g_nearby_mobys_l00[i]!=g_hero.moby && ((Moby *)g_nearby_mobys_l00[i])->oclass!=0xA5A) {
                 FastVecSub(direction,g_nearby_mobys_l00[i]+0x10,object->position);
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);
@@ -101,9 +101,9 @@ void mini_nuke_blast_update_pal(Moby *object)
                 vec_copy(hit.point, direction);
                 hit.flags=3; hit.type=5; hit.active=1;
                 hit.point[3]=HIT_PUSH_MARK;
-                hit.id=*(short *)(g_nearby_mobys_l00[i]+0xAA);
+                hit.id=((Moby *)g_nearby_mobys_l00[i])->oclass;
                 QueueMobyImpact(g_nearby_mobys_l00[i],&hit);
-                StartAttachedEffect_pal(g_nearby_mobys_l00[i],71,(int)object->parent);
+                StartAttachedEffect_pal(g_nearby_mobys_l00[i],71,object->parent);
             }
         }
         if(fast_dec_word_timer(timer)) {

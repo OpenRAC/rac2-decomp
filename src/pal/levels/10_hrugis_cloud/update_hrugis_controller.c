@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/ui_pal.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -11,13 +12,12 @@
 #include "game/camera.h"
 #include "pvars/hrugis_finish_mission_reward.h"
 #include "game/save.h"
-#include "globals/game_flag_table.h"
-#include "globals/mission_state.h"
+#include "structs/space_mission.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
-extern MissionState g_level_challenge_state_l10;
-extern GameFlagTable g_game_flag_table;
+extern SpaceMissionState g_space_mission_state_l10;
+extern u8 g_game_flag_table[];
 extern Moby *g_moby_pool_start_l10;            /* the moby table */
 extern s32 g_mission_timer_a;
 extern s32 g_mission_timer_b;
@@ -69,7 +69,7 @@ extern s32 process_object_collision_damage_pal(Moby *moby, s32 keep);
    callbacks and the controller's timers and loads the saved completion counts. State 1
    runs the shared update:
    after five frames it lets a kind be chosen, queues two subtitles and runs the chosen
-   kind's handler. State 3 waits for cam_is_mode_active, then counts the round and goes
+   kind's handler. State 3 waits for ship_is_after_scene, then counts the round and goes
    back to state 1. */
 void UpdateHrugisController_pal(Moby *moby)
 {
@@ -84,10 +84,10 @@ void UpdateHrugisController_pal(Moby *moby)
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->state = 1;
-        g_level_challenge_state_l10.idx = vars->index;
-        g_level_challenge_state_l10.unk_030 = 8.0f;
+        g_space_mission_state_l10.arena_sphere = vars->index;
+        g_space_mission_state_l10.ship_speed = 8.0f;
         g_selected_mission_kind = -2;
-        g_level_challenge_state_l10.unk_024 = 1;
+        g_space_mission_state_l10.enabled = 1;
         g_hud_blink_moby = moby;
         g_mission_record_index = 1;
         g_mission_initialized = 0;
@@ -113,16 +113,16 @@ void UpdateHrugisController_pal(Moby *moby)
         g_mission_timer_a = 450;
         g_mission_timer_b = 300;
         g_subtitle_second_queued = 0;
-        g_level_challenge_state_l10.reset = mission_reset_counters_pal;
-        g_level_challenge_state_l10.reset_all = mission_reset_counters_alt_pal;
-        g_level_challenge_state_l10.on_hit = process_object_collision_damage_pal;
-        g_level_challenge_state_l10.controller = moby;
-        hero_set_state_value_a(1);
-        hero_set_state_value_b(0);
-        completed0 = g_game_flag_table.completions[0];
-        completed1 = g_game_flag_table.completions[1];
-        completed2 = g_game_flag_table.completions[2];
-        completed3 = g_game_flag_table.completions[3];
+        g_space_mission_state_l10.reset = mission_reset_counters_pal;
+        g_space_mission_state_l10.reset_all = mission_reset_counters_alt_pal;
+        g_space_mission_state_l10.on_hit = process_object_collision_damage_pal;
+        g_space_mission_state_l10.controller = moby;
+        space_set_no_enemies(1);
+        space_set_is_race(0);
+        completed0 = g_game_flag_table[PROGRESS_HRUGIS_CHALLENGES];
+        completed1 = g_game_flag_table[PROGRESS_HRUGIS_CHALLENGES + 1];
+        completed2 = g_game_flag_table[PROGRESS_HRUGIS_CHALLENGES + 2];
+        completed3 = g_game_flag_table[PROGRESS_HRUGIS_CHALLENGES + 3];
         g_mission_reset_callback = mission_reset_counters_pal;
         g_mission_reset_alt_callback = mission_reset_counters_alt_pal;
         g_mission_completed_first = completed1;
@@ -140,11 +140,11 @@ void UpdateHrugisController_pal(Moby *moby)
         /* One 1 for the stores and the test below: literal 1s compile differently. */
         s32 on = 1;
 
-        level_select_random_object();
-        level_store_pair_with_increment((s32)(g_hud_scale_l10 * -230.0f + 0.5f), 2);
-        if (g_level_challenge_state_l10.selection != g_selected_mission_kind) {
-            g_level_challenge_state_l10.selection = g_selected_mission_kind;
-            g_level_challenge_state_l10.unk_088 = 0;
+        space_pick_attacking_kind();
+        subtitle_set_offset((s32)(g_hud_scale_l10 * -230.0f + 0.5f), 2);
+        if (g_space_mission_state_l10.mission != g_selected_mission_kind) {
+            g_space_mission_state_l10.mission = g_selected_mission_kind;
+            g_space_mission_state_l10.crashes = 0;
         }
         if (!g_moby_enabled_flag) {
             moby_set_flag_bit(&g_moby_pool_start_l10[vars->moby], 1);
@@ -156,7 +156,7 @@ void UpdateHrugisController_pal(Moby *moby)
 
         hero_set_move_state_l00(HERO_STATE_RIDE, 0);
         if (g_feltzin_needs_reset_l10) {
-            hero_set_state_value_c(on);
+            space_set_ship_stopped(on);
             g_selected_mission_kind = LockedEntryMenuInput();
             if (g_selected_mission_kind != -2)
                 ship_save_transform_state();
@@ -172,10 +172,10 @@ void UpdateHrugisController_pal(Moby *moby)
             g_subtitle_second_queued = 1;
         }
         if (fast_dec_word_timer(&vars->unk_54))
-            g_level_challenge_state_l10.waiting = 0;
+            g_space_mission_state_l10.cease_fire = 0;
         else
-            g_level_challenge_state_l10.waiting = 1;
-        hero_set_state_value_c(0);
+            g_space_mission_state_l10.cease_fire = 1;
+        space_set_ship_stopped(0);
         if (g_selected_mission_kind != -2 && g_level_frame_count_l10 >= 3) {
             switch (g_selected_mission_kind) {
             case 0:
@@ -202,9 +202,9 @@ void UpdateHrugisController_pal(Moby *moby)
     case 2:
         break;
     case 3:
-        if (!cam_is_mode_active()) {
-            g_level_challenge_state_l10.waiting = 0;
-            g_level_challenge_state_l10.rounds++;
+        if (!ship_is_after_scene()) {
+            g_space_mission_state_l10.cease_fire = 0;
+            g_space_mission_state_l10.wave++;
             moby->state = 1;
         }
         break;

@@ -58,7 +58,7 @@ void barlow_hit_countdown_update(char *mobyArg)
         }
     }
     if (g_barlow_hit_countdown > 0) {
-        part_spawn_sparks_around_moby((int)g_hero.moby, g_zero_vector_l04, 0xFFFF);
+        part_spawn_sparks_around_moby(g_hero.moby, g_zero_vector_l04, 0xFFFF);
         fast_dec_word_timer(&g_barlow_hit_countdown);
     }
 }

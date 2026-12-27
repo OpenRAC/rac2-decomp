@@ -54,9 +54,9 @@ void FollowCameraHideObstructions(char *obj)
         for(i=0;i<count;i++) {
             goal=base->target.origin;
             moby=(Moby243 *)*scan;
-            if(moby->visible && (!level_has_pending_inner_flag(moby)||moby->type==2923 /* moby class 2923 */)) {
+            if(moby->visible && (!level_has_pending_inner_flag(moby)||moby->type==MOBY_CLASS_PULSING_PLATFORM_TRIGGER)) {
                 type=moby->type;
-                if(type!=2234 /* moby class 2234 */ && type!=MOBY_CLASS_JOBIAN_SAUR_BEAST && type!=MOBY_CLASS_YETI && type!=MOBY_CLASS_MEGACORP_VENDOR_LOGO && type!=MOBY_CLASS_MEGACORP_VENDOR) {
+                if(type!=MOBY_CLASS_BARLOW_CREATURE && type!=MOBY_CLASS_JOBIAN_SAUR_BEAST && type!=MOBY_CLASS_YETI && type!=MOBY_CLASS_MEGACORP_VENDOR_LOGO && type!=MOBY_CLASS_MEGACORP_VENDOR) {
                     *hidden++=(char *)moby;
                     numhidden++;
                     moby->visible=0;

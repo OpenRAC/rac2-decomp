@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "units.h"
 #include "structs/pad.h"
 #include "structs/hero.h"
@@ -23,24 +24,24 @@ typedef struct {
 extern int g_current_map_index;
 extern unsigned char g_moby_group_flags[];
 extern int g_notice_owner_l13;
-extern ObjectTableBase *g_moby_pool_start_l13;
+extern Moby *g_moby_pool_start_l13;
 extern MotionSettings_L13 g_warp_ring_motion_settings __attribute__((sda));
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 
 /* Updates the warp ring moby of class 3921: waits for the player to use it, plays the warp effect, then sends the player to the linked ring. */
-void warp_ring_update(ObjectTableBase *object)
+void warp_ring_update(Moby *object)
 {
     float position[4] __attribute__((aligned(16)));
-    RingState_L13 *state = object->state;
-    ObjectTableBase *destination;
+    RingState_L13 *state = object->pvars;
+    Moby *destination;
     RingState_L13 *target_state;
     int code;
 
     if (state->enabled == 0)
         return;
-    switch (object->mode) {
+    switch (object->state) {
     case 0:
-        object->mode = 1;
+        object->state = 1;
         return;
     case 1:
         if (state->flagA >= 0 && !(g_moby_group_flags[state->flagA + g_current_map_index * 16] & 0x80))
@@ -54,10 +55,10 @@ void warp_ring_update(ObjectTableBase *object)
             return;
         if (g_notice_owner_l13 == 11) {
             PlayMobySound(0, 0, object);
-            object->mode = 2;
+            object->state = 2;
             state->i28 = 0;
             state->i2C = 0;
-            hero_start_target_state(object->position, 0, object->unk_0F8);
+            hero_start_target_state(object->position, 0, object->rot[2]);
             coll_sweep_from_object(object, object->position, 1.5f, 0x10000, 20.0f, 1.0f, 0, 1, 0);
         }
         return;
@@ -65,9 +66,9 @@ void warp_ring_update(ObjectTableBase *object)
         code = hero_get_target_state_kind();
         if (code == 2) {
             state->timer = 1.95f;
-            object->mode = 3;
+            object->state = 3;
         } else if (code == 0) {
-            object->mode = 4;
+            object->state = 4;
         }
         return;
     case 3:
@@ -76,19 +77,19 @@ void warp_ring_update(ObjectTableBase *object)
                 destination = &g_moby_pool_start_l13[state->primary];
                 if (state->secondary != -1 && (g_moby_group_flags[state->flagB + g_current_map_index * 16] & 0x80))
                     destination = &g_moby_pool_start_l13[state->secondary];
-                target_state = destination->state;
+                target_state = destination->pvars;
                 qcopy(position, destination->position);
                 position[2] += 0.2f;
-                hero_reset_position_and_direction(position, destination->unk_0F0, 0, 1);
+                hero_reset_position_and_direction(position, destination->rot, 0, 1);
                 g_hero.hide_hero = 1;
-                destination->mode = 4;
+                destination->state = 4;
                 target_state->timer = 0.0f;
                 target_state->i28 = 0;
                 target_state->i2C = 0;
                 target_state->f20 = 1.0f;
                 target_state->f24 = 1.0f;
                 PlayMobySound(1, 0, destination);
-                object->mode = 1;
+                object->state = 1;
                 state->timer = 1.95f;
                 state->f24 = 0;
                 state->i28 = 0;
@@ -125,6 +126,6 @@ void warp_ring_update(ObjectTableBase *object)
                 g_warp_ring_motion_settings.speed * PER_SEC(1));
             return;
         }
-        object->mode = 1;
+        object->state = 1;
     }
 }

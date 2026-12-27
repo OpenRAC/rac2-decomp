@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/part_tex_by_type.h"
 #include "units.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -35,7 +36,7 @@ typedef struct {
     u8 reserved_00[0x18]; u8 enabled; u8 count; u8 kind;
     u8 reserved_1b[0x65]; u8 payload[1];
 } SDataCallDispatchContext;
-extern ChainLinkPalette g_particle_texture_table_l02;
+extern PartTexByType g_particle_texture_table_l02;
 extern void flamethrower_robot_update_common(u8 *);
 extern char *arena_get_camera_point(char *);
 extern void robot_pick_random_walk_target(u8 *, void *);
@@ -232,7 +233,7 @@ void flamethrower_robot_update_l02(Moby *object)
                     Particle *part = part_spawn_cloud(&near_point, tmpl, 15, 60, 0x606060, 3,
                         105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
                     if (part) {
-                        part->texture = *g_particle_texture_table_l02.ids;
+                        part->texture = *g_particle_texture_table_l02.texture;
                         part->blend = 0x44;
                         if (math_random_int_range(0, 1)) {
                             u8 *tail;

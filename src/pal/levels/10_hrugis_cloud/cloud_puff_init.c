@@ -11,7 +11,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
-#include "globals/mission_state.h"
 
 extern void cloud_puff_init_pal(u8 *arg0);
 
@@ -26,7 +25,7 @@ void cloud_puff_init_pal(u8 *moby) {
     FlightMotion *hero_info = moby_get_motion_data(moby);
 
     hero_info->max_health = 2;
-    moby_init_spawned_sub_object_pal(moby, 1);
+    space_enemy_spawn_pal(moby, 1);
     *(s32 *)(vars + 0x268) = -1;
     *(f32 *)(vars + 0x180) = 2.0f;
     moby[0x20] = 1;

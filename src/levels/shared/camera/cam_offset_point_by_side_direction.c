@@ -195,7 +195,7 @@ void cam_set_view_space_height(VecQuad *dst, VecQuad *src, float k)
 
 /* reads a mode byte from a global block; when zero it forwards the arguments to one helper, otherwise it range-checks the byte and drives two helpers with the object and block pointers */
 /* Sets a vector to a given length in view space, then turns it back to world space. */
-void cam_set_view_space_vector_length(char *vec, int source, float length)
+void cam_set_view_space_vector_length(char *vec, void *source, float length)
 {
     unsigned char *hero_base = g_hero_state_basis_view;
     float saved_length;
@@ -406,7 +406,7 @@ void UpdateHeroAttachment(void)
 
     if (!mode)
         return;
-    object = moby_get_ride((int)g_hero_state_platform_view.platform_moby);
+    object = moby_get_ride(g_hero_state_platform_view.platform_moby);
     if (!object)
         return;
 
@@ -422,22 +422,22 @@ void UpdateHeroAttachment(void)
                 delta[1] += FastSin(FastAddRotations(g_hero_state_platform_view.ledge_normal_yaw,
                         3.1415925f)) * 0.45f;
                 delta[2] -= -1.43f;
-                moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby,
+                moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby,
                         g_hero_state_platform_view.ledge_pull_pos, g_hero_state_platform_view.motion.rot, next, hero_pos);
-                moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, delta,
+                moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby, delta,
                         g_hero_state_platform_view.motion.rot, delta, hero_pos);
-                moby_get_attachment_rotation_angles((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby,
+                moby_get_attachment_rotation_angles(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby,
                         g_hero_state_platform_view.ledge_pull_pos, g_hero_state_platform_view.motion.rot, g_hero_state_platform_view.attach_anchor_pos,
                         hero_pos);
-                moby_get_attachment_rotation_angles((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, delta,
+                moby_get_attachment_rotation_angles(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby, delta,
                         g_hero_state_platform_view.motion.rot, g_hero_state_platform_view.attach_anchor_alt_pos, hero_pos);
             } else if (object->flags & 4) {
-                moby_get_attachment_rotation_angles((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby,
+                moby_get_attachment_rotation_angles(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby,
                         g_hero_state_platform_view.motion.pos, g_hero_state_platform_view.motion.rot, g_hero_state_platform_view.attach_anchor_pos, delta);
             } else {
-                moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby,
+                moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby,
                         g_hero_state_platform_view.motion.pos, g_hero_state_platform_view.motion.rot, next, hero_pos);
-                moby_get_attachment_rotation_angles((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, next, hero_pos,
+                moby_get_attachment_rotation_angles(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby, next, hero_pos,
                         g_hero_state_platform_view.attach_anchor_pos, delta);
             }
             g_hero_state_platform_view.attach_flags |= 1;
@@ -448,7 +448,7 @@ void UpdateHeroAttachment(void)
     if ((g_hero_state_platform_view.state.control_mode == 0 || g_hero_state_platform_view.state.control_mode == 12) && g_hero_state_platform_view.motion.yaw_rate == 0.0f &&
         g_hero_state_platform_view.air_frames == 0) {
         if (!(g_hero_state_platform_view.attach_flags & 2)) {
-            moby_get_attachment_rotation_angles((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
+            moby_get_attachment_rotation_angles(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
                     g_hero_state_platform_view.motion.rot, delta, g_hero_state_platform_view.attach_anchor_rot);
             g_hero_state_platform_view.attach_flags |= 2;
         }
@@ -475,10 +475,10 @@ void UpdateHeroAttachment(void)
             rate *= PER_SEC_SQ(1);
             ApproachValue(&height, 0.0f, blend * PER_SEC_SQ(25));
             ApproachValue(&length, 0.0f, rate * blend);
-            vec_set_length_xy(delta, (int)g_hero_state_platform_view.attached_moby_move, length);
+            vec_set_length_xy(delta, g_hero_state_platform_view.attached_moby_move, length);
             delta[2] = height;
         } else if ((int)g_hero_state_platform_view.platform_moby) {
-            moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
+            moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
                     g_hero_state_platform_view.motion.rot, local_pos, local_rot);
             if (g_hero_state_platform_view.grapple_pull_timer == 0)
                 vec_copy(g_hero_state_platform_view.motion.rot, local_rot);
@@ -488,18 +488,18 @@ void UpdateHeroAttachment(void)
             qcopy(delta, g_hero_state_platform_view.attached_moby_move);
         qcopy(next, delta);
     } else if (mode == 1) {
-        moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
+        moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
                 g_hero_state_platform_view.motion.rot, local_pos, local_rot);
         if (g_hero_state_platform_view.grapple_pull_timer == 0)
             vec_copy(g_hero_state_platform_view.motion.rot, local_rot);
         FastVecSub(delta, local_pos, g_hero_state_platform_view.motion.pos);
         qcopy(g_hero_state_platform_view.attached_moby_move, delta);
     } else if (mode == 2) {
-        moby_transform_point_and_rotation_by_parent((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
+        moby_transform_point_and_rotation_by_parent(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.motion.pos,
                 g_hero_state_platform_view.motion.rot, hero_pos, hero_rot);
-        coll_apply_push_to_object((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.attach_anchor_pos,
+        coll_apply_push_to_object(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.attach_anchor_pos,
                 g_hero_state_platform_view.attach_anchor_rot, anchor_pos, anchor_rot);
-        coll_apply_push_to_object((int)g_hero_state_platform_view.moby, (int)g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.attach_anchor_alt_pos,
+        coll_apply_push_to_object(g_hero_state_platform_view.moby, g_hero_state_platform_view.platform_moby, g_hero_state_platform_view.attach_anchor_alt_pos,
                 g_hero_state_platform_view.attach_anchor_rot, anchor2_pos, anchor2_rot);
         if (g_hero_state_platform_view.grapple_pull_timer == 0) {
             if ((g_hero_state_platform_view.state.current == 1 || g_hero_state_platform_view.state.current == 29) &&
@@ -596,10 +596,10 @@ void level_fade_glow_colors(void)
     }
     if (g_hero_state_record.items[4].moby3 != 0) {
         if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE)
-            math_store_angle_update_result((int)g_hero_state_record.items[4].moby3, &g_hero_state_record.item_glow_angles[2], 0xdcdcdc, 0x323232,
+            math_store_angle_update_result(g_hero_state_record.items[4].moby3, &g_hero_state_record.item_glow_angles[2], 0xdcdcdc, 0x323232,
                     PER_SEC(DEG(90)));
         else
-            math_store_angle_update_result((int)g_hero_state_record.items[4].moby3, &g_hero_state_record.item_glow_angles[2], 0xdcdcdc, 0x323232,
+            math_store_angle_update_result(g_hero_state_record.items[4].moby3, &g_hero_state_record.item_glow_angles[2], 0xdcdcdc, 0x323232,
                     DEG_PER_SEC(140));
     }
 }

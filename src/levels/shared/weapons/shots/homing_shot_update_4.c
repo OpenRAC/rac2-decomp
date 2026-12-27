@@ -2,7 +2,7 @@
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
 #include "structs/particle.h"
-#include "pvars/homing_shot3209.h"
+#include "pvars/homing_missile.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -36,7 +36,7 @@ void homing_shot_update_4_l00(Moby *obj)
     float previous[4], scratch[4], delta[4], temp[4];
     HitInfo hit;
     float particle[4];
-    HomingShot3209Vars *state = obj->pvars;
+    HomingMissileVars *state = obj->pvars;
     Moby *target;
     TargetInfo *info;
     Particle *sprite;
@@ -44,7 +44,7 @@ void homing_shot_update_4_l00(Moby *obj)
     float length, speed, scale;
     int work, i;
 
-    if (!save_is_record_value((int)state->save_record, state->shot_age)) {
+    if (!save_is_record_value(state->slot_class, state->slot_index)) {
         DeleteMoby(obj);
         effect_slot_free(state->effect_slot);
         return;

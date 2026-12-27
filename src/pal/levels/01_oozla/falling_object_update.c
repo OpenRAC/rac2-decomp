@@ -19,7 +19,7 @@ extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern f32 level_get_water_height_pal(void);
 extern s32 coll_test_point(void *, s32, f32, s32);
 extern void part_spawn_explosion_particles_l01_pal(void *, void *);
-extern int coll_cast_object_line(s32, void *, void *, f32, f32, s32, s32, s32, s32);
+extern int coll_cast_object_line(Moby *, void *, void *, f32, f32, s32, s32, s32, s32);
 
 /* Updates a falling object. It drifts down while spinning and casts a shadow, then bursts into particles when it hits the ground or the water (PAL: 50 Hz rates). */
 void falling_object_update_l01_pal(Moby *obj) {
@@ -38,12 +38,12 @@ void falling_object_update_l01_pal(Moby *obj) {
         part_spawn_explosion_particles_l01_pal(obj, state);
         qcopy(bottom, obj->position);
         bottom[2] -= 6.0f;
-        coll_cast_object_line((s32)g_hero.moby, obj->position, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
+        coll_cast_object_line(g_hero.moby, obj->position, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
         vec_scale_to_length(state, state, g_falling_object_collision_radius);
         state->velocity_z = 0;
         FastVecAdd(obj->position, obj->position, state);
         FastVecAdd(bottom, bottom, state);
-        coll_cast_object_line((s32)g_hero.moby, obj->position, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
+        coll_cast_object_line(g_hero.moby, obj->position, bottom, 0.0001f, 1.0f, 1, 0, 1, 0);
         DeleteMoby(obj);
     } else {
         *(f32 *)&state->velocity_z -= g_falling_object_spin_rate * 0.00040000002f;

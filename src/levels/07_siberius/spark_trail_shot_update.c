@@ -85,7 +85,7 @@ void spark_trail_shot_update(Moby *object)
             unsigned int timer = object->state_time;
             unsigned int old = timer++;
             object->state_time = timer;
-            if (old >= 301) DeleteMoby((int)object);
+            if (old >= 301) DeleteMoby(object);
         }
         break;
     case 1:
@@ -106,7 +106,7 @@ void spark_trail_shot_update(Moby *object)
         trail->growth += g_trail_growth_rate * (1.0f / 60.0f);
         if (trail->growth >= g_trail_growth_limit) {
             ApproachValue(&trail->strength, 0.0f, g_trail_fade_rate * (1.0f / 60.0f));
-            if (trail->strength <= 0.0f) { DeleteMoby((int)object); return; }
+            if (trail->strength <= 0.0f) { DeleteMoby(object); return; }
         }
         trail->phase += trail->phase_step;
         if (trail->phase > 1.0f) trail->phase -= 1.0f;

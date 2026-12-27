@@ -13,7 +13,7 @@ int hero_set_control_motion_and_step(Moby *object, void *motion)
 {
     float position[4];
     float output[4];
-    MoveController *control = (char *)moby_get_vars_word_18((unsigned int)object);
+    MoveController *control = (char *)moby_get_move_controller((unsigned int)object);
     int result;
     if (control) {
         vec_copy(control->velocity, motion);

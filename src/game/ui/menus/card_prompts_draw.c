@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
@@ -92,7 +93,7 @@ int title_page_enter(void)
 extern MenuSystem g_menu_system;
 extern int ui_update_list_menu(int);
 extern int list_menu_get_selected_record(unsigned char *);
-extern void menu_start_action(int);
+extern void menu_start_action(void *);
 
 /* Reads the buttons on a menu page: cancel goes back, other keys close it, and confirm sends the chosen entry to the menu request handler. */
 int title_options_page_update(void)
@@ -112,7 +113,7 @@ int title_options_page_update(void)
             struct { short unused; unsigned short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
             request.value = *(int *)(entry + 0xC);
-            menu_start_action((int)&request);
+            menu_start_action(&request);
         }
     }
     return result;
@@ -176,7 +177,7 @@ int planets_map_leave(void) {
 extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
-extern int g_map_overlay_state[];
+extern MapOverlay g_map_overlay_state;
 extern void menu_set_pause_scale_inverse(float);
 extern int ui_update_planet_screen(int);
 
@@ -193,16 +194,16 @@ int planet_info_update(void)
         result = 1;
         g_selected_map_index = g_current_map_index;
     } else if (flags & 0x40) {
-        int *base = g_map_overlay_state;
-        if (g_current_map_index != base[0x230 / 4]) {
+        MapOverlay *base = &g_map_overlay_state;
+        if (g_current_map_index != base->level) {
             result = 1;
             snd_play_from_global_bank(4, 0, 0);
-            if (base[0x230 / 4] != 0 && g_mission_active_flag == 0 && base[0x230 / 4] == 2) {
+            if (base->level != 0 && g_mission_active_flag == 0 && base->level == 2) {
                 game_mode_begin(GAME_MODE_SPACE, GAME_MODE_STAYS, 1, 0x19, 0);
             } else if (stub_empty_23() && stub_empty_24()) {
-                data_set_small_value_and_refresh(g_map_overlay_state[0x230 / 4], 1);
+                data_set_small_value_and_refresh(g_map_overlay_state.level, 1);
             } else {
-                game_mode_begin(GAME_MODE_SPACE, GAME_MODE_STAYS, 1, g_map_overlay_state[0x230 / 4], 0);
+                game_mode_begin(GAME_MODE_SPACE, GAME_MODE_STAYS, 1, g_map_overlay_state.level, 0);
             }
         } else {
             result = 1;
@@ -229,7 +230,7 @@ int planet_info_draw(void) {
 extern int menu_process_request(int, int, int *);
 
 /* Sends a menu request and ignores the result. */
-int menu_send_request(int first, int second) {
+int menu_send_request(int first, void *second) {
     int result[4];
     result[0] = 0;
     return menu_process_request(first, second, result);

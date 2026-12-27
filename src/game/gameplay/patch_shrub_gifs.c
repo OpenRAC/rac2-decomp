@@ -258,7 +258,7 @@ void snd_print_status(void)
 }
 
 /* Tells whether a sound voice belongs to the given owner and is starting or playing. */
-s32 snd_is_voice_playing_for_owner(s32 owner,s32 voiceIndex) {
+s32 snd_is_voice_playing_for_owner(void *owner, s32 voiceIndex) {
     if(voiceIndex>=0) {
         VoicePoolRow *voice = VOICE_ROW(voiceIndex);
         if((s32)voice->voice.moby==owner && (u32)voice->voice.state-1<2) return 1;
@@ -283,31 +283,32 @@ void snd_stop_voice(s32 voiceIndex) {
 
 /* shared native body of family 62e6ff2b3d3a */
 /* Finds a free sound voice slot and returns its number, or 52 when none is free. */
-s32 snd_find_free_voice(s32 id)
+s32 snd_find_free_voice(void *owner)
 {
     u8 *record;
     u8 *cursor;
     s32 limit;
+    s32 voice;
 
     limit = 52;
-    if (id == 0 || ((u32)g_hero.moby != (u32)id &&
-                    (u32)g_hero.items[0].moby != (u32)id))
+    if (owner == 0 || (g_hero.moby != owner &&
+                    g_hero.items[0].moby != owner))
         limit = 42;
 
-    id = 0;
+    voice = 0;
     if (limit != 0) {
         record = (u8 *)&g_sound_voice_records;
         if (record[116] != 0) {
             cursor = record + 116;
             do {
-                id++;
-                if (id >= limit)
+                voice++;
+                if (voice >= limit)
                     break;
                 cursor += 112;
             } while (*cursor != 0);
         }
     }
-    return (id != limit) ? id : 52;
+    return (voice != limit) ? voice : 52;
 }
 
 /* Plays a numbered sound from the sound list of a moby and links the voice to that moby. */

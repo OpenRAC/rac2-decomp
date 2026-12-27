@@ -16,6 +16,6 @@ void text_print_localized_formatted(int id, ...)
     if (format) {
         /* The seven saved integer argument slots are forwarded. */
         text_expand_number_template(text, format, (int *)((char *)__builtin_next_arg(id) - 0x38));
-        hud_play_sound_effect((int)text);
+        hud_play_sound_effect(text);
     } else STUB_printf(g_str_text_id_debug_fmt, id);
 }

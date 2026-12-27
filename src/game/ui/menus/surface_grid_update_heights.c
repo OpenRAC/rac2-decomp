@@ -43,7 +43,7 @@ void surface_grid_update_heights(Moby *object) {
 
     state = object->pvars;
     index = state->cuboid;
-    if (index != -1 && IsPointInCuboid((s32)g_hero.motion.pos, index) != 0 && !(((u32)state->surface_flags) & 4)) {
+    if (index != -1 && IsPointInCuboid(g_hero.motion.pos, index) != 0 && !(((u32)state->surface_flags) & 4)) {
         table_offset = state->surface << 10;
         table_ptr = (s8 *)g_surface_grid_points;
         table_ptr += 8;

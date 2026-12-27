@@ -2,6 +2,7 @@
 #define PVARS_ROTATING_OBJECT_H
 
 #include "structs/moby_blocks.h"
+#include "structs/cam_override.h"
 
 /*
  * Class 4464.
@@ -19,7 +20,7 @@ typedef struct RotatingObjectVars {
     /* 0x78 */ s32 timer;
     /* 0x7C */ u32 original;
     /* 0x80 */ s32 has_camera;
-    /* 0x84 */ void *camera;
+    /* 0x84 */ CamOverride *camera;
     /* 0x88 */ Moby *child;
     /* 0x8C */ f32 glow_phase;
     /* 0x90 */ s32 slot;

@@ -112,8 +112,8 @@
 #define g_enemy_random_timer_period        D_L14_001B16B8
 #define g_enemy_random_chance_range        D_L14_001B16BC
 #define g_lift_module_handler_arg          D_L14_001B17A0
-#define g_searchlight_effect_x             D_L14_001B17B8
-#define g_searchlight_effect_y             D_L14_001B17BC
+#define g_searchlight_cam_dist             D_L14_001B17B8
+#define g_searchlight_cam_height           D_L14_001B17BC
 #define g_searchlight_period               D_L14_001B17C0
 #define g_searchlight_level_scale          D_L14_001B17C4
 #define g_searchlight_level_offset         D_L14_001B17C8

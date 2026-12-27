@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "enums/level.h"
 #include "structs/memcard.h"
 #include "structs/weapon_row.h"
@@ -52,23 +53,11 @@ extern int *g_map_id_list_l01 __attribute__((sda));
 
 extern int g_current_map_index_small __attribute__((sda));
 
-extern int g_map_overlay_state[];
+extern MapOverlay g_map_overlay_state;
 
 
 /* Substitute the first percent selector in a record's localized text. */
-typedef struct {
-    unsigned char gap0[10];
-    short text_id;
-    short mapped_key;
-    unsigned char gap0e[26];
-} DobboFormatRow396;
-
-typedef struct {
-    unsigned char gap0[32];
-    DobboFormatRow396 *rows;
-} DobboFormatRoot396;
-
-extern DobboFormatRoot396 g_map_overlay_state_l00;
+extern MapOverlay g_map_overlay_state_l00;
 
 extern const char g_str_amount_format[];
 
@@ -207,14 +196,14 @@ int map_find_free_slot(int reverse)
 /* Moves the cached map data from one of the five slots into another and frees the first one. */
 void map_move_cache_slot(int dstSlot, int srcSlot)
 {
-    extern int g_map_overlay_state[];
-    int *base = g_map_overlay_state;
-    int *bufferPtrs = (int *)((char *)base + 0x288);
-    int *sizes = (int *)((char *)base + 0x2B4);
+    extern MapOverlay g_map_overlay_state;
+    MapOverlay *base = &g_map_overlay_state;
+    int *bufferPtrs = base->pictures;
+    int *sizes = base->picture_sizes;
     int *ids;
 
     FastMemCopy((void *)bufferPtrs[dstSlot], (void *)bufferPtrs[srcSlot], sizes[srcSlot] << 4);
-    ids = (int *)((char *)base + 0x29C);
+    ids = base->picture_ids;
     ids[dstSlot] = ids[srcSlot];
     sizes[dstSlot] = sizes[srcSlot];
     ids[srcSlot] = -1;
@@ -222,9 +211,9 @@ void map_move_cache_slot(int dstSlot, int srcSlot)
 
 /* Returns which of the five map cache slots holds the given map id, or -1. */
 int map_find_cache_slot_by_id(int id) {
-    extern int g_map_overlay_state[];
-    int *base = g_map_overlay_state;
-    int *p = base + 0x29C / 4;
+    extern MapOverlay g_map_overlay_state;
+    MapOverlay *base = &g_map_overlay_state;
+    int *p = base->picture_ids;
     int i = 0;
     do {
         if (p[-5] != 0 && p[0] == id) return i;
@@ -238,7 +227,7 @@ int map_find_cache_slot_by_id(int id) {
 int PickNextMap(void)
 {
     int flag = g_map_overlay_flag ? 0x100 : 0;
-    unsigned int id = g_map_overlay_state[0x230 / 4] + flag;
+    unsigned int id = g_map_overlay_state.level + flag;
     int level;
     int *p;
     int index;
@@ -253,7 +242,7 @@ int PickNextMap(void)
         if (map_is_entry_available(id) != 0)
             return id;
     }
-    level = g_map_overlay_state[0x230 / 4];
+    level = g_map_overlay_state.level;
     index = 0;
     if (level < 0x1C) {
         p = g_map_id_list;
@@ -309,29 +298,29 @@ int map_choose_slot_to_reuse(void)
     int bestDistance = 0;
     int best = -1;
 
-    if (g_map_overlay_state[0x8C] == 0) {
+    if (g_map_overlay_state.level == 0) {
         int j;
 
         for (j = 4; j >= 0; j--) {
-            if (g_map_overlay_state[0xA2 + j] != 0 &&
-                j != g_map_overlay_state[0xAC] &&
-                g_map_overlay_state[0xA7 + j] == -1)
+            if (g_map_overlay_state.pictures[j] != 0 &&
+                j != g_map_overlay_state.reading &&
+                g_map_overlay_state.picture_ids[j] == -1)
                 return j;
         }
     }
-    currentIndex = map_find_table_index(g_map_overlay_state[0x8C]);
+    currentIndex = map_find_table_index(g_map_overlay_state.level);
     if (currentIndex == -1)
         return 1;
     for (i = 0; i < 5; i++) {
         int distance;
 
-        if (g_map_overlay_state[0xA2 + i] == 0)
+        if (g_map_overlay_state.pictures[i] == 0)
             continue;
-        if (i == g_map_overlay_state[0xAC])
+        if (i == g_map_overlay_state.reading)
             continue;
-        if (g_map_overlay_state[0xA7 + i] == -1)
+        if (g_map_overlay_state.picture_ids[i] == -1)
             return i;
-        distance = subtract_integer_with_clamp(map_find_table_index(g_map_overlay_state[0xA7 + i] & 0xFF) - currentIndex);
+        distance = subtract_integer_with_clamp(map_find_table_index(g_map_overlay_state.picture_ids[i] & 0xFF) - currentIndex);
         if (bestDistance < distance) {
             bestDistance = distance;
             best = i;
@@ -339,11 +328,7 @@ int map_choose_slot_to_reuse(void)
     }
     if (best == -1)
         best = 0;
-    {
-        int off = 0x29C;
-        char *base = (char *)g_map_overlay_state;
-        *(int *)(base + off + best * 4) = -1;
-    }
+    g_map_overlay_state.picture_ids[best] = -1;
     return best;
 }
 
@@ -388,17 +373,17 @@ void map_set_current_and_refresh(int mapId) {
    base the retail uses (the array's indices 0x8C and 0x9). */
 int map_refresh_ready_flag(void)
 {
-    if (g_map_overlay_state[0x8C] >= 0x1C)
-        g_map_overlay_state[0x8C] = 0x1B;
-    if (map_is_entry_available(g_map_overlay_state[0x8C]))
-        g_map_overlay_state[0x9] = 1;
+    if (g_map_overlay_state.level >= 0x1C)
+        g_map_overlay_state.level = 0x1B;
+    if (map_is_entry_available(g_map_overlay_state.level))
+        g_map_overlay_state.enabled = 1;
     else
-        g_map_overlay_state[0x9] = 0;
-    if (g_map_overlay_state[0x8C] == 0) {
+        g_map_overlay_state.enabled = 0;
+    if (g_map_overlay_state.level == 0) {
         if (g_current_map_index_small != LEVEL_ARANOS_TUTORIAL)
-            g_map_overlay_state[0x9] = 0;
+            g_map_overlay_state.enabled = 0;
     }
-    return g_map_overlay_state[0x9] != 0;
+    return g_map_overlay_state.enabled != 0;
 }
 
 extern void decode_map_rle_row(u8 *, s32, u8 *, short *);
@@ -515,17 +500,17 @@ extern int compress_map_coverage(void *, int, int, int);
    a macro load: $gp in a delay slot, absolute elsewhere. */
 void map_fill_buffer(void *buffer)
 {
-    int *table = g_map_overlay_state;
+    MapOverlay *table = &g_map_overlay_state;
     int count;
 
-    if (table[0x10 / 4] == 0)
+    if (table->unk_010 == 0)
         return;
-    if (table[0x28 / 4] == 0 || table[0x238 / 4] < 0) {
+    if (table->has_picture == 0 || table->own_picture < 0) {
         FastMemSet(buffer, 0, 0x800);
         return;
     }
     save_test_and_set_flag_bit(g_current_map_index_elements[0]);
-    count = compress_map_coverage(buffer, 0x800, table[0x14 / 4], table[0xC / 4]);
+    count = compress_map_coverage(buffer, 0x800, table->chunks, table->mask);
     if (count == -1)
         map_build_occlusion_from_image(buffer);
     if (g_map_fill_max_counts[g_current_map_index_elements[0]] < count)
@@ -573,7 +558,7 @@ void map_expand_mask_to_pixels(char *dst, unsigned char *src)
 void text_format_localized_amount(int index, unsigned char *output)
 {
     unsigned char temporary[80];
-    const unsigned char *source = GetLocalizedString(g_map_overlay_state_l00.rows[index].text_id);
+    const unsigned char *source = GetLocalizedString(g_map_overlay_state_l00.icons[index].text_id);
     unsigned char *p = temporary;
     if (!source)
         return;
@@ -585,7 +570,7 @@ void text_format_localized_amount(int index, unsigned char *output)
     }
     ++source;
     if (*source == 'b') {
-        int key = g_map_overlay_state_l00.rows[index].mapped_key;
+        int key = g_map_overlay_state_l00.icons[index].item;
         WeaponRow *record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[key]].is_weapon;
         sprintf(temporary, g_str_amount_format, record->price);
     } else {

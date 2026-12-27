@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
@@ -19,13 +20,7 @@ extern u8 g_moby_nibble_table[];
 extern int g_current_map_index MACRO_ADDR;
 
 /* The level's target points: retail indexes these records with a 0x80-byte stride. */
-typedef struct {
-    char pad[0x30];
-    float pos[4];
-    char pad40[0x30];
-    float rot[4];
-} DobboPoint;
-extern DobboPoint *g_cuboids_l09 MACRO_ADDR;
+extern Cuboid *g_cuboids_l09 MACRO_ADDR;
 
 /* The mover's own variables: where it started, which point it goes to and how far it is. */
 typedef struct {
@@ -71,8 +66,8 @@ void target_mover_update(Moby *moby) {
         if (g_level_checkpoint_l09.mobys.gone[(s16)id]
             || (bits = g_moby_nibble_table[((s16)id >> 1) + (g_current_map_index << 10)],
                 (id & 1) ? ((bits >> 4) & 7) : (bits & 7))) {
-            qcopy_nc(moby->position, g_cuboids_l09[vars->point].pos);
-            qcopy_nc(moby->rot, g_cuboids_l09[vars->point].rot);
+            qcopy_nc(moby->position, g_cuboids_l09[vars->point].position);
+            qcopy_nc(moby->rot, g_cuboids_l09[vars->point].rotation);
             moby->flags |= 2;
             moby_set_state(moby, 3, -1);
         } else {
@@ -105,12 +100,12 @@ void target_mover_update(Moby *moby) {
         if (vars->t > 1.0f)
             vars->t = 1.0f;
         blend = (1.0f - FastCos(vars->t * PI)) * 0.5f;
-        FastVecSub(v, g_cuboids_l09[vars->point].pos, vars->pos);
+        FastVecSub(v, g_cuboids_l09[vars->point].position, vars->pos);
         FastVecScale(v, v, blend);
         FastVecAdd(moby->position, vars->pos, v);
-        moby->rot[2] = math_move_angle_toward_target(vars->rot[2], g_cuboids_l09[vars->point].rot[2], blend);
-        moby->rot[1] = math_move_angle_toward_target(vars->rot[1], g_cuboids_l09[vars->point].rot[1], blend);
-        moby->rot[0] = math_move_angle_toward_target(vars->rot[0], g_cuboids_l09[vars->point].rot[0], blend);
+        moby->rot[2] = math_move_angle_toward_target(vars->rot[2], g_cuboids_l09[vars->point].rotation[2], blend);
+        moby->rot[1] = math_move_angle_toward_target(vars->rot[1], g_cuboids_l09[vars->point].rotation[1], blend);
+        moby->rot[0] = math_move_angle_toward_target(vars->rot[0], g_cuboids_l09[vars->point].rotation[0], blend);
         if (vars->t >= 1.0f)
             moby_set_state(moby, 3, -1);
         break;

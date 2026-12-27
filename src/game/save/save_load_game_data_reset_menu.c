@@ -24,7 +24,7 @@ void save_load_game_data_reset_menu(void)
 
     mem_compute_sized_offset(g_disc_table.new_game.size << 11, &p);
     snd_pump_music_and_disc_read(1);
-    load_read_disc_with_pause((int)p, g_disc_table.new_game.sector + g_disc_table.misc_base, g_disc_table.new_game.size);
+    load_read_disc_with_pause(p, g_disc_table.new_game.sector + g_disc_table.misc_base, g_disc_table.new_game.size);
     data = p;
     data += *(int *)(data + 0x10);
     mem_copy_aligned(buf, g_is_pal_video, 40);

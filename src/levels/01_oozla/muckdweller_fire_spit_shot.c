@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/particle.h"
 #include "structs/path.h"
 #include "units.h"
@@ -281,7 +282,7 @@ typedef struct {
     int link;                       /* 0x8C */
     int sound;                      /* 0x90 */
 } PoseMotion;
-extern SwampPatrolPositions *g_cuboids_l01 MACRO_ADDR;
+extern Cuboid *g_cuboids_l01 MACRO_ADDR;
 
 /* Waits for its command byte, then starts its sound 0 with flag 4 (the slot
    kept in `sound`) and eases into its table pose; at the end stops that sound
@@ -317,9 +318,9 @@ void pose_ease_update(Moby *m)
         FastVecSub(delta, g_cuboids_l01[p->index].position, p->start_position);
         FastVecScale(delta, delta, blend);
         FastVecAdd(m->position, p->start_position, delta);
-        m->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_cuboids_l01[p->index].inverse[3].f[2], blend);
-        m->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_cuboids_l01[p->index].inverse[3].f[1], blend);
-        m->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_cuboids_l01[p->index].inverse[3].f[0], blend);
+        m->rot[2] = math_move_angle_toward_target(p->start_rotation[2], g_cuboids_l01[p->index].rotation[2], blend);
+        m->rot[1] = math_move_angle_toward_target(p->start_rotation[1], g_cuboids_l01[p->index].rotation[1], blend);
+        m->rot[0] = math_move_angle_toward_target(p->start_rotation[0], g_cuboids_l01[p->index].rotation[0], blend);
         if (p->t >= 1.0f) {
             int handle = p->sound;
             if (handle != -1) {

@@ -23,8 +23,8 @@
 
 extern ScenePlaybackState g_scene_playback_state_l18;
 extern int g_current_map_index __attribute__((sda));
-extern MobyTableEnd *g_moby_pool_start_l18 MACRO_ADDR;
-extern MobyTableEnd *g_moby_pool_end_l18 MACRO_ADDR;
+extern Moby *g_moby_pool_start_l18 MACRO_ADDR;
+extern Moby *g_moby_pool_end_l18 MACRO_ADDR;
 extern CameraSystem g_camera_l18;
 extern ExplosionSpots g_explosion_spots[];
 
@@ -37,7 +37,7 @@ void damosel_update_timed_explosions_pal(void)
     int i, j, k;
     Moby *object;
     unsigned char *state;
-    MobyTableEnd *moby;
+    Moby *moby;
     ExplosionSpots *spot, *table;
     ScenePlaybackState *scene;
 

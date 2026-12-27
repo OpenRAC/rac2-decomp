@@ -16,7 +16,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/particles.h"
-#include "globals/gorn_challenge_vars.h"
+#include "structs/space_mission.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GornPathCourseUpdateVars {
@@ -29,8 +29,7 @@ typedef struct GornPathCourseUpdateVars {
 } GornPathCourseUpdateVars;
 
 typedef struct { int pointCount; int pad[3]; Vec4 point[1]; } PathRoute;
-typedef struct { char pad[0x2C]; int reset; char gap[8]; int route; } PathPhase;
-extern GornChallengeVars g_level_challenge_state_l15 NOT_SDA;
+extern SpaceMissionState g_space_mission_state_l15 NOT_SDA;
 extern LevelPath *g_paths_l15[] NOT_SDA;
 extern int g_gorn_course_timer MACRO_ADDR;
 extern Moby *g_moby_pool_start_l15 MACRO_ADDR;
@@ -73,15 +72,15 @@ void gorn_path_course_update_us2(Moby *moby)
         g_gorn_old_camera_value = g_gorn_old_hero_value = -1;
         g_mission_initialized_l15 = 1;
         g_gorn_course_progress_flag = 0; g_gorn_course_marker_index = 0; g_gorn_course_miss_count = 0;
-        g_gorn_course_timer = 0; g_level_challenge_state_l15.timer = 0;
+        g_gorn_course_timer = 0; g_space_mission_state_l15.cease_fire = 0;
         music_Unpause();
         if (g_gorn_path_effect) DeleteMoby(g_gorn_path_effect);
-        entry_init_all_registered(); g_gorn_path_effect = 0;
-        hero_set_state_value_b(1);
-        ((PathPhase *)&g_level_challenge_state_l15)->route = vars->unk_30;
-        hero_set_state_value_a(0);
-        list = level_get_object_list(); count = level_get_saved_value();
-        for (i = 0; i < count; i++) if (*(short *)(list[i] + 0xAA) == 0xF82) entry_spawn_list_objects_with_flag(list[i], 1);
+        space_reset_enemy_kinds(); g_gorn_path_effect = 0;
+        space_set_is_race(1);
+        g_space_mission_state_l15.race_path = vars->unk_30;
+        space_set_no_enemies(0);
+        list = space_get_enemy_kinds(); count = level_get_saved_value();
+        for (i = 0; i < count; i++) if (((Moby *)list[i])->oclass == 0xF82) space_spawn_enemy_group(list[i], 1);
         path = g_paths_l15[vars->unk_30];
         while ((!g_gate_first_l15 || !g_gate_second_l15) && g_gorn_course_marker_index != path->count) {
             if (path->points[g_gorn_course_marker_index].w != -1) {
@@ -111,14 +110,14 @@ void gorn_path_course_update_us2(Moby *moby)
         }
     }
     if (!g_gate_first_l15 && !g_gate_second_l15 && !g_gorn_path_waiting_flag) { gorn_finish_challenge_stage_us2(moby, 3); return; }
-    if (level_get_saved_value_b(level_find_object_by_class_id(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
+    if (level_get_saved_value_b(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_gorn_path_waiting_flag = 1;
-        if (fast_dec_word_timer(&vars->timer)) { g_gorn_path_waiting_flag = 0; vars->timer = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
+        if (fast_dec_word_timer(&vars->timer)) { g_gorn_path_waiting_flag = 0; vars->timer = 240; ResetGornStageCounters(moby); space_reset_enemy_kinds(); }
         else { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }
     } else if (g_gorn_course_miss_count >= 12) {
         g_gorn_path_waiting_flag = 1;
         if (!fast_dec_word_timer(&vars->timer)) { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }
-        else { g_gorn_path_waiting_flag = 0; vars->timer = 240; ResetGornStageCounters(moby); entry_init_all_registered(); }
+        else { g_gorn_path_waiting_flag = 0; vars->timer = 240; ResetGornStageCounters(moby); space_reset_enemy_kinds(); }
     }
     if (g_gorn_path_waiting_flag) return;
     D_L15_001B3698_1 = g_gorn_course_timer + 1;
@@ -134,8 +133,8 @@ void gorn_path_course_update_us2(Moby *moby)
     if ((hero_dot != g_gorn_old_hero_value && hero_dot > 0) || (camera_dot != g_gorn_old_camera_value && camera_dot > 0)) {
         path = g_paths_l15[vars->unk_30];
         if (fast_vec_dist(&camera, g_gate_first_l15 + 0x10) <= 1.25f || fast_vec_dist(hero_moby->position, g_gate_first_l15 + 0x10) <= 1.25f) {
-            snd_play_from_class_bank(15, 0, moby, 0xFBF); hero_add_clamped_stat(0.5f);
-        } else { hero_add_clamped_stat(-0.75f); g_gorn_course_miss_count++; }
+            snd_play_from_class_bank(15, 0, moby, 0xFBF); space_add_ship_speed(0.5f);
+        } else { space_add_ship_speed(-0.75f); g_gorn_course_miss_count++; }
         DeleteMoby(g_gate_first_l15); g_gate_first_l15 = g_gate_second_l15; g_gate_second_l15 = 0;
         while (!g_gate_second_l15 && g_gorn_course_marker_index != path->count) {
             if (path->points[g_gorn_course_marker_index].w != -1) {

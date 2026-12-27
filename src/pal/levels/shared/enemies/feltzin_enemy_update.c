@@ -13,7 +13,7 @@
 extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 extern void *state_get_stored_pointer_value(char *);
 extern void moby_init_state_and_position_pal(char *);
-extern void level_append_object(char *, void *, int, int);
+extern void space_add_enemy_kind(char *, void *, int, int);
 extern void follower_update_l05_pal(char *);
 extern void moby_spawn_effect_after_guards_pal(Moby *);
 extern int list_count_objects_matching_value(char *, int);
@@ -38,7 +38,7 @@ void feltzin_enemy_update_pal(Moby *obj)
         moby_init_state_and_position_pal(obj);
         vec_clear_128(scratch_vec);
         if (state->can_fire)
-            level_append_object(obj, moby_update_empty_3_l00, 0, 0);
+            space_add_enemy_kind(obj, moby_update_empty_3_l00, 0, 0);
         AttachManipulator(obj, 2, &state->joint2_part);
         AttachManipulator(obj, 3, &state->joint3_part);
         return;
@@ -77,7 +77,7 @@ void feltzin_enemy_update_pal(Moby *obj)
             if (sub->is_on_screen && sub->sees_target)
                 moby_spawn_effect_after_guards_pal(obj);
         }
-        if (moby_can_take_next_step(obj)) {
+        if (space_enemy_can_attack(obj)) {
             if (list_count_objects_matching_value(obj, 5) <= 0)
                 moby_set_state_value_l05(obj, 5);
             else

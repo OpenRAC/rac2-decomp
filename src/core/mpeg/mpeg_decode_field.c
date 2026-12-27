@@ -89,7 +89,7 @@ int mpeg_decode_field(void *mpeg, int field_index, int field_limit)
   decoder->held_pictures = (unsigned long long) (decoder->held_pictures + 1);
   if (should_decode == 0)
   {
-    mpeg_send_event_one((int)wrapper);
+    mpeg_send_event_one(wrapper);
   }
   return result;
 }

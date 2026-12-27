@@ -9,7 +9,7 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/math.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 
 /* DrawFeltzinCombatHud (DrawFeltzinMissionHud): the Feltzin System mission HUD. The mission text for
    the current stage, the ship's health and ammo bars, the weapon icons and the three corner sprites.
@@ -52,7 +52,7 @@ extern f32 g_hud_scale_l05;
 extern s32 g_label_mode MACRO_ADDR;
 extern s32 g_screen_width MACRO_ADDR;
 extern s32 g_feltzin_timer MACRO_ADDR;
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern SpaceMissionState g_space_mission_state_l05;
 extern f32 g_hud_marker_x, g_hud_marker_y;
 extern char g_str_feltzin_label_count[], g_str_feltzin_label_time[], g_str_feltzin_slot_value[];
 extern FeltzinCombatHudBlock g_feltzin_color_block_a, g_feltzin_color_block_b, g_feltzin_color_block_c;
@@ -107,11 +107,11 @@ s32 DrawFeltzinCombatHud(void) {
     case 0:
         hud_draw_feltzin_mission_sprites(0, 1, 1, 1);
         label = GetLocalizedString(0x31d1);
-        sprintf(text, g_str_feltzin_label_count, label, g_level_challenge_state_l05.objectives);
+        sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.enemies);
         label_x = g_feltzin_hud_label_x - 60;
         text_draw_medium(label_x, label_y((void *)label_x, g_feltzin_hud_label_y - 8, g_hud_scale_l05, 0.5f, 1), 0x80808080, text, 128);
         label = GetLocalizedString(0x31d2);
-        sprintf(text, g_str_feltzin_label_count, label, g_level_challenge_state_l05.wave + 1);
+        sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.wave + 1);
         label_x = g_feltzin_hud_label_alt_x - 60;
         text_draw_medium(label_x, label_y((void *)label_x, g_feltzin_hud_label_alt_y - 8, g_hud_scale_l05, 0.5f, 1), 0x80808080, text, 128);
         break;
@@ -121,7 +121,7 @@ s32 DrawFeltzinCombatHud(void) {
 
         hud_draw_feltzin_mission_sprites(1, 1, 0, 1);
         label = GetLocalizedString(0x31d4);
-        sprintf(text, g_str_feltzin_label_count, label, g_level_challenge_state_l05.objectives);
+        sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.enemies);
         label_x = g_feltzin_hud_label_alt_x - 60;
         text_draw_medium(label_x, label_y((void *)label_x, g_feltzin_hud_label_alt_y - 8, g_hud_scale_l05, half, 1), 0x80808080, text, 128);
         math_split_time_into_parts(data->time, &minutes, &seconds, &hundredths);
@@ -137,7 +137,7 @@ s32 DrawFeltzinCombatHud(void) {
 
         hud_draw_feltzin_mission_sprites(0, 1, 0, 1);
         label = GetLocalizedString(0x31d1);
-        sprintf(text, g_str_feltzin_label_count, label, g_level_challenge_state_l05.objectives);
+        sprintf(text, g_str_feltzin_label_count, label, g_space_mission_state_l05.enemies);
         label_x2 = g_feltzin_hud_label_alt_x - 60;
         text_draw_medium(label_x2, label_y((void *)label_x2, g_feltzin_hud_label_alt_y - 8, g_hud_scale_l05, 0.5f, 1), 0x80808080, text, 128);
         break;
@@ -212,7 +212,7 @@ s32 DrawFeltzinCombatHud(void) {
         }
 
         /* Health bar; it blinks when health is at 30% or less. */
-        fill = g_level_challenge_state_l05.health * 0.01f;
+        fill = g_space_mission_state_l05.health * 0.01f;
         if (fill > 0.3f) {
             data->blinkOn = 1;
         } else if (fast_dec_word_timer(&data->blinkTimer)) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/text.h"
@@ -14,7 +15,7 @@ typedef struct {
 } Menu;
 extern int g_pause_menu_busy_flag __attribute__((sda));
 extern int g_menu_flag_b __attribute__((sda));
-extern int g_map_overlay_state[];
+extern MapOverlay g_map_overlay_state;
 extern void SetupGifPaging(int);
 extern int menu_list_active_entries_us2(int *, int *, int *, int);
 
@@ -26,7 +27,7 @@ int mission_list_draw_us2(Menu *menu)
     int x, y, count, i, selected, color, rows, iconY;
     int iconX, iconTop, limit;
     int *text_ids;
-    int *map_state;
+    MapOverlay *map_state;
 
     checked_mask = 0;
     y = 4;
@@ -54,8 +55,8 @@ int mission_list_draw_us2(Menu *menu)
     for (i = 0; i < count; i++) {
         iconX = x + 4;
         iconY = y + 10;
-        map_state = g_map_overlay_state;
-        selected = menu->selected[map_state[0x230 / 4]] == i;
+        map_state = &g_map_overlay_state;
+        selected = menu->selected[map_state->level] == i;
         color = selected ? 0x8020FFFF : 0x80FFA888;
         if (selected)
             gfx_disable_screen_flag();

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/gs_packet.h"
@@ -8,7 +9,6 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/math.h"
-#include "globals/screen_adjust_offsets.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct DrawExpandingBillboardEffectVars {
@@ -26,7 +26,7 @@ typedef struct DrawExpandingBillboardEffectVars {
     /* 0x48 */ s32 texture;
 } DrawExpandingBillboardEffectVars;
 
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 extern CameraSystem g_camera_l05;
 extern float g_expanding_effect_scales[] __attribute__((sda));
 extern int g_expanding_effect_alphas[] __attribute__((sda));
@@ -47,7 +47,7 @@ void DrawExpandingBillboardEffect(Moby *moby)
             color |= intensity << 8;
             color |= intensity;
             VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
-            gfx_draw_colored_rectangle(0,g_screen_adjust_offsets.height,0,g_screen_adjust_offsets.width,color);
+            gfx_draw_colored_rectangle(0,g_screen_adjust_offsets.display_height,0,g_screen_adjust_offsets.display_width,color);
         }
         if (vars->unk_04 && vars->unk_38) {
             float alpha;

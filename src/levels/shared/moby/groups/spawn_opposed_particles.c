@@ -3,7 +3,7 @@
 #include "vector_math.h"
 
 
-extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, void *, f32, s32);
+extern void *part_spawn_ground_effect(void *, void *, f32, f32, void *, u32, s32, void *, f32, s32);
 extern Vec4 g_zero_vector_l02 __attribute__((sda));
 
 /* Spawn one particle and, when both secondary parameters are set, its opposite. */
@@ -18,7 +18,7 @@ void SpawnOpposedParticles(void *pos, void *primary_a, void *primary_b, void *se
     sign = math_random_int_below(2);
     if (sign == 0)
         sign--;
-    part_spawn_ground_effect(&pos_copy, (u32)primary_a, scale * 0.3f, scale, (u32)primary_b, 0, sign, &g_zero_vector_l02, 0.0f, 0);
+    part_spawn_ground_effect(&pos_copy, primary_a, scale * 0.3f, scale, primary_b, 0, sign, &g_zero_vector_l02, 0.0f, 0);
     if (secondary_a != 0 && secondary_b != 0)
-        part_spawn_ground_effect(&pos_copy, (u32)secondary_a, scale * 0.04f, scale * 0.4f, (u32)secondary_b, 1, -sign, &g_zero_vector_l02, 0.0f, 0);
+        part_spawn_ground_effect(&pos_copy, secondary_a, scale * 0.04f, scale * 0.4f, secondary_b, 1, -sign, &g_zero_vector_l02, 0.0f, 0);
 }

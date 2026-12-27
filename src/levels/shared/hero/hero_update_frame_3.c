@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "enums/level.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -13,7 +14,7 @@
 
 /* The hero state block, and the second block the frame counter lives in. Both are
    resident (below 0x1A7C80), so every level sees them at the same address. */
-extern char g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 
 /* A byte global read as an absolute (its low half has bit 15 set, so it needs the
    %hi/%lo pair), and the two counters read the same way. */
@@ -93,10 +94,10 @@ void hero_update_frame_l18(void)
     coll_clear_map_bits_around_pos(&g_hero.motion);
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && D_L18_001AFBB0_sda == 0 && g_hero.move_lock_timer == 0 &&
         g_hero.state.current != HERO_STATE_STAND_STILL) {
-        receiver_bot_start_sequence((int)g_hero.moby);
+        receiver_bot_start_sequence(g_hero.moby);
     }
     UpdateHeroMobyProbedHeightBounds();
-    light_moby_from_zones((int)g_hero.moby);
+    light_moby_from_zones(g_hero.moby);
 }
 
 /* The group id lists and the entity bank base are read absolutely, the resident group count

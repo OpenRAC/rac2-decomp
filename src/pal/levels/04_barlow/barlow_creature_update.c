@@ -365,7 +365,7 @@ void barlow_creature_update_pal(Moby *moby) {
         u8 hit[0x30] __attribute__((aligned(16)));
         f32 z;
 
-        moby_transform_joint_to_world((u32)moby, 1, pos);
+        moby_transform_joint_to_world(moby, 1, pos);
         dir[0] = FastCos(moby->rot[2]);
         dir[1] = FastSin(moby->rot[2]);
         dir[2] = 0.0f;
@@ -413,7 +413,7 @@ void barlow_creature_update_pal(Moby *moby) {
         f32 dir[4] __attribute__((aligned(16)));
         u8 hit[0x30] __attribute__((aligned(16)));
 
-        moby_transform_joint_to_world((u32)moby, 1, pos);
+        moby_transform_joint_to_world(moby, 1, pos);
         dir[0] = FastCos(moby->rot[2]);
         dir[1] = FastSin(moby->rot[2]);
         dir[2] = 2.0f;

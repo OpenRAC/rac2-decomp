@@ -227,7 +227,7 @@ void flying_enemy_init_and_update(Moby *moby)
     {
         Impact *found = moby_get_hit(moby, 0x30000, 1);
 
-        if (found != 0 && (FlyingEnemyInfo *)found->source != 0 && ((FlyingEnemyInfo *)found->source)->fAA == 0x1190 /* moby class 4496 */)
+        if (found != 0 && (FlyingEnemyInfo *)found->source != 0 && ((FlyingEnemyInfo *)found->source)->fAA == MOBY_CLASS_CHARGED_PROJECTILE)
             vars->f20 = 0;
     }
     if (moby->state == 2)

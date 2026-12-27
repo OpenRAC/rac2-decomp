@@ -52,7 +52,7 @@ void math_refresh_random_vector_table(void) {
 }
 
 /* Remembers an id in a list of up to 32 entries. The list starts over when the frame number changes. */
-void moby_add_id_to_frame_list(int value) {
+void moby_add_id_to_frame_list(struct Moby *value) {
     if (g_level_frame_count_l03 != g_frame_moby_id_frame) {
         g_frame_moby_id_frame = g_level_frame_count_l03;
         g_aim_target_count_l03 = 0;

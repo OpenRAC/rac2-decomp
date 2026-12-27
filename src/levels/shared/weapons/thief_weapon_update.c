@@ -162,7 +162,7 @@ void trigger_linked_records_update(Moby *self)
 extern void *bouncer_spawn_debris_object(int, int, int);
 
 /* Spawns a piece of debris and remembers which object launched it. */
-int bouncer_spawn_debris(Moby *owner, int position, int velocity)
+int bouncer_spawn_debris(Moby *owner, float *position, float *velocity)
 {
     int debris = bouncer_spawn_debris_object(position, velocity, owner->oclass == MOBY_CLASS_HEAVY_BOUNCER);
 

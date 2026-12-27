@@ -6,40 +6,30 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/camera.h"
+#include "pvars/oozla_launcher.h"
 
 
-typedef struct {
-    float f0, f4, f8, f12, f16, f20;
-    unsigned char f24, f25; short f26;
-    unsigned char f28, f29, f30, f31;
-    unsigned char pad32[16];
-    short f48, f50; int f52, f56, f60;
-} PoolRecord64;
 extern void STUB_printf(const char *, ...);
 extern unsigned char *moby_spawn_child_l01(unsigned char *, Vec4 *, Vec4 *, int, int);
 extern Moby *g_moby_pool_start_l01 __attribute__((sda));
 extern Cuboid *g_cuboids_l01 __attribute__((sda));
 extern char g_str_launcher_debug_format[], g_str_launcher_debug_format_alt[];
 extern int g_launcher_command_table[];
-typedef struct { int delay, startId, endId, unused; int first[2], second[2]; int p20, p24, timer, duration; short selection, mode; PoolRecord64 *pool; int event, command; } LaunchState;
-#define POOL (*(PoolRecord64 **)(data + 0x34))
 /* Launcher that waits for a trigger, then fires shots along its path points on a timer. It shows a glow while the hero is nearby. */
 void oozla_launcher_update(Moby *moby)
 {
-    LaunchState *state = moby->pvars;
-    unsigned char *data = (unsigned char *)state;
+    OozlaLauncherVars *state = moby->pvars;
     Vec4 point, target;
     int i, command;
-    int *firstIDs, *secondIDs;
     switch (moby->state) {
     case 0:
-        POOL = 0;
+        state->camera = 0;
         for (i = 0; i < 2; i++) {
-            if (state->first[i] == -1) {
+            if (state->paths[i] == -1) {
                 STUB_printf(g_str_launcher_debug_format, moby->oclass, moby->uid, i);
                 moby_set_state(moby, 4, -1);
             }
-            if (state->second[i] == -1) {
+            if (state->start_cuboids[i] == -1) {
                 STUB_printf(g_str_launcher_debug_format_alt, moby->oclass, moby->uid, i);
                 moby_set_state(moby, 4, -1);
             }
@@ -48,60 +38,69 @@ void oozla_launcher_update(Moby *moby)
         break;
     case 1:
         if (moby->command) {
-            g_moby_pool_start_l01[*(int *)(data + 4)].command = 1;
-            *(int *)(data + 0x28) = 0;
+            g_moby_pool_start_l01[state->running_moby].command = 1;
+            state->shot_timer = 0;
             moby->command = 0;
-            *(int *)(data + 0x3c) = 0;
-            *(int *)(data + 0x2c) = *(int *)(data + 0x24);
+            state->shot = 0;
+            state->end_timer = state->duration;
             moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (fast_dec_word_timer((int *)(data + 0x28))) {
-            command = g_launcher_command_table[*(int *)(data + 0x3c)];
+        if (fast_dec_word_timer(&state->shot_timer)) {
+            command = g_launcher_command_table[state->shot];
             switch (command) {
-            case 0: *(short *)(data + 0x30) = 0; *(short *)(data + 0x32) = 0; break;
-            case 1: *(short *)(data + 0x30) = 1; *(short *)(data + 0x32) = 1; break;
-            case 2: *(short *)(data + 0x32) = 1; *(short *)(data + 0x30) = 0; break;
+            case 0:
+                state->barrel = 0;
+                state->shot_kind = 0;
+                break;
+            case 1:
+                state->barrel = 1;
+                state->shot_kind = 1;
+                break;
+            case 2:
+                state->shot_kind = 1;
+                state->barrel = 0;
+                break;
             }
             {
                 Cuboid *base = g_cuboids_l01;
                 int index;
-                int selection = *(short *)(data + 0x30);
-                (*(int *)(data + 0x3c))++;
-                index = state->second[selection];
+                int selection = state->barrel;
+                state->shot++;
+                index = state->start_cuboids[selection];
                 qcopy_nc(&point, (unsigned char *)&base->position[index * 32]);
                 qcopy_nc(&target, (unsigned char *)&base->rotation[index * 32]);
-                moby_spawn_child_l01(moby, &point, &target, *(short *)(data + 0x32) + 0xa9e /* moby class 2718 */, *(short *)(data + 0x30));
+                moby_spawn_child_l01(moby, &point, &target, state->shot_kind + MOBY_CLASS_LAUNCHED_PROJECTILE, state->barrel);
             }
             {
-                int triggerIndex = *(int *)(data + 8);
-                state->timer = *(int *)data;
+                int triggerIndex = state->shot_moby;
+                state->shot_timer = state->delay;
                 g_moby_pool_start_l01[triggerIndex].command = 1;
             }
         }
-        if (*(int *)(data + 0x28) < *(int *)data - 40)
-            g_moby_pool_start_l01[*(int *)(data + 8)].command = 0;
-        if (fast_dec_word_timer((int *)(data + 0x2c))) moby_set_state(moby, 3, -1);
+        if (state->shot_timer < state->delay - 40)
+            g_moby_pool_start_l01[state->shot_moby].command = 0;
+        if (fast_dec_word_timer(&state->end_timer)) moby_set_state(moby, 3, -1);
         break;
     case 3:
-        g_moby_pool_start_l01[*(int *)(data + 4)].command = 0;
+        g_moby_pool_start_l01[state->running_moby].command = 0;
         moby_set_byte_on_group(moby->group, 0);
         moby_set_state(moby, 1, -1);
         break;
     }
-    if (moby->state == 2 && *(int *)(data + 0x38) != -1 && IsPointInCuboid(g_hero.motion.pos, *(int *)(data + 0x38))) {
-        if (POOL == 0) {
-            POOL = cam_alloc_override_slot(5);
-            qzero((unsigned char *)POOL + 0x20);
-            *(float *)((unsigned char *)POOL + 0x20) = -1.0f;
-            POOL->f24 = 1;
-            POOL->f4 = 6.0f;
-            POOL->f26 = 1;
-            POOL->f30 = 1;
+    if (moby->state == 2 && state->camera_cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, state->camera_cuboid)) {
+        if (state->camera == 0) {
+            state->camera = cam_alloc_override_slot(5);
+            qzero(&state->camera->dir);
+            state->camera->dir.f[0] = -1.0f;
+            state->camera->strafe = 1;
+            state->camera->height = 6.0f;
+            state->camera->disable_user_cam = 1;
+            state->camera->look_dir_lock = 1;
         }
-    } else if (POOL) {
-        cam_end_override((unsigned char *)POOL);
-        POOL = 0;
+    } else if (state->camera) {
+        cam_end_override(state->camera);
+        state->camera = 0;
     }
 }

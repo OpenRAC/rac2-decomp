@@ -13,7 +13,7 @@ void CollectClass135FObjects(void)
     int count = 0;
 
     while ((unsigned int)cursor <= (unsigned int)g_moby_pool_last_l00) {
-        if (*(short *)(cursor + 0xAA) == 0x135F /* moby class 4959 */) {
+        if (((Moby *)cursor)->oclass == MOBY_CLASS_RISE_FALL) {
             g_collected_objects[count++] = cursor;
             if (count >= 16)
                 break;

@@ -199,7 +199,7 @@ char *gadget_screen_construct_l00(char *p)
 }
 
 /* Store the supplied unsigned 32-bit word at owner byte offset 0xB 8. */
-void option_list_set_marks_selected_l00(Moby *owner, unsigned int value)
+void option_list_set_marks_selected_l00(Moby *owner, struct Moby *value)
 {
   *(unsigned int *)&owner->parent = value;
   return;

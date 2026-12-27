@@ -2,7 +2,7 @@
 #include "game/gameplay.h"
 #include "game/save.h"
 
-void req_mark_queued_in_flag_table(int);
+void req_mark_queued_in_flag_table(void *);
 
 void req_reset_owner_queue(void*);
 
@@ -11,7 +11,7 @@ void req_reset_owner_queue(void*);
 /* Marks every request in the queue as used, clears its first word and resets the queue. */
 void req_flush_queue(void *queue)
 {
-  req_mark_queued_in_flag_table((int)queue);
+  req_mark_queued_in_flag_table(queue);
   *(unsigned int *)queue = 0;
   req_reset_owner_queue(queue);
 }

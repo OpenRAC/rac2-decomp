@@ -233,10 +233,10 @@ ref_0027E920_01	g_quad_gif_tag	16-byte template copied right after the DMA/VIF t
 ref_00286738_00	g_weapon_wheel_min_frames	UpdateModalState mode 7 (weapon quick select) phase 0 copies it into g_modal_counter, which counts down once a frame and must reach 0 before phase 2 advances to close the wheel
 ref_00288F48_00	g_subtitle_find_header	retail reference is 0x254E78 (the subtitle state block); Help_FindIndex reads its word at +0x2C as the number of subtitle entries to search
 ref_00288F48_01	g_subtitle_find_entries	retail reference is 0x1B1840 (the subtitle entry table pointer); Help_FindIndex compares each 16-byte entry's word at +4 with the key and returns the index
-ref_002934F8_00	g_str_tex_block_compact	format string passed to STUB_printf with the index when a block with byte 0xB set is compacted
-ref_002934F8_01	g_tex_block_slot_lookup	byte table read by the index argument (the class id passed by load_register_class_cache_object) to pick the slot for sizes and saved maps
-ref_002934F8_02	g_tex_block_slot_sizes	int table by slot that receives the block data size clamped to 0x3FC00 when compacting
-ref_002934F8_03	g_tex_block_saved_maps	16-byte entries by slot that receive a qcopy of the texture selector map
+ref_002934F8_00	g_str_class_compact	format string passed to STUB_printf with the index when a block with byte 0xB set is compacted
+ref_002934F8_01	g_class_reloc_slots	byte table read by the index argument (the class id passed by load_register_class_cache_object) to pick the slot for sizes and saved maps
+ref_002934F8_02	g_class_reloc_sizes	int table by slot that receives the block data size clamped to 0x3FC00 when compacting
+ref_002934F8_03	g_class_saved_maps	16-byte entries by slot that receive a qcopy of the texture selector map
 ref_00294070_00	g_scene_playback_part_table	load_select_segment_update_world copies entry[index] into the current pointer at 0x70 before load_relocate_world_object_parts, same layout as the parts state rec/parts
 ref_0029EFD0_00	g_moby_spawn_pool_end	upper bound of the slot loop in CreateMoby
 ref_0029EFD0_01	g_moby_spawn_pool_start	first 256-byte slot scanned by CreateMoby and base for the vars index
@@ -409,7 +409,7 @@ ref_L00_002D68D8_00	g_menu_highlight_fade_frames	menu_blend_highlight_color divi
 ref_L00_002D6FD8_00	g_actuator_small_motor_sum	Running sum the small motor value is added to; the motor turns on each time it reaches 256
 ref_L00_002D6FD8_01	g_actuator_vibration_options	Byte [2] must be non-zero for the pad motors to be set, the vibration setting by its use
 ref_L00_002D6FD8_03	g_actuator_pad_motors	First pad state, of which the small and large motor bytes at 0x188 are written here
-ref_L00_002D7938_00	g_cam_override_extra	cam_set_override_extra stores the override record's extra field here (cam_update_overrides, when not negative)
+ref_L00_002D7938_00	g_cam_slide_fac	cam_set_override_extra stores the override record's extra field here (cam_update_overrides, when not negative)
 ref_L00_002DBB78_00	g_lock_update_pause_menu_state	save_question_update copies owner page +0xE0 into offset 0x18 and writes owner +0x12C, the pause menu state layout
 ref_L00_002DF190_00	g_menu_sounds_enabled	snd_play_menu_sound_if_enabled plays the sound only when this is nonzero
 ref_L00_002DF380_00	g_moby_show_background_params	moby_show_all passes words 0x8F..0x91 as red, green, blue to SetBackgroundColor; load_level_data passes the same offsets of the level parameter block

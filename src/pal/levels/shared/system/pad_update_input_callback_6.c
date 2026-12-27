@@ -75,7 +75,7 @@ return_value:
 
             request.id = *(unsigned short *)(entry + 8);
             request.value = *(int *)(entry + 0xC);
-            menu_start_action((int)&request);
+            menu_start_action(&request);
         }
     }
     return result;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/moby_blocks.h"
 #include "structs/level_chunks.h"
 #include "moby_classes.h"
@@ -159,7 +160,7 @@ int group_update_effect_mobys(Moby *moby, void *effectArg) {
         entity = D_L02_001B359C_gp + ((*groupEntry & 0x7FFF) << 8);
         if (entity == 0)
             break;
-        if (entity->oclass == 0xAAF /* moby class 2735 */) {
+        if (entity->oclass == MOBY_CLASS_ACTOR_PREPARED) {
             MobyRide *effect;
 
             if (entity == g_hero.ground_moby) {
@@ -190,7 +191,7 @@ extern void STUB_printf(const char *, ...);
 
 
 /* Rolls the state's mode (+0x5C) against the six weights, turns mode 4 into 1 when the two
-   reference words agree and mode 5 into 1 while the counter at g_game_flag_table[0x8F] is under 4,
+   reference words agree and mode 5 into 1 while the counter at g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS] is under 4,
    copies it into the three slots at +0x90, and for mode 0 rolls three values from 1 to 5 until
    they are not all the same. The jump pass peels the loop's first test in front of it; the unit
    is built with -frac2-gcse-unsplit-edges (config/cflags.txt), so the two high halves gcse hoists
@@ -215,7 +216,7 @@ void slot_machine_roll_result(Moby *moby) {
         if (g_hero.health.hp == g_player_stats)
             vars->mode_5C = 1;
     }
-    if (g_game_flag_table[0x8F] < 4) {
+    if (g_game_flag_table[PROGRESS_SLOT_MACHINE_PLAYS] < 4) {
         if (vars->mode_5C == 5)
             vars->mode_5C = 1;
     }

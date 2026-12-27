@@ -77,7 +77,7 @@ void rising_platform_update_l06(Moby *moby)
     }
     if (coll_test_point(moby->position, 1, moby, 2.1f) &&
         !(moby->position[2] <= ((PlayerPosition *)&g_hero)->position[2]) &&
-        (!(char *)g_collision_hit_l06.moby || g_collision_hit_l06.moby->oclass != 0xEA3 /* moby class 3747 */))
+        (!(char *)g_collision_hit_l06.moby || g_collision_hit_l06.moby->oclass != MOBY_CLASS_GUARD))
         goto stop;
     {
         VoicePoolRow *sound = VOICE_ROW(state->handle);

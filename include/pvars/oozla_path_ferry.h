@@ -2,6 +2,7 @@
 #define PVARS_OOZLA_PATH_FERRY_H
 
 #include "structs/moby_blocks.h"
+#include "structs/cam_override.h"
 
 /*
  * Class 2556.
@@ -20,7 +21,7 @@ typedef struct OozlaPathFerryVars {
     /* 0x2A0 */ f32 wobble_phase;
     /* 0x2A4 */ f32 wobble_turn;
     /* 0x2A8 */ f32 base_z;
-    /* 0x2AC */ Moby *child;
+    /* 0x2AC */ CamOverride *camera;
     /* 0x2B0 */ f32 lookahead;
     /* 0x2B4 */ f32 rate_2B4;
     /* 0x2B8 */ f32 rate_2B8;

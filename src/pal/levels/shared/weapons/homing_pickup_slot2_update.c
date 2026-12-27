@@ -40,7 +40,7 @@ void homing_pickup_slot2_update_pal(Moby *object)
                          0.008f, 0.0024f, 0.6f);
         }
         if (distance < 0.5f) {
-            slot_add_value_clamped(2, 10);
+            ship_item_add_ammo(2, 10);
             resident_msg_box_init_localized_pal(0x1288, 10, -1);
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             DeleteMoby(object);

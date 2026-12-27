@@ -34,7 +34,7 @@ void SpawnTintedEffects(char *owner, void *origin, int count, int mode,
         kind = mode ? 2 : 1;
         variant = math_random_int_below(4);
         life = math_random_float_range(10.0f, 20.0f);
-        effect = cam_moby_create(owner, kind, 0x43e /* moby class 1086 */, variant, &position, &rotation, &velocity,
+        effect = cam_moby_create(owner, kind, MOBY_CLASS_FALLING_DEBRIS, variant, &position, &rotation, &velocity,
                                0xff, 180.0f, life);
         if (effect != 0) {
             *(void (**)(char *))&effect->update = glow_fade_update;

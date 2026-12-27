@@ -32,7 +32,7 @@ int actor_steer_toward_goal_pal(Moby *moby, char *goal, float default_yaw, float
         int path_count = vars->node_count;
 
         desired_yaw = 0.0f;
-        ComputeRegionRouteHeading(moby->position, (int)goal, &desired_yaw, vars->route_nodes, path_count, &vars->route_node,
+        ComputeRegionRouteHeading(moby->position, goal, &desired_yaw, vars->route_nodes, path_count, &vars->route_node,
                           &vars->route_next, turn_rate, 0.5f);
         math_approach_target_with_direction_mode(&moby->rot[2], desired_yaw, PAL_ACCEL(PER_SEC_SQ(DEG(780))),
                       PAL_ACCEL(PER_SEC_SQ(DEG(780))), PAL_SPEED(DEG_PER_SEC(1020)), &vars->brake, 0);

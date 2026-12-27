@@ -1,12 +1,12 @@
 #include "common.h"
-typedef struct { char pad0[0x268]; float rate; float progress; int mode; } TimerCountdownState;
-extern TimerCountdownState g_camera;
+#include "structs/camera.h"
+extern CameraSystem g_camera;
 /* Starts a timer that runs for the given time, unless one is already running. */
 void timer_start_countdown(int new_mode, float duration) {
-    TimerCountdownState *state = &g_camera;
-    if (state->progress == 0.0f) {
-        state->mode = new_mode;
-        state->progress = 1.0f;
-        state->rate = 1.0f / duration;
+    CameraSystem *state = &g_camera;
+    if (state->follow.black_fade_goal == 0.0f) {
+        state->follow.black_fade_hold = new_mode;
+        state->follow.black_fade_goal = 1.0f;
+        state->follow.black_fade_rate = 1.0f / duration;
     }
 }

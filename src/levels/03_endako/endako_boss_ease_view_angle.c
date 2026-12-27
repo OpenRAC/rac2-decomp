@@ -11,15 +11,15 @@
 extern f32 math_approach_target_with_direction_mode(void *a0, f32 a3, void *a1, f32 a4, f32 a5, f32 a6, void *a2);
 
 /* The level's own two floats. */
-extern f32 g_endako_boss_view_angle_x __attribute__((sda));
-extern f32 g_endako_boss_view_angle_y __attribute__((sda));
+extern f32 g_endako_boss_cam_dist __attribute__((sda));
+extern f32 g_endako_boss_cam_height __attribute__((sda));
 
 extern CameraSystem g_camera_l03 __attribute__((nosda));
 
 /* Eases a view angle toward the boss relative to the hero while the boss is awake. */
 void endako_boss_ease_view_angle(Moby *moby) {
     EndakoBossVars *vars;
-    u8 *camera_override;
+    CamOverride *camera_override;
     u8 *s0;
     f32 angle;
     f32 f12;
@@ -35,9 +35,9 @@ void endako_boss_ease_view_angle(Moby *moby) {
     if (vars->camera_override == 0)
         vars->camera_override = cam_alloc_override_slot(5);
     camera_override = vars->camera_override;
-    { f32 x = g_endako_boss_view_angle_x; f32 y = g_endako_boss_view_angle_y;
-    *(f32 *)camera_override = x;
-    *(f32 *)((vars->camera_override) + 4) = y; }
+    { f32 x = g_endako_boss_cam_dist; f32 y = g_endako_boss_cam_height;
+    camera_override->dist = x;
+    vars->camera_override->height = y; }
 
     f12 = moby->position[0] - g_hero.motion.pos[0];
     f13 = moby->position[1] - g_hero.motion.pos[1];

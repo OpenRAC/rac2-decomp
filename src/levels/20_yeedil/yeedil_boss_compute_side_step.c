@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -6,8 +7,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-typedef struct { char reserved00[0x30]; float point[4]; char reserved40[0x40]; } HeadingReference;
-extern HeadingReference *g_cuboids_l20;
+extern Cuboid *g_cuboids_l20;
 extern float g_yeedil_side_step_scale __attribute__((sda));
 
 /* Works out a spot beside a path point, to the side of the direction toward the hero, for the enemy to walk to. */
@@ -17,12 +17,12 @@ void yeedil_boss_compute_side_step(Moby *object, float *output)
     float towardHero, heading;
     unsigned int index;
     float y;
-    HeadingReference *reference;
+    Cuboid *reference;
     towardHero = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
         g_hero.motion.pos[1] - object->position[1]);
     index = (u32)state->path_index;
-    heading = fast_arc_tan(g_cuboids_l20[index].point[0] - object->position[0],
-        g_cuboids_l20[index].point[1] - object->position[1]);
+    heading = fast_arc_tan(g_cuboids_l20[index].position[0] - object->position[0],
+        g_cuboids_l20[index].position[1] - object->position[1]);
     if (0.0f < fast_subtract_rotations(towardHero, heading))
         heading = fast_subtract_rotations(heading, PI / 2);
     else
@@ -32,5 +32,5 @@ void yeedil_boss_compute_side_step(Moby *object, float *output)
     reference = g_cuboids_l20;
     output[2] = 0;
     output[1] = y;
-    FastVecAdd(output, output, reference[(u32)state->path_index].point);
+    FastVecAdd(output, output, reference[(u32)state->path_index].position);
 }

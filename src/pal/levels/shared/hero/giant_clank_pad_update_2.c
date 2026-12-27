@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "pal_frames.h"
 #include "enums/level.h"
@@ -132,11 +133,11 @@ void giant_clank_pad_update_pal_2_l09(Moby *moby)
         lvl = g_current_map_index;
         moby->flags &= ~MOBY_HIDDEN;
         if (lvl == LEVEL_DOBBO) {
-            g_game_flag_table[0x1D] = 1;
-            g_game_flag_table[0x2D] = 1;
+            g_game_flag_table[PROGRESS_THUG_LEADER_SEEN] = 1;
+            g_game_flag_table[PROGRESS_BACK_FROM_DOBBO_ORBIT] = 1;
         } else if (lvl == LEVEL_DAMOSEL) {
-            g_game_flag_table[0x87] = 1;
-            g_game_flag_table[0x9F] = 1;
+            g_game_flag_table[PROGRESS_MOTHERSHIP_SEEN] = 1;
+            g_game_flag_table[PROGRESS_BACK_FROM_DAMOSEL_ORBIT] = 1;
         }
         data_set_small_value_and_refresh(vars[0], 1);
         break;

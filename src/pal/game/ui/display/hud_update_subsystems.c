@@ -9,7 +9,7 @@ extern void text_panel_update_mode(int);
 void hud_update_subsystems_pal(UiHudParts *p)
 {
     UpdateItemStatusHud(&p->hud);
-    hud_update_help_box((int)p);
+    hud_update_help_box(p);
     text_panel_update_mode(&p->message_box);
     resident_update_bolt_counter();
 }

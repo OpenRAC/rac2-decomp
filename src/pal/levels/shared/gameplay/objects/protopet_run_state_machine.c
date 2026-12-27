@@ -262,7 +262,7 @@ void protopet_run_state_machine_pal(Moby *object)
                         qcopy(vec, g_hero.motion.pos);
                     } else {
                         qcopy(vec, other + 0x10);
-                        if (*(s16 *)(other + 0xAA) == MOBY_CLASS_PROTOPET) {
+                        if (((Moby *)other)->oclass == MOBY_CLASS_PROTOPET) {
                             continue;
                         }
                     }

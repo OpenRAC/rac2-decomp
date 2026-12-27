@@ -193,7 +193,7 @@ void blue_swingshot_target_update(Moby *moby) {
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, s32, f32, s32);
 
 /* Spawns two puffs of particles with random size and speed, used by the particle emitter. */
-void part_spawn_emitter_pair(u8 *moby, s32 matrix, s32 color) {
+void part_spawn_emitter_pair(u8 *moby, void *matrix, float *color) {
     f32 velocity[3];
     f32 size, life;
     s32 spin, tint;
@@ -361,11 +361,11 @@ extern f32 g_white_fade_alt __attribute__((sda));
 void gadget_reset_state(Moby *moby) {
     InfiltratorLockVars *vars = moby->pvars;
     f32 zero = 0.0f;
-    f32 scale = 1.1243411f;    /* bits 0x3F8FEA69 (0x3F8FEA69 != 1.12434f) */
+    f32 scale = CAM_DEFAULT_FOV;    /* bits 0x3F8FEA69 (0x3F8FEA69 != 1.12434f) */
 
     cam_set_mode_state(3);
     g_gadget_scale = scale;
-    cam_set_value_target(1, 0, scale, 0.005f, 0.2f, zero);
+    cam_set_fov(1, CAM_FOV_SET, scale, 0.005f, 0.2f, zero);
     vars->unk_6C = zero;
     g_activeGadgetItem = vars->active_gadget_item;
     g_white_fade_alt = zero;
@@ -400,7 +400,7 @@ u32 moby_get_count_in_state_two(Moby *moby) {
    constant through $gp at 0x2AA0. */
 
 /* Saves a value and counts down a stored number. When the count reaches zero, the object moves to state 3. */
-void moby_decrement_count_and_finish(Moby *moby, u32 value) {
+void moby_decrement_count_and_finish(Moby *moby, struct Moby *value) {
     MobyDecrementVars *vars = moby->pvars;
     s32 count = vars->unk_10;
     vars->unk_1C = value;

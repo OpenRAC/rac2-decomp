@@ -4,7 +4,7 @@
 #include "game/gameplay.h"
 
 /* mpeg_read_ipu_vlc_code returns a short: its epilogue sign-extends $v0. */
-extern short mpeg_read_ipu_vlc_code(int, int);
+extern short mpeg_read_ipu_vlc_code(void *, int);
 
 extern char str_mpeg_invalid_mb_addr_inc[];
 
@@ -38,7 +38,7 @@ int mpeg_read_mb_address_increment(void *decoder_ptr) {
     int ret;
 
     do {
-        code = mpeg_read_ipu_vlc_code((int)dec, 0);
+        code = mpeg_read_ipu_vlc_code(dec, 0);
         switch (code) {
         case 35:
             cont = 1;

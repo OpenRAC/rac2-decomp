@@ -108,7 +108,7 @@ void snivelak_draw_laser_beam(Moby *moby)
     vec_set_length_xy(end, end, length);
     FastVecAdd(end, end, target);
     damage = &g_zero_vector_l16;
-    make_hit_descriptor(&effect, (int)moby, layers, damage, (float)((u8 *)state)[0x36]);
+    make_hit_descriptor(&effect, moby, layers, damage, (float)((u8 *)state)[0x36]);
     if (CollLine(start, end, ignore, moby, &effect))
         qcopy_nc(end, g_collision_hit_l16.point.f);
     eye = g_camera_l16.pos;

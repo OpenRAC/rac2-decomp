@@ -28,7 +28,7 @@ extern void gfx_reset_draw_quad(WorldQuad *);
 
 /* Shared native body; original game role is unknown. */
 /* Spins the wobble angles of each beam point and works out where it sits this frame. */
-void beam_update_wobble_points(int unused, float *points, int point_count)
+void beam_update_wobble_points(struct Moby *unused, float *points, int point_count)
 {
     float *point;
     int remaining;
@@ -65,7 +65,7 @@ void beam_extend_trail_point(Vec4f *object, int index)
 
 /* Derives a value from half of one argument, merges a helper's low byte into a packed word, then scales an input float, doubles a second helper's result and dispatches a seven-argument spawn. */
 /* Spawns one glowing flare at a point, with a random size and brightness. */
-void beam_spawn_flare(int owner, int position, int color, int alpha_base, float size)
+void beam_spawn_flare(struct Moby *owner, float *position, int color, int alpha_base, float size)
 {
     int alpha;
     float radius;

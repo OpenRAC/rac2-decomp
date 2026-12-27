@@ -4,7 +4,7 @@
 extern s32 g_moby_pool_start_l08[] MACRO_ADDR;
 
 /* Counts the entries in two lists, stores the total, and returns which slot the first found entry is in (-1 if none). */
-s32 list_count_entries(s32 unused, Spawner3098Vars *obj)
+s32 list_count_entries(struct Moby *unused, Spawner3098Vars *obj)
 {
     s32 total;
     s32 found;

@@ -1,6 +1,7 @@
 /* UpdateTodanoPathDriver_pal, the PAL copy of UpdateTodanoPathDriver: the same C, where rename part_spawn_driver_spark_bursts becomes part_spawn_driver_spark_bursts_pal; rename anim_start_blended becomes anim_start_blended_pal; rename space_tourist_launch becomes space_tourist_launch_pal; rename SpawnExplosionEffects becomes SpawnExplosionEffects_pal; rename SetDeathBits becomes SetDeathBits_pal. */
 /* Path driver with child coordination, sound phases and pose oscillation. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/path.h"
 #include "pal_units.h"
 #include "moby_classes.h"
@@ -23,15 +24,6 @@ typedef struct {
     s32 timer, sound, soundTimer;
 } DriverState;
 /* Partial sound anchor: indices advance by 0x70, independently of this view. */
-typedef struct {
-    u8 pad[0x74];
-    u8 active;
-    u8 pad75[9];
-    s16 kind;
-    u8 pad80[8];
-    Moby *owner;
-} DriverSound;
-extern u8 g_sound_state[];
 extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
 extern Moby *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
 extern LevelPath *g_paths_l12[];
@@ -55,14 +47,13 @@ extern int path_is_at_last_point(void *);
 extern void SpawnExplosionEffects_pal(void *,void *,void *,float,float,int,int,int,float,float,float,float,int,float,int,int,int,int,int);
 extern void SetDeathBits_pal(void *,int,int);
 
-#define SOUND_ENTRY(index) ((DriverSound *)((s32)g_sound_state + (index) * 0x70))
-#define SOUND_LIVE(index) (SOUND_ENTRY(index)->owner == self && SOUND_ENTRY(index)->active)
+#define SOUND_LIVE(index) (VOICE_ROW(index)->voice.moby == self && VOICE_ROW(index)->voice.state)
 static __inline__ void driver_clear_sound(Moby *self, DriverState *state)
 {
     int slot = state->sound;
     if (slot != -1) {
-        DriverSound *entry = SOUND_ENTRY(slot);
-        if (entry->owner == self && entry->active) snd_stop_voice(slot);
+        VoicePoolRow *entry = VOICE_ROW(slot);
+        if (entry->voice.moby == self && entry->voice.state) snd_stop_voice(slot);
     }
     state->sound = -1;
 }
@@ -143,7 +134,7 @@ void UpdateTodanoPathDriver_pal(Moby *self)
             } else state->timer = 37;
         } else if (state->timer >= 38) {
             if (state->sound == -1 || !SOUND_LIVE(state->sound) ||
-                SOUND_ENTRY(state->sound)->kind != 1)
+                VOICE_ROW(state->sound)->voice.sound != 1)
                 state->sound = PlayMobySound(1,0,self);
         }
         break;
@@ -180,7 +171,7 @@ void UpdateTodanoPathDriver_pal(Moby *self)
                 state->sound = PlayMobySound(2,4,self);
         } else if (self->seq == 1 && !fast_dec_word_timer(&state->soundTimer)) {
             if (state->sound == -1 || !SOUND_LIVE(state->sound) ||
-                SOUND_ENTRY(state->sound)->kind != 1)
+                VOICE_ROW(state->sound)->voice.sound != 1)
                 state->sound = PlayMobySound(1,0,self);
         }
         break;

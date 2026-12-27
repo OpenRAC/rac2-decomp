@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/arachnoid.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -34,7 +35,7 @@ typedef struct {
     f32 rotZ;
 } L11Moby;
 
-extern f32 *arena_get_center_point(s32 a0);
+extern f32 *arena_get_center_point(Moby *a0);
 
 extern f32 g_joba_orbit_radius __attribute__((sda));
 extern f32 g_orbit_enemy_start_z __attribute__((sda));
@@ -42,40 +43,40 @@ extern f32 g_orbit_enemy_start_z __attribute__((sda));
 /* Puts the Joba rail object back on its rail at angle zero and resets its state. */
 void joba_rail_reset(Moby *moby_bytes) {
     Moby *moby = moby_bytes;
-    u8 *vars = moby_bytes->pvars;
+    ArachnoidVars *vars = moby_bytes->pvars;
     f32 *rail_point;
     f32 trig;
     f32 new_y;
     u32 model_word;
 
-    *(f32 *)(vars + 0x20) = (f32)*(s16 *)(vars + 0x24);
+    vars->info.health = (f32)vars->info.max_health;
     model_word = moby->pclass->collision;
     moby->flags &= 0xFFFE;
     moby->in_view = 1;
     moby->collision = model_word;
-    *(u8 *)(vars + 0x2E) = 1;
+    vars->info.morph = 1;
     moby->unk_7F = 0;
     moby->flags = (moby->flags & 0xFFB9) | 0x1000;
-    *(s32 *)(vars + 0x60) = 0;
-    part_spawn_damage_debris(moby, (char *)(vars + 0x50), (char *)(vars + 0x20));
-    if (*(s16 *)(vars + 0x70) != 0) {
-        *(s16 *)(vars + 0x70) = 0;
-        set_moby_color(moby, *(u32 *)(vars + 0x280), *(u32 *)(vars + 0x284),
-                      *(u32 *)(vars + 0x288));
-        *(s16 *)(vars + 0x72) = 1;
+    *(s32 *)((char *)vars + 0x60) = 0;
+    part_spawn_damage_debris(moby, &vars->parts, &vars->info);
+    if (vars->hit_info != 0) {
+        vars->hit_info = 0;
+        set_moby_color(moby, vars->normal_red, vars->normal_green,
+                      vars->normal_blue);
+        *(s16 *)&vars->pad_072[0] = 1;
     }
     moby_set_state(moby_bytes, 2, 2);
-    *(s32 *)(vars + 0x250) = 0;
-    trig = FastCos(*(f32 *)(vars + 0x250));
-    rail_point = arena_get_center_point((s32)moby->parent);
+    vars->orbit_angle = 0.0f;
+    trig = FastCos(vars->orbit_angle);
+    rail_point = arena_get_center_point(moby->parent);
     moby->position[0] = g_joba_orbit_radius * trig + rail_point[0];
-    trig = FastSin(*(f32 *)(vars + 0x250));
-    rail_point = arena_get_center_point((s32)moby->parent);
+    trig = FastSin(vars->orbit_angle);
+    rail_point = arena_get_center_point(moby->parent);
     new_y = g_joba_orbit_radius * trig + rail_point[1];
     moby->position[2] = g_orbit_enemy_start_z;
     moby->rot[1] = -DEG(90);
     *(s32 *)moby->rot = 0;
     moby->position[1] = new_y;
-    moby->rot[2] = FastAddRotations(PI, *(f32 *)(vars + 0x250));
+    moby->rot[2] = FastAddRotations(PI, vars->orbit_angle);
     euler_rotation_basis(moby->rot_rows[0], moby->rot);
 }

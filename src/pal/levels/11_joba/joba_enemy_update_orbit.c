@@ -10,7 +10,7 @@ extern f32 g_orbit_enemy_alt_z __attribute__((sda));
 extern f32 g_joba_orbit_accel __attribute__((sda));
 extern f32 g_joba_orbit_speed_limit __attribute__((sda));
 extern f32 g_joba_orbit_radius __attribute__((sda));
-extern f32 *arena_get_center_point(s32);
+extern f32 *arena_get_center_point(Moby *);
 
 /* Moves a Joba enemy around the arena: speeds its orbit angle up or down by its state, places
    it on the orbit circle around the arena centre and turns it to face along the orbit (PAL: 50
@@ -41,9 +41,9 @@ void joba_enemy_update_orbit_pal(u8 *moby_arg) {
     if (moby->state == 5 || moby->state == 9) return;
     if ((s32)moby->parent) {
         trig = FastCos(vars->orbit_angle);
-        moby->position[0] = g_joba_orbit_radius * trig + arena_get_center_point((s32)moby->parent)[0];
+        moby->position[0] = g_joba_orbit_radius * trig + arena_get_center_point(moby->parent)[0];
         trig = FastSin(vars->orbit_angle);
-        moby->position[1] = g_joba_orbit_radius * trig + arena_get_center_point((s32)moby->parent)[1];
+        moby->position[1] = g_joba_orbit_radius * trig + arena_get_center_point(moby->parent)[1];
     }
     if (moby->behavior == 2) {
         moby->position[2] = g_orbit_enemy_start_z;

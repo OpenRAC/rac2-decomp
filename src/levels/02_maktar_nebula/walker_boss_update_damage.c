@@ -79,7 +79,7 @@ void walker_boss_update_damage(Moby *moby) {
             vars->info.health -= damage_amount;
             { int at = vars->info.hit_kind * 4 + 0xE0; *(int *)((char *)g_boss_damage_totals + at) += (int)(damage_amount * 32.0f); }
             if (vars->flash == 0)
-                gfx_start_color_fade((int)moby, &vars->flash);
+                gfx_start_color_fade(moby, &vars->flash);
             if (damage_amount > 3.0f && moby->state == 6 && moby->seq == 7) {
                 vars->previous_state = moby->state;
                 legs_moby2 = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + D_L02_001B359C_1[0]);

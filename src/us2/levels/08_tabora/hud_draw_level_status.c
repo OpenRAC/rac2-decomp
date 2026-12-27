@@ -246,7 +246,7 @@ int hud_draw_level_status_us2(void)
                 int x, y, pad;
                 char *line;
                 str = GetLocalizedString(0x3076);
-                thread_call_var_args_worker((s32)text,(s32)str,FloatToInt(*(float *)(s + 0x68)));
+                thread_call_var_args_worker(text,str,FloatToInt(*(float *)(s + 0x68)));
                 line = text;
                 pad = 0; /* 24 pixels further left in language 3 */
                 if (g_display_mode_index == 3)

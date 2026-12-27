@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/point_light.h"
 #include "pal_units.h"
 #include "game/math.h"
@@ -14,7 +15,7 @@ extern void vec_scale_to_length(void *, void *, float);
 extern void FastVecSub(void *, void *, void *);
 extern void FastVecAdd(void *, void *, void *);
 extern float FastCos(float);
-extern SwampPatrolPositions *g_cuboids_l01;
+extern Cuboid *g_cuboids_l01;
 extern PointLight g_point_lights_l01[];
 extern float fast_vec_dist(void *);
 extern void DrawFiveLayerScrollingRibbons(void *);

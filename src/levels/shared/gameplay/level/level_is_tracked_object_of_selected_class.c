@@ -46,7 +46,7 @@ s32 level_is_tracked_object_of_selected_class(s32 selection) {
     if (g_hero.state.current == HERO_STATE_RIDE) {
         if (primary) {
             switch (selection) {
-                case 0: found = primary->oclass == 0xfbf /* moby class 4031 */; break;
+                case 0: found = primary->oclass == MOBY_CLASS_EQUIPMENT_HOLDER; break;
                 case 1: found = primary->oclass == MOBY_CLASS_GLIDER; break;
                 case 2: found = primary->oclass == MOBY_CLASS_MINING_VEHICLE; break;
             }

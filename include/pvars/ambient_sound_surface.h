@@ -10,15 +10,15 @@
 typedef struct AmbientSoundSurfaceVars {
     /* 0x00 */ s32 delay_min;
     /* 0x04 */ s32 delay_max;
-    /* 0x08 */ u8 pad_08[0x4];
+    /* 0x08 */ f32 texture_part; /* how much of the texture is on the surface */
     /* 0x0C */ s32 delay;
-    /* 0x10 */ u8 pad_10[0x18];
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
+    /* 0x10 */ f32 offset[3]; /* of the surface from the moby, in its own axes */
+    /* 0x1C */ f32 forward; /* and this far along its first axis */
+    /* 0x20 */ f32 width;
+    /* 0x24 */ f32 height;
+    /* 0x28 */ s32 noise_textures[2]; /* one of them, at a random place */
+    /* 0x30 */ s32 textures[3]; /* one after the other */
+    /* 0x3C */ s32 texture_frames; /* how long each one stays */
     /* 0x40 */ s32 sound;
     /* 0x44 */ u8 pad_44[0xC];
 } AmbientSoundSurfaceVars;

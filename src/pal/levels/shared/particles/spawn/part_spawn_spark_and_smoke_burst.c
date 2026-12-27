@@ -24,7 +24,7 @@ void part_spawn_spark_and_smoke_burst_pal(s32 owner, VecQuad *position, s32 skip
     Moby *piece;
 
     vectors.vec_10 = copy_value;
-    FastVecSub(&vectors, owner, (int)offset->position);
+    FastVecSub(&vectors, owner, offset->position);
     vec_scale_to_length(&vectors, &vectors, 0.01f);
     while (spark_index < FloatToInt(intensity * 30.0f)) {
         spark_index += 1;

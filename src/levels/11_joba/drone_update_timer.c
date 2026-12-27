@@ -316,7 +316,7 @@ void fighter_update_lock_on(Moby *moby) {
             weapon_select_aim_target(moby, state->unk_24C, 100.0f, 100.0f, 0, 0);
         state->target = (s32)state->aim.moby;
     } else {
-        if (arena_consume_waiting_fighter((int)moby->parent, moby->oclass) == MOBY_CLASS_RATCHET)
+        if (arena_consume_waiting_fighter(moby->parent, moby->oclass) == MOBY_CLASS_RATCHET)
             goto done;
         state->is_awake = 1;
         state->unk_254 =
@@ -335,7 +335,7 @@ void fighter_reset_to_idle(Moby *moby)
     JobaFighterVars *vars = moby->pvars;
 
     if (vars->is_awake == 1) {
-        arena_add_waiting_fighter(moby->parent, 0xDF9 /* moby class 3577 */);
+        arena_add_waiting_fighter(moby->parent, MOBY_CLASS_JOBA_COMBAT_ACTOR);
     }
     vars->is_awake = 0;
     vars->target = 0;

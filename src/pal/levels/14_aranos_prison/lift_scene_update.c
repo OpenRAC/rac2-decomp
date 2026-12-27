@@ -105,7 +105,7 @@ void lift_scene_update_pal(Moby *moby) {
         break;
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, state->enter_trigger)) {
-            ui_show_help_long_l00((int)g_lift_module_handler_arg, 1);
+            ui_show_help_long_l00(g_lift_module_handler_arg, 1);
             g_notice_style_l14 = 2;
             g_notice_owner_l14 = 8;
             if (g_pad_state.pressed & PAD_TRIANGLE)

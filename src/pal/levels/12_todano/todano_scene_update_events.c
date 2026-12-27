@@ -63,14 +63,14 @@ void todano_scene_update_events_pal(void)
     anim_start_startup_animations();
     for (obj_index = 0; obj_index < g_scene_playback_state_l12.count; obj_index++) {
         obj = ((TrailSliceState *)((char *)&g_scene_playback_state_l12 + obj_index * 4))->objects[0];
-        if (obj && *(short *)(obj + 0xAA) == 0xE29) {
-            *(unsigned short *)(obj + 0x34) |= 0x800;
+        if (obj && ((Moby *)obj)->oclass == 0xE29) {
+            ((Moby *)obj)->flags |= 0x800;
         }
-        if (*(short *)(obj + 0xAA) == 0xD54) {
+        if (((Moby *)obj)->oclass == 0xD54) {
             update_equipment_pieces_pal(obj);
         }
-        if (obj && *(short *)(obj + 0xAA) == MOBY_CLASS_TV_SCREENS && g_current_map_index[0] != 0x33) {
-            char *anim_state = *(char **)(obj + 0x68);
+        if (obj && ((Moby *)obj)->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index[0] != 0x33) {
+            char *anim_state = ((Moby *)obj)->pvars;
             if (anim_state) {
                 math_store_angle_update_result(obj, anim_state + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
             }

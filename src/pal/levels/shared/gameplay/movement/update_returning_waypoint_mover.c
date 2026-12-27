@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/cuboid.h"
 #include "structs/collision.h"
 #include "pal_units.h"
@@ -13,7 +14,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 
-extern char g_sound_state[];
 extern char g_str_object_debug_state[];
 extern Cuboid *g_cuboids_l09;
 extern CollisionHit g_collision_hit_l09 NOT_SDA;
@@ -21,9 +21,6 @@ extern float g_hit_test_radius __attribute__((sda));
 extern void STUB_printf(void *, int, int);
 extern void parts_turn_to_target_angles_pal(void *);
 extern void part_spawn_below_object_pal(void *);
-typedef struct { char pad[0x74]; u8 active; char gap[0x13]; char *owner; } SoundSlot;
-#define SLOT(i) (g_sound_state + (i)*0x70)
-#define SOUND_SLOT(i) ((SoundSlot *)SLOT(i))
 
 /* Moves to the selected waypoint while ridden, then returns to its starting position. */
 void UpdateReturningWaypointMover_pal(Moby *object)
@@ -31,7 +28,7 @@ void UpdateReturningWaypointMover_pal(Moby *object)
     float old_position[4] __attribute__((aligned(16)));
     float old_rotation[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    char *slot;
+    VoicePoolRow *slot;
     ReturningWaypointMoverVars *state = object->pvars;
     qcopy(old_position, object->position);
     qcopy(old_rotation, object->rot);
@@ -48,14 +45,14 @@ void UpdateReturningWaypointMover_pal(Moby *object)
     case 1:
         if (flag_set_first_pending(object)) {
             if (state->sound != -1) {
-                slot = SLOT(state->sound);
-                if (*(char **)(slot+0x88) == object && *(u8 *)((u8 *)slot + 0x74))
+                slot = VOICE_ROW(state->sound);
+                if (slot->voice.moby == object && slot->voice.state)
                     snd_stop_voice(state->sound);
             }
             state->sound = -1;
         }
-        slot = SLOT(state->sound);
-        if (*(char **)(slot+0x88) != object || !*(u8 *)((u8 *)slot + 0x74))
+        slot = VOICE_ROW(state->sound);
+        if (slot->voice.moby != object || !slot->voice.state)
             state->sound = PlayMobySound(1,4,object);
         if (state->goal_cuboid != -1 && g_hero.ground_moby==object && g_hero.grounded_frames)
             moby_set_state(object,2,-1);
@@ -63,14 +60,14 @@ void UpdateReturningWaypointMover_pal(Moby *object)
     case 2:
         if (flag_set_first_pending(object)) {
             if (state->sound != -1) {
-                slot = SLOT(state->sound);
-                if (*(char **)(slot+0x88) == object && *(u8 *)((u8 *)slot + 0x74))
+                slot = VOICE_ROW(state->sound);
+                if (slot->voice.moby == object && slot->voice.state)
                     snd_stop_voice(state->sound);
             }
             state->sound = -1;
         }
-        slot = SLOT(state->sound);
-        if (*(char **)(slot+0x88) != object || !*(u8 *)((u8 *)slot + 0x74))
+        slot = VOICE_ROW(state->sound);
+        if (slot->voice.moby != object || !slot->voice.state)
             state->sound = PlayMobySound(0,4,object);
         FastVecSub(delta,g_cuboids_l09[state->goal_cuboid].position,object->position);
         vec_scale_to_length(delta,delta,state->speed);
@@ -81,14 +78,14 @@ void UpdateReturningWaypointMover_pal(Moby *object)
     case 3:
         if (flag_set_first_pending(object)) {
             if (state->sound != -1) {
-                slot = SLOT(state->sound);
-                if (*(char **)(slot+0x88) == object && *(u8 *)((u8 *)slot + 0x74))
+                slot = VOICE_ROW(state->sound);
+                if (slot->voice.moby == object && slot->voice.state)
                     snd_stop_voice(state->sound);
             }
             state->sound = -1;
         }
-        slot = SLOT(state->sound);
-        if (*(char **)(slot+0x88) != object || !*(u8 *)((u8 *)slot + 0x74))
+        slot = VOICE_ROW(state->sound);
+        if (slot->voice.moby != object || !slot->voice.state)
             state->sound = PlayMobySound(1,4,object);
         if (g_hero.ground_moby!=object)
             moby_set_state(object,4,-1);
@@ -96,14 +93,14 @@ void UpdateReturningWaypointMover_pal(Moby *object)
     case 4: {
         if (flag_set_first_pending(object)) {
             if (state->sound != -1) {
-                if (SOUND_SLOT(state->sound)->owner == object && SOUND_SLOT(state->sound)->active)
+                if (VOICE_ROW(state->sound)->voice.moby == object && VOICE_ROW(state->sound)->voice.state)
                     snd_stop_voice(state->sound);
             }
             state->sound = -1;
         }
         if (coll_test_point(object->position,0x10,object,g_hit_test_radius) && (Moby *)g_collision_hit_l09.moby)
             break;
-        if (SOUND_SLOT(state->sound)->owner != object || !SOUND_SLOT(state->sound)->active)
+        if (VOICE_ROW(state->sound)->voice.moby != object || !VOICE_ROW(state->sound)->voice.state)
             state->sound = PlayMobySound(0,4,object);
         FastVecSub(delta,state->home,object->position);
         vec_scale_to_length(delta,delta,state->speed);

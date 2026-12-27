@@ -116,7 +116,7 @@ void lava_gun_update_l18(Moby *obj)
                         vec_copy(&hit, direction);
                         hit.direction[3] = HIT_PUSH_MARK;
                         hit.type = 9; hit.active = 1;
-                        hit.classId = *(short *)(*targets + 0xAA);
+                        hit.classId = ((Moby *)(*targets))->oclass;
                         QueueMobyImpact(*targets, &hit);
                         StartAttachedEffect(*targets, 29, obj);
                         PlayMobySound(1, 0, obj);

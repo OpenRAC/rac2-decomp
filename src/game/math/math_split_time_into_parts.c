@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_mission.h"
 #include "structs/moby.h"
 #include "structs/flight_motion.h"
 #include "vector_math.h"
@@ -49,7 +50,7 @@ unsigned int scene_get_state_word(void)
 }
 
 
-extern int g_level_challenge_state[];
+extern SpaceMissionState g_space_mission_state;
 
 /* Frees an object's motion slot if it was in use. */
 void moby_release_motion_slot(unsigned char *owner)
@@ -57,6 +58,6 @@ void moby_release_motion_slot(unsigned char *owner)
     FlightMotion *data = moby_get_motion_data(owner);
     if (data != 0 && data->is_attacking == 1) {
         data->is_attacking = 0;
-        g_level_challenge_state[3]--;
+        g_space_mission_state.attackers--;
     }
 }

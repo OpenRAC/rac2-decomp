@@ -282,7 +282,7 @@ int group_is_linked_to_owner(Moby *self) {
         /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one range test */
         if (entity->state != MOBY_FREE) {
             if (entity->state != MOBY_DELETED) {
-                linked_vars = moby_get_vars_word_18(entity);
+                linked_vars = moby_get_move_controller(entity);
                 if ((char *)linked_vars != 0 && (char *)linked_vars->ground_moby != self)
                     return 0;
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_mission.h"
 #include "structs/ship_item.h"
 #include "pvars/cloud_object.h"
 #include "structs/moby.h"
@@ -7,7 +8,7 @@
 #include "vector_math.h"
 
 extern ShipItem g_ship_items_l10[];
-extern int g_level_challenge_state_l10[];
+extern SpaceMissionState g_space_mission_state_l10;
 extern int g_current_map_index __attribute__((sda));
 extern int g_map_play_counts[];
 extern int g_cloud_reward_dropped __attribute__((sda));
@@ -28,24 +29,24 @@ void cloud_drop_reward(Moby *object, int bonus)
             if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto ordinary;
             space_pickup_spawn(object);
-            g_level_challenge_state_l10[24]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.shields++;
+            g_space_mission_state_l10.pickups.total++;
             break;
         case 5:
             slot = ship_item_get_owned_level(SHIP_ITEM_TORPEDO);
             if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_a(object);
-            g_level_challenge_state_l10[26]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.torpedoes++;
+            g_space_mission_state_l10.pickups.total++;
             break;
         case 6:
             slot = ship_item_get_owned_level(SHIP_ITEM_MINE);
             if (slot < 0 || g_ship_items_l10[slot].ammo == g_ship_items_l10[slot].max_ammo)
                 goto fallback;
             moby_spawn_class_b(object);
-            g_level_challenge_state_l10[22]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.mines++;
+            g_space_mission_state_l10.pickups.total++;
             break;
         case 7:
             slot = ship_item_get_owned_level(SHIP_ITEM_NUKE);
@@ -56,14 +57,14 @@ void cloud_drop_reward(Moby *object, int bonus)
                 break;
             }
             moby_spawn_class_c(object);
-            g_level_challenge_state_l10[27]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.class_c++;
+            g_space_mission_state_l10.pickups.total++;
             break;
         default:
         ordinary:
             pickup_spawn_homing(object);
-            g_level_challenge_state_l10[23]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.homing++;
+            g_space_mission_state_l10.pickups.total++;
             break;
         }
     }
@@ -73,8 +74,8 @@ void cloud_drop_reward(Moby *object, int bonus)
             chance = 11;
         if (chance >= math_random_int_below(100)) {
             space_pickup_spawn(object);
-            g_level_challenge_state_l10[24]++;
-            g_level_challenge_state_l10[28]++;
+            g_space_mission_state_l10.pickups.shields++;
+            g_space_mission_state_l10.pickups.total++;
         }
     }
 }

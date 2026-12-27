@@ -24,7 +24,18 @@ typedef struct {
     unsigned long long words[2];
 } __attribute__((aligned(16))) ParserScratch;
 
-extern unsigned char g_light_part_records[];
+/* What a point light shines on: lists of numbers, one list after the other from parts on. */
+typedef struct LightParts {
+    s16 tie_start;
+    s16 tie_count;
+    s16 shrub_start;
+    s16 shrub_count;
+    s16 tfrag_start;
+    s16 tfrag_count;
+    u16 *parts; /* room for 0x200 */
+    u8 unk_10[0x20];
+} LightParts;
+extern LightParts g_light_part_records[];
 extern unsigned short *list_ties_in_light(unsigned short *, unsigned short *, int, ParserScratch *);
 extern unsigned short *list_shrubs_in_light(unsigned short *, unsigned short *, int, ParserScratch *);
 extern unsigned short *list_tfrags_in_light(unsigned short *, unsigned short *, int, ParserScratch *);
@@ -121,6 +132,11 @@ extern void pad_init_ports(void);
 extern int console_get_region(void);
 extern int sceGsExecLoadImage(void *, void *);
 
+/* The programs of the second processor, unpacked. */
+typedef struct IopModules {
+    struct { s32 offset, size; } files[12];
+} IopModules;
+
 extern char g_str_iop_reboot_image[];   /* path of the IOP reboot image */
 extern char g_str_rebooted_iop[];   /* "Rebooted IOP" */
 extern char g_str_loaded_irx_modules[];   /* "loaded irx modules" */
@@ -143,7 +159,7 @@ extern DiscTable g_disc_table;
 void InitOnce(void)
 {
     char buffer[2048];
-    char *image;
+    IopModules *image;
     char *scratch;
     LevelMemory *memory;
     int handle;
@@ -186,23 +202,23 @@ void InitOnce(void)
     save_build_file_names(buffer);
     VU0_loadMicroProgram(g_iop_send_dma_block);
     load_disc_table(g_ram_end - 0xFE8C);
-    image = (char *)((((unsigned int)g_free_memory_start + 0x3FFF) & ~0x3FFF) + 0x2C0000);
+    image = (IopModules *)((((unsigned int)g_free_memory_start + 0x3FFF) & ~0x3FFF) + 0x2C0000);
     scratch = g_ram_end - 0x8000 - (g_disc_table.iop_modules.size << 11);
     load_start_request(g_disc_table.iop_modules.sector + g_disc_table.misc_base, g_disc_table.iop_modules.size, scratch);
     FlushCache(0);
     fast_decompress(scratch, image);
     FlushCache(0);
     handle = iop_remote_cmd_send3(1, 0x55730, 0);
-    iop_send_block(*(int *)(image + 0x50) + (int)image, *(int *)(image + 0x54), handle);
-    iop_send_block(*(int *)(image + 0x48) + (int)image, *(int *)(image + 0x4C), handle);
-    iop_send_block(*(int *)(image + 0x18) + (int)image, *(int *)(image + 0x1C), handle);
-    iop_send_block(*(int *)(image + 0x20) + (int)image, *(int *)(image + 0x24), handle);
-    iop_send_block(*(int *)(image + 0x28) + (int)image, *(int *)(image + 0x2C), handle);
-    iop_send_block(*(int *)(image + 0x30) + (int)image, *(int *)(image + 0x34), handle);
-    iop_send_block(*(int *)(image + 0x38) + (int)image, *(int *)(image + 0x3C), handle);
-    iop_send_block(*(int *)(image + 0x40) + (int)image, *(int *)(image + 0x44), handle);
-    iop_send_block(*(int *)(image + 0x40) + (int)image, *(int *)(image + 0x44), handle);
-    iop_send_block(*(int *)(image + 0x58) + (int)image, *(int *)(image + 0x5C), handle);
+    iop_send_block(image->files[10].offset + (int)image, image->files[10].size, handle);
+    iop_send_block(image->files[9].offset + (int)image, image->files[9].size, handle);
+    iop_send_block(image->files[3].offset + (int)image, image->files[3].size, handle);
+    iop_send_block(image->files[4].offset + (int)image, image->files[4].size, handle);
+    iop_send_block(image->files[5].offset + (int)image, image->files[5].size, handle);
+    iop_send_block(image->files[6].offset + (int)image, image->files[6].size, handle);
+    iop_send_block(image->files[7].offset + (int)image, image->files[7].size, handle);
+    iop_send_block(image->files[8].offset + (int)image, image->files[8].size, handle);
+    iop_send_block(image->files[8].offset + (int)image, image->files[8].size, handle);
+    iop_send_block(image->files[11].offset + (int)image, image->files[11].size, handle);
     iop_remote_cmd_send1(handle);
     STUB_printf(g_str_loaded_irx_modules);
     iop_init_remote_buffer_server();
@@ -329,10 +345,10 @@ void gfx_free_point_light(int index) {
 }
 
 /* Splits the light's data into its three sections and records where each one starts and how long it is. */
-void CreatePointLight(int index)
+void light_list_parts(int index)
 {
-    unsigned char *record = g_light_part_records + index * 0x30;
-    unsigned short *position = *(unsigned short **)(record + 0xC);
+    LightParts *record = &g_light_part_records[index];
+    unsigned short *position = record->parts;
     unsigned short *end = position + 0x200;
     LightDef *def = (LightDef *)&g_point_lights[index];
     ParserScratch *scratch = (ParserScratch *)def->position;
@@ -340,17 +356,17 @@ void CreatePointLight(int index)
     qcopy(&scratchCopy, scratch);
 
     if (position < end) {
-        *(short *)record = 0;
+        record->tie_start = 0;
         position = list_ties_in_light(position, end, index, scratch);
-        *(short *)(record + 2) = (position - *(unsigned short **)(record + 0xC));
+        record->tie_count = (position - record->parts);
         if (position < end) {
-            *(short *)(record + 4) = (position - *(unsigned short **)(record + 0xC));
+            record->shrub_start = (position - record->parts);
             position = list_shrubs_in_light(position, end, index, scratch);
-            *(short *)(record + 6) = (position - *(unsigned short **)(record + 0xC)) - *(unsigned short *)(record + 4);
+            record->shrub_count = (position - record->parts) - (u16)record->shrub_start;
             if (position < end) {
-                *(short *)(record + 8) = (position - *(unsigned short **)(record + 0xC));
+                record->tfrag_start = (position - record->parts);
                 position = list_tfrags_in_light(position, end, index, scratch);
-                *(short *)(record + 0xA) = (position - *(unsigned short **)(record + 0xC)) - *(unsigned short *)(record + 8);
+                record->tfrag_count = (position - record->parts) - (u16)record->tfrag_start;
             }
         }
     }

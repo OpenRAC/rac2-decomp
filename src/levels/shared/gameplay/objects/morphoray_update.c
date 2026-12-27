@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "enums/level.h"
@@ -23,8 +24,7 @@
 #include "game/particles.h"
 #include "pvars/sheepinator.h"
 
-typedef struct { char pad[0x360]; unsigned short kills, pad362; unsigned int best, levels; } Stats;
-extern Stats g_statistics_table;
+extern UsageStat g_statistics_table[];
 typedef struct { unsigned char pad0[0x10]; unsigned char current; unsigned char pad11[0x48-0x11]; unsigned char equipped; } Inventory;
 extern CameraSystem g_camera_l00;
 extern PointLight g_point_lights_l00[];
@@ -76,9 +76,9 @@ void MorphorayUpdate(Moby *object)
         if (object->next_seq!=2) anim_start_blended(object,2,0,0);
         if (!state->seen) {
             state->seen=1;
-            if (g_statistics_table.kills<65535) g_statistics_table.kills++;
-            if ((unsigned int)g_frame_counter>g_statistics_table.best) g_statistics_table.best=g_frame_counter;
-            g_statistics_table.levels = (g_statistics_table.levels | (1<<g_current_map_index)) | 0x80000000;
+            if (g_statistics_table[72].count<65535) g_statistics_table[72].count++;
+            if ((unsigned int)g_frame_counter>g_statistics_table[72].last_time) g_statistics_table[72].last_time=g_frame_counter;
+            g_statistics_table[72].level_mask = (g_statistics_table[72].level_mask | (1<<g_current_map_index)) | 0x80000000;
         }
         if (!state->unk_1C) state->unk_1C=15;
         *(VecQuad *)&offset=0;

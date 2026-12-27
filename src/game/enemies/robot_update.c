@@ -434,7 +434,7 @@ void robot_update(Moby *self)
         break;
     case ROBOT_CHASES:
         if (vars->path != -1) {
-            if (path_follow_nodes(self, (u32)g_paths[vars->path]) != 0
+            if (path_follow_nodes(self, g_paths[vars->path]) != 0
                 || vec_distance_xy(self->position, vars->aim.moby->position) <= 3.4f)
                 vars->path = -1;
         } else if (vec_distance_xy(self->position, vars->aim.moby->position) < 2.8f

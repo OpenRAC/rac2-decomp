@@ -13,7 +13,7 @@
 #include "structs/impact.h"
 extern void blade_ball_explode_pal(u8 *);
 extern float moby_update_aim_target_strength_pal(u8 *, u8 *);
-extern void gfx_start_color_fade_pal(s32, char *);
+extern void gfx_start_color_fade_pal(Moby *, char *);
 extern void blade_ball_update_targeting(u8 *);
 extern CameraSystem g_camera_l02;
 extern float g_blade_ball_push_speed __attribute__((sda));
@@ -64,9 +64,9 @@ void blade_ball_update_common_pal(Moby *object)
         object->shadow_range = 0x16;
     }
     if (object->behavior >= 2) {
-        if (!snd_is_voice_playing_for_owner((s32)object, state->slot))
+        if (!snd_is_voice_playing_for_owner(object, state->slot))
             state->slot = PlayMobySound(1, 4, object);
-    } else if (snd_is_voice_playing_for_owner((s32)object, state->slot)) {
+    } else if (snd_is_voice_playing_for_owner(object, state->slot)) {
         s32 slot = state->slot;
         if (slot != -1) {
             VoicePoolRow *record = VOICE_ROW(slot);
@@ -77,7 +77,7 @@ void blade_ball_update_common_pal(Moby *object)
     }
     contact = moby_get_hit(object, 0x10000, 0);
     if (contact && *(u8 **)(&contact->source)) {
-        s16 kind = *(s16 *)(*(u8 **)(&contact->source) + 0xAA);
+        s16 kind = contact->source->oclass;
         if (kind == 0xA03)
             *(s32 *)(&contact->damage) = 0;
         else if (object->in_view == 0 && kind == 0xB89)
@@ -99,7 +99,7 @@ void blade_ball_update_common_pal(Moby *object)
         state->angle_170 = FastAddRotations(state->angle_170, random[0]);
         state->angle_174 = FastAddRotations(state->angle_174, random[1]);
         state->angle_178 = FastAddRotations(state->angle_178, random[2]);
-        gfx_start_color_fade_pal((s32)object, &state->flash);
+        gfx_start_color_fade_pal(object, &state->flash);
         moby_set_state(object, 13, 4);
     }
     if (object->state >= 2 && state->info.morph == 2)

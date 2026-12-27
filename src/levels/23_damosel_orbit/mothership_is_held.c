@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/impact.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -15,7 +16,6 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/render.h"
-#include "globals/game_flag_table.h"
 
 extern int part_alloc_effect_slot_2_l00(void *position, float radius, float unk_0_c, float red, float green,
     float blue);
@@ -165,7 +165,7 @@ extern void mothership_project_point_onto_surface(char *, float);
 
 extern void mothership_apply_fade_ratio(void);
 
-extern void gfx_register_final_draw_callback(void (*)(void), int);
+extern void gfx_register_final_draw_callback(void (*)(void), Moby *);
 
 /* Releases the held handle, makes a new one from jittered values when the difference has low bits set, then registers the callback. */
 /* Replaces the running beam effect with a new one with slightly random settings and hooks up its per-frame callback. */
@@ -192,7 +192,7 @@ void mothership_restart_beam_effect(Moby *moby) {
         valueC = g_mothership_beam_param_c + jitter;
         g_mothership_beam_light = part_alloc_effect_slot_2_l00(offset, 35.0f, g_mothership_beam_effect_size, valueA, valueB, valueC);
     }
-    gfx_register_final_draw_callback(mothership_apply_fade_ratio, (int)moby);
+    gfx_register_final_draw_callback(mothership_apply_fade_ratio, moby);
 }
 
 /* Calls the measured shared helper with the measured ratio expression. */
@@ -237,16 +237,16 @@ void mothership_free_effect_handles(void) {
     mothership_release_effect_handles(g_mothership_boss_moby);
     state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     if (state->unk_620 != 0) {
-        DeleteMoby((int)state->unk_620);
+        DeleteMoby(state->unk_620);
         state->unk_620 = 0;
     }
     if (state->unk_624 != 0) {
         snd_stop_both_looping();
-        DeleteMoby((int)state->unk_624);
+        DeleteMoby(state->unk_624);
         state->unk_624 = 0;
     }
     if (state->held_child != 0) {
-        DeleteMoby((int)state->held_child);
+        DeleteMoby(state->held_child);
         state->held_child = 0;
     }
 }
@@ -274,16 +274,16 @@ int mothership_is_value_not_in_slots(int value) {
 
 extern int g_boss_part_age_counter __attribute__((sda));
 
-extern GameFlagTable g_game_flag_table;
+extern u8 g_game_flag_table[];
 
 /* Releases the five slot objects and the level object, then raises three flags. The flags are
  * written through a pointer set after the calls, as retail's `lui`/`addiu` base with the 0x88 and
- * 0xA1 displacements; written as g_game_flag_table[0xA1] and [0x88], the high half is hoisted into a
+ * 0xA1 displacements; written as g_game_flag_table[PROGRESS_MOTHERSHIP_REWARD] and [0x88], the high half is hoisted into a
  * saved register (160 bytes). */
 /* Removes the boss parts and boss object, then marks the fight as finished. */
 void mothership_destroy_parts(void) {
     char **p = (char **)(((Moby *)(u8 *)g_mothership_boss_moby)->pvars + 0x358);
-    GameFlagTable *flags;
+    u8 *flags;
     int i;
 
     for (i = 4; i >= 0; i--) {
@@ -299,10 +299,10 @@ void mothership_destroy_parts(void) {
         DeleteMoby(g_mothership_boss_moby);
         g_mothership_boss_moby = 0;
     }
-    flags = &g_game_flag_table;
+    flags = g_game_flag_table;
     g_boss_part_age_counter = 1;
-    *(unsigned char *)((u8 *)flags + 0xA1) = 1;
-    *(unsigned char *)((u8 *)flags + 0x88) = 1;
+    flags[PROGRESS_MOTHERSHIP_REWARD] = 1;
+    flags[PROGRESS_MOTHERSHIP_DEFEATED] = 1;
 }
 
 /* The state at +0x68 as mothership_attach_hit_effect reads it. Indexing the slot array through the
@@ -331,17 +331,17 @@ void mothership_attach_hit_effect(Impact *source) {
     if (index == -1) {
         p = vars->held;
         if (p == 0) {
-            moby_queue_hit_default_push(state, (int)source->source, 0x10000, state->position,
+            moby_queue_hit_default_push(state, source->source, 0x10000, state->position,
                           source->damage);
             return;
         }
     } else {
-        moby_queue_hit_default_push(vars->slot[index], (int)source->source, 0x10000, &g_boss_effect_position,
+        moby_queue_hit_default_push(vars->slot[index], source->source, 0x10000, &g_boss_effect_position,
                       source->damage);
         return;
     }
     if ((*(unsigned short *)(p + 0x34) | 0x4000) != 0)
-        moby_queue_hit_default_push(p, (int)source->source, 0x10000, &g_boss_effect_position,
+        moby_queue_hit_default_push(p, source->source, 0x10000, &g_boss_effect_position,
                       source->damage);
 }
 

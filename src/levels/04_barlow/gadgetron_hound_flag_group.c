@@ -111,7 +111,7 @@ void conversation_clear_target_on_talk(Moby *object) {
         if (g_cheats != 0) {
             for (i = 0; i < g_scene_playback_state_l04.count; i++) {
                 entry = (u32 *)g_scene_playback_state_l04.objects[i];
-                if (*(s16 *)((u8 *)entry + 0xAA) == object->oclass) {
+                if (((Moby *)entry)->oclass == object->oclass) {
                     if (g_effect_reset_byte_b == 0) {
                         AttachManipulator(entry, 0, &g_cutscene_scratch_d_l04);
                         g_effect_match_values_l04 = 2.75f;

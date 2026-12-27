@@ -22,7 +22,7 @@ void homing_bomb_tick_fuse(Moby *moby)
     }
     {
         Impact *id = moby_get_hit(moby, 0x10000, 0);
-        f32 angle = moby_update_aim_target_strength(moby, (s32)id);
+        f32 angle = moby_update_aim_target_strength(moby, id);
         ApproachValue(&vars->info.health, 0.0f, angle);
     }
     if (vars->info.health <= 0.0f)

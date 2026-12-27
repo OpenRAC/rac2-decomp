@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/impact.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -33,7 +34,7 @@ void UpdateSnivelakBossDamage(Moby *moby)
     int i, threshold, sound;
     float quantum, amount, divisor;
     if (!moby->state) {
-        if (g_game_flag_table[0x83] == 2) {
+        if (g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN] == 2) {
             SetMobyAndGroupsEnabled(moby, 0);
             DeleteMoby(&g_moby_pool_start_l16[0][state->body_index]);
             DeleteMoby(moby);
@@ -78,7 +79,7 @@ void UpdateSnivelakBossDamage(Moby *moby)
         snivelak_copy_position_pair_after_setup(moby);
         moby_set_state(moby, 1, 0);
         anim_play_on_self_or_child(moby, 0, 0, 0.0f);
-        if (g_game_flag_table[0x83] == 1) {
+        if (g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN] == 1) {
             snivelak_clean_up_arena_mobys(moby);
             SetMobyAndGroupsEnabled(moby, 1);
         } else SetMobyAndGroupsEnabled(moby, 0);
@@ -96,7 +97,7 @@ void UpdateSnivelakBossDamage(Moby *moby)
             damage->damage *= 0.2f;
             if (attacker->oclass == 0x5c9) damage->damage *= 0.05f;
         }
-        else gfx_start_color_fade((int)moby, (char *)(&state->fade));
+        else gfx_start_color_fade(moby, (char *)(&state->fade));
         amount = moby_update_aim_target_strength(moby, damage);
         ApproachValue(&state->info.health, 0.0f, amount);
         if (g_snivelak_target && moby->behavior != 3 && state->info.health < state->next_health) {

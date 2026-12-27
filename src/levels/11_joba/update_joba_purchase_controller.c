@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "units.h"
 #include "structs/pad.h"
@@ -23,7 +24,7 @@ extern u8 g_inventory_have_flags, g_cheats;
 extern u32 g_object_state_flags_d NOT_SDA;
 extern int g_player_bolts MACRO_ADDR;
 extern RequestQueue g_request_queue_l11;
-extern ArenaCameraEntry *g_cuboids_l11[] MACRO_ADDR;
+extern Cuboid *g_cuboids_l11[] MACRO_ADDR;
 extern WeaponRow g_weapon_table_l11[];
 /* The dialogue gate is written before each poll and cleared on completion. */
 extern volatile int g_cinematic_phase_flag_l11[] MACRO_ADDR;
@@ -48,7 +49,7 @@ void UpdateJobaPurchaseController(Moby *object) {
         break;
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) && req_push_queue(&g_request_queue_l11, 0x6B)) {
-            level_apply_index_for_key((int)object);
+            level_apply_index_for_key(object);
             req_launch_queued((BarlowUtilityQueueView *)&g_request_queue_l11);
             moby_set_state(object, 2, -1);
         }
@@ -60,9 +61,9 @@ void UpdateJobaPurchaseController(Moby *object) {
             object->flags |= MOBY_HIDDEN;
         }
         if (!game_is_either_mode_two()) {
-            ArenaCameraEntry *record;
+            Cuboid *record;
             g_cinematic_phase_flag_l11[0] = 0;
-            record = (ArenaCameraEntry *)((u32)g_cuboids_l11[0] + vars->cuboid_index * sizeof(ArenaCameraEntry));
+            record = (Cuboid *)((u32)g_cuboids_l11[0] + vars->cuboid_index * sizeof(Cuboid));
             hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             object->in_view = 1;
             *(u16 *)((u8 *)object + 0x34) &= 0xFFFE;
@@ -76,7 +77,7 @@ void UpdateJobaPurchaseController(Moby *object) {
         } else if (hero_is_reachable_for_count(object, 10, 2.5f)) {
             module_call_table_handler(180);
             text_print_localized_formatted(0x27BC, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
-            level_apply_index_for_key((int)object);
+            level_apply_index_for_key(object);
         }
         break;
     case 4:
@@ -86,7 +87,7 @@ void UpdateJobaPurchaseController(Moby *object) {
         } else if (hero_is_reachable_for_count(object, 10, 2.5f)) {
             module_call_table_handler(180);
             text_print_localized_formatted(0x27BB, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
-            level_apply_index_for_key((int)object);
+            level_apply_index_for_key(object);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l11, 0x6C)) {
                 req_launch_queued((BarlowUtilityQueueView *)&g_request_queue_l11);
                 moby_set_state(object, 5, -1);
@@ -111,7 +112,7 @@ void UpdateJobaPurchaseController(Moby *object) {
             }
             index = vars->linked_moby;
             if (index != -1) {
-                ArenaCameraEntry *record = (ArenaCameraEntry *)((u32)g_cuboids_l11[0] + index * sizeof(ArenaCameraEntry));
+                Cuboid *record = (Cuboid *)((u32)g_cuboids_l11[0] + index * sizeof(Cuboid));
                 hero_reset_position_and_direction(record->position, record->rotation, 0, 1);
             }
             msg_box_show_short_text_id(0x1230, -1);
@@ -164,11 +165,11 @@ void UpdateJobaPurchaseController(Moby *object) {
         else if (yaw < -DEG(90)) yaw = -DEG(90);
         if (pitch > DEG(30)) pitch = DEG(30);
         else if (pitch < -DEG(30)) pitch = -DEG(30);
-        vars->pitch = pitch;
-        vars->head_yaw = yaw * 0.6f;
-        vars->neck_yaw = yaw * 0.4f;
+        vars->head_turn.goal[1] = pitch;
+        vars->head_turn.goal[2] = yaw * 0.6f;
+        vars->neck_turn.goal[2] = yaw * 0.4f;
     }
-    if (g_cheats) vars->talk_distance = 2.75f;
+    if (g_cheats) vars->head_turn.scale = 2.75f;
     for (index = 0; index < 2; index++)
         joint_turn_update(object, (u8 *)vars + index * 0x80, index, rate, 0.3f);
     return;

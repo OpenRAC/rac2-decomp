@@ -96,9 +96,9 @@ void thermanator_update_l24(Moby *moby)
             start_equipped_item_animation();
             moby->state = 3;
             if (!pvars->reverse) {
-                part_spawn_flying_chunk_b((int)moby, pvars->position, velocity);
+                part_spawn_flying_chunk_b(moby, pvars->position, velocity);
             } else {
-                part_spawn_flying_chunk_a((int)moby, pvars->position, velocity);
+                part_spawn_flying_chunk_a(moby, pvars->position, velocity);
             }
             snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (pvars->reverse) {
@@ -120,9 +120,9 @@ void thermanator_update_l24(Moby *moby)
             jittered_velocity[2] += math_random_float_range(-0.005f, 0.005f);
             vec_scale_to_length(jittered_velocity, jittered_velocity, speed);
             if (!pvars->reverse) {
-                part_spawn_flying_chunk_b((int)moby, pvars->position, jittered_velocity);
+                part_spawn_flying_chunk_b(moby, pvars->position, jittered_velocity);
             } else {
-                part_spawn_flying_chunk_a((int)moby, pvars->position, jittered_velocity);
+                part_spawn_flying_chunk_a(moby, pvars->position, jittered_velocity);
             }
             snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (pvars->reverse) {

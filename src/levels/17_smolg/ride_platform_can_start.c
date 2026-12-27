@@ -39,7 +39,7 @@ extern s32 g_moby_pool_start __attribute__((sda));
    otherwise. */
 s32 ride_platform_can_start(Moby *moby) {
     FallingRideVars *vars;
-    void *carried;
+    Moby *carried;
     s32 class_id;
     s32 carried_class;
     s32 trigger_index;
@@ -60,7 +60,7 @@ success:
     vars = moby->pvars;
     carried = (*(void **)((char *)&vars->carried));
     if (carried != NULL) {
-        carried_class = (*(u16 *)((char *)carried + 0xAA));
+        carried_class = ((u16)carried->oclass);
         if ((u32) (carried_class - 0x920) < 2 || (s16) carried_class == class_id) goto fail;
     }
     if ((vars->fall_speed) == 0.0f) {

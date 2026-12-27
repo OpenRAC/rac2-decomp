@@ -1691,63 +1691,63 @@ vec2 g_helper_hit_position DATA_SECTION(D_L00_001AFBC8) = {
 #include "data_inc/D_L00_001AFBC8.inc"
 };
 
-char g_str_override_value_a[16] DATA_SECTION(D_L00_001AFBD0) = {
+char D_L00_001AFBD0[16] DATA_SECTION(D_L00_001AFBD0) = {
 #include "data_inc/D_L00_001AFBD0.inc"
 };
 
-char g_str_override_value_b[16] DATA_SECTION(D_L00_001AFBE0) = {
+char D_L00_001AFBE0[16] DATA_SECTION(D_L00_001AFBE0) = {
 #include "data_inc/D_L00_001AFBE0.inc"
 };
 
-char g_str_override_value_c[16] DATA_SECTION(D_L00_001AFBF0) = {
+char D_L00_001AFBF0[16] DATA_SECTION(D_L00_001AFBF0) = {
 #include "data_inc/D_L00_001AFBF0.inc"
 };
 
-char g_str_override_value_d[16] DATA_SECTION(D_L00_001AFC00) = {
+char D_L00_001AFC00[16] DATA_SECTION(D_L00_001AFC00) = {
 #include "data_inc/D_L00_001AFC00.inc"
 };
 
-char g_str_override_value_e[16] DATA_SECTION(D_L00_001AFC10) = {
+char D_L00_001AFC10[16] DATA_SECTION(D_L00_001AFC10) = {
 #include "data_inc/D_L00_001AFC10.inc"
 };
 
-char g_str_override_value_f[16] DATA_SECTION(D_L00_001AFC20) = {
+char D_L00_001AFC20[16] DATA_SECTION(D_L00_001AFC20) = {
 #include "data_inc/D_L00_001AFC20.inc"
 };
 
-char g_str_override_short_a[16] DATA_SECTION(D_L00_001AFC30) = {
+char D_L00_001AFC30[16] DATA_SECTION(D_L00_001AFC30) = {
 #include "data_inc/D_L00_001AFC30.inc"
 };
 
-char g_str_override_short_b[24] DATA_SECTION(D_L00_001AFC40) = {
+char D_L00_001AFC40[24] DATA_SECTION(D_L00_001AFC40) = {
 #include "data_inc/D_L00_001AFC40.inc"
 };
 
-char g_str_override_flag_a[16] DATA_SECTION(D_L00_001AFC58) = {
+char D_L00_001AFC58[16] DATA_SECTION(D_L00_001AFC58) = {
 #include "data_inc/D_L00_001AFC58.inc"
 };
 
-char g_str_override_flag_b[16] DATA_SECTION(D_L00_001AFC68) = {
+char D_L00_001AFC68[16] DATA_SECTION(D_L00_001AFC68) = {
 #include "data_inc/D_L00_001AFC68.inc"
 };
 
-char g_str_override_flag_c[24] DATA_SECTION(D_L00_001AFC78) = {
+char D_L00_001AFC78[24] DATA_SECTION(D_L00_001AFC78) = {
 #include "data_inc/D_L00_001AFC78.inc"
 };
 
-char g_str_override_flag_d[24] DATA_SECTION(D_L00_001AFC90) = {
+char D_L00_001AFC90[24] DATA_SECTION(D_L00_001AFC90) = {
 #include "data_inc/D_L00_001AFC90.inc"
 };
 
-char g_str_override_field_a[16] DATA_SECTION(D_L00_001AFCA8) = {
+char D_L00_001AFCA8[16] DATA_SECTION(D_L00_001AFCA8) = {
 #include "data_inc/D_L00_001AFCA8.inc"
 };
 
-char g_str_override_field_b[24] DATA_SECTION(D_L00_001AFCB8) = {
+char D_L00_001AFCB8[24] DATA_SECTION(D_L00_001AFCB8) = {
 #include "data_inc/D_L00_001AFCB8.inc"
 };
 
-char g_str_override_vector[16] DATA_SECTION(D_L00_001AFCD0) = {
+char D_L00_001AFCD0[16] DATA_SECTION(D_L00_001AFCD0) = {
 #include "data_inc/D_L00_001AFCD0.inc"
 };
 

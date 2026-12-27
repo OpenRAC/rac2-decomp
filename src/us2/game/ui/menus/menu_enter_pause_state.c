@@ -7,7 +7,7 @@
 #include "vector_math.h"
 #include "globals/view_params.h"
 #include "structs/level_memory.h"
-#include "globals/map_overlay_state.h"
+#include "structs/map_overlay.h"
 #include "structs/menu.h"
 #include "structs/collision.h"
 #include "globals/screen_width.h"
@@ -44,7 +44,7 @@ typedef struct {
 extern CollisionHit g_collision_hit;
 extern ViewParams g_view_params;
 extern LevelMemory g_level_memory;
-extern MapOverlayState g_map_overlay_state;
+extern MapOverlay g_map_overlay_state;
 extern Cutscene g_pause_cinema_controller;
 extern int g_page_map[], g_page_planets[], g_page_save_at_end[], g_page_title[], g_page_start[], g_page_empty[], g_page_level_select[], g_menu_text_id_table[];
 extern int g_menu_panel_flag[] __attribute__((sda));
@@ -223,14 +223,14 @@ void menu_enter_pause_state_us2(void)
         g_vram_frame_base[0] = gs_after_background + 0x400;
         for (j = 0; j < 4; j++) {
             int buffer_addr = g_vram_frame_base[0];
-            g_map_overlay_state.bufs[j] = buffer_addr;
+            g_map_overlay_state.texture_vram[j] = buffer_addr;
             g_vram_frame_base[0] = buffer_addr + 0x4000;
         }
     } else {
         int buffer_index;
         g_map_overlay_state.image_vram = 0;
         g_map_overlay_state.clut_vram = 0;
-        buffer_ptr = &g_map_overlay_state.bufs[3];
+        buffer_ptr = &g_map_overlay_state.texture_vram[3];
         for (buffer_index = 0; buffer_index < 4; buffer_index++) {
             *buffer_ptr = 0;
             buffer_ptr--;

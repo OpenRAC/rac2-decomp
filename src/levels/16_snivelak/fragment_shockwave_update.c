@@ -32,7 +32,7 @@ void fragment_shockwave_update(Moby *self) {
         FastVecAdd(position, position, st);
         st->velocity[2] -= st->speed;
         part_spawn_score_particle(self);
-        if (CollLine(old, position, 0, (s32)self->parent, 0)) {
+        if (CollLine(old, position, 0, self->parent, 0)) {
             qcopy(position ,(char *)g_collision_hit_l16.point.i);
             if (st->kind) moby_set_state(self, 2, -1);
             else moby_set_state(self, 1, -1);

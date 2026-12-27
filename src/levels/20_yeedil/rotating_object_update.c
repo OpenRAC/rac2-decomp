@@ -14,7 +14,7 @@
 #include "game/math.h"
 #include "game/hero.h"
 
-extern void object_fill_settings_block(char *);
+extern void rotating_object_setup_camera(char *);
 extern CameraSystem g_camera_l20;
 
 /* Updates moby class 4464: a rotating object that turns for a set time, plays a sound while turning, and keeps a copy of itself and any riders moving with it. */
@@ -86,11 +86,11 @@ clone_failed:
         }
         break;
     }
-    if (hero_is_current_selected_id((int)moby) && !state->has_camera) {
+    if (hero_is_current_selected_id(moby) && !state->has_camera) {
         state->camera = cam_alloc_override_slot(5);
         state->has_camera = 1;
-        object_fill_settings_block(moby);
-    } else if (!hero_is_current_selected_id((int)moby) && state->has_camera) {
+        rotating_object_setup_camera(moby);
+    } else if (!hero_is_current_selected_id(moby) && state->has_camera) {
         cam_end_override(state->camera);
         state->has_camera = 0;
     }

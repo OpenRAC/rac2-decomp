@@ -16,7 +16,6 @@
 #include "game/hero.h"
 #include "game/math.h"
 #include "game/collision.h"
-#include "globals/hud_float_params.h"
 
 extern ViewParams g_view_params_l00;
 extern LevelPath *g_paths_l00[];
@@ -112,7 +111,7 @@ extern char g_hud_widget_table_l00[] SDA_OBJ;
 
 /* runs a fixed sequence of seven callees on one object handle, passing the address of two stack floats to the third callee and then their values to the fourth */
 /* Runs one frame of the follow camera: sets it up, steers it, hides things in its way and builds the view. */
-void cam_follow_run_frame(int object)
+void cam_follow_run_frame(void *object)
 {
     float x;
     float y;
@@ -190,7 +189,7 @@ void cam_aligned_start(char *camera)
     cam_state_again->blend.lerp.rot_rate_cfg = 0.075f;
     cam_reset_mode_state(camera);
     if ((int)cam_state_again->follow.hero_coll_moby != 0) {
-        PlayMobySound(0, 0, (int)cam_state_again->follow.hero_coll_moby);
+        PlayMobySound(0, 0, cam_state_again->follow.hero_coll_moby);
     }
 }
 
@@ -747,7 +746,7 @@ void cam_mode_noop_e(void)
 {
 }
 
-extern void gfx_configure_screen_effect(int a, int b, int c, int d, int e);
+extern void gfx_configure_screen_effect(void *a, int b, int c, int d, int e);
 extern char g_reverb_box_data[];
 
 /* rac1-decomp src/overlays/shared/music_box_voices.c: func_L00_0042B038 */
@@ -764,13 +763,13 @@ void snd_update_reverb_box(char *moby) {
         int volume = FloatToInt(IntToFloat(*(int *)(sound_data + 4)) * blend);
         int limit = *(int *)(sound_data + 4);
         if (!(limit < volume)) limit = volume;
-        gfx_configure_screen_effect((int)moby, sound_data[0], limit, sound_data[1], sound_data[2]);
+        gfx_configure_screen_effect(moby, sound_data[0], limit, sound_data[1], sound_data[2]);
         sound_data[3] = 1;
     } else if (sound_data[3] != 0) {
         if (box_pos[0] > 0.0f) {
             gfx_configure_screen_effect(0, sound_data[0], *(int *)(sound_data + 4), sound_data[1], sound_data[2]);
         } else {
-            gfx_configure_screen_effect((int)moby, 0, 0, 0, 0);
+            gfx_configure_screen_effect(moby, 0, 0, 0, 0);
         }
         sound_data[3] = 0;
     }

@@ -1,13 +1,13 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "pvars/message_flag_switch.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/moby.h"
-#include "globals/game_flag_table.h"
 
-extern GameFlagTable g_game_flag_table;
+extern u8 g_game_flag_table[];
 
 /* Two level globals that retail reaches both ways: absolutely, as the assembler
    expands an access to an object of unknown size (the incomplete sda arrays), and

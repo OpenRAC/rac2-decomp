@@ -356,7 +356,7 @@ void _getRef0(MpegDecoderC *d, MpegRefImage *ref, int sfield, int dfield,
 }
 
 extern void mpeg_clamp_pack_block(int, int);
-extern void mpeg_mc_routine_l(int, int, int);
+extern void mpeg_mc_routine_l(int, void *, int);
 extern char intra_skip_mb_error_message[];
 
 
@@ -380,7 +380,7 @@ void mpeg_run_block_callbacks(void *decoder_ptr, int idx) {
     } else if (decoder->mb_buf[idx].skipped != 0) {
         mpeg_clamp_pack_block(decoder->mb_buf[idx].dest, (int)decoder->mc_work);
     } else {
-        mpeg_mc_routine_l(decoder->mb_buf[idx].dest, (int)decoder->mc_work, (int)decoder->mb_buf[idx].ipu_out);
+        mpeg_mc_routine_l(decoder->mb_buf[idx].dest, decoder->mc_work, (int)decoder->mb_buf[idx].ipu_out);
     }
 }
 
@@ -445,7 +445,7 @@ int mpeg_wait_block_decode_done(void *decoder_ptr) {
         do {
             if (D4_QWC == 0 && !(D4_CHCR & 0x100)) {
                 cb1[0] = 1;
-                mpeg_dispatch_callback((int)d->mpeg, cb1);
+                mpeg_dispatch_callback(d->mpeg, cb1);
             }
         } while (D3_QWC != 0 && !(IPU_CTRL & 0x4000));
     }
@@ -461,10 +461,10 @@ int mpeg_wait_block_decode_done(void *decoder_ptr) {
     if (IPU_CTRL & 0x4000) {
         mpeg_report_error(d, bdec_error_message);
         cb2[0] = 2;
-        mpeg_dispatch_callback((int)d->mpeg, cb2);
+        mpeg_dispatch_callback(d->mpeg, cb2);
         *(unsigned int *)0x10002010 = 0x40000000;
         cb2[0] = 3;
-        mpeg_dispatch_callback((int)d->mpeg, cb2);
+        mpeg_dispatch_callback(d->mpeg, cb2);
         intr = DIntr();
         D_ENABLEW = D_ENABLER | 0x10000;
         D3_CHCR = 0;

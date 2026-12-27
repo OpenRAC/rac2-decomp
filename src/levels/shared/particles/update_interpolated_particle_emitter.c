@@ -31,12 +31,6 @@ typedef struct {
 enum BeamEmitterState { BEAM_GROWS = 0, BEAM_IS_ON = 1, BEAM_FADES = 2 };
 
 /* A view of one sound slot. The slots are SOUND_SLOT_SIZE bytes apart, less than this view is long. */
-typedef struct {
-    u8 unk_00[0x74];
-    /* 0x74 */ u8 in_use;
-    u8 unk_75[0x13];
-    /* 0x88 */ Moby *owner;
-} SoundSlotView;
 
 #define SOUND_SLOT_SIZE 0x70
 
@@ -54,7 +48,7 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
     float offset[4], ray_start[4], ray_end[4], hit[12], spawn_vector[4], spawn_velocity[4];
     BeamEmitter *beam = moby->pvars;
     f32 *position;
-    SoundSlotView *slot;
+    VoicePoolRow *slot;
     float angle, speed;
 
     if (g_current_game_mode_l03 == GAME_MODE_CUTSCENE) {
@@ -104,9 +98,9 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
             vec_random_direction(spawn_velocity, 0, 1.0f / 30.0f);
             part_spawn_emitter_pair(moby, spawn_vector, spawn_velocity);
         }
-        slot = (SoundSlotView *)(beam->sound * SOUND_SLOT_SIZE);
-        slot = (SoundSlotView *)((u8 *)&g_sound_state + ((int)slot) * 1);
-        if ((slot->owner != moby) || !slot->in_use) {
+        slot = (VoicePoolRow *)(beam->sound * SOUND_SLOT_SIZE);
+        slot = (VoicePoolRow *)((u8 *)&g_sound_state + ((int)slot) * 1);
+        if ((slot->voice.moby != moby) || !slot->voice.state) {
             beam->sound = PlayMobySound(0, 4, moby);
         }
         if (beam->strength < 1) {
@@ -123,9 +117,9 @@ void UpdateInterpolatedParticleEmitter(Moby *moby)
 
             if (sound != -1) {
                 int offset = sound * SOUND_SLOT_SIZE;
-                SoundSlotView *slot = (SoundSlotView *)((u8 *)&g_sound_state + offset * 1);
+                VoicePoolRow *slot = (VoicePoolRow *)((u8 *)&g_sound_state + offset * 1);
 
-                if ((slot->owner == moby) && slot->in_use) {
+                if ((slot->voice.moby == moby) && slot->voice.state) {
                     snd_stop_voice(sound);
                 }
             }

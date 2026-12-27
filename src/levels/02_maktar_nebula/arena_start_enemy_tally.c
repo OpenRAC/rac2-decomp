@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "pvars/maktar_nebula_arena.h"
 
@@ -39,9 +40,9 @@ void arena_start_enemy_tally(Moby *object)
         if ((u8)(s8)record->state == 1)
             continue;
         type = record->oclass;
-        if (type == 0x9CA /* moby class 2506 */ || type == 0xB22 /* moby class 2850 */ || type == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || type == MOBY_CLASS_PX6_BLADEBALL || type == MOBY_CLASS_CHAINBLADE || type == MOBY_CLASS_B2_BRAWLER_LEGS) {
+        if (type == MOBY_CLASS_MEGACORP_GLADIATOR || type == MOBY_CLASS_MSR_CHAINSAW_MODEL || type == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || type == MOBY_CLASS_PX6_BLADEBALL || type == MOBY_CLASS_CHAINBLADE || type == MOBY_CLASS_B2_BRAWLER_LEGS) {
             state->alive_count += 1;
-            state->health_sum += *(float *)(record->pvars + 0x20);
+            state->health_sum += ((EnemyVars *)record->pvars)->info.health;
         }
     } while (*cursor++ >= 0);
     state->round_health = (float)g_hero.health.hp;

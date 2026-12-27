@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/scene_playback_state.h"
 #include "globals/request_queue.h"
 #include "globals/player_stats.h"
@@ -265,7 +266,7 @@ void UpdateItemTraderNpc(Moby *mystic)
         level_get_saved_count();
     switch (mystic->state) {
     case 0:
-        if (!g_game_flag_table[0x1C])
+        if (!g_game_flag_table[PROGRESS_CRYSTALS_RETURNED])
             moby_disable_object_list_flags();
         else if (vars->moby_to_delete != -1) {
             DeleteMoby(&g_moby_pool_start_l08[vars->moby_to_delete]);
@@ -273,12 +274,12 @@ void UpdateItemTraderNpc(Moby *mystic)
         }
         level_get_saved_count();
         moby_reset_vars_defaults(mystic);
-        if (g_game_flag_table[0x1C]) {
+        if (g_game_flag_table[PROGRESS_CRYSTALS_RETURNED]) {
             if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
                 moby_set_state(mystic, 6, -1);
             else
                 moby_set_state(mystic, 7, -1);
-        } else if (g_game_flag_table[0x1B]) {
+        } else if (g_game_flag_table[PROGRESS_TABORA_SHIP_FOUND]) {
             if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < PRICE)
                 moby_set_state(mystic, 3, -1);
             else
@@ -290,7 +291,7 @@ void UpdateItemTraderNpc(Moby *mystic)
         if (hero_is_reachable_for_count(mystic, 10, 2.5f)) {
             level_apply_index_for_key(mystic);
             if (req_push_queue(&g_request_queue_l08, 0x59)) {
-                g_game_flag_table[0x1B] = 1;
+                g_game_flag_table[PROGRESS_TABORA_SHIP_FOUND] = 1;
                 req_launch_queued(&g_request_queue_l08);
                 moby_set_state(mystic, 2, -1);
             }
@@ -358,7 +359,7 @@ void UpdateItemTraderNpc(Moby *mystic)
             mystic->flags &= 0xFFFE;
             if (mystic->group != MOBY_NO_GROUP)
                 moby_set_byte_on_group(mystic->group, 1);
-            g_game_flag_table[0x1C] = 1;
+            g_game_flag_table[PROGRESS_CRYSTALS_RETURNED] = 1;
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
             if (vars->moby_to_delete != -1) {
@@ -467,14 +468,14 @@ void UpdateItemTraderNpc(Moby *mystic)
             pitch = DEG(30);
         else if (pitch < -DEG(30))
             pitch = -DEG(30);
-        vars->pitch = pitch;
-        vars->head_yaw = yaw * 0.6f;
-        vars->head_turn.goal[2] = yaw * 0.4f;
+        vars->head_turn.goal[1] = pitch;
+        vars->head_turn.goal[2] = yaw * 0.6f;
+        vars->neck_turn.goal[2] = yaw * 0.4f;
     }
     if (g_cheats[CHEAT_BIG_HEAD_NPCS])
-        vars->unk_070 = 2.75f;
-    joint_turn_update(mystic, vars, 0, blend_speed, blend_weight);
-    joint_turn_update(mystic, &vars->head_turn, 1, blend_speed, blend_weight);
+        vars->head_turn.scale = 2.75f;
+    joint_turn_update(mystic, &vars->head_turn, 0, blend_speed, blend_weight);
+    joint_turn_update(mystic, &vars->neck_turn, 1, blend_speed, blend_weight);
 }
 
 #undef PRICE

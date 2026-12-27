@@ -1,10 +1,10 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "globals/request_queue.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/audio.h"
 #include "globals/page_preview.h"
-#include "globals/map_overlay_state.h"
 /* mission_list_update_us2, the USA v2.00 copy of mission_list_update: the same C, where opening a page's
    special screen also requires the active menu to be g_page_planet_missions or g_page_map. */
 #include "structs/menu.h"
@@ -42,7 +42,7 @@ typedef struct {
     int page;               /* 0x230: current page, 0..27 */
 } PageMap;
 
-extern MapOverlayState g_map_overlay_state;
+extern MapOverlay g_map_overlay_state;
 
 extern PagePreview g_page_preview;
 extern u8 g_page_planet_missions[];
@@ -61,7 +61,7 @@ extern int menu_list_active_entries_us2(int *, int *, int *, int);
 int mission_list_update_us2(PageMenu *menu)
 {
     int previous, row_count, old, next, mapped;
-    MapOverlayState *map;
+    MapOverlay *map;
 
     previous = g_map_overlay_state.level;
     if (g_menu_system.current->focus != menu) {

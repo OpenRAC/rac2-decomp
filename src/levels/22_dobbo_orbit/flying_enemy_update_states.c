@@ -44,7 +44,7 @@ void flying_enemy_update_states(Moby *obj) {
                 obj->flags=(obj->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1000;
                 obj->collision=obj->pclass->collision;
                 lane_pick_random_point_away_from_ship(obj->position,1,7.2f);
-                if (coll_test_point(obj->position,1,0,3.0f) && *(short *)((u8 *)g_collision_hit_l22 + 0xaa)==0xedd /* moby class 3805 */ && *(unsigned char *)((u8 *)g_collision_hit_l22 + 0x20)!=6) {
+                if (coll_test_point(obj->position,1,0,3.0f) && *(short *)((u8 *)g_collision_hit_l22 + 0xaa)==MOBY_CLASS_FLYING_ENEMY_3 && *(unsigned char *)((u8 *)g_collision_hit_l22 + 0x20)!=6) {
                     char *axis=(char *)obj+0xc0+16*math_random_int_below(2);
                     float scale;
                     if (math_random_int_below(2)) scale=g_enemy_random_scale;

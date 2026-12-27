@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "pvars/trigger_hint.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -8,7 +9,7 @@
 #include "game/moby.h"
 #include "game/text.h"
 
-extern u8 g_progress_statistics[];
+extern UsageStat g_progress_statistics[];
 extern u8 g_game_flag_table[];
 extern u32 g_frame_counter[] __attribute__((sda));
 extern u8 g_item_enabled_flags[] __attribute__((sda));

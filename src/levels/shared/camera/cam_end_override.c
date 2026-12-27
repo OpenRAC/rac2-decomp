@@ -1,38 +1,37 @@
 #include "common.h"
-#include "structs/moby.h"
+#include "structs/cam_override.h"
 #include "structs/camera.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
 
-/* clears object byte then calls the measured four-float helper when the field is nonnegative */
-/* Ends a camera override: clears its active flag and eases the camera blend back to normal. */
-void cam_end_override(Moby *object) {
- (*(u8 *)((char *)object + 0x1d))=0;
- if (object->position[0]>=0.0f)
-  cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
+/* Ends a camera override: the slot is free again, and the field of view goes back to normal if it had one. */
+void cam_end_override(CamOverride *slot)
+{
+    slot->active = 0;
+    if (slot->fov >= 0.0f)
+        cam_set_fov(0, CAM_FOV_SPRING, CAM_DEFAULT_FOV, 0.005f, 0.2f, 0.0f);
 }
 
 extern CameraSystem g_camera_l00;
 extern float g_fov_tangent_l00;
 
-/* Initialize the shared blend fields and the quotient of the two helper results. */
-/* Sets up the starting camera blend values when a level begins. */
-void cam_init_blend_values_l00(void) {
-    CameraSystem *camState = (char *)&g_camera_l00;
-    float blendValue = 1.1243411f;
-    float angle = 0.56217057f;
-    float first, second;
+/* Sets up the field of view when a level begins. */
+void cam_init_fov_l00(void) {
+    CameraSystem *camera = &g_camera_l00;
+    float fov = CAM_DEFAULT_FOV;
+    float half = 0.56217057f;
+    float sine, cosine;
 
-    ((u8 *)camState)[0x3E9] = 0;
-    camState->unk_3D4 = blendValue;
-    camState->unk_3D8 = blendValue;
-    first = FastSin(angle);
-    second = FastCos(angle);
-    g_fov_tangent_l00 = first / second;
+    camera->fov_changes = 0;
+    camera->fov_goal = fov;
+    camera->fov = fov;
+    sine = FastSin(half);
+    cosine = FastCos(half);
+    g_fov_tangent_l00 = sine / cosine;
     UpdateViewContext();
-    camState->unk_3DC = 0.005f;
-    camState->unk_3E0 = 0.2f;
-    camState->unk_3D0 = 0;
-    camState->unk_3E4 = 0;
+    camera->fov_stiffness = 0.005f;
+    camera->fov_damping = 0.2f;
+    camera->fov_velocity = 0.0f;
+    camera->fov_max_step = 0.0f;
 }

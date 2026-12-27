@@ -97,7 +97,7 @@ void radar_draw(Moby *vehicle)
     id_cursor = list_start;
     do {
         blip = g_moby_pool_start_l08 + ((*id_cursor & 0x7FFF) << 8);
-        if (!blip || blip[0x20] == 0xFE || blip[0x20] == 0xFD || *(s16 *)(blip + 0xAA) == MOBY_CLASS_DESERT_CRYSTAL_SHELL) continue;
+        if (!blip || blip[0x20] == 0xFE || blip[0x20] == 0xFD || ((Moby *)blip)->oclass == MOBY_CLASS_DESERT_CRYSTAL_SHELL) continue;
         distance = fast_vec_dist(vehicle->position, blip + 0x10);
         if (distance <= g_radar_max_range) {
             dot_y = distance / g_radar_max_range;

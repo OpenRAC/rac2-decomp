@@ -222,7 +222,7 @@ void level_update_moby_list_effects(void) {
             mob->flags |= 0x800;
         if (mob->type == 0xD54 /* moby class 3412 */)
             UpdateEquipmentPieces(mob);
-        if (mob != 0 && mob->type == 0xFA0 /* moby class 4000 */ && mob->p68 != 0)
+        if (mob != 0 && mob->type == MOBY_CLASS_TV_SCREENS && mob->p68 != 0)
             math_store_angle_update_result(mob, (u8 *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
     if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_scene_playback_state_l02.selected == 2)

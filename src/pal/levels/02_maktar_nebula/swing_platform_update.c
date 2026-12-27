@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "pal_units.h"
 #include "game/math.h"
 #include "game/gameplay.h"
@@ -7,7 +8,6 @@
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/render.h"
-#include "globals/game_flag_table.h"
 
 #include "pvars/maktar_nebula_swing_platform.h"
 #include "structs/voice.h"
@@ -18,7 +18,7 @@ extern int g_swing_platform_direction __attribute__((sda));
 extern float g_swing_platform_speed __attribute__((sda));
 extern float g_swing_platform_angle_step __attribute__((sda));
 extern int g_level_frame_count_l02;
-extern GameFlagTable g_game_flag_table __attribute__((nosda));
+extern u8 g_game_flag_table[] __attribute__((nosda));
 extern void swing_platform_init_group(void *);
 extern void group_set_moby_states_from_mode(void *);
 extern int swing_platform_is_leading(void *);
@@ -46,7 +46,7 @@ void swing_platform_update_pal(Moby *actor) {
         actor->state_time = next;
         if (timer < 6) return;
     }
-    if (state->unk_04) { g_game_flag_table.active = 1; MemcardSave(0, -1); }
+    if (state->unk_04) { g_game_flag_table[PROGRESS_ENERGY_BRIDGES_REPAIRED] = 1; MemcardSave(0, -1); }
     state->sound = PlayMobySound(0, 4, actor);
     group_set_moby_states_from_mode(actor);
     return;

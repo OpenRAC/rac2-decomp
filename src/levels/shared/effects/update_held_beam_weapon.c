@@ -125,7 +125,7 @@ void UpdateHeldBeamWeapon(Moby *object)
                     request.push.f[3] = HIT_PUSH_MARK;
                     request.kind = 9;
                     request.strength = 1;
-                    request.source_class = *(unsigned short *)(*targets + 0xAA);
+                    request.source_class = (u16)((Moby *)(*targets))->oclass;
                     QueueMobyImpact(*targets, &request);
                     StartAttachedEffect(*targets, 0x1D, object);
                     PlayMobySound(1, 0, object);

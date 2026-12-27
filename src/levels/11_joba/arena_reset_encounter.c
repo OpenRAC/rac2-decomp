@@ -46,10 +46,10 @@ void arena_reset_encounter(Moby *obj) {
     vec_clear_128(position);
     if (g_game_flag_table[arena_get_challenge_flag_index(1)] != 0) {
         position[2] = 2.16f;
-        hero_reset_position_and_direction(g_cuboids_l11[state->exit_cuboid].position, (s32)position, 0, 1);
+        hero_reset_position_and_direction(g_cuboids_l11[state->exit_cuboid].position, position, 0, 1);
     } else {
         position[2] = -2.52f;
-        hero_reset_position_and_direction(g_cuboids_l11[state->entry_cuboid].position, (s32)position, 0, 1);
+        hero_reset_position_and_direction(g_cuboids_l11[state->entry_cuboid].position, position, 0, 1);
     }
     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     arena_run_member_handlers(obj);

@@ -8,8 +8,8 @@ The code is in [`src/levels/17_smolg/`](../../../src/levels/17_smolg) (42 files)
 
 | Mission | In the list when | Done when |
 |---|---|---|
-| Search the Distribution Facility | from the start | progress flag 0x84 is set |
-| Traverse the Warehouse | progress flag 0x85 is set (by `message_flag_switch_update`) | the player has the coordinates of Grelbin (level 19) |
+| Search the Distribution Facility | from the start | progress flag `DISTRIBUTION_FACILITY_SEARCHED` is set |
+| Traverse the Warehouse | progress flag `WAREHOUSE_SEEN` is set (by `message_flag_switch_update`) | the player has the coordinates of Grelbin (level 19) |
 | Explore the docked ships | from the start | the player has the coordinates of Damosel (level 18) |
 
 ## Enemies in the Monsterpedia

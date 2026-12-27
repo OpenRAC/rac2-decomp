@@ -532,7 +532,7 @@ void moby_compute_push_direction(char *self, char *out_dir, int flip)
 }
 
 /* Gets the movement settings the object keeps in its private data. */
-unsigned int moby_get_motion_params(unsigned int moby)
+unsigned int moby_get_motion_params(struct Moby *moby)
 {
     HoverEnemyVars *vars;
     unsigned int result;

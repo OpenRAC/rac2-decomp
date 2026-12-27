@@ -18,21 +18,7 @@ extern int g_scene_trigger_flag_l00 MACRO_ADDR;
 extern unsigned char g_hero_event_flags[] __attribute__((sda));
 extern unsigned int g_equipment_bits MACRO_ADDR;
 extern UsageStat g_subtitle_history[];
-typedef struct {
- char pad0[0xfc]; unsigned short ffc; char padfe[0xbe];
- unsigned short f1bc;
- char pad1be[0x2];
- unsigned int f1c0;
- unsigned int f1c4;
- char pad1c8[0xc];
- unsigned short f1d4;
- char pad1d6[0xa];
- unsigned short f1e0;
- char pad1e2[0x2];
- unsigned int f1e4;
- unsigned int f1e8;
-} State_stats;
-extern State_stats g_progress_statistics;
+extern UsageStat g_progress_statistics[];
 extern unsigned short g_tutorial_stat_flag[];
 
 extern unsigned char g_weapon_mods_owned[] __attribute__((sda));
@@ -52,7 +38,7 @@ void hero_update_stat_trackers_us2(void)
         msg_box_show_short_text_id(0x1233,-1);
         g_scene_trigger_flag_l00=1;
     }
-    if(!g_subtitle_history[33].count && g_current_map_index<5 && !g_progress_statistics.f1d4 && g_hero.state.current!=HERO_STATE_LOOK && g_hero.state.current!=HERO_STATE_LOOK_WITH_WEAPON) {
+    if(!g_subtitle_history[33].count && g_current_map_index<5 && !g_progress_statistics[39].count && g_hero.state.current!=HERO_STATE_LOOK && g_hero.state.current!=HERO_STATE_LOOK_WITH_WEAPON) {
         qzero_nc(stick);
         stick[0]=g_pad_state.analog[0];
         stick[1]=g_pad_state.analog[1];
@@ -89,10 +75,10 @@ void hero_update_stat_trackers_us2(void)
         case 3:
             ++hero_state->stick_sway_frames;
             if(hero_state->stick_sway_frames>40 && hero_state->stick_sway_frames>hero_state->stick_sway_hold_frames+20) {
-                if(g_progress_statistics.f1e0<65535) ++g_progress_statistics.f1e0;
-                if(g_frame_counter>g_progress_statistics.f1e4) g_progress_statistics.f1e4=g_frame_counter;
-                { unsigned int bit = 1 << g_current_map_index; g_progress_statistics.f1e8=(g_progress_statistics.f1e8|bit)|0x80000000; }
-                if(g_progress_statistics.f1e0>=2) subtitle_request_voice_line(0x9ca,0x21);
+                if(g_progress_statistics[40].count<65535) ++g_progress_statistics[40].count;
+                if(g_frame_counter>g_progress_statistics[40].last_time) g_progress_statistics[40].last_time=g_frame_counter;
+                { unsigned int bit = 1 << g_current_map_index; g_progress_statistics[40].level_mask=(g_progress_statistics[40].level_mask|bit)|0x80000000; }
+                if(g_progress_statistics[40].count>=2) subtitle_request_voice_line(0x9ca,0x21);
                 hero_state->stick_sway_step=0;
             } else if(stick_magnitude<0.2f || is_negative==g_hero.stick_sway_left) g_hero.stick_sway_step=0;
             break;
@@ -127,9 +113,9 @@ void hero_update_stat_trackers_us2(void)
     if(!g_hero.locked_on) g_hero.locked_on_frames=0;
     else if(g_hero.state.current) ++g_hero.locked_on_frames;
     if(g_hero.locked_on_frames>90) {
-        if(g_progress_statistics.f1bc<65535) ++g_progress_statistics.f1bc;
-        if(g_frame_counter>g_progress_statistics.f1c0) g_progress_statistics.f1c0=g_frame_counter;
-        { unsigned int bit = 1 << g_current_map_index; g_progress_statistics.f1c4=(g_progress_statistics.f1c4|bit)|0x80000000; }
+        if(g_progress_statistics[37].count<65535) ++g_progress_statistics[37].count;
+        if(g_frame_counter>g_progress_statistics[37].last_time) g_progress_statistics[37].last_time=g_frame_counter;
+        { unsigned int bit = 1 << g_current_map_index; g_progress_statistics[37].level_mask=(g_progress_statistics[37].level_mask|bit)|0x80000000; }
     }
     if(g_level_frame_count_alt<5 || (g_level_frame_count_alt&511)==21) menu_update_entry_states();
     level_advance_checked_cursor();

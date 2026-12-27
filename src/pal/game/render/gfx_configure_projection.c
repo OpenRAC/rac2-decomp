@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "globals/view_params.h"
-#include "globals/screen_adjust_offsets.h"
 #include "globals/screen_width.h"
 
 /* gfx_configure_projection_us2, the v2.00 copy of gfx_configure_projection: the same C without the unk_A0 and unk_A4 stores. */
@@ -11,7 +11,7 @@
 extern ViewParams g_view_params;
 
 extern ScreenWidth g_screen_width __attribute__((sda));
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 
 /* Sets up the screen size and view limits from the given values, then applies them (USA v2.00). */
 void gfx_configure_projection_pal(int width, int height, float scale, float limit_a, float limit_b, float limit_c, float limit_d)
@@ -44,8 +44,8 @@ void gfx_configure_projection_pal(int width, int height, float scale, float limi
 /* Sets the default screen size and view limits from the display adjust offsets, then applies the display config. */
 void gfx_init_view_context_pal(void)
 {
-    short width = g_screen_adjust_offsets.width;
-    short height = g_screen_adjust_offsets.height;
+    short width = g_screen_adjust_offsets.display_width;
+    short height = g_screen_adjust_offsets.display_height;
     int half_width = width >> 1;
     int half_height = height >> 1;
     float half_height_f;
@@ -61,7 +61,7 @@ void gfx_init_view_context_pal(void)
 
     g_view_params.fov = 0.62f;
     g_view_params.half_width = IntToFloat(width) * 0.5f;
-    half_height_f = IntToFloat(g_screen_adjust_offsets.height) * 0.5f;
+    half_height_f = IntToFloat(g_screen_adjust_offsets.display_height) * 0.5f;
     g_view_params.half_height = half_height_f;
     g_view_params.center_x4 = g_view_params.half_width * 4.0f;
     g_view_params.center_y4 = half_height_f * 4.0f;

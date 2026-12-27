@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/ui.h"
 #include "enums/game_mode.h"
 #include "structs/ship_item.h"
@@ -12,9 +13,9 @@
 #include "game/camera.h"
 #include "pvars/feltzin_challenge.h"
 #include "game/moby.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern SpaceMissionState g_space_mission_state_l05;
 extern unsigned char g_game_flag_table[];
 extern ShipItem g_ship_items_l05[];
 extern unsigned char g_fog_color_red_l05[] __attribute__((sda)), g_fog_color_green_l05[] __attribute__((sda)), g_fog_color_blue_l05[] __attribute__((sda));
@@ -56,7 +57,7 @@ extern int g_level_frame_count_l05 __attribute__((sda));
 extern int g_feltzin_menu_started __attribute__((sda));
 /* Per-frame update. The first frame resets the control record, the timers in the moby's state and
    the saved mode record, picks the first usable g_ship_items_l05 entry and sets flags on the hero's
-   moby; later frames run level_select_random_object and, after five settled frames, put the hero in action
+   moby; later frames run space_pick_attacking_kind and, after five settled frames, put the hero in action
    0x31 and dispatch on the mode in g_feltzin_menu_mode. */
 void feltzin_challenge_controller_update(Moby *object)
 {
@@ -68,10 +69,10 @@ void feltzin_challenge_controller_update(Moby *object)
         object->draw_dist = 0x1FF;
         object->update_dist = 0xFF;
         object->state = 1;
-        g_level_challenge_state_l05.count = sub->unk_00;
-        g_level_challenge_state_l05.radius = 8.0f;
+        g_space_mission_state_l05.arena_sphere = sub->unk_00;
+        g_space_mission_state_l05.ship_speed = 8.0f;
         g_feltzin_menu_mode = -2;
-        g_level_challenge_state_l05.enabled = 1;
+        g_space_mission_state_l05.enabled = 1;
         g_feltzin_controller_moby = (int)object;
         g_feltzin_needs_reset = 1;
         g_feltzin_active_slot_index = 0;
@@ -94,21 +95,21 @@ void feltzin_challenge_controller_update(Moby *object)
         sub->third = 300; sub->fourth = 480;
         sub->fifth = 120; sub->timeout = 108000;
         g_feltzin_countdown[0] = 540;
-        g_level_challenge_state_l05.callbacks[0] = feltzin_challenge_reset_free_records;
-        g_level_challenge_state_l05.callbacks[1] = feltzin_challenge_shutdown;
-        g_level_challenge_state_l05.callbacks[2] = feltzin_target_damage;
-        g_level_challenge_state_l05.object = object;
-        hero_set_state_value_a(1);
-        hero_set_state_value_b(0);
-        while (!g_ship_items_l05[slot_find_active_in_chain(g_feltzin_active_slot_index)].is_active ||
-               !g_ship_items_l05[slot_find_active_in_chain(g_feltzin_active_slot_index)].is_selectable)
+        g_space_mission_state_l05.reset = feltzin_challenge_reset_free_records;
+        g_space_mission_state_l05.reset_all = feltzin_challenge_shutdown;
+        g_space_mission_state_l05.on_hit = feltzin_target_damage;
+        g_space_mission_state_l05.controller = object;
+        space_set_no_enemies(1);
+        space_set_is_race(0);
+        while (!g_ship_items_l05[ship_item_find_active_version(g_feltzin_active_slot_index)].is_active ||
+               !g_ship_items_l05[ship_item_find_active_version(g_feltzin_active_slot_index)].is_selectable)
             g_feltzin_active_slot_index++;
         g_feltzin_reset_callback[0] = (int)feltzin_challenge_reset_free_records;
         g_feltzin_shutdown_callback[0] = (int)feltzin_challenge_shutdown;
-        g_feltzin_challenge_data = g_game_flag_table[0x61];
-        g_feltzin_challenge_param_a[0] = g_game_flag_table[0x62];
-        g_feltzin_challenge_param_b[0] = g_game_flag_table[0x63];
-        g_feltzin_challenge_param_c[0] = g_game_flag_table[0x64];
+        g_feltzin_challenge_data = g_game_flag_table[PROGRESS_FELTZIN_CHALLENGES];
+        g_feltzin_challenge_param_a[0] = g_game_flag_table[PROGRESS_FELTZIN_CHALLENGES + 1];
+        g_feltzin_challenge_param_b[0] = g_game_flag_table[PROGRESS_FELTZIN_CHALLENGES + 2];
+        g_feltzin_challenge_param_c[0] = g_game_flag_table[PROGRESS_FELTZIN_CHALLENGES + 3];
         if (!g_feltzin_challenge_data) g_feltzin_no_challenge_flag = 1;
         else g_feltzin_no_challenge_flag = 0;
         g_feltzin_record_flag_a[0] = g_fog_color_red_l05[0];
@@ -119,19 +120,19 @@ void feltzin_challenge_controller_update(Moby *object)
         g_feltzin_record_float_a[0] = g_fog_near_l05[0];
         g_feltzin_record_float_c[0] = g_fog_near_intensity_l05[0];
         g_feltzin_record_word[0] = g_ship_settings_word[0];
-        g_level_challenge_state_l05.mode = 4;
-        g_level_challenge_state_l05.settings[0] = sub->unk_04;
-        g_level_challenge_state_l05.settings[1] = sub->unk_08;
-        g_level_challenge_state_l05.settings[2] = sub->unk_0C;
-        g_level_challenge_state_l05.settings[3] = sub->unk_10;
+        g_space_mission_state_l05.hazard_count = 4;
+        g_space_mission_state_l05.hazard_spheres[0] = sub->unk_04;
+        g_space_mission_state_l05.hazard_spheres[1] = sub->unk_08;
+        g_space_mission_state_l05.hazard_spheres[2] = sub->unk_0C;
+        g_space_mission_state_l05.hazard_spheres[3] = sub->unk_10;
         p = g_hero.moby;
         if (p)
             p->flags |= 0x41;
         /* fall through */
     case 1:
         one = 1;
-        level_select_random_object();
-        level_store_pair_with_increment((int)(g_hud_scale_l05[0] * -230.0f + 0.5f), 2);
+        space_pick_attacking_kind();
+        subtitle_set_offset((int)(g_hud_scale_l05[0] * -230.0f + 0.5f), 2);
         if (!g_feltzin_init_flag_a) {
             moby_set_flag_bit(&g_moby_pool_start_l05[0][sub->target],1);
             g_feltzin_init_flag_a = one;
@@ -140,7 +141,7 @@ void feltzin_challenge_controller_update(Moby *object)
         if (g_feltzin_frame_counter++ < 5 || g_current_game_mode_l05[0] == GAME_MODE_CUTSCENE) break;
         hero_set_move_state_l00(HERO_STATE_RIDE,0);
         if (g_feltzin_needs_reset) {
-            hero_set_state_value_c(1);
+            space_set_ship_stopped(1);
             g_feltzin_menu_mode = LockedEntryMenuInput();
             if (g_feltzin_menu_mode != -2) ship_save_transform_state();
             break;
@@ -149,9 +150,9 @@ void feltzin_challenge_controller_update(Moby *object)
             subtitle_request_voice_line(0xA17,110);
             g_feltzin_init_flag_b = one;
         }
-        if (fast_dec_word_timer(&sub->fourth)) g_level_challenge_state_l05.pending = 0;
-        else g_level_challenge_state_l05.pending = one;
-        hero_set_state_value_c(0);
+        if (fast_dec_word_timer(&sub->fourth)) g_space_mission_state_l05.cease_fire = 0;
+        else g_space_mission_state_l05.cease_fire = one;
+        space_set_ship_stopped(0);
         if (g_feltzin_menu_mode != -2 && g_level_frame_count_l05 >= 3) {
             switch (g_feltzin_menu_mode) {
             case 0: feltzin_mission_one_update(object); break;
@@ -168,9 +169,9 @@ void feltzin_challenge_controller_update(Moby *object)
         break;
     case 2: break;
     case 3:
-        if (!cam_is_mode_active()) {
-            g_level_challenge_state_l05.pending = 0;
-            g_level_challenge_state_l05.wave++;
+        if (!ship_is_after_scene()) {
+            g_space_mission_state_l05.cease_fire = 0;
+            g_space_mission_state_l05.wave++;
             object->state = 1;
         }
         break;

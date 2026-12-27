@@ -5,7 +5,7 @@
 #include "game/gameplay.h"
 #include "game/hero.h"
 
-extern void hero_empty_hook(int first, void *second);
+extern void hero_empty_hook(Moby *first, void *second);
 
 /* Flashes the hero a dark and light blue tint for the first half second of certain states. Then, if an item is equipped and ready, updates its effect (PAL). */
 void UpdateHeroBlinkAndItemTint_pal(void)
@@ -39,7 +39,7 @@ void UpdateHeroBlinkAndItemTint_pal(void)
             Moby *state = g_hero.items[0].moby;
 
             if ((int)state != 0)
-                hero_empty_hook((int)state, g_hero.moby);
+                hero_empty_hook(state, g_hero.moby);
         }
     }
 }

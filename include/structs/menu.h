@@ -216,12 +216,29 @@ typedef struct MenuLabel {
     s32 value_variant; /* 0x4C */
 } MenuLabel;
 
+/* A label that keeps one more number and a buffer or a page. */
+typedef struct MenuPagedLabel {
+    MenuLabel label;
+    s32 kind; /* 0x50: which text or list of texts */
+    s32 value; /* 0x54: epilogue_list_update: the page; text_timed_pages_draw: 1 when the last text is on the
+                  screen; save_question_enter: a buffer from menu_stream_chunk_claim_free */
+} MenuPagedLabel;
+
+/* The save slots, or the pictures of the help pages: four slots and their stream buffers. */
+typedef struct MenuSlotList {
+    MenuScreen screen;
+    u8 pad_30[0x10];
+    s32 selected; /* 0x40 */
+    s32 unk_44;
+    s32 buffer[2]; /* 0x48 */
+} MenuSlotList;
+
 /* Items in rows and columns. */
 typedef struct MenuGrid {
     MenuScreen screen;
     s32 flags; /* 0x30: enum MenuGridFlags */
-    f32 margin_x; /* 0x34: left margin */
-    f32 margin_y; /* 0x38: top margin */
+    s32 margin_x; /* 0x34: left margin */
+    s32 margin_y; /* 0x38: top margin */
     s32 selected_cell; /* 0x3C: highlighted cell */
     s32 rows; /* 0x40 */
     s32 cols; /* 0x44 */

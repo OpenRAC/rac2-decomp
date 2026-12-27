@@ -89,7 +89,7 @@ extern void clear_large_picture(int);
 extern void gfx_remove_dma_handlers(void);
 
 /* Draws one loading or splash screen frame by decompressing the image and sending it to the screen. */
-void gfx_draw_splash_screen_frame(int arg)
+void gfx_draw_splash_screen_frame(void *arg)
 {
     LevelMemory *memory = &g_level_memory;
     int *data;
@@ -474,30 +474,30 @@ void cam_update_fov_transition(void) {
     float half_fov;
     float fraction;
 
-    if (g_camera.active == 1) {
-        switch (g_camera.mode) {
-        case 0:
-            g_camera.unk_3D8 = g_camera.unk_3D4;
-            g_camera.active = 0;
+    if (g_camera.fov_changes == 1) {
+        switch (g_camera.fov_mode) {
+        case CAM_FOV_SET:
+            g_camera.fov = g_camera.fov_goal;
+            g_camera.fov_changes = 0;
             break;
-        case 3:
-            g_camera.unk_3D8 = math_step_spring_damper_stored((char *)&g_camera.unk_3D0, g_camera.unk_3D8, g_camera.unk_3D4, g_camera.unk_3DC, g_camera.unk_3E0, *(float *)&g_camera.unk_3E4);
-            if (math_fabs(*(float *)&g_camera.unk_3D0) < 0.0001f)
-                g_camera.active = 0;
+        case CAM_FOV_SPRING:
+            g_camera.fov = math_step_spring_damper_stored(&g_camera.fov_velocity, g_camera.fov, g_camera.fov_goal, g_camera.fov_stiffness, g_camera.fov_damping, g_camera.fov_max_step);
+            if (math_fabs(g_camera.fov_velocity) < 0.0001f)
+                g_camera.fov_changes = 0;
             break;
-        case 1:
-            if (FastDecTimer(&g_camera.unk_3EA))
-                g_camera.active = 0;
-            fraction = IntToFloat(g_camera.unk_3EA) * g_camera.unk_3EC;
-            g_camera.unk_3D8 = g_camera.unk_3D4 + (g_camera.unk_3F0 - g_camera.unk_3D4) * fraction;
+        case CAM_FOV_LINEAR:
+            if (FastDecTimer(&g_camera.fov_frames))
+                g_camera.fov_changes = 0;
+            fraction = IntToFloat(g_camera.fov_frames) * g_camera.fov_rate;
+            g_camera.fov = g_camera.fov_goal + (g_camera.fov_start - g_camera.fov_goal) * fraction;
             break;
-        case 2:
-            if (FastDecTimer(&g_camera.unk_3EA))
-                g_camera.active = 0;
-            g_camera.unk_3D8 = math_cosine_blend(g_camera.unk_3D4, g_camera.unk_3F0, IntToFloat(g_camera.unk_3EA) * g_camera.unk_3EC);
+        case CAM_FOV_COSINE:
+            if (FastDecTimer(&g_camera.fov_frames))
+                g_camera.fov_changes = 0;
+            g_camera.fov = math_cosine_blend(g_camera.fov_goal, g_camera.fov_start, IntToFloat(g_camera.fov_frames) * g_camera.fov_rate);
             break;
         }
-        half_fov = g_camera.unk_3D8 * 0.5f;
+        half_fov = g_camera.fov * 0.5f;
         g_fov_tangent[0] = FastSin(half_fov) / FastCos(half_fov);
         UpdateViewContext();
     }

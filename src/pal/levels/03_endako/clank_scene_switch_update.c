@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/progress_flag.h"
+#include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "pal_units.h"
 #include "moby_classes.h"
@@ -9,24 +11,17 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/hero.h"
-#include "globals/game_flag_table.h"
 
 #include "pvars/clank_scene.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-typedef struct {
-    char pad0[0x30];
-    char position[0x10];
-    char pad40[0x30];
-    char rotation[0x10];
-} EndakoPlacement;
-extern GameFlagTable g_game_flag_table;
+extern u8 g_game_flag_table[];
 extern char g_moby_group_flags[];
 extern u8 g_item_owned_flags[] MACRO_ADDR;
 extern int g_current_map_index, g_current_game_mode_l03;
 extern Moby *g_moby_pool_start_l03;
-extern EndakoPlacement *g_cuboids_l03;
+extern Cuboid *g_cuboids_l03;
 extern RequestQueue g_request_queue_l03;
 extern char g_clank_scene_spawn_position[] SDATA(D_L03_001B0650);
 extern float g_clank_scene_spawn_value_x, g_clank_scene_spawn_value_y;
@@ -70,7 +65,7 @@ void clank_scene_switch_update_pal(Moby *moby)
                 clank->rot[2] = g_clank_scene_spawn_value_y;
                 refresh_moby_spatial_bounds(clank);
                 vars->spawned = clank;
-                if (g_game_flag_table.first) {
+                if (g_game_flag_table[PROGRESS_CLANK_RESCUED]) {
                     state_set_flag_one();
                     part_start_record_effect_by_index_pal(vars->first_target, vars->second_target);
                 }
@@ -78,7 +73,7 @@ void clank_scene_switch_update_pal(Moby *moby)
             moby_set_group_enabled(vars->group_id_0C, 1);
             g_hero.pack_disabled = 1;
         } else {
-            if (!g_game_flag_table.seen) {
+            if (!g_game_flag_table[PROGRESS_ENDAKO_HINT_DONE]) {
                 state_set_flag_one();
                 hero_reset_position_and_direction_pal(moby->position, moby->rot, 0, 1);
             }
@@ -106,12 +101,12 @@ void clank_scene_switch_update_pal(Moby *moby)
         return;
     }
     case 1:
-        if (!g_game_flag_table.first
+        if (!g_game_flag_table[PROGRESS_CLANK_RESCUED]
             && IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)
             && req_push_queue(&g_request_queue_l03, 0x31)) {
             req_launch_queued(&g_request_queue_l03);
             game_set_stored_value_pair(object_restore_linked_after_scene_pal, moby);
-            g_game_flag_table.first = state;
+            g_game_flag_table[PROGRESS_CLANK_RESCUED] = state;
         }
         if (g_current_game_mode_l03 != GAME_MODE_CUTSCENE) {
             {
@@ -133,7 +128,7 @@ void clank_scene_switch_update_pal(Moby *moby)
             vars->spawned->flags |= 0x41;
             vars->spawned->flags &= ~0x1000;
             vars->spawned->collision = 0;
-            if (g_game_flag_table.second)
+            if (g_game_flag_table[PROGRESS_CLANK_REPAIRED])
                 clank_scene_finish_pal(moby);
             else if (req_push_queue(&g_request_queue_l03, 0x32)) {
                 req_launch_queued(&g_request_queue_l03);

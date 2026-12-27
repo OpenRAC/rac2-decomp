@@ -161,7 +161,7 @@ void UpdateCommandedMoby(Moby *object)
         moby_update_ground_check(object);
         object->shadow_range = 0x16;
     }
-    if (object->state > 1 && object->behavior != 4) moby_add_id_to_frame_list((int)object);
+    if (object->state > 1 && object->behavior != 4) moby_add_id_to_frame_list(object);
     if (moby_get_hit(object, 1, 0) ||
         (object->position[2] < vars->initial_height - 10.0f &&
          object->position[2] - 10.0f < vars->floor_height)) {

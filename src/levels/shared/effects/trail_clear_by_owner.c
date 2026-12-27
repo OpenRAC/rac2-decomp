@@ -26,7 +26,7 @@
 extern s8 g_owned_racer_trail_pool[];
 
 /* Switches off the table entries owned by the given owner, or all of them when the owner is 0. */
-void trail_clear_by_owner(s32 owner) {
+void trail_clear_by_owner(struct Moby *owner) {
     s32 remaining;
     s8 *table;
     s8 *entry;

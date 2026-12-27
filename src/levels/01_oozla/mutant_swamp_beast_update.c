@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -52,7 +53,7 @@ typedef struct { u8 prefix[0x18]; u8 *object; } CollisionQueryPrefix;
 extern int g_level_frame_count_l01 MACRO_ADDR;
 extern int g_swamp_beast_anim_blend_frames __attribute__((sda));
 extern Moby *g_moby_pool_start_l01 __attribute__((sda));
-extern SwampPatrolPositions *g_cuboids_l01 MACRO_ADDR;
+extern Cuboid *g_cuboids_l01 MACRO_ADDR;
 extern CollisionHit g_collision_hit_l01;
 #define COLLISION_QUERY ((CollisionQueryPrefix *)&D_L01_001BF900)
 extern u8 g_monster_vector_template[] MACRO_ADDR;

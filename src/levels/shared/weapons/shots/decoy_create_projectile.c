@@ -84,11 +84,11 @@ char *decoy_create_projectile(char *position, char *direction) {
             }
             if (oldest) {
                 oldest->state = retired;
-                RemoveMobyFromIndexList((int)oldest, (unsigned short *)&g_decoy_moby_index_list_l00);
+                RemoveMobyFromIndexList(oldest, (unsigned short *)&g_decoy_moby_index_list_l00);
                 *(int *)(oldest->pvars + 0x40) = 1;
             }
         }
-        AddMobyToIndexList((int)actor, (short *)&g_decoy_moby_index_list_l00, 31);
+        AddMobyToIndexList(actor, (short *)&g_decoy_moby_index_list_l00, 31);
         refresh_moby_spatial_bounds(actor);
     }
     return actor;

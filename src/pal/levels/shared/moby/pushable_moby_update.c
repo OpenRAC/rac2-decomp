@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/collision.h"
 #include "pal_units.h"
 #include "vector_math.h"
@@ -27,7 +28,6 @@ typedef struct {
     int pad3C;
     int sound;
 } MotionState;
-typedef struct { Vec4 forward[4]; Vec4 inverse[4]; } MotionPath;
 
 typedef struct {
     char pad00[0x30];
@@ -37,7 +37,7 @@ typedef struct {
 extern MotionCollision motionCollision __asm__("D_L01_001BF900");
 
 extern int g_level_frame_count_l01[] __attribute__((sda));
-extern MotionPath *g_cuboids_l01[] __attribute__((sda));
+extern Cuboid *g_cuboids_l01[] __attribute__((sda));
 extern CollisionHit g_collision_hit_l01;
 extern int coll_sweep_from_object(void *, void *, int, int, int, int, float, float, float);
 extern int coll_capsule(void *, float, float, int, void *);
@@ -81,7 +81,7 @@ void pushable_moby_update_pal(Moby *moby, MotionState *state, int path, float he
         if (state->frame != -1 && IsPointInCuboid(moby->position, state->frame)) {
             matrix_mul_vec3(&delta, &delta, g_cuboids_l01[0][state->frame].inverse);
             delta.f[1] = 0;
-            matrix_mul_vec3(&delta, &delta, g_cuboids_l01[0][state->frame].forward);
+            matrix_mul_vec3(&delta, &delta, g_cuboids_l01[0][state->frame].axes);
         }
         gain = 4.0f;
         if (state->gain != 0) {

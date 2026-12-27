@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
@@ -21,12 +22,7 @@ extern float level_get_water_height_pal(void);
 extern void STUB_printf(const char *, ...);
 extern void platform_sink_when_hit_pal(void *);
 extern Moby *g_moby_pool_start_l01 __attribute__((sda));
-typedef struct {
-    u8 pad_00[0x30];
-    Vec position;
-    u8 pad_40[0x40];
-} AnchorRecord;
-extern AnchorRecord *g_cuboids_l01;
+extern Cuboid *g_cuboids_l01;
 extern char g_str_swing_debug_format[];
 extern float g_swing_object_scale __attribute__((sda));
 extern float g_swing_tilt_accel __attribute__((sda));

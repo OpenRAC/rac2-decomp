@@ -30,7 +30,7 @@ extern void shooter_entity_base_update_b_pal(void *);
 extern void entity_spawn_death_effects_b_pal(void *);
 extern void entity_tick_timers_ride_platform(void *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern void *part_spawn_spinning_effect_moby_pal(void *, void *, void *, int, int, float);
+extern void *part_spawn_spinning_effect_moby_pal(void *, void *, void *, int, void *, float);
 extern int hero_adjust_jump_speed_to_target_pal(void *, float, float, float);
 extern int moby_move_to_target_temp_limits_pal(void *, void *, int, float, float, float);
 extern int moby_turn_toward_target_l01_pal(void *, void *);
@@ -120,7 +120,7 @@ void shooter_entity_update_pal(Moby *object)
                 math_apply_axis_rotation_to_quat(direction, direction, axis, -0.34906587f);
             } else FastVecSub(direction, targetPosition, origin);
             vec_scale_to_length(direction, direction, PAL_SPEED(PER_SEC(20)));
-            part_spawn_spinning_effect_moby_pal(object, direction, origin, 0, (int)vars->platform, (float)vars->info.damage);
+            part_spawn_spinning_effect_moby_pal(object, direction, origin, 0, vars->platform, (float)vars->info.damage);
         } else if (object->anim_flags & MOBY_ANIM_ENDED) {
             if (math_random_int_below(2) ||
                 FastDiffRots(object->rot[2],

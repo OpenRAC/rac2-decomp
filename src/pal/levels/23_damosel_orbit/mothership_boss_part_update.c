@@ -88,8 +88,8 @@ extern int g_boss_part_hit_counter[] __attribute__((sda));
 extern int g_boss_player_seen_flag __attribute__((sda));
 
 extern void cancel_hero_item_animation_pal(void);
-extern int charged_shot_get_for_owner(int);
-extern void charged_shot_release(int, int);
+extern int charged_shot_get_for_owner(Moby *);
+extern void charged_shot_release(Moby *, int);
 extern void boss_turn_gun_toward_target_pal(char *);
 extern void mothership_project_point_onto_surface(char *, float);
 extern void mothership_update_gun_pick_target(char *);
@@ -593,12 +593,12 @@ state_default:
         mothership_clear_measure_flags((char *)object);
     if (player_slot_has_object((unsigned int)g_hero.moby) && g_boss_player_seen_flag &&
         (object->state == 16 || object->state == 12) && g_boss_arena_radius < state->arena_distance) {
-        char *attachment = (char *)charged_shot_get_for_owner((int)g_hero.moby) + 0x10;
+        char *attachment = (char *)charged_shot_get_for_owner(g_hero.moby) + 0x10;
         height = gravity_get_center_distance(attachment) - g_mothership_surface_radius[0];
         distance = fast_vec_dist(attachment, g_boss_target_pos_a);
         if (distance < g_boss_arena_radius * 0.6f && height < g_boss_surface_height - 2.0f) {
             SpawnExplosion_pal(attachment, 0, 15, 10, 15, 15, 15, 1, 2.0f, 20.0f, 0, 0, 0, 0);
-            charged_shot_release((int)g_hero.moby, 1);
+            charged_shot_release(g_hero.moby, 1);
         }
     }
     fast_dec_word_timer((char *)g_boss_camera_timer);

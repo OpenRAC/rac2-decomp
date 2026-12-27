@@ -67,7 +67,7 @@ void enemy_update_body_parts(u8 *moby) {
 /* Spawns two quick glow flashes at one of the object's joints. */
 void part_spawn_joint_glow_flashes(u8 *moby) {
     u8 jointPos[0x10];
-    moby_transform_joint_to_world((s32)moby, 5, jointPos);
+    moby_transform_joint_to_world(moby, 5, jointPos);
     gfx_draw_billboard_quad(jointPos, 0x2E, 0x80FFFFFF, 1, 0.25f, 0.0f, 0.0f);
     gfx_draw_billboard_quad(jointPos, 0xC, 0x80F0F020, 1, 0.25f, 0.0f, 0.0f);
 }
@@ -283,7 +283,7 @@ float extermibot_get_turn_angle_to_point(Moby *moby, float *point)
 /* Returns 1 when nothing blocks the line from the linked part to the given point. */
 s32 extermibot_is_path_to_point_clear(Moby *moby, s32 point) {
     s32 partPos[4];
-    moby_transform_joint_to_world((s32)((ExtermibotVars *)moby->pvars)->child_7C8, 0, partPos);
+    moby_transform_joint_to_world(((ExtermibotVars *)moby->pvars)->child_7C8, 0, partPos);
     return CollLine(partPos, (void *)point, 0x16, 0, 0) == 0;
 }
 
@@ -556,7 +556,7 @@ void extermibot_fire_shot_at_target(Moby *moby)
     if (vars->cable_state == 0)
         return;
     vars->cable_frames = 0;
-    moby_transform_joint_to_world((s32)vars->child_7C8, 0, pos);
+    moby_transform_joint_to_world(vars->child_7C8, 0, pos);
     colorSeed = math_random_int_below(255);
     particle = part_spawn_gravity_fade(pos, &g_zero_vector_l18, 3, 0x808080, colorSeed, 127, 16,
                             840000.0f, 840000.0f, 0.0f, 0);

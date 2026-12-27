@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_mission.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "game/moby.h"
@@ -12,7 +13,7 @@ extern unsigned short *g_moby_group_lists_l05[];
 extern Moby *g_moby_pool_start_l05;
 
 /* The game's counters, of which the third counts the objects in flight. */
-extern int g_level_challenge_state_l05[];
+extern SpaceMissionState g_space_mission_state_l05;
 
 extern void moby_clear_links(char *);
 
@@ -44,7 +45,7 @@ void group_free_members_and_self(Moby *obj)
     } while (t >= 0);
     moby_clear_links(obj);
     follower_set_state(obj, 1);
-    g_level_challenge_state_l05[2]--;
+    g_space_mission_state_l05.formations--;
 }
 
 /* Finds the object the list of ids names, and hands the object its place: the two objects
@@ -79,7 +80,7 @@ void group_swap_with_free_member(Moby *obj)
     } while (t >= 0);
     found = moby_get_motion_data(addr);
     vec_copy(parent, found);
-    vec_clear_128((int)found);
+    vec_clear_128(found);
     found->formation_place = 0;
     parent->formation_place = 1;
     found->leader = 0;

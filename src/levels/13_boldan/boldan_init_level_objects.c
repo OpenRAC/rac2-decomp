@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/cuboid.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -355,28 +356,28 @@ extern u8 g_game_flag_table[];
 void boldan_set_progress_flags_from_triggers(Moby *moby) {
     BoldanProgressFlagsFromTriggersVars *vars = moby->pvars;
     if (IsPointInCuboid((char *)g_hero.motion.pos, vars->cuboid_index_08) != 0) {
-        if (g_game_flag_table[0x25] == 0) {
-            g_game_flag_table[0x25] = 1;
+        if (g_game_flag_table[PROGRESS_MAIN_ENTRANCE_SEEN] == 0) {
+            g_game_flag_table[PROGRESS_MAIN_ENTRANCE_SEEN] = 1;
         }
     }
     if (IsPointInCuboid((char *)g_hero.motion.pos, vars->cuboid_index_0C) != 0) {
-        if (g_game_flag_table[0x24] == 0) {
-            g_game_flag_table[0x24] = 1;
+        if (g_game_flag_table[PROGRESS_BOLDAN_AREA_SEEN] == 0) {
+            g_game_flag_table[PROGRESS_BOLDAN_AREA_SEEN] = 1;
         }
     }
     if (IsPointInCuboid((char *)g_hero.motion.pos, vars->cuboid_index_00) != 0) {
-        if (g_game_flag_table[0x27] == 0) {
-            g_game_flag_table[0x27] = 1;
+        if (g_game_flag_table[PROGRESS_SILVER_CITY_EXPLORED] == 0) {
+            g_game_flag_table[PROGRESS_SILVER_CITY_EXPLORED] = 1;
         }
     }
     if (IsPointInCuboid((char *)g_hero.motion.pos, vars->cuboid_index_04) != 0) {
-        if (g_game_flag_table[0x28] == 0) {
-            g_game_flag_table[0x28] = 1;
+        if (g_game_flag_table[PROGRESS_POWER_LINES_RIDDEN] == 0) {
+            g_game_flag_table[PROGRESS_POWER_LINES_RIDDEN] = 1;
         }
     }
     if (*((u8 *)g_moby_pool_start_l13[0] + (vars->trigger_moby << 8) + 0x20) == 2) {
-        if (g_game_flag_table[0x26] == 0) {
-            g_game_flag_table[0x26] = 1;
+        if (g_game_flag_table[PROGRESS_MAIN_ENTRANCE_OPENED] == 0) {
+            g_game_flag_table[PROGRESS_MAIN_ENTRANCE_OPENED] = 1;
         }
     }
 }

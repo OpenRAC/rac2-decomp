@@ -32,7 +32,7 @@ void pulsing_light_update_l10_pal(Moby *moby) {
         if (state_get_stored_pointer_value() != 0) {
             pulsing_light_init_pal(moby);
             if (vars->unk_264 != 0) {
-                level_append_object(moby, (s32)moby_update_empty_alt, (s32)pulsing_light_draw_group_glows, 0);
+                space_add_enemy_kind(moby, (s32)moby_update_empty_alt, (s32)pulsing_light_draw_group_glows, 0);
             }
             vars->phase = math_random_angle();
         }

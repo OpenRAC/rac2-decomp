@@ -1,12 +1,12 @@
 #include "common.h"
 #include "structs/ship_item.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 
 /* feltzin_challenge_shutdown_us2, the v2.00 copy of feltzin_challenge_shutdown: the same C, where the store of 1 to
    +0x2C comes after the store of 0 to +0x14, and a test of func_442860 before the two cached
    records are freed clears +0x2C and sets the byte at +0x20 of g_feltzin_controller_moby. */
 
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern SpaceMissionState g_space_mission_state_l05;
 
 extern unsigned char g_fog_color_red_l05;
 
@@ -75,31 +75,31 @@ extern int func_37AAC8(int a0);
 
 void feltzin_challenge_shutdown_us2(void)
 {
-    FeltzinChallengeState *p;
+    SpaceMissionState *p;
     int i;
 
     func_37B210();
     func_379F18(1);
-    p = &g_level_challenge_state_l05;
+    p = &g_space_mission_state_l05;
     g_feltzin_menu_mode = -2;
-    p->objectives = 0;
+    p->enemies = 0;
     *(int *)((u8 *)p + 0xC) = 0;
     g_feltzin_needs_reset = 1;
-    p->pending = 1;
+    p->cease_fire = 1;
     p->health = 100;
     g_feltzin_challenge_active = 0;
     p->wave = 0;
-    p->pending = 1;
+    p->cease_fire = 1;
     i = func_37AAC8(6);
     g_feltzin_menu_started = 0;
     g_ship_items_l05[i].ammo = g_ship_items_l05[i].max_ammo;
     func_37D6E8();
     func_379F68();
     func_445A98();
-    p->radius = 8.0f;
+    p->ship_speed = 8.0f;
     func_379F28(0);
     if (func_442860() != 0) {
-        p->pending = 0;
+        p->cease_fire = 0;
         *(unsigned char *)(g_feltzin_controller_moby + 0x20) = 1;
     }
     if (g_feltzin_record_a != 0) {

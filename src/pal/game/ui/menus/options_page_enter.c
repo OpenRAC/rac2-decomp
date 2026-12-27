@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/menu_item.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
@@ -130,7 +131,7 @@ extern MenuSystem g_menu_system;
 extern int g_current_map_index __attribute__((sda));
 extern volatile unsigned char g_mission_active_flag __attribute__((sda));
 extern int g_selected_map_index;
-extern int g_map_overlay_state[];
+extern MapOverlay g_map_overlay_state;
 extern int menu_update_info_panel_pal(int);
 
 /* Handles input on the map page: close, select or move the map target, starting the level load or message when a new target is chosen (PAL). */
@@ -146,16 +147,16 @@ int planet_info_update_pal(void)
         result = 1;
         g_selected_map_index = g_current_map_index;
     } else if (flags & 0x40) {
-        int *base = g_map_overlay_state;
-        if (g_current_map_index != base[0x230 / 4]) {
+        MapOverlay *base = &g_map_overlay_state;
+        if (g_current_map_index != base->level) {
             result = 1;
             snd_play_from_global_bank(4, 0, 0);
-            if (base[0x230 / 4] != 0 && g_mission_active_flag == 0 && base[0x230 / 4] == 2) {
+            if (base->level != 0 && g_mission_active_flag == 0 && base->level == 2) {
                 game_mode_begin(GAME_MODE_SPACE, GAME_MODE_STAYS, 1, 0x19, 0);
             } else if (stub_empty_23() && stub_empty_24()) {
-                data_set_small_value_and_refresh(g_map_overlay_state[0x230 / 4], 1);
+                data_set_small_value_and_refresh(g_map_overlay_state.level, 1);
             } else {
-                game_mode_begin(GAME_MODE_SPACE, GAME_MODE_STAYS, 1, g_map_overlay_state[0x230 / 4], 0);
+                game_mode_begin(GAME_MODE_SPACE, GAME_MODE_STAYS, 1, g_map_overlay_state.level, 0);
             }
         } else {
             result = 1;

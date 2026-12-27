@@ -8,10 +8,10 @@ The code is in [`src/levels/02_maktar_nebula/`](../../../src/levels/02_maktar_ne
 
 | Mission | In the list when | Done when |
 |---|---|---|
-| Find a way to the Thugs-4-Less Jamming Array | from the start | progress flag 0x1 is set (by `portal_update`) |
-| Destroy the signal transponders | progress flag 0x1 is set (by `portal_update`) | the player has the coordinates of Barlow (level 4) |
+| Find a way to the Thugs-4-Less Jamming Array | from the start | progress flag `JAMMING_ARRAY_FOUND` is set (by `portal_update`) |
+| Destroy the signal transponders | progress flag `JAMMING_ARRAY_FOUND` is set (by `portal_update`) | the player has the coordinates of Barlow (level 4) |
 | Win the Arena Battle | from the start | scene 44 has played |
-| Repair the energy bridges | progress flag 0x2 is set | progress flag 0x3 is set |
+| Repair the energy bridges | progress flag `ENERGY_BRIDGES_SEEN` is set | progress flag `ENERGY_BRIDGES_REPAIRED` is set |
 
 ## Enemies in the Monsterpedia
 

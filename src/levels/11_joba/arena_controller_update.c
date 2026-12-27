@@ -1,4 +1,5 @@
 #include "names.h"
+#include "enums/progress_flag.h"
 #include "structs/cuboid.h"
 /* arena_controller_update in its own unit (-G64 -Wa,-G64: the 56-byte class table is small data).
  * What decided the match:
@@ -165,7 +166,7 @@ extern WeaponRow g_weapon_table_l11[];
 extern int sprintf(char *, const char *, ...);
 /* Defined returning int (level_do_nothing_stub.c), but retail compiled this caller as a void call, as
    the registers after the call show: the original header evidently declared it void. */
-extern void ui_show_help_short_l00(int, int);
+extern void ui_show_help_short_l00(void *, int);
 extern void blast_call_helper_no_args(void);
 extern int arena_get_challenge_display_id(unsigned int);
 extern int arena_get_challenge_flag_index(unsigned int);
@@ -354,8 +355,8 @@ void arena_controller_update(u8 *obj) {
             }
         } else if (OBJ->command == 3) {
             if (vec_distance_xy(g_hero.motion.pos, arena_get_center_point(obj)) < 10.0f) {
-                if (g_game_flag_table[0x4A] == 0) {
-                    g_game_flag_table[0x4A] = 1;
+                if (g_game_flag_table[PROGRESS_JOBA_ARENA_ENTERED] == 0) {
+                    g_game_flag_table[PROGRESS_JOBA_ARENA_ENTERED] = 1;
                     OBJ->command = 1;
                     moby_set_flag_bit((u8 *)&g_moby_pool_start_l11[st->gate1], 1);
                     OBJ->state_time = 0;
@@ -465,7 +466,7 @@ void arena_controller_update(u8 *obj) {
         break;
     case 7:
         if (flag_set_first_pending(obj) != 0) {
-            selection = g_game_flag_table[0x49];
+            selection = g_game_flag_table[PROGRESS_JOBA_ARENA_CHOICE];
             if (selection != 0 && (g_game_flag_table[arena_get_challenge_flag_index(TABLE[selection]->id)] == 0 ||
                              (selection >= 11 && flag_is_byte_set() == 0) ||
                              (selection == 8 && g_arena_choice_enabled[0][(WeaponRow *)&g_weapon_table_l11[0].is_weapon].level == 0))) {
@@ -563,7 +564,7 @@ void arena_controller_update(u8 *obj) {
                 }
                 sprintf(message, g_str_count_line_format, GetLocalizedString(0x3269), g_arena_wave_kill_targets_a[st->wave] + kill_sum5 - st->lost,
                               GetLocalizedString(0x2F61));
-                ui_show_help_short_l00((int)message, -1);
+                ui_show_help_short_l00(message, -1);
                 moby_set_state(obj, 11, -1);
                 tracked_moby_set_state(1, -1);
                 global_object_start((char *)1, -1);
@@ -587,7 +588,7 @@ void arena_controller_update(u8 *obj) {
                 }
                 sprintf(message, g_str_count_line_format, GetLocalizedString(0x3269), g_arena_wave_kill_targets_b[st->wave] + kill_sum8 - st->lost,
                               GetLocalizedString(0x2F61));
-                ui_show_help_short_l00((int)message, -1);
+                ui_show_help_short_l00(message, -1);
                 moby_set_state(obj, 11, -1);
                 tracked_moby_set_state(1, -1);
                 global_object_start((char *)1, -1);
@@ -609,13 +610,13 @@ void arena_controller_update(u8 *obj) {
             slot_entity = st->slots[st->slot];
             if (slot_entity != 0 && moby_has_free_child_slot_state2(slot_entity) != 0) {
                 for (spawn_idx = st->counts[3]; spawn_idx < current_record->h[3]; spawn_idx++) {
-                    spawned_any |= arena_activate_fighter_of_class(obj, 0xDF7 /* moby class 3575 */, 0);
+                    spawned_any |= arena_activate_fighter_of_class(obj, MOBY_CLASS_DRONE, 0);
                 }
                 for (spawn_idx = st->counts[1]; spawn_idx < current_record->h[1]; spawn_idx++) {
                     spawned_any |= arena_activate_fighter_of_class(obj, 0xDCF /* Joba smasher robot */, 0);
                 }
                 for (spawn_idx = st->counts[2]; spawn_idx < current_record->h[2]; spawn_idx++) {
-                    spawned_any |= arena_activate_fighter_of_class(obj, 0xDF4 /* moby class 3572 */, 0);
+                    spawned_any |= arena_activate_fighter_of_class(obj, MOBY_CLASS_FLAMETHROWER_ROBOT, 0);
                 }
                 for (spawn_idx = st->counts[0]; spawn_idx < current_record->h[0]; spawn_idx++) {
                     spawned_any |= arena_activate_fighter_of_class(obj, 0xD98 /* Joba security robot */, 0);
@@ -624,11 +625,11 @@ void arena_controller_update(u8 *obj) {
                     spawned_any |= arena_activate_fighter_of_class(obj, 0xDF9 /* Joba fighter */, 0);
                 }
                 for (spawn_idx = st->counts[5]; spawn_idx < current_record->h[5]; spawn_idx++) {
-                    spawned_any |= arena_activate_fighter_of_class(obj, 0xD37 /* moby class 3383 */, 0);
+                    spawned_any |= arena_activate_fighter_of_class(obj, MOBY_CLASS_FLYING_ENEMY_2, 0);
                 }
             }
             if (st->counts[6] == 0 && current_record->b[0] != 0) {
-                boss_a = arena_activate_boss_of_class(obj, 0xD4A /* moby class 3402 */, 0);
+                boss_a = arena_activate_boss_of_class(obj, MOBY_CLASS_ROTOR_GROUP_STATE, 0);
                 st->sound = boss_a;
                 st->owner = boss_a;
                 if (g_camera_l11.follow.look_moby == 0) {
@@ -736,7 +737,7 @@ void arena_controller_update(u8 *obj) {
                     spawned_any_boss |= arena_activate_fighter_of_class(obj, 0xDCF /* Joba smasher robot */, 0);
                 }
                 for (spawn_idx_boss = st->counts[2]; spawn_idx_boss < 4; spawn_idx_boss++) {
-                    spawned_any_boss |= arena_activate_fighter_of_class(obj, 0xDF4 /* moby class 3572 */, 0);
+                    spawned_any_boss |= arena_activate_fighter_of_class(obj, MOBY_CLASS_FLAMETHROWER_ROBOT, 0);
                 }
                 for (spawn_idx_boss = st->counts[0]; spawn_idx_boss < 4; spawn_idx_boss++) {
                     spawned_any_boss |= arena_activate_fighter_of_class(obj, 0xD98 /* Joba security robot */, 0);
@@ -775,16 +776,16 @@ void arena_controller_update(u8 *obj) {
                                            g_hero.motion.pos[1] - ((f32 *)arena_get_center_point(obj))[1]);
                 st->heading = FastAddRotations(st->heading, -DEG(90));
                 for (hover_idx = st->counts[3]; hover_idx < boss_spawn_record->h[3]; hover_idx++) {
-                    arena_activate_fighter_of_class(obj, 0xDF7 /* moby class 3575 */, 1);
+                    arena_activate_fighter_of_class(obj, MOBY_CLASS_DRONE, 1);
                 }
                 for (hover_idx = st->counts[5]; hover_idx < boss_spawn_record->h[5]; hover_idx++) {
-                    arena_activate_fighter_of_class(obj, 0xD37 /* moby class 3383 */, 1);
+                    arena_activate_fighter_of_class(obj, MOBY_CLASS_FLYING_ENEMY_2, 1);
                 }
                 for (hover_idx = st->counts[1]; hover_idx < boss_spawn_record->h[1]; hover_idx++) {
                     arena_activate_fighter_of_class(obj, 0xDCF /* Joba smasher robot */, 1);
                 }
                 for (hover_idx = st->counts[2]; hover_idx < boss_spawn_record->h[2]; hover_idx++) {
-                    arena_activate_fighter_of_class(obj, 0xDF4 /* moby class 3572 */, 1);
+                    arena_activate_fighter_of_class(obj, MOBY_CLASS_FLAMETHROWER_ROBOT, 1);
                 }
                 for (hover_idx = st->counts[0]; hover_idx < boss_spawn_record->h[0]; hover_idx++) {
                     arena_activate_fighter_of_class(obj, 0xD98 /* Joba security robot */, 1);
@@ -812,16 +813,16 @@ void arena_controller_update(u8 *obj) {
                     st->wave++;
                     follow_record = &TABLE[st->cls]->records[st->wave];
                     for (follow_idx = st->counts[3]; follow_idx < follow_record->h[3]; follow_idx++) {
-                        arena_activate_fighter_of_class(obj, 0xDF7 /* moby class 3575 */, 1);
+                        arena_activate_fighter_of_class(obj, MOBY_CLASS_DRONE, 1);
                     }
                     for (follow_idx = st->counts[5]; follow_idx < follow_record->h[5]; follow_idx++) {
-                        arena_activate_fighter_of_class(obj, 0xD37 /* moby class 3383 */, 1);
+                        arena_activate_fighter_of_class(obj, MOBY_CLASS_FLYING_ENEMY_2, 1);
                     }
                     for (follow_idx = st->counts[1]; follow_idx < follow_record->h[1]; follow_idx++) {
                         arena_activate_fighter_of_class(obj, 0xDCF /* Joba smasher robot */, 1);
                     }
                     for (follow_idx = st->counts[2]; follow_idx < follow_record->h[2]; follow_idx++) {
-                        arena_activate_fighter_of_class(obj, 0xDF4 /* moby class 3572 */, 1);
+                        arena_activate_fighter_of_class(obj, MOBY_CLASS_FLAMETHROWER_ROBOT, 1);
                     }
                     for (follow_idx = st->counts[0]; follow_idx < follow_record->h[0]; follow_idx++) {
                         arena_activate_fighter_of_class(obj, 0xD98 /* Joba security robot */, 1);
@@ -862,7 +863,7 @@ void arena_controller_update(u8 *obj) {
                     }
                     sprintf(message, g_str_count_line_format, GetLocalizedString(0x3269), g_arena_wave_kill_targets_c[st->wave] + kill_sum12 - st->lost,
                                   GetLocalizedString(0x2F61));
-                    ui_show_help_short_l00((int)message, -1);
+                    ui_show_help_short_l00(message, -1);
                     light_end = &g_tie_matrix_table_l11[*g_instance_groups_l11[st->light] & 0x7FFF];
                     lamp_end = &g_moby_pool_start_l11[st->lamp];
                     light_end->height = 419.766f;

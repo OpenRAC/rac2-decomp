@@ -110,6 +110,6 @@ void beam_update_pal(Moby *moby)
     gfx_add_draw_callback_first(DrawSegmentedBeam, beam_moby);
     if (0.333f < vars->strength) {
         beam_get_end_points(beam_moby, start_point, end_point);
-        coll_cast_object_line((u32)beam_moby->parent, start_point, end_point, 1, vars->distance, 1.0f, 0, 1, 0);
+        coll_cast_object_line(beam_moby->parent, start_point, end_point, 1, vars->distance, 1.0f, 0, 1, 0);
     }
 }

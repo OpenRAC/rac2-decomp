@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_mission.h"
 #include "structs/cuboid.h"
 #include "structs/collision.h"
 #include "units.h"
@@ -40,7 +41,7 @@ extern char *moby_get_motion_data(char *);
 
 extern void follower_set_state(char *, int);
 
-extern int g_level_challenge_state_l05[];
+extern SpaceMissionState g_space_mission_state_l05;
 
 extern int g_group_release_limit;
 
@@ -72,11 +73,11 @@ void moby_start_movement_state(char *moby)
     if (motion->target == 0)
         return;
     if (motion->wants_side_offset != 0) {
-        int *challenge_state = g_level_challenge_state_l05;
+        SpaceMissionState *challenge_state = &g_space_mission_state_l05;
         int one = 1;
 
         motion->is_attacking = one;
-        challenge_state[3] += one;
+        challenge_state->attackers += one;
         if (moby_get_state_value(moby) != 5) {
             follower_set_state(moby, 4);
             motion->side_offset[2] = (rand() & 1) ? -1.0f : 1.0f;
@@ -92,10 +93,10 @@ void moby_start_movement_state(char *moby)
         }
         motion->state_timer = math_random_int_range(120, 500);
     } else {
-        int *challenge_state = g_level_challenge_state_l05;
+        SpaceMissionState *challenge_state = &g_space_mission_state_l05;
 
         motion->is_attacking = 1;
-        challenge_state[3] += 1;
+        challenge_state->attackers += 1;
         if (moby_get_state_value(moby) != 5)
             follower_set_state(moby, 4);
         else
@@ -168,7 +169,7 @@ void moby_clear_links(char *moby)
 
     if (links == 0)
         return;
-    vec_clear_128((int)links);
+    vec_clear_128(links);
     links->formation_place = -1;
     links->group_id = -1;
     links->is_leader = 0;
@@ -481,11 +482,11 @@ int moby_class_id_to_table_index(int class_id)
     return class_id - 0x953;
 }
 
-extern int g_level_challenge_state_l05[];
+extern SpaceMissionState g_space_mission_state_l05;
 
 extern Cuboid *g_spheres_l05 __attribute__((sda));
 
-extern void moby_init_spawned_sub_object(char *, int);
+extern void space_enemy_spawn(char *, int);
 
 /* Initializes a moby of the space challenge: sets its state to 1 and scale to 0.06, clears its
    pvars timers, and places it at a random point in a sphere around the center of the spawn
@@ -499,8 +500,8 @@ void moby_init_reach_and_position(Moby *moby)
     moby->state = 1;
     moby->flags = moby->flags | 0x100;
     *(int *)(moby_get_motion_data(moby) + 0x148) = 1;
-    moby_init_spawned_sub_object(moby, 1);
-    spawn_cuboid = &g_spheres_l05[g_level_challenge_state_l05[0]];
+    space_enemy_spawn(moby, 1);
+    spawn_cuboid = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     pvars->loop_sound = -1;
     pvars->near_sound = -1;
     pvars->info.health = 1.0f;
@@ -605,8 +606,8 @@ void moby_init_state_and_position(Moby *moby)
     moby->state = 1;
     moby->flags = moby->flags | 0x100;
     *(int *)(moby_get_motion_data(moby) + 0x148) = 5;
-    moby_init_spawned_sub_object(moby, 1);
-    spawn_cuboid = &g_spheres_l05[g_level_challenge_state_l05[0]];
+    space_enemy_spawn(moby, 1);
+    spawn_cuboid = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     pvars->info.health = 5.0f;
     pvars->sound_2F0 = -1;
     pvars->sound_2F4 = -1;

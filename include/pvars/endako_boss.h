@@ -2,6 +2,7 @@
 #define PVARS_ENDAKO_BOSS_H
 
 #include "structs/moby_blocks.h"
+#include "structs/cam_override.h"
 
 struct Moby;
 
@@ -41,7 +42,7 @@ typedef struct EndakoBossVars {
     /* 0x2BC */ u8 pad_2BC[0x4];
     /* 0x2C0 */ f32 bob_phase;
     /* 0x2C4 */ struct Moby *eased_child;
-    /* 0x2C8 */ void *camera_override;
+    /* 0x2C8 */ CamOverride *camera_override;
     /* 0x2CC */ void *path;
     /* 0x2D0 */ f32 blend;
     /* 0x2D4 */ s32 area;

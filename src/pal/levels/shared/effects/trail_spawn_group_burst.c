@@ -20,9 +20,9 @@ extern CameraSystem g_camera_l00 __attribute__((nosda));
 extern BurstEffectA g_burst_effect_a __attribute__((nosda));
 extern BurstEffectA g_burst_effect_b __attribute__((nosda));
 
-extern int coll_process_hit(void *, int, int, int, float);
+extern int coll_process_hit(void *, int, struct Moby *, int, float);
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, float, int, int);
-extern char *part_create_explosion(int, void *, void *, int, unsigned char, unsigned char,
+extern char *part_create_explosion(struct Moby *, void *, void *, int, unsigned char, unsigned char,
                                unsigned char, unsigned char, float);
 
 /* Fires a blast at a point: damages and knocks back nearby things, then spawns sparks and layered explosions (PAL: 50 Hz speeds). */
@@ -41,9 +41,9 @@ void trail_spawn_group_burst_pal(float x, float y, float z)
     position.x = x;
     position.y = y;
     position.z = z;
-    total = coll_process_hit(&position, 16, (int)g_hero.moby, 0, 3.0f);
+    total = coll_process_hit(&position, 16, g_hero.moby, 0, 3.0f);
     one = 1.0f;
-    moby_queue_knockback_for_nodes((int)g_hero.moby, &position, g_nearby_mobys_l00, total, 0, 0x830000, 2, 1, 8.0f, one, one);
+    moby_queue_knockback_for_nodes(g_hero.moby, &position, g_nearby_mobys_l00, total, 0, 0x830000, 2, 1, 8.0f, one, one);
     *(VecQuad *)&velocity = 0;
     velocity.z = 0.040000003f;
     FastVecSub(&delta, g_camera_l00.pos, &position);
@@ -73,26 +73,26 @@ void trail_spawn_group_burst_pal(float x, float y, float z)
         }
     }
     if (distance > 9.0f) {
-        part_create_explosion((int)g_hero.moby, &position, &velocity, 12, 127, 127, 127, 32, one * 4.0f);
+        part_create_explosion(g_hero.moby, &position, &velocity, 12, 127, 127, 127, 32, one * 4.0f);
         tint_red = 127;
         tint_green = 32;
         tint_blue = 0;
         swap_color_channel_words(&tint_red, &tint_green, &tint_blue, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
-        part_create_explosion((int)g_hero.moby, &position, &velocity, 20, tint_red, tint_green, tint_blue, 32, one * 4.0f);
+        part_create_explosion(g_hero.moby, &position, &velocity, 20, tint_red, tint_green, tint_blue, 32, one * 4.0f);
     }
     flash_red = 127;
     flash_green = 63;
     flash_blue = 0;
     swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
-    part_create_explosion((int)g_hero.moby, &position, &velocity, 17, flash_red, flash_green, flash_blue, 48, one * 4.0f);
+    part_create_explosion(g_hero.moby, &position, &velocity, 17, flash_red, flash_green, flash_blue, 48, one * 4.0f);
     flash_red = 96;
     flash_green = 16;
     flash_blue = 0;
     swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
-    part_create_explosion((int)g_hero.moby, &position, &velocity, 22, flash_red, flash_green, flash_blue, 64, one * 3.5f);
+    part_create_explosion(g_hero.moby, &position, &velocity, 22, flash_red, flash_green, flash_blue, 64, one * 3.5f);
     flash_red = 32;
     flash_green = 0;
     flash_blue = 0;
     swap_color_channel_words(&flash_red, &flash_green, &flash_blue, g_weapon_table_l00[g_item_slot_to_record[ITEM_FIREBOOTS]].level != 0);
-    part_create_explosion((int)g_hero.moby, &position, &velocity, 24, flash_red, flash_green, flash_blue, 32, one * 3.0f);
+    part_create_explosion(g_hero.moby, &position, &velocity, 24, flash_red, flash_green, flash_blue, 32, one * 3.0f);
 }

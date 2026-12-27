@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/cuboid.h"
+#include "structs/ship_flight.h"
 #include "structs/camera.h"
 #include "structs/gs_packet.h"
 #include "pvars/part_spawn_explosion_burst_l16.h"
@@ -52,11 +54,8 @@ char *stream_spawn_piece(char *position, char *rotation, float scale, float phas
     return moby;
 }
 
-/* While the object's first timer is running, counts down the second and registers the object
-   with a callback; when the first has run out, probably deletes the object. */
-/* Two bound helpers at the node's +0x68; the second call registers a callback
-   and the context, the other branch calls a one-argument helper. */
-void moby_register_callback(char *object)
+/* Draws the screen flash after its delay, until its time is up. */
+void screen_flash_update(char *object)
 {
     char *context = object;
     PartL16SpawnExplosionBurstVars *timers = *(char **)(context + 0x68);
@@ -151,7 +150,7 @@ void gfx_draw_jittered_billboard_quad_l05(Vec4 *position, float size, float offs
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
                           &scratch.u.projection.point);
-            gfx_world_to_screen_unit((int)&scratch.u.projection.point, packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit(&scratch.u.projection.point, packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);
@@ -165,7 +164,7 @@ void gfx_draw_jittered_billboard_quad_l05(Vec4 *position, float size, float offs
         int i;
 
         for (i = 0; i < 4; ++i) {
-            gfx_world_to_screen_unit((int)packet.corners[i], packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit(packet.corners[i], packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);
@@ -183,8 +182,8 @@ void gfx_draw_jittered_billboard_quad_l05(Vec4 *position, float size, float offs
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
 }
 
-/* Derives a 16-byte element at index-1 from its index-2 and index-3 neighbours through two bound helpers; original game role is unknown. */
-void vec_derive_from_neighbours(Vec4f *object, int index)
+/* Sets point index-1 so that it goes on in a line from the two before it. */
+void vec_extrapolate_point(Vec4f *object, int index)
 {
     char local[16];
 
@@ -213,24 +212,22 @@ void gfx_convert_float_pair_bias_coords(char *position, int *screen_x, int *scre
 /* Reads a state word from a fixed global; unless its +0x86 halfword is 0x19 it
    returns 0, otherwise it reports whether the signed halfword reached through
    the pointer at +0x70, offset +0xD8, is non-zero. */
-int hero_is_state_flag_set(void)
+int ship_is_rolling(void)
 {
     Camera *base = g_camera_l05.current;
 
-    if (base->id != 0x19)
+    if (base->id != CAMERA_ID_SHIP)
         return 0;
     return *(short *)((char *)base->state_buf + 0xD8) != 0;
 }
 
-typedef struct { char data[256]; } ModelRecord;
-typedef struct { char data[128]; } InstanceRecord;
 extern CameraDef *g_camera_defs_l05 MACRO_ADDR;
-extern ModelRecord *g_moby_pool_start_l05 MACRO_ADDR;
-extern InstanceRecord *g_cuboids_l05 MACRO_ADDR;
+extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
+extern Cuboid *g_cuboids_l05 MACRO_ADDR;
 /* Returns 1 if the camera position or its target moby lies in one of the path entry's twelve
    linked cuboids whose first axis has a positive dot product with the camera's first vector,
    else 0. */
-int path_is_touching_linked_point(void *arg)
+int ship_is_at_level_edge(void *arg)
 {
     Camera *camera = (Camera *)arg;
     CameraInfo *entry;
@@ -241,13 +238,13 @@ int path_is_touching_linked_point(void *arg)
 
     entry = g_camera_defs_l05[camera->def_index].info;
     cuboid_id = (int *)&entry->rule7_index;
-    target_moby = g_moby_pool_start_l05[*(s32 *)((u8 *)entry + 0x20)].data;
+    target_moby = g_moby_pool_start_l05[*(s32 *)((u8 *)entry + 0x20)].bsphere;
 
     for (count = 0; count < 12; count++, cuboid_id += 1) {
         if (cuboid_id[0] < 0)
             continue;
         if (IsPointInCuboid(camera->pos, cuboid_id[0]) || IsPointInCuboid(target_moby + 0x10, cuboid_id[0])) {
-            if (FastVecDot(g_cuboids_l05[cuboid_id[0]].data, camera) > min_dot)
+            if (FastVecDot(g_cuboids_l05[cuboid_id[0]].axes, camera) > min_dot)
                 return 1;
         }
     }

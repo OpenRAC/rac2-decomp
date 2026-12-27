@@ -19,7 +19,7 @@ extern f32 level_get_water_height(void);
 /* EE argument banks retain three integer arguments and one float argument. */
 extern s32 coll_test_point(void *, s32, f32, s32);
 extern void part_spawn_explosion_particles_l01(void *, void *);
-extern int coll_cast_object_line(s32, void *, void *, s32, f32, f32, s32, s32, s32);
+extern int coll_cast_object_line(Moby *, void *, void *, s32, f32, f32, s32, s32, s32);
 /* Moves a falling object each frame and removes it when it lands or leaves the level. */
 void falling_object_update_l01(Moby *obj) {
     f32 pos[4] __attribute__((aligned(16)));
@@ -37,12 +37,12 @@ void falling_object_update_l01(Moby *obj) {
         part_spawn_explosion_particles_l01(obj, state);
         qcopy(bottom, obj->position);
         bottom[2] -= 6.0f;
-        coll_cast_object_line((s32)g_hero.moby, obj->position, bottom, 1, 0.0001f, 1.0f, 0, 1, 0);
+        coll_cast_object_line(g_hero.moby, obj->position, bottom, 1, 0.0001f, 1.0f, 0, 1, 0);
         vec_scale_to_length(state, state, g_falling_object_collision_radius);
         state->velocity_z = 0;
         FastVecAdd(obj->position, obj->position, state);
         FastVecAdd(bottom, bottom, state);
-        coll_cast_object_line((s32)g_hero.moby, obj->position, bottom, 1, 0.0001f, 1.0f, 0, 1, 0);
+        coll_cast_object_line(g_hero.moby, obj->position, bottom, 1, 0.0001f, 1.0f, 0, 1, 0);
         DeleteMoby(obj);
     } else {
         *(f32 *)&state->velocity_z -= g_falling_object_spin_rate * 0.00027777778f;

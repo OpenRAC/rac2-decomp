@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/view_params.h"
 #include "enums/game_mode.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
@@ -27,7 +28,7 @@ typedef struct {
 typedef struct { int pad; void *fn; } FnBf;
 
 /* The camera object: its projection scale is at +0xB0. */
-extern RefL000030cfe001 g_view_params;
+extern ViewParams g_view_params;
 
 void level_run_callbacks_and_draw_pal(void)
 {
@@ -82,11 +83,11 @@ void level_run_callbacks_and_draw_pal(void)
         SubBf *b = g + 0x38000;
         g = (char *)b->update;
         ((Cb)g)();
-        saved = g_view_params.scale;
-        g_view_params.scale = 0.62f;
+        saved = g_view_params.fov;
+        g_view_params.fov = 0.62f;
         UpdateViewContext();
         ui_draw_help_box();
-        g_view_params.scale = saved;
+        g_view_params.fov = saved;
         UpdateViewContext();
     }
 }

@@ -15,6 +15,7 @@ extern void gfx_append_draw_list_packet_c(void);
  * Built with -frac2-frame-pointer-liveness, as in v2.00: the flag lets flow2 drop a dead set-once
  * store left in $fp. */
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
 #include "game/ui.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -184,7 +185,7 @@ void joba_hud_draw_challenge_pal(Moby *moby)
     FontWindow wave_window;
     u8 *data;
     u8 *obj;
-    u8 *boss_pvars;
+    EnemyVars *boss_vars;
     f32 saved_scale;
     s32 sum;
     s32 i;
@@ -270,8 +271,8 @@ void joba_hud_draw_challenge_pal(Moby *moby)
         DRAW(text_draw_window_medium, &time_label_window, ((char *)GetLocalizedString(0xE88)));
         LABEL( k3, one);
         LABEL50( one);
-        boss_pvars = *(u8 **)(*(u8 **)(data + 0x180) + 0x68);
-        hud_draw_boss_health_bar(*(f32 *)(boss_pvars + 0x20) / IntToFloat(*(s16 *)(boss_pvars + 0x24)));
+        boss_vars = *(u8 **)(*(u8 **)(data + 0x180) + 0x68);
+        hud_draw_boss_health_bar(boss_vars->info.health / IntToFloat(boss_vars->info.max_health));
         LBL4(0xE3, g_challenge_icon_color, g_challenge_icon_x, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 1.0f, k2);
     } else if (*(s16 *)(data + 0x1F0) == 8) {
         s32 ofs = 0x8710;
@@ -326,15 +327,15 @@ void joba_hud_draw_challenge_pal(Moby *moby)
             obj = *(u8 **)(data + 0x180);
             switch (((Moby *)obj)->oclass) {
             case MOBY_CLASS_ROTOR_GROUP_STATE:
-                boss_pvars = ((Moby *)obj)->pvars;
-                if (*(f32 *)(boss_pvars + 0x20) > 0.0f) {
-                    hud_draw_boss_health_bar(*(f32 *)(boss_pvars + 0x20) / IntToFloat(*(s16 *)(boss_pvars + 0x24)));
+                boss_vars = ((Moby *)obj)->pvars;
+                if (boss_vars->info.health > 0.0f) {
+                    hud_draw_boss_health_bar(boss_vars->info.health / IntToFloat(boss_vars->info.max_health));
                 }
                 LBL4(0xE3, g_challenge_icon_color, g_challenge_icon_x, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 1.0f, 1);
                 break;
             case MOBY_CLASS_ARACHNOID:
-                boss_pvars = ((Moby *)obj)->pvars;
-                hud_draw_boss_health_bar(*(f32 *)(boss_pvars + 0x20) / IntToFloat(*(s16 *)(boss_pvars + 0x24)));
+                boss_vars = ((Moby *)obj)->pvars;
+                hud_draw_boss_health_bar(boss_vars->info.health / IntToFloat(boss_vars->info.max_health));
                 LBL4(0xE3, g_challenge_icon_color, g_challenge_icon_x, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 2.0f, one);
                 break;
             }

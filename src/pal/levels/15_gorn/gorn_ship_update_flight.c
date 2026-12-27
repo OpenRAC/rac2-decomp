@@ -24,7 +24,7 @@ typedef struct GornOwner {
 extern char g_ship_route_points[];
 extern CollisionHit g_collision_hit_l15;
 extern int g_gorn_ship_part_joints[] SDATA(D_L15_001B17B0);
-extern char *SpawnFreeLevelObjectById_pal(int, int);
+extern char *space_spawn_enemy_pal(int, int);
 extern void follower_update_l05_pal(void *);
 extern char *moby_spawn_large_explosion_pal(void *, int, int, float, int, int, int, int, int, int, int, int);
 extern void gorn_ship_aim_parts(char *);
@@ -54,7 +54,7 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
             qcopy_nc(point, g_ship_route_points + i * 16);
             matrix_mul_vec3(point, point, object->rot_rows);
             FastVecAdd(point, point, object->position);
-            shot = SpawnFreeLevelObjectById_pal(0x957, 1);
+            shot = space_spawn_enemy_pal(0x957, 1);
             if (shot) {
                 shot_vars = moby_get_motion_data(shot);
                 qcopy_nc(shot->position, point);

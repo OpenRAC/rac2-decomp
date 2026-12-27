@@ -51,8 +51,8 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
             if (state->body_index != -1) {
                 state->rest_delay = 240;
                 if (moby->group != MOBY_NO_GROUP) {
-                    class_id = *(u16 *)(*(u8 **)(&attacker->source) + 0xAA);
-                    hit_duration = (class_id == 0xCE4 /* moby class 3300 */ || class_id == 0xCE5 /* moby class 3301 */) ? 60 : 0;
+                    class_id = (u16)attacker->source->oclass;
+                    hit_duration = (class_id == MOBY_CLASS_GRAVITY_BOMB_PROJECTILE || class_id == MOBY_CLASS_BLAST) ? 60 : 0;
                     for (member_list = g_moby_group_lists_l01[moby->group];
                          moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l01[0] && member_list &&
                          ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_group_lists_l01[moby->group]); member_list++) {
@@ -96,7 +96,7 @@ void UpdateOozlaLinkedGroupDamage(Moby *moby)
             } else {
                 ignores_hit = 0;
                 if (attacker && *(u8 **)(&attacker->source))
-                    ignores_hit = *(short *)(*(u8 **)(&attacker->source) + 0xAA) == 0x47 /* moby class 71 */;
+                    ignores_hit = attacker->source->oclass == MOBY_CLASS_WRENCH;
                 if (!ignores_hit) {
                     if (1.0f <= damage) {
                         swamp_monster_release_attack_slot(moby);

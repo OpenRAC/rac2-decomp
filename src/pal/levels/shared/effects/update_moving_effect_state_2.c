@@ -29,7 +29,7 @@ extern EffectAngles g_effect_angles;
 extern int g_effect_moby_count __attribute__((sda));
 extern char *spark_move_projectile_pal(Moby *);
 extern void make_hit_descriptor(void *, void *, int, float, void *);
-extern int StartAttachedEffect_pal(void *, int, int);
+extern int StartAttachedEffect_pal(void *, int, Moby *);
 extern Moby *SelectBestTargetInCone(void *, float, void *, float, float, float, void *,
                           void *, int, int, float, int, void *);
 extern void spark_spawn_orbiting_record_pal(void *, void *, int);
@@ -73,7 +73,7 @@ void update_moving_effect_state_l01_pal(Moby *self)
             packet.strength = 3;
             packet.source_class = (unsigned short)self->oclass;
             QueueMobyImpact(hit_target, &packet);
-            StartAttachedEffect_pal(hit_target, 0x3E, (int)self->parent);
+            StartAttachedEffect_pal(hit_target, 0x3E, self->parent);
         }
         SelectBestTargetInCone(self->position, 6.2831855f, self->rot_rows[0], 6.2831855f, 15.0f, 0.0f,
                       &hit_count, hits, 15, 0, 0.0f, 0, &angles);

@@ -98,7 +98,7 @@ void radial_menu_place_item(UiHudParts *menu, int index, int x, int y, int alpha
 }
 
 /* Updates a part of the HUD stored inside this object. */
-void hud_update_help_box(int hud)
+void hud_update_help_box(void *hud)
 {
   text_panel_update_mode(&((UiHudParts *)hud)->help_box);
 }
@@ -377,7 +377,7 @@ extern char g_str_mpeg_debug_value[];
 extern void STUB_printf(void *, int);
 
 /* Passes a number on to a debug print helper. */
-void mpeg_set_debug_value(int value) {
+void mpeg_set_debug_value(void *value) {
     STUB_printf(g_str_mpeg_debug_value, value);
 }
 

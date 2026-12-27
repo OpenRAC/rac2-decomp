@@ -421,7 +421,7 @@ void flock_release_second_member(char *moby, Spawner1885Vars *vars)
 {
     Moby *spawner_moby = vars->unk_010;
 
-    if (spawner_moby != 0 && spawner_moby->oclass == 0xA58 /* moby class 2648 */
+    if (spawner_moby != 0 && spawner_moby->oclass == MOBY_CLASS_LAUNCH_SPAWNER
         && spawner_moby->state != MOBY_FREE && spawner_moby->state != MOBY_DELETED) {
         int *spawner_vars = spawner_moby->pvars;
 

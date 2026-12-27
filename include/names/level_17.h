@@ -46,9 +46,9 @@
 #define g_str_hazard_debug_a                D_L17_001AFCF8
 #define g_str_hazard_debug_b                D_L17_001AFD28
 #define g_lift_speed                        D_L17_001B0220
-#define g_lift_record_value_a               D_L17_001B0228
-#define g_lift_record_value_b               D_L17_001B022C
-#define g_lift_record_value_c               D_L17_001B0234
+#define g_lift_cam_dist                     D_L17_001B0228
+#define g_lift_cam_height                   D_L17_001B022C
+#define g_lift_cam_elv                      D_L17_001B0234
 #define g_platform_half_height              D_L17_001B0238
 #define g_platform_half_width               D_L17_001B023C
 #define g_anchor_move_seconds               D_L17_001B0240

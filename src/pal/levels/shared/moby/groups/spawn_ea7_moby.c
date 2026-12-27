@@ -9,7 +9,7 @@
 #include "structs/vector.h"
 #include "pvars/flying_projectile.h"
 
-extern void *part_spawn_ground_effect(void *, int, int, float, int, int, int, float, float, int);
+extern void *part_spawn_ground_effect(void *, int, int, float, int, int, void *, float, float, int);
 extern float g_effect_object_scale __attribute__((sda));
 extern int g_sign_sparkle_color_a __attribute__((sda));
 extern int g_sign_sparkle_color_b __attribute__((sda));
@@ -54,9 +54,9 @@ char *SpawnEA7Moby_pal(char *owner, float *direction, char *position, int unused
         p->frames = 0;
         scale = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(entity->position, 0xC, g_sign_sparkle_color_a, scale * 0.3f, 0, 0xA,
-                    (int)&g_zero_vector_l13, scale, 0.0f, 0);
+                    &g_zero_vector_l13, scale, 0.0f, 0);
         part_spawn_ground_effect(entity->position, 0xC, g_sign_sparkle_color_b, scale * 0.04f, 1, -0xA,
-                    (int)&g_zero_vector_l13, scale * 0.4f, 0.0f, 0);
+                    &g_zero_vector_l13, scale * 0.4f, 0.0f, 0);
         PlayMobySound(0, 0, entity);
     }
     return entity;

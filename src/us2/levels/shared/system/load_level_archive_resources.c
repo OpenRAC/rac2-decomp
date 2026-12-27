@@ -68,7 +68,7 @@ extern int g_sky_data_l00;
 extern int g_occlusion_octants_l00;
 extern int g_vis_directional_data_l00;
 extern unsigned long long g_tex_draw_packets_l00[3];
-extern int g_tex_block_reloc_state_l00[4] __attribute__((sda));
+extern int g_class_reloc_texture_map_l00[4] __attribute__((sda));
 extern int g_moby_class_count_l00;
 extern int g_class_cache_sizes_l00[];
 extern short g_moby_class_ids_l00[];
@@ -210,10 +210,10 @@ int LoadLevelArchiveResources_us2(int load, int resume)
                 g_tex_draw_packets_l00[0] = g_hero_moby_default.d[0x38 / 8];
                 g_tex_draw_packets_l00[1] = MIRROR_TEX1;
                 g_tex_draw_packets_l00[2] = MIRROR_MIPTBP1;
-                load_register_class_cache_object(p, 0, g_tex_block_reloc_state_l00, CLASS(class_row)->class_id);
+                register_moby_class(p, 0, g_class_reloc_texture_map_l00, CLASS(class_row)->class_id);
                 g_class_cache_sizes_l00[g_moby_class_count_l00 - 1] = 0xFFFC0000;
             } else {
-                load_register_class_cache_object(p, LIST(moby_textures), CLASS(class_row)->textures, CLASS(class_row)->class_id);
+                register_moby_class(p, LIST(moby_textures), CLASS(class_row)->textures, CLASS(class_row)->class_id);
             }
         }
         g_level_memory_l00.moby_classes = (s32)g_moby_classes_l00[0];

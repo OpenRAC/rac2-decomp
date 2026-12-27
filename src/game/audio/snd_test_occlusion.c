@@ -46,5 +46,5 @@ int snd_test_occlusion(SoundVoice *voice, void *ear) {
     FastVecScale(end, end, EAR_PART);
     clamp_vector_length(end, end, 64.0f);
     FastVecAdd(end, end, g_camera.pos);
-    return CollLine(ear, end, COLL_SOUND, (int)voice->moby, 0);
+    return CollLine(ear, end, COLL_SOUND, voice->moby, 0);
 }

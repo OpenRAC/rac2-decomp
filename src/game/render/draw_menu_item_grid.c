@@ -16,11 +16,11 @@ extern unsigned char g_game_flag_table[];
 extern MenuSystem g_menu_system;
 
 /* Draws a grid of item icons with a pulsing frame on the highlighted one. */
-int DrawMenuItemGrid(char *object)
+int DrawMenuItemGrid(MenuGrid *grid)
 {
     int probe[4];
-    short *record = *(short **)(object + 0x48);
-    int active = g_menu_system.current->focus == object;
+    MenuGridCell *cell = grid->cells;
+    int active = g_menu_system.current->focus == &grid->screen;
     int xStart, xStep, yStart, yStep;
     int width, height, areaWidth, areaHeight, gap;
     int index, column, x, state, bottom, right;
@@ -32,26 +32,26 @@ int DrawMenuItemGrid(char *object)
     SetupGifPaging(0);
     width = g_grid_cell_width;
     height = g_grid_cell_height;
-    areaWidth = *(int *)(object + 0x20) << 4;
-    areaHeight = *(int *)(object + 0x24) << 4;
+    areaWidth = grid->screen.width << 4;
+    areaHeight = grid->screen.height << 4;
     gap = g_grid_cell_gap;
-    if (*(int *)(object + 0x44) >= 2) {
-        xStart = *(int *)(object + 0x34) << 4;
+    if (grid->cols >= 2) {
+        xStart = grid->margin_x << 4;
         xStep = width + (areaWidth -
-                (*(int *)(object + 0x34) << 5) - *(int *)(object + 0x44) * width) /
-                (*(int *)(object + 0x44) - 1);
+                (grid->margin_x << 5) - grid->cols * width) /
+                (grid->cols - 1);
     } else {
         xStart = (areaWidth - width) >> 1;
         xStep = 0;
     }
-    if (*(int *)(object + 0x30) & 2) {
+    if (grid->flags & GRID_FIXED_ROWS) {
         yStep = height + gap;
-        yStart = *(int *)(object + 0x38) << 4;
-    } else if (*(int *)(object + 0x40) >= 2) {
-        yStart = *(int *)(object + 0x38) << 4;
+        yStart = grid->margin_y << 4;
+    } else if (grid->rows >= 2) {
+        yStart = grid->margin_y << 4;
         yStep = height + (areaHeight -
-                (*(int *)(object + 0x38) << 5) - *(int *)(object + 0x40) * height) /
-                (*(int *)(object + 0x40) - 1);
+                (grid->margin_y << 5) - grid->rows * height) /
+                (grid->rows - 1);
     } else {
         yStep = 0;
         yStart = (areaHeight - height) >> 1;
@@ -60,29 +60,29 @@ int DrawMenuItemGrid(char *object)
     {
     int row, y;
     y = yStart;
-    for (row = 0; row < *(int *)(object + 0x40); row++) {
+    for (row = 0; row < grid->rows; row++) {
         x = xStart;
-        for (column = 0; column < *(int *)(object + 0x44); column++) {
+        for (column = 0; column < grid->cols; column++) {
             bottom = y + height;
             right = x + width;
             state = 0;
-            if (record[2] == 0 ? *(g_item_owned_flags + record[3]) : *(g_game_flag_table + record[3])) {
-                if ((unsigned short)record[2] == 0) {
-                    entry = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[record[3]]].is_weapon;
+            if (cell->kind == 0 ? *(g_item_owned_flags + cell->item) : *(g_game_flag_table + cell->item)) {
+                if ((unsigned short)cell->kind == 0) {
+                    entry = (WeaponRow *)&g_weapon_table[g_item_slot_to_record[cell->item]].is_weapon;
                     state = 0;
-                    if (g_menu_system.equipped[entry->slot] == record[3])
-                        state = ((*(int *)(object + 0x30) ^ 1) & 1) << 2;
+                    if (g_menu_system.equipped[entry->slot] == cell->item)
+                        state = ((grid->flags ^ 1) & 1) << 2;
                     if (state == 0) {
                         int owned = 3;
                         if (!entry->level) owned = 0;
                         state = owned;
                     }
-                    if (g_menu_system.head_is_locked && (*(int *)(object + 0x30) & 8)) state = 2;
-                    if (g_menu_system.clank_is_away && (*(int *)(object + 0x30) & 4)) state = 2;
-                    if (help_find_record_marker_by_class((unsigned short)record[0]))
-                        menu_row_icon_draw(object, record, column, row, x >> 4, (y >> 4) + 36);
+                    if (g_menu_system.head_is_locked && (grid->flags & GRID_OF_HEAD)) state = 2;
+                    if (g_menu_system.clank_is_away && (grid->flags & GRID_NEEDS_CLANK)) state = 2;
+                    if (help_find_record_marker_by_class((unsigned short)cell->icon))
+                        menu_row_icon_draw(grid, cell, column, row, x >> 4, (y >> 4) + 36);
                 }
-                if (active && *(int *)(object + 0x3C) == index) {
+                if (active && grid->selected_cell == index) {
                     pulse = (unsigned int)(((subtract_integer_with_clamp((g_play_frame_count & 63) - 32) + 64) * 0x10202) | 0x80000000);
                     colour = state == 4 ? (unsigned long)(int)0x80101010 : (unsigned long)g_menu_panel_fill_color;
                     AppendScreenRectPacket(x - 48, y - 48, right + 48, bottom + 48, pulse, 1);
@@ -90,18 +90,18 @@ int DrawMenuItemGrid(char *object)
                 }
                 if (state == 4)
                     AppendScreenRectPacket(x - 64, y - 64, right + 64, bottom + 64, 0x80FFFFFFUL, 1);
-                texture = GetIconFrame(g_weapon_table[g_item_slot_to_record[record[3]]].icon, record[1]);
+                texture = GetIconFrame(g_weapon_table[g_item_slot_to_record[cell->item]].icon, cell->frame);
                 hud_draw_sprite_subpixel_no_color(texture, x, y, width, height, 128);
                 if (state == 2)
                     AppendScreenRectPacket(x - 64, y - 64, right + 64, bottom + 64, 0x60202020UL, 1);
-            } else if (active && *(int *)(object + 0x3C) == index) {
+            } else if (active && grid->selected_cell == index) {
                 pulse = (unsigned int)(((subtract_integer_with_clamp((g_play_frame_count & 63) - 32) + 64) * 0x10202) | 0x80000000);
                 colour = (unsigned long)g_menu_panel_fill_color;
                 AppendScreenRectPacket(x - 48, y - 48, right + 48, bottom + 48, pulse, 1);
                 AppendScreenRectPacket(x - 16, y - 16, right + 16, bottom + 16, colour, 1);
             }
             index++;
-            record += 5;
+            cell++;
             x += xStep;
         }
         y += yStep;

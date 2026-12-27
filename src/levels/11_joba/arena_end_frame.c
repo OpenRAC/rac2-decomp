@@ -5,6 +5,7 @@
 #include "moby_classes.h"
 #include "structs/music.h"
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
 #include "game/moby.h"
@@ -56,7 +57,7 @@ void arena_reset_state(Moby *obj) {
         word_ptr--;
     }
     state->spawn_slot = 0;
-    state->target = 0;
+    state->boss = 0;
     moby_set_state(obj, 1, -1);
     state->previous = 1.0f;
     state->camera_guide = 0;
@@ -95,13 +96,13 @@ u8 *arena_activate_boss_of_class(Moby *obj, s32 id) {
             record->oclass == id && record->state == 1) {
             record->parent = obj;
             switch (id) {
-            case 0xD4A /* moby class 3402 */:
+            case MOBY_CLASS_ROTOR_GROUP_STATE:
                 rotor_reset_group(record);
-                state->count_7 += 1;
+                state->placed[6] += 1;
                 return record;
             case MOBY_CLASS_ARACHNOID:
                 joba_rail_reset(record);
-                state->count_8 += 1;
+                state->placed[7] += 1;
                 return record;
             }
         }
@@ -177,30 +178,30 @@ s32 arena_add_fighter_to_squad(Moby *obj, Moby *other)
         moby_has_free_child_slot_state2(*(u8 **)(slots + state->spawn_slot * 4)) != 0) {
         switch (other->oclass) {
         case 0xD98 /* Joba security robot */:
-            state->count_1 += 1;
-            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
+            state->placed[0] += 1;
+            ((EnemyVars *)other->pvars)->info.health = 1.0f;
             break;
         case 0xDCF /* Joba smasher robot */:
-            state->count_2 += 1;
-            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
+            state->placed[1] += 1;
+            ((EnemyVars *)other->pvars)->info.health = 1.0f;
             break;
         case MOBY_CLASS_FLAMETHROWER_ROBOT:
-            state->count_3 += 1;
-            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
+            state->placed[2] += 1;
+            ((EnemyVars *)other->pvars)->info.health = 1.0f;
             break;
         case MOBY_CLASS_DRONE:
-            state->count_4 += 1;
-            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
+            state->placed[3] += 1;
+            ((EnemyVars *)other->pvars)->info.health = 1.0f;
             break;
         case 0xDF9 /* Joba fighter */:
             if (moby_has_any_child_slot_used(*(u8 **)(slots + (state->spawn_slot << 2))) != 0)
                 return 0;
-            state->count_5 += 1;
-            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
+            state->placed[4] += 1;
+            ((EnemyVars *)other->pvars)->info.health = 1.0f;
             break;
         case MOBY_CLASS_FLYING_ENEMY_2:
-            state->count_6 += 1;
-            (*(f32 *)(other->pvars + 0x20)) = 1.0f;
+            state->placed[5] += 1;
+            ((EnemyVars *)other->pvars)->info.health = 1.0f;
             break;
         }
         moby_attach_child_first_free_slot(*(u8 **)((u8 *)state + (state->spawn_slot << 2) + 0x120), other);
@@ -288,7 +289,7 @@ void arena_run_member_handlers(Moby *obj)
     s32 index = ((JobaArenaVars *)obj->pvars)->crowd_list;
     u16 *cursor;
     u8 *list;
-    u8 *entry;
+    Moby *entry;
 
     if (index == 0xFF)
         return;
@@ -298,29 +299,29 @@ void arena_run_member_handlers(Moby *obj)
     cursor = (u16 *)list;
     do {
         entry = D_L11_001B359C_base[0] + ((*cursor & 0x7FFF) << 8);
-        switch (*(s16 *)(entry + 0xAA)) {
+        switch (entry->oclass) {
         case 0xD98 /* Joba security robot */:
             security_robot_deactivate(entry);
             break;
         case 0xDCF /* Joba smasher robot */:
             smasher_robot_deactivate(entry);
             break;
-        case 0xDF4 /* moby class 3572 */:
+        case MOBY_CLASS_FLAMETHROWER_ROBOT:
             flamethrower_robot_deactivate(entry);
             break;
-        case 0xDF7 /* moby class 3575 */:
+        case MOBY_CLASS_DRONE:
             drone_reset_to_idle(entry);
             break;
         case 0xDF9 /* Joba fighter */:
             fighter_reset_to_idle(entry);
             break;
-        case 0xD37 /* moby class 3383 */:
+        case MOBY_CLASS_FLYING_ENEMY_2:
             enemy_reset_to_idle(entry);
             break;
-        case 0xD4A /* moby class 3402 */:
+        case MOBY_CLASS_ROTOR_GROUP_STATE:
             chain_creature_clear_sound_flags(entry);
             break;
-        case 0xD4B /* moby class 3403 */:
+        case MOBY_CLASS_TUMBLE_AND_FIRE_STATES:
             drone_kill_with_effects(entry);
             break;
         case MOBY_CLASS_ARACHNOID:
@@ -389,16 +390,16 @@ s32 arena_consume_waiting_fighter(Moby *object, s32 class_id) {
     case 0xdcf /* Joba smasher robot */:
         if (state->fielde4 > 0) { state->fielde4--; return 1; }
         break;
-    case 0xdf4 /* moby class 3572 */:
+    case MOBY_CLASS_FLAMETHROWER_ROBOT:
         if (state->fielde8 > 0) { state->fielde8--; return 1; }
         break;
-    case 0xdf7 /* moby class 3575 */:
+    case MOBY_CLASS_DRONE:
         if (state->fieldec > 0) { state->fieldec--; return 1; }
         break;
     case 0xdf9 /* Joba fighter */:
         if (state->fieldf0 > 0) { state->fieldf0--; return 1; }
         break;
-    case 0xd37 /* moby class 3383 */:
+    case MOBY_CLASS_FLYING_ENEMY_2:
         if (state->fieldf4 > 0) { state->fieldf4--; return 1; }
         break;
     }
@@ -413,10 +414,10 @@ void arena_add_waiting_fighter(Moby *object, s32 class_id) {
     switch (class_id) {
         case 0xd98 /* Joba security robot */: state->fielde0++; break;
         case 0xdcf /* Joba smasher robot */: state->fielde4++; break;
-        case 0xdf4 /* moby class 3572 */: state->fielde8++; break;
-        case 0xdf7 /* moby class 3575 */: state->fieldec++; break;
+        case MOBY_CLASS_FLAMETHROWER_ROBOT: state->fielde8++; break;
+        case MOBY_CLASS_DRONE: state->fieldec++; break;
         case 0xdf9 /* Joba fighter */: state->fieldf0++; break;
-        case 0xd37 /* moby class 3383 */: state->fieldf4++; break;
+        case MOBY_CLASS_FLYING_ENEMY_2: state->fieldf4++; break;
     }
 }
 
@@ -632,7 +633,7 @@ void arena_mark_nearest_fighters_to_attack(Moby *object) {
                     *(s16 *)(nearest->pvars + 0x256) = 1;
                 break;
             case MOBY_CLASS_FLYING_ENEMY_2:
-                if (arena_consume_waiting_fighter(object, 0xD37 /* moby class 3383 */))
+                if (arena_consume_waiting_fighter(object, MOBY_CLASS_FLYING_ENEMY_2))
                     *(s16 *)(nearest->pvars + 0x282) = 1;
                 break;
             }

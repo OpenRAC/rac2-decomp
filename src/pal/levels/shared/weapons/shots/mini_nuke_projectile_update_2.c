@@ -48,7 +48,7 @@ void mini_nuke_projectile_update_l01_pal(Moby *object) {
         qcopy(&work.previous, object->position);
         FastVecAdd(object->position, object->position, state);
         vec_transform_or_copy(object->position, object->position);
-        shop_trigger_current_state_effect((int)state, (int)state);
+        shop_trigger_current_state_effect(state, state);
         part_steer_effect_direction(*(int *)(state + 0x34), state, 0);
         vec_add_object_direction_scaled(object->position, (float *)state, g_nuke_move_speed * 0.00040000002f);
         work.excluded[0] = 0;

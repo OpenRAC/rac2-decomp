@@ -82,7 +82,7 @@ void prompt_bar_set_text_offsets(UiPromptBar *bar, f32 textAX, f32 textAY, f32 t
 }
 
 /* Sets the three text strings shown on the button prompt bar. */
-void prompt_bar_set_texts(UiPromptBar *object, unsigned int textA, unsigned int textB, unsigned int textC)
+void prompt_bar_set_texts(UiPromptBar *object, unsigned int textA, unsigned int textB, void *textC)
 {
     label_set_text(&object->first_text, textA);
     label_set_text(&object->third_text, textB);

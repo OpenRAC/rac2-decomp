@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_mission.h"
 #include "structs/ship_item.h"
 #include "structs/moby.h"
 #include "structs/flight_motion.h"
@@ -26,18 +27,16 @@ int text_print_wrapped_default(int x, int y, int width, int height, unsigned lon
 
 extern int g_subtitle_state_l05[];
 
-/* Stores the pair and steps the second half of the counter. */
-/* Stores a pair of numbers in a shared block, adding one to the second. */
-void level_store_pair_with_increment(int first, int second) {
+/* Moves the subtitles by y for that many frames. */
+void subtitle_set_offset(int first, int second) {
     int *pair = g_subtitle_state_l05;
     pair[0x11] = second + 1;
     pair[0x10] = first;
 }
 
-/* Fills the slot table from the hero's equipment bits (the word SpawnEquipmentPieces reads).
- * The table holds 15 entries of 0x28 bytes; each bit group sets the +0x00 and +0x18
- * words of a few entries; bits 7-8, 10-11 and 14-15 are read as two-bit fields. */
-void InitSlotFlagsFromEquipment(void)
+/* Sets which ship items the player owns and which version of each is in use, from the bits of
+   g_equipment_bits. */
+void ship_items_set_from_equipment(void)
 {
     if (g_equipment_bits & 0x40) {
         g_ship_items_l05[SHIP_ITEM_LASER_2].is_owned = 1;
@@ -149,50 +148,50 @@ void InitSlotFlagsFromEquipment(void)
     g_ship_items_l05[SHIP_ITEM_BOOST].is_owned = 1;
 }
 
-/* Finds an object's state and stores a value in it. */
-void level_set_object_state_field(int objectId, int value) {
+/* Sets marker_value of an enemy ship. */
+void enemy_ship_set_marker_value(struct Moby *objectId, int value) {
     FlightMotion *state = moby_get_motion_data(objectId, value);
     if (state != 0)
         state->marker_value = value;
 }
 
-extern int g_level_object_list[];
+extern int g_space_enemy_kinds[];
 
-/* Returns the live object list. */
-int *level_get_object_list(void) {
-    return g_level_object_list;
+/* The leaders of all kinds of enemies in this level. */
+int *space_get_enemy_kinds(void) {
+    return g_space_enemy_kinds;
 }
 
-extern int g_level_challenge_state_l05[];
+extern SpaceMissionState g_space_mission_state_l05;
 
-/* Stores a value in the shared player state. */
-void hero_set_state_value_a(int value) {
-    g_level_challenge_state_l05[13] = value;
+/* Says whether all enemies of the mission are gone. */
+void space_set_no_enemies(int value) {
+    g_space_mission_state_l05.no_enemies = value;
 }
 
-/* Stores a value in the shared player state. */
-void hero_set_state_value_b(int value) {
-    g_level_challenge_state_l05[15] = value;
+/* Says whether the mission is a race. */
+void space_set_is_race(int value) {
+    g_space_mission_state_l05.is_race = value;
 }
 
-/* Returns a value from the shared player state. */
-int hero_get_state_value_b(void) {
-    return g_level_challenge_state_l05[15];
+/* Is the mission a race? */
+int space_is_race(void) {
+    return g_space_mission_state_l05.is_race;
 }
 
-/* Stores a value in the shared player state. */
-void hero_set_state_value_c(int value) {
-    g_level_challenge_state_l05[18] = value;
+/* Stops the ship, or lets it fly again. */
+void space_set_ship_stopped(int value) {
+    g_space_mission_state_l05.ship_stopped = value;
 }
 
-/* Returns a value from the shared player state. */
-int hero_get_state_value_c(void) {
-    return g_level_challenge_state_l05[18];
+/* Is the ship held still? */
+int space_is_ship_stopped(void) {
+    return g_space_mission_state_l05.ship_stopped;
 }
 
-/* Clears a field in each of 128 records of the shared state. */
-void level_clear_object_records(void) {
-    char *base = (char *)g_level_challenge_state_l05 + 0xC0;
+/* Takes away all shots of the enemies. */
+void space_clear_enemy_shots(void) {
+    char *base = (char *)&g_space_mission_state_l05 + 0xC0;
     int *entry = (int *)(base + 0x3FD0);
     int i = 0x7F;
     do {
@@ -204,10 +203,10 @@ void level_clear_object_records(void) {
 
 extern ShipItem g_ship_items_alt[];
 
-/* Takes a step off the stored value, never below zero. */
-void slot_subtract_value_clamped(int index, int step)
+/* Takes ammo from the version of the item that is in use. */
+void ship_item_use_ammo(int index, int step)
 {
-    int slot = slot_find_active_in_chain(index);
+    int slot = ship_item_find_active_version(index);
 
     if (slot < 0)
         slot = ship_item_get_owned_level(index);
@@ -217,9 +216,9 @@ void slot_subtract_value_clamped(int index, int step)
 }
 
 /* Adds a step to the stored value, never above the stored limit. */
-void slot_add_value_clamped(int index, int step)
+void ship_item_add_ammo(int index, int step)
 {
-    int slot = slot_find_active_in_chain(index);
+    int slot = ship_item_find_active_version(index);
 
     if (slot < 0)
         slot = ship_item_get_owned_level(index);
@@ -230,25 +229,25 @@ void slot_add_value_clamped(int index, int step)
 
 /* Add an argument to the stored value and clamp it into [8, 15]. */
 /* Adds to the stored value and keeps it between 8 and 15. */
-void hero_add_clamped_stat(float amount)
+void space_add_ship_speed(float amount)
 {
-    float *values = (float *)g_level_challenge_state_l05;
-    float total = values[12] + amount;
+    SpaceMissionState *values = &g_space_mission_state_l05;
+    float total = values->ship_speed + amount;
     float limit = 15.0f;
 
-    values[12] = total;
+    values->ship_speed = total;
     if (total > limit) {
-        values[12] = limit;
+        values->ship_speed = limit;
     } else {
         limit = 8.0f;
         if (total < limit)
-            values[12] = limit;
+            values->ship_speed = limit;
     }
 }
 
 /* Returns the stored value that is kept between 8 and 15. */
-float hero_get_clamped_stat(void) {
-    return ((float *)g_level_challenge_state_l05)[12];
+float space_get_ship_speed(void) {
+    return g_space_mission_state_l05.ship_speed;
 }
 
 extern FlightMotion *moby_get_motion_data(char *);
@@ -256,7 +255,7 @@ extern FlightMotion *moby_get_motion_data(char *);
 extern void moby_release_motion_slot(char *);
 
 /* Hand the object over, then clear its action state and step the shared counter. */
-void moby_reset_action_state(Moby *moby)
+void space_enemy_reset(Moby *moby)
 {
     char *state = moby_get_motion_data(moby);
 
@@ -268,6 +267,6 @@ void moby_reset_action_state(Moby *moby)
     moby->update_dist = 0;
     moby->collision = 0;
     *(int *)(state + 0x110) = 0;
-    if (g_level_challenge_state_l05[4] != 0)
-        g_level_challenge_state_l05[4] = g_level_challenge_state_l05[4] - 1;
+    if (g_space_mission_state_l05.enemies != 0)
+        g_space_mission_state_l05.enemies = g_space_mission_state_l05.enemies - 1;
 }

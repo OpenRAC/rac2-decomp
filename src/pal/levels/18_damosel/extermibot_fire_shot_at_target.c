@@ -32,7 +32,7 @@ void extermibot_fire_shot_at_target_pal(Moby *moby)
     if (vars->cable_state == 0)
         return;
     vars->cable_frames = 0;
-    moby_transform_joint_to_world((s32)vars->child_7C8, 0, pos);
+    moby_transform_joint_to_world(vars->child_7C8, 0, pos);
     colorSeed = math_random_int_below(255);
     particle = part_spawn_gravity_fade(pos, &g_zero_vector_l18, 2, 0x808080, colorSeed, 127, 16,
                             840000.0f, 840000.0f, 0.0f, 0);

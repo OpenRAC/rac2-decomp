@@ -26,7 +26,7 @@ void hero_play_footstep_sound_dust(int kind, int side, int play_sound, int durat
                 special = 1;
         }
         ticks = FloatToInt((float)((duration << 10) / 30));
-        snd_start_from_weights(kind, side, special, 0, (int)g_hero.moby, ticks);
+        snd_start_from_weights(kind, side, special, 0, g_hero.moby, ticks);
     }
     if (g_current_map_index == LEVEL_SIBERIUS) {
         if (g_hero.ground_sound_class == 0) goto effect;

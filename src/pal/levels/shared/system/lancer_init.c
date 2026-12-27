@@ -44,7 +44,7 @@ void lancer_init_pal(Moby *object)
     state->owner_index = index;
     if (local[0] == 0) {
         table = (int *)level_get_slot_body(object->oclass, (short)index);
-        value = mem_round_up_to_16((int)(table + 16));
+        value = mem_round_up_to_16((table + 16));
         for (i = 0; i < 16; i++) {
             table[i] = value;
             value += 640;

@@ -2,6 +2,7 @@
 #define PVARS_MAKTAR_NEBULA_ARENA_H
 
 #include "common.h"
+#include "structs/cam_override.h"
 
 struct Moby;
 
@@ -29,18 +30,13 @@ typedef struct MaktarNebulaArenaVars {
     /* 0x084 */ s32 wave_index;
     /* 0x088 */ u32 center_cuboid;
     /* 0x08C */ u8 pad_08C[0x4];
-    /* 0x090 */ s32 count_1;
-    /* 0x094 */ s32 count_2;
-    /* 0x098 */ s32 count_3;
-    /* 0x09C */ s32 count_4;
-    /* 0x0A0 */ s32 count_5;
-    /* 0x0A4 */ s32 count_6;
+    /* 0x090 */ s32 placed[6]; /* enemies of each kind that came into the arena */
     /* 0x0A8 */ u8 *slots[5];
     /* 0x0BC */ u32 best_time;
-    /* 0x0C0 */ void *camera;
+    /* 0x0C0 */ CamOverride *camera;
     /* 0x0C4 */ u8 pad_0C4[0xC];
     /* 0x0D0 */ struct Moby *boss;
-    /* 0x0D4 */ u8 pad_0D4[0x4];
+    /* 0x0D4 */ s32 challenge_frames;
     /* 0x0D8 */ s32 spawn_slot;
     /* 0x0DC */ u8 pad_0DC[0x8];
     /* 0x0E4 */ s32 action_delay;

@@ -10,7 +10,7 @@
 
 extern void SetDeathBits_pal(char *, int, int);
 extern char *SpawnExplosion_pal(VecQuad *, int, int, int, int, int, int, int, float, float, int, int, int,
-                          int);
+                          void *);
 extern void part_spawn_masked_debris_pal(char *, int, VecQuad *, float, float, float, float, int);
 
 /* Arm the object's mode, then set up its position and hand it to the launcher.
@@ -32,7 +32,7 @@ void entity_spawn_death_effects_pal(Moby *moby)
     ((float *)burst_pos)[2] = 0.75f;
     matrix_mul_vec3(burst_pos, burst_pos, moby->rot_rows);
     FastVecAdd(burst_pos, burst_pos, moby->position);
-    SpawnExplosion_pal(burst_pos, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, (s32)vars->platform);
+    SpawnExplosion_pal(burst_pos, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f, 1, 0, 0, vars->platform);
     PlayMobySound(6, 0, moby);
     vec_scale_to_length(&impulse, vars->reaction.velocity, 0.060000002f);
     part_spawn_masked_debris_pal(moby, 1016, &impulse, 3.0f, 6.0f, 3.0f, 6.0f, 255);

@@ -6,14 +6,14 @@
    is far larger than the eight-byte threshold, so it keeps absolute addressing. */
 extern s32 g_level_offer_entry_count __attribute__((sda));
 
-extern u8 *g_level_object_list_l25[] __attribute__((nosda));
+extern u8 *g_space_enemy_kinds_l25[] __attribute__((nosda));
 
 
 /* Offers every live entry to the handler that takes one pointer through the loop. */
 void level_offer_entries_ptr(u8 *entryArg) {
     s32 i;
     for (i = 0; i < g_level_offer_entry_count; i++) {
-        entry_spawn_list_objects_with_flag(g_level_object_list_l25[i], entryArg);
+        space_spawn_enemy_group(g_space_enemy_kinds_l25[i], entryArg);
     }
 }
 
@@ -21,7 +21,7 @@ void level_offer_entries_ptr(u8 *entryArg) {
 void level_offer_entries_float(u8 *entryArg, f32 extraValue) {
     s32 i;
     for (i = 0; i < g_level_offer_entry_count; i++) {
-        moby_scatter_group_on_radius(g_level_object_list_l25[i], entryArg, extraValue);
+        moby_scatter_group_on_radius(g_space_enemy_kinds_l25[i], entryArg, extraValue);
     }
 }
 
@@ -30,6 +30,6 @@ void level_offer_entries_float(u8 *entryArg, f32 extraValue) {
 void level_offer_entries_float_alt(u8 *entryArg, f32 extraValue) {
     s32 i;
     for (i = 0; i < g_level_offer_entry_count; i++) {
-        moby_set_group_random_push(g_level_object_list_l25[i], entryArg, extraValue);
+        moby_set_group_random_push(g_space_enemy_kinds_l25[i], entryArg, extraValue);
     }
 }

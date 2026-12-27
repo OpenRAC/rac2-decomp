@@ -37,10 +37,7 @@ extern u8 UpdateJobaFourFramePoses[];
    its small frame counters. */
 void joba_enemy_update_effects(Moby *moby) {
     ArachnoidVars *vars = moby->pvars;
-    s32 *state = (s32 *)((u8 *)vars + 0x28C);
-    s8 *counter;
-    void *call_buffer;
-    s32 countdown;
+    s32 i;
     u16 frame_count;
 
     joba_beams_update();
@@ -49,33 +46,20 @@ void joba_enemy_update_effects(Moby *moby) {
     gfx_update_color_fade(moby, &vars->hit_info);
 
     if (vars->hit_info == 0) {
-        if (*state != 0) {
-            counter = (u8 *)vars + 0x274;
-            goto loop_setup;
+        if (!vars->has_normal_color) {
+            set_moby_color(moby, vars->normal_red, vars->normal_green, vars->normal_blue);
+            vars->has_normal_color = 1;
         }
-        set_moby_color(moby,
-                      vars->unk_280,
-                      vars->unk_284,
-                      vars->unk_288);
-        *state = 1;
     } else {
-        *state = 0;
+        vars->has_normal_color = 0;
     }
-    counter = (u8 *)vars + 0x274;
-loop_setup:
-    call_buffer = (u8 *)vars + 0x2A0;
-    countdown = 1;
-    do {
-        if (*(s16 *)counter < 0x7FFF) {
-            *(s16 *)counter = (u16)*(s16 *)counter + 1;
-        }
-        countdown--;
-        counter += 2;
-    } while (countdown >= 0);
+    for (i = 0; i < 2; i++) {
+        if (vars->beam_frames[i] < 0x7FFF) vars->beam_frames[i]++;
+    }
 
     frame_count = moby->state_time;
     if (frame_count <= 0xFFFE) {
         moby->state_time = frame_count + 1;
     }
-    joint_turn_set_cheat_scale(moby, call_buffer, 0xC, 1, g_joba_enemy_cheat_head_scale);
+    joint_turn_set_cheat_scale(moby, &vars->head_turn, 0xC, 1, g_joba_enemy_cheat_head_scale);
 }

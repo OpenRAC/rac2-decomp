@@ -118,7 +118,7 @@ void hero_update_timers_and_reach_pal(void) {
                     if (fast_vec_dist(hero, moby_pos)<15.37f) {
                         FastVecSub(sum, moby_pos, hero);
                         vec_scale_to_length(sum, sum, 1.7f);
-                        moby_queue_hit(nearby_moby, (int)g_hero.moby, 0x4000000, hero, sum, 1.0f);
+                        moby_queue_hit(nearby_moby, g_hero.moby, 0x4000000, hero, sum, 1.0f);
                     }
                 }
             }

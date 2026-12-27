@@ -8,7 +8,7 @@
 #include "game/math.h"
 
 extern void endako_boss_start_voice_line_pal(u8 *, int);
-extern void anim_start_blended_pal(int, int, int, int);
+extern void anim_start_blended_pal(Moby *, int, int, int);
 extern float g_endako_boss_health_ratio __attribute__((sda));
 
 /* Picks which boss voice line to play from what the boss and the hero are doing and from the
@@ -46,7 +46,7 @@ void endako_boss_play_voice_lines_pal(Moby *entity) {
         g_endako_boss_health_ratio = ratio;
     }
     if (g_music_state.secondary.state == STREAM_READY && g_music_state.secondary.track < 6000) {
-        anim_start_blended_pal((s32)state->eased_child, 1, 0, 8);
+        anim_start_blended_pal(state->eased_child, 1, 0, 8);
         snd_resume_music_stream();
     }
     fast_dec_word_timer(&state->voice_delay);

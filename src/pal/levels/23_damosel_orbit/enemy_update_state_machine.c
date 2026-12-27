@@ -63,7 +63,7 @@ extern void path_following_update_pal(u8 *);
 extern int IsPathClear(void *,void *,void *);
 extern void mothership_project_point_onto_surface(char *,float);
 extern void moby_play_anim_and_link_pal(char *,int,int,int,int,float);
-extern void hero_launch_hit_effect_pal(char *,float,int,int);
+extern void hero_launch_hit_effect_pal(char *,float,f32 *,int);
 extern int moby_call_helper_with_blocks_pal(char *);
 extern int math_is_value_within_step_pal(char *,float);
 extern void *ribbon_trail_create(u8 *,u8 *,u8 *,u8,u8,float,float,float,float,short,short,int,int,int,int,int);
@@ -79,7 +79,7 @@ void enemy_update_state_machine_pal(Moby *object)
     flying_enemy_init_and_update_pal((Moby_003BF9B0 *)object);
     if (g_boss_part_age_counter>200) return;
     if (boss_is_fight_state_four())
-        moby_queue_hit_default_push((int)object,(int)object,0x10000,(int)object->position,(float)g_enemy_effect_param);
+        moby_queue_hit_default_push(object,object,0x10000,object->position,(float)g_enemy_effect_param);
     selected=g_selected_moby==object;
     facing=0;
     vars->unk_326=0;
@@ -121,7 +121,7 @@ void enemy_update_state_machine_pal(Moby *object)
                 qcopy(difference, object->position);
                 mothership_project_point_onto_surface(difference,0.0f);
                 index=boss_pick_random_ready_attack();
-                if (index!=-1) stored_object_forward((int)g_hero.motion.pos,index);
+                if (index!=-1) stored_object_forward(g_hero.motion.pos,index);
             }
             qcopy(object->position, g_hero.motion.pos);
             mothership_project_point_onto_surface(object->position,(-g_mothership_surface_radius)*2.0f);
@@ -219,8 +219,8 @@ void enemy_update_state_machine_pal(Moby *object)
         } else {
             moby_play_anim_and_link_pal((char *)object,3,0,8,1,1.0f); moby_call_helper_with_blocks_pal((char *)object);
         }
-        if (math_is_value_within_step_pal(vars->target_moby,28.0f)) hero_launch_hit_effect_pal((char *)object,g_mothership_effect_radius+g_mothership_effect_radius,(int)g_hero.motion.body_center,0);
-        else if (math_is_value_within_step_pal(vars->target_moby,14.0f)) hero_launch_hit_effect_pal((char *)object,g_mothership_effect_radius+g_mothership_effect_radius,(int)g_hero.motion.body_center,1);
+        if (math_is_value_within_step_pal(vars->target_moby,28.0f)) hero_launch_hit_effect_pal((char *)object,g_mothership_effect_radius+g_mothership_effect_radius,g_hero.motion.body_center,0);
+        else if (math_is_value_within_step_pal(vars->target_moby,14.0f)) hero_launch_hit_effect_pal((char *)object,g_mothership_effect_radius+g_mothership_effect_radius,g_hero.motion.body_center,1);
         break;
     case 9:
         if (flag_set_first_pending(object)) {
@@ -260,7 +260,7 @@ void enemy_update_state_machine_pal(Moby *object)
             vec_scale_to_length(point,((char *)vars->target_moby)+0xE0,0.25f);
             FastVecAdd(point,point,((char *)vars->target_moby)+0xC0);
             FastVecScale(point,point,15.0f); point[3]=HIT_PUSH_MARK;
-            moby_queue_hit((int)g_hero.moby,(int)object,0x10007,(int)object->position,(int)point,g_mothership_impact_param);
+            moby_queue_hit(g_hero.moby,object,0x10007,object->position,point,g_mothership_impact_param);
             actuator_play_pattern(43);
             SpawnExplosion_pal(g_boss_hit_point,1,10,10,10,10,45,0,1.2f,20.0f,0,1,0,0);
             vars->can_flee=1;

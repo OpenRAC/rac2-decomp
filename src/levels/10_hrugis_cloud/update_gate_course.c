@@ -12,7 +12,7 @@
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/particles.h"
-#include "globals/mission_state.h"
+#include "structs/space_mission.h"
 
 /* Needs -frac2-zero-ti-por for the quadword clear of the up vector (config/cflags.txt). */
 
@@ -53,7 +53,7 @@ extern int g_gate_frame_counter __attribute__((sda));
 extern int g_gate_search_flag __attribute__((sda));
 extern int g_mission_time_value MACRO_ADDR;
 
-extern MissionState g_level_challenge_state_l10;
+extern SpaceMissionState g_space_mission_state_l10;
 extern LevelPath *g_paths_l10[];
 extern char *g_moby_pool_start_l10[] __attribute__((sda));
 extern CameraSystem g_camera_l10;
@@ -88,21 +88,21 @@ void UpdateGateCourse(GateObject *controller)
         g_gate_path_index_l10 = 0;
         g_gate_frame_counter = 0;
         g_mission_time_value = 0;
-        g_level_challenge_state_l10.waiting = 0;
+        g_space_mission_state_l10.cease_fire = 0;
         music_Unpause();
         cloud_destroy_leftover_objects();
         if (g_gate_pending_moby)
             DeleteMoby(g_gate_pending_moby);
-        entry_init_all_registered();
+        space_reset_enemy_kinds();
         g_gate_pending_moby = 0;
-        hero_set_state_value_b(1);
-        g_level_challenge_state_l10.unk_038 = *(int *)(vars + 0x20);
-        hero_set_state_value_a(0);
-        moby_list = level_get_object_list();
+        space_set_is_race(1);
+        g_space_mission_state_l10.race_path = *(int *)(vars + 0x20);
+        space_set_no_enemies(0);
+        moby_list = space_get_enemy_kinds();
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
-            if (moby_list[i]->classId == 0xf82 /* moby class 3970 */)
-                entry_spawn_list_objects_with_flag(moby_list[i], 1);
+            if (moby_list[i]->classId == MOBY_CLASS_FOLLOW_POINT_ROUTE)
+                space_spawn_enemy_group(moby_list[i], 1);
         }
         path = (GatePath *)g_paths_l10[*(int *)(vars + 0x20)];
         while ((!g_gate_first || !g_gate_second) && g_gate_path_index_l10 != path->count) {
@@ -141,13 +141,13 @@ void UpdateGateCourse(GateObject *controller)
         return;
     }
 
-    if (level_get_saved_value_b(level_find_object_by_class_id(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
+    if (level_get_saved_value_b(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_gate_search_flag = 1;
         if (fast_dec_word_timer((int *)(vars + 0x50))) {
             g_gate_search_flag = 0;
             *(int *)(vars + 0x50) = 240;
             hrugis_reset_mission_state(controller);
-            entry_init_all_registered();
+            space_reset_enemy_kinds();
         } else
             goto warning;
     } else if (g_gate_frame_counter >= 12) {
@@ -158,7 +158,7 @@ void UpdateGateCourse(GateObject *controller)
         } else {
             g_gate_search_flag = 0;
             hrugis_reset_mission_state(controller);
-            entry_init_all_registered();
+            space_reset_enemy_kinds();
             *(int *)(vars + 0x50) = 240;
         }
     }
@@ -183,9 +183,9 @@ void UpdateGateCourse(GateObject *controller)
         if (fast_vec_dist(&view_pos, &g_gate_first->position) <= 1.25f
             || fast_vec_dist(player + 0x10, &g_gate_first->position) <= 1.25f) {
             snd_play_from_class_bank(15, 0, controller, 0xfbf);
-            hero_add_clamped_stat(0.5f);
+            space_add_ship_speed(0.5f);
         } else {
-            hero_add_clamped_stat(-0.75f);
+            space_add_ship_speed(-0.75f);
             g_gate_frame_counter++;
         }
         DeleteMoby(g_gate_first);

@@ -141,7 +141,7 @@ void hero_reset_to_idle(void)
 /* walks one loaded entry of an owner's list and hands it to the vector routine when the
    tag bits are set, else to the count-driven copy, then polls and returns the caller's
    handle */
-int anim_copy_entry_data(Moby *source, int row_index, int entry_index, int dest)
+int anim_copy_entry_data(Moby *source, int row_index, int entry_index, void *dest)
 {
     MobyClass *owner = source->pclass;
     char **rows = owner->seqs;

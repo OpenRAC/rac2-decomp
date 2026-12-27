@@ -2,6 +2,7 @@
 #define PVARS_SWAMP_MONSTER_H
 
 #include "structs/moby_blocks.h"
+#include "structs/cam_override.h"
 
 struct Moby;
 
@@ -31,7 +32,7 @@ typedef struct SwampMonsterVars {
     /* 0x2E1 */ u8 attack_stage;
     /* 0x2E2 */ s8 anim_index;
     /* 0x2E3 */ u8 camera_delay;
-    /* 0x2E4 */ void *camera;
+    /* 0x2E4 */ CamOverride *camera;
     /* 0x2E8 */ f32 base_z;
     /* 0x2EC */ f32 near_distance;
     /* 0x2F0 */ u8 pad_2F0[0x4];

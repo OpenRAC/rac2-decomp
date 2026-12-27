@@ -37,7 +37,7 @@ void list_menu_draw(UiListMenu *menu)
         sprite_draw(&menu->back);
         sprite_draw(&menu->frame);
         list_menu_draw_cursor(menu);
-        list_menu_draw_scroller((int)menu);
+        list_menu_draw_scroller(menu);
         menu_list_draw_rows(menu);
     }
 }

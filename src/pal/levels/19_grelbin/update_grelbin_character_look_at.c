@@ -127,11 +127,11 @@ void UpdateGrelbinCharacterLookAt_pal(Moby *moby)
         else if (yaw< -DEG(90)) yaw= -DEG(90);
         if (pitch>DEG(30)) pitch=DEG(30);
         else if (pitch< -DEG(30)) pitch= -DEG(30);
-        vars->pitch=pitch;
-        vars->head_yaw=yaw*0.6f;
-        vars->head_turn.goal[2]=yaw*0.4f;
+        vars->head_turn.goal[1]=pitch;
+        vars->head_turn.goal[2]=yaw*0.6f;
+        vars->neck_turn.goal[2]=yaw*0.4f;
     }
-    if (g_cheats[CHEAT_BIG_HEAD_NPCS]) vars->talk_distance=1.9f;
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS]) vars->head_turn.scale=1.9f;
     joint_turn_update(moby,vars,0,rate*1.44f,blend*1.44f);
-    joint_turn_update(moby,&vars->head_turn,1,rate*1.44f,blend*1.44f);
+    joint_turn_update(moby,&vars->neck_turn,1,rate*1.44f,blend*1.44f);
 }

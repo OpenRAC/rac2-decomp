@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "units.h"
 #include "pvars/flying_boss.h"
 #include "structs/moby.h"
@@ -19,7 +20,7 @@ extern void part_spawn_masked_debris(void *,s32,void *,f32,f32,f32,f32,s32);
 extern void *SpawnExplosion(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32);
 extern s32 coll_sweep_from_object(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern void part_spawn_three_sparks(void *), part_spawn_spark_spray_l12(void *,s32);
-extern u8 g_sound_state[], g_hero_position[];
+extern u8 g_hero_position[];
 extern u8 g_item_enabled_flags[] __attribute__((sda));
 extern CameraSystem g_camera_l12;
 extern s32 g_flying_boss_piece_counter, g_scene_trigger_flag_alt;
@@ -28,7 +29,6 @@ extern u8 g_explosion_piece_table_a __attribute__((sda)), g_explosion_piece_tabl
 extern s32 g_explosion_piece_effect __attribute__((sda));
 extern f32 g_flying_boss_vec_scales[4] __attribute__((sda));
 extern s32 g_flying_boss_debris_ids[4] __attribute__((sda));
-typedef struct { u8 pad[0x74]; u8 active; u8 gap[0x13]; u8 *owner; } L12Sound;
 /* Updates a boss-like flying object. It has health, takes hits, goes through a set of moves, drops down and finally breaks into pieces. */
 void flying_boss_update(Moby *self) {
     union { VecQuad q; f32 f[4]; } posv, vecv;
@@ -111,16 +111,16 @@ void flying_boss_update(Moby *self) {
         }
         part_spawn_spark_spray_l12(self,0);
         {
-            L12Sound *slot=(L12Sound *)(g_sound_state+pvars->sound*0x70);
-            if (slot->owner!=self || !slot->active) pvars->sound=PlayMobySound(3,4,self);
+            VoicePoolRow *slot=VOICE_ROW(pvars->sound);
+            if (slot->voice.moby!=self || !slot->voice.state) pvars->sound=PlayMobySound(3,4,self);
         }
         if (!fast_dec_word_timer(&pvars->timer) && pvars->timer<220) part_spawn_three_sparks(self);
         self->position[2]+=pvars->rise_speed; pvars->rise_speed+=PER_SEC_SQ(0.8f);
         if (self->position[2]>pvars->exit_z && !self->in_view) {
             if (pvars->sound!=-1) {
                 {
-                    L12Sound *slot=(L12Sound *)(g_sound_state+pvars->sound*0x70);
-                    if (slot->owner==self && slot->active) snd_stop_voice(pvars->sound);
+                    VoicePoolRow *slot=VOICE_ROW(pvars->sound);
+                    if (slot->voice.moby==self && slot->voice.state) snd_stop_voice(pvars->sound);
                 }
             }
             pvars->sound=-1;
@@ -135,8 +135,8 @@ void flying_boss_update(Moby *self) {
         }
         if (pvars->timer) {
             {
-                L12Sound *slot=(L12Sound *)(g_sound_state+pvars->sound*0x70);
-                if (slot->owner!=self || !slot->active) pvars->sound=PlayMobySound(3,4,self);
+                VoicePoolRow *slot=VOICE_ROW(pvars->sound);
+                if (slot->voice.moby!=self || !slot->voice.state) pvars->sound=PlayMobySound(3,4,self);
             }
             part_spawn_spark_spray_l12(self,0);
             if (!fast_dec_word_timer(&pvars->timer) && pvars->timer<140) part_spawn_three_sparks(self);
@@ -144,8 +144,8 @@ void flying_boss_update(Moby *self) {
         } else {
             if (pvars->sound!=-1) {
                 {
-                    L12Sound *slot=(L12Sound *)(g_sound_state+pvars->sound*0x70);
-                    if (slot->owner==self && slot->active) snd_stop_voice(pvars->sound);
+                    VoicePoolRow *slot=VOICE_ROW(pvars->sound);
+                    if (slot->voice.moby==self && slot->voice.state) snd_stop_voice(pvars->sound);
                 }
             }
             pvars->sound=-1;
@@ -178,14 +178,14 @@ void flying_boss_update(Moby *self) {
         posv.q=vecv.q;
         self->position[2]+=pvars->rise_speed;
         {
-            L12Sound *slot=(L12Sound *)(g_sound_state+pvars->sound*0x70);
-            if (slot->owner!=self || !slot->active) pvars->sound=PlayMobySound(3,4,self);
+            VoicePoolRow *slot=VOICE_ROW(pvars->sound);
+            if (slot->voice.moby!=self || !slot->voice.state) pvars->sound=PlayMobySound(3,4,self);
         }
         if (self->position[2]<pvars->ground_height+6.44f && (self->parts_left&4)) {
             if (pvars->sound!=-1) {
                 {
-                    L12Sound *slot=(L12Sound *)(g_sound_state+pvars->sound*0x70);
-                    if (slot->owner==self && slot->active) snd_stop_voice(pvars->sound);
+                    VoicePoolRow *slot=VOICE_ROW(pvars->sound);
+                    if (slot->voice.moby==self && slot->voice.state) snd_stop_voice(pvars->sound);
                 }
             }
             pvars->sound=-1;

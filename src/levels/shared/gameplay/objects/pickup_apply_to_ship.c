@@ -23,7 +23,7 @@ extern SpaceShipAmmo g_space_ship_ammo_table[];
  * does too (gcse otherwise keeps the earlier load across those stores). The stores through
  * $gp and through $at are retail's two forms of the same globals. */
 /* Gives the ship the effect of a pickup: more health, more ammo for one side, or more of the third value. Returns 1 when something was raised. */
-int pickup_apply_to_ship(Moby *obj, int unused, int mode, int flag) {
+int pickup_apply_to_ship(Moby *obj, void *unused, int mode, int flag) {
     SpaceShipVars *state = obj->pvars;
     SpaceShipAmmo *entry = &g_space_ship_ammo_table[flag];
     int result = 0;

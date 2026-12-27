@@ -423,19 +423,19 @@ f32 g_carried_marker_radius DATA_SECTION(D_L19_001B1E94) = {
 #include "data_inc/D_L19_001B1E94.inc"
 };
 
-f32 g_carried_marker_override_x DATA_SECTION(D_L19_001B1E98) = {
+f32 D_L19_001B1E98 DATA_SECTION(D_L19_001B1E98) = {
 #include "data_inc/D_L19_001B1E98.inc"
 };
 
-f32 g_carried_marker_override_x_alt DATA_SECTION(D_L19_001B1E9C) = {
+f32 D_L19_001B1E9C DATA_SECTION(D_L19_001B1E9C) = {
 #include "data_inc/D_L19_001B1E9C.inc"
 };
 
-f32 g_carried_marker_override_w DATA_SECTION(D_L19_001B1EA4) = {
+f32 D_L19_001B1EA4 DATA_SECTION(D_L19_001B1EA4) = {
 #include "data_inc/D_L19_001B1EA4.inc"
 };
 
-f32 g_carried_marker_override_z DATA_SECTION(D_L19_001B1EA8) = 0;
+f32 D_L19_001B1EA8 DATA_SECTION(D_L19_001B1EA8) = 0;
 
 char *g_carried_marker_cam_slot DATA_SECTION(D_L19_001B1EAC) = 0;
 

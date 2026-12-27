@@ -619,7 +619,7 @@ extern HitReaction *moby_get_hit_reaction(s32);
 extern u8 moby_get_kind_slot(u8 *);
 
 /* Tracks which target the player is aiming at and returns an updated strength value, with a short delay before switching. */
-f32 moby_update_aim_target_strength(s32 id, SourceView *src) {
+f32 moby_update_aim_target_strength(void *id, SourceView *src) {
     RecordView *rec = moby_get_target_info(id);
     f32 result = 0.0f;
     if (rec != 0) {

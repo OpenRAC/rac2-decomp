@@ -12,7 +12,7 @@ extern int g_yeedil_shot_homing_param __attribute__((sda));
 
 extern void yeedil_boss_compute_shot_launch(char *, char *, char *, float *);
 
-extern char *homing_shot_spawn_l20(char *, char *, char *, char *, int, float, int);
+extern char *homing_shot_spawn_l20(char *, char *, char *, char *, int, float, void *);
 
 
 extern char *turret_spawn_from_group(char *, int, VecQuad *, VecQuad *);
@@ -43,5 +43,5 @@ void yeedil_boss_launch_damage_shot(Moby *moby) {
     yeedil_boss_compute_shot_launch(moby, (char *)&launchPos, (char *)&launchVelocity, (float *)&aimAngle);
     vec_scale_to_length((char *)&launchVelocity, (char *)&launchVelocity, g_yeedil_shot_speed * PER_SEC(1));
     homing_shot_spawn_l20(moby, (char *)&launchPos, (char *)&launchVelocity, state->aim.position, g_yeedil_shot_homing_param,
-                      (float)state->info.attack_damage[0], (int)state->wall_path);
+                      (float)state->info.attack_damage[0], state->wall_path);
 }

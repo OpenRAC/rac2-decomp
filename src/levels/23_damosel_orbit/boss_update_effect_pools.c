@@ -21,7 +21,7 @@ extern s32 g_effect_pool_counts[3] __attribute__((sda));
 extern s32 g_effect_pool_total MACRO_ADDR;
 extern float g_boss_effect_pool_scale __attribute__((sda));
 extern VecQuad g_coll_line_hit_point_2;
-extern int boss_raise_stat_by_step(char *, int, int, int);
+extern int boss_raise_stat_by_step(char *, void *, int, int);
 extern float moby_get_scale_by_class(char *);
 extern int boss_pick_random_spawn_point(char *, int, float);
 extern void mothership_project_point_onto_surface(char *, float);
@@ -55,7 +55,7 @@ void boss_update_effect_pools(char *object) {
             if (*slot && state->info.health > 0.0f) {
 
                 if (((unsigned char *)g_hero.moby)[0x43] != 6 && fast_vec_dist(*slot + 0x10, g_hero.motion.pos) < 12.0f) {
-                    if (boss_raise_stat_by_step(object, (int)*slot, group, 1)) {
+                    if (boss_raise_stat_by_step(object, *slot, group, 1)) {
                         if (((unsigned char *)*slot)[0x20] == 0) {
                             moby_set_state((unsigned char *)*slot, 16, 0);
                             (*slot)[0x23] = 127;

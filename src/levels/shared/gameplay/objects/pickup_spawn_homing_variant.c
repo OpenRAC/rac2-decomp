@@ -20,7 +20,7 @@ Moby *pickup_spawn_homing_variant(Moby *caller)
     Moby *moby;
     Moby *other;
 
-    moby = CreateMoby(0x10F9 /* moby class 4345 */);
+    moby = CreateMoby(MOBY_CLASS_SPACE_PICKUP_B);
     if (moby != 0) {
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;

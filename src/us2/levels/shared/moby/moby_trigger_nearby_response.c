@@ -52,7 +52,7 @@ void moby_trigger_nearby_response_us2(Moby *object)
             value = fast_vec_dist((char *)node + 0x10, object->position);
             if (value < limit) {
                 value = math_random_float_range(-30.0f, 30.0f);
-                result = pickup_start_fly_to_target(node, (int)g_hero.moby, value * step, 0.0f);
+                result = pickup_start_fly_to_target(node, g_hero.moby, value * step, 0.0f);
             } else {
                 node = node->next;
                 goto next;

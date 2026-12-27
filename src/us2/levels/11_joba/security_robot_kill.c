@@ -9,7 +9,7 @@
 #include "vector_math.h"
 #include "game/particles.h"
 
-extern void arena_add_waiting_fighter(s32 a0, int a1);
+extern void arena_add_waiting_fighter(Moby *a0, int a1);
 extern void security_robot_destroy_held_item(char *self, VecQuad *pos);
 extern void security_robot_deactivate(char *a0);
 extern void part_spawn_masked_debris(char *a0, int a1, void *a2, float f12, float f13, float f14,
@@ -27,7 +27,7 @@ void security_robot_kill_us2(Moby *object, int skip_fade, int reset_now)
 
     state->info.health = 0;
     if (state->alert_kind == 1)
-        arena_add_waiting_fighter((s32)object->parent, 0xD98);
+        arena_add_waiting_fighter(object->parent, 0xD98);
     state->alert_kind = 0;
     state->partner = 0;
     if (state->child != 0) {

@@ -11,7 +11,7 @@ extern Moby *g_moby_pool_end_l00[] __attribute__((sda));
 void sheep_board_update_same_class(void *self)
 {
     unsigned char *object=g_moby_pool_end_l00[0];
-    short classId=*(short *)(g_scene_switch_moby_l00[0]+0xAA);
+    short classId=((Moby *)g_scene_switch_moby_l00[0])->oclass;
     while ((unsigned int)object < (unsigned int)g_moby_pool_last_l00[0]) {
         if (object && ((Moby *)object)->oclass==classId && object[0x20]!=0xFE && object[0x20]!=0xFD && object!=g_scene_switch_moby_l00[0])
             (*(void (**)(void *))(object+0x64))(object);

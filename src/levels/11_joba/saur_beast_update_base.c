@@ -53,7 +53,7 @@ void saur_beast_update_base(Moby *obj) {
  hit_result=moby_apply_damage_to_object(obj,&d->reaction.fade.timer,0);
  if(hit_result) {
   attacker=(void *)d->info.attacker;
-  if(attacker) {int attacker_class=attacker->oclass; if(attacker_class!=0x47 /* moby class 71 */ && attacker_class!=0xdd9 /* moby class 3545 */ && attacker_class!=0xd1b /* moby class 3355 */ && attacker_class!=0xce7 /* moby class 3303 */ && attacker_class!=MOBY_CLASS_JOBIAN_SAUR_BEAST && attacker_class) g_enemy_spawn_enabled=0;}
+  if(attacker) {int attacker_class=attacker->oclass; if(attacker_class!=MOBY_CLASS_WRENCH && attacker_class!=MOBY_CLASS_SHOT_2 && attacker_class!=MOBY_CLASS_THROWN_PROJECTILE && attacker_class!=MOBY_CLASS_HERO_LIGHTNING_BURST && attacker_class!=MOBY_CLASS_JOBIAN_SAUR_BEAST && attacker_class) g_enemy_spawn_enabled=0;}
   d->roar_count=0;
   if(d->light_slot>=0) {gfx_free_point_light(d->light_slot);d->light_slot=-1;}
   if(hit_result==5) {*(s32 *)d->reaction.spin=0;d->reaction.spin[1]=PER_SEC(DEG(2880));}

@@ -1,5 +1,6 @@
 /* morphoray_update_pal, the PAL copy of MorphorayUpdate: the same C, where the frame counts 40, 15, 30 and 20 become 33, 12, 25 and 17, 0.016666668f becomes 0.020000001f, the time compared with and stored in best takes the 50 Hz scale, and five callees take their PAL names. */
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/camera.h"
 #include "pal_frames.h"
 #include "enums/level.h"
@@ -21,10 +22,9 @@
 #include "game/animation.h"
 #include "structs/moby_blocks.h"
 
-typedef struct { char pad[0x360]; unsigned short kills, pad362; unsigned int best, levels; } Stats;
 typedef struct { float pos[4]; char *target; float total, left; short timer, seen;
     char pad20[0x44-0x20]; int delay; float yaw,pitch; } Ray;
-extern Stats g_statistics_table;
+extern UsageStat g_statistics_table[];
 typedef struct { unsigned char pad0[0x10]; unsigned char current; unsigned char pad11[0x48-0x11]; unsigned char equipped; } Inventory;
 extern CameraSystem g_camera_l00;
 extern PointLight g_point_lights_l00[];
@@ -81,9 +81,9 @@ void morphoray_update_pal(Moby *object)
         if (object->next_seq!=2) anim_start_blended_pal(object,2,0,0);
         if (!state->seen) {
             state->seen=1;
-            if (g_statistics_table.kills<65535) g_statistics_table.kills++;
-            if ((unsigned int)(PAL_FRAMES(g_frame_counter))>g_statistics_table.best) g_statistics_table.best=PAL_FRAMES(g_frame_counter);
-            g_statistics_table.levels = (g_statistics_table.levels | (1<<g_current_map_index)) | 0x80000000;
+            if (g_statistics_table[72].count<65535) g_statistics_table[72].count++;
+            if ((unsigned int)(PAL_FRAMES(g_frame_counter))>g_statistics_table[72].last_time) g_statistics_table[72].last_time=PAL_FRAMES(g_frame_counter);
+            g_statistics_table[72].level_mask = (g_statistics_table[72].level_mask | (1<<g_current_map_index)) | 0x80000000;
         }
         if (!state->timer) state->timer=12;
         *(VecQuad *)&offset=0;

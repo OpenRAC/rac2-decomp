@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/rail_entry.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -24,7 +25,7 @@ extern int g_current_map_index __attribute__((sda));
 
 extern CameraSystem g_camera_l13;
 extern CameraDef *g_camera_defs_l13[] __attribute__((sda));
-extern CamRouteEntry *g_rails_l13 __attribute__((sda));
+extern RailEntry *g_rails_l13 __attribute__((sda));
 extern CameraPath *g_paths_l13[];
 
 typedef struct { char pad0[0x38]; float sample_distance; } CameraSettings;

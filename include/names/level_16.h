@@ -120,10 +120,10 @@
 #define g_explosion_outer_scale_l16             D_L16_001B150C
 #define g_explosion_flash_life_l16              D_L16_001B1510
 #define g_effect_float_param                    D_L16_001B15B8
-#define g_effect_field_a                        D_L16_001B15BC
-#define g_effect_field_b                        D_L16_001B15C0
-#define g_effect_angle_degrees                  D_L16_001B15C4
-#define g_effect_quad_pad                       D_L16_001B15D0
+#define g_hero_launcher_cam_dist                D_L16_001B15BC
+#define g_hero_launcher_cam_height              D_L16_001B15C0
+#define g_hero_launcher_cam_elv                 D_L16_001B15C4
+#define g_hero_launcher_cam_dir                 D_L16_001B15D0
 #define g_sparkle_color_l16                     D_L16_001B15E0
 #define g_sparkle_field_b                       D_L16_001B15E4
 #define g_sparkle_lifetime_min                  D_L16_001B15E8

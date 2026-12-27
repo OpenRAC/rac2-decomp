@@ -1,6 +1,8 @@
 #ifndef PVARS_BOLT_PURCHASE_H
 #define PVARS_BOLT_PURCHASE_H
 
+#include "structs/moby_blocks.h"
+
 #include "common.h"
 
 /*
@@ -8,14 +10,8 @@
  * Its update: UpdateBoltPurchaseMoby.
  */
 typedef struct BoltPurchaseVars {
-    /* 0x000 */ u8 pad_000[0x64];
-    /* 0x064 */ f32 pitch;
-    /* 0x068 */ f32 head_yaw;
-    /* 0x06C */ u8 pad_06C[0x4];
-    /* 0x070 */ f32 talk_distance;
-    /* 0x074 */ u8 pad_074[0x74];
-    /* 0x0E8 */ f32 neck_yaw;
-    /* 0x0EC */ u8 pad_0EC[0x14];
+    /* 0x000 */ JointTurn head_turn;
+    /* 0x080 */ JointTurn neck_turn;
     /* 0x100 */ f32 unk_100[4];
     /* 0x110 */ u8 pad_110[0x4];
     /* 0x114 */ s32 look_frames;

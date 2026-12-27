@@ -57,7 +57,7 @@ extern UsageStat g_statistics_table[];
 extern unsigned char g_gfx_rpc_client[] __attribute__((sda));
 extern long g_timer_base_count MACRO_ADDR;
 extern unsigned short g_hero_busy_flag_2 NOT_SDA;
-extern struct { char reserved00[0x84]; unsigned short resume; } g_subtitle_history;
+extern UsageStat g_subtitle_history[];
 extern int g_save_menu_screen, g_save_menu_flags, g_is_pal_video;
 extern int g_slow_frame_state __attribute__((sda));
 extern int g_slow_frame_count __attribute__((sda));
@@ -246,7 +246,7 @@ void RunLevelLoop_us2(void)
                     game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, 1, 0, 0);
             } else if (g_transition_force_flag_l00[0] == -1) {
                 if (!g_current_game_mode_l00[0]) {
-                    if (!g_subtitle_history.resume) g_subtitle_history.resume = 1;
+                    if (!g_subtitle_history[11].count) g_subtitle_history[11].count = 1;
                     g_transition_force_flag_l00[0] = 0;
                 }
             } else if (!g_current_game_mode_l00[0] && !g_hero_busy_flag_2) {

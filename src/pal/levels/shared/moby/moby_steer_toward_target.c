@@ -13,7 +13,7 @@ extern void vec_clamp_length(void *vector, float max_length);
 extern float vec_get_horizontal_offset_length(void *object, void *vector, void *matrix);
 extern float vec_get_vertical_offset(void *object, void *vector, void *matrix);
 
-extern float moby_aim_at_target(char *a0, void *a1, char *a2, int a3);
+extern float moby_aim_at_target(char *a0, void *a1, char *a2, void *a3);
 extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
 
@@ -25,7 +25,7 @@ void moby_steer_toward_target_l02_pal(Moby *object, MoveController *data, void *
     float vertical;
     float heading, distance, speed, height, drop;
     if (!(data->flags & 0x10))
-        moby_aim_at_target(object, data, input, (int)transform);
+        moby_aim_at_target(object, data, input, transform);
     heading = 0.0f;
     if (!(data->flags & 0x10))
         heading = moby_measure_step_angle(object, input, transform);

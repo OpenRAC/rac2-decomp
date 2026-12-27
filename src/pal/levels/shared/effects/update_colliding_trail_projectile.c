@@ -24,7 +24,7 @@ extern Vec4 g_coll_hit_normal_l00;
 extern float g_direction_step_scale __attribute__((sda));
 extern float g_zero_vector_l00;
 extern void part_spawn_white_flash_pal(void *, void *, int, float);
-extern int StartAttachedEffect_pal(void *, int, int);
+extern int StartAttachedEffect_pal(void *, int, Moby *);
 extern void EmitRingAndDirectionalParticles_pal(char *, int, void *, void *, float);
 extern unsigned char *part_spawn_accelerated_puff_pal(void *, void *, void *, float, int, int);
 extern void gfx_draw_directional_sprite(char *, int, float, int, int, int, char *, float);
@@ -125,7 +125,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
                     hit.source_class = g_collision_hit_l00.moby->oclass;
                     QueueMobyImpact(g_collision_hit_l00.moby, &hit);
                     }
-                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x3F, (int)self->parent);
+                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x3F, self->parent);
                     vec_copy(scratch_b, g_collision_hit_l00.moby->position);
                     scratch_b[2] = scratch_b[2] + 5.0f;
                     vec_copy(scratch_a, scratch_b);

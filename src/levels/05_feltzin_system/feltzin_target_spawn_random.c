@@ -12,7 +12,7 @@ void feltzin_target_spawn_random(u8 *moby) {
     u8 *spawned;
     s32 point_index;
 
-    spawned = SpawnFreeLevelObjectById(0x10F5 /* moby class 4341 */, 1);
+    spawned = space_spawn_enemy(MOBY_CLASS_FELTZIN_ENEMY_C, 1);
     *(VecQuad *)v = 0;
     ((f32 *)v)[2] = 1.0f;
     if (spawned == 0)

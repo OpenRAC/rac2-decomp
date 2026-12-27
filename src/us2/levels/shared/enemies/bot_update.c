@@ -155,7 +155,7 @@ void bot_update_us2(Moby *object)
             }
             break;
         case 3:
-            if (!bot_move_toward_waypoint(object, (int)g_hero.motion.pos, 1) || state->move.target_distance < g_bot_move_speed ||
+            if (!bot_move_toward_waypoint(object, g_hero.motion.pos, 1) || state->move.target_distance < g_bot_move_speed ||
                 (state->move.blocked_frames > 60 && state->move.target_distance < g_bot_chase_distance)) {
                 moby_set_state(object, 4, -1);
                 if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 10);
@@ -170,7 +170,7 @@ void bot_update_us2(Moby *object)
             }
             point.f[0] = FastCos(state->dodge_yaw); point.f[1] = FastSin(state->dodge_yaw); point.f[2] = 0;
             FastVecAdd(&point, &point, object->position);
-            bot_move_toward_waypoint(object, (int)&point, 1);
+            bot_move_toward_waypoint(object, &point, 1);
             if (object->state_time >= 61) {
                 state->move.arrive_distance = g_bot_move_speed;
                 moby_set_state(object, 4, 1);
@@ -183,20 +183,20 @@ void bot_update_us2(Moby *object)
                 if (object->state == 8) { if (object->next_seq != 7) anim_start_blended(object, 7, 0, 20); }
                 else if (object->next_seq != 3) anim_start_blended(object, 3, 0, 20);
             }
-            moby_start_effect_from_entry((int)object, fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]));
+            moby_start_effect_from_entry(object, fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]));
             if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 4, -1);
             break;
 
         case 7:
             if (flag_set_first_pending(object)) state->move.arrive_distance = 0.1f;
             if (vec_distance_xy(object->position, state->goal) > state->move.arrive_distance) {
-                bot_move_toward_waypoint(object, (int)state->goal, 0);
+                bot_move_toward_waypoint(object, state->goal, 0);
                 if (object->next_seq != 2) anim_start_blended(object, 2, math_random_int_below(ANIM_FRAMES(0x50)), 20);
             } else if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 20);
             if (fast_dec_word_timer(&state->wait_timer)) moby_set_state(object, 4, -1);
             break;
         case 12:
-            bot_move_toward_waypoint(object, (int)state->goal, 0);
+            bot_move_toward_waypoint(object, state->goal, 0);
             if ((g_level_frame_count_l03 & 3) == (((int)object >> 8) & 3))
                 state->move.radius = group_is_nearest_to_target(object, state->goal) ? 0.11f : 0.15f;
             if (!moby_get_count_in_state_two(state->work_place)) {
@@ -206,12 +206,12 @@ void bot_update_us2(Moby *object)
             break;
         case 13:
             if (flag_set_first_pending(object)) {
-                moby_decrement_count_and_finish(state->work_place, (u32)object); state->move.walk_angle = DEG(10);
+                moby_decrement_count_and_finish(state->work_place, object); state->move.walk_angle = DEG(10);
                 vec_transform_by_object_or_given(state->work_place, state->move.velocity, state->move.velocity, 0);
                 state->move.velocity[1] = 0;
                 matrix_mul_vec3(state->move.velocity, state->move.velocity, state->work_place->rot_rows); state->move.radius = 0;
             }
-            bot_move_toward_waypoint(object, (int)state->work_place->position, 0);
+            bot_move_toward_waypoint(object, state->work_place->position, 0);
             if (vec_distance_xy(object->position, state->work_place->position) < 0.1f) { DeleteMoby(object); return; }
             break;
         case 9:
@@ -232,7 +232,7 @@ void bot_update_us2(Moby *object)
                 if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 20);
                 break;
             }
-            bot_move_toward_waypoint(object, (int)target->position, 0);
+            bot_move_toward_waypoint(object, target->position, 0);
             if ((g_level_frame_count_l03 & 3) == (((int)object >> 8) & 3)) {
                 qcopy(&point, object->position); point.f[2] += 0.2f;
                 vec_scale_to_length(&other, object->rot_rows, 0.333f);
@@ -269,7 +269,7 @@ void bot_update_us2(Moby *object)
             }
             break;
         case 14:
-            bot_move_toward_waypoint(object, (int)state->goal, 0);
+            bot_move_toward_waypoint(object, state->goal, 0);
             if (flag_set_first_pending(object)) g_bot_flag_reset_first[0] = -1;
             if (state->move.wall_moby) entity_stun_in_front(object, FastAddRotations(object->rot[2], PI));
             if (state->move.result & 0x80) moby_set_state(object, 15, -1);
@@ -287,7 +287,7 @@ void bot_update_us2(Moby *object)
                 FastVecAdd(state->goal, state->goal, state->work_place->position);
             }
             heading = fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]);
-            moby_start_effect_from_entry((int)object, heading);
+            moby_start_effect_from_entry(object, heading);
             if (moby_get_anim_value(object) > 11.0f) vec_step_toward_target_limited(object->position, state->goal, PER_SEC(8));
             if (object->anim_flags & MOBY_ANIM_ENDED) {
                 route_set_node_enabled_flag(state->route, state->work_place->position, 1);
@@ -312,7 +312,7 @@ void bot_update_us2(Moby *object)
             }
             break;
         case 18:
-            bot_move_toward_waypoint(object, (int)state->goal, 0);
+            bot_move_toward_waypoint(object, state->goal, 0);
             if (state->move.wall_moby) entity_stun_in_front(object, FastAddRotations(object->rot[2], PI));
             if (state->move.result & 0x80) {
                 moby_set_state(object, 19, -1);
@@ -321,7 +321,7 @@ void bot_update_us2(Moby *object)
             break;
         case 19:
             if (flag_set_first_pending(object) && object->next_seq != 4) anim_start_blended(object, 4, 0, 10);
-            moby_start_effect_from_entry((int)object, fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]));
+            moby_start_effect_from_entry(object, fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]));
             if (object->seq == object->next_seq) {
                 if (moby_get_anim_value(object) >= 10.0f) {
                     moby_transform_joint_to_world(object, 3, (char *)&point);
@@ -334,7 +334,7 @@ void bot_update_us2(Moby *object)
             g_bot_state_id[0] = -1;
             break;
         case 20:
-            bot_move_toward_waypoint(object, (int)state->goal, 0);
+            bot_move_toward_waypoint(object, state->goal, 0);
             if (state->move.wall_moby) entity_stun_in_front(object, FastAddRotations(object->rot[2], PI));
             if (state->move.result & 0x80) moby_set_state(object, 21, -1);
             break;
@@ -343,7 +343,7 @@ void bot_update_us2(Moby *object)
                 if (object->next_seq != 5) anim_start_blended(object, 5, 0, 10);
                 g_timed_effect_id[0] = -1;
             }
-            moby_start_effect_from_entry((int)object, fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]));
+            moby_start_effect_from_entry(object, fast_arc_tan(state->work_place->position[0] - object->position[0], state->work_place->position[1] - object->position[1]));
             if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 6, 1);
             else if (math_is_value_within_step_us2(object, 20.0f)) moby_set_flag_bit(state->work_place, 1);
             break;

@@ -11,7 +11,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
-#include "globals/mission_state.h"
 
 #define NOT_SDA __attribute__((section(".data")))
 
@@ -35,7 +34,7 @@ void pulsing_light_init_pal(Moby *moby) {
     FlightMotion *hero_info = moby_get_motion_data(moby);
 
     hero_info->max_health = 1;
-    moby_init_spawned_sub_object_pal(moby, 1);
+    space_enemy_spawn_pal(moby, 1);
     hero_info->shows_marker = 0;
     *(f32 *)(vars + 0x180) = 1.0f;
     moby->update_dist = 0xFF;

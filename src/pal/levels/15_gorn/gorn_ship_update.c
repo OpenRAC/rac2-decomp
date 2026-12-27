@@ -27,7 +27,7 @@ void gorn_ship_update_pal(Moby *moby) {
         if (!state_get_stored_pointer_value()) return;
         gorn_ship_init_pal((char *)moby);
         if (vars->is_leaving)
-            level_append_object(moby, gorn_ships_reset_pal, 0, 0);
+            space_add_enemy_kind(moby, gorn_ships_reset_pal, 0, 0);
         qcopy(vars->last_position, moby->position);
         break;
     case 1:
@@ -90,7 +90,7 @@ void gorn_ship_update_pal(Moby *moby) {
         if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
             moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
             moby->position[2] < 2.0f || moby->position[2] > 1021.0f)
-            moby_reset_action_state(moby);
+            space_enemy_reset(moby);
         break;
     case 7:
         FastVecAdd(moby->position, vars->velocity, moby->position);

@@ -5,6 +5,7 @@
 
 #include "common.h"
 
+struct MobyClassFile;
 struct ColorFade;
 struct Camera;
 struct EffectEntry;
@@ -17,7 +18,7 @@ struct UiPool;
 extern void AppendRotatedSpriteQuad(float, float, float, float, float, int, int, unsigned long, int, int, int, int,
     float, float);
 extern void AppendScreenRectPacket(int, int y0, int, int y1, unsigned long color, int is_subpixel);
-extern void CreatePointLight(int index);
+extern void func_00291640(int index);
 extern void DrawCenteredScaledText(int, int y, u64 color, void *text, int length, float scale);
 extern void DrawFramebufferRect(int, int y0, int, int y1, int screen_width, int screen_height, unsigned int rgba);
 extern void DrawItemGrid(void *grid);
@@ -32,7 +33,7 @@ extern void DrawTexturedQuad(int, int y, int width, int height, int u, int v, in
 extern void DrawTwoLayerPolylineRibbon(void *points, int texture0, int texture1, int count, unsigned int color0,
     unsigned int color1, float, float scale, float u);
 extern u64 GetEffectTextureDescriptor(int);
-extern void KeyOwnerTableInsert(int key, int owner, int value);
+extern void KeyOwnerTableInsert(struct Moby *key, void *owner, int value);
 extern void LoadDiscTableTexture(int index);
 extern void PutDrawBufferSmall(void);
 extern void RenderFrame(void);
@@ -105,7 +106,7 @@ extern int gfx_upload_records_to_buffer_slot(void *src, u32 slot, int first_reco
 extern void func_002FC3C0(int);
 extern int gfx_wait_paths_idle(int, int);
 extern void gfx_world_point_to_pixels(void *world_pos, void *out_x, void *out_y);
-extern void gfx_world_to_screen_unit(int world_pos, void *screen_x, void *screen_y);
+extern void gfx_world_to_screen_unit(void *world_pos, void *screen_x, void *screen_y);
 extern void func_0027B858(void);
 extern void light_moby_from_zones(void *);
 extern void load_copy_header_relocate_pointers(void *dest, void *src);
@@ -131,7 +132,7 @@ extern void tex_build_draw_packets(void *);
 extern void tex_load_level_pack(void *level);
 extern void tex_load_pack_to_vram(int pack);
 extern int tex_run_upload_and_setup(void);
-extern long long tex_upload_blocks_return_setup(int data, int destination, int width, int height);
+extern long long tex_upload_blocks_return_setup(void *data, int destination, int width, int height);
 extern void func_002A03C0(void);
 extern void tex_upload_object_textures(void *object, int mode);
 extern void AppendDisplayListEntry(const s64 *vertices, const int *uv, const int *colors, u64 texture, int enabled);
@@ -259,7 +260,7 @@ extern void gfx_draw_lightning_bolt_ribbon(char *object, char *state);
 extern void gfx_draw_lightning_bolt_variant(char *object, char *state);
 extern void gfx_draw_lit_group_points(struct Moby *obj);
 extern void gfx_draw_overlay_quads(void);
-extern void gfx_draw_owner_effect_slots(s32 owner);
+extern void gfx_draw_owner_effect_slots(void *owner);
 extern void gfx_draw_pulsing_glow_strip(struct Moby *object);
 extern void gfx_draw_ribbon_effect(struct Moby *moby);
 extern void gfx_draw_rotated_screen_sprite(float center_x, float center_y, float width, float height, float angle,
@@ -272,7 +273,7 @@ extern void gfx_draw_screen_stripe_effect(void);
 extern void gfx_draw_screen_tint_step(char *tint_data);
 extern void gfx_draw_shockwave_ring(struct Moby *object);
 extern void gfx_draw_spinning_quad_pair(struct Moby *object);
-extern void gfx_draw_splash_screen_frame(int arg);
+extern void gfx_draw_splash_screen_frame(void *arg);
 extern void gfx_draw_tapered_ribbon(float tex, float width, float step, void *start, char *points, int color,
     int count);
 extern void gfx_draw_thruster_glow(struct Moby *object);
@@ -329,8 +330,7 @@ extern void part_spawn_spark_burst_l00(void *object, void *positionOffset, float
 extern void part_spawn_trail_puff(struct Moby *obj, s32 quiet);
 extern void part_update_effect_slots_l00(void);
 extern void radar_draw(struct Moby *vehicle);
-extern u64 register_8bit_texture(int width_log2, int height_log2, u32 clut_data, u32 texel_data, int clut_address,
-    int texel_address);
+extern u64 register_8bit_texture(int width_log2, int height_log2, void *clut_data, void *texel_data, int clut_address, int texel_address);
 extern void relocate_asset_entry_pointers(struct MobyClass *pclass, int number);
 extern void rocket_draw_trail(void *moby);
 extern void rocket_spawn_smoke_burst(float *position);
@@ -346,10 +346,11 @@ extern int target_seeker_update(struct Moby *obj);
 extern void tex_draw_batches(s32 *batches, u8 *texture_table, u8 *index_map, s32 batch_count);
 extern void tex_load_pif_from_disc_table(void);
 extern void tex_rebase_pack_fill_ranges(int *hdr, int base, int *list, int count);
+extern void func_002934F8(struct MobyClassFile *file, void *textures, u8 *class_textures, int class_id);
 extern void text_draw_pulsing(void);
 extern int text_measure_width_first_set(char *text, int length);
 extern int text_measure_width_second_set(char *text, int length);
-extern void thread_call_var_args_worker(s32 first, s32 second, ...);
+extern void thread_call_var_args_worker(void *first, void *second, ...);
 extern void transition_render_scene(void);
 extern void vec_resolve_direction(u8 *input, f32 *out_angle, f32 *out_scale_a, f32 *out_scale_b);
 extern void vu1_add_vif_code(u32 final_word);

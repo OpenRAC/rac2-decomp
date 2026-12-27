@@ -82,7 +82,7 @@ void triggered_mover_update_l18_pal(Moby *obj)
             obj->flags|=1;
             (*(&obj->in_view))=0;
             obj->collision=0;
-            if (obj->oclass==0x10ED /* moby class 4333 */) PlayMobySound(0,0,obj);
+            if (obj->oclass==MOBY_CLASS_TRIGGERED_MOVER) PlayMobySound(0,0,obj);
             if ((*((u8 *)(state)+0x93))) moby_mark_table_entry_flagged((*(&obj->mission)));
             moby_set_state(obj,2,-1);
         }

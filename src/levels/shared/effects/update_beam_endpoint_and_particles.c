@@ -47,7 +47,7 @@ void UpdateBeamEndpointAndParticles(Moby *object)
             if(!g_collision_hit_l02.moby) part_spawn_impact_particles(&g_collision_hit_l02.point,5,0);
             else if(g_collision_hit_l02.moby->collision) part_spawn_impact_particles(&g_collision_hit_l02.point,10,1);
             SpawnSparkRingBurst(object,&g_collision_hit_l02.point);
-            part_init_effect_record(&impact,(int)object,0x810001,state->speed);
+            part_init_effect_record(&impact,object,0x810001,state->speed);
             impact.kind=2;impact.strength=1;
             impact.source_class=state->owner->oclass;
             coll_process_hit(&g_collision_hit_l02.point, 0.8f, 16, object, &impact);

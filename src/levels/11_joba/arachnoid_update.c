@@ -30,7 +30,7 @@ extern s32 joba_enemy_is_active(Moby *arg0);
 
 extern void joba_enemy_reset(Moby *arg0);
 
-extern void joba_enemy_clear_counters(u8 *arg0);
+extern void arachnoid_stop_beams(u8 *arg0);
 
 extern CameraSystem g_camera_l11;
 
@@ -114,7 +114,7 @@ f32 math_signed_triangle_area(f32 *point_a, f32 *point_b, f32 *point_c) {
 
 /* Resets the enemy to its idle look and clears its counters. */
 void joba_enemy_reset(Moby *moby) {
-    joba_enemy_clear_counters(moby);
+    arachnoid_stop_beams(moby);
     anim_start_blended(moby, 0, 0, 3);
     MobyAnimAdvance(moby);
     moby_set_state(moby, 1, 0);
@@ -124,48 +124,41 @@ void joba_enemy_reset(Moby *moby) {
 }
 
 /* Clears one pair of the enemy's counters and sets the other pair to 1. */
-void joba_enemy_set_counters_one(Moby *moby) {
-    s32 i = 1;
-    u16 *counters = (u16 *)&((ArachnoidVars *)moby->pvars)->hits_left;
-    do {
-        counters[-2] = 0;
-        counters[0] = 1;
-        i--;
-        counters++;
-    } while (i >= 0);
+void arachnoid_ready_beams(Moby *moby) {
+    ArachnoidVars *vars = moby->pvars;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        vars->beam_frames[i] = 0;
+        vars->beam_state[i] = ARACHNOID_BEAM_READY;
+    }
 }
 
 /* Clears one pair of the enemy's counters, sets the other pair to 2 and starts its sound
    effect if it has none. */
-void joba_enemy_set_counters_two(u8 *moby_arg) {
-    s32 i = 1;
+void arachnoid_charge_beams(u8 *moby_arg) {
+    s32 i;
     Moby *moby = moby_arg;
     ArachnoidVars *vars = moby->pvars;
-    u16 *counters = &vars->hits_left;
-    do {
-        counters[-2] = 0;
-        counters[0] = 2;
-        i--;
-        counters++;
-    } while (i >= 0);
+    for (i = 0; i < 2; i++) {
+        vars->beam_frames[i] = 0;
+        vars->beam_state[i] = ARACHNOID_BEAM_CHARGES;
+    }
     if (snd_is_voice_playing_for_owner(moby, vars->sound_index) == 0) {
         vars->sound_index = PlayMobySound(2, 4, moby);
     }
 }
 
 /* Clears the enemy's counters and stops its sound effect. */
-void joba_enemy_clear_counters(u8 *moby_arg) {
-    s32 i = 1;
+void arachnoid_stop_beams(u8 *moby_arg) {
+    s32 i;
     Moby *moby = moby_arg;
     ArachnoidVars *vars = moby->pvars;
-    u16 *counters = (u16 *)&vars->hits_left;
     s32 sound_index;
-    do {
-        counters[-2] = 0;
-        counters[0] = 0;
-        i--;
-        counters++;
-    } while (i >= 0);
+    for (i = 0; i < 2; i++) {
+        vars->beam_frames[i] = 0;
+        vars->beam_state[i] = ARACHNOID_BEAM_OFF;
+    }
     sound_index = vars->sound_index;
     if (sound_index != -1) {
         if (g_sound_state.voices[sound_index].moby == moby && g_sound_state.voices[sound_index].state != 0) {
@@ -257,7 +250,7 @@ void swinging_linked_moby_update(u8 *moby_arg) {
    enemy's health. */
 s32 joba_enemy_apply_source_damage(Moby *moby_arg) {
     JobaTribesmanVars *vars = moby_arg->pvars;
-    Impact *source = moby_get_hit((s32)vars->child_280, 0x10000, 0);
+    Impact *source = moby_get_hit(vars->child_280, 0x10000, 0);
     if (source != 0) {
         vars->info.health = vars->info.health - source->damage;
         return 1;

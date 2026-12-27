@@ -16,7 +16,7 @@ void fragments_burst_on_hit(Moby *obj)
 {
     float fragmentVel[4];
     Impact *hit = moby_get_hit(obj, 0x4010000, 0);
-    if (hit && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5 /* moby class 4069 */) {
+    if (hit && hit->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         PlayMobySound(0, 0, obj);
         SpawnExplosionEffects(obj, obj->position, 0, 0.0f, 0.0f, 10, 3, 9,
                       4.0f, 2.0f, 9.0f, 0.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);

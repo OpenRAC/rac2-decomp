@@ -35,27 +35,27 @@ void projectile_update_l20(Moby *moby) {
     vec_copy(vars->last_position, position);
     velocity = ((char *)vars->velocity);
     FastVecAdd(position, position, velocity);
-    make_hit_descriptor(&hit_info, (int)moby, 0x10001, velocity, vars->radius);
-    if (CollLine(vars, position, 0, (int)moby->parent, &hit_info) != 0
+    make_hit_descriptor(&hit_info, moby, 0x10001, velocity, vars->radius);
+    if (CollLine(vars, position, 0, moby->parent, &hit_info) != 0
         || fast_dec_word_timer(&vars->life) != 0) {
         part_spawn_spark_burst_l20((char *)g_collision_hit_l20.point.i, 0x14, 1);
         snd_play_from_class_bank(2, 0, moby, 0x12EF);
-        DeleteMoby((int)moby);
+        DeleteMoby(moby);
     } else {
         EmitJitteredParticleTrail(moby);
-        gfx_add_draw_callback_third(gfx_draw_projectile_trail, (int)moby);
+        gfx_add_draw_callback_third(gfx_draw_projectile_trail, moby);
     }
 }
 
 /* Fills in the settings block of this object and copies one position vector into it. */
-void object_fill_settings_block(Moby *moby) {
+void rotating_object_setup_camera(Moby *moby) {
     RotatingObjectVars *state = moby->pvars;
 
-    *(f32 *)((state->camera) + 0x0) = 8.0f;
-    *(f32 *)((state->camera) + 0x4) = 2.5f;
-    *(u8 *)((state->camera) + 0x18) = 1;
-    *(u16 *)((state->camera) + 0x1A) = 0;
-    *(u8 *)((state->camera) + 0x1E) = 1;
-    *(u8 *)((state->camera) + 0x1F) = 0;
-    vec_copy(((state->camera) + 0x20), &state->camera_rotation);
+    state->camera->dist = 8.0f;
+    state->camera->height = 2.5f;
+    state->camera->strafe = 1;
+    state->camera->disable_user_cam = 0;
+    state->camera->look_dir_lock = 1;
+    state->camera->look_dir_release = 0;
+    vec_copy(&state->camera->dir, &state->camera_rotation);
 }

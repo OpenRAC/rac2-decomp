@@ -26,7 +26,7 @@
 #include "structs/hero.h"
 
 /* Returns 1 if the given object is the one the hero is standing on (or holding). */
-s32 hero_is_on_moby(s32 moby) {
+s32 hero_is_on_moby(void *moby) {
     if (g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.current == HERO_STATE_LEDGE_JUMP) {
         if ((s32)g_hero.ledge_moby != moby) goto failure;
         return 1;

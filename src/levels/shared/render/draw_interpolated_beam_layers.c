@@ -46,11 +46,11 @@ extern int g_beam_count2_end __attribute__((sda));
 void DrawInterpolatedBeamLayers(Moby *object)
 {
     DrawInterpolatedBeamLayersVars *state = object->pvars;
-    char *attachment = state->unk_4C;
+    Moby *attachment = state->unk_4C;
     float pos[4], direction[4], offset[4], offset2[4], offset3[4];
     float offsetX, offsetZ;
 
-    if (attachment && *(short *)(attachment + 0xAA) == MOBY_CLASS_SPACESHIP_ATTACHMENT_6) {
+    if (attachment && attachment->oclass == MOBY_CLASS_SPACESHIP_ATTACHMENT_6) {
         float factor, length, length2, width, height, width2, height2, extent, extent2;
         int count, count2, color, color2;
 

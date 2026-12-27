@@ -179,7 +179,7 @@ void guard_update_l14_pal(Moby *moby) {
         break;
     case 9:
         if (flag_set_first_pending(moby) && moby->next_seq!=6) anim_start_blended_pal(moby,6,0,4);
-        if (!(moby->state_time&3)) vars->side_angle=(float)moby_count_group_side_from_object(moby,(int)g_hero.moby,-1)*DEG(5);
+        if (!(moby->state_time&3)) vars->side_angle=(float)moby_count_group_side_from_object(moby,g_hero.moby,-1)*DEG(5);
         moby_run_entry_hook_by_mode_pal(moby,vars->aim.position,1);
         turret_clamp_aim_yaw_pitch(moby);
         if (vars->move.target_distance<=1.25f) moby_set_state(moby,10,-1);

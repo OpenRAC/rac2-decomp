@@ -15,7 +15,7 @@ extern int g_yeedil_shot_homing_param __attribute__((sda));
 
 extern void yeedil_boss_compute_shot_launch_pal(char *, char *, char *, float *);
 
-extern char *homing_shot_spawn_l20_pal(char *, char *, char *, char *, int, float, int);
+extern char *homing_shot_spawn_l20_pal(char *, char *, char *, char *, int, float, void *);
 
 
 /* Launches a damaging shot from the enemy muzzle, scaled by its speed and damage settings. (PAL: 50 Hz timings) */
@@ -29,5 +29,5 @@ char *yeedil_boss_launch_damage_shot_pal(Moby *moby) {
     yeedil_boss_compute_shot_launch_pal(moby, (char *)&launchPos, (char *)&launchVelocity, (float *)&aimAngle);
     vec_scale_to_length((char *)&launchVelocity, (char *)&launchVelocity, g_yeedil_shot_speed * PAL_SPEED(PER_SEC(1)));
     return homing_shot_spawn_l20_pal(moby, (char *)&launchPos, (char *)&launchVelocity, state->aim.position, PAL_FRAMES(g_yeedil_shot_homing_param),
-                                 (float)state->info.attack_damage[0], (s32)state->wall_path);
+                                 (float)state->info.attack_damage[0], state->wall_path);
 }

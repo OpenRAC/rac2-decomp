@@ -61,7 +61,7 @@ void gfx_draw_lens_flare_quad(Vec4 *position, Vec4 *direction, s32 opacity, floa
         }
     } else {
         for (i = 0; i < 4; i++) {
-            gfx_world_to_screen_unit((s32)packet.corners[i], packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit(packet.corners[i], packet.uv[i], &packet.uv[i][1]);
             if (i >> 1)
                 packet.uv[i][0] -= spread;
             else

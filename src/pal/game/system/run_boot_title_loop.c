@@ -94,7 +94,7 @@ extern float g_frame_time_scale MACRO_ADDR;
 
 extern int sceGsSyncV(int);
 extern void ShowSplashImage_pal(int);
-extern void gfx_draw_splash_screen_frame_pal(int);
+extern void gfx_draw_splash_screen_frame_pal(void *);
 extern void ResetGsRegistersPr(void), gfx_render_frame_extra_layers_pal(void), gfx_call_frame_helper_zero_pal(void);
 extern void gfx_append_splash_packet_pal(void), UpdateModalState_pal(void);
 extern void level_init_systems(void), InitOnce_pal(void);
@@ -148,9 +148,9 @@ void RunBootTitleLoop_pal(void)
         loaded = 1;
         if (((MemoryCardState *)&g_memcard_state)->state < CARD_FORMAT && ((MemoryCardState *)&g_memcard_state)->job < 0) {
             if (((MemoryCardState *)&g_memcard_state)->card[0].type != CARD_TYPE_PS2)
-                gfx_draw_splash_screen_frame_pal((int)g_loader_name_table_a[g_language_settings[4]]);
+                gfx_draw_splash_screen_frame_pal(g_loader_name_table_a[g_language_settings[4]]);
             else if (((MemoryCardState *)&g_memcard_state)->card[0].save_index != CARD_ERROR)
-                gfx_draw_splash_screen_frame_pal((int)g_loader_name_table_b[g_language_settings[4]]);
+                gfx_draw_splash_screen_frame_pal(g_loader_name_table_b[g_language_settings[4]]);
             if (((MemoryCardState *)&g_memcard_state)->job < 0) {
                 ((MemoryCardState *)&g_memcard_state)->job = CARD_LOOK_FOR_SAVES;
                 ((MemoryCardState *)&g_memcard_state)->job_card = 0;
@@ -282,7 +282,7 @@ void RunBootTitleLoop_pal(void)
                 req_push_queue(&g_request_queue, sequence[1]);
                 req_launch_queued((LoaderMovie *)&g_request_queue);
             } else {
-                tex_upload_blocks_return_setup((int)(background_image + 0x10), g_vram_cursor[3], 512, 448);
+                tex_upload_blocks_return_setup((background_image + 0x10), g_vram_cursor[3], 512, 448);
                 game_mode_begin(GAME_MODE_MENU, GAME_MODE_COMES_BACK, 6, 0, 0);
             }
             break;

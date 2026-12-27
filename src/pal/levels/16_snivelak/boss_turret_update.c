@@ -38,6 +38,6 @@ void boss_turret_update_pal(Moby *arg)
         hero = (unsigned char *)&g_hero;
         if (math_fabs(hero->motion.pos[2] - pos[2]) < 0.1f &&
             vec_distance_xy(pos, &hero->motion) < 9.1f)
-            QueueMobyImpact(((s32)hero->moby), &query);
+            QueueMobyImpact(hero->moby, &query);
     }
 }

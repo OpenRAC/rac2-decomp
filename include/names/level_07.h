@@ -200,7 +200,7 @@
 #define g_flyer_turn_rate                       D_L07_001B10B4
 #define g_boss_cam_distance                     D_L07_001B10B8
 #define g_boss_cam_height                       D_L07_001B10BC
-#define g_boss_screen_color                     D_L07_001B10C0
+#define g_boss_cam_turn_speed                   D_L07_001B10C0
 #define g_gun_aim_vector                        D_L07_001B10F0
 #define g_gun_muzzle_offset                     D_L07_001B1100
 #define g_gun_pitch_limit                       D_L07_001B1110
@@ -399,7 +399,7 @@
 #define ship_attach_parts                       func_L07_003F8010
 #define boss_move_toward_target                 func_L07_003F80B8
 #define flyer_steer                             func_L07_003F8430
-#define boss_setup_screen_effect                func_L07_003F8780
+#define boss_setup_camera                       func_L07_003F8780
 #define moby_store_attached_pos                 func_L07_003F8828
 #define moby_get_pos_rel_parent                 func_L07_003F8898
 #define enemy_choose_action                     func_L07_003F8908

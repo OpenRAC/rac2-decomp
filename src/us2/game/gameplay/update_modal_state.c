@@ -13,6 +13,7 @@
  */
 
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "enums/game_mode.h"
@@ -49,7 +50,7 @@ extern int g_save_menu_flags;
 extern int g_menu_panel_active;
 extern int g_menu_panel_flag;
 extern MenuSystem g_menu_system;
-extern unsigned short g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern unsigned char g_render_flag_byte;
 extern int g_level_is_over __attribute__((sda));
 extern int g_last_map_index[] __attribute__((sda));
@@ -99,8 +100,8 @@ void UpdateModalState_us2(void)
             break;
         }
         if (g_modal_state.elapsed >= 121 && (g_pad_state.pressed & PAD_CROSS)) {
-            if (!g_subtitle_history[0x84 / 2])
-                g_subtitle_history[0x84 / 2] = 1;
+            if (!g_subtitle_history[11].count)
+                g_subtitle_history[11].count = 1;
             { game_mode_end(0, 0); break; }
         }
         break;
@@ -495,7 +496,7 @@ acceptReload:
             CameraObject *object = g_moby_pool_start;
             if (object < g_moby_pool_end) {
                 do {
-                    if (object->kind == 0xD3D /* moby class 3389 */ && object->update)
+                    if (object->kind == MOBY_CLASS_BARRIER_PIECES && object->update)
                         object->update(object);
                     ++object;
                 } while (object < g_moby_pool_end);

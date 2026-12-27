@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hero_ship.h"
 #include "structs/camera.h"
 #include "moby_classes.h"
 #include "enums/level.h"
@@ -27,7 +28,7 @@ extern float g_ship_hit_event_amount __attribute__((sda));
 extern float g_ship_hit_damage __attribute__((sda));
 extern float g_ship_beam_step_distance __attribute__((sda));
 extern float g_ship_up_offset __attribute__((sda));
-extern int g_ship_record_word __attribute__((sda));
+extern int g_ship_hit_delay __attribute__((sda));
 
 /* Sweeps the linked moby's movement in short steps, resolving contacts and
  * producing impact damage, recoil and a deferred collision trail. */
@@ -132,10 +133,10 @@ void ResolveLinkedMobyMovementCollisions(Camera *obj, void *target)
                 event.message.source_class = (unsigned short)moby->oclass;
                 QueueMobyImpact(g_collision_hit_l05.moby, &event.message);
                 hero_apply_damage(g_ship_hit_damage);
-                record->hit_timer = g_ship_record_word;
+                record->hit_timer = g_ship_hit_delay;
             }
             actuator_play_waves(g_ship_rumble_waves_l05);
-            qcopy((moby->pvars) + 0x90, g_collision_hit_l05.point.f);
+            qcopy(((HeroShipVars *)moby->pvars)->hit_point, g_collision_hit_l05.point.f);
             gfx_add_draw_callback_third(part_spawn_impact_trail, moby);
             continue;
         }
@@ -158,15 +159,15 @@ impact:
         if (!(g_level_frame_count_l05 & 3)) {
             float value = g_ship_hit_value;
 
-            if (hero_is_state_flag_set())
+            if (ship_is_rolling())
                 value += value;
             hero_apply_damage(value);
         }
         {
-            char *state = moby->pvars;
+            HeroShipVars *state = moby->pvars;
 
             FastVecScale(move, direction, g_ship_beam_step_distance * 0.8f);
-            FastVecAdd(state + 0x90, move, g_collision_hit_l05.point.f);
+            FastVecAdd(state->hit_point, move, g_collision_hit_l05.point.f);
         }
         gfx_add_draw_callback_third(part_spawn_impact_trail, moby);
         if (fast_vec_dist(target, moby->position) < 0.1f)

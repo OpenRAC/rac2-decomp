@@ -354,11 +354,11 @@ void hoverboard_update_rider_physics(Moby *object, HoverbikeRacerVars *st)
                     object->state_time = 0x64;
                     FastVecScale(&v50, &v50, math_random_float_range(0.1f, 0.2f));
                     dir = &v70;
-                    SPAWN(0xB3D /* moby class 2877 */, 0.0f, 0.05f)
-                    SPAWN(0xB3E /* moby class 2878 */, 0.0f, 0.05f)
-                    SPAWN(0xB3F /* moby class 2879 */, 0.0f, 0.0f)
-                    SPAWN(0xB40 /* moby class 2880 */, 0.0f, 0.05f)
-                    SPAWN(0xB40 /* moby class 2880 */, 0.0f, 0.05f)
+                    SPAWN(MOBY_CLASS_DEBRIS_PIECE_3, 0.0f, 0.05f)
+                    SPAWN(MOBY_CLASS_DEBRIS_PIECE_4, 0.0f, 0.05f)
+                    SPAWN(MOBY_CLASS_DEBRIS_PIECE_5, 0.0f, 0.0f)
+                    SPAWN(MOBY_CLASS_DEBRIS_PIECE_6, 0.0f, 0.05f)
+                    SPAWN(MOBY_CLASS_DEBRIS_PIECE_6, 0.0f, 0.05f)
                     if (st->linked_moby != -1) {
                         v90.q = *(VecQuad *)object->position;
                         v90.f[2] = v90.f[2] + 0.25f;

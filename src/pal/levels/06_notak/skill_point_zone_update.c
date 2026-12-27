@@ -11,7 +11,8 @@ extern CheckpointState g_level_checkpoint_l06;
 /* skill_point_zone_update_pal, the PAL copy of skill_point_zone_update: the same C, where the frame counter is
    scaled to 50 Hz at each use and the limits become 900, 200 and 270000. */
 #include "pvars/skill_point_zone.h"
-extern char g_subtitle_state_l06[], g_progress_statistics[];
+extern char g_subtitle_state_l06[];
+extern UsageStat g_progress_statistics[];
 extern unsigned char g_moby_nibble_table[][0x400];
 typedef struct { char pad[0x70]; unsigned int timestamp; } L06Session;
 

@@ -11,7 +11,7 @@ extern VecQuad g_ship_saved_position MACRO_ADDR;
 extern VecQuad g_ship_saved_matrix_row0 MACRO_ADDR;
 extern VecQuad g_ship_saved_matrix_row1 MACRO_ADDR;
 extern VecQuad g_ship_saved_matrix_row2 MACRO_ADDR;
-extern void cam_init_state_pal(char *);
+extern void ship_camera_init_pal(char *);
 
 /* Saves the four 16-byte blocks of the state record and hands its bound block on. */
 void ship_save_transform_state_pal(void)
@@ -20,7 +20,7 @@ void ship_save_transform_state_pal(void)
 
     if (*(short *)(state + 0x86) != 0x19)
         return;
-    cam_init_state_pal(state);
+    ship_camera_init_pal(state);
     g_ship_saved_position = *(VecQuad *)(state + 0x30);
     g_ship_saved_matrix_row0 = *(VecQuad *)(state + 0x00);
     g_ship_saved_matrix_row1 = *(VecQuad *)(state + 0x10);

@@ -9,7 +9,7 @@
    at +0x18 of g_hero_moby_default, calls VU1_syncChain(1), hands the entry's offset (plus the base
    at +0x3E24) and size to load_read_disc_with_pause_pal for the handle in g_disc_table_handles, writes the three
    64-bit words of g_tex_draw_packets (the GS values at +0x38 of g_hero_moby_default, then two constants)
-   and passes them on with tex_relocate_block. */
+   and passes them on with moby_class_relocate. */
 
 typedef struct {
     u8 p0[0x18];
@@ -22,8 +22,7 @@ extern HeroMobyDefault g_hero_moby_default;
 extern DiscTable g_disc_table;
 extern s32 g_disc_table_handles[];
 extern unsigned long g_tex_draw_packets[3];
-extern s32 g_tex_block_reloc_state __attribute__((sda));
-extern void tex_relocate_block(s32, s32, void *, s32);
+extern s32 g_class_reloc_texture_map __attribute__((sda));
 
 /* Reads entry n of the disc table into memory and sends it for drawing. */
 void load_disc_table_entry_for_draw_pal(s32 n) {
@@ -35,5 +34,5 @@ void load_disc_table_entry_for_draw_pal(s32 n) {
     g_tex_draw_packets[0] = ((SelectState *)&g_hero_moby_default)->f38;
     g_tex_draw_packets[1] = 0xFFA0000000E0;
     g_tex_draw_packets[2] = 0x40000400004000;
-    tex_relocate_block(handle, 0, &g_tex_block_reloc_state, -1);
+    moby_class_relocate((struct MobyClassFile *)handle, 0, (u8 *)&g_class_reloc_texture_map, -1);
 }

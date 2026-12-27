@@ -64,17 +64,17 @@ void gorn_cutscene_update(Moby *moby)
         g_player_view_mode_l15 = 0;
         g_mission_initialized_l15 = 1;
         music_Unpause();
-        entry_init_all_registered();
-        hero_set_state_value_a(0);
+        space_reset_enemy_kinds();
+        space_set_no_enemies(0);
         vars->timer_6C = 30;
-        list = level_get_object_list();
+        list = space_get_enemy_kinds();
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
-            if (*(short *)(list[i] + 0xAA) == 0x1211 /* moby class 4625 */)
-                entry_spawn_list_objects_with_flag(list[i], 1);
+            if (((Moby *)list[i])->oclass == MOBY_CLASS_GORN_SHIP)
+                space_spawn_enemy_group(list[i], 1);
         }
     }
-    if (group_count_alive(level_find_object_by_class_id(MOBY_CLASS_GORN_SHIP)) != 0)
+    if (group_count_alive(space_find_enemy_kind(MOBY_CLASS_GORN_SHIP)) != 0)
         return;
     if (g_level_frame_count_l15 < 6)
         return;
@@ -112,7 +112,7 @@ void gorn_cutscene_update(Moby *moby)
         FastVecCross(basis[1], basis[0], basis[2]);
         basis[0][3] = basis[1][3] = basis[2][3] = 0.0f;
         mat_get_euler_angles(basis, g_cutscene_camera_rotation_l15);
-        ship_start_transition(camera_pos, g_cutscene_camera_rotation_l15, 300);
+        ship_start_scene(camera_pos, g_cutscene_camera_rotation_l15, 300);
         moby->state = 3;
         g_gorn_cutscene_started_flag = 1;
     } else if (g_gorn_cutscene_active_flag != 0) {
@@ -126,10 +126,10 @@ void gorn_cutscene_update(Moby *moby)
         moby_set_flag_bit(&g_moby_pool_start_l15[*(int *)&vars->unk_28], 1);
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
-        hero_set_state_value_c(1);
+        space_set_ship_stopped(1);
         moby_mark_flag_and_append_to_list(0x10);
     } else if (fast_dec_word_timer(&vars->timer_6C) != 0) {
-        entry_init_all_registered();
+        space_reset_enemy_kinds();
         gorn_finish_challenge_stage(moby, 0);
     }
 }

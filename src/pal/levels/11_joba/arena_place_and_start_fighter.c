@@ -41,23 +41,23 @@ s32 arena_place_and_start_fighter_pal(Moby *object, Moby *fighter) {
     switch (fighter->oclass) {
     case MOBY_CLASS_SECURITY_ROBOT:
         security_robot_init(fighter, 0, 1);
-        state->count_1 += 1;
+        state->placed[0] += 1;
         break;
     case MOBY_CLASS_SMASHER_ROBOT:
         smasher_robot_init(fighter, 0, 1);
-        state->count_2 += 1;
+        state->placed[1] += 1;
         break;
     case MOBY_CLASS_FLAMETHROWER_ROBOT:
         flamethrower_robot_init(fighter, 0, 1);
-        state->count_3 += 1;
+        state->placed[2] += 1;
         break;
     case MOBY_CLASS_DRONE:
         drone_init_state(fighter, 0, 1);
-        state->count_4 += 1;
+        state->placed[3] += 1;
         break;
     case MOBY_CLASS_FLYING_ENEMY_2:
         enemy_init_state(fighter, 0, 1);
-        state->count_6 += 1;
+        state->placed[5] += 1;
         break;
     }
     return 1;

@@ -16,7 +16,7 @@
 #include "structs/impact.h"
 
 extern s32 moby_apply_damage_to_object_pal(void *, void *, s32);
-extern s32 arena_is_point_in_inner_zone(s32, void *);
+extern s32 arena_is_point_in_inner_zone(Moby *, void *);
 extern CameraSystem g_camera_l11;
 extern s32 g_hollow_world_alt;
 
@@ -98,7 +98,7 @@ void turret_enemy_update_b_pal(Moby *object)
             matrix_from_basis_rows(state->rot_rows, object->rot_rows);
             pos = object->position;
             gravity_get_up_direction(pos, state->up, 0);
-            if (arena_is_point_in_inner_zone((s32)object->parent, pos) == 0) {
+            if (arena_is_point_in_inner_zone(object->parent, pos) == 0) {
                 state->info.health = 0;
                 moby_set_state(object, 0xC, 4);
             }

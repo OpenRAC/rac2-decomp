@@ -55,8 +55,8 @@ void hero_update_part_objects_pal(void) {
             ((Moby *)object)->flags |= 0x800;
         }
         if (((Moby *)object)->oclass == 0xD54) update_equipment_pieces_pal(object);
-        if (object && *(short *)(object + 0xAA) == 4000 && g_current_map_index[0] != 51 && *(char **)(object + 0x68))
-            math_store_angle_update_result(object, (float *)(*(char **)(object + 0x68) + 0xC),
+        if (object && ((Moby *)object)->oclass == 4000 && g_current_map_index[0] != 51 && ((Moby *)object)->pvars)
+            math_store_angle_update_result(object, (float *)(((Moby *)object)->pvars + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, 0.07330384f);
     }
     if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && g_scene_playback_state_l26.selected == 0 && g_scene_playback_state_l26.frame < 217) {

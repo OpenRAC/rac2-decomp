@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "globals/request_queue.h"
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
@@ -7,7 +8,6 @@
 #include "game/ui.h"
 #include "game/audio.h"
 #include "globals/page_preview.h"
-#include "globals/map_overlay_state.h"
 
 typedef struct {
     u8 pad[0x30];
@@ -15,7 +15,7 @@ typedef struct {
     int count;              /* 0xA0: rows on the current page */
 } PageMenu;
 
-extern MapOverlayState g_map_overlay_state;
+extern MapOverlay g_map_overlay_state;
 
 extern PagePreview g_page_preview;
 extern u8 g_page_planet_missions[];

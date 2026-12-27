@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/pad.h"
 #include "structs/menu.h"
 #include "structs/ui.h"
@@ -137,9 +138,9 @@ void menu_draw_text_highlight_frame(int textWidth, char *color)
 }
 
 /* Gives the object its text-list pointer when the menu list exists. */
-int special_page_text_update(char *object) {
+int special_page_text_update(MenuLabel *label) {
     if (g_ui[0] != 0)
-        *(void **)(object + 0x34) = tab_screen_get_selected_value(&g_ui[0]->tab_screen);
+        label->text_id = tab_screen_get_selected_value(&g_ui[0]->tab_screen);
     return 0;
 }
 
@@ -173,11 +174,11 @@ int short_cuts_page_enter(void)
     if (g_ui[0] != 0 && ((unsigned char *)&g_player_stats)[0xA] != 0) {
         if (g_language_settings[0x3A] != 0 && g_special_items_flag != 0)
             g_special_item_collected_flags = 1;
-        if (g_language_settings[0x3C] != 0 && (g_game_flag_table[0x4D] != 0 || g_game_flag_table[0x52] != 0))
+        if (g_language_settings[0x3C] != 0 && (g_game_flag_table[PROGRESS_BARLOW_RACES_WON] != 0 || g_game_flag_table[PROGRESS_BARLOW_RACES_RIDDEN] != 0))
             g_special_item_collected_b[0] = 1;
-        if (g_language_settings[0x43] != 0 && (g_game_flag_table[0x57] != 0 || g_game_flag_table[0x5C] != 0))
+        if (g_language_settings[0x43] != 0 && (g_game_flag_table[PROGRESS_JOBA_RACES_WON] != 0 || g_game_flag_table[PROGRESS_JOBA_RACES_RIDDEN] != 0))
             g_special_item_collected_c[0] = 1;
-        if (g_language_settings[0x43] != 0 && g_game_flag_table[0x3D] != 0)
+        if (g_language_settings[0x43] != 0 && g_game_flag_table[PROGRESS_JOBA_CHALLENGES] != 0)
             g_special_item_collected_d[0] = 1;
         if (g_language_settings[0x52] != 0)
             g_special_item_collected_e[0] = 1;

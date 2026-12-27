@@ -1,4 +1,5 @@
 #include "names.h"
+#include "globals/burst_colors_a.h"
 /* Adapted from RAC1 spawn_color_swapped_explosion_burst at 8bbc6b38,
  * src/overlays/shared/moby_ground_collision.c (GPL-3.0). RAC2 callee returns,
  * argument widths, palette locations and flash-template fields are verified
@@ -19,7 +20,7 @@ typedef struct {
 
 #define PALETTE_COUNT 6
 
-extern BurstPaletteA g_burst_colors_a_l00[], g_burst_colors_b_l00[];
+extern BurstColorsA g_burst_colors_a_l00[], g_burst_colors_b_l00[];
 extern LightTemplate g_burst_flash_template[] __attribute__((aligned(16)));
 
 /* Exchanges the red, green and blue of a colour; 1 is one of the orders (assumed). */
@@ -32,7 +33,7 @@ extern Moby *part_spawn_shockwave_ring(void *parent, void *position, void *unk_v
 void part_spawn_explosion_burst_l00(Moby *parent, void *position, float scale, float flash_radius)
 {
     BurstVector zero;
-    BurstPaletteA start_palette, end_palette;
+    BurstColorsA start_palette, end_palette;
     int rgb[3];
     int i;
     float speed, size, ring_scale;

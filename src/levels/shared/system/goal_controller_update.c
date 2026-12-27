@@ -103,7 +103,7 @@ void goal_controller_update(Moby *object)
             FastVecSub(&workspace.local,position,g_collision_hit_l00.moby->position);
             vec_transform_by_object_or_given(g_collision_hit_l00.moby,&workspace.local,&workspace.local,0);
             if (workspace.local.z>=0.0f && workspace.local.z<=g_goal_local_z_max) {
-                moby_queue_hit(g_collision_hit_l00.moby,(int)object,0x10000,position,&g_zero_vector_l00,1.0f);
+                moby_queue_hit(g_collision_hit_l00.moby,object,0x10000,position,&g_zero_vector_l00,1.0f);
                 {
                     ControllerOwnerState *state=*(ControllerOwnerState **)(g_scene_switch_moby_l00+0x68);
                     state->scores[object->command]+=10;

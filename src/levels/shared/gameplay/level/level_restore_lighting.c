@@ -1,7 +1,7 @@
 #include "common.h"
+#include "globals/view_params.h"
 #include "structs/moby.h"
 #include "game/text.h"
-#include "globals/hud_float_params.h"
 
 typedef struct {
     char pad0[0x30];
@@ -27,7 +27,7 @@ extern float g_shrub_draw_distance __attribute__((section(".sdata")));
 extern int g_moby_draw_distance_l00 __attribute__((section(".sdata")));
 extern int g_particle_draw_distance_l00 __attribute__((section(".sdata")));
 extern int g_tie_draw_distance_l00 __attribute__((section(".sdata")));
-extern HudFloatParams g_view_params_l00;
+extern ViewParams g_view_params_l00;
 
 /* Restores the lighting and fog settings saved by visibomb_start_view; when full is set it also resets the view range. */
 void level_restore_lighting(Moby *object, int full)

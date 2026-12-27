@@ -15,7 +15,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 
-extern s32 arena_get_fighter_count(s32 arg0);
+extern s32 arena_get_fighter_count(Moby *arg0);
 
 extern s32 g_joba_max_fighter_count __attribute__((sda));
 
@@ -85,12 +85,12 @@ void joba_enemy_apply_damage(u8 *moby_arg) {
 void joba_enemy_choose_attack_state(u8 *moby_arg) {
     Moby *moby = moby_arg;
     ArachnoidVars *vars = (s32)moby->pvars;
-    if (*(u16 *)&vars->hits_left >= 2)
+    if (vars->beam_state[0] >= 2)
         return;
-    if (*(u16 *)((u8 *)vars + 0x27A) >= 2)
+    if (vars->beam_state[1] >= 2)
         return;
     if (math_random_int_below(g_joba_attack_random_range) != 0
-        && arena_get_fighter_count((s32)moby->parent) < g_joba_max_fighter_count) {
+        && arena_get_fighter_count(moby->parent) < g_joba_max_fighter_count) {
         moby_set_state(moby, 7, -1);
     } else {
         moby_set_state(moby, 6, -1);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/particle.h"
@@ -66,7 +67,7 @@ void DrawRibbonStrips(int texture0, int texture1, TaboraVec *points,
     glow.uv[2][0] = 0; glow.uv[2][1] = 0; glow.uv[3][0] = 0; glow.uv[3][1] = 1;
     quad.uv[0][0] = scroll; quad.uv[0][1] = 0; quad.uv[1][0] = scroll; quad.uv[1][1] = 1;
     quad.uv[2][0] = scroll + 1; quad.uv[2][1] = 0; quad.uv[3][0] = scroll + 1; quad.uv[3][1] = 1;
-    if (*(s16 *)(((char **)g_beam_slot_key)[slot] + 0xAA) == 0x1C /* moby class 28 */) width = 0.3f;
+    if (((Moby *)(((char **)g_beam_slot_key)[slot]))->oclass == 0x1C /* moby class 28 */) width = 0.3f;
     base_width = width;
     *(VecQuad *)offsets[0] = 0;
     *(VecQuad *)offsets[1] = 0;

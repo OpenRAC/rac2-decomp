@@ -27,7 +27,7 @@ int special_page_update_pal(void)
             message.value = *(int *)(data + 0xC);
             if (message.value == 0)
                 snd_play_from_global_bank(5, 0, 0);
-            menu_start_action((int)&message);
+            menu_start_action(&message);
         }
     }
     return result;

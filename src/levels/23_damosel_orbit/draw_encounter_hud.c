@@ -237,7 +237,7 @@ int L23_DrawEncounterHud(void) {
         FontSetWindow(panel, 240, 480, 44, 468, 256, scaled_coord(320, g_hud_scale_y, round, 1), 16, 3);
         label = GetLocalizedString(0x9FC);
         hint = GetLocalizedString(0x2F2C);
-        level_forward_draw_args((int)panel, 0x80F0F0F0, label, 0, 0, -1, 0, hint, 0, 0);
+        level_forward_draw_args(panel, 0x80F0F0F0, label, 0, 0, -1, 0, hint, 0, 0);
     }
     ui_draw_help_box_l00();
     return 1;

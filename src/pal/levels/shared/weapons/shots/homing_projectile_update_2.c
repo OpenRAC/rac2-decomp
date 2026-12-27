@@ -14,7 +14,7 @@ extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 typedef struct { int a,b,c,d; } __attribute__((aligned(16))) Quad16;
 extern CollisionHit g_collision_hit_l16;
 extern int coll_sweep_from_object(void *,float,float *,int,float,float,int,int,int);
-extern void make_hit_descriptor(char *,int,int,float,Quad16 *);
+extern void make_hit_descriptor(char *,Moby *,int,float,Quad16 *);
 extern int coll_process_hit(void *,int,void *,void *,float);
 extern char *SpawnExplosion_pal(void *,int,int,int,int,int,int,int,int,int,int,int,float,float);
 extern void gfx_draw_two_glow_sprites_any(void *);
@@ -67,7 +67,7 @@ void homing_projectile_update_l16_pal(Moby *object)
         FastVecScale(normal,normal,-1.0f);
         qcopy(object->rot_rows[2],normal);
         FastVecAdd(destination,object->position,state);
-        make_hit_descriptor((char *)&hit,(int)object,1,state->speed,(Quad16 *)state);
+        make_hit_descriptor((char *)&hit,object,1,state->speed,(Quad16 *)state);
         hit.source_class=(u16)object->oclass;
         if (CollLine(object->position,destination,0,object,&hit) || coll_test_point(object->position,0,object,0.3f)) {
             if ((u8 *)g_collision_hit_l16.moby) {
@@ -76,7 +76,7 @@ void homing_projectile_update_l16_pal(Moby *object)
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;
                     impact[3]=HIT_PUSH_MARK;
-                    make_hit_descriptor((char *)&blast,(int)object,0x10001,state->speed,(Quad16 *)impact);
+                    make_hit_descriptor((char *)&blast,object,0x10001,state->speed,(Quad16 *)impact);
                     blast.strength=1;
                     blast.source_class=(u16)object->oclass;
                     blast.kind=0;
@@ -89,7 +89,7 @@ void homing_projectile_update_l16_pal(Moby *object)
                 FastVecScale(impact,impact,3.0f);
                 impact[2]=1.0f;
                 impact[3]=HIT_PUSH_MARK;
-                make_hit_descriptor((char *)&blast,(int)object,0x10001,state->speed,(Quad16 *)impact);
+                make_hit_descriptor((char *)&blast,object,0x10001,state->speed,(Quad16 *)impact);
                 blast.strength=1;
                 blast.source_class=(u16)object->oclass;
                 blast.kind=0;

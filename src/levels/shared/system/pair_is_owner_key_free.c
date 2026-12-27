@@ -16,7 +16,7 @@ extern u8 g_owner_key_table[];
 
 /* shared native body of family 954231c412 */
 /* Returns 1 when no slot in the key table already holds this key and owner pair, otherwise 0. */
-int pair_is_owner_key_free(int key, int owner)
+int pair_is_owner_key_free(struct Moby *key, void *owner)
 {
     int i;
     int isFree = 1;
@@ -30,7 +30,7 @@ int pair_is_owner_key_free(int key, int owner)
 }
 
 /* searches 32 sixteen-byte records for matching key and owner words and returns the value word or minus one */
-s32 pair_find_owner_key_value(u32 key,u32 owner) {
+s32 pair_find_owner_key_value(void *key, void *owner) {
     OrbitalPairTableView16 *entry=(OrbitalPairTableView16 *)g_owner_key_table;
     s32 checked=0;
     do {
@@ -65,7 +65,7 @@ char *pair_choose_owner_for_key(char *key, char **candidates, int count, int *ou
 }
 
 /* clears the second word of every sixteen-byte record whose second word equals a0 */
-void pair_clear_owner_key_entries(int key)
+void pair_clear_owner_key_entries(struct Moby *key)
 {
     OrbitalPairTableView16 *entry = (OrbitalPairTableView16 *)g_owner_key_table;
     u32 *field = &entry->field04;

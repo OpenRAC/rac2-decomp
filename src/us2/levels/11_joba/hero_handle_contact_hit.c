@@ -84,13 +84,13 @@ int hero_handle_contact_hit_us2(long apply)
         else hero_set_move_state_l11_us2(HERO_STATE_HURT, 1);
         if (g_hero.state.current == HERO_STATE_SURFACE_HURT) qzero(&direction);
         else {
-            hero_flatten_push_vector((int)&direction, special, g_hero.on_magnet_ground ? 0.0f : PER_SEC(3.3f), 0.028333336f);
+            hero_flatten_push_vector(&direction, special, g_hero.on_magnet_ground ? 0.0f : PER_SEC(3.3f), 0.028333336f);
             if (special && entry->kind == 4) cam_scale_view_space_height((char *)&direction, &direction, 2.0f);
         }
         break;
     case HERO_AS_CLANK:
         hero_set_move_state_l11_us2(HERO_STATE_CLANK_HURT, 1);
-        hero_flatten_push_vector((int)&direction, special, PER_SEC(5), PER_SEC(3));
+        hero_flatten_push_vector(&direction, special, PER_SEC(5), PER_SEC(3));
         break;
     }
     FastVecAdd(g_hero.motion.velocity, g_hero.motion.velocity, &direction);

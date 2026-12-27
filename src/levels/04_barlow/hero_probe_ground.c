@@ -73,7 +73,7 @@ void Hero_ProbeGround(void)
         distance = 0;
     }
     BuildOffsetVectorPair(start, end, 1, distance, -48.0f);
-    if (!CollLine(start, end, 2, (int)g_hero.moby, 0)) {
+    if (!CollLine(start, end, 2, g_hero.moby, 0)) {
         goto tail;
     }
     g_hero.ground_sound_class = get_coll_hit_surface_kind();
@@ -89,7 +89,7 @@ void Hero_ProbeGround(void)
         if (g_hero.motion.pos[2] < g_hero.water_surface_z && g_hero.in_water_frames <= 0) {
             g_hero.in_water_frames = 1;
         }
-        if (!CollLine(start, end, 0x24, (int)g_hero.moby, 0)) {
+        if (!CollLine(start, end, 0x24, g_hero.moby, 0)) {
             goto tail;
         }
         g_hero.ground_sound_class = get_coll_hit_surface_kind();
@@ -97,7 +97,7 @@ void Hero_ProbeGround(void)
     if (g_hero.ground_type == GROUND_ICE_WATER) {
         g_hero.water_surface_z = hit->point[2];
         start[2] = hit->point[2] - 0.01f;
-        if (!CollLine(start, end, 4, (int)g_hero.moby, 0)) {
+        if (!CollLine(start, end, 4, g_hero.moby, 0)) {
             goto tail;
         }
     }
@@ -202,7 +202,7 @@ tail:
         }
         hero_build_relative_offset(probe1, 0.2f, angle, 0.45f, 1);
         hero_build_relative_offset(probe2, 0.2f, angle, -0.45f, 1);
-        if (CollLine(probe1, probe2, 0x22, (int)g_hero.moby, 0)) {
+        if (CollLine(probe1, probe2, 0x22, g_hero.moby, 0)) {
             if (g_hero_l04_lock_flag_a_gp) {
                 g_hero.foot_height[i] = gravity_get_center_distance(hit->point) - gravity_get_center_distance(g_hero.ground_point);
             } else {

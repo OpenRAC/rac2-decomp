@@ -15,7 +15,7 @@ extern float coll_probe_ground_height_below(void *, int, float);
 extern float coll_get_ground_height_under_object(void *);
 extern float MobySpringTurn(void *, void *, float, float, float, float);
 extern int coll_process_hit(float, void *, int, void *, void *);
-extern void moby_queue_hit(void *, float, int, int, void *, void *);
+extern void moby_queue_hit(void *, float, Moby *, int, void *, void *);
 extern int CollLine(void *, void *, int, void *, int);
 extern int coll_test_point(void *, float, int, void *);
 extern int *g_nearby_mobys_l06[];
@@ -157,7 +157,7 @@ int mine_fall_pal(Moby *moby, char *fall) {
         int k = hit_count;
         do {
             if (moby_is_in_special_class_range(*pp) != 0) {
-                moby_queue_hit((char *)*pp, 1.0f, (int)moby, 0x10000, ((moby->position)), fall);
+                moby_queue_hit((char *)*pp, 1.0f, moby, 0x10000, ((moby->position)), fall);
             }
             pp++;
         } while (--k != 0);

@@ -1217,7 +1217,7 @@
 #define g_ambient_color                               D_001A9190
 #define g_heightmap_cache_key                         D_001A91C0
 #define g_gs_register_packet_data                     D_001A91D0
-#define g_tex_block_reloc_state                       D_001A91E0
+#define g_class_reloc_texture_map                     D_001A91E0
 #define g_str_hud_alloc_file                          D_001A91F0
 #define g_str_hud_bank_a                              D_001A9200
 #define g_str_hud_bank_b                              D_001A9210
@@ -2812,7 +2812,7 @@
 #define g_env_map_points                              D_00214A30
 #define g_env_map_uvs                                 D_00214CE0
 #define g_env_map_uvs_backup                          D_00214E38
-#define g_level_challenge_state                       D_00214F90
+#define g_space_mission_state                         D_00214F90
 #define g_scene_state_word                            D_00214FCC
 #define g_gfx_buffer_slot_table                       D_00215050
 #define g_gfx_register_block_b                        D_00215E80
@@ -3762,7 +3762,7 @@
 #define stub_empty_30                                 func_0026F800
 #define stub_empty_31                                 func_0026F808
 #define tex_load_pif_from_disc_table                  func_0026FE48
-#define cam_set_value_target                          func_0026FF08
+#define cam_set_fov                                   func_0026FF08
 #define cam_update_fov_transition                     func_00270018
 #define cam_copy_working_data                         func_002701B0
 #define script_run_delayed_call_list                  func_00270210
@@ -4126,7 +4126,7 @@
 #define gfx_add_point_light                           func_00291308
 #define gfx_free_point_light                          func_00291450
 #define UpdateLightingEnvironment                     func_002914B8
-#define CreatePointLight                              func_00291640
+#define light_list_parts                              func_00291640
 #define gfx_refresh_light_parts                       func_00291758
 #define gfx_flush_light_part_indices                  func_00291788
 #define tex_rebase_pack_fill_ranges                   func_00291CA8
@@ -4145,8 +4145,8 @@
 #define tex_draw_batches                              func_002932B8
 #define tex_relocate_render_groups                    func_002933D0
 #define load_copy_header_relocate_pointers            func_002934B8
-#define tex_relocate_block                            func_002934F8
-#define load_register_class_cache_object              func_00293890
+#define moby_class_relocate                           func_002934F8
+#define register_moby_class                           func_00293890
 #define load_chunk_part_from_disc                     func_00293CA8
 #define load_relocate_world_object_parts              func_00293D30
 #define load_parts_set_from_disc                      func_00293F98
@@ -6013,10 +6013,10 @@
 #define g_weapon_wheel_min_frames                     ref_00286738_00
 #define g_subtitle_find_header                        ref_00288F48_00
 #define g_subtitle_find_entries                       ref_00288F48_01
-#define g_str_tex_block_compact                       ref_002934F8_00
-#define g_tex_block_slot_lookup                       ref_002934F8_01
-#define g_tex_block_slot_sizes                        ref_002934F8_02
-#define g_tex_block_saved_maps                        ref_002934F8_03
+#define g_str_class_compact                           ref_002934F8_00
+#define g_class_reloc_slots                           ref_002934F8_01
+#define g_class_reloc_sizes                           ref_002934F8_02
+#define g_class_saved_maps                            ref_002934F8_03
 #define g_scene_playback_part_table                   ref_00294070_00
 #define g_moby_spawn_pool_end                         ref_0029EFD0_00
 #define g_moby_spawn_pool_start                       ref_0029EFD0_01

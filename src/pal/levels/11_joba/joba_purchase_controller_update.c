@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "structs/pad.h"
 #include "structs/moby.h"
@@ -22,7 +23,7 @@ extern u8 g_inventory_have_flags, g_cheats;
 extern u32 g_object_state_flags_d NOT_SDA;
 extern int g_player_bolts MACRO_ADDR;
 extern RequestQueue g_request_queue_l11;
-extern ArenaCameraEntry *g_cuboids_l11[] MACRO_ADDR;
+extern Cuboid *g_cuboids_l11[] MACRO_ADDR;
 extern WeaponRow g_weapon_table_l11[];
 extern int g_level_state_flags[] __attribute__((sda));
 extern int g_current_game_mode_l11[] MACRO_ADDR;
@@ -49,7 +50,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         break;
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 0x120)) && req_push_queue(&g_request_queue_l11, 0x6B)) {
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key(moby);
             req_launch_queued((BarlowUtilityQueueView *)&g_request_queue_l11);
             moby_set_state(moby, 2, -1);
         }
@@ -61,9 +62,9 @@ void joba_purchase_controller_update_pal(Moby *moby) {
             moby->flags |= 1;
         }
         if (!game_is_either_mode_two()) {
-            ArenaCameraEntry *record;
+            Cuboid *record;
             g_level_state_flags[2] = 0;
-            record = (ArenaCameraEntry *)((u32)g_cuboids_l11[0] + *(int *)(vars + 0x120) * sizeof(ArenaCameraEntry));
+            record = (Cuboid *)((u32)g_cuboids_l11[0] + *(int *)(vars + 0x120) * sizeof(Cuboid));
             hero_reset_position_and_direction_pal(record->position, record->rotation, 0, 1);
             moby->in_view = 1;
             *(u16 *)((char *)moby + 0x34) &= 0xFFFE;
@@ -77,7 +78,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(150);
             text_print_localized_formatted(0x130E, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key(moby);
         }
         break;
     case 4:
@@ -87,7 +88,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         } else if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             module_call_table_handler(150);
             text_print_localized_formatted(0x130D, (&g_weapon_table_l11[g_item_slot_to_record[ITEM_LEVITATOR]])->price, -1);
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key(moby);
             if ((g_pad_state.pressed & PAD_TRIANGLE) && req_push_queue(&g_request_queue_l11, 0x6C)) {
                 req_launch_queued((BarlowUtilityQueueView *)&g_request_queue_l11);
                 moby_set_state(moby, 5, -1);
@@ -112,7 +113,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
             }
             record_index = *(int *)(vars + 0x124);
             if (record_index != -1) {
-                ArenaCameraEntry *record = (ArenaCameraEntry *)((u32)g_cuboids_l11[0] + record_index * sizeof(ArenaCameraEntry));
+                Cuboid *record = (Cuboid *)((u32)g_cuboids_l11[0] + record_index * sizeof(Cuboid));
                 hero_reset_position_and_direction_pal(record->position, record->rotation, 0, 1);
             }
             value_set_entry_by_index_pal(0x1230, -1);

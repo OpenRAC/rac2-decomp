@@ -155,7 +155,7 @@ void ranged_enemy_update_l15_us2(Moby *moby) {
     case 9:
         if (flag_set_first_pending(moby) && moby->next_seq != 5) anim_start_blended(moby, 5, 0, 10);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
-        moby_start_effect_from_entry((int)moby, angle); turret_aim_at_hero_l02(moby);
+        moby_start_effect_from_entry(moby, angle); turret_aim_at_hero_l02(moby);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
         if (FastDiffRots(moby->rot[2], angle) < DEG(5)) {
             switch (moby->behavior) {
@@ -169,7 +169,7 @@ void ranged_enemy_update_l15_us2(Moby *moby) {
     case 8:
         if (flag_set_first_pending(moby) && moby->next_seq != 2) anim_start_blended(moby, 2, 0, 10);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
-        moby_start_effect_from_entry((int)moby, angle); turret_aim_at_hero_l02(moby); if (moby->anim_flags & 2) { moby_set_state(moby, 10, -1); break; }
+        moby_start_effect_from_entry(moby, angle); turret_aim_at_hero_l02(moby); if (moby->anim_flags & 2) { moby_set_state(moby, 10, -1); break; }
         break;
     case 10:
         if (flag_set_first_pending(moby) && moby->next_seq != 9) anim_start_blended(moby, 9, 0, 20);
@@ -232,7 +232,7 @@ void ranged_enemy_update_l15_us2(Moby *moby) {
     case 14:
         if (flag_set_first_pending(moby) && moby->next_seq != 13) anim_start_blended(moby, 13, 0, 10);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - moby->position[0], ((RangedEnemyVars *)state)->aim.position[1] - moby->position[1]);
-        moby_start_effect_from_entry((int)moby, angle); time = moby_get_anim_value(moby);
+        moby_start_effect_from_entry(moby, angle); time = moby_get_anim_value(moby);
         if (time >= 11 && time < 12.5f) coll_test_hit_at_bone(0.6f, (float)(u8)*(char *)&((RangedEnemyVars *)state)->info.attack_damage[0], 3.0f, moby, 3, 1, 0, 1, 0);
         if (moby->anim_flags & 2) { moby_set_state(moby, 15, -1); break; }
         break;

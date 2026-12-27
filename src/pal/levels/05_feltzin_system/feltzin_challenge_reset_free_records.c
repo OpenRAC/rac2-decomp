@@ -5,10 +5,10 @@
 #include "game/camera.h"
 #include "game/text.h"
 #include "game/moby.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 #include "structs/moby.h"
 
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern SpaceMissionState g_space_mission_state_l05;
 extern unsigned char g_fog_color_red_l05;
 extern unsigned char g_fog_color_green_l05;
 extern unsigned char g_fog_color_blue_l05;
@@ -39,26 +39,26 @@ extern ShipItem g_ship_items_l05[];
 /* Same reset, plus the shutdown of the two cached records. */
 void feltzin_challenge_reset_free_records_pal(void)
 {
-    FeltzinChallengeState *p;
+    SpaceMissionState *p;
 
-    entry_init_all_registered();
-    hero_set_state_value_a(1);
-    p = &g_level_challenge_state_l05;
+    space_reset_enemy_kinds();
+    space_set_no_enemies(1);
+    p = &g_space_mission_state_l05;
     p->health = 100;
-    p->radius = 8.0f;
-    p->objectives = 0;
+    p->ship_speed = 8.0f;
+    p->enemies = 0;
     *(int *)((u8 *)p + 0xC) = 0;
     g_feltzin_challenge_active = 0;
     p->wave = 0;
-    p->pending = 1;
+    p->cease_fire = 1;
     g_feltzin_menu_started = 0;
-    hero_set_state_value_b(0);
-    if (cam_is_mode_active() != 0) {
-        p->pending = 0;
+    space_set_is_race(0);
+    if (ship_is_after_scene() != 0) {
+        p->cease_fire = 0;
         ((Moby *)g_feltzin_controller_moby)->state = 1;
     }
     table_reset_working_values_pal();
-    level_clear_object_records();
+    space_clear_enemy_shots();
     ship_save_transform_state_pal();
     if (g_feltzin_record_a != 0) {
         DeleteMoby(g_feltzin_record_a);
@@ -81,32 +81,32 @@ void feltzin_challenge_reset_free_records_pal(void)
 /* feltzin_challenge_shutdown_pal, the PAL copy of feltzin_challenge_shutdown, with the shutdown test of feltzin_challenge_reset_free_records_pal. */
 void feltzin_challenge_shutdown_pal(void)
 {
-    FeltzinChallengeState *p;
+    SpaceMissionState *p;
     int i;
     int one = 1;
 
-    entry_init_all_registered();
-    hero_set_state_value_a(1);
-    p = &g_level_challenge_state_l05;
+    space_reset_enemy_kinds();
+    space_set_no_enemies(1);
+    p = &g_space_mission_state_l05;
     g_feltzin_menu_mode = -2;
-    p->objectives = 0;
+    p->enemies = 0;
     *(int *)((u8 *)p + 0xC) = 0;
     g_feltzin_needs_reset = 1;
-    p->pending = 1;
+    p->cease_fire = 1;
     p->health = 100;
     g_feltzin_challenge_active = 0;
     p->wave = 0;
-    p->pending = one;
+    p->cease_fire = one;
     i = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
     g_feltzin_menu_started = 0;
     g_ship_items_l05[i].ammo = g_ship_items_l05[i].max_ammo;
     table_reset_working_values_pal();
-    level_clear_object_records();
+    space_clear_enemy_shots();
     ship_save_transform_state_pal();
-    p->radius = 8.0f;
-    hero_set_state_value_b(0);
-    if (cam_is_mode_active() != 0) {
-        p->pending = 0;
+    p->ship_speed = 8.0f;
+    space_set_is_race(0);
+    if (ship_is_after_scene() != 0) {
+        p->cease_fire = 0;
         *(unsigned char *)(g_feltzin_controller_moby + 0x20) = one;
     }
     if (g_feltzin_record_a != 0) {

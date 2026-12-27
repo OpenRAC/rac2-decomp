@@ -84,13 +84,13 @@ void cam_follow_update_collision(Camera *camera)
     /* Probe 20 units up, then 20 units down, for the ceiling and floor. */
     FastVecScale(ray_end, view->up, 20.0f);
     FastVecAdd(ray_end, ray_start, ray_end);
-    if (CollLine(ray_start, ray_end, g_cam_collision_mask_l00, (s32)g_hero.moby, 0))
+    if (CollLine(ray_start, ray_end, g_cam_collision_mask_l00, g_hero.moby, 0))
         qcopy(ceiling_point, g_collision_hit_l00.point.i);
     else
         qcopy(ceiling_point, ray_end);
     FastVecScale(ray_end, view->up, 20.0f);
     FastVecSub(ray_end, ray_start, ray_end);
-    if (CollLine(ray_start, ray_end, g_cam_collision_mask_l00, (s32)g_hero.moby, 0))
+    if (CollLine(ray_start, ray_end, g_cam_collision_mask_l00, g_hero.moby, 0))
         qcopy(ray_end, g_collision_hit_l00.point.i);
         FastVecSub(difference, ray_end, ceiling_point);
     if (FastVecLength(difference) < 2.0f * clearance) {

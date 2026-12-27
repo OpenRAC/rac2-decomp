@@ -60,7 +60,7 @@ void banner_update(Moby *obj) {
         rise = rise * rise;
         state->rise = rise;
         obj->glow_color = math_lerp_int_fraction(b, a, rise);
-        banner_pick_table_vectors(obj);
+        banner_move_ribbon_ends(obj);
         gfx_add_draw_callback_first(ribbon_draw_with_bursts, obj);
         gfx_add_draw_callback_first(probe_place_at_height, obj);
         gfx_add_draw_callback_first(part_emit_fade_burst, obj);

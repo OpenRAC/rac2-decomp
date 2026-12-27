@@ -57,7 +57,7 @@ s32 mpeg_read_headers_until_picture(MpegDecoder *decoder_ptr) {
             event.a = 5;
             event.b = -1;
             event.c = -1;
-            mpeg_dispatch_callback((s32)decoder_ptr->mpeg, &event);
+            mpeg_dispatch_callback(decoder_ptr->mpeg, &event);
             decoder_ptr->dts = event.c;
             decoder_ptr->pts = event.b;
             return decoder_ptr->picture_coding_type;

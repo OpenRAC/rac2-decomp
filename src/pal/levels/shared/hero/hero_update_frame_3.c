@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "pal_frames.h"
 #include "enums/level.h"
 #include "structs/hero.h"
@@ -14,7 +15,7 @@
    counter is scaled to 50 Hz at each use, every read of it goes through $gp, and the 0xB5
    threshold becomes 0x97. */
 
-extern char g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern unsigned char g_hero_frame_flag __attribute__((nosda));
 extern int g_current_map_index;
 extern int g_target_lock_disabled_l18;
@@ -80,8 +81,8 @@ void hero_update_frame_l18_pal(void)
     coll_clear_map_bits_around_pos(&g_hero.motion);
     if (g_hero.vehicle_mode == HERO_AS_RECEIVER_BOT && D_L18_001AFBB0_sda == 0 && g_hero.move_lock_timer == 0 &&
         g_hero.state.current != HERO_STATE_STAND_STILL) {
-        receiver_bot_start_sequence((int)g_hero.moby);
+        receiver_bot_start_sequence(g_hero.moby);
     }
     UpdateHeroMobyProbedHeightBounds();
-    light_moby_from_zones((int)g_hero.moby);
+    light_moby_from_zones(g_hero.moby);
 }

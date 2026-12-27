@@ -7,7 +7,7 @@ extern int g_bolt_counter_step;
 extern int g_bolt_counter_last;
 extern int g_bolt_counter_timer;
 extern int g_bolt_counter_state[];
-extern void ui_set_bolt_counter(int value);
+extern void ui_set_bolt_counter(void *value);
 
 /* Initialize the pair of handles, then clear both sixteen-byte entries. */
 /* Resets the bolt counter display to the player's bolt count and clears its two pop-up rows. */
@@ -16,7 +16,7 @@ void hud_reset_bolt_counter_display(void) {
     g_bolt_counter_display = boltCount;
     g_bolt_counter_target = boltCount;
     g_bolt_counter_step = 0;
-    ui_set_bolt_counter((int)&g_bolt_counter_display);
+    ui_set_bolt_counter(&g_bolt_counter_display);
     g_bolt_counter_timer = 0;
     g_bolt_counter_last = -1;
     {

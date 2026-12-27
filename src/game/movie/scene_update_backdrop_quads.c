@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/camera.h"
 #include "vector_math.h"
 #include "globals/scene_playback_state.h"
@@ -33,9 +34,9 @@ void scene_update_backdrop_quads(void)
     g_scene_playback_state.capture = g_backdrop_quad_data;
     record = 0;
     for (i = 0; i < g_scene_playback_state.count; i++) {
-        char *entry = g_scene_playback_state.objects[i];
+        Moby *entry = g_scene_playback_state.objects[i];
 
-        if (*(short *)(entry + 0xAA) == 0xD54 /* moby class 3412 */) {
+        if (entry->oclass == 0xD54 /* moby class 3412 */) {
             record = entry;
             break;
         }

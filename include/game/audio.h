@@ -10,8 +10,7 @@ struct UiSoundScreen;
 struct VoiceDefinition;
 struct SoundVoice;
 
-extern int AllocateSoundVoice(struct VoiceDefinition *definition, int flags, struct Moby *moby, int position,
-    int volume);
+extern int AllocateSoundVoice(struct VoiceDefinition *definition, int flags, struct Moby *moby, void *position, int volume);
 extern int PlayMobySound(int index, int flags, struct Moby *moby);
 extern int UpdateSoundVoices(void);
 extern void music_Pause(int);
@@ -45,11 +44,11 @@ extern void snd_set_reverb_ex(int core, int type, int depth, int delay, int feed
 extern int snd_set_slot_field(int index, int value);
 extern int snd_set_voice_pitch_bend(int index, int pitch_bend);
 extern int snd_start_from_table_entry(int, int, void *, int);
-extern int snd_start_in_slot(int index, int flags, int moby);
+extern int snd_start_in_slot(int index, int flags, void *moby);
 extern void snd_start_mode_sound(int);
 extern void snd_start_music_stream_no_loop(int index, int mode, int volume);
 extern void snd_stop_voice(int voice_index);
-extern void snd_update_slot_object(int index, int wanted, int handle);
+extern void snd_update_slot_object(int index, struct Moby *wanted, int handle);
 extern void snd_wait_for_music_idle(void);
 extern int sound_screen_update(struct UiSoundScreen *object, int flags);
 extern void ResetSoundState(void);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -21,7 +22,7 @@ void part_spawn_sparks_between_mobys_pal(char *from, char *to)
  int i, life;
  unsigned char color;
  float distance;
- if(!to || *(short *)(to+0xAA)!=*(short *)(from+0xAA)) return;
+ if(!to || ((Moby *)to)->oclass!=((Moby *)from)->oclass) return;
  if((unsigned char)to[0x20]!=0xFE) { if((unsigned char)to[0x20]!=0xFD) {
  for(i=0;i<g_moby_link_spark_count;) {
    if(rand()&1)

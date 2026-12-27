@@ -30,7 +30,7 @@
 #define PIECE_OF_TIP(tip) ((LightningBolt *)((s8 *)(tip) - 0x30))
 
 /* Draws the lightning bolts of an owner. One whose tip has arrived gets three flickering glows there. */
-void part_draw_lightning_bolts(s32 owner) {
+void part_draw_lightning_bolts(struct Moby *owner) {
     s32 i;
     s32 piece_address;
     f32 *tip;

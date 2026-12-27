@@ -129,7 +129,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             (!other || (u8)(char)other->state == MOBY_FREE || (u8)(char)other->state == MOBY_DELETED)) {
             g_level_event_flag = 1;
             moby->anim_speed = 1.0f;
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key(moby);
             req_push_queue(&g_request_queue_l04,59);
             req_launch_queued(&g_request_queue_l04);
             moby_set_state(moby,2,-1);
@@ -162,7 +162,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
         else if (hero_is_reachable_for_count(moby,10,2.5f)) {
             module_call_table_handler(150);
             text_print_localized_formatted(0x12F2,(&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key(moby);
         }
         break;
     case 4:
@@ -172,7 +172,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
         } else if (hero_is_reachable_for_count(moby,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             module_call_table_handler(150);
             text_print_localized_formatted(0x12F1,(&g_weapon_table_l04[g_item_slot_to_record[ITEM_THERMANATOR]])->price,-1);
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key(moby);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l04,60);
                 req_launch_queued(&g_request_queue_l04);

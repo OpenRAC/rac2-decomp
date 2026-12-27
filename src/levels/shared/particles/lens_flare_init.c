@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/lens_flare.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "globals/lens_flare2.h"
@@ -6,7 +7,7 @@
 #define FLARE_COUNT 12
 #define FLARE_BASE_COLOR 0x706080
 
-extern LensFlare2 g_lens_flare_state_l08;
+extern LensFlare g_lens_flare_state_l08;
 
 /* Sets up the lens flare of an owner, once only: a large grey glow at the light and eleven others with random colours,
    places and sizes. */
@@ -20,7 +21,7 @@ void lens_flare_init(void *owner)
     if (g_lens_flare_state_l08.state == 1) {
         return;
     }
-    g_lens_flare_state_l08.moby = owner;
+    g_lens_flare_state_l08.object = owner;
     g_lens_flare_state_l08.state = 1;
     i = 1;
     base_color = FLARE_BASE_COLOR;

@@ -6,7 +6,7 @@
 #include "game/hero.h"
 #include "game/moby.h"
 #include "game/text.h"
-#include "globals/mission_state.h"
+#include "structs/space_mission.h"
 
 extern s32 g_boss_flag_a __attribute__((sda));
 extern s32 g_boss_flag_b __attribute__((sda));
@@ -102,7 +102,7 @@ void hrugis_release_group_effects(Moby *group) {
 extern s32 g_selected_mission_kind __attribute__((sda));  /* the selected kind, -2 for none */
 extern s32 g_mission_initialized __attribute__((sda));
 extern s32 g_feltzin_needs_reset_l10 __attribute__((sda));  /* set while a kind is being chosen */
-extern MissionState g_level_challenge_state_l10;
+extern SpaceMissionState g_space_mission_state_l10;
 extern ShipItem g_ship_items_l10[];
 
 /* Resets the mission state and refills the reward slot of kind 6. */
@@ -111,16 +111,16 @@ void hrugis_reset_mission_state(void *object) {
 
     g_selected_mission_kind = -2;
     g_feltzin_needs_reset_l10 = 1;
-    g_level_challenge_state_l10.waiting = 1;
-    g_level_challenge_state_l10.health = 100;
+    g_space_mission_state_l10.cease_fire = 1;
+    g_space_mission_state_l10.health = 100;
     g_mission_initialized = 0;
-    g_level_challenge_state_l10.rounds = 0;
+    g_space_mission_state_l10.wave = 0;
     slot = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
     g_ship_items_l10[slot].ammo = g_ship_items_l10[slot].max_ammo;
-    entry_init_all_registered();
-    g_level_challenge_state_l10.unk_030 = 8.0f;
-    g_level_challenge_state_l10.unk_010 = 0;
-    hero_set_state_value_b(0);
+    space_reset_enemy_kinds();
+    g_space_mission_state_l10.ship_speed = 8.0f;
+    g_space_mission_state_l10.enemies = 0;
+    space_set_is_race(0);
     table_reset_working_values();
-    level_clear_object_records();
+    space_clear_enemy_shots();
 }

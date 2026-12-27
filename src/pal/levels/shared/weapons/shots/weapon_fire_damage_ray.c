@@ -23,7 +23,7 @@ int weapon_fire_damage_ray_pal(char *source, char *origin, char *target, HitInfo
     FastVecSub(result, target, origin);
     vec_scale_to_length(result, result, 1.5f);
     result->push.f[3] = 5627.925f;
-    if (CollLine(origin, target, 0x10, (int)g_hero.moby, 0) != 0) {
+    if (CollLine(origin, target, 0x10, g_hero.moby, 0) != 0) {
         FastVecSub(offset, target, origin);
         vec_scale_to_length(offset, offset, 1.0f);
         FastVecSub(offset, g_collision_hit_l00.point.f, origin);

@@ -118,7 +118,7 @@ void hero_refresh_linked_object(char *camera)
     TranslateObjectAndView(self, (float *)movement);
     cam_follow_update(self);
     cam_follow_update_collision(self);
-    cam_follow_run_frame((int)self);
+    cam_follow_run_frame(self);
     weapon_reset_view_state(self);
 }
 

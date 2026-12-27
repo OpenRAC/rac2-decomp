@@ -457,7 +457,7 @@ u64 D_001A91D0 DATA_SECTION(D_001A91D0) = {
 #include "data_inc/D_001A91D0.inc"
 };
 
-s32 g_tex_block_reloc_state DATA_SECTION(D_001A91E0) = 0;
+s32 D_001A91E0 DATA_SECTION(D_001A91E0) = 0;
 
 char g_str_hud_alloc_file[16] DATA_SECTION(D_001A91F0) = {
 #include "data_inc/D_001A91F0.inc"

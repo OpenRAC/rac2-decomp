@@ -11,6 +11,17 @@ typedef struct {
 } TextureEntry;
 
 
+/* A picture that goes to video memory before the frame is drawn. */
+typedef struct TextureUpload {
+    /* 0x0 */ char *palette_data;
+    /* 0x4 */ short kind;
+    /* 0x6 */ short palette;
+    /* 0x8 */ char *pixels;
+    /* 0xC */ unsigned char width_shift;
+    /* 0xD */ unsigned char height_shift;
+    /* 0xE */ short texture;
+} TextureUpload;
+
 extern int g_vram_cursor;
 extern int g_vram_display_address;
 extern int g_vram_zbuffer_address;
@@ -24,7 +35,7 @@ extern char g_gfx_clear_packet_d[];
 extern TextureEntry g_effect_texture_entries[];
 extern int g_effect_texture_upload_count;
 extern char *g_effect_texture_data_base;
-extern char g_effect_texture_upload_queue[];
+extern TextureUpload g_effect_texture_upload_queue[];
 
 /* Incremental descriptor construction follows RAC1 draw.c (GPL-3.0).
  * Resolve a cached texture descriptor, allocating VRAM and queuing its upload
@@ -139,14 +150,14 @@ TextureBits GetEffectTextureDescriptor(int id)
             g_vram_cursor = base + (1 << width);
             entry->bits = bits;
             if (count < 64) {
-                char *upload = g_effect_texture_upload_queue + (count << 4);
-                *(unsigned int *)upload = (unsigned int)(g_effect_texture_data_base + (entry->second_offset << 4));
-                *(short *)(upload + 6) = palette;
-                *(short *)(upload + 4) = 0;
-                *(unsigned int *)(g_effect_texture_upload_queue + (count << 4) + 8) = (unsigned int)(g_effect_texture_data_base + (entry->first_offset << 4));
-                *(unsigned char *)(upload + 0xC) = entry->width_shift;
-                *(unsigned char *)(upload + 0xD) = entry->height_shift;
-                *(short *)(upload + 0xE) = texture;
+                TextureUpload *upload = &g_effect_texture_upload_queue[count];
+                upload->palette_data = g_effect_texture_data_base + (entry->second_offset << 4);
+                upload->palette = palette;
+                upload->kind = 0;
+                g_effect_texture_upload_queue[count].pixels = g_effect_texture_data_base + (entry->first_offset << 4);
+                upload->width_shift = entry->width_shift;
+                upload->height_shift = entry->height_shift;
+                upload->texture = texture;
                 g_effect_texture_upload_count = count + 1;
             }
         }

@@ -18,27 +18,6 @@
 extern void path_sample_position(void *path, int loop, void *out, void *angles, int flags, float t);
 
 struct RumbleWave;
-typedef struct {
-    float f0;
-    float f4;
-    float f8;
-    float f12;
-    float f16;
-    float f20;
-    unsigned char f24;
-    unsigned char f25;
-    short f26;
-    unsigned char f28;
-    unsigned char f29;
-    unsigned char f30;
-    unsigned char f31;
-    unsigned char pad32[16];
-    short f48;
-    short f50;
-    int f52;
-    int f56;
-    int f60;
-} PoolRecord64;
 extern unsigned char g_moby_group_flags[];
 extern int g_current_map_index MACRO_ADDR;
 extern LevelPath *g_paths_l01[];
@@ -64,6 +43,7 @@ void path_ferry_update(Moby *object)
     LevelPath *outbound = g_paths_l01[context->outbound_path];
     LevelPath *inbound = g_paths_l01[context->inbound_path];
     char *child;
+    CamOverride *cam;
     Moby *other;
     Impact *hit;
     float surface;
@@ -82,7 +62,7 @@ void path_ferry_update(Moby *object)
             qcopy(object->position, outbound->points);
             object->rot[2] = fast_arc_tan(outbound->points[1].x - object->position[0], outbound->points[1].y - object->position[1]);
             context->water_z = object->position[2];
-            context->child = 0;
+            context->camera = 0;
             animation = object->next_seq;
             if (animation != (rand() & 1)) {
                 index = rand() & 1;
@@ -226,7 +206,7 @@ void path_ferry_update(Moby *object)
         }
         if ((context->next_path == -1 && target.f[3] != 12345.0f) ||
             g_hero.ground_moby != object || !g_hero.grounded_frames) {
-            if (context->child) { cam_end_override(context->child); context->child = 0; }
+            if (context->camera) { cam_end_override(context->camera); context->camera = 0; }
             break;
         }
         index = context->next_path;
@@ -238,14 +218,14 @@ void path_ferry_update(Moby *object)
             }
         }
         if (target.f[3] == 12345.0f) {
-            if (!context->child) {
-                context->child = (char *)cam_alloc_override_slot(5);
-                if (!context->child) break;
+            if (!context->camera) {
+                context->camera = cam_alloc_override_slot(5);
+                if (!context->camera) break;
             }
-            child = context->child;
-            FastVecSub(child+0x20, &target, g_hero.motion.pos);
-            ((PoolRecord64 *)child)->f31 = 1;
-            ((PoolRecord64 *)child)->f52 = 3;
+            cam = context->camera;
+            FastVecSub(&cam->dir, &target, g_hero.motion.pos);
+            cam->look_dir_release = 1;
+            cam->turn_speed = 3;
         }
         break;
     }
@@ -293,7 +273,7 @@ void path_ferry_update(Moby *object)
             child = part_spawn_ripple(&target, rate, 13000.0f, g_water_height_l01, ((u32)(i+20)<<24)|0x5060);
             if (child) child[9] = FloatToInt(16.0f)+32;
         }
-        if (context->child) { cam_end_override(context->child); context->child = 0; }
+        if (context->camera) { cam_end_override(context->camera); context->camera = 0; }
         break;
     }
     case 6: {

@@ -47,7 +47,7 @@ void secret_door_update(Moby *self)
             FastVecScale(vec, vec, vars->open_amount);
             FastVecAdd(self->position, vars->closed_position, vec);
             if (vars->frames % 120 == 0)
-                PlayMobySound(0, 0, (s32)self);
+                PlayMobySound(0, 0, self);
             vars->frames++;
         } else {
             vars->frames = 0;

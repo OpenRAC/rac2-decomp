@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "pal_frames.h"
 #include "enums/level.h"
 #include "structs/hero.h"
@@ -21,7 +22,7 @@ extern float g_hero_float_param __attribute__((sda));
 extern s32 g_current_map_index;
 extern u8 g_hero_frame_flag __attribute__((nosda));
 
-extern char g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern float g_hero_frame_time __attribute__((nosda));
 
 extern void AdvanceHeroAnimation_pal(void);
@@ -110,8 +111,8 @@ void hero_update_frame_l20_pal(void)
         g = pos - 0x80;
         if (g->vehicle_mode == 4 && g_target_lock_disabled_l20 == 0 && g->move_lock_timer == 0 &&
             g->state.current != HERO_STATE_STAND_STILL)
-            receiver_bot_start_sequence(((int)g->moby));
+            receiver_bot_start_sequence(g->moby);
     }
     UpdateHeroMobyProbedHeightBounds();
-    light_moby_from_zones((int)g_hero.moby);
+    light_moby_from_zones(g_hero.moby);
 }

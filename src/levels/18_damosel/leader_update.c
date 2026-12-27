@@ -15,7 +15,7 @@
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern Moby *g_moby_pool_start_l18;
 extern void extermibot_destroy_piece_and_parts(u8 *);
-extern void extermibot_shrink_piece_and_parts(u8 *, int);
+extern void extermibot_shrink_piece_and_parts(u8 *, Moby *);
 extern void extermibot_advance_piece_to_state(u8 *);
 extern void leader_start_moving(u8 *);
 extern void leader_steer(u8 *, int, int);
@@ -134,7 +134,7 @@ void leader_update(Moby *moby) {
             moby->anim_speed = 1.0f;
             for (i = 0; i < 6; i++) {
                 if (vars->piece_ids[i] != -1)
-                    extermibot_shrink_piece_and_parts(&g_moby_pool_start_l18[vars->piece_ids[i]], (int)moby);
+                    extermibot_shrink_piece_and_parts(&g_moby_pool_start_l18[vars->piece_ids[i]], moby);
             }
         } else if (moby->command == 0) {
             leader_steer(moby, 1, 1);

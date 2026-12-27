@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/menu_item.h"
 /* Initialization-table relative of menu_fill_entries_from_item_list. The measured entry
  * correction leaves the preceding function's tail in assembly. */
@@ -9,7 +10,7 @@ extern char g_menu_item_callback_l01[];
 extern MenuPageItem g_menu_init_entries_l01[];
 /* Reloaded at each search step in retail. */
 extern int * volatile g_map_id_list_l01 __attribute__((sda));
-extern struct { char pad[0x230]; int selected; } g_map_overlay_state_l01;
+extern MapOverlay g_map_overlay_state_l01;
 
 /* Fills a menu list from a table of item ids and marks which entry is currently selected. */
 int menu_build_item_list(char *obj) {
@@ -26,7 +27,7 @@ int menu_build_item_list(char *obj) {
     *(int *)(obj + 0x40) = 0;
     *(unsigned int *)(obj + 0x30) |= 0x8000;
     for (i = 0, entry = list[0]; entry; entry = g_map_id_list_l01[++i]) {
-        if (g_map_overlay_state_l01.selected == entry) {
+        if (g_map_overlay_state_l01.level == entry) {
             *(int *)(obj + 0x40) = i;
             break;
         }

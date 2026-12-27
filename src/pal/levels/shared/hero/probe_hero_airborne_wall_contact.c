@@ -45,7 +45,7 @@ void ProbeHeroAirborneWallContact_pal(void)
     qcopy(&probeEnd, g_hero.motion.displacement);
     steps = (float)ticks;
     cam_set_view_space_height(&probeEnd.q, &probeEnd.q, 0.0f);
-    cam_set_view_space_vector_length((char *)&probeEnd, (int)&probeEnd, steps);
+    cam_set_view_space_vector_length((char *)&probeEnd, &probeEnd, steps);
     FastVecAdd(&predicted, &predicted, &probeEnd);
     distance = cam_get_view_space_height(g_hero.motion.velocity);
     distance = distance * steps - g_hero.jump_gravity * steps * steps * 0.5f;

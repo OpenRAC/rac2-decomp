@@ -28,7 +28,7 @@
 #include "game/audio.h"
 
 extern void moby_get_pos_rel_parent(s8 *, VecQuad *);
-extern void *SpawnBallisticMoby(s8 *, s32, VecQuad *, VecQuad *, f32);
+extern void *SpawnBallisticMoby(s8 *, Moby *, VecQuad *, VecQuad *, f32);
 
 /* Looks up a joint position and direction on the object and passes them, with the target and a power value, to an effect routine. */
 void joint_query_pose_effect(Moby *moby) {
@@ -40,5 +40,5 @@ void joint_query_pose_effect(Moby *moby) {
     PlayMobySound(3, 0, moby);
     moby_transform_joint_to_world(moby, 0, &joint_pos);
     moby_get_pos_rel_parent(moby, &joint_dir);
-    SpawnBallisticMoby(moby, (s32)vars->target, &joint_pos, &joint_dir, (f32)vars->info.attack_damage[0]);
+    SpawnBallisticMoby(moby, vars->target, &joint_pos, &joint_dir, (f32)vars->info.attack_damage[0]);
 }

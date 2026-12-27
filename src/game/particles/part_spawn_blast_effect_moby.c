@@ -41,7 +41,7 @@ extern int g_blast_moby_extra_word __attribute__((sda));
 
 /* Makes a blast at a place, half a unit along its direction, and sets off its particles. ground_height is where its mark
    on the ground goes, 0 for none; it gets none when it is too far above it. Returns the moby, or 0. */
-Moby *part_spawn_blast_effect_moby(int unused, float *position, float *direction, float ground_height)
+Moby *part_spawn_blast_effect_moby(void *unused, float *position, float *direction, float ground_height)
 {
     float up[4], offset[4], sphere[4];
     Moby *moby = CreateMoby(MOBY_CLASS_TIMED_PARTICLE_EMITTER);

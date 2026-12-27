@@ -39,11 +39,11 @@ u8 *arena_activate_boss_of_class_pal(Moby *obj, s32 id) {
             switch (id) {
             case 0xD4A:
                 rotor_reset_group(record);
-                state->count_7 += 1;
+                state->placed[6] += 1;
                 return record;
             case MOBY_CLASS_ARACHNOID:
                 joba_rail_reset_pal(record);
-                state->count_8 += 1;
+                state->placed[7] += 1;
                 return record;
             }
         }

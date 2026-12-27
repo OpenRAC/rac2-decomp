@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/ui_pal.h"
 #include "game/moby.h"
 #include "game/text.h"
@@ -99,7 +100,7 @@ extern void gfx_draw_screen_line(int, int, int, int, unsigned long long, int);
 extern MapSpotEntry g_map_spot_table[];
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern unsigned char g_map_unlocked_flags[] MACRO_ADDR;
-extern char g_map_overlay_state[];
+extern MapOverlay g_map_overlay_state;
 static __inline__ void SetColor_0033B910(UiIcon *w, int c)
 {
     *widget_get_colors(w) = c;
@@ -109,7 +110,7 @@ static __inline__ void SetColor_0033B910(UiIcon *w, int c)
 void map_screen_draw_pal(UiMapScreen *screen)
 {
     int i;
-    char *overlay;
+    MapOverlay *overlay;
 
     sprite_draw(&screen->back);
     sprite_draw(&screen->inner);
@@ -130,8 +131,8 @@ void map_screen_draw_pal(UiMapScreen *screen)
         if (g_map_visited_flags[i] != 0)
             icon_draw(&screen->arrow);
     }
-    overlay = g_map_overlay_state;
-    if (*(int *)(overlay + 0x230) < 21) {
+    overlay = &g_map_overlay_state;
+    if (overlay->level < 21) {
         UiSprite *first = screen->marks;
         UiSprite *mid = &screen->marks[1];
         UiSprite *bar = &screen->marks[2];

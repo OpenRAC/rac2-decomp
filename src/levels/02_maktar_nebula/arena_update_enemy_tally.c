@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "game/audio.h"
@@ -57,14 +58,14 @@ void arena_update_enemy_tally(Moby *actor) {
                 if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED &&
                     entity->state != 1) {
                     kind = entity->oclass;
-                    if (kind == 0x9CA /* moby class 2506 */ || kind == 0xB22 /* moby class 2850 */ || kind == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || kind == MOBY_CLASS_PX6_BLADEBALL) {
-                        health = *(f32 *)(entity->pvars + 0x20);
+                    if (kind == MOBY_CLASS_MEGACORP_GLADIATOR || kind == MOBY_CLASS_MSR_CHAINSAW_MODEL || kind == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || kind == MOBY_CLASS_PX6_BLADEBALL) {
+                        health = ((EnemyVars *)entity->pvars)->info.health;
                         health_sum += health;
                         if (health > 0.0f)
                             alive_count++;
                     } else if (kind == MOBY_CLASS_CHAINBLADE || kind == MOBY_CLASS_B2_BRAWLER_LEGS) {
                         alive_count++;
-                        health_sum += *(f32 *)(entity->pvars + 0x20);
+                        health_sum += ((EnemyVars *)entity->pvars)->info.health;
                     }
                 }
             } while ((s16)*idCursor++ >= 0);

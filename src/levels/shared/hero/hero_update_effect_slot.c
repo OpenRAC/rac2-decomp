@@ -195,7 +195,7 @@ void hero_restart_in_mode(int mode, int entryId, void *mobyArg) {
         heroInit->anim_speed = 1.0f;
         heroInit->anim_frame_rate = 1.0f;
         hero_clear_queued_anim();
-        light_moby_from_zones((int)heroInit->moby);
+        light_moby_from_zones(heroInit->moby);
         heroInit->condition_anim = (u16)entryId;
         switch (mode) {
         case 1:

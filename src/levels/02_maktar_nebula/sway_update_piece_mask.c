@@ -9,6 +9,7 @@
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/music.h"
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
 #include "structs/vector.h"
 #include "game/moby.h"
 #include "vector_math.h"
@@ -276,11 +277,11 @@ char *arena_claim_boss(Moby *actor, s32 classId, s32 variant) {
             switch (classId) {
             case MOBY_CLASS_CHAINBLADE:
                 chainblade_reset_to_start(entity, state->challenge == 0xC);
-                state->count_5 += 1;
+                state->placed[4] += 1;
                 return entity;
             case MOBY_CLASS_B2_BRAWLER_LEGS:
                 ReinitializeActorAndChild(entity, variant);
-                state->count_6 += 1;
+                state->placed[5] += 1;
                 return entity;
             }
         }
@@ -303,21 +304,21 @@ s32 arena_register_spawned_enemy(Moby *actor, Moby *enemy) {
 
             moby_attach_child_first_free_slot(*curSlot, enemy);
             switch (enemy->oclass) {
-            case 0x9CA /* moby class 2506 */:
-                state->count_1 += 1;
-                *(float *)(enemy->pvars + 0x20) = 1.0f;
+            case MOBY_CLASS_MEGACORP_GLADIATOR:
+                state->placed[0] += 1;
+                ((EnemyVars *)enemy->pvars)->info.health = 1.0f;
                 break;
-            case 0xB22 /* moby class 2850 */:
-                state->count_2 += 1;
-                *(float *)(enemy->pvars + 0x20) = 1.0f;
+            case MOBY_CLASS_MSR_CHAINSAW_MODEL:
+                state->placed[1] += 1;
+                ((EnemyVars *)enemy->pvars)->info.health = 1.0f;
                 break;
             case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER:
-                state->count_3 += 1;
-                *(float *)(enemy->pvars + 0x20) = 1.0f;
+                state->placed[2] += 1;
+                ((EnemyVars *)enemy->pvars)->info.health = 1.0f;
                 break;
             case MOBY_CLASS_PX6_BLADEBALL:
-                state->count_4 += 1;
-                *(float *)(enemy->pvars + 0x20) = 1.0f;
+                state->placed[3] += 1;
+                ((EnemyVars *)enemy->pvars)->info.health = 1.0f;
                 break;
             default:
                 return 1;
@@ -396,10 +397,10 @@ void arena_reset_group_enemies(Moby *actor) {
         entity = &g_moby_pool_start_l02[*(u16 *)idCursor & 0x7FFF];
         classId = entity->oclass;
         switch (classId) {
-        case 0x9CA /* moby class 2506 */:
+        case MOBY_CLASS_MEGACORP_GLADIATOR:
             enemy_release_effect_record(entity);
             break;
-        case 0xB22 /* moby class 2850 */:
+        case MOBY_CLASS_MSR_CHAINSAW_MODEL:
             actor_tear_down(entity);
             break;
         case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER:
@@ -445,7 +446,7 @@ void arena_pick_nearest_attackers(Moby *actor) {
         if (entity == 0)
             break;
         switch (entity->oclass) {
-        case 0x9CA /* moby class 2506 */: {
+        case MOBY_CLASS_MEGACORP_GLADIATOR: {
                 char *q = entity->pvars;
 
                 if (*(s16 *)(q + 0x2F6) == 1) {
@@ -454,7 +455,7 @@ void arena_pick_nearest_attackers(Moby *actor) {
                 }
                 break;
             }
-        case 0xB22 /* moby class 2850 */: {
+        case MOBY_CLASS_MSR_CHAINSAW_MODEL: {
                 char *q = entity->pvars;
 
                 if (*(s16 *)(q + 0x4EA) == 1) {
@@ -475,15 +476,15 @@ void arena_pick_nearest_attackers(Moby *actor) {
             flag = -1;
             kind = (u16)entity->oclass;
             switch (entity->oclass) {
-            case 0x9CA /* moby class 2506 */:
+            case MOBY_CLASS_MEGACORP_GLADIATOR:
                 flag = *(s16 *)(entity->pvars + 0x2F6);
                 break;
-            case 0xB22 /* moby class 2850 */:
+            case MOBY_CLASS_MSR_CHAINSAW_MODEL:
                 flag = *(s16 *)(entity->pvars + 0x4EA);
                 break;
             }
             if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED &&
-                ((s16)kind == 0x9CA /* moby class 2506 */ || (s16)kind == 0xB22 /* moby class 2850 */) && flag != 1 &&
+                ((s16)kind == MOBY_CLASS_MEGACORP_GLADIATOR || (s16)kind == MOBY_CLASS_MSR_CHAINSAW_MODEL) && flag != 1 &&
                 entity->state >= 4) {
                 if (best == 0) {
                     best = entity;
@@ -499,11 +500,11 @@ void arena_pick_nearest_attackers(Moby *actor) {
         }
         if (best != 0) {
             switch (best->oclass) {
-            case 0x9CA /* moby class 2506 */:
+            case MOBY_CLASS_MEGACORP_GLADIATOR:
                 *(s16 *)(best->pvars + 0x2F6) = 1;
                 state->enemies_alive -= 1;
                 break;
-            case 0xB22 /* moby class 2850 */:
+            case MOBY_CLASS_MSR_CHAINSAW_MODEL:
                 *(s16 *)(best->pvars + 0x4EA) = 1;
                 state->enemies_alive_2 -= 1;
                 break;
@@ -549,13 +550,13 @@ s32 arena_take_enemy_quota(Moby *actor, s32 classId) {
     MaktarNebulaArenaVars *state = actor->pvars;
 
     switch (classId) {
-    case 0x9CA /* moby class 2506 */:
+    case MOBY_CLASS_MEGACORP_GLADIATOR:
         if (state->enemies_alive > 0) {
             state->enemies_alive -= 1;
             return 1;
         }
         break;
-    case 0xB22 /* moby class 2850 */:
+    case MOBY_CLASS_MSR_CHAINSAW_MODEL:
         if (state->enemies_alive_2 > 0) {
             state->enemies_alive_2 -= 1;
             return 1;
@@ -590,7 +591,7 @@ void IncrementMaktarTypeCounter(Moby *actor, s32 classId) {
         return;
     if (classId >= 0xA45)
         goto high;
-    result = 0x9CA /* moby class 2506 */;
+    result = MOBY_CLASS_MEGACORP_GLADIATOR;
     if (classId == result)
         goto inc50;
     return;
@@ -600,7 +601,7 @@ high:
         goto inc58;
     if (classId >= 0xC3C)
         goto highest;
-    result = 0xB22 /* moby class 2850 */;
+    result = MOBY_CLASS_MSR_CHAINSAW_MODEL;
     if (classId == result)
         goto inc54;
     return;
@@ -747,10 +748,10 @@ void arena_update_group_enemies(Moby *actor) {
             coll_point_inside_record_volume(entity->position, state->arena_volume) != 0)
             continue;
         switch (entity->oclass) {
-        case 0x9CA /* moby class 2506 */:
+        case MOBY_CLASS_MEGACORP_GLADIATOR:
             armed_enemy_drop_held_and_reset(entity, 0, 0);
             break;
-        case 0xB22 /* moby class 2850 */:
+        case MOBY_CLASS_MSR_CHAINSAW_MODEL:
             moby_set_anim_type_three(entity, 0, -1);
             actor_tear_down(entity);
             break;

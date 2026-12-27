@@ -53,7 +53,7 @@ typedef struct {
 extern KeyOwnerTableEntry g_owner_key_table[32];
 
 /* Stores a key, an owner and a value in the first free slot of the 32-entry key table. */
-void KeyOwnerTableInsert(int key, int owner, int value)
+void KeyOwnerTableInsert(struct Moby *key, void *owner, int value)
 {
     int i = 0;
     KeyOwnerTableEntry *slot;

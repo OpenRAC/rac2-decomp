@@ -11,7 +11,7 @@
 #include "game/ui.h"
 #include "game/moby.h"
 #include "game/math.h"
-#include "globals/gorn_challenge_vars.h"
+#include "structs/space_mission.h"
 
 /* DrawGornStageHud (DrawGornStageHud): the Gorn stage HUD, ported from DrawHrugisMissionHud
    draw_hrugis_mission_hud.c. The mission text for the current stage, the ship's health and ammo bars,
@@ -50,7 +50,7 @@ extern f32 g_hud_scale_l15;
 extern s32 g_hud_mode_l15 MACRO_ADDR;
 extern s32 g_screen_width MACRO_ADDR;
 extern s32 g_gorn_course_timer MACRO_ADDR;
-extern GornChallengeVars g_level_challenge_state_l15;
+extern SpaceMissionState g_space_mission_state_l15;
 extern f32 g_hud_marker_x_l15, g_hud_marker_y_l15;
 extern char g_str_gorn_label_count[], g_str_gorn_label_time[], g_str_gorn_label_value[];
 extern GornStageHudBlock g_gorn_hud_color_a, g_gorn_hud_color_b, g_gorn_hud_color_c;
@@ -111,7 +111,7 @@ s32 DrawGornStageHud(void) {
 
         gorn_hud_draw_sprites(0, 1, 0, 1);
         label = GetLocalizedString(0x31d1);
-        sprintf(text, g_str_gorn_label_count, label, group_count_alive(level_find_object_by_class_id(MOBY_CLASS_GORN_SHIP)));
+        sprintf(text, g_str_gorn_label_count, label, group_count_alive(space_find_enemy_kind(MOBY_CLASS_GORN_SHIP)));
         textX2 = g_gorn_hud_text_x - 60;
         text_draw_medium(textX2, label_y((void *)textX2, g_gorn_hud_text_y - 8, g_hud_scale_l15, 0.5f, 1), 0x80808080, text, 128);
         break;
@@ -121,7 +121,7 @@ s32 DrawGornStageHud(void) {
 
         gorn_hud_draw_sprites(0, 1, 0, 1);
         label = GetLocalizedString(0x31d1);
-        sprintf(text, g_str_gorn_label_count, label, g_level_challenge_state_l15.active);
+        sprintf(text, g_str_gorn_label_count, label, g_space_mission_state_l15.enemies);
         textX2 = g_gorn_hud_text_x - 60;
         text_draw_medium(textX2, label_y((void *)textX2, g_gorn_hud_text_y - 8, g_hud_scale_l15, 0.5f, 1), 0x80808080, text, 128);
         break;
@@ -131,7 +131,7 @@ s32 DrawGornStageHud(void) {
 
         gorn_hud_draw_sprites(0, 1, 0, 1);
         label = GetLocalizedString(0x31d1);
-        sprintf(text, g_str_gorn_label_count, label, CountActiveLinkedListObjects(level_find_object_by_class_id(MOBY_CLASS_GORN_SHIP)));
+        sprintf(text, g_str_gorn_label_count, label, CountActiveLinkedListObjects(space_find_enemy_kind(MOBY_CLASS_GORN_SHIP)));
         textX2 = g_gorn_hud_text_x - 60;
         text_draw_medium(textX2, label_y((void *)textX2, g_gorn_hud_text_y - 8, g_hud_scale_l15, 0.5f, 1), 0x80808080, text, 128);
         break;
@@ -207,7 +207,7 @@ s32 DrawGornStageHud(void) {
         }
 
         /* Health bar: blinks below 30%. */
-        fill = g_level_challenge_state_l15.health * 0.01f;
+        fill = g_space_mission_state_l15.health * 0.01f;
         if (fill > 0.3f) {
             data->blinkOn = 1;
         } else if (fast_dec_word_timer(&data->blinkTimer)) {

@@ -89,7 +89,7 @@ void shooter_entity_base_update_b(Moby *moby)
     }
     hit_record=moby_get_hit(moby,0x10000,0);
     if (hit_record && *(char **)(&hit_record->source)) {
-        if (*(short *)(*(char **)(&hit_record->source)+0xAA)==0xB7F /* moby class 2943 */) moby->hit_slot=MOBY_NO_HIT;
+        if (hit_record->source->oclass==MOBY_CLASS_SMALL_PROJECTILE) moby->hit_slot=MOBY_NO_HIT;
         else if (fast_vec_dist(*(char **)(&hit_record->source)+0x10,moby->position)<32.0f) {
             qcopy(from,*(char **)(&hit_record->source)+0x10);
             from[2]+=0.5f;

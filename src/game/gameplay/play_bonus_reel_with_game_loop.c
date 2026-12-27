@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/draw.h"
 #include "enums/game_mode.h"
 #include "game/render.h"
@@ -9,7 +10,7 @@
 #include "globals/scene_playback_state.h"
 #include "globals/moby_pool_start.h"
 
-extern MobyPoolStart *g_moby_pool_start MACRO_ADDR;
+extern Moby *g_moby_pool_start MACRO_ADDR;
 extern ScenePlaybackState g_scene_playback_state;
 extern int g_current_game_mode;
 extern int g_requested_game_mode;
@@ -27,8 +28,8 @@ extern int sceGsSyncV(int);
    update. */
 int PlayBonusReelWithGameLoop(int unused)
 {
-    MobyPoolStart *previous;
-    MobyPoolStart *entry;
+    Moby *previous;
+    Moby *entry;
     int i;
     int update_result;
 
@@ -40,7 +41,7 @@ int PlayBonusReelWithGameLoop(int unused)
             do {
                 entry = g_scene_playback_state.objects[i];
                 if (entry != 0 && previous != entry) {
-                    entry->previous = previous;
+                    entry->next = previous;
                     previous = entry;
                 }
             } while (0);

@@ -36,5 +36,5 @@ void boss_fire_beam_attack(Moby *moby)
     if (CollLine(beam_points, &beam_points[1], 2, moby, 0) != 0) {
         beam_points[1] = *(VecQuad *)((u8 *)&g_collision_hit_l07 + 0x20);
     }
-    beam_spawn(moby, (s32)vars->target, beam_points, &beam_points[1], (f32)vars->info.damage);
+    beam_spawn(moby, vars->target, beam_points, &beam_points[1], (f32)vars->info.damage);
 }

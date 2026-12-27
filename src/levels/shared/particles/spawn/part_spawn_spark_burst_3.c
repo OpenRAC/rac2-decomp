@@ -423,7 +423,7 @@ void blast_hook_empty(void)
 }
 
 /* Sets the alpha and the colour of a fading moby. The colour goes to its own from the given one. */
-void moby_set_fading_alpha_color(int slot, int from_color)
+void moby_set_fading_alpha_color(int slot, void *from_color)
 {
     int color;
     int blue;
@@ -506,7 +506,7 @@ void vec_extend_from_neighbours(Vec4f *points, int count)
 
 /* Draws a flickering glow (texture 44): its angle is random, its alpha is between half of max_alpha and max_alpha, and
    its size between 1.5 and 2 times max_size. */
-void part_spawn_random_effect(int unused, int position, int color, int max_alpha, float max_size)
+void part_spawn_random_effect(struct Moby *unused, float *position, int color, int max_alpha, float max_size)
 {
     int alpha;
     float size;

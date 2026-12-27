@@ -13,7 +13,7 @@
 #include "structs/vector.h"
 
 extern void SetDeathBits_pal(void *, int, int);
-extern void *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32, float, float, s32, s32, s32, s32);
+extern void *SpawnExplosion_pal(void *, s32, s32, s32, s32, s32, s32, s32, float, float, s32, s32, s32, void *);
 extern void part_spawn_masked_debris_pal(void *, int, void *, float, float, float, float, int);
 extern float g_death_explosion_scale __attribute__((sda));
 
@@ -45,7 +45,7 @@ void entity_handle_death_or_respawn_pal(Moby *obj) {
     explosion_pos.q = 0;
     explosion_pos.f[2] = 0.5f;
     FastVecAdd(&explosion_pos, &explosion_pos, moby_pos);
-    SpawnExplosion_pal(&explosion_pos, 0, 0, 0, 0, 0x14, 0x2D, 1, g_death_explosion_scale, 20.0f, 1, 0, 0, (s32)vars->platform);
+    SpawnExplosion_pal(&explosion_pos, 0, 0, 0, 0, 0x14, 0x2D, 1, g_death_explosion_scale, 20.0f, 1, 0, 0, vars->platform);
     FastVecSub(impulse, moby_pos, g_hero.motion.pos);
     impulse[2] = 0.0f;
     vec_set_length_xy(impulse, impulse, PAL_SPEED(PER_SEC(4)));

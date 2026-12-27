@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/gs_packet.h"
-#include "globals/screen_adjust_offsets.h"
 
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 extern int *volatile g_dma_packet_cursor MACRO_ADDR;
 
 /* Draws a strip of sprites across the screen in one colour, built straight into the graphics packet list. It resets the buffer used for shadows. */
@@ -18,8 +18,8 @@ void gfx_shadow_buffer_color_fill_draw(long color)
     int step;
     long *corners;
 
-    screen_width = g_screen_adjust_offsets.width;
-    screen_height = g_screen_adjust_offsets.height;
+    screen_width = g_screen_adjust_offsets.display_width;
+    screen_height = g_screen_adjust_offsets.display_height;
     strip_count = screen_width / 32;
 
     /* The packet cursor is reloaded between these header writes in retail. */

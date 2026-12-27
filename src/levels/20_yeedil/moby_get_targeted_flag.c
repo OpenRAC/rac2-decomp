@@ -15,7 +15,7 @@ typedef struct YeedilMobyGetVars {
 
 extern char *SpawnExplosion(void *a0, float f12, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int s1, int s2, int s3, int s4, float f13);
 
-extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
+extern int coll_sweep_from_object(char *, char *, float, void *, float, float, int, int, int);
 
 
 /* Returns the flag that says whether this object has been marked as targeted. */
@@ -37,7 +37,7 @@ void moby_reset_to_idle(Moby *moby) {
 void projectile_explode(Moby *moby, char *hitKind) {
     SpawnExplosion(moby->position, 0.333f, 0, 5, 4, 4, 4, 7, 0, 0, 0, 0, 0, 20.0f);
     if (hitKind != 0) {
-        coll_sweep_from_object(moby->parent, moby->position, 1.5f, (int)hitKind, 4.0f, 1.0f, 0, 1, 0);
+        coll_sweep_from_object(moby->parent, moby->position, 1.5f, hitKind, 4.0f, 1.0f, 0, 1, 0);
     }
     DeleteMoby(moby);
 }

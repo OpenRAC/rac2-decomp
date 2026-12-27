@@ -57,7 +57,7 @@ void DrawMobysSetup(void)
 
     VU1_addDataRef((unsigned int)g_water_vu_program, g_water_vu_data_size[0]);
     g_moby_setup_pass_mode[0] = 6;
-    VU0_loadMicroProgram((int)g_str_dma_boot_data);
+    VU0_loadMicroProgram(g_str_dma_boot_data);
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     p = g_moby_setup_dma_cursor[0];
     limit = g_moby_setup_packet_area_end[0] + 0xFFFF0000;

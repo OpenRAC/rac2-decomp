@@ -9,7 +9,8 @@
 #include "structs/usage_stat.h"
 
 extern CheckpointState g_level_checkpoint_l06;
-extern char g_subtitle_state_l06[], g_progress_statistics[];
+extern char g_subtitle_state_l06[];
+extern UsageStat g_progress_statistics[];
 extern unsigned char g_moby_nibble_table[][0x400];
 typedef struct { char pad[0x70]; unsigned int timestamp; } L06Session;
 
@@ -82,7 +83,7 @@ void skill_point_zone_update(Moby *obj)
             if(g_hero.state.current==HERO_STATE_CRANK) vars->hero_cranked=1;
             if(vars->hero_cranked && g_hero.state.current!=HERO_STATE_CRANK) {
                 for(other=g_moby_list_head_l06;other;other=other->next) {
-                    if(other->oclass==0xb57 /* moby class 2903 */ && fast_vec_dist(other->position,g_hero.motion.pos)<3.0f && *(float *)other->pvars!=1.0f && vars->hero_cranked) {
+                    if(other->oclass==MOBY_CLASS_BOLT_CRANK_2 && fast_vec_dist(other->position,g_hero.motion.pos)<3.0f && *(float *)other->pvars!=1.0f && vars->hero_cranked) {
                         vars->hero_cranked=0;
                         vars->line_kind++;
                         if(vars->line_kind==3 || vars->line_kind==6) subtitle_request_voice_line(0x9e2,0x39);

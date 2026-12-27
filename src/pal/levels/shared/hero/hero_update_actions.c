@@ -126,7 +126,7 @@ s32 hero_apply_hazard_contact_l22_pal(s32);
 s32 nearest_rail_point(s8 *, void **, VecQuad *, void *, void *, s32 *, void *, s32, s32);
 extern char g_camera_l22[];
 extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
-s32 player_slot_has_object(u32 a0);
+s32 player_slot_has_object(Moby *a0);
 extern void euler_rotation_basis(void *, void *);
 
 /* Per-frame update of the player: checks what the player is doing and moves it to the next action when buttons, hits or timers say so (PAL). */
@@ -2458,7 +2458,7 @@ void hero_update_actions_pal(void) {
             hero_set_move_state_l22_pal(HERO_STATE_GIANT_CLANK_PUNCH, 1);
             break;
         }
-        if ((PadPressedWithin(PAD_TRIANGLE, 7, NULL) != 0) && (player_slot_has_object((u32)g_hero.moby) == 0)) {
+        if ((PadPressedWithin(PAD_TRIANGLE, 7, NULL) != 0) && (player_slot_has_object(g_hero.moby) == 0)) {
             if (g_hero.giant_clank_weapon[3] != 0) {
                 hero_set_move_state_l22_pal(HERO_STATE_GIANT_CLANK_TRIANGLE_ATTACK, 1);
                 g_hero.giant_clank_weapon[3]--;

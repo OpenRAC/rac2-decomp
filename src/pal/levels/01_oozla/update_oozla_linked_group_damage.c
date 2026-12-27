@@ -53,7 +53,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
             if (state->body_index != -1) {
                 state->rest_delay = 200;
                 if (moby->group != MOBY_NO_GROUP) {
-                    class_id = *(u16 *)(*(u8 **)(&effect->source) + 0xAA);
+                    class_id = (u16)effect->source->oclass;
                     hit_duration = (class_id == 0xCE4 || class_id == 0xCE5) ? 50 : 0;
                     for (member_list = g_moby_group_lists_l01[moby->group];
                          moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l01[0] && member_list &&
@@ -98,7 +98,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
             } else {
                 ignores_hit = 0;
                 if (effect && *(u8 **)(&effect->source))
-                    ignores_hit = *(short *)(*(u8 **)(&effect->source) + 0xAA) == 0x47;
+                    ignores_hit = effect->source->oclass == 0x47;
                 if (!ignores_hit) {
                     if (1.0f <= damage) {
                         swamp_monster_release_attack_slot(moby);

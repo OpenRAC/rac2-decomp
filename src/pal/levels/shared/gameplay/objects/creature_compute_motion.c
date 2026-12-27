@@ -14,7 +14,7 @@ extern float vec_get_vertical_offset(void *object, void *vector, void *matrix);
 #include "structs/vector.h"
 #include "pal_units.h"
 
-extern float creature_turn_toward_target_pal(char *, char *, char *, int);
+extern float creature_turn_toward_target_pal(char *, char *, char *, void *);
 extern void moby_build_forward_vector(char *, float *, float);
 extern void vec_transform_and_set_height(char *, char *, char *, float, char *);
 extern Moby *g_moby_pool_start_l13 __attribute__((section(".sdata")));
@@ -26,7 +26,7 @@ void creature_compute_motion_pal(Moby *object, MoveController *data, void *targe
     float vertical;
     float heading, distance, speed, height, drop;
     if (!((unsigned int)data->flags & 0x10))
-        creature_turn_toward_target_pal(object, data, input, (int)transform);
+        creature_turn_toward_target_pal(object, data, input, transform);
     heading = 0.0f;
     if (!(data->flags & 0x10))
         heading = moby_measure_step_angle(object, input, transform);

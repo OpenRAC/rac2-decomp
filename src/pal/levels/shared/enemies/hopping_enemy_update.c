@@ -188,7 +188,7 @@ void hopping_enemy_update_pal(Moby *obj) {
         break;
     case HOPPING_ENEMY_CHASES:
         if (flag_set_first_pending(obj) && obj->next_seq!=6) anim_start_blended_pal(obj,6,0,4);
-        if (!(obj->state_time&3)) vars->side=(float)moby_count_group_side_from_object(obj,(int)g_hero.moby,-1)*DEG(5);
+        if (!(obj->state_time&3)) vars->side=(float)moby_count_group_side_from_object(obj,g_hero.moby,-1)*DEG(5);
         moby_step_shared_movement_pal(obj,&vars->aim,1);
         moby_turn_toward_target_limited(obj);
         if (vars->move.target_distance<=1.25f) moby_set_state(obj,HOPPING_ENEMY_BITES,-1);

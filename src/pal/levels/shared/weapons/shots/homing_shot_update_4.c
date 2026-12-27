@@ -12,7 +12,7 @@
 #include "game/save.h"
 
 /* homing_shot_update_4_l00_pal, the PAL copy of homing_shot_update_4_l00: the same C, where rename part_spawn_impact_spark_burst_2_l00 becomes part_spawn_impact_spark_burst_2_l00_pal; rename weapon_start_health_drain becomes weapon_start_health_drain_pal; rename rocket_spawn_smoke_burst becomes rocket_spawn_smoke_burst_pal. */
-#include "pvars/homing_shot3209.h"
+#include "pvars/homing_missile.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -26,7 +26,7 @@
  * lead correction and the length call share a tail that jump2 cross-jumps, and the store to t on
  * the other arm stops gcse propagating t over tracking_delta past the join. */
 extern void part_spawn_impact_spark_burst_2_l00_pal(void *, int, int);
-extern int weapon_start_health_drain_pal(void *, int, int);
+extern int weapon_start_health_drain_pal(void *, int, Moby *);
 extern void rocket_spawn_smoke_burst_pal(void *);
 /* gfx_add_draw_callback_third in 23 programs, its twin in levels 08, 09, 19 and 30. */
 extern CollisionHit g_collision_hit_l00;
@@ -42,7 +42,7 @@ void homing_shot_update_4_l00_pal(Moby *obj)
     float previous[4], scratch[4], delta[4], temp[4];
     HitInfo hit;
     float particle[4];
-    HomingShot3209Vars *state = obj->pvars;
+    HomingMissileVars *state = obj->pvars;
     Moby *target;
     TargetInfo *info;
     Particle *sprite;
@@ -50,7 +50,7 @@ void homing_shot_update_4_l00_pal(Moby *obj)
     float length, speed, scale;
     int work, i;
 
-    if (!save_is_record_value((int)state->save_record, state->shot_age)) {
+    if (!save_is_record_value(state->slot_class, state->slot_index)) {
         DeleteMoby(obj);
         effect_slot_free(state->effect_slot);
         return;
@@ -106,7 +106,7 @@ target_done:
             if (!g_collision_hit_l00.moby) part_spawn_impact_spark_burst_2_l00_pal(g_collision_hit_l00.point.f, 15, 0);
             else if (g_collision_hit_l00.moby->collision) {
                 part_spawn_impact_spark_burst_2_l00_pal(g_collision_hit_l00.point.f, 10, 1);
-                weapon_start_health_drain_pal(g_collision_hit_l00.moby, 0x3C, (int)obj->parent);
+                weapon_start_health_drain_pal(g_collision_hit_l00.moby, 0x3C, obj->parent);
             }
             PlayMobySound(0, 0, obj);
             obj->state = 1;

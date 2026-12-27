@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/pad.h"
 #include "pvars/joba_arena.h"
 #include "structs/weapon_row.h"
@@ -32,7 +33,7 @@ void joba_menu_select_next(Moby *moby) {
     if (PadPressedWithin(PAD_CROSS, 0x3C, 0) != 0) {
         moby_set_state(moby, 7, -1);
         state->selected_challenge = state->challenge;
-        g_game_flag_table[0x49] = state->selected_challenge;
+        g_game_flag_table[PROGRESS_JOBA_ARENA_CHOICE] = state->selected_challenge;
         for (i = state->selected_challenge + 1; i < 0xD; i++) {
             if (g_game_flag_table[arena_get_challenge_flag_index(*(s32 *)(g_joba_menu_challenge_table[i] + 8))] == 0)
                 continue;
@@ -44,7 +45,7 @@ void joba_menu_select_next(Moby *moby) {
                     continue;
             }
             state->selected_challenge = i;
-            g_game_flag_table[0x49] = state->selected_challenge;
+            g_game_flag_table[PROGRESS_JOBA_ARENA_CHOICE] = state->selected_challenge;
             return;
         }
     } else if (PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) != 0) {

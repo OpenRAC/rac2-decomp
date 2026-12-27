@@ -147,7 +147,7 @@ void flying_enemy_update_l22(Moby *enemy) {
                 FastVecAdd(&push, &push, saved_position);
                 lane_find_nearest_point(g_space_ship_owner_moby[0], enemy->position, &push, 1);
                 arena_push_point_out(enemy->position, 7.2f);
-                if (coll_test_point(enemy->position, 1, 0, 3.0f) && *(short *)(g_collision_hit_l22 + 0xAA) == 0xEDD && g_collision_hit_l22[0x20] != 6) {
+                if (coll_test_point(enemy->position, 1, 0, 3.0f) && ((Moby *)g_collision_hit_l22)->oclass == 0xEDD && g_collision_hit_l22[0x20] != 6) {
                     FastVecScale(&scatter, (unsigned char *)enemy + 0xC0 + math_random_int_below(2) * 16,
                                   2.0f * (math_random_int_below(2) ? g_enemy_random_scale : -g_enemy_random_scale));
                     FastVecAdd(enemy->position, enemy->position, &scatter);

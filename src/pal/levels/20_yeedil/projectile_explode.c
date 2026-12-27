@@ -9,12 +9,12 @@
 extern char *SpawnExplosion(void *a0, int a1, int a2, int a3, int a4, int a5, int a6,
                           int a7, float f12, float f13, int s1, int s2, int s3,
                           int s4);
-extern int coll_sweep_from_object(char *, char *, int, int, float, float, float, int, int);
+extern int coll_sweep_from_object(char *, char *, void *, int, float, float, float, int, int);
 
 void projectile_explode_pal(Moby *moby, char *hitKind) {
     SpawnExplosion(moby->position, 0, 5, 4, 4, 4, 7, 0, 0.333f, 20.0f, 0, 0, 0, 0);
     if (hitKind != 0) {
-        coll_sweep_from_object(moby->parent, moby->position, (int)hitKind, 0, 1.5f,
+        coll_sweep_from_object(moby->parent, moby->position, hitKind, 0, 1.5f,
                       4.0f, 1.0f, 1, 0);
     }
     DeleteMoby(moby);

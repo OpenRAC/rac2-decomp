@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 /*
  * A unit of its own because the moby pool and count are single-instruction macro loads of plain
  * scalars here (MACRO_ADDR), while path_follow_points.c declares the pool as an array. A fixed scalar
@@ -132,7 +133,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
                 entry++;
             }
         }
-        if (!g_game_flag_table[0x83]) {
+        if (!g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN]) {
             moby->bound = 0;
             moby->flags = (moby->flags | 0x41) & 0xefff;
             if (CHILD(0x1f0)) {

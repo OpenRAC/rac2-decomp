@@ -162,8 +162,8 @@ void museum_exhibit_display_update_us2(Moby *obj) {
     case 4: {
         unsigned int elapsed;
         if (flag_set_first_pending(obj)) {
-            g_camera_l30.unk_3D4=DEG(1);
-            cam_set_value_target(30,1,DEG(1),0.005f,0.2f,0.0f);
+            g_camera_l30.fov_goal=DEG(1);
+            cam_set_fov(30,CAM_FOV_LINEAR,DEG(1),0.005f,0.2f,0.0f);
         }
         g_hero.gadget_hold_timer=3;
         if ((AdvanceMuseumTimer(obj)<21)) break;
@@ -171,8 +171,8 @@ void museum_exhibit_display_update_us2(Moby *obj) {
         elapsed=obj->state_time;
         g_white_fade_l30=st->fade;
         if (elapsed<31) break;
-        g_camera_l30.unk_3D4=1.1243411f;
-        cam_set_value_target(1,0,1.1243411f,0.005f,0.2f,0.0f);
+        g_camera_l30.fov_goal=CAM_DEFAULT_FOV;
+        cam_set_fov(1,CAM_FOV_SET,CAM_DEFAULT_FOV,0.005f,0.2f,0.0f);
         if (!game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,obj,0,0)) moby_set_state(obj,5,-1);
         break;
     }
@@ -248,7 +248,7 @@ void museum_exhibit_display_update_us2(Moby *obj) {
             st->completed=0;
         }
         ForceClaimNotice(1,0,1);
-        if (!st->menu || *(short *)((u8 *)st->menu + 0xAA)!=0x118A || *(unsigned char *)((u8 *)st->menu + 0x20)==254 || *(unsigned char *)((u8 *)st->menu + 0x20)==253) moby_set_state(obj,1,-1);
+        if (!st->menu || ((Moby *)(st->menu))->oclass!=0x118A || ((Moby *)(st->menu))->state==254 || ((Moby *)(st->menu))->state==253) moby_set_state(obj,1,-1);
         break;
     }
 }

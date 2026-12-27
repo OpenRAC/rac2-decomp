@@ -38,7 +38,7 @@ void VU1_syncChain(u64 mask)
 }
 
 /* Adds one 16-byte entry to the packet list that points at a block of data. */
-void VU1_addDataRef(u32 data_address, u32 tag_bits)
+void VU1_addDataRef(void *data_address, u32 tag_bits)
 {
     *(u32 *)g_data_ref_dma_cursor = tag_bits | 0x30000000;
     *(u32 *)(g_data_ref_dma_cursor + 4) = data_address;

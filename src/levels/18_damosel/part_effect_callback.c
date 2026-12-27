@@ -40,22 +40,21 @@ void part_effect_callback(void) {
 }
 
 /* Updates the two lightning arcs of the Extermibot beam: it eases their angles toward the targets and works out the sideways offsets. */
-void extermibot_update_arc_offsets(Moby *moby) {
-    ExtermibotVars *state = moby->pvars;
-    s32 i;
+void extermibot_swing_beams(Moby *moby) {
+    ExtermibotVars *vars = moby->pvars;
+    s32 i, k;
+
     for (i = 0; i < 2; i++) {
-        u8 *arc_point = &((u8 *)state)[i * 0xA0 + 0x610];
-        s32 j;
-        for (j = 1; j >= 0; j--) {
-            float x;
-            *(float *)(arc_point + 0x40) = FastAddRotations(*(float *)(arc_point + 0x40), *(float *)(arc_point + 0x60));
-            *(float *)(arc_point + 0x44) = FastAddRotations(*(float *)(arc_point + 0x44), *(float *)(arc_point + 0x64));
-            *(float *)(arc_point + 0x48) = FastAddRotations(*(float *)(arc_point + 0x48), *(float *)(arc_point + 0x68));
-            x = FastCos(*(float *)(arc_point + 0x40));
-            *(float *)(arc_point + 0x20) = x * *(float *)(arc_point + 0x80);
-            *(float *)(arc_point + 0x24) = FastSin(*(float *)(arc_point + 0x44)) * *(float *)(arc_point + 0x84);
-            *(float *)(arc_point + 0x28) = -FastSin(*(float *)(arc_point + 0x48)) * *(float *)(arc_point + 0x88);
-            arc_point += 0x10;
+        WobbleCurve *row = &vars->beams[i];
+
+        for (k = 1; k >= 0; k--) {
+            row->bend_angle[0][0] = FastAddRotations(row->bend_angle[0][0], row->bend_turn[0][0]);
+            row->bend_angle[0][1] = FastAddRotations(row->bend_angle[0][1], row->bend_turn[0][1]);
+            row->bend_angle[0][2] = FastAddRotations(row->bend_angle[0][2], row->bend_turn[0][2]);
+            row->bend[0][0] = FastCos(row->bend_angle[0][0]) * row->bend_size[0][0];
+            row->bend[0][1] = FastSin(row->bend_angle[0][1]) * row->bend_size[0][1];
+            row->bend[0][2] = -FastSin(row->bend_angle[0][2]) * row->bend_size[0][2];
+            row = (WobbleCurve *)row->end; /* the same fields for the other end */
         }
     }
 }
@@ -76,7 +75,7 @@ void extermibot_beam_update(Moby *moby) {
  switch(vars->cable_phase) {
  /* Idle: the beam stays folded and its sound is stopped. */
  case 0:
-  qcopy(vars->cable_start,start_point);qcopy(vars->cable_end,end_point);qcopy(vars->cable_target,end_point);qcopy(vars->cable_origin,start_point);
+  qcopy(vars->beams[0].start,start_point);qcopy(vars->beams[0].end,end_point);qcopy(vars->beams[1].start,end_point);qcopy(vars->beams[1].end,start_point);
   if(vars->voice_slot!=-1) {
    VoicePoolRow *entry = VOICE_ROW(vars->voice_slot);
    if((u8 *)entry->voice.moby==moby && entry->voice.state)snd_stop_voice(vars->voice_slot);
@@ -84,17 +83,15 @@ void extermibot_beam_update(Moby *moby) {
   vars->voice_slot=-1;break;
  /* Charging. */
  case 1:
-  qcopy(vars->cable_start,start_point);qcopy(vars->cable_end,end_point);qcopy(vars->cable_target,end_point);qcopy(vars->cable_origin,start_point);
+  qcopy(vars->beams[0].start,start_point);qcopy(vars->beams[0].end,end_point);qcopy(vars->beams[1].start,end_point);qcopy(vars->beams[1].end,start_point);
   coll_sweep_from_object(moby, start_point, 0.2f, 0x10001, (float)vars->info.damage, 1, 0, 1, 0);
   if(vars->cable_frames>=6) {
    u8 *target=vars->cable_goal;
-   u8 *amplitudes_b=vars->swing_sizes_b,*amplitudes_a=vars->swing_sizes_a,*angle_speeds_b=vars->swing_speeds_b,*angle_speeds_a=vars->swing_speeds_a;
    int i;
-   for(i=1;i>=0;i--) {
-    vec_random_direction(angle_speeds_a,DEG_PER_SEC(800),DEG_PER_SEC(1000));
-    vec_random_direction(angle_speeds_b,DEG_PER_SEC(800),DEG_PER_SEC(1000));
-    vec_random_direction(amplitudes_a,2,5);vec_random_direction(amplitudes_b,2,5);
-    angle_speeds_a+=0xa0;angle_speeds_b+=0xa0;amplitudes_a+=0xa0;amplitudes_b+=0xa0;
+   for(i=0;i<2;i++) {
+    vec_random_direction(vars->beams[i].bend_turn[0],DEG_PER_SEC(800),DEG_PER_SEC(1000));
+    vec_random_direction(vars->beams[i].bend_turn[1],DEG_PER_SEC(800),DEG_PER_SEC(1000));
+    vec_random_direction(vars->beams[i].bend_size[0],2,5);vec_random_direction(vars->beams[i].bend_size[1],2,5);
    }
    vars->cable_frames=0;vars->cable_phase=2;
    if(!snd_is_voice_playing_for_owner(moby,vars->voice_slot))vars->voice_slot=PlayMobySound(1,4,moby);
@@ -103,35 +100,35 @@ void extermibot_beam_update(Moby *moby) {
   break;
  /* Shooting out toward the target point until it hits something or runs out of time. */
  case 2:
-  qcopy(vars->cable_start,start_point);qcopy(vars->cable_target,end_point);
+  qcopy(vars->beams[0].start,start_point);qcopy(vars->beams[1].start,end_point);
   coll_sweep_from_object(moby, start_point, 0.2f, 0x10001, (float)vars->info.damage, 1, 0, 1, 0);
   if(vars->cable_frames<6) {
    progress=IntToFloat(vars->cable_frames)/IntToFloat(5);
-   vars->cable_end[0]=start_point[0]+(vars->cable_goal[0]-start_point[0])*progress;
-   vars->cable_end[1]=start_point[1]+(vars->cable_goal[1]-start_point[1])*progress;
-   vars->cable_end[2]=start_point[2]+(vars->cable_goal[2]-start_point[2])*progress;
-   qcopy(vars->cable_origin,vars->cable_end);
-   FastVecSub(delta,vars->cable_end,vars->cable_start);vec_scale_to_length(delta,delta,1.0f/30.0f);
+   vars->beams[0].end[0]=start_point[0]+(vars->cable_goal[0]-start_point[0])*progress;
+   vars->beams[0].end[1]=start_point[1]+(vars->cable_goal[1]-start_point[1])*progress;
+   vars->beams[0].end[2]=start_point[2]+(vars->cable_goal[2]-start_point[2])*progress;
+   qcopy(vars->beams[1].end,vars->beams[0].end);
+   FastVecSub(delta,vars->beams[0].end,vars->beams[0].start);vec_scale_to_length(delta,delta,1.0f/30.0f);
    make_hit_descriptor(&hit,moby,0x210001,delta,(float)vars->info.damage);
    hit.type=5;hit.flags=3;hit.id=(u16)moby->oclass;
-   if(CollLine(vars->cable_start,vars->cable_end,0,moby,&hit)) {
-    part_spawn_large_spark_smoke(vars->cable_end,15);qcopy(vars->cable_goal,vars->cable_end);vars->cable_frames=0;
+   if(CollLine(vars->beams[0].start,vars->beams[0].end,0,moby,&hit)) {
+    part_spawn_large_spark_smoke(vars->beams[0].end,15);qcopy(vars->cable_goal,vars->beams[0].end);vars->cable_frames=0;
     if(g_collision_hit_l18.moby) {
      float *point=g_collision_hit_l18.point.f;
      Moby *attached;
      vars->cable_phase=3;attached=g_collision_hit_l18.moby;vars->attached=(unsigned char *)attached;
-     qcopy(vars->cable_end,point);qcopy(vars->attached_position,attached->position);
+     qcopy(vars->beams[0].end,point);qcopy(vars->attached_position,attached->position);
     } else vars->cable_phase=4;
    }
-  } else {vars->cable_phase=4;part_spawn_large_spark_smoke(vars->cable_end,10);}
+  } else {vars->cable_phase=4;part_spawn_large_spark_smoke(vars->beams[0].end,10);}
   break;
  /* Stuck to what it hit, following it. */
  case 3:
-  qcopy(vars->cable_start,start_point);qcopy(vars->cable_target,end_point);
+  qcopy(vars->beams[0].start,start_point);qcopy(vars->beams[1].start,end_point);
   if(vars->cable_frames<51 && (stuck_moby=vars->attached) && stuck_moby[0x20]!=254 && stuck_moby[0x20]!=253) {
-   FastVecSub(delta,stuck_moby+0x10,vars->attached_position);FastVecAdd(vars->cable_end,vars->cable_end,delta);
-   qcopy(vars->cable_origin,vars->cable_end);qcopy(vars->attached_position,(vars->attached)+0x10);
-   if((g_level_frame_count_l18&15)==(((int)moby>>8)&15))part_spawn_large_spark_smoke(vars->cable_end,1);
+   FastVecSub(delta,stuck_moby+0x10,vars->attached_position);FastVecAdd(vars->beams[0].end,vars->beams[0].end,delta);
+   qcopy(vars->beams[1].end,vars->beams[0].end);qcopy(vars->attached_position,(vars->attached)+0x10);
+   if((g_level_frame_count_l18&15)==(((int)moby>>8)&15))part_spawn_large_spark_smoke(vars->beams[0].end,1);
   } else {
    ExtermibotVars *state=vars;
    state->attached=0;state->cable_phase=4;state->cable_frames=0;
@@ -139,28 +136,26 @@ void extermibot_beam_update(Moby *moby) {
   break;
  /* Pulling back. */
  case 4:
-  qcopy(vars->cable_start,start_point);qcopy(vars->cable_target,end_point);
+  qcopy(vars->beams[0].start,start_point);qcopy(vars->beams[1].start,end_point);
   if(vars->cable_frames<5) {
    progress=IntToFloat(vars->cable_frames)/IntToFloat(5);
-   vars->cable_end[0]=vars->cable_goal[0]+(start_point[0]-vars->cable_goal[0])*progress;
-   vars->cable_end[1]=vars->cable_goal[1]+(start_point[1]-vars->cable_goal[1])*progress;
-   vars->cable_end[2]=vars->cable_goal[2]+(start_point[2]-vars->cable_goal[2])*progress;
-   vars->cable_origin[0]=vars->cable_goal[0]+(end_point[0]-vars->cable_goal[0])*progress;
-   vars->cable_origin[1]=vars->cable_goal[1]+(end_point[1]-vars->cable_goal[1])*progress;
-   vars->cable_origin[2]=vars->cable_goal[2]+(end_point[2]-vars->cable_goal[2])*progress;
+   vars->beams[0].end[0]=vars->cable_goal[0]+(start_point[0]-vars->cable_goal[0])*progress;
+   vars->beams[0].end[1]=vars->cable_goal[1]+(start_point[1]-vars->cable_goal[1])*progress;
+   vars->beams[0].end[2]=vars->cable_goal[2]+(start_point[2]-vars->cable_goal[2])*progress;
+   vars->beams[1].end[0]=vars->cable_goal[0]+(end_point[0]-vars->cable_goal[0])*progress;
+   vars->beams[1].end[1]=vars->cable_goal[1]+(end_point[1]-vars->cable_goal[1])*progress;
+   vars->beams[1].end[2]=vars->cable_goal[2]+(end_point[2]-vars->cable_goal[2])*progress;
   } else {
    vars->cable_frames=0;vars->cable_phase=0;
-   { u8 *amplitudes_b=vars->swing_sizes_b,*amplitudes_a=vars->swing_sizes_a,*angle_speeds_b=vars->swing_speeds_b,*angle_speeds_a=vars->swing_speeds_a;
-   int i;
-   for(i=1;i>=0;i--) {
-    vec_random_direction(angle_speeds_a,DEG_PER_SEC(800),DEG_PER_SEC(1000));
-    vec_random_direction(angle_speeds_b,DEG_PER_SEC(800),DEG_PER_SEC(1000));
-    vec_random_direction(amplitudes_a,1,1.7f);vec_random_direction(amplitudes_b,1,1.7f);
-    angle_speeds_a+=0xa0;angle_speeds_b+=0xa0;amplitudes_a+=0xa0;amplitudes_b+=0xa0;
+   { int i;
+   for(i=0;i<2;i++) {
+    vec_random_direction(vars->beams[i].bend_turn[0],DEG_PER_SEC(800),DEG_PER_SEC(1000));
+    vec_random_direction(vars->beams[i].bend_turn[1],DEG_PER_SEC(800),DEG_PER_SEC(1000));
+    vec_random_direction(vars->beams[i].bend_size[0],1,1.7f);vec_random_direction(vars->beams[i].bend_size[1],1,1.7f);
    } }
   }
  }
- extermibot_update_arc_offsets(moby);
+ extermibot_swing_beams(moby);
 }
 
 /* Draws a glowing lightning ribbon along a list of points, as a wide main strip with a thinner inner strip. */

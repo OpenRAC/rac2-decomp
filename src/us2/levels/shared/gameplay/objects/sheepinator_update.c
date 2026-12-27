@@ -125,7 +125,7 @@ void sheepinator_update_us2(Moby *owner)
         target = hero_find_aim_target_any(owner, work.aim.matrix, &context->yaw, &context->pitch);
         fast_dec_word_timer(&context->cooldown);
         if (context->target) {
-            unsigned char state = (*(unsigned char *)((char *)context->target + 0x20));
+            unsigned char state = (((Moby *)(context->target))->state);
             if (state == 254) goto clear_target;
             if (state == 253) {
 clear_target:
@@ -164,7 +164,7 @@ have_target:
         rate = math_lerp_float(g_sheepinator_beam_rates[0], g_sheepinator_beam_rates[1], g_sheepinator_charge_ratio);
         gauge_popup_show(1, math_update_angle_and_blend(context->beam, D_L00_001AFFB0_sda, g_sheepinator_beam_angles[1], rate * DEG_PER_SEC(1)), 0, g_sheepinator_charge_ratio);
         if (context->target && context->remaining <= 0.0f) {
-            int target_class = (*(short *)((char *)context->target + 0xAA));
+            int target_class = (((Moby *)(context->target))->oclass);
             if (g_current_map_index == LEVEL_TODANO && target_class == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 g_sheepinator_shot_counter[0] = g_sheepinator_shot_counter[0] + 1;
                 if (g_sheepinator_shot_counter[0] >= 16 && !g_item_enabled_flags[ITEM_CHOPPER]) {

@@ -3,21 +3,12 @@
 #include "common.h"
 #include "units.h"
 #include "enums/game_mode.h"
+#include "globals/view_params.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 
-typedef struct ViewP {
-    s32 fog_color; s32 unk4; s32 unk8; s32 unkC;
-    Vec4 regs[5]; Vec4 gif[4];
-    f32 near_clip; f32 far_clip; f32 aspect_x; f32 aspect_y;
-    Vec4 fov; f32 proj[16]; f32 proj2[16]; f32 proj3[16];
-    Vec4 inverse_screen_scale, screen_scale, screen_bias, inverse_projection_scale, viewport_aspect, aspect_scale, clip_scale, clip_distances;
-    f32 half_width, half_height, scr_x, scr_y, fog_mul, fog_add, fog_near_dist, fog_far_dist, fog_slope, fog_base, fog_near_int, fog_far_int;
-    s32 fog_r, fog_g, fog_b;
-} ViewP;
-
-extern ViewP g_view_params;
+extern ViewParams g_view_params;
 extern int g_is_pal_video MACRO_ADDR;
 extern int g_current_game_mode MACRO_ADDR;
 extern unsigned char g_display_mode_flag MACRO_ADDR;
@@ -54,29 +45,29 @@ void UpdateViewContext(void) {
     depth_scale = -8388080.0f;
     depth_bias = 8388112.0f;
     if (g_is_pal_video != 0) {
-        g_view_params.fov.f[1] = g_view_params.fov.f[0] * 0.756f;
+        g_view_params.fov_y = g_view_params.fov * 0.756f;
     } else {
-        g_view_params.fov.f[1] = g_view_params.fov.f[0] * 0.775f;
+        g_view_params.fov_y = g_view_params.fov * 0.775f;
     }
     if (g_display_mode_flag) {
-        g_view_params.fov.f[1] *= PER_SEC(45);
+        g_view_params.fov_y *= PER_SEC(45);
     }
-    g_view_params.aspect_x = g_view_params.scr_x / g_view_params.half_width;
-    g_view_params.aspect_y = g_view_params.scr_y / g_view_params.half_height;
-    g_view_params.fov.f[2] = 1.0f / FastCos(fast_arc_tan(1.0f, g_view_params.fov.f[0]));
-    g_view_params.fov.f[3] = 1.0f / FastCos(fast_arc_tan(1.0f, g_view_params.fov.f[1]));
-    horizontal_clip_scale = 1.0f / FastCos(fast_arc_tan(1.0f, g_view_params.fov.f[0] * g_view_params.aspect_x));
-    vertical_clip_scale = 1.0f / FastCos(fast_arc_tan(1.0f, g_view_params.fov.f[1] * g_view_params.aspect_y));
-    horizontal_clip_scale /= g_view_params.fov.f[2];
-    vertical_clip_scale /= g_view_params.fov.f[3];
+    g_view_params.aspect_x = g_view_params.center_x4 / g_view_params.half_width;
+    g_view_params.aspect_y = g_view_params.center_y4 / g_view_params.half_height;
+    g_view_params.fov_inverse_cos = 1.0f / FastCos(fast_arc_tan(1.0f, g_view_params.fov));
+    g_view_params.fov_y_inverse_cos = 1.0f / FastCos(fast_arc_tan(1.0f, g_view_params.fov_y));
+    horizontal_clip_scale = 1.0f / FastCos(fast_arc_tan(1.0f, g_view_params.fov * g_view_params.aspect_x));
+    vertical_clip_scale = 1.0f / FastCos(fast_arc_tan(1.0f, g_view_params.fov_y * g_view_params.aspect_y));
+    horizontal_clip_scale /= g_view_params.fov_inverse_cos;
+    vertical_clip_scale /= g_view_params.fov_y_inverse_cos;
     horizontal_clip_scale += vertical_clip_scale;
     horizontal_clip_scale *= 0.5f;
-    if (g_current_game_mode == GAME_MODE_CUTSCENE && g_view_params.fov.f[0] < 0.62f)
+    if (g_current_game_mode == GAME_MODE_CUTSCENE && g_view_params.fov < 0.62f)
         horizontal_clip_scale *= 1.15f;
     g_view_params.aspect_scale.f[2] = 1.0f / g_view_params.aspect_x;
     g_view_params.aspect_scale.f[3] = 1.0f / g_view_params.aspect_y;
-    g_view_params.clip_scale.f[0] = g_view_params.fov.f[2];
-    g_view_params.clip_scale.f[1] = g_view_params.fov.f[3];
+    g_view_params.clip_scale.f[0] = g_view_params.fov_inverse_cos;
+    g_view_params.clip_scale.f[1] = g_view_params.fov_y_inverse_cos;
     g_view_params.clip_scale.f[2] = horizontal_clip_scale;
     g_view_params.clip_distances.f[0] = g_view_params.far_clip;
     g_view_params.clip_distances.f[1] = g_view_params.near_clip;
@@ -87,21 +78,21 @@ void UpdateViewContext(void) {
     qcopy(&g_clip_view_vectors[2], &g_view_params.clip_scale);
     qcopy(&g_clip_view_vectors[3], &g_view_params.clip_distances);
 
-    if (g_view_params.fog_far_dist < g_view_params.fog_near_dist + 1024.0f)
-        g_view_params.fog_far_dist = g_view_params.fog_near_dist + 1024.0f;
+    if (g_view_params.fog_far < g_view_params.fog_near + 1024.0f)
+        g_view_params.fog_far = g_view_params.fog_near + 1024.0f;
 
     /* Carry the float bits into packet fields. */
-    far_bits = *(s32 *)&g_view_params.fog_far_int;
-    near_bits = *(s32 *)&g_view_params.fog_near_int;
-    fog_distance_range = g_view_params.fog_far_dist - g_view_params.fog_near_dist;
-    fog_intensity_range = g_view_params.fog_far_int - g_view_params.fog_near_int;
+    far_bits = *(s32 *)&g_view_params.fog_far_value;
+    near_bits = *(s32 *)&g_view_params.fog_near_value;
+    fog_distance_range = g_view_params.fog_far - g_view_params.fog_near;
+    fog_intensity_range = g_view_params.fog_far_value - g_view_params.fog_near_value;
     fog_multiplier = fog_intensity_range * g_view_params.near_clip / fog_distance_range;
     fog_distance_slope = fog_intensity_range / (fog_distance_range / 1024.0f);
     g_view_params.fog_add =
-        (g_view_params.fog_near_int * g_view_params.fog_far_dist - g_view_params.fog_far_int * g_view_params.fog_near_dist) /
+        (g_view_params.fog_near_value * g_view_params.fog_far - g_view_params.fog_far_value * g_view_params.fog_near) /
         fog_distance_range;
     g_view_params.fog_slope = fog_distance_slope;
-    g_view_params.fog_base = g_view_params.fog_near_int - g_view_params.fog_near_dist * (fog_distance_slope * (1.0f / 1024.0f));
+    g_view_params.fog_base = g_view_params.fog_near_value - g_view_params.fog_near * (fog_distance_slope * (1.0f / 1024.0f));
     g_view_params.fog_mul = fog_multiplier;
     g_fog_multiplier = fog_multiplier;
     g_fog_multiplier_a = fog_multiplier;
@@ -122,8 +113,8 @@ void UpdateViewContext(void) {
 
     projection_near_clip = g_view_params.near_clip;
     far_clip = g_view_params.far_clip;
-    horizontal_fov = g_view_params.fov.f[0];
-    vertical_fov = g_view_params.fov.f[1];
+    horizontal_fov = g_view_params.fov;
+    vertical_fov = g_view_params.fov_y;
     viewport_width = g_view_params.half_width;
     viewport_height = g_view_params.half_height;
     projection_fog_multiplier = g_view_params.fog_mul;
@@ -152,34 +143,34 @@ void UpdateViewContext(void) {
     mem_copy_aligned(g_view_params.proj2, g_view_params.proj, 0x40);
     g_view_params.proj2[11] = 1.0f / g_view_params.near_clip;
     mem_copy_aligned(g_view_params.proj3, g_view_params.proj2, 0x40);
-    g_view_params.proj3[0] /= g_view_params.scr_x;
-    g_view_params.proj3[5] /= g_view_params.scr_y;
+    g_view_params.proj3[0] /= g_view_params.center_x4;
+    g_view_params.proj3[5] /= g_view_params.center_y4;
     g_view_params.proj3[10] /= depth_scale;
     g_view_params.proj3[14] /= depth_scale;
-    g_view_params.inverse_screen_scale.f[0] = 1.0f / g_view_params.scr_x;
-    g_view_params.inverse_screen_scale.f[1] = 1.0f / g_view_params.scr_y;
+    g_view_params.inverse_screen_scale.f[0] = 1.0f / g_view_params.center_x4;
+    g_view_params.inverse_screen_scale.f[1] = 1.0f / g_view_params.center_y4;
     g_view_params.inverse_screen_scale.f[2] = 1.0f / depth_scale;
     g_view_params.inverse_screen_scale.f[3] = 1.0f / g_view_params.fog_mul;
-    g_view_params.screen_scale.f[0] = g_view_params.scr_x;
-    g_view_params.screen_scale.f[1] = g_view_params.scr_y;
+    g_view_params.screen_scale.f[0] = g_view_params.center_x4;
+    g_view_params.screen_scale.f[1] = g_view_params.center_y4;
     g_view_params.screen_scale.f[2] = depth_scale;
     g_view_params.screen_scale.f[3] = g_view_params.fog_mul;
-    g_view_params.inverse_projection_scale.f[0] = g_view_params.scr_x / g_view_params.proj[0];
-    g_view_params.inverse_projection_scale.f[1] = g_view_params.scr_y / g_view_params.proj[5];
+    g_view_params.inverse_projection_scale.f[0] = g_view_params.center_x4 / g_view_params.proj[0];
+    g_view_params.inverse_projection_scale.f[1] = g_view_params.center_y4 / g_view_params.proj[5];
     g_view_params.inverse_projection_scale.f[2] = depth_scale / g_view_params.proj[10];
     g_view_params.inverse_projection_scale.f[3] = g_view_params.fog_mul;
     g_view_params.screen_bias.f[0] = 2048.0f;
     g_view_params.screen_bias.f[1] = 2048.0f;
     g_view_params.screen_bias.f[2] = depth_bias;
     g_view_params.screen_bias.f[3] = g_view_params.fog_add;
-    g_view_params.viewport_aspect.f[0] = g_view_params.scr_x / g_view_params.half_width;
-    g_view_params.viewport_aspect.f[1] = g_view_params.scr_y / g_view_params.half_height;
+    g_view_params.viewport_aspect.f[0] = g_view_params.center_x4 / g_view_params.half_width;
+    g_view_params.viewport_aspect.f[1] = g_view_params.center_y4 / g_view_params.half_height;
     g_view_params.viewport_aspect.f[2] = 1.0f;
     g_view_params.viewport_aspect.f[3] = 1.0f;
-    g_view_params.fog_color = *(s32 *)&g_view_params.fog_far_int;
-    g_view_params.unk4 = 0x103E4000;
-    g_view_params.unk8 = 0xE;
-    g_view_params.unkC = 0;
+    g_view_params.fog_color = *(s32 *)&g_view_params.fog_far_value;
+    g_view_params.tag_prim = 0x103E4000;
+    g_view_params.tag_registers = 0xE;
+    g_view_params.tag_registers_high = 0;
     /* Clear the first register quadword before the packet is rebuilt below. */
     qzero_nc(g_view_params.regs);
 

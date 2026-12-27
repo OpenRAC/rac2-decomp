@@ -168,9 +168,9 @@ void part_spawn_explosion(Moby *moby)
             FastVecScale(position, moby->rot_rows[0], speed);
             roll = math_random_signed_float_range(DEGREES_15, DEGREES_80);
             turn = math_random_signed_float_range(DEGREES_15, DEGREES_80);
-            math_build_axis_angle_quat(rotation, (int)moby->rot_rows[1], roll);
+            math_build_axis_angle_quat(rotation, moby->rot_rows[1], roll);
             vec_rotate_by_quaternion(velocity, position, rotation);
-            math_build_axis_angle_quat(rotation, (int)moby->rot_rows[0], turn);
+            math_build_axis_angle_quat(rotation, moby->rot_rows[0], turn);
             vec_rotate_by_quaternion(velocity, velocity, rotation);
             life = math_random_int_range(20, 35);
             part_spawn_trail_2(moby->position, velocity, life, EXPLOSION_GRAVITY);

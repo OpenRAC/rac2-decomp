@@ -408,11 +408,11 @@ void chainblade_release_held_actors(Moby *self) {
         }
         *(int *)(actor + 0xF0) = 0;
         *(int *)(actor + 0xF4) = 0;
-        *(float *)(actor + 0xF8) =
-            fast_arc_tan(g_hero.motion.pos[0] - *(float *)(actor + 0x10),
-                          g_hero.motion.pos[1] - *(float *)(actor + 0x14));
+        ((Moby *)actor)->rot[2] =
+            fast_arc_tan(g_hero.motion.pos[0] - ((Moby *)actor)->position[0],
+                          g_hero.motion.pos[1] - ((Moby *)actor)->position[1]);
         *(int *)(actor + 0xFC) = 0;
-        switch (*(short *)(actor + 0xAA)) {
+        switch (((Moby *)actor)->oclass) {
         case 0x9CA: /* moby class 2506 */
             armed_enemy_setup(actor, 0);
             break;
@@ -423,7 +423,7 @@ void chainblade_release_held_actors(Moby *self) {
             flamethrower_robot_wake(actor, 0);
             break;
         case 0xC3E: /* PX6 BladeBall */
-            *(float *)(actor + 0x18) = *(float *)(actor + 0x18) + 0.5f;
+            ((Moby *)actor)->position[2] = ((Moby *)actor)->position[2] + 0.5f;
             blade_ball_wake(actor, FloatToInt((float)count * PER_SEC(10)));
             break;
         }

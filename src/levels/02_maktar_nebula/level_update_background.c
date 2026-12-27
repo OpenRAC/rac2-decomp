@@ -67,8 +67,8 @@ void grab_target_update_highlight(Moby *self) {
         }
     } else {
         if (g_black_fade_l02 >= 1.0f) {
-            hero_reset_position_and_direction((int)g_hero.motion.pos,
-                              (int)g_cuboids_l02[state->cuboid_index].rotation, 0, 1);
+            hero_reset_position_and_direction(g_hero.motion.pos,
+                              g_cuboids_l02[state->cuboid_index].rotation, 0, 1);
             g_hero.move_lock_timer = 10;
         }
     }
@@ -93,7 +93,7 @@ int armed_enemy_has_partner_in_group(Moby *self) {
     entry = groupList;
     do {
         entity = &g_moby_pool_start_l02[*entry & 0x7FFF];
-        if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED && entity->oclass == 0x9CA /* moby class 2506 */ &&
+        if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED && entity->oclass == MOBY_CLASS_MEGACORP_GLADIATOR &&
             entity->behavior == 6 && *(short *)(entity->pvars + 0x2F6) == 1)
             return 1;
     } while (*(short *)entry++ >= 0);
@@ -104,7 +104,7 @@ extern int g_moby_group_count_l02 __attribute__((sda));
 
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 
-extern int arena_take_enemy_quota(int, short);
+extern int arena_take_enemy_quota(Moby *, short);
 
 
 /* Pairs the actor with a partner: keeps the one it already has (state +0x2E0, mode +0x2F6),
@@ -130,7 +130,7 @@ void armed_enemy_find_partner(Moby *self) {
         state->unk_2FA =
             weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->partner = state->aim.moby;
-    } else if (arena_take_enemy_quota((int)self->parent, self->oclass) != MOBY_CLASS_RATCHET) {
+    } else if (arena_take_enemy_quota(self->parent, self->oclass) != MOBY_CLASS_RATCHET) {
         state->unk_2F6 = 1;
         state->unk_2FA =
             weapon_select_aim_target(self, state->aim_target, 100.0f, 100.0f, 0, 0);
@@ -168,7 +168,7 @@ void armed_enemy_find_partner(Moby *self) {
                 break;
             if (entity->state != MOBY_FREE) {
                 if (entity->state != MOBY_DELETED && entity != (unsigned char *)self && entity->state >= 3 &&
-                    entity->oclass == 0x9CA /* moby class 2506 */ &&
+                    entity->oclass == MOBY_CLASS_MEGACORP_GLADIATOR &&
                     *(short *)(entity->pvars + 0x2F6) == 0) {
                     if (vec_distance_xy(self->position, entity->position) < nearestDist) {
                         nearestEntity = entity;

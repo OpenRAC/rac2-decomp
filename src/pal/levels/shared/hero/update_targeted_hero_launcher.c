@@ -4,7 +4,6 @@
    g_frame_counter is read through the 50 Hz scale PAL_FRAMES(x) and without $gp. */
 /* Update the launch target, hero motion, fade state, tutorial and looping sound. */
 #include "common.h"
-#include "globals/cam_override_slots.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "enums/level.h"
@@ -19,7 +18,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
-typedef struct { float f0,f4,f8,f12,f16,f20; u8 f24,f25; s16 f26; u8 f28,f29,f30,f31,pad32[16]; s16 f48,f50; int f52,f56,f60; } PoolRecord64;
+#include "structs/cam_override.h"
 extern UsageStat g_subtitle_history[];
 extern u32 g_current_map_index[] __attribute__((sda));
 extern u32 level_gp SDATA(D_001A79F0);
@@ -33,12 +32,12 @@ extern u8 (*g_moby_pool_start_l16[])[256] __attribute__((sda));
 extern u8 (*objects_gp)[256] SDATA(D_L16_001B2B1C);
 extern u8 (*g_cuboids_l16)[128] __attribute__((sda));
 extern float g_effect_float_param __attribute__((sda));
-extern float g_effect_field_a __attribute__((sda)),g_effect_field_b __attribute__((sda));
-extern float g_effect_angle_degrees __attribute__((sda));
-extern VecQuad g_effect_quad_pad __attribute__((sda));
-typedef struct { s32 target_index, object_index, pad8; float rate; float velocity[4], position[4]; s32 sound, pad34, active, pad3C; PoolRecord64 *effect; } LaunchState;
+extern float g_hero_launcher_cam_dist __attribute__((sda)),g_hero_launcher_cam_height __attribute__((sda));
+extern float g_hero_launcher_cam_elv __attribute__((sda));
+extern VecQuad g_hero_launcher_cam_dir __attribute__((sda));
+typedef struct { s32 target_index, object_index, pad8; float rate; float velocity[4], position[4]; s32 sound, pad34, active, pad3C; CamOverride *effect; } LaunchState;
 extern void moby_get_launch_target_pos(u8 *,void *);
-extern PoolRecord64 *cam_alloc_override_slot_pal(int);
+extern CamOverride *cam_alloc_override_slot_pal(int);
 extern void part_spawn_sparkle_in_triangle_pal(u8 *);
 extern int subtitle_request_voice_line_pal(int,int);
 void UpdateTargetedHeroLauncher_pal(Moby *object)
@@ -46,7 +45,7 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
     float difference[4],value,distance,rate,multiplier;
     LaunchState *state=object->pvars;
     u8 *target;
-    CamOverrideSlots *effect;
+    CamOverride *effect;
     int handle;
     if (g_current_game_mode_l16[0]==2) return;
     switch (object->state) {
@@ -109,20 +108,20 @@ void UpdateTargetedHeroLauncher_pal(Moby *object)
             g_hero.invulnerable_frames=8;
             if (g_current_map_index[0]==LEVEL_SMOLG && !state->active) {
                 effect=cam_alloc_override_slot_pal(5);
-                state->effect=(PoolRecord64 *)effect;
+                state->effect=effect;
                 if (effect) {
                     state->active=1;
-                    qcopy((unsigned char *)((u8 *)effect + 0x20),&g_effect_quad_pad);
-                    effect->unk_000=g_effect_field_a;
-                    state->effect->f4=g_effect_field_b;
-                    state->effect->f12=g_effect_angle_degrees*DEG(1);
-                    state->effect->f30=1;
-                    state->effect->f26=1;
+                    qcopy(&effect->dir,&g_hero_launcher_cam_dir);
+                    effect->dist=g_hero_launcher_cam_dist;
+                    state->effect->height=g_hero_launcher_cam_height;
+                    state->effect->elv=g_hero_launcher_cam_elv*DEG(1);
+                    state->effect->look_dir_lock=1;
+                    state->effect->disable_user_cam=1;
                 }
             }
         } else {
             if (state->active) {
-                state->effect->f26=0;
+                state->effect->disable_user_cam=0;
                 cam_end_override(state->effect);
                 state->active=0;
             }

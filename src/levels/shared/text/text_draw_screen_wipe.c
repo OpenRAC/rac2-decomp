@@ -18,7 +18,7 @@ void text_draw_screen_wipe(void) {
  int i; float alpha;
  if(g_fading_text_style_l00.active) {
   SetupGifPaging(0);
-  tex_upload_blocks_return_setup((int)((char *)g_fading_text_style_l00.buffers[(short)(g_fading_text_style_l00.buffer^1)]+16),g_vram_display_address,512,416);
+  tex_upload_blocks_return_setup(((char *)g_fading_text_style_l00.buffers[(short)(g_fading_text_style_l00.buffer^1)]+16),g_vram_display_address,512,416);
   text_draw_caption_bars();
   switch(g_fading_text_layouts_l00[g_fading_text_style_l00.layout].mode) {
   case 0:

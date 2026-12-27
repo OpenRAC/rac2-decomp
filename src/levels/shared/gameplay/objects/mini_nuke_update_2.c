@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/nuke_aim_query_config.h"
 #include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/weapon_row.h"
@@ -20,9 +21,8 @@
 
 /* mini_nuke_update_l04: the level-04 copy of mini_nuke_update_l00 (aim-assist target query),
  * over level 04's tuning block and tables. Same -g unit reasons as the twin. */
-typedef struct { unsigned int words[5]; } AimQueryConfig;
 #define PAD (g_pad_state)
-extern AimQueryConfig g_nuke_aim_query_config_l04;
+extern NukeAimQueryConfig g_nuke_aim_query_config_l04;
 extern WeaponRow g_weapon_table_l04[];
 extern RumbleWave g_mini_nuke_rumble_waves_l04[];
 extern unsigned char g_gravity_bomb_weapon_index[];
@@ -31,9 +31,9 @@ extern float g_nuke_launch_param_a __attribute__((sda));
 extern float g_nuke_move_speed_l04 __attribute__((sda));
 extern float g_nuke_launch_height __attribute__((sda));
 extern int g_nuke_pressed_flag;
-extern Moby *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, AimQueryConfig *);
+extern Moby *SelectBestTargetInCone(void *, void *, float, float, void *, int, int, int, float, float, float, int, NukeAimQueryConfig *);
 extern void CalculateAimedLaunchVelocity(void *, void *, void *, float, float, float, float, int);
-extern char *mini_nuke_projectile_spawn(int, char *, char *);
+extern char *mini_nuke_projectile_spawn(Moby *, char *, char *);
 
 /* Updates the player's Mini-Nuke: finds an aim target and, when the fire button is pressed, launches the shot and starts its sound. */
 void mini_nuke_update_l04(Moby *moby) {
@@ -41,7 +41,7 @@ void mini_nuke_update_l04(Moby *moby) {
     Moby *aimTarget;
     TargetInfo *targetInfo;
     Vec4 position;
-    AimQueryConfig config;
+    NukeAimQueryConfig config;
     Vec4 scratch;
     int allowed;
     moby_transform_joint_to_world(moby, 0, &position);
@@ -82,7 +82,7 @@ void mini_nuke_update_l04(Moby *moby) {
                 start_equipped_item_animation();
                 vars->rumble = actuator_play_waves(g_mini_nuke_rumble_waves_l04);
                 anim_start_blended_with_flags(moby, 2, 0, 2, 0);
-                mini_nuke_projectile_spawn((int)moby, (char *)&position, (char *)&config);
+                mini_nuke_projectile_spawn(moby, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, moby);
                 {
                 WeaponRow *tuning = (WeaponRow *)&g_weapon_table_l04[g_gravity_bomb_weapon_index[0]].is_weapon;

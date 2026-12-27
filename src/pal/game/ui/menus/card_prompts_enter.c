@@ -28,7 +28,7 @@ extern int g_save_menu_screen;
 extern char *g_ui_l00 __attribute__((sda));
 extern int resident_list_menu_set_selection(int);
 extern int list_menu_selected_row_address_pal(char *);
-extern void menu_start_action_pal(int);
+extern void menu_start_action_pal(void *);
 
 /* Handles input for the save menu page: confirms or closes, passes buttons on, and starts the selected entry action on X (PAL). */
 int title_page_update_pal(void)
@@ -53,7 +53,7 @@ int title_page_update_pal(void)
                 g_save_menu_screen = 12;
                 g_save_menu_flags &= ~2;
             }
-            menu_start_action_pal((int)&request);
+            menu_start_action_pal(&request);
         }
     }
     return result;

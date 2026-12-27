@@ -284,7 +284,7 @@ extern int coll_process_hit(Vec4 *, float, int, char *, HitInfo *);
    takes no parameters, so this caller declares it without a prototype. */
 extern void math_init_random_direction_table();
 extern void part_init_trail_sparkle_pairs(void *);
-extern void part_update_debris_pieces(int);
+extern void part_update_debris_pieces(Moby *);
 extern void part_update_trail_nodes(s8 *);
 extern void part_update_lightning_bolts(char *);
 /* The binder: gfx_add_draw_callback_third in most programs, a per-level variant in levels 08, 09, 19 and 30. */
@@ -340,13 +340,13 @@ void hero_lightning_burst_update(Moby *object)
                 do {
                     req = &request;
                     if ((*(unsigned long long *)(*hit + 0x30) & 0x500000000000ULL) != 0 &&
-                        *hit != g_hero.moby && *(short *)(*hit + 0xaa) != 0xce7 /* moby class 3303 */ &&
+                        *hit != g_hero.moby && *(short *)(*hit + 0xaa) != MOBY_CLASS_HERO_LIGHTNING_BURST &&
                         *(short *)(*hit + 0xaa) != MOBY_CLASS_SPACE_TOURIST) {
                         FastVecSub(&point, (Vec4 *)(*hit + 0x10), g_hero.motion.body_center);
                         vec_scale_to_length(&point, &point, 1.0f);
                         /* The incoming request impulse is not initialized in retail. */
                         vec_scale_to_length(&req->push, &req->push, 1.0f);
-                        make_hit_descriptor((char *)req, (int)object, 0x830000, (Quad16 *)&point, 30.0f);
+                        make_hit_descriptor((char *)req, object, 0x830000, (Quad16 *)&point, 30.0f);
                         request.push.q = point.q;
                         request.has_push = 1;
                         request.push.f[3] = HIT_PUSH_MARK;
@@ -413,7 +413,7 @@ void hero_lightning_burst_update(Moby *object)
         light->radius = 5.0f;
         light->pad_0C = 0;
     }
-    part_update_debris_pieces((int)object);
+    part_update_debris_pieces(object);
     part_update_trail_nodes((s8 *)object);
     part_update_lightning_bolts(object);
     gfx_register_overlay_draw_callback(gfx_update_screen_fade, object);

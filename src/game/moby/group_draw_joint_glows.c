@@ -5,7 +5,7 @@
 #include "vector_math.h"
 
 /* Integer and FP arguments retain their order in the separate EE banks. */
-extern void gfx_draw_camera_facing_flash_b(int, char *, float, int, int, int);
+extern void gfx_draw_camera_facing_flash_b(Moby *, char *, float, int, int, int);
 extern short *g_moby_group_lists[];
 extern Moby *g_moby_pool_start;
 extern int g_moby_group_count __attribute__((sda));
@@ -27,9 +27,9 @@ void group_draw_joint_glows(Moby *self)
             moby_transform_joint_to_world(self,5,other);
             moby_transform_joint_point(self,6,matrix);
             transform_vector(offset,offset,matrix);
-            gfx_draw_camera_facing_flash_b((int)self,(char *)pos,0.125f,0x36F6,0x20000000,0x20000000);
-            gfx_draw_camera_facing_flash_b((int)self,(char *)other,0.15f,0xFF3E00,0x30000000,0x20000000);
-            gfx_draw_camera_facing_flash_b((int)self,(char *)offset,0.15f,0xFF3E00,0x10000000,0x30000000);
+            gfx_draw_camera_facing_flash_b(self,(char *)pos,0.125f,0x36F6,0x20000000,0x20000000);
+            gfx_draw_camera_facing_flash_b(self,(char *)other,0.15f,0xFF3E00,0x30000000,0x20000000);
+            gfx_draw_camera_facing_flash_b(self,(char *)offset,0.15f,0xFF3E00,0x10000000,0x30000000);
         }
     } else {
         list = g_moby_group_lists[(unsigned char)self->group];
@@ -45,9 +45,9 @@ void group_draw_joint_glows(Moby *self)
                         moby_transform_joint_to_world(object,5,other);
                         moby_transform_joint_point(object,6,matrix);
                         transform_vector(offset,offset,matrix);
-                        gfx_draw_camera_facing_flash_b((int)object,(char *)pos,0.125f,0x36F6,0x20000000,0x20000000);
-                        gfx_draw_camera_facing_flash_b((int)object,(char *)other,0.15f,0xFF3E00,0x30000000,0x20000000);
-                        gfx_draw_camera_facing_flash_b((int)object,(char *)offset,0.15f,0xFF3E00,0x10000000,0x30000000);
+                        gfx_draw_camera_facing_flash_b(object,(char *)pos,0.125f,0x36F6,0x20000000,0x20000000);
+                        gfx_draw_camera_facing_flash_b(object,(char *)other,0.15f,0xFF3E00,0x30000000,0x20000000);
+                        gfx_draw_camera_facing_flash_b(object,(char *)offset,0.15f,0xFF3E00,0x10000000,0x30000000);
                     }
                 }
             }

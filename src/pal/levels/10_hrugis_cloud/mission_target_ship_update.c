@@ -12,7 +12,7 @@
 extern Moby *g_moby_pool_start_l10 __attribute__((sda));
 extern void *state_get_stored_pointer_value(u8 *arg0);
 extern void hrugis_init_flying_piece_pal(u8 *arg0);
-extern void level_append_object(u8 *arg0, s32 a1, s32 a2, s32 a3);
+extern void space_add_enemy_kind(u8 *arg0, s32 a1, s32 a2, s32 a3);
 extern void follower_update_l05_pal(u8 *a0);
 extern void hrugis_start_timed_effect_pal(u8 *arg0);
 extern void follower_start_wander_pal(u8 *a0);
@@ -35,7 +35,7 @@ void mission_target_ship_update_pal(Moby *moby) {
         hrugis_init_flying_piece_pal(moby);
         vec_clear_128(tmp);
         if (vars->unk_264 != 0)
-            level_append_object(moby, (s32)snd_stop_moby_effect, 0, 0);
+            space_add_enemy_kind(moby, (s32)snd_stop_moby_effect, 0, 0);
         return;
     }
     actor = moby_get_motion_data(moby);
@@ -60,7 +60,7 @@ void mission_target_ship_update_pal(Moby *moby) {
         }
         if (actor->sees_target != 0)
             hrugis_start_timed_effect_pal(moby);
-        if (moby_can_take_next_step(moby) != 0)
+        if (space_enemy_can_attack(moby) != 0)
             follower_start_wander_pal(moby);
         fast_dec_word_timer(&vars->sound);
         part_spawn_small_tail_trail_pal(moby);

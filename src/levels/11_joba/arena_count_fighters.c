@@ -1,6 +1,7 @@
 #include "common.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "pvars/joba_arena.h"
 
@@ -18,7 +19,7 @@ void arena_count_fighters(Moby *obj) {
     Moby *base;
     Hero *list;
 
-    state->active = 0;
+    state->enemies_left = 0;
     state->round_energy = 0.0f;
     if (index == 0xFF) {
         return;
@@ -38,8 +39,8 @@ void arena_count_fighters(Moby *obj) {
 
             if (id == MOBY_CLASS_SECURITY_ROBOT /* Joba security robot */ || id == MOBY_CLASS_SMASHER_ROBOT /* Joba smasher robot */ || id == MOBY_CLASS_FLAMETHROWER_ROBOT || id == MOBY_CLASS_DRONE ||
                 id == MOBY_CLASS_JOBA_COMBAT_ACTOR /* Joba fighter */ || id == MOBY_CLASS_FLYING_ENEMY_2 || id == MOBY_CLASS_ROTOR_GROUP_STATE || id == MOBY_CLASS_ARACHNOID) {
-                state->active += 1;
-                state->round_energy += *(f32 *)((u32)record->pvars + 0x20);
+                state->enemies_left += 1;
+                state->round_energy += ((EnemyVars *)record->pvars)->info.health;
             }
         }
     } while (*(s16 *)cursor++ >= 0);

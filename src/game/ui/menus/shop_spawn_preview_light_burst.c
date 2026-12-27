@@ -56,10 +56,10 @@ void shop_spawn_preview_light_burst(void *unused_object)
 /* If the current state value is non-zero, passes it and both arguments to
    moby_get_parent_transformed_point for the hero moby; probably fetches a point on the hero for
    that state. */
-void shop_trigger_current_state_effect(int a0, int a1) {
+void shop_trigger_current_state_effect(void *a0, void *a1) {
     int state = g_vector_parent_moby;
     if (state != 0)
-        moby_get_parent_transformed_point((int)g_hero.moby, state, a1, a0);
+        moby_get_parent_transformed_point(g_hero.moby, state, a1, a0);
 }
 
 /* The 16-byte box the walk below steps through: three coordinates and two

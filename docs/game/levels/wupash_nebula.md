@@ -8,7 +8,7 @@ The code is in [`src/levels/25_wupash_nebula/`](../../../src/levels/25_wupash_ne
 
 | Mission | In the list when | Done when |
 |---|---|---|
-| Defeat the Thug Ships | scene 154 has played | progress flag 0x8A is set |
+| Defeat the Thug Ships | scene 154 has played | progress flag `THUG_SHIPS_DEFEATED` is set |
 
 ## Objects of this level
 

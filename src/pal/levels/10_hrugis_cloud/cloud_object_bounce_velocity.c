@@ -18,7 +18,7 @@ void cloud_object_bounce_velocity_pal(Moby *object)
     CloudObjectVars *work=object->pvars,*hit;
     if(!coll_test_point(object->position,16,object,0.8f))return;
     hit=g_hit_result_l10;
-    if(hit && (*(s16 *)((char *)hit+0xAA))==0xFBF) {
+    if(hit && (((Moby *)hit)->oclass)==0xFBF) {
         if(!g_cloud_boss_actor)return;
         direction.q=(*(VecQuad *)g_cloud_boss_actor->rot_rows[0]);
         vec_scale_to_length(&direction,&direction,0.32000002f);

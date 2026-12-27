@@ -90,7 +90,7 @@ void shooter_entity_base_update_b_pal(Moby *moby)
     }
     hit_record=moby_get_hit(moby,0x10000,0);
     if (hit_record && *(char **)(&hit_record->source)) {
-        if (*(short *)(*(char **)(&hit_record->source)+0xAA)==0xB7F) moby->hit_slot=255;
+        if (hit_record->source->oclass==0xB7F) moby->hit_slot=255;
         else if (fast_vec_dist(*(char **)(&hit_record->source)+0x10,moby->position)<32.0f) {
             qcopy(from,*(char **)(&hit_record->source)+0x10);
             from[2]+=0.5f;

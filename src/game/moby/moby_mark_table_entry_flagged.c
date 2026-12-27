@@ -291,7 +291,7 @@ extern unsigned char g_item_owned_flags[] __attribute__((sda));
 extern int g_item_ammo_counts[];
 
 /* Picks a random item to drop, preferring kinds the player has fewer of than the limit. */
-int PickAmmoDropItem(int unused, int *out)
+int PickAmmoDropItem(struct Moby *unused, int *out)
 {
     int i;
     int j;

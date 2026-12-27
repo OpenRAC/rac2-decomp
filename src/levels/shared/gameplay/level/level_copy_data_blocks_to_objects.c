@@ -107,7 +107,7 @@ extern int AllocateSoundVoice(char *a0, int a1, int a2, int a3, int a4);
 /* Shared slot table: the first free record of a 112-byte table is filled with the index and the
  * caller's value; returns the record number, or -1 when the index is out of range. */
 /* Starts a sound or effect in a free slot and remembers its index, returning the slot or -1. */
-int snd_start_in_slot(int index, int flags, int moby)
+int snd_start_in_slot(int index, int flags, void *moby)
 {
     int slot;
     char *record;
@@ -130,7 +130,7 @@ int snd_start_in_slot(int index, int flags, int moby)
  * slot's record, the value goes in at 0x40 and the helper's second value becomes the fifth
  * argument; the record's index word is written at 126 and the value word at 140. */
 /* Starts a sound or effect from a given table entry, filling a free slot and returning it or -1. */
-int snd_start_from_table_entry(int index, int flags, int emitter, int volume)
+int snd_start_from_table_entry(int index, int flags, void *emitter, int volume)
 {
     int slot;
     char *record;
@@ -153,7 +153,7 @@ int snd_start_from_table_entry(int index, int flags, int emitter, int volume)
 /* Builds a slot index out of three weight/kind arguments and fills the same 112-byte record as
  * above; the record's value word comes from the fifth argument, the helper's from the sixth. */
 /* Works out a table entry from three small values, then starts it in a free slot, returning the slot or -1. */
-int snd_start_from_weights(int set_index, int pair_index, int variant, int flags, int moby, int volume)
+int snd_start_from_weights(int set_index, int pair_index, int variant, int flags, struct Moby *moby, int volume)
 {
     int index;
     int sum;

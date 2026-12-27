@@ -100,7 +100,7 @@ void robot_handle_hits_pal(Moby *moby)
     float offset_temp[4] __attribute__((aligned(16)));
     float offset[4] __attribute__((aligned(16)));
     if (hit_info && hit_info->source) {
-        int hit_class = *(short *)(*(char **)(&hit_info->source) + 0xAA);
+        int hit_class = hit_info->source->oclass;
         if (hit_class == MOBY_CLASS_PROTOPET) {
             if (moby->in_view) hit_info->damage = 4.0f;
             else hit_info->damage = 0;

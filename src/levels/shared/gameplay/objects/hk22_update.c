@@ -82,12 +82,12 @@ void hk22_update(Moby *object) {
                 qcopy(&direction, g_hero.moby->rot_rows[2]);
             else
                 gravity_get_up_direction(object->position, &direction, 1);
-            math_build_axis_angle_quat(&rotation, (int)&direction, -DEG(7));
+            math_build_axis_angle_quat(&rotation, &direction, -DEG(7));
             vec_rotate_by_quaternion(&rotated, &velocity, &rotation);
             spawn = effect_spawn_owned_moby(&position, &rotated, object, target);
             if (spawn)
                 spawn->parent = object;
-            math_build_axis_angle_quat(&rotation, (int)&direction, DEG(7));
+            math_build_axis_angle_quat(&rotation, &direction, DEG(7));
             vec_rotate_by_quaternion(&rotated, &velocity, &rotation);
             spawn = effect_spawn_owned_moby(&position, &rotated, object, target);
             if (spawn)

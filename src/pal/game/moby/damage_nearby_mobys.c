@@ -18,7 +18,7 @@ extern int g_damage_nearby_frame __attribute__((sda));
 extern float g_damage_nearby_max_radius __attribute__((sda));
 extern int g_nearby_mobys[];
 extern int coll_process_hit(void *, int, void *, int, float);
-extern int StartAttachedEffect_pal(void *, int, int);
+extern int StartAttachedEffect_pal(void *, int, Moby *);
 
 
 /* Pushes every object within range (the smaller of the state's radius and a global one) away
@@ -65,7 +65,7 @@ void DamageNearbyMobys_pal(Moby *self)
                 hit.mode = 3;
                 hit.classid = obj->oclass;
                 QueueMobyImpact(obj, &hit);
-                StartAttachedEffect_pal(obj, 32, (int)self->parent);
+                StartAttachedEffect_pal(obj, 32, self->parent);
             }
             list++;
         } while (--remaining);

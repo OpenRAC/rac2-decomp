@@ -51,7 +51,7 @@ int random_stuff_page_update(void)
                 case 2: {
                     Moby *obj;
                     select_moby_context(0);
-                    obj = CreateMoby(g_extras_menu_cursor == 2 ? 0x88D /* moby class 2189 */ : 0x1335 /* moby class 4917 */);
+                    obj = CreateMoby(g_extras_menu_cursor == 2 ? MOBY_CLASS_PAIR_GAME : MOBY_CLASS_GOAL_CONTROLLER);
                     select_moby_context(1);
                     if (obj != 0) {
                         obj->update_dist = 0xFF;

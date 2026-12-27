@@ -84,18 +84,18 @@ void arena_update_loss_history_pal(Moby *object)
             }
         }
     } while (*list++ >= 0);
-    joba_boss_start_random_action_pal(object, state->active-active, state->round_energy-total,
+    joba_boss_start_random_action_pal(object, state->enemies_left-active, state->round_energy-total,
         state->round_health-(float)g_hero.health.hp);
     if (state->round_health-(float)g_hero.health.hp > 0.0f)
         snd_start_in_slot(0x17,0,0);
-    if (active < state->active)
-        ((struct StateHistory *)state)->history[state->round].count += state->active-active;
+    if (active < state->enemies_left)
+        ((struct StateHistory *)state)->history[state->round].count += state->enemies_left-active;
     if (total < state->round_energy)
         ((struct StateHistory *)state)->history[state->round].energy += state->round_energy-total;
     if ((float)g_hero.health.hp < state->round_health)
         ((struct StateHistory *)state)->history[state->round].motion += state->round_health-(float)g_hero.health.hp;
     state->round_energy = total;
-    state->active = active;
+    state->enemies_left = active;
     state->round_health = (float)g_hero.health.hp;
     weights=0.0f; energy=0.0f; motion=0.0f;
     for (i=4;i>0;i--) {

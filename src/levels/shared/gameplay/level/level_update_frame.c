@@ -75,7 +75,7 @@ void level_update_frame(void) {
     if ((g_hero.state.control_mode != 0x16 && g_hero.state.control_mode != 0x1F
          && g_hero.state.current != HERO_STATE_RIDE) || hero_is_in_swing_or_grind_mode() != 0)
         coll_clear_map_bits_around_pos(g_hero.motion.pos);
-    light_moby_from_zones((int)g_hero.moby);
+    light_moby_from_zones(g_hero.moby);
     UpdateHeroBlinkAndItemTint_any();
     UpdateHeroMobyProbedHeightBounds();
 }

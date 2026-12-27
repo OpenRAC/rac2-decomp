@@ -71,7 +71,7 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
         break;
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key(moby);
             if (req_push_queue(&g_request_queue_l11, 0x70)) {
                 req_launch_queued(&g_request_queue_l11);
                 moby_set_state(moby, 2, -1);
@@ -94,7 +94,7 @@ void joba_dialogue_actor_update_pal(Moby *moby) {
     case 3:
         if (g_level_event_flag_c &&
             IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index)) {
-            level_apply_index_for_key((int)moby);
+            level_apply_index_for_key(moby);
             if (req_push_queue(&g_request_queue_l11, 0x71)) {
                 req_launch_queued(&g_request_queue_l11);
                 game_set_slowdown_factor_pal();

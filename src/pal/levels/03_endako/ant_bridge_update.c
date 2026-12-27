@@ -8,7 +8,6 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "globals/path_entry_entry.h"
-#include "globals/camera_override_slot.h"
 /* ant_bridge_update_pal, the PAL copy of ant_bridge_update: the same C, where scale g_ant_bridge_divisor; wrap g_ant_bridge_divisor PAL_FRAMES({e}); lit 1.6964601f becomes 2.035752f. */
 
 #include "pvars/ant_bridge.h"

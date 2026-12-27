@@ -1,9 +1,9 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/pad.h"
 #include "structs/menu.h"
 #include "structs/music.h"
 #include "game/gameplay.h"
-#include "globals/map_overlay_state.h"
 #include "globals/page_preview.h"
 
 int menu_process_request_pal(short request, int param_2, int *param_3);
@@ -18,26 +18,26 @@ void menu_start_action_pal(int args)
   return;
 }
 
-extern MapOverlayState g_map_overlay_state;
+extern MapOverlay g_map_overlay_state;
 extern MenuSystem g_menu_system;
 
 /* Cancels the pending map selection: toggles its flag, or stops the disc read when a level load was started (PAL). */
 int map_page_leave_pal(void)
 {
     if (g_music_state.read_state == CD_READ_IDLE) {
-        int index = g_map_overlay_state.selected;
+        int index = g_map_overlay_state.reading;
         if (index != -1) {
             g_menu_system.map_is_read = 0;
-            g_map_overlay_state.flags[index] ^= 0x1000;
-            g_map_overlay_state.selected = -1;
+            g_map_overlay_state.picture_ids[index] ^= 0x1000;
+            g_map_overlay_state.reading = -1;
         }
     }
     if (g_music_state.read_state != CD_READ_IDLE) {
         if (g_menu_system.map_is_read != 0) {
             load_request_disc_read_break();
             g_menu_system.map_is_read = 0;
-            g_map_overlay_state.flags[g_map_overlay_state.selected] = -1;
-            g_map_overlay_state.selected = -1;
+            g_map_overlay_state.picture_ids[g_map_overlay_state.reading] = -1;
+            g_map_overlay_state.reading = -1;
         }
     }
     return 0;

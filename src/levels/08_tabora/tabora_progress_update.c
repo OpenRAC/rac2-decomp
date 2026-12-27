@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "structs/level_chunks.h"
 #include "structs/checkpoint.h"
@@ -64,7 +65,7 @@ void tabora_progress_update(Moby *moby)
     case 0:
         moby->update_dist=255;
         moby->state_time=0;
-        if (!g_game_flag_table[0x1C]) state_set_flag_one();
+        if (!g_game_flag_table[PROGRESS_CRYSTALS_RETURNED]) state_set_flag_one();
         if (vars->second_index!=-1 && g_hero.motion.pos[2] < g_level_chunks_l08.plane_points[0][2]) {
             other=(g_moby_pool_start_l08+vars->second_index);
             if (other->state || (g_moby_group_flags[other->mission+(g_current_map_index<<4)]&128) ||
@@ -150,7 +151,7 @@ relocate_child:
         break;
     case 1:
         if (!game_is_either_mode_two() && moby->state_time>=6) {
-            g_game_flag_table[0x19]=1;
+            g_game_flag_table[PROGRESS_FIZZWIDGET_MET]=1;
             if (req_push_queue(&g_request_queue_l08,0x55)) {
                 req_launch_queued(&g_request_queue_l08);
                 g_tabora_progress_mode=0;
@@ -166,7 +167,7 @@ relocate_child:
         break;
     case 2:
         if (!game_is_either_mode_two() && moby->state_time>=6) {
-            g_game_flag_table[0x1A]=1;
+            g_game_flag_table[PROGRESS_TABORA_SCENE_SEEN]=1;
             STUB_printf(g_str_tabora_progress_ninth);
             MemcardSave(0,-1);
             moby_set_state(moby,3,-1);
@@ -210,7 +211,7 @@ relocate_child:
         break;
     }
     ++moby->state_time;
-    if (g_game_flag_table[0x1C]) {
+    if (g_game_flag_table[PROGRESS_CRYSTALS_RETURNED]) {
         seen = (unsigned)g_tabora_seen_mask & (1 << g_current_map_index);
         if (!seen) subtitle_request_voice_line(0x9F9,0x50);
     }

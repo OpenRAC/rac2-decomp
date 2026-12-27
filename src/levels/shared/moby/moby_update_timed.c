@@ -39,7 +39,7 @@ void table_decrement_timer(void) {
 }
 
 /* Forwards two values, with a fixed zero, to a helper on the stored object. */
-void stored_object_forward(int position, int a1) {
+void stored_object_forward(float *position, int a1) {
     pickup_spawn_in_free_slot_any(g_space_ship_owner_moby, position, a1, 0);
 }
 

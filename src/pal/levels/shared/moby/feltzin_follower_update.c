@@ -48,7 +48,7 @@ void feltzin_follower_update_pal(Moby *actor)
             return;
         moby_init_spawned_effect_pal(actor);
         if (state->unk_1B4 != 0)
-            level_append_object((int)actor, (int)moby_reset_counters_and_flag, 0, 0);
+            space_add_enemy_kind(actor, (int)moby_reset_counters_and_flag, 0, 0);
         g_route_flag_l05 = 0;
         return;
     }

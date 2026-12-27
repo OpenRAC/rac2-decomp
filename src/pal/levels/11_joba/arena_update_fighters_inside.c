@@ -99,7 +99,7 @@ extern s32 arena_queue_voice_line(u8 *, s32);
 extern void arena_run_member_handlers_pal(u8 *);
 extern void load_scene_chunk_pal(s32, void *);
 extern s32 arena_get_challenge_flag_index(s32);
-extern void hero_reset_position_and_direction_pal(s32, s32, s32, s32);
+extern void hero_reset_position_and_direction_pal(s32, f32 *, s32, s32);
 
 /* Restarts the actor's state machine, releases the level's helper objects and hands
    the state's slots to the two level handlers. */
@@ -119,10 +119,10 @@ void arena_reset_encounter_pal(Moby *obj) {
     vec_clear_128(buf);
     if (g_game_flag_table[arena_get_challenge_flag_index(1)] != 0) {
         buf[2] = 2.16f;
-        hero_reset_position_and_direction_pal(g_cuboids_l11[state->exit_cuboid].position, (s32)buf, 0, 1);
+        hero_reset_position_and_direction_pal(g_cuboids_l11[state->exit_cuboid].position, buf, 0, 1);
     } else {
         buf[2] = -2.52f;
-        hero_reset_position_and_direction_pal(g_cuboids_l11[state->entry_cuboid].position, (s32)buf, 0, 1);
+        hero_reset_position_and_direction_pal(g_cuboids_l11[state->entry_cuboid].position, buf, 0, 1);
     }
     level_capture_checkpoint_state(g_hero.motion.pos, g_hero.motion.rot);
     arena_run_member_handlers_pal(obj);

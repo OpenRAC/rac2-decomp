@@ -57,7 +57,7 @@ void hero_probe_ground(void) {
     }
     if (hero_is_in_special_kind_or_mode()) probe_height = 0.0f;
     BuildOffsetVectorPair(&probe_top, &probe_bottom, offset_mode, probe_height, -48.0f);
-    if (CollLine(&probe_top, &probe_bottom, 2, (int)g_hero.moby, 0) == 0) {
+    if (CollLine(&probe_top, &probe_bottom, 2, g_hero.moby, 0) == 0) {
         goto tail;
     }
     surface_type = get_coll_hit_surface_kind();
@@ -71,7 +71,7 @@ void hero_probe_ground(void) {
         if (g_hero.motion.pos[2] < g_hero.water_surface_z && g_hero.in_water_frames <= 0) {
             g_hero.in_water_frames = 1;
         }
-        if (CollLine(&probe_top, &probe_bottom, 0x24, (int)g_hero.moby, 0) == 0) {
+        if (CollLine(&probe_top, &probe_bottom, 0x24, g_hero.moby, 0) == 0) {
             goto tail;
         }
         surface_type = get_coll_hit_surface_kind();
@@ -80,7 +80,7 @@ void hero_probe_ground(void) {
     if (g_hero.ground_type == GROUND_QUICKSAND) {
         g_hero.sink_surface_z = g_collision_hit_l09.point.f[2];
         probe_top.f[2] = g_collision_hit_l09.point.f[2] - 0.01f;
-        if (CollLine(&probe_top, &probe_bottom, 4, (int)g_hero.moby, 0) == 0) {
+        if (CollLine(&probe_top, &probe_bottom, 4, g_hero.moby, 0) == 0) {
             goto tail;
         }
     }
@@ -185,7 +185,7 @@ tail:
         }
         hero_build_relative_offset(&side_top, 0.2f, side_value, 0.45f, 1);
         hero_build_relative_offset(&side_bottom, 0.2f, side_value, -0.45f, 1);
-        if (CollLine(&side_top, &side_bottom, 0x22, (int)g_hero.moby, 0)) {
+        if (CollLine(&side_top, &side_bottom, 0x22, g_hero.moby, 0)) {
             if (g_spherical_world_alt) g_hero.foot_height[i] = gravity_get_center_distance(&g_collision_hit_l09.point) - gravity_get_center_distance(g_hero.ground_point);
             else g_hero.foot_height[i] = g_collision_hit_l09.point.f[2] - g_hero.ground_z;
             if (0.4f < math_fabs(g_hero.foot_height[i])) {

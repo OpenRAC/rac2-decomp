@@ -1,6 +1,8 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "units.h"
 #include "structs/pad.h"
+#include "structs/cam_override.h"
 #include "game/camera.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -8,18 +10,8 @@
 /* Camera override selector: expires timed records, picks the highest
  * priority active one and applies its settings. -O2 -G8 (27 places). */
 
-typedef struct {
-    float primary, secondary, offset, roll, blend, extra;
-    unsigned char flag24, flag25;
-    short flag26;
-    unsigned char priority, active, mode, timed_mode;
-    float point[4];
-    short timer, reset_timer;
-    int angle, expiry, flag60;
-} OverrideRecord;
-
-extern char g_cam_override_slots_l00[];
-#define SLOT(i) ((OverrideRecord *)(g_cam_override_slots_l00 + (i) * 64))
+extern CamOverride g_cam_override_slots_l00[32];
+#define SLOT(i) (&g_cam_override_slots_l00[i])
 extern int g_cam_override_selected_slot __attribute__((sda));
 extern void level_set_flag_any(void);
 
@@ -31,9 +23,9 @@ int cam_update_overrides(void)
     int selected = -1;
 
     for (i = 0; i < 32; ++i) {
-        OverrideRecord *scan = SLOT(i);
+        CamOverride *scan = SLOT(i);
         if (scan->active != 0) {
-            if (scan->expiry != 0 && --scan->expiry == 0) {
+            if (scan->ticks_left != 0 && --scan->ticks_left == 0) {
                 cam_end_override(scan);
             } else if (scan->priority > priority) {
                 priority = scan->priority;
@@ -42,54 +34,54 @@ int cam_update_overrides(void)
         }
     }
     if (selected >= 0 && g_cam_override_selected_slot >= 0 && selected != g_cam_override_selected_slot &&
-        SLOT(g_cam_override_selected_slot)->blend >= 0.0f &&
-        SLOT(selected)->blend < 0.0f)
-        cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
+        SLOT(g_cam_override_selected_slot)->fov >= 0.0f &&
+        SLOT(selected)->fov < 0.0f)
+        cam_set_fov(0, CAM_FOV_SPRING, CAM_DEFAULT_FOV, 0.005f, 0.2f, 0.0f);
     g_cam_override_selected_slot = selected;
     if (selected >= 0) {
 
-    if (SLOT(selected)->primary >= 0.0f) {
-        follow_camera_set_distance(0, SLOT(selected)->primary, 0.001f);
-        if (SLOT(selected)->primary < 4.64f ||
-            SLOT(selected)->primary > 6.0f)
+    if (SLOT(selected)->dist >= 0.0f) {
+        follow_camera_set_distance(0, SLOT(selected)->dist, 0.001f);
+        if (SLOT(selected)->dist < 4.64f ||
+            SLOT(selected)->dist > 6.0f)
             follow_camera_no_pull_back();
     }
-    if (SLOT(selected)->secondary >= 0.0f)
-        follow_camera_set_height(SLOT(selected)->secondary, 0.001f);
-    if (SLOT(selected)->roll >= 0.0f)
-        follow_camera_set_auto_pitch(SLOT(selected)->roll);
-    if (SLOT(selected)->offset >= 0.0f)
-        follow_camera_set_look_height(0, SLOT(selected)->offset, 0.005f);
-    if (SLOT(selected)->extra >= 0.0f)
-        cam_set_override_extra(SLOT(selected)->extra);
-    if (SLOT(selected)->flag26 != 0)
+    if (SLOT(selected)->height >= 0.0f)
+        follow_camera_set_height(SLOT(selected)->height, 0.001f);
+    if (SLOT(selected)->elv >= 0.0f)
+        follow_camera_set_auto_pitch(SLOT(selected)->elv);
+    if (SLOT(selected)->z_ofs >= 0.0f)
+        follow_camera_set_look_height(0, SLOT(selected)->z_ofs, 0.005f);
+    if (SLOT(selected)->slide_fac >= 0.0f)
+        cam_set_slide_fac(SLOT(selected)->slide_fac);
+    if (SLOT(selected)->disable_user_cam != 0)
         follow_camera_lock_stick();
-    if (SLOT(selected)->flag60 != 0)
+    if (SLOT(selected)->set_level_flag != 0)
         level_set_flag_any();
-    if (SLOT(selected)->flag24 != 0) {
+    if (SLOT(selected)->strafe != 0) {
         follow_camera_no_pull_back();
         set_follow_camera_orbit_clamp_mode(0);
         follow_camera_start_slide();
         follow_camera_set_up_spring(0.01f, 0.2f);
         follow_camera_set_lateral_spring(0.03f, 0.2f);
     }
-    if (SLOT(selected)->flag25 != 0) {
+    if (SLOT(selected)->slide != 0) {
         follow_camera_start_slide();
         follow_camera_set_lateral_spring(0.03f, 0.2f);
         follow_camera_set_up_spring(0.0075f, 0.2f);
     }
-    if (SLOT(selected)->blend >= 0.0f)
-        cam_set_value_target(0, 3, SLOT(selected)->blend, 0.005f, 0.2f, 0.0f);
-    if ((float)SLOT(selected)->mode > 0.0f)
-        follow_camera_turn_to_direction_at(SLOT(selected)->point,
-                         IntToFloat(SLOT(selected)->angle) * DEG(1), 0.0f);
-    if ((float)SLOT(selected)->timed_mode > 0.0f) {
-        if (FastDecTimer(&SLOT(selected)->timer) != 0)
-            follow_camera_turn_to_direction_at(SLOT(selected)->point,
-                             IntToFloat(SLOT(selected)->angle) * DEG(1), 0.0f);
+    if (SLOT(selected)->fov >= 0.0f)
+        cam_set_fov(0, CAM_FOV_SPRING, SLOT(selected)->fov, 0.005f, 0.2f, 0.0f);
+    if ((float)SLOT(selected)->look_dir_lock > 0.0f)
+        follow_camera_turn_to_direction_at(SLOT(selected)->dir.f,
+                         IntToFloat(SLOT(selected)->turn_speed) * DEG(1), 0.0f);
+    if ((float)SLOT(selected)->look_dir_release > 0.0f) {
+        if (FastDecTimer(&SLOT(selected)->lock_timer) != 0)
+            follow_camera_turn_to_direction_at(SLOT(selected)->dir.f,
+                             IntToFloat(SLOT(selected)->turn_speed) * DEG(1), 0.0f);
         if (math_fabs(g_pad_state.analog[0]) > 0.01f ||
             math_fabs(g_pad_state.analog[1]) > 0.01f)
-            SLOT(selected)->timer = SLOT(selected)->reset_timer;
+            SLOT(selected)->lock_timer = SLOT(selected)->lock_timer_default;
     }
     return selected;
     }

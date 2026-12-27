@@ -7,26 +7,25 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/camera.h"
-typedef struct {float v[4];} Vec;
 extern unsigned char g_camera_mode_state[];
-extern Vec g_camera_eye[];
+extern Vec4 g_camera_eye[];
 extern Vec4 g_camera_basis_vectors[];
 /* Adapted from RAC1 advance_alternate_camera_transition, GPL-3.0. */
 /* Moves the camera around an orbit toward its goal each frame; returns 1 when the move is finished. */
 int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
-    Vec goal_orbit;
-    Vec fwd;
-    Vec side;
-    Vec up;
-    Vec target;
-    Vec pos;
-    Vec diff;
-    Vec proj;
-    Vec axes[3];
-    Vec new_x_axis;
-    Vec new_y_axis;
-    Vec tmp_quat;
-    Vec temp_rot;
+    Vec4 goal_orbit;
+    Vec4 fwd;
+    Vec4 side;
+    Vec4 up;
+    Vec4 target;
+    Vec4 pos;
+    Vec4 diff;
+    Vec4 proj;
+    Vec4 axes[3];
+    Vec4 new_x_axis;
+    Vec4 new_y_axis;
+    Vec4 tmp_quat;
+    Vec4 temp_rot;
     float blend;
     float dyaw;
     float dpitch;
@@ -41,24 +40,24 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
     }
     blend = 1.0f / math_cosine_blend(1.0f, (float)orbit->frames, (float)orbit->frames_left * orbit->inv_frames);
     if (g_camera_mode_state[2] == 2) {
-        qcopy(&target, ((Vec *)g_hero.motion.pos));
+        qcopy(&target, ((Vec4 *)g_hero.motion.pos));
         qcopy(&fwd, orbit->fwd);
         qcopy(&up, orbit->up);
         FastVecCross(&side, &fwd, &up);
-        cam_compute_aim_angles(goal_orbit.v, goal->pos, &target, &fwd, &side, &up);
+        cam_compute_aim_angles(goal_orbit.f, goal->pos, &target, &fwd, &side, &up);
     } else {
         qcopy(&target, goal->pos);
         vec_scale_to_length(&fwd, g_hero.moby->rot_rows, 1.0f);
         vec_scale_to_length(&up, g_hero.moby->rot_rows[2], 1.0f);
-        goal_orbit.v[2] = 0.0f;
-        goal_orbit.v[1] = 0.0f;
-        goal_orbit.v[0] = PI;
+        goal_orbit.f[2] = 0.0f;
+        goal_orbit.f[1] = 0.0f;
+        goal_orbit.f[0] = PI;
     }
-    dyaw = fast_subtract_rotations(goal_orbit.v[0], orbit->yaw);
+    dyaw = fast_subtract_rotations(goal_orbit.f[0], orbit->yaw);
     orbit->yaw = FastAddRotations(orbit->yaw, dyaw * blend);
-    dpitch = fast_subtract_rotations(goal_orbit.v[1], orbit->pitch);
+    dpitch = fast_subtract_rotations(goal_orbit.f[1], orbit->pitch);
     orbit->pitch = FastAddRotations(orbit->pitch, dpitch * blend);
-    orbit->dist = orbit->dist + (goal_orbit.v[2] - orbit->dist) * blend;
+    orbit->dist = orbit->dist + (goal_orbit.f[2] - orbit->dist) * blend;
     vec_scale_to_length(&pos, &fwd, orbit->dist);
     math_apply_axis_rotation_to_quat(&pos, &pos, &up, orbit->yaw);
     FastVecCross(&side, &pos, &up);
@@ -108,7 +107,7 @@ int cam_advance_orbit_transition(Camera *goal, CamBlendOrbit *orbit) {
     yaw *= pitch_sign;
     math_apply_axis_rotation_to_quat(&new_x_axis, &new_x_axis, &new_y_axis, yaw * blend);
     vec_scale_to_length(g_camera_basis_vectors, &new_x_axis, 1.0f);
-    FastVecCross(&g_camera_basis_vectors[1], g_camera_basis_vectors, ((Vec *)g_hero.gravity_dir));
+    FastVecCross(&g_camera_basis_vectors[1], g_camera_basis_vectors, ((Vec4 *)g_hero.gravity_dir));
     vec_scale_to_length(&g_camera_basis_vectors[1], &g_camera_basis_vectors[1], -1.0f);
     FastVecCross(&g_camera_basis_vectors[2], &g_camera_basis_vectors[1], g_camera_basis_vectors);
     mat_transform_via_copy(orbit->saved_rot, g_camera_basis_vectors);

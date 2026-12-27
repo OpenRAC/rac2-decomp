@@ -77,14 +77,14 @@ void AdvanceHeroAnimation_pal(void)
                 /* Convert the cleared request, retaining the shared floating zero. */
                 obj->anim_time = g_hero.queued_frame_request;
                 obj->next_frame = g_hero.queued_anim_frame;
-                *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, (s32)(buffer + 0x600));
+                *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, (buffer + 0x600));
                 hero_clear_queued_anim();
                 anim_sync_second_to_main();
             } else if (g_hero.anim_loop_frame != -1 && g_hero.queued_anim_frame < obj->next_frame) {
                 g_hero.anim_frame_rate = PER_SEC(20);
                 obj->anim_time = 0.0f;
                 obj->next_frame = g_hero.anim_loop_frame;
-                *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, (s32)(buffer + 0x600));
+                *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, (buffer + 0x600));
                 anim_sync_second_to_main();
             } else {
                 entry = ((AnimModel *)obj->pclass)->seqs[obj->next_seq];
@@ -92,7 +92,7 @@ void AdvanceHeroAnimation_pal(void)
                     obj->next_frame = 0;
                     g_hero.anim_flags |= 2;
                 }
-                *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, (s32)g_hero_next_anim_buffer);
+                *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, g_hero_next_anim_buffer);
                 obj->anim_time -= 1.0f;
                 obj->anim_time /= g_hero.anim_frame_rate;
                 g_hero.anim_frame_rate = *(float *)obj->cur_frame_data;

@@ -14,7 +14,7 @@ struct VehicleHandleVars;
 
 extern void UpdateRaceSelectionMenu(struct Moby *controller, struct HoverbikeRacerVars *vars);
 extern void UpdateRacerRouteChoice(u8 *self);
-extern void UpdateShipWeapons(struct Moby *moby, char *driver);
+extern void func_L05_00443D08(struct Moby *moby, char *driver);
 extern void UpdateSpaceProjectilePool(void *unused);
 extern void bike_animate_boost_flame_streak(struct Moby *moby);
 extern void bike_compute_target_height(void *object, struct HoverbikeRacerVars *state, float height, float base,
@@ -46,7 +46,7 @@ extern void ship_apply_steering_rotation(void *obj, float *yaw_rate, float *pitc
 extern u8 *ship_find_lock_target(void *position, u8 **excluded, u8 *current);
 extern int ship_get_docking_state(void);
 extern void ship_point_camera_at_target(void *target, void *position);
-extern void ship_respawn_at_best_saved_slot(struct Camera *obj);
+extern void func_L05_00442560(struct Camera *obj);
 extern void ship_restore_settings(void);
 extern void ship_spawn_engine_flame(void *object, int index, int alternate);
 extern void ship_spawn_thruster_particles(void *object);

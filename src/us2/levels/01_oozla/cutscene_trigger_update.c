@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/cuboid.h"
 #include "globals/request_queue.h"
 #include "units.h"
@@ -22,7 +23,7 @@ extern u8 *g_moby_pool_start_l01 __attribute__((sda));
 /* cutscene_trigger_update: scalar `sda` declarations under -G0 give retail's absolute accesses and
    its $gp loads in delay slots. */
 extern u8 g_swamp_cutscene_flag __attribute__((sda));
-extern u8 g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern RequestQueue g_request_queue_l01;
 extern Cuboid *g_cuboids_l01 __attribute__((sda));
 extern int g_current_game_mode_l01 __attribute__((sda));

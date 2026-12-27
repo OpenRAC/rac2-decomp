@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "globals/player_stats.h"
 #include "vector_math.h"
@@ -90,7 +91,7 @@ void item_trader_npc_update_pal(Moby *moby)
         level_get_saved_count();
     switch (moby->state) {
     case 0:
-        if (!g_game_flag_table[0x1C])
+        if (!g_game_flag_table[PROGRESS_CRYSTALS_RETURNED])
             moby_disable_object_list_flags();
         else if (data->unk_124 != -1) {
             DeleteMoby(&g_moby_pool_start_l08[data->unk_124]);
@@ -98,12 +99,12 @@ void item_trader_npc_update_pal(Moby *moby)
         }
         level_get_saved_count();
         moby_reset_vars_defaults(moby);
-        if (g_game_flag_table[0x1C]) {
+        if (g_game_flag_table[PROGRESS_CRYSTALS_RETURNED]) {
             if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
                 moby_set_state(moby, 6, -1);
             else
                 moby_set_state(moby, 7, -1);
-        } else if (g_game_flag_table[0x1B]) {
+        } else if (g_game_flag_table[PROGRESS_TABORA_SHIP_FOUND]) {
             if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
                 moby_set_state(moby, 3, -1);
             else
@@ -115,7 +116,7 @@ void item_trader_npc_update_pal(Moby *moby)
         if (hero_is_reachable_for_count(moby, 10, 2.5f)) {
             level_apply_index_for_key(moby);
             if (req_push_queue(&g_request_queue_l08, 0x59)) {
-                g_game_flag_table[0x1B] = 1;
+                g_game_flag_table[PROGRESS_TABORA_SHIP_FOUND] = 1;
                 req_launch_queued(&g_request_queue_l08);
                 moby_set_state(moby, 2, -1);
             }
@@ -183,7 +184,7 @@ void item_trader_npc_update_pal(Moby *moby)
             moby->flags &= 0xFFFE;
             if (moby->group != MOBY_NO_GROUP)
                 moby_set_byte_on_group(moby->group, 1);
-            g_game_flag_table[0x1C] = 1;
+            g_game_flag_table[PROGRESS_CRYSTALS_RETURNED] = 1;
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
             if (data->unk_124 != -1) {

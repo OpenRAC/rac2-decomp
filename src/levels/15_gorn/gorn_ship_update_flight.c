@@ -55,7 +55,7 @@ void gorn_ship_update_flight(Moby *object, int flag) {
             qcopy_nc(point, g_ship_route_points + i * 16);
             matrix_mul_vec3(point, point, object->rot_rows);
             FastVecAdd(point, point, object->position);
-            shot = SpawnFreeLevelObjectById(0x957 /* moby class 2391 */, 1);
+            shot = space_spawn_enemy(MOBY_CLASS_SPACE_ENEMY, 1);
             if (shot) {
                 shot_vars = moby_get_motion_data(shot);
                 qcopy_nc(shot->position, point);

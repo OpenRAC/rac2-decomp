@@ -123,7 +123,7 @@ void OpenVendorMenu_pal(Moby *moby)
     if (g_vendor_menu_state.voice_language < 0) g_vendor_menu_state.voice_language = 0;
     g_vendor_menu_state.ammo_hud = -1;
     g_vendor_menu_state.bolts_hud = -1;
-    g_vendor_menu_state.unk_064 = 0;
+    g_vendor_menu_state.text_scroll = 0;
     g_vendor_menu_state.selected = 0;
     g_shop_prev_buttons = 0;
     g_vendor_menu_state.buy_step = 0;

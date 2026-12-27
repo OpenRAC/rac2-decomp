@@ -7,8 +7,7 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 
-typedef struct { char data[256]; } L04MoverTrigger;
-extern L04MoverTrigger *g_moby_pool_start_l04[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l04[] __attribute__((sda));
 /* Moves the object to a target point when triggered, plays a sound while it moves, then moves it back to where it started. */
 void triggered_mover_update_l04(Moby *moby)
 {

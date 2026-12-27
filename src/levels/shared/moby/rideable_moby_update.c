@@ -307,7 +307,7 @@ void RideableMobyUpdate(RideMoby *moby)
         }
         if (g_hero.ground_moby != 0) {
             s16 kind = g_hero.ground_moby->oclass;
-            if (kind == 0x13E /* moby class 318 */ || kind == MOBY_CLASS_TELEPORTER) {
+            if (kind == MOBY_CLASS_TELEPORTER_3 || kind == MOBY_CLASS_TELEPORTER) {
                 break;
             }
         }

@@ -37,7 +37,7 @@ extern u8 g_item_pose_template_a[], g_hero_pose_buffer_b[];
 extern u8 g_item_pose_template_b[], g_hero_pose_buffer_c[];
 extern u8 g_item_pose_template_c[], g_hero_pose_buffer_d[];
 extern u8 g_glow_records_l00[], g_hero_item_saved_pose[];
-extern void PackPose(void *, void *, int, int, int);
+extern void PackPose(void *, void *, void *, int, int);
 
 extern struct {
     u8 pad[0x2E0];
@@ -47,7 +47,7 @@ extern struct {
 } g_hero_joint_eases;
 
 /* Puts each item the hero carries on the right body joint every frame, and makes the glow on one of them. */
-void update_hero_item_mobys(int value)
+void update_hero_item_mobys(void *value)
 {
     union {
         float direction[4];
@@ -116,13 +116,13 @@ void update_hero_item_mobys(int value)
                             refresh_moby_spatial_bounds_from_basis(moby);
                             moby->flags |= 6;
                             if (first) {
-                                PackPose(g_hero_item_pose_buffer, g_hero_pose_buffer_a, ((int)moby->pclass), 0, value);
+                                PackPose(g_hero_item_pose_buffer, g_hero_pose_buffer_a, moby->pclass, 0, value);
                                 moby->anim_time = 0;
                                 *(int *)((char *)moby + 0x40) = 0;
                                 moby->cur_frame_data = g_hero_pose_buffer_a;
                                 moby->next_frame_data = g_hero_pose_buffer_a;
                             } else if (second) {
-                                PackPose(g_item_pose_template_a, g_hero_pose_buffer_b, ((int)moby->pclass), 0, value);
+                                PackPose(g_item_pose_template_a, g_hero_pose_buffer_b, moby->pclass, 0, value);
                                 moby->anim_time = 0;
                                 *(int *)((char *)moby + 0x40) = 0;
                                 moby->cur_frame_data = g_hero_pose_buffer_b;
@@ -148,11 +148,11 @@ void update_hero_item_mobys(int value)
                                     g_hero_joint_eases.scale1[2] = 1;
                                 }
                                 if (!j) {
-                                    PackPose(g_item_pose_template_b, g_hero_pose_buffer_c, ((int)moby->pclass), 0, value);
+                                    PackPose(g_item_pose_template_b, g_hero_pose_buffer_c, moby->pclass, 0, value);
                                     moby->cur_frame_data = g_hero_pose_buffer_c;
                                     moby->next_frame_data = g_hero_pose_buffer_c;
                                 } else {
-                                    PackPose(g_item_pose_template_c, g_hero_pose_buffer_d, ((int)moby->pclass), 0, value);
+                                    PackPose(g_item_pose_template_c, g_hero_pose_buffer_d, moby->pclass, 0, value);
                                     moby->cur_frame_data = g_hero_pose_buffer_d;
                                     moby->next_frame_data = g_hero_pose_buffer_d;
                                 }

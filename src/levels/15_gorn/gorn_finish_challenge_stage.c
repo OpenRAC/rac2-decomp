@@ -62,13 +62,13 @@ void gorn_finish_challenge_stage(Moby *moby, int stage_num)
         snd_clamp_copy_volumes();
         MemcardSave(0, -1);
     }
-    hero_set_state_value_c(1);
+    space_set_ship_stopped(1);
     if (!fast_dec_word_timer(&vars->timer_50)) {
         if (g_pad_state.pressed & PAD_CROSS) {
             g_reward_active_flag_l15 = 0;
             vars->timer_50 = 5400;
             FadeToBlack(30);
-            hero_set_state_value_c(0);
+            space_set_ship_stopped(0);
             vars->timer_6C = 120;
             if (g_feltzin_challenge_data_l15[0]) {
                 if (D_L15_001B1520_4[1] && D_L15_001B1520_4[2]) {

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game/gameplay.h"
-#include "globals/cam_override_slots.h"
+#include "structs/cam_override.h"
 
 /* The first pad's state (g_actuator_pad_motors is g_pad_state in every program) as far as the
  * vibration goes: the two motor bytes the pad's actuator command is built from. */
@@ -44,53 +44,50 @@ void actuator_update(void)
 
 /* Clears one byte of each of the 32 64-byte records that end at the level pool root plus
    0x7DD, walking down one record at a time; the stored -1 is the function's return value. */
-extern unsigned char g_cam_override_slots_l00[];
+extern CamOverride g_cam_override_slots_l00[32];
 extern int g_cam_override_selected_slot;
 
 /* Switches off all 32 camera override slots and marks that none is selected. */
 int cam_clear_override_slots(void)
 {
-    unsigned char *slot = g_cam_override_slots_l00;
     int i;
     int no_selection = -1;
 
-    slot += 0x7DD;
-    for (i = 31; i >= 0; i--) {
-        *slot = 0;
-        slot -= 64;
+    for (i = 0; i < 32; i++) {
+        g_cam_override_slots_l00[i].active = 0;
     }
     g_cam_override_selected_slot = no_selection;
     return no_selection;
 }
 
-extern CamOverrideSlots g_cam_override_slots_l16[];
+extern CamOverride g_cam_override_slots_l16[];
 
 /* Finds a free camera override slot, fills it with starting values and returns it, or returns 0 if all are used. */
-CamOverrideSlots *cam_alloc_override_slot(int kind)
+CamOverride *cam_alloc_override_slot(int kind)
 {
-    CamOverrideSlots *slot = g_cam_override_slots_l16;
+    CamOverride *slot = g_cam_override_slots_l16;
     int i;
 
     for (i = 0; i < 32; i++) {
         if (slot->active == 0) {
-            slot->unk_000 = -1.0f;
-            slot->unk_004 = -1.0f;
-            slot->unk_008 = -1.0f;
-            slot->unk_00C = -1.0f;
-            slot->unk_010 = -1.0f;
-            slot->unk_014 = -1.0f;
-            slot->kind = kind;
-            slot->unk_034 = 6;
-            slot->unk_032 = 120;
+            slot->dist = -1.0f;
+            slot->height = -1.0f;
+            slot->z_ofs = -1.0f;
+            slot->elv = -1.0f;
+            slot->fov = -1.0f;
+            slot->slide_fac = -1.0f;
+            slot->priority = kind;
+            slot->turn_speed = 6;
+            slot->lock_timer_default = 120;
             slot->active = 1;
-            slot->unk_038 = -1;
-            slot->unk_018 = 0;
-            slot->unk_019 = 0;
-            slot->unk_01A = 0;
-            slot->unk_01E = 0;
-            slot->unk_01F = 0;
-            slot->unk_03C = 0;
-            slot->unk_030 = 0;
+            slot->ticks_left = -1;
+            slot->strafe = 0;
+            slot->slide = 0;
+            slot->disable_user_cam = 0;
+            slot->look_dir_lock = 0;
+            slot->look_dir_release = 0;
+            slot->set_level_flag = 0;
+            slot->lock_timer = 0;
             return slot;
         }
         slot++;

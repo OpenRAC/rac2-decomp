@@ -80,7 +80,7 @@ void aranos_controller_update_pal(Moby *object)
                         ++*counter;
                     }
                 }
-                enemy_spawn_child_parts((s32)g_scene_playback_state_l00.objects[2], &vars->first_part, 0, 2);
+                enemy_spawn_child_parts(g_scene_playback_state_l00.objects[2], &vars->first_part, 0, 2);
             } else {
                 int first = g_scene_playback_state_l00.objects[2];
                 if (g_scene_playback_state_l00.frame >= 1976) {
@@ -131,8 +131,8 @@ void aranos_controller_update_pal(Moby *object)
                         other->flags = (other->flags | 0x41) & 0xefff;
                     }
                 }
-                enemy_spawn_child_parts((s32)g_scene_playback_state_l00.objects[2], &vars->first_part, 0, 2);
-                enemy_spawn_child_parts((s32)g_scene_playback_state_l00.objects[3], &vars->second_part, 0, 2);
+                enemy_spawn_child_parts(g_scene_playback_state_l00.objects[2], &vars->first_part, 0, 2);
+                enemy_spawn_child_parts(g_scene_playback_state_l00.objects[3], &vars->second_part, 0, 2);
             } else {
                 int first = (s32)g_scene_playback_state_l00.objects[2], second = g_scene_playback_state_l00.objects[3];
                 if (g_scene_playback_state_l00.frame < 780) {

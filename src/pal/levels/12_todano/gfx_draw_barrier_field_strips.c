@@ -1,6 +1,7 @@
 /* gfx_draw_barrier_field_strips_pal, the PAL copy of gfx_draw_barrier_field_strips: the same C, where 0.008333334f becomes
  * 0.010000001f. */
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -13,7 +14,6 @@
 #include "structs/gs_packet.h"
 
 typedef union { VecQuad q; struct { f32 x, y, z, w; } f; } V;
-typedef struct { V rows[8]; } Transform;
 
 /* A GS sprite packet: four corners, their colours and texture coordinates, then its registers. */
 typedef struct {
@@ -34,7 +34,7 @@ typedef struct {
     s32 target;        /* 0x54 */
 } GfxBarrierFieldVars;
 
-extern Transform *g_cuboids_l12[] __attribute__((sda));
+extern Cuboid *g_cuboids_l12[] __attribute__((sda));
 extern u32 g_barrier_quad_color __attribute__((sda));
 extern f32 g_barrier_uv_table_l12[4][2] MACRO_ADDR;
 extern f32 g_barrier_l12_uv_table_gp[4][2] SDATA(D_L12_001B1B30) __attribute__((sda));
@@ -70,7 +70,7 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
     zero_angles.q = 0;
     zero_angles.f.w = 1.0f;
     euler_to_matrix(offset_matrix, &zero_angles);
-    CopyVector(&offset_matrix[3], &g_cuboids_l12[0][vars->transform].rows[3]);
+    CopyVector(&offset_matrix[3], g_cuboids_l12[0][vars->transform].position);
     for (i = 0; i < 4; i++) {
         quad.color[i] = g_barrier_quad_color;
         quad.uv[i][0] = g_barrier_l12_uv_table_gp[i][0];
@@ -99,7 +99,7 @@ void gfx_draw_barrier_field_strips_pal(Moby *self)
     vars->phase = phase + PAL_SPEED(PER_SEC_SQ(30));
     if (vars->phase > 1.0f)
         vars->phase -= 1.0f;
-    phase_step = 0.5f / g_cuboids_l12[0][vars->transform].rows[2].f.x;
+    phase_step = 0.5f / g_cuboids_l12[0][vars->transform].axes[2][0];
     for (i = 3; i >= 0; i--)
         quad.v[i].f.w = 0.0f;
     for (strip_pos = -1.0f; strip_pos <= 1.0f; strip_pos += 0.05f) {

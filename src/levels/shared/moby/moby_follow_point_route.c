@@ -32,7 +32,7 @@ void moby_follow_point_route(Moby *actor)
             return;
         moby_init_effect_from_table(actor);
         if (state->is_active != 0)
-            level_append_object((int)actor, (int)moby_reset_counters_and_flag, 0, 0);
+            space_add_enemy_kind(actor, (int)moby_reset_counters_and_flag, 0, 0);
         g_route_flag_l05 = 0;
         return;
     }

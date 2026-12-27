@@ -50,7 +50,7 @@ int title_options_page_update_us2(void)
             struct { short unused; unsigned short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
             request.value = *(int *)(entry + 0xC);
-            menu_start_action((int)&request);
+            menu_start_action(&request);
         }
     }
     return result;

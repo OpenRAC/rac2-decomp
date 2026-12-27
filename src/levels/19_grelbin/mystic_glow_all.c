@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/scene_playback_state.h"
 #include "globals/request_queue.h"
 #include "structs/pad.h"
@@ -14,7 +15,6 @@
 #include "game/moby.h"
 #include "game/save.h"
 #include "globals/cutscene_state.h"
-#include "globals/game_flag_table.h"
 
 /* One entity of the group: the kind word is at 0xAA. */
 typedef struct L19Thing {
@@ -38,7 +38,7 @@ extern Moby *g_moby_pool_start_l19 __attribute__((sda));
 extern int g_subtitle_total_length[] __attribute__((sda));
 extern int g_player_bolts[] __attribute__((sda));
 extern u8 g_price_flags[] __attribute__((sda));
-extern GameFlagTable g_game_flag_table;
+extern u8 g_game_flag_table[];
 extern u32 g_glow_class_flags;
 extern int g_mystic_prices_l19[];
 extern RequestQueue g_request_queue_l19;
@@ -114,7 +114,7 @@ void UpdateTwoItemTraderNpc(Moby *moby)
         if (g_glow_class_flags & 0x4000000) {
             moby->flags = (moby->flags & 0xFFBE) | 0x1000;
             moby->collision = moby->pclass->collision;
-            if (g_game_flag_table.third) {
+            if (g_game_flag_table[PROGRESS_MOONSTONES_TRADED]) {
                 text_sum_subtitle_lengths();
                 if (QUANTITY < 1)
                     moby_set_state(moby, 7, -1);
@@ -222,12 +222,12 @@ void UpdateTwoItemTraderNpc(Moby *moby)
             moby->flags &= 0xFFFE;
             if (moby->group != MOBY_NO_GROUP)
                 moby_set_byte_on_group(moby->group, 1);
-            g_game_flag_table.third = 1;
+            g_game_flag_table[PROGRESS_MOONSTONES_TRADED] = 1;
             msg_box_show_short_text_id(0x1294, -1);
             remaining = 2;
-            if (g_game_flag_table.first_084)
+            if (g_game_flag_table[PROGRESS_DISTRIBUTION_FACILITY_SEARCHED])
                 remaining--;
-            if (g_game_flag_table.second_086)
+            if (g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN])
                 remaining--;
             if (remaining > 0)
                 subtitle_request_voice_line(0xA0F, 0x66);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "enums/level.h"
 #include "pvars/linked_door.h"
 #include "structs/moby.h"
@@ -56,9 +57,9 @@ void linked_door_update_l03(Moby *object)
         if (index != -1)
             moby_set_flag_bit(&g_moby_pool_start_l03[index], 1);
         if (g_current_map_index[0] == state)
-            g_game_flag_table[0x78] |= 1;
+            g_game_flag_table[PROGRESS_DOORS_OPENED] |= 1;
         if (g_current_map_index[0] == LEVEL_ARANOS_PRISON)
-            g_game_flag_table[0x78] |= 2;
+            g_game_flag_table[PROGRESS_DOORS_OPENED] |= 2;
         moby_set_state(object, 4, -1);
         break;
     }

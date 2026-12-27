@@ -3,7 +3,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/render.h"
-#include "globals/ref_l000032e4f000.h"
+#include "globals/view_params.h"
 
 
 extern int g_level_frame_count;

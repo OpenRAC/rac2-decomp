@@ -26,7 +26,7 @@ void weapon_draw_beam_network(void *object)
     int attachment_count = 5, inner = 0x40, outer = 0x78, channel = 0x47, spark_count = 1;
     VU1_addGSregister(channel, 0x53001ULL);
     state = moby->pvars;
-    beam_update_wobble_points((int)moby, g_beam_oscillator_table[0], 4);
+    beam_update_wobble_points(moby, g_beam_oscillator_table[0], 4);
     lookup = 0;
     get_moby_joint_matrices(moby, 1, &lookup, matrix);
     matrix[3][0] = 0.0f;
@@ -41,8 +41,8 @@ void weapon_draw_beam_network(void *object)
     for (i = 0; i < attachment_count; i++)
         transform_vector(attachments[i], g_beam_network_attachment_points[i], matrix);
     weapon_get_attachment_world_pos(moby, 0, (char *)points[0], (char *)attachments[0]);
-    beam_spawn_flare((int)moby, (int)points[0], 0x7F7F2020, inner, 0.11f);
-    beam_spawn_flare((int)moby, (int)points[0], 0x7FFF4040, outer, 0.05f);
+    beam_spawn_flare(moby, points[0], 0x7F7F2020, inner, 0.11f);
+    beam_spawn_flare(moby, points[0], 0x7FFF4040, outer, 0.05f);
     weapon_get_attachment_world_pos(moby, 0, (char *)points[1], (char *)attachments[1]);
     if (g_beam_network_anchor[3] == -1.0f) {
         qcopy(g_beam_network_anchor, points[1]);
@@ -51,17 +51,17 @@ void weapon_draw_beam_network(void *object)
         int changed = 0;
         vec_spring_to_target(g_beam_network_anchor, points[1], &changed, 0.25f, PER_SEC(12), 0.5f);
     }
-    beam_spawn_flare((int)moby, (int)g_beam_network_anchor, 0x7F00397F, inner, state->strength * 0.18562499f);
-    beam_spawn_flare((int)moby, (int)g_beam_network_anchor, 0x7F0072FF, outer, state->strength * 0.084375f);
+    beam_spawn_flare(moby, g_beam_network_anchor, 0x7F00397F, inner, state->strength * 0.18562499f);
+    beam_spawn_flare(moby, g_beam_network_anchor, 0x7F0072FF, outer, state->strength * 0.084375f);
     weapon_get_attachment_world_pos(moby, 1, (char *)points[2], (char *)attachments[2]);
-    beam_spawn_flare((int)moby, (int)points[2], 0x7F7F2020, inner, 0.055f);
-    beam_spawn_flare((int)moby, (int)points[2], 0x7FFF4040, outer, 0.025f);
+    beam_spawn_flare(moby, points[2], 0x7F7F2020, inner, 0.055f);
+    beam_spawn_flare(moby, points[2], 0x7FFF4040, outer, 0.025f);
     weapon_get_attachment_world_pos(moby, 2, (char *)points[3], (char *)attachments[3]);
-    beam_spawn_flare((int)moby, (int)points[3], 0x7F7F2020, inner, 0.055f);
-    beam_spawn_flare((int)moby, (int)points[3], 0x7FFF4040, outer, 0.025f);
+    beam_spawn_flare(moby, points[3], 0x7F7F2020, inner, 0.055f);
+    beam_spawn_flare(moby, points[3], 0x7FFF4040, outer, 0.025f);
     weapon_get_attachment_world_pos(moby, 3, (char *)points[4], (char *)attachments[4]);
-    beam_spawn_flare((int)moby, (int)points[4], 0x7F7F2020, inner, 0.055f);
-    beam_spawn_flare((int)moby, (int)points[4], 0x7FFF4040, outer, 0.025f);
+    beam_spawn_flare(moby, points[4], 0x7F7F2020, inner, 0.055f);
+    beam_spawn_flare(moby, points[4], 0x7FFF4040, outer, 0.025f);
     beam_draw_jittered_curve(moby, points[0], g_beam_network_anchor, g_beam_oscillator_table[0]);
     vec_compute_ring_normal(moby, g_beam_network_anchor, normal, state->strength * 0.35f);
     FastVecSub(side, g_beam_network_anchor, points[2]);
@@ -72,8 +72,8 @@ void weapon_draw_beam_network(void *object)
     vec_scale_to_length(side, side, state->strength * 0.45f);
     FastVecAdd(endpoint, side, g_beam_network_anchor);
     beam_draw_jittered_curve(moby, points[2], endpoint, g_beam_oscillator_table[1]);
-    beam_spawn_flare((int)moby, (int)endpoint, 0x7F7F2020, inner, 0.055f);
-    beam_spawn_flare((int)moby, (int)endpoint, 0x7FFF4040, outer, 0.025f);
+    beam_spawn_flare(moby, endpoint, 0x7F7F2020, inner, 0.055f);
+    beam_spawn_flare(moby, endpoint, 0x7FFF4040, outer, 0.025f);
     if (rand() % 11 == 0 && state->strength > g_charge_minimum)
         part_spawn_spark_spray_l00(endpoint, spark_count, 0.0f);
     FastVecSub(side, g_beam_network_anchor, points[3]);
@@ -84,8 +84,8 @@ void weapon_draw_beam_network(void *object)
     vec_scale_to_length(side, side, state->strength * 0.45f);
     FastVecAdd(endpoint, side, g_beam_network_anchor);
     beam_draw_jittered_curve(moby, points[3], endpoint, g_beam_oscillator_table[2]);
-    beam_spawn_flare((int)moby, (int)endpoint, 0x7F7F2020, inner, 0.055f);
-    beam_spawn_flare((int)moby, (int)endpoint, 0x7FFF4040, outer, 0.025f);
+    beam_spawn_flare(moby, endpoint, 0x7F7F2020, inner, 0.055f);
+    beam_spawn_flare(moby, endpoint, 0x7FFF4040, outer, 0.025f);
     if (rand() % 11 == 0 && state->strength > g_charge_minimum)
         part_spawn_spark_spray_l00(endpoint, spark_count, 0.0f);
     FastVecSub(side, g_beam_network_anchor, points[4]);
@@ -96,22 +96,22 @@ void weapon_draw_beam_network(void *object)
     vec_scale_to_length(side, side, state->strength * 0.45f);
     FastVecAdd(endpoint, side, g_beam_network_anchor);
     beam_draw_jittered_curve(moby, points[4], endpoint, g_beam_oscillator_table[3]);
-    beam_spawn_flare((int)moby, (int)endpoint, 0x7F7F2020, inner, 0.055f);
-    beam_spawn_flare((int)moby, (int)endpoint, 0x7FFF4040, outer, 0.025f);
+    beam_spawn_flare(moby, endpoint, 0x7F7F2020, inner, 0.055f);
+    beam_spawn_flare(moby, endpoint, 0x7FFF4040, outer, 0.025f);
     if (rand() % 11 == 0 && state->strength > g_charge_minimum)
         part_spawn_spark_spray_l00(endpoint, spark_count, 0.0f);
     moby_transform_joint_to_world(moby, 1, muzzle);
     beam_draw_jittered_curve(moby, muzzle, points[2], g_beam_oscillator_table[3]);
-    beam_spawn_flare((int)moby, (int)muzzle, 0x7F7F2020, inner, 0.055f);
-    beam_spawn_flare((int)moby, (int)muzzle, 0x7FFF4040, outer, 0.025f);
+    beam_spawn_flare(moby, muzzle, 0x7F7F2020, inner, 0.055f);
+    beam_spawn_flare(moby, muzzle, 0x7FFF4040, outer, 0.025f);
     moby_transform_joint_to_world(moby, 2, muzzle);
     beam_draw_jittered_curve(moby, muzzle, points[3], g_beam_oscillator_table[2]);
-    beam_spawn_flare((int)moby, (int)muzzle, 0x7F7F2020, inner, 0.055f);
-    beam_spawn_flare((int)moby, (int)muzzle, 0x7FFF4040, outer, 0.025f);
+    beam_spawn_flare(moby, muzzle, 0x7F7F2020, inner, 0.055f);
+    beam_spawn_flare(moby, muzzle, 0x7FFF4040, outer, 0.025f);
     moby_transform_joint_to_world(moby, 3, muzzle);
     beam_draw_jittered_curve(moby, muzzle, points[4], g_beam_oscillator_table[1]);
-    beam_spawn_flare((int)moby, (int)muzzle, 0x7F7F2020, inner, 0.055f);
-    beam_spawn_flare((int)moby, (int)muzzle, 0x7FFF4040, outer, 0.025f);
+    beam_spawn_flare(moby, muzzle, 0x7F7F2020, inner, 0.055f);
+    beam_spawn_flare(moby, muzzle, 0x7FFF4040, outer, 0.025f);
     if (rand() % 11 == 0) {
         int selected = rand();
         selected %= 4;

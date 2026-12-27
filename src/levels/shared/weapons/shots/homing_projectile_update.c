@@ -65,7 +65,7 @@ void homing_projectile_update_l16(Moby *object)
         FastVecScale(normal,normal,-1.0f);
         qcopy(object->rot_rows[2],normal);
         FastVecAdd(destination,object->position,state);
-        make_hit_descriptor((char *)&hit, (int)object, 1, (Quad16 *)state, state->speed);
+        make_hit_descriptor((char *)&hit, object, 1, (Quad16 *)state, state->speed);
         hit.source_class=(u16)object->oclass;
         if (CollLine(object->position,destination,0,object,&hit) || coll_test_point(object->position,0,object,0.3f)) {
             if ((u8 *)g_collision_hit_l16.moby) {
@@ -74,7 +74,7 @@ void homing_projectile_update_l16(Moby *object)
                     FastVecScale(impact,impact,1.5f);
                     impact[2]=1.0f;
                     impact[3]=HIT_PUSH_MARK;
-                    make_hit_descriptor((char *)&blast, (int)object, 0x10001, (Quad16 *)impact, state->speed);
+                    make_hit_descriptor((char *)&blast, object, 0x10001, (Quad16 *)impact, state->speed);
                     blast.strength=1;
                     blast.source_class=(u16)object->oclass;
                     blast.kind=0;
@@ -87,7 +87,7 @@ void homing_projectile_update_l16(Moby *object)
                 FastVecScale(impact,impact,3.0f);
                 impact[2]=1.0f;
                 impact[3]=HIT_PUSH_MARK;
-                make_hit_descriptor((char *)&blast, (int)object, 0x10001, (Quad16 *)impact, state->speed);
+                make_hit_descriptor((char *)&blast, object, 0x10001, (Quad16 *)impact, state->speed);
                 blast.strength=1;
                 blast.source_class=(u16)object->oclass;
                 blast.kind=0;

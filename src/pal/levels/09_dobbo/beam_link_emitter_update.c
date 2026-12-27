@@ -102,7 +102,7 @@ void beam_link_emitter_update_pal(Moby *moby)
                         *(float *)(vars + 0x94), (float)vars[0x34], *(float *)(vars + 0x80));
                     /* the first link's partner */
                     *(unsigned char **)(first_link->pvars + 0x24) = second_link;
-                    if (second_link && *(short *)(second_link + 0xAA) == 0xD09 && second_link[0x20] != 254 &&
+                    if (second_link && ((Moby *)second_link)->oclass == 0xD09 && second_link[0x20] != 254 &&
                         second_link[0x20] != 253)
                         ReserveDobboPairSlot(first_link, second_link, 1, 0);
                     else

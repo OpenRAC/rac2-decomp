@@ -508,8 +508,8 @@ void swaying_actor_update(Moby *actor) {
         Impact *contact = moby_get_hit(actor, 0x10000, 1);
 
         if (contact != 0 && *(char **)(&contact->source) != 0 && actor->in_view == 0 &&
-            (*(short *)(*(char **)(&contact->source) + 0xAA) == 0xA03 /* moby class 2563 */ ||
-             *(short *)(*(char **)(&contact->source) + 0xAA) == 0xB89 /* moby class 2953 */))
+            (contact->source->oclass == MOBY_CLASS_SND_EMITTER ||
+             contact->source->oclass == MOBY_CLASS_BEAM_HAZARD))
             *(int *)(&contact->damage) = 0;
         if (moby_apply_damage_to_object(actor, vars->x60, 0) == 5) {
             vars->fF0 = 0;
@@ -533,7 +533,7 @@ void actor_update_hit_timer(Moby *actor) {
     coll_sweep_from_object(actor, actor->position, 0x4000000, 1.3f, 1.0f, 1.0f, 0, 1, 0);
 }
 
-extern int arena_take_enemy_quota(int, short);
+extern int arena_take_enemy_quota(Moby *, short);
 
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
 
@@ -552,7 +552,7 @@ void actor_update_loop_effect(Moby *actor) {
             weapon_select_aim_target(actor, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->aim_moby = state->aim.moby;
     } else {
-        if (arena_take_enemy_quota((int)actor->parent, actor->oclass) == MOBY_CLASS_RATCHET)
+        if (arena_take_enemy_quota(actor->parent, actor->oclass) == MOBY_CLASS_RATCHET)
             goto done;
         state->unk_4EA = 1;
         state->unk_4E8 =
@@ -608,7 +608,7 @@ void actor_revive(Moby *actor, int value) {
 
 extern void part_spawn_masked_debris(char *, int, char *, float, float, float, float, int);
 
-extern void IncrementMaktarTypeCounter(int, int);
+extern void IncrementMaktarTypeCounter(Moby *, int);
 
 extern void *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
@@ -619,7 +619,7 @@ void actor_tear_down(Moby *actor) {
     int i;
 
     if (state->unk_4EA == 1)
-        IncrementMaktarTypeCounter((int)actor->parent, 0xB22);
+        IncrementMaktarTypeCounter(actor->parent, 0xB22);
     state->unk_4EA = 0;
     state->aim_moby = 0;
     state->reaction.phase = 0;

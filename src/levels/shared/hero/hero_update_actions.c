@@ -131,7 +131,7 @@ s32 nearest_rail_point(s8 *, void **, VecQuad *, void *, void *, s32 *, void *, 
 
 extern char g_camera_l22[];
 extern int coll_sweep_from_object(char *, char *, float, int, float, float, int, int, int);
-s32 player_slot_has_object(u32 a0);
+s32 player_slot_has_object(Moby *a0);
 /* Per-frame update of the player: checks what the player is doing and moves it to the next
    action when buttons, hits or timers say so. */
 void hero_update_actions(void) {
@@ -2442,7 +2442,7 @@ void hero_update_actions(void) {
             hero_set_move_state_l22(HERO_STATE_GIANT_CLANK_PUNCH, 1);
             break;
         }
-        if ((PadPressedWithin(PAD_TRIANGLE, 8, NULL) != 0) && (player_slot_has_object((u32)g_hero.moby) == 0)) {
+        if ((PadPressedWithin(PAD_TRIANGLE, 8, NULL) != 0) && (player_slot_has_object(g_hero.moby) == 0)) {
             if (g_hero.giant_clank_weapon[3] != 0) {
                 hero_set_move_state_l22(HERO_STATE_GIANT_CLANK_TRIANGLE_ATTACK, 1);
                 g_hero.giant_clank_weapon[3]--;

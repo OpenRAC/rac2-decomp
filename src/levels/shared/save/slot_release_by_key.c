@@ -8,7 +8,7 @@ extern s32 g_beam_slot_key[];
 
 /* Releases a slot in a table of three when it belongs to the given key, and lets go of its two handles. */
 /* Frees the one of the three slots whose 0x1B3A30 word still names A0. */
-s32 slot_release_by_key(s32 slotKey)
+s32 slot_release_by_key(struct Moby *slotKey)
 {
     s32 *pHandleA, *pHandleB, *pActive, *pOwner;
     s32 i;

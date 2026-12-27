@@ -12,7 +12,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
-#include "globals/mission_state.h"
 
 #define NOT_SDA __attribute__((section(".data")))
 
@@ -23,7 +22,7 @@ void hrugis_beam_init_pal(Moby *moby) {
     FlightMotion *hero_info = moby_get_motion_data(moby);
 
     hero_info->max_health = 2;
-    moby_init_spawned_sub_object_pal(moby, 1);
+    space_enemy_spawn_pal(moby, 1);
     vars->info.health = 2.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;

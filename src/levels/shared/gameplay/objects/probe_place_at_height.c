@@ -100,24 +100,24 @@ void ribbon_draw_with_bursts(Moby *object)
     life = math_random_int_range(48, 128);
     first = (1.0f - state->progress) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
     second = (1.0f - state->progress) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
-    part_build_jittered_curve(points, count, state, step);
+    part_build_jittered_curve(points, count, &state->ribbons[0], step);
     ribbon_draw_along_points(points, count, life, g_ribbon_color_a_l18, g_ribbon_color_b_l18, first, second);
     life = math_random_int_range(48, 128);
     first = (1.0f - state->progress) * math_random_float_range(g_ribbon_first_width_min, g_ribbon_first_width_max);
     second = (1.0f - state->progress) * math_random_float_range(g_ribbon_second_width_min, g_ribbon_second_width_max);
-    part_build_jittered_curve(points, count, state->unk_0A0, step);
+    part_build_jittered_curve(points, count, &state->ribbons[1], step);
     ribbon_draw_along_points(points, count, life, g_ribbon_color_a_l18, g_ribbon_color_b_l18, first, second);
     small = g_ribbon_small_flare_size * (1.0f - state->progress);
     large = small * 0.5f;
-    part_draw_billboard_sprite(state, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
+    part_draw_billboard_sprite(state->ribbons[0].start, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
     small *= 0.7f;
-    part_draw_billboard_sprite(state, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
-    part_draw_billboard_sprite(state->points, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
-    part_draw_billboard_sprite(state->points, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
-    part_draw_billboard_sprite(state->unk_0A0, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
-    part_draw_billboard_sprite(state->unk_0A0, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
-    part_draw_billboard_sprite(state->unk_0B0, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
-    part_draw_billboard_sprite(state->unk_0B0, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
+    part_draw_billboard_sprite(state->ribbons[0].start, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
+    part_draw_billboard_sprite(state->ribbons[0].end, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
+    part_draw_billboard_sprite(state->ribbons[0].end, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
+    part_draw_billboard_sprite(state->ribbons[1].start, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
+    part_draw_billboard_sprite(state->ribbons[1].start, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
+    part_draw_billboard_sprite(state->ribbons[1].end, g_ribbon_large_sprite_id, large, math_random_int_range(80, 96), math_random_angle(), 49, 2);
+    part_draw_billboard_sprite(state->ribbons[1].end, g_ribbon_small_sprite_id, small, math_random_int_range(8, 22), math_random_angle(), 11, 2);
 }
 
 /* Copies one 16-byte quadword from src to dst with a single 128-bit load and store. */
@@ -136,16 +136,16 @@ void ribbon_init_emitters(Moby *obj)
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        u8 *emitter = (u8 *)state + i * 0xA0;
+        WobbleCurve *ribbon = &state->ribbons[i];
 
-        vec_random_direction(emitter + 0x60, g_ribbon_emitter_angle_a_deg * DEG_PER_SEC(1), g_ribbon_emitter_angle_b_deg * DEG_PER_SEC(1));
-        vec_random_direction(emitter + 0x70, g_ribbon_emitter_angle_a_deg * DEG_PER_SEC(1), g_ribbon_emitter_angle_b_deg * DEG_PER_SEC(1));
-        vec_random_direction(emitter + 0x80, g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
-        vec_random_direction(emitter + 0x90, g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
-        qcopy(state, state->position);
-        qcopy(state->unk_0A0, state->position);
+        vec_random_direction(ribbon->bend_turn[0], g_ribbon_emitter_angle_a_deg * DEG_PER_SEC(1), g_ribbon_emitter_angle_b_deg * DEG_PER_SEC(1));
+        vec_random_direction(ribbon->bend_turn[1], g_ribbon_emitter_angle_a_deg * DEG_PER_SEC(1), g_ribbon_emitter_angle_b_deg * DEG_PER_SEC(1));
+        vec_random_direction(ribbon->bend_size[0], g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
+        vec_random_direction(ribbon->bend_size[1], g_ribbon_emitter_spread_a, g_ribbon_emitter_spread_b);
+        qcopy(state->ribbons[0].start, state->position);
+        qcopy(state->ribbons[1].start, state->position);
         matrix_mul_vec3(point, g_emitter_offset_vectors + math_random_int_below(6) * 16, obj->rot_rows);
         FastVecAdd(point, obj->position, point);
-        qcopy(state->points, point);
+        qcopy(state->ribbons[0].end, point);
     }
 }

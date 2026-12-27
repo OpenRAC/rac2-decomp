@@ -37,7 +37,7 @@ char *debris_spawn_piece_l01(Moby *parent,int kind,void *position,void *rotation
         piece->draw_dist=128;
         vars->sway_phase=math_random_angle();
         vars->fall_speed=speed;
-        if(kind==0xA28 /* moby class 2600 */) {
+        if(kind==MOBY_CLASS_DEBRIS_PIECE_2) {
             vars->target_pitch=DEG(20);
             if(speed==0.0f) vars->fall_speed=math_random_float_range(9.0f,15.0f)*PER_SEC_SQ(1);
             vars->floor_height=math_random_float_range(-3.0f,-1.5f)*PER_SEC(1);

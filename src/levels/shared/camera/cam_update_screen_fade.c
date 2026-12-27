@@ -3,7 +3,6 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/gameplay.h"
-#include "globals/hud_float_params.h"
 
 /* The counter pair gives a ratio; the three bytes and four floats are interpolated with it and
    stored in the record. Retail reaches the byte and float tables through the assembler's

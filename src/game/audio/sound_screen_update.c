@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/sound_options.h"
 #include "structs/pad.h"
 #include "structs/ui.h"
 #include "game/ui.h"
@@ -8,7 +9,7 @@
 
 /* Four option bytes precede the audio toggle and two volume words.
  * Offset accesses preserve the absolute loads and stores of these settings. */
-extern unsigned char g_subtitles_option[] __attribute__((sda));
+extern SoundOptions g_subtitles_option __attribute__((sda));
 extern float g_sound_screen_offset_a __attribute__((sda));
 extern float g_sound_screen_offset_c __attribute__((sda));
 extern float g_sound_screen_offset_b, g_sound_screen_offset_d;
@@ -37,26 +38,26 @@ int sound_screen_update(UiSoundScreen *object, int flags)
     } else if (g_pad_state.held_unmasked & PAD_LEFT) {
         switch (object->selected) {
         case 0: {
-            int value = *(int *)(g_subtitles_option + 0xC) - 3;
-            *(int *)(g_subtitles_option + 0xC) = value < 0 ? 0 : value;
+            int value = g_subtitles_option.effects_volume - 3;
+            g_subtitles_option.effects_volume = value < 0 ? 0 : value;
             break;
         }
         case 1: {
-            int value = *(int *)(g_subtitles_option + 8) - 3;
-            *(int *)(g_subtitles_option + 8) = value < 0 ? 0 : value;
+            int value = g_subtitles_option.music_volume - 3;
+            g_subtitles_option.music_volume = value < 0 ? 0 : value;
             break;
         }
         }
     } else if (g_pad_state.held_unmasked & PAD_RIGHT) {
         switch (object->selected) {
         case 0: {
-            int value = *(int *)(g_subtitles_option + 0xC) + 3;
-            *(int *)(g_subtitles_option + 0xC) = value > 1024 ? 1024 : value;
+            int value = g_subtitles_option.effects_volume + 3;
+            g_subtitles_option.effects_volume = value > 1024 ? 1024 : value;
             break;
         }
         case 1: {
-            int value = *(int *)(g_subtitles_option + 8) + 3;
-            *(int *)(g_subtitles_option + 8) = value > 1024 ? 1024 : value;
+            int value = g_subtitles_option.music_volume + 3;
+            g_subtitles_option.music_volume = value > 1024 ? 1024 : value;
             break;
         }
         }
@@ -64,15 +65,15 @@ int sound_screen_update(UiSoundScreen *object, int flags)
         if (object->selected == 2) {
             int value;
             snd_play_from_global_bank(4, 0, 0);
-            value = *(int *)(g_subtitles_option + 4) == 0;
-            *(int *)(g_subtitles_option + 4) = value;
+            value = g_subtitles_option.is_mono == 0;
+            g_subtitles_option.is_mono = value;
             snd_SetPlaybackMode(!value);
         } else {
             snd_play_from_global_bank(5, 0, 0);
         }
     }
-    bar_set_value(&object->second_bar, *(int *)(g_subtitles_option + 8));
-    bar_set_value(&object->first_bar, *(int *)(g_subtitles_option + 0xC));
+    bar_set_value(&object->second_bar, g_subtitles_option.music_volume);
+    bar_set_value(&object->first_bar, g_subtitles_option.effects_volume);
     snd_set_default_group_volumes();
     return (flags >> 6) & 1;
 }

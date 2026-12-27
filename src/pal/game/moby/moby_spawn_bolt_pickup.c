@@ -110,7 +110,7 @@ BoltSpawnObject *moby_spawn_bolt_pickup_pal(BoltSpawnObject *source, void *posit
     FastVecSub(&difference,&source->position,object->position);
     FastVecCross(&crossed,&state->velocity,&difference);
     vec_scale_to_length(&state->spin,&crossed,1.0f);
-    math_build_axis_angle_quat(&state->spin,(int)(&state->spin),spin);
+    math_build_axis_angle_quat(&state->spin,&state->spin,spin);
     if (flags&2) {
         angle=0.0f;
         if (flags&0x10) angle=math_random_float_range(-30.0f,30.0f)*DEG(1);

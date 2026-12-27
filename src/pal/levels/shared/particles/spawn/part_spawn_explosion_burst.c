@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/burst_colors_a.h"
 #include "pal_units.h"
 #include "game/render.h"
 #include "vector_math.h"
@@ -21,7 +22,7 @@ typedef struct {
     unsigned short timers[4];
     unsigned char flags48, flags49;
 } BurstFlashTemplate;
-extern BurstPaletteA g_burst_colors_a_l00[], g_burst_colors_b_l00[];
+extern BurstColorsA g_burst_colors_a_l00[], g_burst_colors_b_l00[];
 extern BurstFlashTemplate g_burst_flash_template[] __attribute__((aligned(16)));
 extern char *part_spawn_firework_spark(void *, void *, int, int, float, int, int, int, int, float);
 extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, float, int,
@@ -31,7 +32,7 @@ extern char *part_spawn_shockwave_ring_pal(char *, char *, char *, float, int,
 void part_spawn_explosion_burst_l00_pal(Moby *parent, void *position, float scale, float flash_radius)
 {
     BurstVector zero;
-    BurstPaletteA start_palette, end_palette;
+    BurstColorsA start_palette, end_palette;
     int rgb[3];
     int i;
     float speed, size, ring_scale;

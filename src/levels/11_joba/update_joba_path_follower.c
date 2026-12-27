@@ -43,16 +43,16 @@ void UpdateJobaPathFollower(Moby *object) {
                     state->slot = PlayMobySound(0, 4, object);
             }
             state->camera = cam_alloc_override_slot(5);
-            *(f32 *)(state->camera) = 10.0f;
-            *(s16 *)(state->camera + 0x1A) = 1;
-            *(s32 *)(state->camera + 0x3C) = 1;
-            (*(u8 **)(&state->camera))[0x18] = 1;
+            state->camera->dist = 10.0f;
+            state->camera->disable_user_cam = 1;
+            state->camera->set_level_flag = 1;
+            state->camera->strafe = 1;
             {
-                u8 *record = state->camera + 0x20;
+                u8 *record = state->camera->dir.f;
                 vec_copy((record), object->rot_rows);
                 vec_scale_to_length(record, record, -1.0f);
             }
-            (*(u8 **)(&state->camera))[0x1E] = 1;
+            state->camera->look_dir_lock = 1;
             object->state = 1;
             if (g_moby_group_flags[g_current_map_index[0]][object->mission] & 0x80) {
                 LevelPath *path;

@@ -10,7 +10,7 @@ int moby_move_to_target_temp_limits_pal(void *moby, void *target, int flag_mask,
     float old_accel;
     int status;
 
-    controller = (char *)moby_get_vars_word_18(moby);
+    controller = (char *)moby_get_move_controller(moby);
     if ((char *)controller == 0)
         return 8;
     old_flags = controller->flags;

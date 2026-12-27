@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/checkpoint.h"
 #include "vector_math.h"
 #include "globals/entity_base_gp.h"
@@ -27,8 +28,8 @@ extern CheckpointState g_level_checkpoint_l17;
 
 extern unsigned char g_moby_nibble_table[], g_grulch_reachable_flag, g_game_flag_table[];
 extern int g_current_map_index SDATA(D_001A79F0);
-extern EntityBaseGp *g_moby_pool_start_l17 __attribute__((sda));
-extern EntityBaseGp *entity_base_gp SDATA(D_L17_001B2C1C);
+extern Moby *g_moby_pool_start_l17 __attribute__((sda));
+extern Moby *entity_base_gp SDATA(D_L17_001B2C1C);
 extern void *part_spawn_ground_effect(void *,int,unsigned,int,int,void *,float,float,float,int);
 extern void moby_set_flag_bit(void *,int),moby_set_state(void *,int,int),DeleteMoby(void *),value_set_entry_by_index_pal(int,int);
 extern int subtitle_request_voice_line_pal(int,int);
@@ -106,8 +107,8 @@ remove_self:
     }
     {
         value_set_entry_by_index_pal(0x1292,0x64);
-        count=g_game_flag_table[0x86]?1:2;
-        if(g_game_flag_table[0x89])--count;
+        count=g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN]?1:2;
+        if(g_game_flag_table[PROGRESS_MOONSTONES_TRADED])--count;
         if(count>0)subtitle_request_voice_line_pal(0xa0f,0x66);else subtitle_request_voice_line_pal(0xa10,0x67);
         DeleteMoby(moby);
     }

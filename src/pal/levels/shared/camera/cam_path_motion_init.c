@@ -7,7 +7,6 @@
 #include "vector_math.h"
 #include "game/hero.h"
 #include "structs/camera.h"
-#include "globals/hud_float_params.h"
 
 extern ViewParams g_view_params_l00;
 extern LevelPath *g_paths_l00[];

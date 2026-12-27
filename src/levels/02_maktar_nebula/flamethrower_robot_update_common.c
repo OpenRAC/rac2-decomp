@@ -58,7 +58,7 @@ void flamethrower_robot_update_common(Moby *moby) {
     float turnRate;
     u8 *glowPoint;
     Impact *hitRecord;
-    u8 *hitOwner;
+    Moby *hitOwner;
     short hitClass;
 
     if (moby->state == 0) {
@@ -108,8 +108,8 @@ void flamethrower_robot_update_common(Moby *moby) {
         if (hitRecord != 0) {
             hitOwner = *(u8 **)(&hitRecord->source);
             if (hitOwner != 0 && moby->in_view == 0) {
-                hitClass = *(short *)(hitOwner + 0xAA);
-                if (hitClass == 0xA03 /* moby class 2563 */ || hitClass == 0xB89 /* moby class 2953 */)
+                hitClass = hitOwner->oclass;
+                if (hitClass == MOBY_CLASS_SND_EMITTER || hitClass == MOBY_CLASS_BEAM_HAZARD)
                     *(int *)(&hitRecord->damage) = 0;
             }
         }
@@ -426,7 +426,7 @@ void beam_emitter_update(Moby *moby) {
         hitRecord = moby_get_hit(moby, 0x10000, 0);
         if (hitRecord != 0) {
             hitOwner = hitRecord->source;
-            if (hitOwner != 0 && hitOwner->oclass == 0x9C8 /* moby class 2504 */ &&
+            if (hitOwner != 0 && hitOwner->oclass == MOBY_CLASS_COUNTDOWN_EXPLOSIVE &&
                 fast_vec_dist(moby->position, hitOwner->position) < 5.0f) {
                 g_beam_emitter_id = 0xFFFF;
                 moby_set_state(moby, 2, -1);
@@ -763,7 +763,7 @@ void breakable_update_l02(Moby *moby) {
         break;
     case 1:
         hitRecord = moby_get_hit(moby, 0x10000, 0);
-        if (hitRecord != 0 && (hitOwner = hitRecord->source) != 0 && hitOwner->oclass == 0x9C8 /* moby class 2504 */) {
+        if (hitRecord != 0 && (hitOwner = hitRecord->source) != 0 && hitOwner->oclass == MOBY_CLASS_COUNTDOWN_EXPLOSIVE) {
             breakEffect = CreateMoby(0xE43 /* moby class 3651 */);
             if (breakEffect != 0)
                 moby_init_child_from_parent(breakEffect, moby);

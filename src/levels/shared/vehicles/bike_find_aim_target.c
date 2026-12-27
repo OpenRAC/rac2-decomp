@@ -22,7 +22,7 @@ unsigned char *bike_find_aim_target(Moby *shooter, VecQuad *origin, VecQuad *dir
         int type;
         if((signed char)candidate->state<0)continue;
         type=candidate->oclass;
-        if(type!=0x8ba /* moby class 2234 */ && type!=MOBY_CLASS_ENEMY_HOVERBIKE && type!=MOBY_CLASS_HOVERBIKE_RACE_BOMB)continue;
+        if(type!=MOBY_CLASS_BARLOW_CREATURE && type!=MOBY_CLASS_ENEMY_HOVERBIKE && type!=MOBY_CLASS_HOVERBIKE_RACE_BOMB)continue;
         if(type==MOBY_CLASS_ENEMY_HOVERBIKE && candidate->state==3)continue;
         qcopy(target,candidate->position);
         target[2]+=0.5f;

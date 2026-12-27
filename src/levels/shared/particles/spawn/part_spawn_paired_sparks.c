@@ -670,14 +670,8 @@ void moby_damage_in_firing_cone(Moby *moby, void *vars_arg)
 }
 
 /* One playing sound, as far as this file reads it. */
-typedef struct {
-    u8 unk_00[0x74];
-    /* 0x74 */ u8 is_active;
-    u8 unk_75[0x13];
-    /* 0x88 */ void *owner;
-} SoundSlot;
 
-#define SOUND_SLOT_SIZE 0x70 /* smaller than SoundSlot: what is read lies behind a head of the whole list (assumed) */
+#define SOUND_SLOT_SIZE 0x70 /* smaller than VoicePoolRow: what is read lies behind a head of the whole list (assumed) */
 
 extern float StepAngleTowardTarget(void *angle, int a1, float target, float step);
 extern void DrawDomeEffect(void);
@@ -689,7 +683,7 @@ void blast_effect_update(Moby *moby)
 {
     BlastVars *vars = moby->pvars;
     int slot;
-    SoundSlot *sound;
+    VoicePoolRow *sound;
 
     vec_copy(moby->position, vars->owner->position);
     StepAngleTowardTarget(&moby->rot[2], 0, vars->owner->rot[2], PER_SEC(DEG(90)) /* 1.5 degrees */);
@@ -697,8 +691,8 @@ void blast_effect_update(Moby *moby)
     if ((vars->timer != 0) && (fast_dec_word_timer(&vars->timer) != 0)) {
         slot = g_shield_dome_sound_handle;
         if (slot != -1) {
-            sound = (SoundSlot *)((u8 *)&g_sound_state + (slot * SOUND_SLOT_SIZE) * 1);
-            if ((sound->owner == vars->owner) && (sound->is_active != 0)) {
+            sound = VOICE_ROW(slot);
+            if ((sound->voice.moby == vars->owner) && (sound->voice.state != 0)) {
                 snd_stop_voice(slot);
             }
         }
@@ -715,7 +709,7 @@ void blast_effect_update(Moby *moby)
 }
 
 /* The same as moby_spawn_at_parent_pose, but lod_dist stays as it is. */
-void *moby_create_at_parent_pose(Moby *parent, int oclass, float scale_factor)
+void *moby_create_at_parent_pose(Moby *parent, void *oclass, float scale_factor)
 {
     Moby *child = CreateMoby(oclass);
 

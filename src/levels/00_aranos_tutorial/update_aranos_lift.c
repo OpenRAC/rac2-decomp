@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -47,20 +48,13 @@ struct LiftContext {
     unsigned int blockFlag;
 };
 
-extern unsigned char g_sound_state[];
 
-typedef struct {
-    unsigned char pad00[0x74];
-    unsigned char active;
-    unsigned char pad75[0x13];
-    LiftObject *owner;
-} LiftSound;
 
 #define STOP_SOUND() { \
     handle = ctx->sound; \
     if (handle != -1) { \
-        LiftSound *sound = (LiftSound *)(handle * 0x70 + (int)g_sound_state); \
-        if (sound->owner == obj && sound->active) snd_stop_voice(handle); \
+        VoicePoolRow *sound = VOICE_ROW(handle); \
+        if (sound->voice.moby == obj && sound->voice.state) snd_stop_voice(handle); \
     } \
     ctx->sound = -1; \
 }
@@ -128,7 +122,7 @@ void UpdateAranosLift(LiftObject *obj) {
         ctx->child->color = color | value;
         if (vec_distance_xy(&obj->position, g_hero.motion.pos) < 6.0f && obj->animation == 2)
             anim_start_blended(obj, 1, 0, 6);
-        if (hero_is_current_selected_id((int)ctx->child)) {
+        if (hero_is_current_selected_id(ctx->child)) {
             if (!ctx->active) {
                 moby_set_state(obj, 3, -1);
                 if (obj->animation != 2) anim_start_blended(obj, 2, 0, 6);

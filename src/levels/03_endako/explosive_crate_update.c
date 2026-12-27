@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/checkpoint.h"
@@ -20,7 +21,7 @@ extern CheckpointState g_level_checkpoint_l03;
 
 extern s32 g_current_map_index MACRO_ADDR;
 extern unsigned char g_moby_nibble_table[];
-extern LinkedEffectEntry *g_cuboids_l03 MACRO_ADDR;
+extern Cuboid *g_cuboids_l03 MACRO_ADDR;
 extern s32 g_level_frame_count_l03 MACRO_ADDR;
 extern CameraSystem g_camera_l03;
 extern void moby_init_effect_track(char *);
@@ -72,7 +73,7 @@ void explosive_crate_update(Moby *moby)
             Impact *hit_moby=moby_get_hit(moby,0x10001,0);
             if (hit_moby) {
                 moby_set_state(moby,4,-1);
-                if (*(char **)(&hit_moby->source) && *(s16 *)(*(char **)(&hit_moby->source)+0xAA)==0xB85)
+                if (*(char **)(&hit_moby->source) && hit_moby->source->oclass==0xB85)
                     vars->delay=1;
                 else vars->delay=10;
             }

@@ -254,7 +254,7 @@ void guided_rocket_update(Moby *rocket)
                     split_angle = math_random_signed_float_range(DEG(45), DEG(80));
                     math_build_axis_angle_quat(vec_b, vec_a, split_angle);
                     vec_rotate_by_quaternion(vars, vars, vec_b);
-                    split_rocket = guided_rocket_create((int)rocket->parent, rocket->position, 0, vars->slot_handle, 0, 0);
+                    split_rocket = guided_rocket_create(rocket->parent, rocket->position, 0, vars->slot_handle, 0, 0);
                     if (split_rocket != 0) {
                         split_vars = split_rocket->pvars;
                         rocket->scale = rocket->scale * 0.5f;

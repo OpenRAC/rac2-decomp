@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/ui_pal.h"
 #include "globals/player_stats.h"
 
@@ -24,11 +25,11 @@ int short_cuts_page_enter_pal(void)
     if (g_ui[0] != 0 && ((unsigned char *)&g_player_stats)[0xA] != 0) {
         if (g_language_settings[0x3A] != 0 && g_special_items_flag != 0)
             g_special_item_collected_flags = 1;
-        if (g_language_settings[0x3C] != 0 && (g_game_flag_table[0x4D] != 0 || g_game_flag_table[0x52] != 0))
+        if (g_language_settings[0x3C] != 0 && (g_game_flag_table[PROGRESS_BARLOW_RACES_WON] != 0 || g_game_flag_table[PROGRESS_BARLOW_RACES_RIDDEN] != 0))
             g_special_item_collected_b[0] = 1;
-        if (g_language_settings[0x43] != 0 && (g_game_flag_table[0x57] != 0 || g_game_flag_table[0x5C] != 0))
+        if (g_language_settings[0x43] != 0 && (g_game_flag_table[PROGRESS_JOBA_RACES_WON] != 0 || g_game_flag_table[PROGRESS_JOBA_RACES_RIDDEN] != 0))
             g_special_item_collected_c[0] = 1;
-        if (g_language_settings[0x43] != 0 && g_game_flag_table[0x3D] != 0)
+        if (g_language_settings[0x43] != 0 && g_game_flag_table[PROGRESS_JOBA_CHALLENGES] != 0)
             g_special_item_collected_d[0] = 1;
         if (g_language_settings[0x52] != 0)
             g_special_item_collected_e[0] = 1;

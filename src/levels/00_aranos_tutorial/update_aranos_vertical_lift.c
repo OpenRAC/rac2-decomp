@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "units.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
@@ -8,14 +9,13 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/camera.h"
+#include "structs/cam_override.h"
 #include "game/animation.h"
 #include "game/hero.h"
 
 /* A lift that eases its height between a home height and an endpoint. Its child moby (0xC16)
  * pulses until the hero triggers it; UpdateAranosVerticalLift is alone in this -G8 unit. */
 
-typedef struct { char pad[0x74]; unsigned char active; char gap[0x13]; char *owner; } LiftSound;
-extern unsigned char g_sound_state[];
 typedef struct { char pad[0x140]; Vec4 from, to; char gap[0x30]; char *camera; } LiftCamera;
 extern LiftCamera g_camera_l00;
 extern const int g_menu_toggle_option;
@@ -29,7 +29,8 @@ typedef struct {
     float endpoint;
     int initialDirection;
     float target, otherTarget;
-    char *camera, *child;
+    CamOverride *camera;
+    char *child;
     int release;
     float phase, velocity;
     int trigger;
@@ -41,8 +42,8 @@ typedef struct {
 #define STOP_SOUND() {                                                                  \
         handle = ctx->sound;                                                            \
         if (handle != -1) {                                                             \
-            LiftSound *sound = (LiftSound *)(handle * 0x70 + (int)g_sound_state);          \
-            if (sound->owner == obj && sound->active)                                   \
+            VoicePoolRow *sound = VOICE_ROW(handle);          \
+            if (sound->voice.moby == obj && sound->voice.state)                                   \
                 snd_stop_voice(handle);                                                  \
         }                                                                               \
         ctx->sound = -1;                                                                \
@@ -120,7 +121,7 @@ void UpdateAranosVerticalLift(Moby *moby) {
             unsigned int color = brightness << 16 | low;
             I(ctx->child, 0x78) = color | brightness;
         }
-        if (hero_is_current_selected_id((int)ctx->child) && ctx->direction) {
+        if (hero_is_current_selected_id(ctx->child) && ctx->direction) {
             moby_set_state(obj, 2, -1);
             ctx->velocity = 0.0f;
             I(ctx->child, 0x78) = 0x8000DF2A;
@@ -139,8 +140,8 @@ void UpdateAranosVerticalLift(Moby *moby) {
             I(ctx->child, 0x98) = 0;
             START_SOUND(0);
             ctx->camera = cam_alloc_override_slot(5);
-            F(ctx->camera, 0) = 2.0f;
-            F(ctx->camera, 4) = 1.5f;
+            ctx->camera->dist = 2.0f;
+            ctx->camera->height = 1.5f;
             ctx->release = 1;
         }
         if (math_fabs(F(obj, 0x18) - g_hero.motion.pos[2]) > 12.0f && !ctx->direction) {

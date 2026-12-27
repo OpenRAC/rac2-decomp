@@ -10,7 +10,7 @@
 #include "game/camera.h"
 #include "game/particles.h"
 #include "moby_classes.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
@@ -41,7 +41,7 @@ extern s32 g_feltzin_path_index __attribute__((sda));
 extern s32 g_feltzin_countdown_timer __attribute__((sda));
 extern s32 g_feltzin_failure_flag __attribute__((sda));
 extern u8 g_feltzin_timer[] MACRO_ADDR;
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern SpaceMissionState g_space_mission_state_l05;
 extern CameraSystem g_camera_l05;
 extern LevelPath *g_paths_l05[];
 extern Moby *g_moby_pool_start_l05;
@@ -80,21 +80,21 @@ void UpdateFeltzinGateCourse(Moby *actor)
         g_feltzin_countdown_timer = 0;
         g_feltzin_challenge_active = 1;
         *(s32 *)g_feltzin_timer = 0;
-        g_level_challenge_state_l05.pending = 0;
+        g_space_mission_state_l05.cease_fire = 0;
         music_Unpause();
         if (g_feltzin_record_c) {
             DeleteMoby((void *)g_feltzin_record_c);
         }
-        entry_init_all_registered();
+        space_reset_enemy_kinds();
         g_feltzin_record_c = 0;
-        hero_set_state_value_b(1);
-        g_level_challenge_state_l05.path = state->path;
-        hero_set_state_value_a(0);
-        objects = level_get_object_list();
+        space_set_is_race(1);
+        g_space_mission_state_l05.race_path = state->path;
+        space_set_no_enemies(0);
+        objects = space_get_enemy_kinds();
         found = level_get_saved_value();
         for (i = 0; i < found; i++) {
-            if (*(s16 *)(objects[i] + 0xAA) == 0xF82) {
-                entry_spawn_list_objects_with_flag(objects[i], 1);
+            if (((Moby *)objects[i])->oclass == 0xF82) {
+                space_spawn_enemy_group(objects[i], 1);
             }
         }
         path = (GatePath *)g_paths_l05[state->path];
@@ -133,14 +133,14 @@ void UpdateFeltzinGateCourse(Moby *actor)
         UpdateFeltzinMissionReward(actor, 3);
         return;
     }
-    if (level_get_saved_value_b(level_find_object_by_class_id(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
+    if (level_get_saved_value_b(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_feltzin_failure_flag = 1;
         feltzin_mission_handle_failure(actor, 3);
-        entry_init_all_registered();
+        space_reset_enemy_kinds();
     } else if (g_feltzin_countdown_timer >= 12) {
         g_feltzin_failure_flag = 1;
         feltzin_mission_handle_failure(actor, 3);
-        entry_init_all_registered();
+        space_reset_enemy_kinds();
     }
     if (g_feltzin_failure_flag) {
         return;
@@ -161,10 +161,10 @@ void UpdateFeltzinGateCourse(Moby *actor)
         path = (GatePath *)g_paths_l05[state->path];
         if (fast_vec_dist(&vecs.pos, &g_feltzin_record_a->position) <= 1.25f
             || fast_vec_dist(player->position, &g_feltzin_record_a->position) <= 1.25f) {
-            hero_add_clamped_stat(0.5f);
+            space_add_ship_speed(0.5f);
             snd_play_from_class_bank(15, 0, actor, 0xFBF);
         } else {
-            hero_add_clamped_stat(-0.75f);
+            space_add_ship_speed(-0.75f);
             g_feltzin_countdown_timer++;
         }
         DeleteMoby(g_feltzin_record_a);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/particle.h"
 #include "structs/moby_blocks.h"
 #include "structs/vector.h"
@@ -11,7 +12,6 @@
 #include "game/gameplay.h"
 #include "game/particles.h"
 #include "globals/object_preview_state.h"
-#include "globals/screen_adjust_offsets.h"
 #include "structs/dma_regs.h"
 
 extern char g_facing_hero_state[];
@@ -124,7 +124,7 @@ void gfx_upload_image_to_gs_packets(int data, int vram_addr, int size)
 }
 
 /* Uploads a texture to the graphics chip in blocks and returns the texture setup value for it. */
-long long tex_upload_blocks_return_setup(int data, int destination, int width, int height)
+long long tex_upload_blocks_return_setup(void *data, int destination, int width, int height)
 {
     int block = width << 7;
     int offset = 0;
@@ -626,7 +626,7 @@ void EmitParticlesBeforeCamera(void)
 
 extern short g_preview_dim_alpha __attribute__((sda));
 
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 
 extern void VU1_addGSregister(int, long long);
 
@@ -638,11 +638,11 @@ void shop_draw_preview_dim_overlay(void)
     short alpha;
     VU1_addGSregister(GS_REG_ALPHA, ((long long)g_preview_dim_alpha << 32) | 0x44);
     alpha = g_preview_dim_alpha;
-    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (alpha << 24) | 0xFFFFFF);
+    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.display_height, 0, g_screen_adjust_offsets.display_width, (alpha << 24) | 0xFFFFFF);
 }
 
 /* Puts a value in the first free place of a 64-entry list and returns the place, or -1 if full. */
-s32 slot_list_add(s32 *list,s32 value) {
+s32 slot_list_add(s32 *list, void *value) {
  s32 place_index=-1,i=0,flag_value=1; s32 *p=list;
  for(;i<64;i++,p++) {
   if(*p==0) {

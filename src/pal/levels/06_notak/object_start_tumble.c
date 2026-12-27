@@ -125,7 +125,7 @@ void wake_actors_trigger_update_pal(Moby *moby)
     }
     vars = moby->pvars;
     hit = moby_get_hit(moby, 0x10000, 0);
-    if (hit && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5) {
+    if (hit && hit->source->oclass != 0xFE5) {
         if (vars->first_group == 255) { part_emit_spark_burst_remove_pal(moby); return; }
         {
             id_list = g_moby_group_lists_l06[vars->first_group];

@@ -47,7 +47,7 @@ void gorn_path_mover_update_pal(char *object) {
         }
         gorn_path_mover_init_pal(mover);
         if (state->is_dying != 0) {
-            level_append_object(mover, gorn_path_mover_start_follow_pal, 0, 0);
+            space_add_enemy_kind(mover, gorn_path_mover_start_follow_pal, 0, 0);
         }
         DrawPath(mover, state->path, 0x8000FF00, 0x81, 0.75f, 1);
         break;
@@ -90,7 +90,7 @@ void gorn_path_mover_update_pal(char *object) {
     }
 }
 
-extern void moby_init_spawned_sub_object_pal(char *object, int flag);
+extern void space_enemy_spawn_pal(char *object, int flag);
 
 /* Initialises a path-mover object: speed, flags, motion-data pointer, and starts it on its first path point. */
 void gorn_path_mover_init_pal(char *moby) {
@@ -99,7 +99,7 @@ void gorn_path_mover_init_pal(char *moby) {
     FlightMotion *owner = moby_get_motion_data((unsigned char *)moby);
 
     owner->max_health = 100;
-    moby_init_spawned_sub_object_pal(mover, 1);
+    space_enemy_spawn_pal(mover, 1);
     vars->info.health = 100.0f;
     mover->state = 1;
     mover->update_dist = 0xFF;
@@ -111,5 +111,5 @@ void gorn_path_mover_init_pal(char *moby) {
     vars->unk_270 = 0;
     vars->fire_delay = 0;
     owner->path_speed = &vars->target_distance;
-    level_set_object_state_field((int)mover, 0xFFFF);
+    enemy_ship_set_marker_value(mover, 0xFFFF);
 }

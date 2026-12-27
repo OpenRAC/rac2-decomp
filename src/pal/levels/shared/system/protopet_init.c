@@ -71,7 +71,7 @@ void protopet_check_hit_target_pal(Moby *object)
     u8 saved;
     u64 mode;
     contact = moby_get_hit(object, 0x10000, 1);
-    if (contact && *(u8 **)(contact + 0x20) && *(s16 *)(*(u8 **)(contact + 0x20) + 0xAA) == 0xF9E /* moby class 3998 */) {
+    if (contact && *(u8 **)(contact + 0x20) && ((Moby *)(*(u8 **)(contact + 0x20)))->oclass == MOBY_CLASS_FIREBALL) {
         if (object->state < 6 || object->state == 19 || object->state == 18) return;
         moby_set_state(object, 18, -1);
         return;
@@ -88,14 +88,14 @@ void protopet_check_hit_target_pal(Moby *object)
         return;
     }
     contact = (void *)state->move.ground_moby;
-    if (contact && *(s16 *)(contact + 0xAA) == 0xF59 /* moby class 3929 */) {
+    if (contact && ((Moby *)contact)->oclass == MOBY_CLASS_EFFECT_RING) {
         SetDeathBits_pal(object, 0, 1);
         protopet_end_action(object, 0);
         return;
     }
     mode = object->state;
     if (state->move.blocked_frames > 300 && mode != 2) goto stop;
-    if ((u8)mode >= 6 && state->configuration != -1 && !point_in_path_xy_by_id((s32)object->position, state->configuration, 0)) {
+    if ((u8)mode >= 6 && state->configuration != -1 && !point_in_path_xy_by_id(object->position, state->configuration, 0)) {
 stop:
         protopet_end_action(object, 0);
         return;

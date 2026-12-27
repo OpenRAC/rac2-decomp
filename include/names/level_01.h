@@ -827,7 +827,7 @@
 #define triggered_removal_update                    func_L01_003D2C38
 #define path_platform_update                        func_L01_003D2C88
 #define UpdateItemVendorMoby                        func_L01_003D2E50
-#define trigger_area_effect_update                  func_L01_003D4270
+#define camera_trigger_update                       func_L01_003D4270
 #define breakable_object_update_l01                 func_L01_003D68C0
 #define part_spawn_ring_of_sparks_l01               func_L01_003D6B00
 #define water_raft_update                           func_L01_003D8358

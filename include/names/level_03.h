@@ -310,8 +310,8 @@
 #define g_endako_boss_path_turn_speed       D_L03_001B1084
 #define g_endako_boss_path_approach_speed   D_L03_001B1088
 #define g_endako_boss_forced_behaviour      D_L03_001B108C
-#define g_endako_boss_view_angle_x          D_L03_001B1090
-#define g_endako_boss_view_angle_y          D_L03_001B1094
+#define g_endako_boss_cam_dist              D_L03_001B1090
+#define g_endako_boss_cam_height            D_L03_001B1094
 #define g_endako_marker_quad_verts          D_L03_001B10A0
 #define g_endako_marker_quad_uvs            D_L03_001B10E0
 #define g_endako_marker_quad_uv_v           D_L03_001B10E4

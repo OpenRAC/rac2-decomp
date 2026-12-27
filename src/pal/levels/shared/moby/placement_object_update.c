@@ -64,7 +64,7 @@ void placement_object_update_pal(Moby *obj)
             ctx->is_shown = 1;
         } else if (((attached = g_hero.ground_moby) != 0
                     && (attached->oclass == MOBY_CLASS_TAXI || attached->oclass == MOBY_CLASS_FLOATING_PLATFORM))
-                   || (hit != 0 && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == 0xB5B /* moby class 2907 */))) {
+                   || (hit != 0 && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == MOBY_CLASS_YAW_SPINNER))) {
             ctx->is_shown = 1;
         } else {
             moby_get_facing_direction(ctx, normal);

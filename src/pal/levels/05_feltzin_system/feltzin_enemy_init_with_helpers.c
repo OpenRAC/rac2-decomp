@@ -6,11 +6,11 @@
 
 #include "pvars/feltzin_enemy_b.h"
 #include "structs/moby.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 
 extern char *feltzin_helper_create(char *a0, int a1);
-extern void moby_init_spawned_sub_object_pal(char *object, int flag);
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern void space_enemy_spawn_pal(char *object, int flag);
+extern SpaceMissionState g_space_mission_state_l05;
 extern Cuboid *g_spheres_l05 __attribute__((sda));
 
 /* Sets up a new enemy: starts it at a random spot around its spawn point and creates its two helper objects when needed. */
@@ -25,8 +25,8 @@ void feltzin_enemy_init_with_helpers_pal(Moby *obj)
     obj->flags = obj->flags | MOBY_OWN_MATRIX;
     effect_rec = moby_get_motion_data(obj);
     effect_rec->max_health = 5;
-    moby_init_spawned_sub_object_pal(obj, 1);
-    table = &g_spheres_l05[g_level_challenge_state_l05.count];
+    space_enemy_spawn_pal(obj, 1);
+    table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     state->sound = -1;
     state->info.health = 5.0f;
     state->delay = 0;

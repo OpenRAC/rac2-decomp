@@ -22,7 +22,6 @@
 typedef float AlignedFloat4[4] __attribute__((aligned(16)));
 typedef float Mat3[12] __attribute__((aligned(16)));
 typedef float Mat4[16] __attribute__((aligned(16)));
-typedef union { u8 b[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; u8 *ptr[0x980]; VecQuad q[0x260]; } HeroView;
 
 typedef struct {
     float timer;          /* 0x00 */
@@ -298,8 +297,8 @@ void spread_weapon_update_pal(Moby *self)
                         multiply_matrix3x3(basis, turret->rot_rows, inv);
                     } else {
                         qcopy(up, g_hero.facing - 12);
-                        qcopy(side, ((HeroView *)&g_hero)->b + 0x740);
-                        FastVecScale(fwd, ((HeroView *)&g_hero)->b + 0x750, -0.1f);
+                        qcopy(side, g_hero.basis[1]);
+                        FastVecScale(fwd, g_hero.basis[2], -0.1f);
                         multiply_matrix3x3(basis, g_hero.facing - 12, inv);
                     }
                     qcopy(shot->q30, up);

@@ -11,7 +11,7 @@
 #include "game/math.h"
 #include "game/camera.h"
 #include "globals/lock_on_targets.h"
-#include "globals/lock_on_marker.h"
+#include "structs/cam_override.h"
 
 /* The one body of update_nearest_target.c whose retail bytes reach 8_tabora's data through $gp:
    a store in ordinary flow, which only the small-data profile (-G8, from this file's
@@ -22,17 +22,17 @@
 
 extern LockOnTargets g_lock_on_targets[3] MACRO_ADDR;
 
-extern LockOnMarker *g_lock_on_marker __attribute__((sda));
+extern CamOverride *g_lock_on_cam_override __attribute__((sda));
 extern s32 g_lock_on_hold_frames __attribute__((sda));
 extern float g_lock_on_offset_radius __attribute__((sda));
-extern float g_lock_on_marker_x_a __attribute__((sda));
-extern float g_lock_on_marker_x_b __attribute__((sda));
-extern float g_lock_on_marker_xc __attribute__((sda));
-extern float g_lock_on_marker_x8 __attribute__((sda));
+extern float g_lock_on_cam_dist_glider __attribute__((sda));
+extern float g_lock_on_cam_dist __attribute__((sda));
+extern float g_lock_on_cam_elv __attribute__((sda));
+extern float g_lock_on_cam_z_ofs __attribute__((sda));
 extern CameraSystem g_camera_l08;
 extern s32 g_occl_fallback_mode_l08 MACRO_ADDR;
 
-extern LockOnMarker *cam_alloc_override_slot_pal(int);
+extern CamOverride *cam_alloc_override_slot_pal(int);
 
 static __inline__ void CopyTarget(LockOnTargets *dst, LockOnTargets *src)
 {
@@ -65,7 +65,7 @@ void lock_on_target_tracker_update_pal(Moby *moby)
         g_lock_on_targets[1].unk_018 = 65535;
         g_lock_on_targets[2].dist = 100000.0f;
         g_lock_on_targets[2].unk_018 = 65535;
-        g_lock_on_marker = 0;
+        g_lock_on_cam_override = 0;
         moby->state = 1;
         return;
     case 1:
@@ -78,22 +78,22 @@ void lock_on_target_tracker_update_pal(Moby *moby)
     if (g_hero.state.current == HERO_STATE_RIDE && (vehicle = g_hero.ship_moby) != 0) {
         vec_build_spherical_offset(offset, g_lock_on_offset_radius, vehicle->rot[2], -vehicle->rot[1] * 0.5f);
         FastVecAdd(&g_lock_on_targets[0].pos, offset, g_hero.ship_moby->position);
-        if (g_lock_on_marker == 0) {
-            g_lock_on_marker = cam_alloc_override_slot_pal(5);
-            if (g_lock_on_marker == 0)
+        if (g_lock_on_cam_override == 0) {
+            g_lock_on_cam_override = cam_alloc_override_slot_pal(5);
+            if (g_lock_on_cam_override == 0)
                 goto shift;
         }
         if (g_hero.ship_moby->oclass == MOBY_CLASS_GLIDER) {
-            g_lock_on_marker->unk_000 = g_lock_on_marker_x_a;
-            g_lock_on_marker->x_c = -1.0f;
-            g_lock_on_marker->unk_008 = -1.0f;
+            g_lock_on_cam_override->dist = g_lock_on_cam_dist_glider;
+            g_lock_on_cam_override->elv = -1.0f;
+            g_lock_on_cam_override->z_ofs = -1.0f;
         } else {
-            g_lock_on_marker->unk_000 = g_lock_on_marker_x_b;
-            g_lock_on_marker->x_c = g_lock_on_marker_xc;
-            g_lock_on_marker->unk_008 = g_lock_on_marker_x8;
+            g_lock_on_cam_override->dist = g_lock_on_cam_dist;
+            g_lock_on_cam_override->elv = g_lock_on_cam_elv;
+            g_lock_on_cam_override->z_ofs = g_lock_on_cam_z_ofs;
         }
-        g_lock_on_marker->x1_f = 1;
-        FastVecSub(g_lock_on_marker->pos, &g_lock_on_targets[0].pos, g_camera_l08.pos);
+        g_lock_on_cam_override->look_dir_release = 1;
+        FastVecSub(g_lock_on_cam_override->dir.f, &g_lock_on_targets[0].pos, g_camera_l08.pos);
         goto shift;
     }
     if (g_lock_on_targets[2].owner == g_lock_on_targets[1].owner)
@@ -112,17 +112,17 @@ void lock_on_target_tracker_update_pal(Moby *moby)
         g_lock_on_targets[0].valid = 1;
     }
     if (g_lock_on_targets[0].owner != 0) {
-        if (g_lock_on_marker == 0) {
-            g_lock_on_marker = cam_alloc_override_slot_pal(5);
-            if (g_lock_on_marker == 0)
+        if (g_lock_on_cam_override == 0) {
+            g_lock_on_cam_override = cam_alloc_override_slot_pal(5);
+            if (g_lock_on_cam_override == 0)
                 goto shift;
         }
-        g_lock_on_marker->unk_000 = 7.0f;
-        g_lock_on_marker->x1_f = 1;
-        FastVecSub(g_lock_on_marker->pos, &g_lock_on_targets[0].pos, g_camera_l08.pos);
-    } else if (g_lock_on_marker != 0) {
-        cam_end_override(g_lock_on_marker);
-        g_lock_on_marker = 0;
+        g_lock_on_cam_override->dist = 7.0f;
+        g_lock_on_cam_override->look_dir_release = 1;
+        FastVecSub(g_lock_on_cam_override->dir.f, &g_lock_on_targets[0].pos, g_camera_l08.pos);
+    } else if (g_lock_on_cam_override != 0) {
+        cam_end_override(g_lock_on_cam_override);
+        g_lock_on_cam_override = 0;
     }
 shift:
     CopyTarget(&g_lock_on_targets[2], &g_lock_on_targets[1]);

@@ -823,7 +823,7 @@ void snd_emitter_update(char *moby)
         fast_dec_word_timer(&vars->cooldown);
         if (vars->cooldown == 0)
             moby_set_state(self, 1, -1);
-        if (snd_is_voice_playing_for_owner((int)self, vars->voice_index) != 0)
+        if (snd_is_voice_playing_for_owner(self, vars->voice_index) != 0)
             return;
         vars->voice_index = PlayMobySound(0, 4, self);
         break;

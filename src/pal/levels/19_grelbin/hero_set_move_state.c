@@ -441,8 +441,8 @@ s32 hero_set_move_state_l19_pal(s32 action, s32 animate) {
         if (g_hero.state.current == HERO_STATE_FATAL_FALL) {
             g_hero.state.control_mode = HERO_MODE_DYING;
             if (g_hero.vehicle_mode == HERO_AS_CLANK) {
-                if (g_current_map_index == LEVEL_ENDAKO) snd_start_in_slot(17, 0, (s32)g_hero.moby);
-                else if (g_current_map_index == LEVEL_ARANOS_PRISON) snd_start_in_slot(21, 0, (s32)g_hero.moby);
+                if (g_current_map_index == LEVEL_ENDAKO) snd_start_in_slot(17, 0, g_hero.moby);
+                else if (g_current_map_index == LEVEL_ARANOS_PRISON) snd_start_in_slot(21, 0, g_hero.moby);
             }
         }
         g_hero.fall_state_gravity = 0.0088f;

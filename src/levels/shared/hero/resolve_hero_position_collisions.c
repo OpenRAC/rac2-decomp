@@ -11,8 +11,8 @@ extern CollisionHit g_collision_hit_l04;
 extern int g_spherical_world_alt MACRO_ADDR;
 /* EE argument banks retain radius/height in F12/F13 and position/mask/object
    in A0/A1/A2. */
-extern int coll_test_point(float, void *, int, int);
-extern int coll_capsule(float, void *, int, int, float);
+extern int coll_test_point(float, void *, int, struct Moby *);
+extern int coll_capsule(float, void *, int, struct Moby *, float);
 extern int coll_process_triangles(void *, float);
 
 /* Moves the hero by a step derived from its control mode and pushes it out of
@@ -60,19 +60,19 @@ int ResolveHeroPositionCollisions(int reason)
 
     for (n = 0; n < 8; n++) {
         if (g_hero.state.control_mode == HERO_MODE_SWIM) {
-            if (!coll_test_point(0.6f, g_hero.motion.pos, 0x24, (s32)g_hero.moby))
+            if (!coll_test_point(0.6f, g_hero.motion.pos, 0x24, g_hero.moby))
                 break;
         } else {
             if (g_hero.gravity_mode || grounded) {
                 hit = coll_test_point(g_hero.capsule_radius, g_hero.motion.pos, 0x24,
-                                    (s32)g_hero.moby) |
+                                    g_hero.moby) |
                       (g_hero.triangles_off_timer ? 0 : coll_process_triangles(g_hero.motion.pos, g_hero.capsule_radius));
             } else {
                 float height = g_hero.capsule_top - g_hero.capsule_bottom;
 
                 if (height < 0.05f)
                     height = 0.05f;
-                hit = coll_capsule(g_hero.capsule_radius, g_hero.motion.pos, 0x24, (s32)g_hero.moby, height) |
+                hit = coll_capsule(g_hero.capsule_radius, g_hero.motion.pos, 0x24, g_hero.moby, height) |
                       (g_hero.triangles_off_timer ? 0 : coll_process_triangles(g_hero.motion.pos, g_hero.capsule_radius));
             }
             if (!hit)

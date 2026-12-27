@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "units.h"
 #include "enums/level.h"
 #include "pvars/museum_random_look.h"
@@ -16,7 +17,7 @@
 #include "game/math.h"
 
 /* Reloaded at each search step in retail. */
-extern struct { char pad[0x230]; int selected; } g_map_overlay_state_l30;
+extern MapOverlay g_map_overlay_state_l30;
 
 extern void gfx_draw_beam_quads_glows(void *, int, float, int, float, float, int, int, void *);
 extern float g_dust_puff_scale __attribute__((sda));

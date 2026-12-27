@@ -1,11 +1,12 @@
 #include "common.h"
+#include "structs/space_mission.h"
 #include "structs/ship_item.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
 #include "game/camera.h"
 #include "game/moby.h"
 #include "game/text.h"
-extern char g_level_challenge_state_l10[];
+extern SpaceMissionState g_space_mission_state_l10;
 extern ShipItem g_ship_items_l10[];
 extern int g_mission_initialized __attribute__((sda));
 extern char *g_hud_blink_moby __attribute__((sda));
@@ -14,27 +15,27 @@ extern int g_reward_active_flag __attribute__((sda));
 /* mission_reset_counters_us2, the v2.00 copy of mission_reset_counters: the same C, without removing the two
    temporary objects. */
 void mission_reset_counters_us2(void) {
-    char *state;
+    SpaceMissionState *state;
     int i;
-    entry_init_all_registered();
-    hero_set_state_value_a(1);
-    state = g_level_challenge_state_l10;
-    *(int *)(state + 0x28) = 100;
-    *(int *)(state + 0x10) = 0;
-    *(int *)(state + 0xC) = 0;
+    space_reset_enemy_kinds();
+    space_set_no_enemies(1);
+    state = &g_space_mission_state_l10;
+    state->health = 100;
+    state->enemies = 0;
+    state->attackers = 0;
     g_mission_initialized = 0;
-    *(int *)(state + 0x14) = 0;
-    *(int *)(state + 0x2C) = 1;
+    state->wave = 0;
+    state->cease_fire = 1;
     i = ship_item_get_owned_level(SHIP_ITEM_SHIELD);
     g_reward_active_flag = 0;
-    *(float *)(state + 0x30) = 8.0f;
+    state->ship_speed = 8.0f;
     g_ship_items_l10[i].ammo = g_ship_items_l10[i].max_ammo;
-    hero_set_state_value_b(0);
-    if (cam_is_mode_active()) {
-        *(int *)(state + 0x2C) = 0;
+    space_set_is_race(0);
+    if (ship_is_after_scene()) {
+        state->cease_fire = 0;
         g_hud_blink_moby[0x20] = 1;
     }
     table_reset_working_values();
-    level_clear_object_records();
+    space_clear_enemy_shots();
     ship_save_transform_state();
 }

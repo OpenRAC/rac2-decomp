@@ -23,7 +23,7 @@ u8 *tv_screen_find_nearest(float x, float y, float z)
     nearest_distance = 99999.0f;
     closest = 0;
     for (candidate = g_moby_pool_start_l01; candidate < g_moby_pool_end_l01; candidate += 0x100) {
-        if (*(s16 *)(candidate + 0xAA) == MOBY_CLASS_TV_SCREENS) {
+        if (((Moby *)candidate)->oclass == MOBY_CLASS_TV_SCREENS) {
             float dist = fast_vec_dist(query_point, candidate + 0x10);
             if (dist < nearest_distance) {
                 nearest_distance = dist;

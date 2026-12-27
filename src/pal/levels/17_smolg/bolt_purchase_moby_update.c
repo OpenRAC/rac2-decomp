@@ -153,7 +153,7 @@ destroy:
     active = 0;
     if (!obj->next_seq) {
         active = 1;
-        if (vec_distance_xy((int)obj->position, g_hero.motion.pos) < 8.f
+        if (vec_distance_xy(obj->position, g_hero.motion.pos) < 8.f
             && FastDiffRots(obj->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0],
                                                          g_hero.motion.body_center[1] - obj->position[1])) < 1.5707965f) {
             if (FastVecLength(g_hero.motion.displacement) > .01f) *(s32 *)(data + 0x114) = 100;
@@ -167,7 +167,7 @@ destroy:
             ang = FastAddRotations(obj->rot[2], math_random_float_range(-90.f, 90.f) * 0.017453294f);
             pitch = math_random_float_range(0.f, 30.f) * 0.017453294f;
             vec_build_spherical_offset(data + 0x100, 6.f, ang, pitch);
-            FastVecAdd(data + 0x100, data + 0x100, (int)obj->position);
+            FastVecAdd(data + 0x100, data + 0x100, obj->position);
         }
         if (*(s32 *)(data + 0x114)) {
             qcopy(&target, g_hero.motion.body_center);

@@ -21,7 +21,7 @@ extern int g_marker_quad_v_end __attribute__((sda));
 extern float g_marker_default_radius __attribute__((sda));
 extern int g_marker_texture_id __attribute__((sda));
 extern float g_hud_scale_l05[] MACRO_ADDR;
-extern u8 *g_level_object_list[] NOT_SDA;
+extern u8 *g_space_enemy_kinds[] NOT_SDA;
 extern u16 *g_moby_group_lists_l05[];
 extern Moby *g_moby_pool_start_l05[] MACRO_ADDR;
 extern CameraSystem g_camera_l05;
@@ -79,7 +79,7 @@ void hud_draw_object_markers(void)
     texture = GetEffectTextureDescriptor(g_marker_texture_id);
     AppendSubpixelTexturedScreenQuad(g_hud_marker_x,y,g_hud_marker_size,g_hud_marker_height,0,0,g_hud_marker_u,g_marker_quad_v_end,0x80808080ULL,texture);
     for (i=0;i<level_get_saved_value();i++) {
-        entry = g_level_object_list[i];
+        entry = g_space_enemy_kinds[i];
         nextList = g_moby_group_lists_l05[entry[0x21]];
         if (!nextList) continue;
         list = nextList;

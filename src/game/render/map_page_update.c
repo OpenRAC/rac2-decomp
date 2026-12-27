@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/menu.h"
 #include "structs/music.h"
 #include "structs/pad.h"
@@ -17,25 +18,7 @@ typedef struct {
 typedef struct {
     int mask, chunks, pixels, palette, texture, layer1, layer2;
 } MapHeader;
-typedef struct {
-    char reserved[0xC];
-    void *mask;
-    char reserved10[0x28 - 0x10];
-    int stream;
-    char reserved2C[0x230 - 0x2C];
-    int level, loaded;
-    void *source;
-    int source_level;
-    int source_size;
-    int reserved244;
-    MapHeader *header;
-    int image_vram, clut_vram, texture_vram[3];
-    char reserved260[8];
-    long texture[3];
-    char reserved280[8];
-    int slots[5], ids[5], selected, sizes[5];
-} MapState;
-extern MapState g_map_overlay_state;
+extern MapOverlay g_map_overlay_state;
 extern DiscTable g_disc_table;
 extern char g_page_planet_missions[], g_page_map_missions[], g_request_queue[];
 extern int g_scene_played_bits[];
@@ -115,23 +98,23 @@ close_map:
         }
     }
     if (g_menu_system.current == (MapPage *)g_page_planet_missions)
-        g_map_overlay_state.stream = 1;
+        g_map_overlay_state.has_picture = 1;
     id = g_map_overlay_state.level;
     if (g_map_overlay_flag) id += 256;
     slot = map_find_cache_slot_by_id(id);
-    if (g_map_overlay_state.level != g_map_overlay_state.loaded && slot != -1) {
+    if (g_map_overlay_state.level != g_map_overlay_state.loaded_level && slot != -1) {
         reused_slot = map_choose_slot_to_reuse();
-        if (g_map_overlay_state.slots[0] && reused_slot > 0) {
+        if (g_map_overlay_state.pictures[0] && reused_slot > 0) {
             map_move_cache_slot(reused_slot, 0);
             if (!slot) slot = reused_slot;
         }
-        fast_decompress(g_map_overlay_state.slots[slot], g_map_overlay_state.header);
-        header = g_map_overlay_state.header;
+        fast_decompress(g_map_overlay_state.pictures[slot], g_map_overlay_state.unpacked);
+        header = g_map_overlay_state.unpacked;
         pixels = (char *)header + header->pixels;
         palette = (char *)header + header->palette;
         mask_buffer = menu_stream_chunk_claim_free(0);
         if (mask_buffer) {
-            header_base = (char *)g_map_overlay_state.header;
+            header_base = (char *)g_map_overlay_state.unpacked;
             mask_data = header_base + header->mask + 8;
             if (g_map_overlay_state.level == g_current_map_index)
                 compose_bitmap_from_mask(palette, pixels, palette, g_map_overlay_state.mask);
@@ -143,7 +126,7 @@ close_map:
                 compose_bitmap_from_mask(palette, pixels, palette, (void *)mask_buffer);
             }
         }
-        texture_base = (char *)g_map_overlay_state.header;
+        texture_base = (char *)g_map_overlay_state.unpacked;
         texture_data = texture_base + header->texture;
         layer1_pixels = texture_base + header->layer1 + 0x420;
         layer2_pixels = texture_base + header->layer2 + 0x420;
@@ -153,25 +136,25 @@ close_map:
         if (mask_buffer) register_8bit_texture(9, 9, palette, palette, 0x3FF000, g_map_overlay_state.image_vram);
         flush_pending_texture_uploads();
         if (mask_buffer) release_menu_stream_buffer(mask_buffer);
-        g_map_overlay_state.slots[0] = (int)pixels;
-        g_map_overlay_state.loaded = g_map_overlay_state.level;
+        g_map_overlay_state.pictures[0] = (int)pixels;
+        g_map_overlay_state.loaded_level = g_map_overlay_state.level;
         map_layout_markers(g_map_overlay_state.level, 0);
     }
-    if (!g_music_state.read_state && g_map_overlay_state.selected != -1) {
+    if (!g_music_state.read_state && g_map_overlay_state.reading != -1) {
         g_menu_system.map_is_read = 0;
-        g_map_overlay_state.ids[g_map_overlay_state.selected] ^= 0x1000;
-        g_map_overlay_state.selected = -1;
+        g_map_overlay_state.picture_ids[g_map_overlay_state.reading] ^= 0x1000;
+        g_map_overlay_state.reading = -1;
     }
     stream_slot = -1;
-    if (g_map_overlay_state.stream && !g_music_state.read_state) {
+    if (g_map_overlay_state.has_picture && !g_music_state.read_state) {
         stream_slot = map_select_first_usable_slot();
         if (stream_slot != -1) {
             next_map = PickNextMap();
             if (next_map != -1) {
-                current_key = (g_current_map_index + g_map_overlay_state.source_level == 0) ? 0 : 256;
+                current_key = (g_current_map_index + g_map_overlay_state.own_is_full == 0) ? 0 : 256;
                 if (current_key == next_map) {
-                    gfx_upload_records_to_buffer_slot(g_map_overlay_state.slots[stream_slot], g_map_overlay_state.source, 0, g_map_overlay_state.source_size, 0);
-                    g_map_overlay_state.sizes[stream_slot] = g_map_overlay_state.source_size;
+                    gfx_upload_records_to_buffer_slot(g_map_overlay_state.pictures[stream_slot], g_map_overlay_state.own_picture, 0, g_map_overlay_state.own_size, 0);
+                    g_map_overlay_state.picture_sizes[stream_slot] = g_map_overlay_state.own_size;
                 } else {
                     if (next_map & 256) {
                         int *size;
@@ -179,30 +162,30 @@ close_map:
                         origin = g_disc_table.menu_base;
                         sector = g_disc_table.full_maps[next_map ^ 256].sector;
                         size = &g_disc_table.full_maps[next_map ^ 256].size;
-                        read_buffer = g_map_overlay_state.slots[stream_slot];
+                        read_buffer = g_map_overlay_state.pictures[stream_slot];
                         sectors = *size;
                         load_start_disc_read(read_buffer, sector + origin, sectors);
-                        g_map_overlay_state.sizes[stream_slot] = (*size << 11) >> 4;
+                        g_map_overlay_state.picture_sizes[stream_slot] = (*size << 11) >> 4;
                     } else {
                         int *size;
                         int sector, origin, read_buffer, sectors;
                         origin = g_disc_table.menu_base;
                         sector = g_disc_table.maps[next_map].sector;
                         size = &g_disc_table.maps[next_map].size;
-                        read_buffer = g_map_overlay_state.slots[stream_slot];
+                        read_buffer = g_map_overlay_state.pictures[stream_slot];
                         sectors = *size;
                         load_start_disc_read(read_buffer, sector + origin, sectors);
-                        g_map_overlay_state.sizes[stream_slot] = (*size << 11) >> 4;
+                        g_map_overlay_state.picture_sizes[stream_slot] = (*size << 11) >> 4;
                     }
                     g_menu_system.map_is_read = 1;
                 }
-                g_map_overlay_state.ids[stream_slot] = next_map | 0x1000;
-                g_map_overlay_state.selected = stream_slot;
+                g_map_overlay_state.picture_ids[stream_slot] = next_map | 0x1000;
+                g_map_overlay_state.reading = stream_slot;
             }
         }
     }
     slot = map_find_cache_slot_by_id(id);
-    if (g_map_overlay_state.level != g_map_overlay_state.loaded && !g_music_state.read_state && slot == -1 && stream_slot == slot)
+    if (g_map_overlay_state.level != g_map_overlay_state.loaded_level && !g_music_state.read_state && slot == -1 && stream_slot == slot)
         map_choose_slot_to_reuse();
     return 0;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/menu_item.h"
 /* menu_fill_item_list is the level 5 copy of menu_fill_entries_from_item_list (menu_fill_entries_from_item_list.c), with the
  * level's own tables. Its catalogue entry starts at 0x00367350, after the previous body's
@@ -11,7 +12,7 @@ extern char g_menu_item_callback_l05[];
 extern MenuPageItem g_menu_item_list_2_l05[];
 /* Reloaded at each search step in retail. */
 extern int * volatile g_map_id_list_l05 __attribute__((sda));
-extern struct { char pad[0x230]; int selected; } g_map_overlay_state_l05;
+extern MapOverlay g_map_overlay_state_l05;
 
 /* Fills the level's menu list from the global item list and sets the highlighted row to the currently selected item. */
 int menu_fill_item_list(char *obj) {
@@ -28,7 +29,7 @@ int menu_fill_item_list(char *obj) {
     *(int *)(obj + 0x40) = 0;
     *(unsigned int *)(obj + 0x30) |= 0x8000;
     for (i = 0, entry = list[0]; entry; entry = g_map_id_list_l05[++i]) {
-        if (g_map_overlay_state_l05.selected == entry) {
+        if (g_map_overlay_state_l05.level == entry) {
             *(int *)(obj + 0x40) = i;
             break;
         }

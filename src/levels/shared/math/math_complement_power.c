@@ -339,7 +339,7 @@ void gfx_world_point_to_pixels(void *worldPos, int *outX, int *outY) {
 /* hero_is_current_selected_id (three-way state test) is a near miss:
    nonmatching/levels/func_L00_00324120.c */
 /* Tells if the given id is the current selected one in the player state. */
-s32 hero_is_current_selected_id(s32 id) {
+s32 hero_is_current_selected_id(void *id) {
     if (g_hero.state.control_mode == HERO_MODE_LEDGE || g_hero.state.current == HERO_STATE_LEDGE_JUMP) {
         if ((s32)g_hero.ledge_moby != id)
             goto Lzero;

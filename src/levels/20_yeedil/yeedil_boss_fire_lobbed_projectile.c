@@ -53,5 +53,5 @@ char *yeedil_boss_fire_lobbed_projectile(Moby *moby)
     FastVecSub(spread, g_hero.motion.pos, spread);
     spread[2] = 0.0f;
     vec_scale_to_length(spread, spread, PER_SEC(10));
-    return part_create_interpolated_emitter((int)moby, 0, launch_pos, launch_velocity, spread, 0xB4, 0x258, state->info.attack_damage[1]);
+    return part_create_interpolated_emitter(moby, 0, launch_pos, launch_velocity, spread, 0xB4, 0x258, state->info.attack_damage[1]);
 }

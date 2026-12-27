@@ -52,7 +52,7 @@ void actor_revive_pal(Moby *actor, int value) {
 extern void anim_start_blended_pal(char *, int, int, int);
 extern void func_PAL_002A0F68(char *);
 extern void part_spawn_masked_debris_pal(char *, int, char *, float, float, float, float, int);
-extern void IncrementMaktarTypeCounter(int, int);
+extern void IncrementMaktarTypeCounter(Moby *, int);
 extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 
 /* Tears the actor down: stops its effect, clears its sub-objects, resets flags. */
@@ -62,7 +62,7 @@ void actor_tear_down_pal(Moby *actor) {
     int i;
 
     if (state->unk_4EA == 1)
-        IncrementMaktarTypeCounter((int)actor->parent, 0xB22);
+        IncrementMaktarTypeCounter(actor->parent, 0xB22);
     state->unk_4EA = 0;
     state->aim_moby = 0;
     state->reaction.phase = 0;

@@ -15,8 +15,8 @@ extern int g_thermanator_game_time[] __attribute__((sda));
 extern int g_thermanator_level_beam_colors[] __attribute__((sda));
 extern void CalculateAimedLaunchVelocity_pal(void *, void *, char *, float, float, float, float, char *);
 extern int coll_trace_projectile_to_impact_pal(float *, float *, float *, float *, void *, void *, int *, float);
-extern char *part_spawn_flying_chunk_b_pal(int, void *, void *);
-extern char *part_spawn_flying_chunk_a_pal(int, void *, void *);
+extern char *part_spawn_flying_chunk_b_pal(Moby *, void *, void *);
+extern char *part_spawn_flying_chunk_a_pal(Moby *, void *, void *);
 extern void moby_update_attached_effect_by_state_pal(char *);
 typedef struct TargetVars {
     char pad0[0x14];
@@ -99,9 +99,9 @@ void thermanator_update_pal(Moby *moby)
             stub_empty_10();
             moby->state = 3;
             if (!vars->reverse) {
-                part_spawn_flying_chunk_b_pal((int)moby, vars->position, launch_velocity);
+                part_spawn_flying_chunk_b_pal(moby, vars->position, launch_velocity);
             } else {
-                part_spawn_flying_chunk_a_pal((int)moby, vars->position, launch_velocity);
+                part_spawn_flying_chunk_a_pal(moby, vars->position, launch_velocity);
             }
             snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (vars->reverse) {
@@ -123,9 +123,9 @@ void thermanator_update_pal(Moby *moby)
             spread[2] += math_random_float_range(-0.005f, 0.005f);
             vec_scale_to_length(spread, spread, length);
             if (!vars->reverse) {
-                part_spawn_flying_chunk_b_pal((int)moby, vars->position, spread);
+                part_spawn_flying_chunk_b_pal(moby, vars->position, spread);
             } else {
-                part_spawn_flying_chunk_a_pal((int)moby, vars->position, spread);
+                part_spawn_flying_chunk_a_pal(moby, vars->position, spread);
             }
             snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (vars->reverse) {

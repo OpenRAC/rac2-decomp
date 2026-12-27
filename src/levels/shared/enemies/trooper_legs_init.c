@@ -87,7 +87,7 @@ void trooper_legs_init(Moby *moby) {
         for(i=0;i<2;i++) {
             Moby *child;
             moby_transform_joint_to_world(vars->torso,i,pos);FastVecSub(pos,pos,vars->torso->position);
-            child=part_spawn_flying_fragment(vars->torso,0xD66 /* moby class 3430 */,pos,&g_zero_vector_l09,0,0,&g_zero_vector_l09,&g_zero_vector_l09,&g_zero_vector_l09,0);
+            child=part_spawn_flying_fragment(vars->torso,MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2,pos,&g_zero_vector_l09,0,0,&g_zero_vector_l09,&g_zero_vector_l09,&g_zero_vector_l09,0);
             if(child && child->oclass==MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && child->state!=MOBY_FREE && child->state!=MOBY_DELETED) {
                 child->draw_dist=(u16)moby->draw_dist;*(u8 **)((u8 *)vars+0x2F0+i*4)=child;child->flags|=MOBY_NO_UPDATE;
             }

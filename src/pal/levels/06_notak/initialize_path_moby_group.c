@@ -7,7 +7,7 @@
 /* Path group setup, motion and spacing update. This unit needs -g for division padding. */
 #include "structs/moby.h"
 extern unsigned short *g_moby_group_lists_l06[];
-extern MobyEntryData *g_moby_pool_start_l06;
+extern Moby *g_moby_pool_start_l06;
 extern LevelPath *g_paths_l06[];
 /* Tuning ranges, read only here. The upper bounds are read-only declarations: retail schedules
    their loads ahead of the stores before them and keeps them absolute; the lower bounds go to
@@ -27,7 +27,7 @@ void initialize_path_moby_group_pal(int group)
     int count, reverse, closed;
     if (!entry)
         return;
-    state = g_moby_pool_start_l06[*entry & 0x7FFF].state;
+    state = g_moby_pool_start_l06[*entry & 0x7FFF].pvars;
     path = (char *)g_paths_l06[*(int *)state];
     count = 0;
     reciprocal = fast_vec_dist((char *)path->points, &path->points[1]);

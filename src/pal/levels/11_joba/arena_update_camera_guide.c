@@ -9,21 +9,21 @@
 #include "game/camera.h"
 
 extern u8 *arena_get_center_point(u8 *);
-extern const f32 g_arena_camera_guide_a_x __attribute__((sda));
-extern const f32 g_arena_camera_guide_a_y __attribute__((sda));
-extern const f32 g_arena_camera_guide_a_z __attribute__((sda));
-extern const f32 g_arena_camera_guide_b_x __attribute__((sda));
-extern const f32 g_arena_camera_guide_b_y __attribute__((sda));
-extern const f32 g_arena_camera_guide_b_z __attribute__((sda));
-extern const f32 g_arena_camera_guide_c_x __attribute__((sda));
-extern const f32 g_arena_camera_guide_c_y __attribute__((sda));
-extern const f32 g_arena_camera_guide_c_z __attribute__((sda));
-extern const f32 g_arena_camera_guide_d_x __attribute__((sda));
-extern const f32 g_arena_camera_guide_d_y __attribute__((sda));
-extern const f32 g_arena_camera_guide_d_z __attribute__((sda));
-extern const f32 g_arena_camera_guide_e_x __attribute__((sda));
-extern const f32 g_arena_camera_guide_e_y __attribute__((sda));
-extern const f32 g_arena_camera_guide_e_z __attribute__((sda));
+extern const f32 g_joba_arena_cam_a_dist __attribute__((sda));
+extern const f32 g_joba_arena_cam_a_height __attribute__((sda));
+extern const f32 g_joba_arena_cam_a_z_ofs __attribute__((sda));
+extern const f32 g_joba_arena_cam_b_dist __attribute__((sda));
+extern const f32 g_joba_arena_cam_b_height __attribute__((sda));
+extern const f32 g_joba_arena_cam_b_z_ofs __attribute__((sda));
+extern const f32 g_joba_arena_cam_c_dist __attribute__((sda));
+extern const f32 g_joba_arena_cam_c_height __attribute__((sda));
+extern const f32 g_joba_arena_cam_c_z_ofs __attribute__((sda));
+extern const f32 g_joba_arena_cam_d_dist __attribute__((sda));
+extern const f32 g_joba_arena_cam_d_height __attribute__((sda));
+extern const f32 g_joba_arena_cam_d_z_ofs __attribute__((sda));
+extern const f32 g_joba_arena_cam_e_dist __attribute__((sda));
+extern const f32 g_joba_arena_cam_e_height __attribute__((sda));
+extern const f32 g_joba_arena_cam_e_z_ofs __attribute__((sda));
 extern void *cam_alloc_override_slot_pal(s32);
 
 /* Keeps the arena camera guide point: allocated while the object is in state 8 or 9 and moved to a
@@ -32,21 +32,21 @@ void arena_update_camera_guide_pal(Moby *obj) {
     JobaArenaVars *s = obj->pvars;
 
     if (obj->state == 8 || obj->state == 9) {
-        if (((f32 *)s->camera_guide) == 0) {
-            ((f32 *)s->camera_guide) = cam_alloc_override_slot_pal(5);
-        } else if ((void *)s->target != 0) {
+        if (s->camera_guide == 0) {
+            s->camera_guide = cam_alloc_override_slot_pal(5);
+        } else if ((void *)s->boss != 0) {
             if (s->watched_enemy == 0) {
-                (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_a_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_a_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_a_z);
+                (s->camera_guide->dist = g_joba_arena_cam_a_dist, s->camera_guide->height = g_joba_arena_cam_a_height, s->camera_guide->z_ofs = g_joba_arena_cam_a_z_ofs);
                 return;
             }
-            if (*(s16 *)((s->watched_enemy) + 0xAA) == 0xD4A)
-                (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_c_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_c_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_c_z);
-            if (*(s16 *)((s->watched_enemy) + 0xAA) == 0xD4B)
-                (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_e_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_e_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_e_z);
-            else if (*(s16 *)((s->watched_enemy) + 0xAA) == 0xB3A)
-                (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_d_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_d_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_d_z);
+            if (((Moby *)(s->watched_enemy))->oclass == 0xD4A)
+                (s->camera_guide->dist = g_joba_arena_cam_c_dist, s->camera_guide->height = g_joba_arena_cam_c_height, s->camera_guide->z_ofs = g_joba_arena_cam_c_z_ofs);
+            if (((Moby *)(s->watched_enemy))->oclass == 0xD4B)
+                (s->camera_guide->dist = g_joba_arena_cam_e_dist, s->camera_guide->height = g_joba_arena_cam_e_height, s->camera_guide->z_ofs = g_joba_arena_cam_e_z_ofs);
+            else if (((Moby *)(s->watched_enemy))->oclass == 0xB3A)
+                (s->camera_guide->dist = g_joba_arena_cam_d_dist, s->camera_guide->height = g_joba_arena_cam_d_height, s->camera_guide->z_ofs = g_joba_arena_cam_d_z_ofs);
         } else if (obj->state == 9) {
-            (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_b_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_b_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_b_z);
+            (s->camera_guide->dist = g_joba_arena_cam_b_dist, s->camera_guide->height = g_joba_arena_cam_b_height, s->camera_guide->z_ofs = g_joba_arena_cam_b_z_ofs);
             if (g_hero.motion.pos[2] > ((f32 *)arena_get_center_point(obj))[2] + 16.0f) {
                 if (obj->state_time < 417)
                     follow_camera_turn_to_point_at(arena_get_center_point(obj), DEG(10), 0.0f);
@@ -54,10 +54,10 @@ void arena_update_camera_guide_pal(Moby *obj) {
                     follow_camera_turn_to_point_at(arena_get_center_point(obj), DEG_PER_SEC(30), 0.0f);
             }
         } else {
-            (((f32 *)s->camera_guide)[0] = g_arena_camera_guide_a_x, ((f32 *)s->camera_guide)[1] = g_arena_camera_guide_a_y, ((f32 *)s->camera_guide)[2] = g_arena_camera_guide_a_z);
+            (s->camera_guide->dist = g_joba_arena_cam_a_dist, s->camera_guide->height = g_joba_arena_cam_a_height, s->camera_guide->z_ofs = g_joba_arena_cam_a_z_ofs);
         }
     } else {
         cam_end_override(((f32 *)s->camera_guide));
-        ((f32 *)s->camera_guide) = 0;
+        s->camera_guide = 0;
     }
 }

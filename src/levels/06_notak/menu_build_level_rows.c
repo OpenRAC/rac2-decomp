@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/menu_item.h"
 /* Build the menu rows in level order and select the current owner entry.
  * The +4 row field holds the level menu-data descriptor.
@@ -11,7 +12,7 @@ extern char g_menu_row_payload_l06[];
 extern MenuPageItem g_menu_row_table_l06[];
 /* Reloaded at each search step in retail. */
 extern int * volatile g_map_id_list_l06 __attribute__((sda));
-extern struct { char pad[0x230]; int selected; } g_map_overlay_state_l06;
+extern MapOverlay g_map_overlay_state_l06;
 
 /* Fills the menu's row table with one row per listed level (at most 28, ending at the first zero
    id), ends it with a zero id, and selects the row of the currently chosen level. Returns 0. */
@@ -29,7 +30,7 @@ int menu_build_level_rows_l06(char *menu) {
     *(int *)(menu + 0x40) = 0;
     *(unsigned int *)(menu + 0x30) |= 0x8000;
     for (i = 0, entry = level_list[0]; entry; entry = g_map_id_list_l06[++i]) {
-        if (g_map_overlay_state_l06.selected == entry) {
+        if (g_map_overlay_state_l06.level == entry) {
             *(int *)(menu + 0x40) = i;
             break;
         }

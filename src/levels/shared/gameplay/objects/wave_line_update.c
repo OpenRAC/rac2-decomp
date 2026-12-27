@@ -176,7 +176,7 @@ char *parented_explosion_spawn(float size, char *position, int trigger, int kind
                         char *parent)
 {
     VecQuad direction[1], up[1], attachment[1], sphere[1], difference[1];
-    Moby *object = CreateMoby(0x139c /* moby class 5020 */);
+    Moby *object = CreateMoby(MOBY_CLASS_PARENTED_EXPLOSION);
     ParentedSpawnState *state;
     Moby *self;
     if (object != 0) {
@@ -340,7 +340,7 @@ void gfx_draw_jittered_billboard_quad_l00(Vec4 *position, float size, float offs
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
                           &scratch.u.projection.point);
-            gfx_world_to_screen_unit((int)&scratch.u.projection.point, packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit(&scratch.u.projection.point, packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);
@@ -354,7 +354,7 @@ void gfx_draw_jittered_billboard_quad_l00(Vec4 *position, float size, float offs
         int i;
 
         for (i = 0; i < 4; ++i) {
-            gfx_world_to_screen_unit((int)packet.corners[i], packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit(packet.corners[i], packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);
@@ -535,7 +535,7 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
             FastVecScale(&scratch.u.projection.point, &scratch.u.projection.point, 0.8f);
             FastVecAdd(&scratch.u.projection.point, &scratch.u.projection.center,
                           &scratch.u.projection.point);
-            gfx_world_to_screen_unit((int)&scratch.u.projection.point, packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit(&scratch.u.projection.point, packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);
@@ -549,7 +549,7 @@ void gfx_draw_jittered_billboard_quad_copy(Vec4 *position, float size, float off
         int i;
 
         for (i = 0; i < 4; ++i) {
-            gfx_world_to_screen_unit((int)packet.corners[i], packet.uv[i], &packet.uv[i][1]);
+            gfx_world_to_screen_unit(packet.corners[i], packet.uv[i], &packet.uv[i][1]);
             if (math_random_int_below(1) == 0) {
                 packet.uv[i][0] += math_random_float_range(-jitter, jitter);
                 packet.uv[i][1] += math_random_float_range(-jitter, jitter);

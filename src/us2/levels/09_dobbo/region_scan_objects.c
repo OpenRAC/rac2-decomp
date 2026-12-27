@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "game/math.h"
 #include "game/audio.h"
 #include "moby_classes.h"
@@ -54,10 +55,10 @@ void region_scan_objects_us2(Moby *object)
         object->state = 1;
         object->update_dist = 255;
         s->entered = 0;
-        if (g_game_flag_table[0x7a] >= 126)
-            g_game_flag_table[0x7a] = 125;
-        if (g_game_flag_table[0x79] >= 126)
-            g_game_flag_table[0x79] = 125;
+        if (g_game_flag_table[PROGRESS_DOBBO_DEATHS_B] >= 126)
+            g_game_flag_table[PROGRESS_DOBBO_DEATHS_B] = 125;
+        if (g_game_flag_table[PROGRESS_DOBBO_DEATHS_A] >= 126)
+            g_game_flag_table[PROGRESS_DOBBO_DEATHS_A] = 125;
         s->f2c = 0;
     }
     if (object->state != 1)
@@ -110,33 +111,33 @@ void region_scan_objects_us2(Moby *object)
     if (IsPointInCuboid(g_hero.motion.pos, s->region[1]))
         s->entered = 1;
     if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer && s->entered)
-        g_game_flag_table[0x7a]++;
+        g_game_flag_table[PROGRESS_DOBBO_DEATHS_B]++;
     if (g_player_state_shorts[4] <= 0 && IsPointInCuboid(g_hero.motion.pos, s->region[1])) {
-        if (g_game_flag_table[0x7a] % 5 == 4 && !s->hint1c && g_hero.state.current != HERO_STATE_DYING) {
+        if (g_game_flag_table[PROGRESS_DOBBO_DEATHS_B] % 5 == 4 && !s->hint1c && g_hero.state.current != HERO_STATE_DYING) {
             if ((s32)g_subtitle_history[82].level_mask >= 0)
                 subtitle_request_voice_line_us2(0x9fb, 0x52);
             s->hint1c = 1;
-            g_game_flag_table[0x7a]++;
+            g_game_flag_table[PROGRESS_DOBBO_DEATHS_B]++;
         }
     }
     if (IsPointInCuboid(g_hero.motion.pos, s->region[2])) {
         if (g_hero.state.current == HERO_STATE_DYING && !g_hero.state_timer)
-            g_game_flag_table[0x79]++;
+            g_game_flag_table[PROGRESS_DOBBO_DEATHS_A]++;
     }
     if (!g_status_flag_b[7] && IsPointInCuboid(g_hero.motion.pos, s->region[2])) {
-        if (g_game_flag_table[0x79] % 5 == 4 && !s->hint18 && g_hero.state.current != HERO_STATE_DYING) {
+        if (g_game_flag_table[PROGRESS_DOBBO_DEATHS_A] % 5 == 4 && !s->hint18 && g_hero.state.current != HERO_STATE_DYING) {
             if ((s32)g_subtitle_history[85].level_mask >= 0)
                 subtitle_request_voice_line_us2(0x9fe, 0x55);
             s->hint18 = 1;
-            g_game_flag_table[0x79]++;
+            g_game_flag_table[PROGRESS_DOBBO_DEATHS_A]++;
         }
     }
     if (IsPointInCuboid(g_hero.motion.pos, s->region[3])) {
         if ((!g_progress_statistics[37].count || g_frame_counter - g_progress_statistics[37].last_time > 432000) &&
-            g_game_flag_table[0x7d] < 3 && !s->hint14) {
+            g_game_flag_table[PROGRESS_LOCK_ON_HINTS_DOBBO] < 3 && !s->hint14) {
             if ((s32)g_subtitle_history[58].level_mask >= 0)
                 subtitle_request_voice_line_us2(0x9e3, 0x3a);
-            g_game_flag_table[0x7d]++;
+            g_game_flag_table[PROGRESS_LOCK_ON_HINTS_DOBBO]++;
             s->hint14 = 1;
         }
     }

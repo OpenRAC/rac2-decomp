@@ -18,7 +18,7 @@
 #include "game/moby.h"
 #include "game/camera.h"
 #include "game/particles.h"
-#include "globals/mission_state.h"
+#include "structs/space_mission.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GateCourseUpdateVars {
@@ -30,7 +30,7 @@ typedef struct GateCourseUpdateVars {
 } GateCourseUpdateVars;
 
 typedef struct { int pointCount; int pad[3]; Vec4 point[1]; } PathRoute;
-extern MissionState g_level_challenge_state_l10 NOT_SDA;
+extern SpaceMissionState g_space_mission_state_l10 NOT_SDA;
 extern LevelPath *g_paths_l10[] NOT_SDA;
 extern int g_mission_time_value MACRO_ADDR;
 extern Moby *g_moby_pool_start_l10 MACRO_ADDR;
@@ -72,16 +72,16 @@ void gate_course_update_us2(Moby *self)
         g_mission_initialized = 1;
         g_gate_first = 0; g_gate_second = 0;
         g_gate_scan_start_index = 0; g_gate_path_index_l10 = 0; g_gate_frame_counter = 0;
-        g_mission_time_value = 0; g_level_challenge_state_l10.waiting = 0;
+        g_mission_time_value = 0; g_space_mission_state_l10.cease_fire = 0;
         music_Unpause();
         cloud_destroy_leftover_objects();
         if (g_gate_pending_moby) DeleteMoby(g_gate_pending_moby);
-        entry_init_all_registered(); g_gate_pending_moby = 0;
-        hero_set_state_value_b(1);
-        g_level_challenge_state_l10.unk_038 = state->unk_20;
-        hero_set_state_value_a(0);
-        list = level_get_object_list(); n = level_get_saved_value();
-        for (i = 0; i < n; i++) if (*(short *)(list[i] + 0xAA) == 0xF82) entry_spawn_list_objects_with_flag(list[i], 1);
+        space_reset_enemy_kinds(); g_gate_pending_moby = 0;
+        space_set_is_race(1);
+        g_space_mission_state_l10.race_path = state->unk_20;
+        space_set_no_enemies(0);
+        list = space_get_enemy_kinds(); n = level_get_saved_value();
+        for (i = 0; i < n; i++) if (((Moby *)list[i])->oclass == 0xF82) space_spawn_enemy_group(list[i], 1);
         path = g_paths_l10[state->unk_20];
         while ((!g_gate_first || !g_gate_second) && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].w != -1) {
@@ -111,14 +111,14 @@ void gate_course_update_us2(Moby *self)
         }
     }
     if (!g_gate_first && !g_gate_second && !g_gate_search_flag) { hrugis_finish_mission_reward_us2(self, 3); return; }
-    if (level_get_saved_value_b(level_find_object_by_class_id(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
+    if (level_get_saved_value_b(space_find_enemy_kind(MOBY_CLASS_FOLLOW_POINT_ROUTE))) {
         g_gate_search_flag = 1;
-        if (fast_dec_word_timer(&state->timer)) { g_gate_search_flag = 0; state->timer = 240; hrugis_reset_mission_state(self); entry_init_all_registered(); }
+        if (fast_dec_word_timer(&state->timer)) { g_gate_search_flag = 0; state->timer = 240; hrugis_reset_mission_state(self); space_reset_enemy_kinds(); }
         else { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }
     } else if (g_gate_frame_counter >= 12) {
         g_gate_search_flag = 1;
         if (!fast_dec_word_timer(&state->timer)) { pad_set_raw_input_value(10); ui_show_help_short_l00_us2(GetLocalizedString(0x3074), -1); }
-        else { g_gate_search_flag = 0; hrugis_reset_mission_state(self); entry_init_all_registered(); state->timer = 240; }
+        else { g_gate_search_flag = 0; hrugis_reset_mission_state(self); space_reset_enemy_kinds(); state->timer = 240; }
     }
     if (g_gate_search_flag) return;
     D_L10_001B3550_1 = g_mission_time_value + 1;
@@ -134,8 +134,8 @@ void gate_course_update_us2(Moby *self)
     if ((hero_dot != g_gate_best_player_dot && hero_dot > 0) || (camera_dot != g_gate_best_view_dot && camera_dot > 0)) {
         path = g_paths_l10[state->unk_20];
         if (fast_vec_dist(&camera, g_gate_first + 0x10) <= 1.25f || fast_vec_dist(hero->position, g_gate_first + 0x10) <= 1.25f) {
-            snd_play_from_class_bank(15, 0, self, 0xFBF); hero_add_clamped_stat(0.5f);
-        } else { hero_add_clamped_stat(-0.75f); g_gate_frame_counter++; }
+            snd_play_from_class_bank(15, 0, self, 0xFBF); space_add_ship_speed(0.5f);
+        } else { space_add_ship_speed(-0.75f); g_gate_frame_counter++; }
         DeleteMoby(g_gate_first); g_gate_first = g_gate_second; g_gate_second = 0;
         while (!g_gate_second && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].w != -1) {

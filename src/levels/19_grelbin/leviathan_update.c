@@ -112,9 +112,9 @@ void leviathan_update(Moby *moby)
         Moby *attackTarget;
         if (!vars->has_camera && g_hero.state.current!=HERO_STATE_RIDE) {
             vars->camera=cam_alloc_override_slot(5);
-            *(float *)((u8 *)(vars->camera))=10.0f;
-            *(float *)((u8 *)(vars->camera) + 4)=0.1f;
-            *(s32 *)((u8 *)(vars->camera) + 0xC)=0;
+            vars->camera->dist = 10.0f;
+            vars->camera->height = 0.1f;
+            vars->camera->elv = 0;
             vars->has_camera=1;
         }
         attackTarget=(void *)vars->aim.moby;

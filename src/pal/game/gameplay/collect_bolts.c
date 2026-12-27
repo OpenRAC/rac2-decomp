@@ -9,7 +9,7 @@ extern s32 g_current_map_index __attribute__((sda));
 extern s32 g_bolt_pickup_enabled;
 extern u32 g_moby_pool_end __attribute__((sda));
 extern s32 g_level_bolt_scores[];
-extern void *part_spawn_ground_effect(void *, u32, u32, u32, s32, s32, s32, f32, f32, f32);
+extern void *part_spawn_ground_effect(void *, u32, u32, u32, s32, f32 *, s32, f32, f32, f32);
 
 /* Adds the score of the kill class a0 + 0xAA (1, 5, 20, 50, 100, 500 or 1000 for classes
    0xD..0x13, 1 for any other) to the running total, and to the player's row of the table when
@@ -57,6 +57,6 @@ void CollectBolts_pal(Moby *obj) {
     if (sign == 0)
         sign = sign - 1;
     sparkSpeed = math_random_float_range(0.4f, 0.5f);
-    part_spawn_ground_effect(sparkPos, 0x15, 0x7F207F7F, 0, sign, (s32)sparkDir, 0, sparkSpeed * 0.2f, sparkSpeed, 0.0f);
-    part_spawn_ground_effect(sparkPos, 0x15, 0x7F7F7F7F, 1, -sign, (s32)sparkDir, 0, sparkSpeed * 0.14f, sparkSpeed * 0.7f, 0.0f);
+    part_spawn_ground_effect(sparkPos, 0x15, 0x7F207F7F, 0, sign, sparkDir, 0, sparkSpeed * 0.2f, sparkSpeed, 0.0f);
+    part_spawn_ground_effect(sparkPos, 0x15, 0x7F7F7F7F, 1, -sign, sparkDir, 0, sparkSpeed * 0.14f, sparkSpeed * 0.7f, 0.0f);
 }

@@ -73,7 +73,7 @@ void update_play_frame_pal(void)
     blocked = g_hero.state.current != HERO_STATE_RIDE;
     if (g_hero.ship_moby) {
         int id = ((Moby *)g_hero.ship_moby)->oclass;
-        if (id == MOBY_CLASS_GLIDER || id == 0x85C /* moby class 2140 */ || id == MOBY_CLASS_MINING_VEHICLE || id == 0x10EE)
+        if (id == MOBY_CLASS_GLIDER || id == MOBY_CLASS_RIDEABLE || id == MOBY_CLASS_MINING_VEHICLE || id == 0x10EE)
             special = 1;
     }
     blocked |= special;

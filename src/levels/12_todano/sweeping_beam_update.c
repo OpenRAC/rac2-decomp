@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/hit_info.h"
 #include "structs/collision.h"
 #include "units.h"
@@ -16,11 +17,6 @@
 
 extern CheckpointState g_level_checkpoint_l12;
 
-typedef struct {
-    float axis0[4], axis1[4], axis2[4], position[4];
-    u8 pad40[0x30];
-    float rotation[4];
-} BeamVolume;
 
 typedef struct {
     int index;
@@ -35,7 +31,7 @@ typedef struct {
 
 extern u8 g_moby_nibble_table[];
 extern CollisionHit g_collision_hit_l12;
-extern BeamVolume *g_cuboids_l12 MACRO_ADDR;
+extern Cuboid *g_cuboids_l12 MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
 extern u8 *g_hud_timer_a_state_l12 MACRO_ADDR;
 extern u8 *g_second_tracked_object MACRO_ADDR;
@@ -80,23 +76,23 @@ Destroy:
         state->phase = math_random_float_range(0.0f, 1.0f);
         state->f30 = -10.0f;
         {
-            float length = FastVecLength(g_cuboids_l12[state->index].axis1);
+            float length = FastVecLength(g_cuboids_l12[state->index].axes[1]);
 
             state->width = length + length;
-            length = FastVecLength(g_cuboids_l12[state->index].axis2);
+            length = FastVecLength(g_cuboids_l12[state->index].axes[2]);
             state->length = length + length;
         }
-        FastVecSub(state->start, g_cuboids_l12[state->index].position, g_cuboids_l12[state->index].axis1);
-        FastVecAdd(state->end, g_cuboids_l12[state->index].position, g_cuboids_l12[state->index].axis1);
+        FastVecSub(state->start, g_cuboids_l12[state->index].position, g_cuboids_l12[state->index].axes[1]);
+        FastVecAdd(state->end, g_cuboids_l12[state->index].position, g_cuboids_l12[state->index].axes[1]);
         {
-            BeamVolume *volumes = g_cuboids_l12;
-            BeamVolume *volume = (BeamVolume *)((u32)(state->index << 7) + (u32)volumes);
+            Cuboid *volumes = g_cuboids_l12;
+            Cuboid *volume = (Cuboid *)((u32)(state->index << 7) + (u32)volumes);
 
-            state->start[2] += 1.5f - volume->axis2[2];
-            state->end[2] += 1.5f - volume->axis2[2];
+            state->start[2] += 1.5f - volume->axes[2][2];
+            state->end[2] += 1.5f - volume->axes[2][2];
             qcopy(end, volume->position);
             end[2] += 1.5f;
-            vec_scale_to_length(start, volumes[state->index].axis1, 0.1f);
+            vec_scale_to_length(start, volumes[state->index].axes[1], 0.1f);
         }
         while (CollLine(state->start, end, 2, 0, 0))
             FastVecAdd(state->start, state->start, start);
@@ -105,7 +101,7 @@ Destroy:
         for (i = 0; i < 2; i++) {
             Moby *obj;
 
-            if (g_cuboids_l12[state->index].axis2[2] < 2.0f && i > 0)
+            if (g_cuboids_l12[state->index].axes[2][2] < 2.0f && i > 0)
                 continue;
             obj = CreateMoby(0xFDF);
             if (obj) {

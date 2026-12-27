@@ -18,7 +18,7 @@ extern CollisionHit g_collision_hit_l11 NOT_SDA;
 extern int g_glow_flare_disabled __attribute__((sda));
 extern u32 g_shot_light_sprite __attribute__((sda));
 extern int coll_sweep_from_object(void *, float, float *, int, float, float, int, int, int);
-extern void make_hit_descriptor(char *, int, int, float, Quad16 *);
+extern void make_hit_descriptor(char *, Moby *, int, float, Quad16 *);
 extern void *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, int, int, int, void *, float, float);
 extern void part_draw_shot_glow_sprites(u8 *);
 
@@ -38,7 +38,7 @@ void shot_update_l11_pal(Moby *object) {
     switch (object->state) {
     case 0:
         FastVecAdd(&destination, object->position, vars);
-        make_hit_descriptor((char *)&filter, (int)object, 1, vars->life_scale, (Quad16 *)vars);
+        make_hit_descriptor((char *)&filter, object, 1, vars->life_scale, (Quad16 *)vars);
         filter.objectType = (u16)object->oclass;
         if (CollLine(object->position, &destination, 0, object, &filter) || coll_test_point(object->position, 0, object, 0.3f)) {
             if (!(char *)g_collision_hit_l11.moby || (char *)g_collision_hit_l11.moby != (void *)vars->owner) {

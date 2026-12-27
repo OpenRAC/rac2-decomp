@@ -17,9 +17,9 @@ void feltzin_target_spawner_init_pal(Moby *moby) {
     moby->flags |= MOBY_OWN_MATRIX;
     moby->state = 1;
     *(s32 *)((u8 *)moby_get_motion_data(moby) + 0x148) = 0xA;
-    moby_init_spawned_sub_object_pal(moby, 1);
+    space_enemy_spawn_pal(moby, 1);
     vars->delay = 0;
     vars->count = 0;
     vars->info.health = 10.0f;
-    level_set_object_state_field(moby, 0xFFFF);
+    enemy_ship_set_marker_value(moby, 0xFFFF);
 }

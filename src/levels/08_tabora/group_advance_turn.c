@@ -184,7 +184,7 @@ void moby_halve_linked_scale(char *moby) {
     }
     classId = target->oclass;
     if (classId == 0xA66 /* moby class 2662 */ || classId == MOBY_CLASS_TARGET_SEEKING_PROJECTILE ||
-        classId == MOBY_CLASS_HOMING_SHOT_3 || classId == 0xCF3 /* moby class 3315 */) {
+        classId == MOBY_CLASS_HOMING_SHOT_3 || classId == MOBY_CLASS_BOUNCING_EXPLOSIVE) {
         *(f32 *)(link + 0x2C) = *(f32 *)(link + 0x2C) * 0.5f;
     }
 }

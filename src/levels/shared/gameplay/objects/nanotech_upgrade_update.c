@@ -54,7 +54,7 @@ void nanotech_upgrade_update(Moby *moby) {
     u8 *pos0;
     u8 *posPtr;
     u8 *posPtrCopy;
-    u8 *scan;
+    Moby *scan;
     u8 *found;
     s32 lifetime;
     s32 i;
@@ -70,12 +70,12 @@ void nanotech_upgrade_update(Moby *moby) {
             return;
         }
         if (g_current_map_index == LEVEL_FELTZIN_SYSTEM && g_nanotech_upgrade_moby == 0 && (scan = g_moby_list_head_l03) != 0) {
-            s32 id = 0xFBF /* moby class 4031 */;     /* in posPtr register: retail compares with `xor`, not `xori` */
+            s32 id = MOBY_CLASS_EQUIPMENT_HOLDER;     /* in posPtr register: retail compares with `xor`, not `xori` */
             found = 0;
             do {
-                if (*(short *)(scan + 0xAA) == id)
+                if (scan->oclass == id)
                     found = scan;
-                scan = *(u8 **)(scan + 0x28);
+                scan = scan->next;
             } while (scan != 0);
             g_nanotech_upgrade_moby = found;
         }

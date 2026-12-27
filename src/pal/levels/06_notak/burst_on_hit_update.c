@@ -27,7 +27,7 @@ void burst_on_hit_update_pal(Moby *moby)
     }
 
     hit = moby_get_hit(moby, 0x4010000, 0);
-    if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5) {
+    if (hit != 0 && hit->source->oclass != 0xFE5) {
         count = 3;
         if (g_frame_time_scale_l06 < 0.9f && g_draw_frame_time_ratio_alt < 0.9f)
             count = 0xE;

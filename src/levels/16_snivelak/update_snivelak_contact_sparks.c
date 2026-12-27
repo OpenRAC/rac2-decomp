@@ -30,12 +30,6 @@ extern struct {
     VecQuad point;
 } D_L16_001BFF40;
 /* These offsets are relative to a 0x70-stride sound anchor, not an array element extent. */
-typedef struct SoundAnchor {
-    char pad[0x74];
-    unsigned char active;
-    char pad1[0x13];
-    char *owner;
-} SoundAnchor;
 
 /* The integer and FP argument banks retain their independent EE ABI order. */
 extern void *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
@@ -88,8 +82,8 @@ void UpdateSnivelakContactSparks(Moby *object)
             SoundVoices *audioBank = &g_sound_state;
             for (i = 2; i >= 0; i--) {
                 int loopHandle = state->loop_handle;
-                SoundAnchor *loopSound = (SoundAnchor *)audioBank->listener_history[loopHandle * 7].i;
-                if (loopSound->owner != object || loopSound->active == 0)
+                VoicePoolRow *loopSound = (VoicePoolRow *)audioBank->listener_history[loopHandle * 7].i;
+                if (loopSound->voice.moby != object || loopSound->voice.state == 0)
                     state->loop_handle = PlayMobySound(1, 4, object);
                 speed = math_random_float_range(1.0f, 2.0f);
                 index = math_random_int_below(2);

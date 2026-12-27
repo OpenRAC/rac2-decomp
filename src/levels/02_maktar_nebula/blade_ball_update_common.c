@@ -64,9 +64,9 @@ void blade_ball_update_common(Moby *object)
         object->shadow_range = 0x16;
     }
     if (object->behavior >= 2) {
-        if (!snd_is_voice_playing_for_owner((s32)object, state->slot))
+        if (!snd_is_voice_playing_for_owner(object, state->slot))
             state->slot = PlayMobySound(1, 4, object);
-    } else if (snd_is_voice_playing_for_owner((s32)object, state->slot)) {
+    } else if (snd_is_voice_playing_for_owner(object, state->slot)) {
         s32 slot = state->slot;
         if (slot != -1) {
             VoicePoolRow *record = VOICE_ROW(slot);
@@ -77,10 +77,10 @@ void blade_ball_update_common(Moby *object)
     }
     contact = moby_get_hit(object, 0x10000, 0);
     if (contact && *(u8 **)(&contact->source)) {
-        s16 kind = *(s16 *)(*(u8 **)(&contact->source) + 0xAA);
-        if (kind == 0xA03 /* moby class 2563 */)
+        s16 kind = contact->source->oclass;
+        if (kind == MOBY_CLASS_SND_EMITTER)
             *(s32 *)(&contact->damage) = 0;
-        else if (object->in_view == 0 && kind == 0xB89 /* moby class 2953 */)
+        else if (object->in_view == 0 && kind == MOBY_CLASS_BEAM_HAZARD)
             *(s32 *)(&contact->damage) = 0;
     }
     amount = moby_update_aim_target_strength(object, contact);
@@ -99,7 +99,7 @@ void blade_ball_update_common(Moby *object)
         state->angle_170 = FastAddRotations(state->angle_170, random[0]);
         state->angle_174 = FastAddRotations(state->angle_174, random[1]);
         state->angle_178 = FastAddRotations(state->angle_178, random[2]);
-        gfx_start_color_fade((s32)object, &state->flash);
+        gfx_start_color_fade(object, &state->flash);
         moby_set_state(object, 13, 4);
     }
     if (object->state >= 2 && state->info.morph == 2)

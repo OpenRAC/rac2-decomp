@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/hero_moby_default.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -25,10 +26,7 @@ extern void update_equipment_pieces_pal(int);
 
 extern float g_black_fade MACRO_ADDR;
 extern ScenePlaybackState g_scene_playback_state;        /* controller state */
-typedef struct {
- char pad[0x2c]; short flag; char pad2e[0x36]; int index, phase;
-} TransitionMenu;
-extern TransitionMenu g_hero_moby_default;        /* mode block: +0x64 index, +0x68 phase */
+extern HeroMobyDefault g_hero_moby_default;        /* mode block: +0x64 index, +0x68 phase */
 extern int D_001B2130_first SDATA(D_001B2130);
 
 extern int g_scene_sound_block_a[] MACRO_ADDR __attribute__((sda));         /* [0] +0, [1] +4, [3] +0xC */
@@ -73,7 +71,7 @@ int transition_update_scene_pal(void)
     if (g_scene_playback_state.frame == 1) {
         int sound_index;
         snd_hold_command_batches();
-        sound_index = g_hero_moby_default.index;
+        sound_index = g_hero_moby_default.scene;
         snd_play_sound_vol_pan_pmpb(g_scene_sound_block_a[sound_index], 0, 0x400, 0, 0, 0, 0, (int)g_transition_sound_table + sound_index * 0x70);
         snd_release_command_batches();
         snd_Pump();
@@ -96,16 +94,16 @@ int transition_update_scene_pal(void)
         if (g_loader_archives < 2)
             g_hero_moby_default.phase = 0;
         if (g_hero_moby_default.phase < 2) {
-            if (g_hero_moby_default.index != 2) {
+            if (g_hero_moby_default.scene != 2) {
                 snd_StopAllSounds();
                 while (snd_Pump() != 0)
                     ;
             }
             if (g_hero_moby_default.phase == 0) {
                 int random_step = ((rand() >> 16) % 3) + 1;
-                g_hero_moby_default.index = (g_hero_moby_default.index + random_step) & 3;
+                g_hero_moby_default.scene = (g_hero_moby_default.scene + random_step) & 3;
             } else {
-                g_hero_moby_default.index = 4;
+                g_hero_moby_default.scene = 4;
                 snd_hold_command_batches();
                 snd_UnloadBank(D_001B2130_first);
                 snd_UnloadBank(g_scene_sound_block_a[1]);
@@ -130,10 +128,10 @@ int transition_update_scene_pal(void)
                 g_scene_playback_state.destination = g_level_memory.draw_lists[1] + workspace_offset;
                 header = g_level_memory.assets;
                 data_base = (int)header + header->data_offset;
-                chunk = (TransitionChunk *)(data_base + header->scenes[g_hero_moby_default.index]);
+                chunk = (TransitionChunk *)(data_base + header->scenes[g_hero_moby_default.scene]);
                 for (k = 0; k < 70 && chunk->size != 0; k++) {
                     int offset = chunk->offset + 0x800;
-                    g_scene_playback_state.entries[k] = data_base + header->scenes[g_hero_moby_default.index] + offset;
+                    g_scene_playback_state.entries[k] = data_base + header->scenes[g_hero_moby_default.scene] + offset;
                     chunk++;
                 }
             }
@@ -154,19 +152,19 @@ after:
     cam_set_from_selected_record();
     {
         float current = g_view_params.fov;
-        float min_fov = g_transition_min_fov_table[g_hero_moby_default.index];
+        float min_fov = g_transition_min_fov_table[g_hero_moby_default.scene];
         if (current < min_fov)
             g_view_params.fov = min_fov;
     }
     UpdateViewContext();
     fade_scale = 1.0f;
-    if (g_hero_moby_default.index == 4) {
+    if (g_hero_moby_default.scene == 4) {
         fade_scale = (float)(g_scene_playback_state.end - g_scene_playback_state.frame) / (float)g_scene_playback_state.end;
         FastVecScale(scratch_a, g_transition_fade_vec, fade_scale);
         FastVecAdd(g_transition_vec_b, g_transition_vec_b, scratch_a);
     }
-    FastVecScale(&g_transition_vector, g_transition_vec_table + g_hero_moby_default.index * 16, (float)(g_scene_playback_state.frame - 0x64) * (fade_scale * 20.0f));
-    g_transition_fov_scale = g_transition_fov_table[g_hero_moby_default.index];
+    FastVecScale(&g_transition_vector, g_transition_vec_table + g_hero_moby_default.scene * 16, (float)(g_scene_playback_state.frame - 0x64) * (fade_scale * 20.0f));
+    g_transition_fov_scale = g_transition_fov_table[g_hero_moby_default.scene];
     for (i = 0; i < g_scene_playback_state.count; i = next_index) {
         Moby *actor;
         int key_index, next_key_index;
@@ -230,7 +228,7 @@ after:
             MobyClass *definition = actor->pclass;
             actor->seq = definition->seq_count - 1;
             actor->next_seq = definition->seq_count - 1;
-            if (g_hero_moby_default.index == 4) {
+            if (g_hero_moby_default.scene == 4) {
                 int duration = g_scene_playback_state.end;
                 int frame = g_scene_playback_state.frame;
                 if (duration - 0x28 < frame) {

@@ -1,6 +1,7 @@
 /* parts_purchase_npc_update_pal, the PAL copy of UpdatePartsPurchaseNpc: the same C, where the timers and fades take the 50 Hz scale,
    the text ids become 0x132B to 0x132D, and the two blend calls take speed and blend times 1.44f. */
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
@@ -17,7 +18,6 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/ui.h"
-#include "globals/game_flag_table.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct PartsPurchaseNpcUpdateVars {
@@ -41,7 +41,7 @@ typedef struct PartsPurchaseNpcUpdateVars {
 
 extern WeaponRow g_weapon_table_l18[];
 extern RequestQueue g_request_queue_l18;
-extern GameFlagTable g_game_flag_table;
+extern u8 g_game_flag_table[];
 extern int g_object_state_flags_h NOT_SDA;
 extern int g_player_bolts;
 extern u8 g_mover_trigger_flag;
@@ -96,18 +96,18 @@ void parts_purchase_npc_update_pal(Moby *obj)
         }
         break;
     case 3:
-        if (g_game_flag_table.first_084 && g_game_flag_table.second_086 && g_game_flag_table.third) {
+        if (g_game_flag_table[PROGRESS_DISTRIBUTION_FACILITY_SEARCHED] && g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN] && g_game_flag_table[PROGRESS_MOONSTONES_TRADED]) {
             if (g_player_bolts >= (&g_weapon_table_l18[g_purchase_level_index])->price)
                 moby_set_state(obj, 5, -1);
             else
                 moby_set_state(obj, 4, -1);
         } else if (hero_is_reachable_for_count(obj, 10, 1.0f)) {
             int count = 3;
-            if (g_game_flag_table.first_084)
+            if (g_game_flag_table[PROGRESS_DISTRIBUTION_FACILITY_SEARCHED])
                 count = 2;
-            if (g_game_flag_table.second_086)
+            if (g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN])
                 count--;
-            if (g_game_flag_table.third)
+            if (g_game_flag_table[PROGRESS_MOONSTONES_TRADED])
                 count--;
             text_print_localized_formatted(0x132B, count, -1);
             level_apply_index_for_key(obj);

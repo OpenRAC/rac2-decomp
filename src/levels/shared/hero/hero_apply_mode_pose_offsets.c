@@ -7,7 +7,6 @@
 #include "game/camera.h"
 #include "game/gameplay.h"
 
-typedef union { u8 b[0x2600]; s8 c[0x2600]; s16 h[0x1300]; u16 uh[0x1300]; s32 i[0x980]; u32 u[0x980]; f32 f[0x980]; void *ptr[0x980]; s64 d[0x4C0]; VecQuad q[0x260]; } HeroView;
 extern HeroEase g_hero_joint_eases[];
 
 extern float hero_get_direction_angle_delta(void *, int);
@@ -16,7 +15,7 @@ typedef struct { float f[4]; } __attribute__((aligned(16))) V_c;
 typedef struct { V_c r[4]; } M_c;
 typedef struct { VecQuad q[4]; } QM_c;
 
-/* HeroView pose tweaks by movement mode: per-mode joint offsets written to the level pose table, clamped (modes 2, 8, 0x82, and the 2/4 substates). */
+/* Pose tweaks by movement mode: per-mode joint offsets written to the level pose table, clamped (modes 2, 8, 0x82, and the 2/4 substates). */
 void hero_apply_mode_pose_offsets(void)
 {
     float lean, negative_lean, speed_blend, swing_angle, stick_heading_offset, stick_lean, yaw, turn_mode_8, turn_mode_82, turn_substate;
@@ -30,7 +29,7 @@ void hero_apply_mode_pose_offsets(void)
         g_hero_joint_eases[HERO_JOINT_NECK].accel = 0.025f;
         g_hero_joint_eases[HERO_JOINT_NECK].max_speed = 0.27f;
         if (g_hero.gravity_mode != HERO_GRAVITY_WORLD_DOWN) {
-            yaw = hero_get_direction_angle_delta(((HeroView *)&g_hero)->b + 0x1440, 0);
+            yaw = hero_get_direction_angle_delta(g_hero.lock_dir, 0);
         } else {
             yaw = fast_subtract_rotations(g_hero.lock_yaw, g_hero.motion.rot[2]);
         }

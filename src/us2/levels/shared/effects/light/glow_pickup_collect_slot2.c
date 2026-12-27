@@ -40,7 +40,7 @@ void glow_pickup_collect_slot2_us2(Moby *object)
                          PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (scale < 0.5f) {
-            slot_add_value_clamped(2, 10);
+            ship_item_add_ammo(2, 10);
             resident_msg_box_init_localized(0x1288, 10, -1);
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             DeleteMoby(object);

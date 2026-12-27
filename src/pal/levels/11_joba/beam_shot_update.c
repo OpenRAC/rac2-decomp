@@ -52,7 +52,7 @@ void beam_shot_update_pal(Moby *object)
             if(!same) {
             if(!g_collision_hit_l11.moby) part_spray_smoke_and_sparks_pal(&g_collision_hit_l11.point,1,0);
             else if(g_collision_hit_l11.moby->collision) part_spray_smoke_and_sparks_pal(&g_collision_hit_l11.point,1,1);
-            part_init_effect_record(&impact,(int)object,0x810001,vars->speed);
+            part_init_effect_record(&impact,object,0x810001,vars->speed);
             impact.kind=2;impact.strength=1;
             impact.source_class=vars->owner->oclass;
             coll_process_hit(&g_collision_hit_l11.point,16,object,&impact,0.2f);

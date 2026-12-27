@@ -78,8 +78,8 @@ void MuseumVehicleUpdate_us2(Moby *moby) {
     if (moby->state) {
         moby->position[2]=vars->height;
         hit_slot=moby_get_hit(moby,1,0);
-        if (hit_slot && P(hit_slot,0x20) && *(short *)(P(hit_slot,0x20)+0xAA)!=0xF2F /* moby class 3887 */ && *(short *)(P(hit_slot,0x20)+0xAA)!=0x942 /* moby class 2370 */) {
-            if (*(short *)(P(hit_slot,0x20)+0xAA)!=MOBY_CLASS_MUTANT_SANDFLY && (P(hit_slot,0x20)!=vars->lastHit || !vars->hitTimer)) {
+        if (hit_slot && P(hit_slot,0x20) && ((Moby *)P(hit_slot,0x20))->oclass!=MOBY_CLASS_MUSEUM_VEHICLE && ((Moby *)P(hit_slot,0x20))->oclass!=0x942 /* moby class 2370 */) {
+            if (((Moby *)P(hit_slot,0x20))->oclass!=MOBY_CLASS_MUTANT_SANDFLY && (P(hit_slot,0x20)!=vars->lastHit || !vars->hitTimer)) {
                 B(vars,0x87)=0xD2;B(vars,0x88)=0xD2;B(vars,0x89)=0xD2;
                 gfx_start_color_fade(moby,&vars->flash);
                 vars->health-=F(hit_slot,0x2C);

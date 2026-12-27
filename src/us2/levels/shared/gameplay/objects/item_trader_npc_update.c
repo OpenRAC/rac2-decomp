@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "globals/player_stats.h"
 #include "units.h"
@@ -12,7 +13,7 @@
 #include "game/save.h"
 
 /* item_trader_npc_update_us2, the USA v2.00 copy of UpdateItemTraderNpc: the same C, where the
-   five message ids change and case 4 also sets g_game_flag_table[0x1C] once the item is bought. */
+   five message ids change and case 4 also sets g_game_flag_table[PROGRESS_CRYSTALS_RETURNED] once the item is bought. */
 #include "structs/pad.h"
 #include "enums/cheat.h"
 #include "structs/moby.h"
@@ -91,7 +92,7 @@ void item_trader_npc_update_us2(Moby *self)
         level_get_saved_count();
     switch (self->state) {
     case 0:
-        if (!g_game_flag_table[0x1C])
+        if (!g_game_flag_table[PROGRESS_CRYSTALS_RETURNED])
             moby_disable_object_list_flags();
         else if (data->unk_124 != -1) {
             DeleteMoby(&g_moby_pool_start_l08[data->unk_124]);
@@ -99,12 +100,12 @@ void item_trader_npc_update_us2(Moby *self)
         }
         level_get_saved_count();
         moby_reset_vars_defaults(self);
-        if (g_game_flag_table[0x1C]) {
+        if (g_game_flag_table[PROGRESS_CRYSTALS_RETURNED]) {
             if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) <= 0)
                 moby_set_state(self, 6, -1);
             else
                 moby_set_state(self, 7, -1);
-        } else if (g_game_flag_table[0x1B]) {
+        } else if (g_game_flag_table[PROGRESS_TABORA_SHIP_FOUND]) {
             if ((*(s16 *)((u8 *)&g_player_stats + 0x1A)) < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
                 moby_set_state(self, 3, -1);
             else
@@ -116,7 +117,7 @@ void item_trader_npc_update_us2(Moby *self)
         if (hero_is_reachable_for_count(self, 10, 2.5f)) {
             level_apply_index_for_key(self);
             if (req_push_queue(&g_request_queue_l08, 0x59)) {
-                g_game_flag_table[0x1B] = 1;
+                g_game_flag_table[PROGRESS_TABORA_SHIP_FOUND] = 1;
                 req_launch_queued(&g_request_queue_l08);
                 moby_set_state(self, 2, -1);
             }
@@ -163,7 +164,7 @@ void item_trader_npc_update_us2(Moby *self)
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l08, 0x5A);
                 (*(s16 *)((u8 *)&g_player_stats + 0x1A)) -= (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]);
-                g_game_flag_table[0x1C] = 1;
+                g_game_flag_table[PROGRESS_CRYSTALS_RETURNED] = 1;
                 req_launch_queued(&g_request_queue_l08);
                 moby_set_state(self, 5, -1);
             }
@@ -185,7 +186,7 @@ void item_trader_npc_update_us2(Moby *self)
             self->flags &= 0xFFFE;
             if (self->group != MOBY_NO_GROUP)
                 moby_set_byte_on_group(self->group, 1);
-            g_game_flag_table[0x1C] = 1;
+            g_game_flag_table[PROGRESS_CRYSTALS_RETURNED] = 1;
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
             if (data->unk_124 != -1) {

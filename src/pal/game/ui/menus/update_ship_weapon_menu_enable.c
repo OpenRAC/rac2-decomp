@@ -23,7 +23,7 @@ void update_ship_weapon_menu_enable_pal(void) {
    menu_clear_level_choice();
    g_ship_weapon_menu_enabled=enabled;
    if(enabled==1) {
-    menu_set_field_144(&g_ui[0]->direction_list,(int)&g_ship_weapon_menu_list);
+    menu_set_field_144(&g_ui[0]->direction_list,&g_ship_weapon_menu_list);
     circle_menu_init_entries_pal(&g_ui[0]->circle_menu,&g_ship_weapon_menu_circle,g_ship_weapon_menu_items);
     circle_menu_set_radius_pal(&g_ui[0]->circle_menu,36.0f);
     circle_menu_set_selection_pal(&g_ui[0]->circle_menu,-1);

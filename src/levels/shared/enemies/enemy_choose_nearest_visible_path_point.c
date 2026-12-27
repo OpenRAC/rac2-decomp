@@ -257,7 +257,7 @@ void hopping_enemy_alert_group(Moby *moby) {
         u32 offset = (*(u16 *)ids & 0x7FFF) << 8;
 
         if (*(s8 *)(mobyBase + offset + 0x20) >= 0) {
-            if (*(s16 *)(mobyBase + offset + 0xAA) == 0x11EB /* moby class 4587 */)
+            if (*(s16 *)(mobyBase + offset + 0xAA) == MOBY_CLASS_HOPPING_ENEMY)
                 *(u16 *)(*(u32 *)(mobyBase + offset + 0x68) + 0x336) = 1;
         }
     } while (*ids++ >= 0);

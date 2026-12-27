@@ -34,7 +34,7 @@ extern u8 g_charge_shot_effect_end[];
 extern volatile s32 g_sequenced_child_flag;
 
 /* Starts an effect on the object. Mode 0 creates a new one; other modes set up counters and start it differently. */
-void charge_shot_start_effect(Moby *moby, s32 param, s32 mode) {
+void charge_shot_start_effect(Moby *moby, void *param, s32 mode) {
     MegarocketCannonVars *state = moby->pvars;
     Moby *spawned;
     s32 index;

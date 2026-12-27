@@ -46,7 +46,7 @@ extern CollisionHit g_collision_hit_l09 NOT_SDA;
 extern Vec4 g_zero_vector_l09 MACRO_ADDR;
 extern void *part_spawn_cloud_pal(void *position, void *velocity, int a2, int a3, int color, int t1,
                            float f12, float f13, float f14, float f15, float f16);
-extern void make_hit_descriptor(void *impact, int attacker, int flags, float damage, void *direction);
+extern void make_hit_descriptor(void *impact, Moby *attacker, int flags, float damage, void *direction);
 extern int coll_process_hit(void *position, int a1, void *target, HitInfo *impact,
                          float scale);
 extern void SpawnExplosionEffects_pal(void *owner, void *direction, void *position, float radius, float damage,
@@ -107,7 +107,7 @@ void projectile_update_trail_impact_pal(Moby *object)
             part_spawn_trailing_spark(frame.payload.effects.point.f, frame.payload.effects.axis.f, 0x4F007FFF,
                           0x1FFFFFFF, 11, 1, 25000.0f);
     }
-    make_hit_descriptor(&frame.payload.impact, (int)((ProjectileTrailImpactVars *)state)->owner, 0x10001, ((ProjectileTrailImpactVars *)state)->speed, state);
+    make_hit_descriptor(&frame.payload.impact, ((ProjectileTrailImpactVars *)state)->owner, 0x10001, ((ProjectileTrailImpactVars *)state)->speed, state);
     frame.payload.impact.source_class = (u16)object->oclass;
     FastVecSub(frame.payload.impact.push.f, object->position, ((ProjectileTrailImpactVars *)state)->owner->position);
     frame.payload.impact.push.f[2] = 0.0f;

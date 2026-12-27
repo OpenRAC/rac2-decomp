@@ -8,8 +8,6 @@
 
 #define HERO_STATE_WATCHES 0x6F /* the hero stands still while the scene is shown (assumed) */
 
-typedef f32 Vec4[4];
-
 /* One entry for each scene. KEPT: declared with one word, the size that the object notes. */
 extern f32 g_camera_pose_table[1] __attribute__((sda));
 extern f32 g_camera_pose_target_table[1] __attribute__((sda));
@@ -24,11 +22,11 @@ void part_start_timed_sequence(Moby *moby)
 {
     DamoselGroupTriggerVars *sequence = moby->pvars;
 
-    SetCamera5Pose(((Vec4 *)g_camera_pose_table)[sequence->chosen],
-                   ((Vec4 *)g_camera_pose_target_table)[sequence->chosen], 1, 0, 0);
+    SetCamera5Pose(((Vec4 *)g_camera_pose_table)[sequence->chosen].f,
+                   ((Vec4 *)g_camera_pose_target_table)[sequence->chosen].f, 1, 0, 0);
     SetCamera5Mode(2, g_camera_mode_table[sequence->chosen]);
-    object_copy_vector_to_selected(((Vec4 *)g_selected_object_vec_table)[sequence->chosen]);
-    cam_set_state_rotation(((Vec4 *)g_camera_rotation_table)[sequence->chosen]);
+    object_copy_vector_to_selected(((Vec4 *)g_selected_object_vec_table)[sequence->chosen].f);
+    cam_set_state_rotation(((Vec4 *)g_camera_rotation_table)[sequence->chosen].f);
     hero_set_move_state_l18(HERO_STATE_WATCHES, 1);
     sequence->is_active = 1;
 }

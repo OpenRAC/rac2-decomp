@@ -62,7 +62,7 @@ extern TurretObject *g_moby_pool_start_l02 __attribute__((sda));
 extern int g_level_frame_count_l02 __attribute__((sda));
 extern Vec4 g_zero_vector_l02 __attribute__((sda));
 extern float math_approach_target_with_direction_mode(float *, float, float *, float, float, float, int);
-extern unsigned char *projectile_spawn_l02(unsigned char *, int, unsigned char *, float);
+extern unsigned char *projectile_spawn_l02(unsigned char *, void *, unsigned char *, float);
 
 #define OBJ (D_L02_001B359C[self->vars->proxyIndex])
 #define PROXY ((unsigned char *)&OBJ)
@@ -188,7 +188,7 @@ void twin_muzzle_turret_update(TurretObject *self)
             vec_scale_to_length(angles, angles, 1.0f);
             firstMuzzle[2] = angles[2];
             vec_scale_to_length(firstMuzzle, firstMuzzle, 1.0f);
-            projectile_spawn_l02((unsigned char *)work.aim.origin, (int)self, (unsigned char *)firstMuzzle,
+            projectile_spawn_l02((unsigned char *)work.aim.origin, self, (unsigned char *)firstMuzzle,
                     (float)state->damage);
             moby_transform_joint_to_world(PROXY, 1, work.aim.difference);
             moby_transform_joint_point(PROXY, 1, secondMuzzle);
@@ -196,7 +196,7 @@ void twin_muzzle_turret_update(TurretObject *self)
             vec_scale_to_length(angles, angles, 1.0f);
             secondMuzzle[2] = angles[2];
             vec_scale_to_length(secondMuzzle, secondMuzzle, 1.0f);
-            projectile_spawn_l02((unsigned char *)work.aim.difference, (int)self, (unsigned char *)secondMuzzle,
+            projectile_spawn_l02((unsigned char *)work.aim.difference, self, (unsigned char *)secondMuzzle,
                     (float)state->damage);
             PROXY[0xBC] = 1;
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/rail_entry.h"
 #include "structs/camera.h"
 #include "structs/hero.h"
 #include "globals/cam_route_entry.h"
@@ -15,7 +16,7 @@ typedef struct {
 } MobySwitchStateObject;
 
 extern CameraDef *g_camera_defs_l13 MACRO_ADDR;
-extern CamRouteEntry *g_rails_l13 __attribute__((sda));
+extern RailEntry *g_rails_l13 __attribute__((sda));
 
 /* Switches the object to state 3 unless the player owns it and meets its condition. */
 void moby_switch_state_unless_owned(MobySwitchStateObject *obj) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -436,7 +437,7 @@ extern void arena_draw_info_panel(char *);
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
    12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
    g_weapon_table_l02 that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
-   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu
+   g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu
    runs; if neither test holds the callback arena_draw_info_panel is registered for the object. */
 /* Handles the menu input that picks the next usable entry, or hands off to other actions. */
 void menu_select_next_usable(Moby *moby) {
@@ -464,7 +465,7 @@ void menu_select_next_usable(Moby *moby) {
                     continue;
             }
             state->selected_challenge = i;
-            g_game_flag_table[0x3C] = state->selected_challenge;
+            g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE] = state->selected_challenge;
             return;
         }
     } else if (PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) != 0) {
@@ -567,15 +568,15 @@ void actor_pick_idle_message(Moby *moby, s32 countStep, float floatStep, float t
     }
 }
 
-extern f32 g_helper_offset_a_x __attribute__((sda));
-extern f32 g_helper_offset_a_y __attribute__((sda));
-extern f32 g_helper_offset_a_z __attribute__((sda));
-extern f32 g_helper_offset_b_x __attribute__((sda));
-extern f32 g_helper_offset_b_y __attribute__((sda));
-extern f32 g_helper_offset_b_z __attribute__((sda));
-extern f32 g_helper_offset_c_x __attribute__((sda));
-extern f32 g_helper_offset_c_y __attribute__((sda));
-extern f32 g_helper_offset_c_z __attribute__((sda));
+extern f32 g_maktar_arena_cam_a_dist __attribute__((sda));
+extern f32 g_maktar_arena_cam_a_height __attribute__((sda));
+extern f32 g_maktar_arena_cam_a_z_ofs __attribute__((sda));
+extern f32 g_maktar_arena_cam_b_dist __attribute__((sda));
+extern f32 g_maktar_arena_cam_b_height __attribute__((sda));
+extern f32 g_maktar_arena_cam_b_z_ofs __attribute__((sda));
+extern f32 g_maktar_arena_cam_c_dist __attribute__((sda));
+extern f32 g_maktar_arena_cam_c_height __attribute__((sda));
+extern f32 g_maktar_arena_cam_c_z_ofs __attribute__((sda));
 
 /* In state 8 the actor's 0xC0 object is created through cam_alloc_override_slot(5) when missing,
    otherwise it gets one of three float triples: by the class (+0xAA, 0x9F8 or 0xA44) of the
@@ -589,7 +590,7 @@ void actor_update_camera_override(Moby *moby) {
     MaktarNebulaArenaVars *vars = moby->pvars;
 
     if (moby->state == 8) {
-        Vec3f *obj = vars->camera;
+        CamOverride *obj = vars->camera;
 
         if (obj == 0) {
             vars->camera = cam_alloc_override_slot(5);
@@ -598,18 +599,18 @@ void actor_update_camera_override(Moby *moby) {
 
             if (attended != 0) {
                 if (attended->oclass == MOBY_CLASS_CHAINBLADE) {
-                    obj->x = g_helper_offset_b_x;
-                    (((Vec3f *)vars->camera))->y = g_helper_offset_b_y;
-                    (((Vec3f *)vars->camera))->z = g_helper_offset_b_z;
+                    obj->dist = g_maktar_arena_cam_b_dist;
+                    (((Vec3f *)vars->camera))->y = g_maktar_arena_cam_b_height;
+                    (((Vec3f *)vars->camera))->z = g_maktar_arena_cam_b_z_ofs;
                 } else if (attended->oclass == MOBY_CLASS_B2_BRAWLER_LEGS) {
-                    obj->x = g_helper_offset_c_x;
-                    (((Vec3f *)vars->camera))->y = g_helper_offset_c_y;
-                    (((Vec3f *)vars->camera))->z = g_helper_offset_c_z;
+                    obj->dist = g_maktar_arena_cam_c_dist;
+                    (((Vec3f *)vars->camera))->y = g_maktar_arena_cam_c_height;
+                    (((Vec3f *)vars->camera))->z = g_maktar_arena_cam_c_z_ofs;
                 }
             } else {
-                obj->x = g_helper_offset_a_x;
-                (((Vec3f *)vars->camera))->y = g_helper_offset_a_y;
-                (((Vec3f *)vars->camera))->z = g_helper_offset_a_z;
+                obj->dist = g_maktar_arena_cam_a_dist;
+                (((Vec3f *)vars->camera))->y = g_maktar_arena_cam_a_height;
+                (((Vec3f *)vars->camera))->z = g_maktar_arena_cam_a_z_ofs;
             }
         }
     } else {

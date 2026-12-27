@@ -84,14 +84,14 @@ void triggered_mover_update_l18_us2(Moby *obj)
             obj->flags|=1;
             (*(&obj->in_view))=0;
             obj->collision=0;
-            if (obj->oclass==0x10ED /* moby class 4333 */) PlayMobySound(0,0,obj);
+            if (obj->oclass==MOBY_CLASS_TRIGGERED_MOVER) PlayMobySound(0,0,obj);
             if ((*((u8 *)(state)+0x93))) moby_mark_table_entry_flagged((*(&obj->mission)));
             moby_set_state(obj,2,-1);
         }
         (*(&obj->hit_slot))=255;
         break;
     case 2:
-        if (flag_set_first_pending(obj) && (obj->oclass==0xEDB /* moby class 3803 */ || obj->oclass==0x1146 /* moby class 4422 */)) PlayMobySound(0,0,obj);
+        if (flag_set_first_pending(obj) && (obj->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET || obj->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET_2)) PlayMobySound(0,0,obj);
         state->progress+=1.0f/ state->move_frames;
         if (state->progress>1) state->progress=1;
         ease=1.0f-FastCos(state->progress*PI);

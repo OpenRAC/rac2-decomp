@@ -87,7 +87,7 @@ void trooper_destroy_parts(Moby *moby) {
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby->collision = 0;
     if ((int)(void *)state->child_254 != 0) {
-        DeleteMoby((int)state->child_254);
+        DeleteMoby(state->child_254);
         state->child_254 = 0;
     }
     slot_ptr = (char **)&state->child_258;

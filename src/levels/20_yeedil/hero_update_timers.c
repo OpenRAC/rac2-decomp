@@ -120,7 +120,7 @@ void hero_update_timers_l20(void) {
                     if (fast_vec_dist((Moby *)hero, pos)<15.37f) {
                         FastVecSub(sum, pos, hero);
                         vec_scale_to_length(sum, sum, 1.7f);
-                        moby_queue_hit(m, (int)g_hero.moby, 0x4000000, hero, sum, 1.0f);
+                        moby_queue_hit(m, g_hero.moby, 0x4000000, hero, sum, 1.0f);
                     }
                 }
             }

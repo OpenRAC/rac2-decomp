@@ -5,7 +5,7 @@
 #include "game/gameplay.h"
 /* Adapted from RAC1 sound.c's func_0022EB08 (GPL-3.0). */
 /* Takes a free sound voice and sets it up to play the given sound, returning its number or -1. */
-int AllocateSoundVoice(VoiceDefinition *definition, int flags, Moby *moby, int position, int volume)
+int AllocateSoundVoice(VoiceDefinition *definition, int flags, Moby *moby, void *position, int volume)
 {
     int inactive, index, result, pitch, max, min;
     VoicePoolRow *slot, *committed, *pitch_slot;
@@ -13,7 +13,7 @@ int AllocateSoundVoice(VoiceDefinition *definition, int flags, Moby *moby, int p
     if (!(flags & VOICE_LOOPS)) {
         if ((inactive ^ 1) != 0) goto rejected;
     } else if (inactive) goto rejected;
-    index = snd_find_free_voice((int)moby);
+    index = snd_find_free_voice(moby);
     if (index < VOICE_COUNT) {
         slot = VOICE_ROW(index);
         slot->voice.definition = definition;

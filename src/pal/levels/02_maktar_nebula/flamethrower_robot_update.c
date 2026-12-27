@@ -1,4 +1,5 @@
 #include "names.h"
+#include "globals/part_tex_by_type.h"
 /* flamethrower_robot_update_l02_pal, the PAL copy of flamethrower_robot_update_l02: the same C with 50 Hz values, and own unit
  * for the same -frac2-gcse-unsplit-edges. The velocity scale is 0.3f here, so the 0.3f hoisted from the
  * first particle loop is a copy of it. That loop counts up (loop.c reverses it): its counter is then set
@@ -22,7 +23,7 @@
 #include "globals/chain_link_palette.h"
 #include "pal_frames.h"
 
-extern ChainLinkPalette g_particle_texture_table_l02;
+extern PartTexByType g_particle_texture_table_l02;
 extern void flamethrower_robot_update_common_pal(u8 *);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern int moby_turn_toward_target_l01_pal(char *, char *);
@@ -224,7 +225,7 @@ void flamethrower_robot_update_l02_pal(Moby *object)
                     Particle *part = part_spawn_cloud_pal(&near_point, tmpl, 12, 60, 0x606060, 3,
                         105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
                     if (part) {
-                        part->texture = *g_particle_texture_table_l02.ids;
+                        part->texture = *g_particle_texture_table_l02.texture;
                         part->blend = 0x44;
                         if (math_random_int_range(0, 1)) {
                             u8 *tail;

@@ -31,7 +31,7 @@ extern s32 g_screen_width;
 extern s32 g_screen_height;
 
 /* Turns a point in the world into a screen position between 0 and 1. */
-void gfx_world_to_screen_unit(s32 world_pos, f32 *screen_x, f32 *screen_y) {
+void gfx_world_to_screen_unit(void *world_pos, f32 *screen_x, f32 *screen_y) {
     f32 point[4];
     s8 *matrices;
     f32 w;

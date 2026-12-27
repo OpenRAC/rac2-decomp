@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "pal_frames.h"
 #include "structs/pad.h"
 #include "pvars/maktar_nebula_arena.h"
@@ -71,7 +72,7 @@ extern s32 arena_get_challenge_save_index(s32);
    of g_game_flag_table at the index arena_get_challenge_save_index gives for the entry's word at +8 is set, entries from
    12 on also pass flag_is_byte_set, and entries 7 and 8 need the byte at +4 of the record of
    g_weapon_table_l02 that g_item_slot_to_record[0x1E] (0x2A) names.  The pick is kept in the state and in
-   g_game_flag_table[0x3C].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu
+   g_game_flag_table[PROGRESS_MAKTAR_ARENA_CHOICE].  Otherwise, when PadPressedWithin(PAD_TRIANGLE, 0x3C, 0) holds, arena_cancel_challenge_menu
    runs; if neither test holds the callback arena_draw_info_panel is registered for the object. */
 extern const float g_actor_idle_message_time_limit __attribute__((sda));
 extern const s32 g_actor_idle_message_count_limit __attribute__((sda));

@@ -28,7 +28,7 @@ char *parented_explosion_spawn_pal(float size, char *position, int trigger, int 
                         char *parent)
 {
     VecQuad direction[1], up[1], attachment[1], sphere[1], difference[1];
-    Moby *object = CreateMoby(0x139c /* moby class 5020 */);
+    Moby *object = CreateMoby(MOBY_CLASS_PARENTED_EXPLOSION);
     ParentedSpawnState *state;
     Moby *self;
     if (object != 0) {

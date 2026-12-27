@@ -111,7 +111,7 @@ void PrepareVendorSelectionPreview(void)
             moby->anim = 0; moby->anim2 = 0;
             update_moby_animation_state(moby);
             if (g_iop_block_table[0]) moby->rotZ = facing;
-            if (g_iop_block_table[0] == 4 && moby->classId == 0x50A /* moby class 1290 */) moby->flags |= 1;
+            if (g_iop_block_table[0] == 4 && moby->classId == MOBY_CLASS_PILOTS_HELMET) moby->flags |= 1;
             if (g_iop_block_table[0] >= 3 && moby->classId == 0xA73 /* moby class 2675 */) moby->flags |= 1;
             g_vendor_menu_state.model_count++;
         }

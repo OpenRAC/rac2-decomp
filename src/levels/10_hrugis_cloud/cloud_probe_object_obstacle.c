@@ -17,7 +17,7 @@ void cloud_probe_object_obstacle(Moby *object)
     CloudObjectVars *work=object->pvars,*hit;
     if(!coll_test_point(object->position,16,object,0.8f))return;
     hit=g_hit_result_l10;
-    if(hit && (*(s16 *)((char *)hit+0xAA))==0xFBF /* moby class 4031 */) {
+    if(hit && (((Moby *)hit)->oclass)==MOBY_CLASS_EQUIPMENT_HOLDER) {
         if(!g_cloud_boss_actor)return;
         direction.q=(*(VecQuad *)g_cloud_boss_actor->rot_rows[0]);
         vec_scale_to_length(&direction,&direction,PER_SEC(16));

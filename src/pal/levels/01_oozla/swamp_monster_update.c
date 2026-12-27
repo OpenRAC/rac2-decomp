@@ -15,7 +15,7 @@
    compares the range without the degrees-to-radians factor.
    (Oozla, 7,488 bytes): a moby update with an outer switch on the state byte
    at 0x95 and per-state inner switches.  One function: one prologue, one return.
-   Byte offsets into the moby (arg0) and its state block (+0x68) go through the UView union so the
+   The fields of the moby and of its state block are read through their records, so the
    accesses are aggregate memory, which lets sched move gp-relative loads over them as retail
    does; the two stores before the *(s32 *)g_hero.state.current test stay plain word accesses (retail keeps that
    load behind them).  Tables are indexed as (index << n) + (s32)base, the operand order retail
@@ -27,7 +27,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
-extern s32 coll_process_hit(f32, s32, s32, s32, s32);
+extern s32 coll_process_hit(f32, f32 *, s32, Moby *, f32 *);
 extern void swamp_monster_update_hit_reaction(void);
 extern void swamp_monster_init_pal(void *);
 extern void swamp_monster_update_timers(void *);
@@ -174,7 +174,7 @@ void swamp_monster_update_pal(Moby *moby) {
         if (vars->aim.found == 1) {
             if ((vars->camera) == NULL) {
                 script_queue_keyed_request(vars->request_key_310, vars->request_318);
-                (vars->camera) = cam_alloc_override_slot_pal(5);
+                vars->camera = cam_alloc_override_slot_pal(5);
             }
             moby_set_state(moby, 0, 2);
         }
@@ -182,10 +182,10 @@ void swamp_monster_update_pal(Moby *moby) {
     case 2:
         distance_to_hero = swamp_monster_move_around_arena_pal(moby);
         if (distance_to_hero == -1000.0f) {
-            idle_sound_handle = (vars->camera);
+            idle_sound_handle = vars->camera;
             if (idle_sound_handle != NULL) {
                 cam_end_override(idle_sound_handle);
-                (vars->camera) = NULL;
+                vars->camera = NULL;
             }
             moby_set_state(moby, 0, 1);
             moby_set_animation_and_speed(moby, 0, 0, 0xA);
@@ -483,10 +483,10 @@ block_112:
                 if (joint_base >= 0) {
                     moby_transform_joint_to_world(moby, joint_base, (scratch + 4));
                     for (joint_step = 1; joint_step < 3; joint_step++) {
-                        part_init_effect_record((scratch + 8), (s32) moby, 1, (f32) vars->info.damage);
+                        part_init_effect_record((scratch + 8), moby, 1, (f32) vars->info.damage);
                         qcopy(scratch, scratch + 4);
                         moby_transform_joint_to_world(moby, joint_base + joint_step, scratch + 4);
-                        coll_process_hit(0.5f, (s32) (scratch + 4), 0, (s32) moby, (s32) (scratch + 8));
+                        coll_process_hit(0.5f, (scratch + 4), 0, moby, (scratch + 8));
                         scratch[4] += math_random_float_range(-0.3f, 0.3f);
                         scratch[5] += math_random_float_range(-0.3f, 0.3f);
                         scratch[6] += math_random_float_range(-0.3f, 0.3f);
@@ -543,8 +543,8 @@ block_149:
                 if (g_hero.health.hp < 2) {
                     hero_record_play_counters_pal();
                 } else {
-                    part_init_effect_record(scratch, (s32) moby, 1, (f32) vars->info.attack_damage[1]);
-                    QueueMobyImpact((s32)g_hero.moby, scratch);
+                    part_init_effect_record(scratch, moby, 1, (f32) vars->info.attack_damage[1]);
+                    QueueMobyImpact(g_hero.moby, scratch);
                 }
                 g_hero.hide_hero = 1;
                 moby_set_animation_and_speed(moby, 0xB, 0, 0x14);
@@ -639,10 +639,10 @@ block_149:
     case 7:
         moby->anim_speed = 0;
         moby->flags = (u16) (moby->flags | 0x41);
-        sound_handle = (vars->camera);
+        sound_handle = vars->camera;
         if (sound_handle != NULL) {
             cam_end_override(sound_handle);
-            (vars->camera) = NULL;
+            vars->camera = NULL;
         }
         moby_position = (moby->position);
         new_held_moby = SpawnGoldBolt_pal(moby_position, 1, -1, -1);

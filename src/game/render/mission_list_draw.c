@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
 #include "game/text.h"
@@ -19,7 +20,7 @@ typedef struct {
 } CheckListMenu;
 extern int g_pause_menu_busy_flag __attribute__((sda));
 extern int g_menu_flag_b __attribute__((sda));
-extern int g_map_overlay_state[];
+extern MapOverlay g_map_overlay_state;
 extern void SetupGifPaging(int);
 
 /* Draws a titled list of the active entries, each with a check box showing its bit in the mask;
@@ -31,7 +32,7 @@ int mission_list_draw(CheckListMenu *menu)
     int x, y, count, i, selected, color, rows, iconY;
     int iconX, iconTop, limit;
     int *text_ids;
-    int *map_state;
+    MapOverlay *map_state;
 
     checked_mask = 0;
     y = 4;
@@ -59,8 +60,8 @@ int mission_list_draw(CheckListMenu *menu)
     for (i = 0; i < count; i++) {
         iconX = x + 4;
         iconY = y + 10;
-        map_state = g_map_overlay_state;
-        selected = menu->selected[map_state[0x230 / 4]] == i;
+        map_state = &g_map_overlay_state;
+        selected = menu->selected[map_state->level] == i;
         color = selected ? 0x8020FFFF : 0x80FFA888;
         if (selected)
             gfx_disable_screen_flag();

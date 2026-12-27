@@ -20,7 +20,7 @@ extern f32 g_banner_angle_offset_base __attribute__((sda));
 extern f32 g_banner_angle_speed_deg __attribute__((sda));
 extern CameraSystem g_camera_l18;
 extern void ribbon_init_emitters_pal(u8 *);
-extern void banner_pick_table_vectors_pal(u8 *);
+extern void banner_move_ribbon_ends_pal(u8 *);
 
 /* Starts the banner object: on its first frame seeds the phase and copies its position, then
    every frame while it is live turns the frame counter into a phase over 60 frames, eases the
@@ -62,7 +62,7 @@ void banner_update_pal(Moby *obj) {
         rise = rise * rise;
         vars->rise = rise;
         obj->glow_color = math_lerp_int_fraction(b, a, rise);
-        banner_pick_table_vectors_pal(obj);
+        banner_move_ribbon_ends_pal(obj);
         gfx_add_draw_callback_first(ribbon_draw_with_bursts, obj);
         gfx_add_draw_callback_first(probe_place_at_height, obj);
         gfx_add_draw_callback_first(part_emit_fade_burst, obj);

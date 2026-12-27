@@ -1,6 +1,6 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/scene_played_bits.h"
-#include "globals/game_flag_table.h"
 /* A unit of its own for -frac2-gcse-unsplit-edges (config/cflags.txt): PRE then hoists the high
    half of each re-read address into the block above the first test, as menu_select_status_id_from_bytes does with
    its bytes. Read both values at every test: the retail rebuilds the low half at each one. */
@@ -10,7 +10,7 @@ typedef struct {
     unsigned char value;
 } Flag;
 
-extern GameFlagTable g_game_flag_table;
+extern u8 g_game_flag_table[];
 extern ScenePlayedBits g_scene_played_bits;
 extern unsigned short g_menu_status_text_id;
 

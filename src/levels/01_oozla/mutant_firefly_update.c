@@ -59,7 +59,7 @@ void mutant_firefly_update(Moby *moby)
             vars->glow_slot = -1;
         }
         if (vars->spark_effect != 0) {
-            part_kill((s32)vars->spark_effect);
+            part_kill(vars->spark_effect);
             vars->spark_effect = 0;
         }
         moby->in_view = 0;

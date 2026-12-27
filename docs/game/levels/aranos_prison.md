@@ -8,9 +8,9 @@ The code is in [`src/levels/14_aranos_prison/`](../../../src/levels/14_aranos_pr
 
 | Mission | In the list when | Done when |
 |---|---|---|
-| Free Ratchet from prison cell | from the start | progress flag 0x29 is set |
-| Meet up in the hangar bay | progress flag 0x29 is set | scene 123 has played |
-| Turn off the forcefield | scene 123 has played | progress flag 0x2B is set |
+| Free Ratchet from prison cell | from the start | progress flag `PRISON_CELL_LEFT` is set |
+| Meet up in the hangar bay | progress flag `PRISON_CELL_LEFT` is set | scene 123 has played |
+| Turn off the forcefield | scene 123 has played | progress flag `FORCEFIELD_OFF` is set |
 | Explore the rest of the flying base | `menu_is_status_bit_set_flag_clear` says so | scene 126 has played |
 | Purchase Qwark Action Figure | scene 126 has played | scene 127 has played |
 
@@ -112,7 +112,7 @@ The code is in [`src/levels/14_aranos_prison/`](../../../src/levels/14_aranos_pr
 | 1039 | [`trigger_list_check_hero`](../../../src/levels/shared/gameplay/level/level_list_add_key.c) | Checks the listed objects each frame and sends the hero into a new state when the hero reaches one of them. | 1 |
 | 1134 | [`platinum_bolt_update`](../../../src/levels/shared/gameplay/objects/platinum_bolt_update.c) | **Platinum Bolt** \*. Updates the Platinum Bolt: it floats and spins, throws off sparkles, and is collected when the hero touches it. | 1 |
 | 2274 | [`levitator_pad_update_l13`](../../../src/levels/shared/gameplay/level/level_list_add_key.c) | **Levitator Pad** \*. Updates a levitator pad that lifts the hero, and makes its glow pulse. | 6 |
-| 2329 | [`field_override_update`](../../../src/levels/shared/gameplay/objects/field_override_update.c) | Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. | 3 |
+| 2329 | [`cam_override_moby_update`](../../../src/levels/shared/gameplay/objects/cam_override_moby_update.c) | Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. | 3 |
 | 2368, 2404, 2649 | [`bot_update`](../../../src/levels/shared/enemies/bot_update.c) | **Bridgebot** \*. Per-frame update for the robot enemies: sets speeds by kind, then runs its state machine (walk, turn, hunt, jump, fall). | 14 |
 | 2426 | [`toggling_moby_update`](../../../src/levels/shared/moby/moby_place_held_object.c) | Updates a toggling object (moby class 2426). It switches between two states as its animation finishes, and sets a flag value while in the second one. | 4 |
 | 2484 | [`shooting_enemy_update`](../../../src/levels/shared/enemies/shooting_enemy_update.c) | **MSR II - Flamethrower v3.0**. Per-frame update of the moby class 2484 enemy: it picks animations, turns toward the hero, walks, jumps and shoots depending on its state. | 26 |

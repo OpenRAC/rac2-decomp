@@ -11,7 +11,6 @@
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/audio.h"
-#include "globals/mission_state.h"
 
 extern void cloud_puff_init(u8 *arg0);
 extern void part_spawn_large_tail_trail(u8 *arg0);
@@ -36,7 +35,7 @@ void cloud_puff_update_pal(u8 *moby) {
             return;
         cloud_puff_init(self);
         if (vars->is_active != 0)
-            level_append_object(self, (s32)moby_handler_empty, 0, 0);
+            space_add_enemy_kind(self, (s32)moby_handler_empty, 0, 0);
         break;
     case 1:
         moby_process_collision_hit(self, 0, 1, 1);

@@ -26,11 +26,11 @@ void hero_reset_for_restart(void)
         g_hero.health.vehicle_mode_hp = g_hero.health.hp;
         g_hero.health.hp = g_hero.health.saved_hp;
         if (((s32)g_hero.clank_pack_moby) != 0) {
-            DeleteMoby(((s32)g_hero.clank_pack_moby));
+            DeleteMoby(g_hero.clank_pack_moby);
             g_hero.clank_pack_moby = 0;
         }
         if ((s32)g_hero.antenna_moby != 0) {
-            DeleteMoby((s32)g_hero.antenna_moby);
+            DeleteMoby(g_hero.antenna_moby);
             g_hero.antenna_moby = 0;
         }
     }

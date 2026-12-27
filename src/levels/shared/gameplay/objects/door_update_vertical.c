@@ -123,7 +123,7 @@ void door_update_vertical(Moby *moby)
     case 1:
         if ((g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) || flag_is_third_pending_set(moby)) {
             if (g_current_map_index == LEVEL_GRELBIN)
-                snd_start_in_slot(18, 0, (int)moby);
+                snd_start_in_slot(18, 0, moby);
             moby->behavior = 2;
         }
         break;

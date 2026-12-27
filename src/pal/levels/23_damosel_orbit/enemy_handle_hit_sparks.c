@@ -63,7 +63,7 @@ void enemy_handle_hit_sparks_pal(Moby *moby) {
         }
         if (vars->damage_ratio <= g_mothership_hit_damage_floor)
             vars->damage_ratio = g_mothership_hit_damage_floor;
-        if (*(short *)(*(char **)(&hit->source) + 0xAA) != 0x118F)
+        if (hit->source->oclass != 0x118F)
             vars->timer = 0x11;
         if (moby->parts_left != 0) {
             float health_ratio;

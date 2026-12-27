@@ -176,7 +176,7 @@ s32 snivelak_boss_update(Moby *moby)
 
         if (vars->reaction.own_class_damage != 0.0f
             && hit->source != 0
-            && moby->oclass == *(s16 *)(*(u8 **)(&hit->source) + 0xAA))
+            && moby->oclass == hit->source->oclass)
             hit->damage = v * vars->reaction.own_class_damage;
         moby->hit_slot = MOBY_NO_HIT;
     }

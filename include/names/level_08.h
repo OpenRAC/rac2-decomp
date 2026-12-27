@@ -337,11 +337,11 @@
 #define g_crystal_shell_random_high          D_L08_001B02F8
 #define g_lock_on_hold_frames                D_L08_001B02FC
 #define g_lock_on_offset_radius              D_L08_001B0300
-#define g_lock_on_marker_x_a                 D_L08_001B0304
-#define g_lock_on_marker_x_b                 D_L08_001B0308
-#define g_lock_on_marker_xc                  D_L08_001B0310
-#define g_lock_on_marker_x8                  D_L08_001B0314
-#define g_lock_on_marker                     D_L08_001B0318
+#define g_lock_on_cam_dist_glider            D_L08_001B0304
+#define g_lock_on_cam_dist                   D_L08_001B0308
+#define g_lock_on_cam_elv                    D_L08_001B0310
+#define g_lock_on_cam_z_ofs                  D_L08_001B0314
+#define g_lock_on_cam_override               D_L08_001B0318
 #define g_hud_bar_threshold_l08              D_L08_001B031C
 #define g_raritanium_pickup_blend            D_L08_001B0324
 #define g_raritanium_pickup_start_progress   D_L08_001B032C

@@ -20,7 +20,7 @@ extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 
 extern void *state_get_stored_pointer_value(char *);
 extern void moby_init_state_and_position(char *);
-extern void level_append_object(char *, void *, int, int);
+extern void space_add_enemy_kind(char *, void *, int, int);
 extern void blast_hook_empty(void);
 extern void moby_spawn_effect_after_guards(char *);
 extern int list_count_objects_matching_value(char *, int);
@@ -45,7 +45,7 @@ void space_enemy_aim_and_fire(Moby *obj)
         moby_init_state_and_position(obj);
         vec_clear_128(tmp);
         if (state->can_fire)
-            level_append_object(obj, blast_hook_empty, 0, 0);
+            space_add_enemy_kind(obj, blast_hook_empty, 0, 0);
         AttachManipulator(obj, 2, &state->joint2_part);
         AttachManipulator(obj, 3, &state->joint3_part);
         return;
@@ -84,7 +84,7 @@ void space_enemy_aim_and_fire(Moby *obj)
             if (sub->is_on_screen && sub->sees_target)
                 moby_spawn_effect_after_guards(obj);
         }
-        if (moby_can_take_next_step(obj)) {
+        if (space_enemy_can_attack(obj)) {
             if (list_count_objects_matching_value(obj, 5) <= 0)
                 moby_set_state_value_l05(obj, 5);
             else

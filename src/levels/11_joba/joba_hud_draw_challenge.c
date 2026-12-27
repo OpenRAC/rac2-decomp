@@ -17,6 +17,8 @@ extern void gfx_append_draw_list_packet_c(void);
  * constant locals and gfx_draw_scaled_object_two_axes's bank-preserving argument order are allowed by owner rulings
  * (2026-11-08/09). */
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
+#include "pvars/joba_arena.h"
 #include "game/ui.h"
 
 extern s32 g_ui_l11[] __attribute__((sda));
@@ -100,8 +102,8 @@ extern s32 g_hud_coord_mode;
         LBL4(0x50, g_challenge_label_color_a, g_challenge_label_a_x, g_challenge_label_a_y, g_challenge_label_scale, 1.0f, 0.0f, A)
 #define SUM() \
             sum = 0; \
-            for (obj = data + 0x100, i = 7; i >= 0; i--, obj += 4) { \
-                sum += *(s32 *)obj; \
+            for (count = arena->placed, i = 7; i >= 0; i--, count++) { \
+                sum += *count; \
             }
 #define DRAW(fn, r, s) \
             str = (s); \
@@ -173,9 +175,10 @@ void joba_hud_draw_challenge(Moby *moby)
     FontWindow time_label_window;
     FontWindow wave_label_window;
     FontWindow wave_window;
-    u8 *data;
-    u8 *obj;
-    u8 *boss_pvars;
+    JobaArenaVars *arena;
+    Moby *obj;
+    s32 *count;
+    EnemyVars *boss_vars;
     f32 saved_scale;
     s32 sum;
     s32 i;
@@ -197,7 +200,7 @@ void joba_hud_draw_challenge(Moby *moby)
     }
     gfx_append_draw_list_packet_c();
     half = 0.5f;
-    data = moby->pvars;
+    arena = moby->pvars;
     x = hud_coord((f32)g_challenge_hud_f_x, g_hud_scale_l11, half);
     y = hud_coord((f32)g_challenge_hud_f_y[0], g_hud_scale_l11, half);
     height = hud_coord((f32)g_challenge_hud_f_height, g_hud_scale_l11, half);
@@ -231,44 +234,44 @@ void joba_hud_draw_challenge(Moby *moby)
     k2 = 1;
     /* The moby's pvars + 0x1F0 is the challenge number and + 0x1F2 the wave; challenges 5, 8, 9
        and 12 have their own timer layouts. */
-    if (*(s16 *)(data + 0x1F0) == 5) {
+    if (arena->challenge == 5) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
-        sprintf_n(buf, g_str_number_format, 0x5A - *(s32 *)(data + 0x188) / 60);
+        sprintf_n(buf, g_str_number_format, 0x5A - arena->challenge_frames / 60);
         DRAWBUF(text_draw_window_large, &time_window);
         DRAW(text_draw_window_small, &time_label_window, ((char *)GetLocalizedString(0x2F63)));
         LABEL(k3, one);
         SUM();
-        sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_a[*(s16 *)(data + 0x1F2)] + sum - *(s32 *)(data + 0x140));
+        sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_a[arena->wave] + sum - arena->enemies_left);
         DRAWBUF(text_draw_window_large, &count_window);
         DRAW(text_draw_window_small, &count_label_window, ((char *)GetLocalizedString(0x2F61)));
-    } else if (*(s16 *)(data + 0x1F0) == 9) {
+    } else if (arena->challenge == 9) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
-        elapsed_frames = *(s32 *)(data + 0x188);
+        elapsed_frames = arena->challenge_frames;
         { s32 minutes_left = 2 - elapsed_frames / 3600; s32 seconds_left = 0x3B - elapsed_frames / 60 % 60; sprintf_n(buf, g_str_time_format, minutes_left, seconds_left); }
         DRAWBUF(text_draw_window_medium, &time_window);
         DRAW(text_draw_window_small, &time_label_window, ((char *)GetLocalizedString(0x2F63)));
         LABEL(k2, k3);
         LABEL50(1);
-        boss_pvars = *(u8 **)(*(u8 **)(data + 0x180) + 0x68);
-        hud_draw_boss_health_bar(*(f32 *)(boss_pvars + 0x20) / IntToFloat(*(s16 *)(boss_pvars + 0x24)));
+        boss_vars = arena->boss->pvars;
+        hud_draw_boss_health_bar(boss_vars->info.health / IntToFloat(boss_vars->info.max_health));
         gfx_draw_scaled_object_two_axes(((char *)image_table_find(g_ui_l11[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 1.0f);
-    } else if (*(s16 *)(data + 0x1F0) == 8) {
+    } else if (arena->challenge == 8) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
-        sprintf_n(buf, g_str_number_format, 0x3C - *(s32 *)(data + 0x188) / 60);
+        sprintf_n(buf, g_str_number_format, 0x3C - arena->challenge_frames / 60);
         DRAWBUF(text_draw_window_large, &time_window);
         DRAW(text_draw_window_small, &time_label_window, ((char *)GetLocalizedString(0x2F63)));
         LABEL(k2, one);
         SUM();
-        sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_b[*(s16 *)(data + 0x1F2)] + sum - *(s32 *)(data + 0x140));
+        sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_b[arena->wave] + sum - arena->enemies_left);
         DRAWBUF(text_draw_window_large, &count_window);
         DRAW(text_draw_window_small, &count_label_window, ((char *)GetLocalizedString(0x2F61)));
-    } else if (*(s16 *)(data + 0x1F0) == 0xC) {
+    } else if (arena->challenge == 0xC) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
-        n = 100 - *(s32 *)(data + 0x188) / 60;
+        n = 100 - arena->challenge_frames / 60;
         sprintf_n(buf, g_str_number_format, n);
         if (n >= 100) {
             DRAWBUF(text_draw_window_small, &time_window);
@@ -281,7 +284,7 @@ void joba_hud_draw_challenge(Moby *moby)
             LABEL(k2, one);
             SUM();
             if (moby->command < 2) {
-                sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_c[*(s16 *)(data + 0x1F2)] + sum - *(s32 *)(data + 0x140));
+                sprintf_n(buf, g_str_number_format, g_arena_wave_kill_targets_c[arena->wave] + sum - arena->enemies_left);
                 DRAWBUF(text_draw_window_large, &count_window);
             } else {
                 sprintf_n(buf, g_str_number_format, 100);
@@ -290,22 +293,22 @@ void joba_hud_draw_challenge(Moby *moby)
             DRAW(text_draw_window_small, &count_label_window, ((char *)GetLocalizedString(0x2F61)));
         }
     } else {
-        if (*(u8 **)(data + 0x180) != 0) {
+        if (arena->boss != 0) {
             s32 ofs = 0x8710;
             LABEL(1, one);
             LABEL50(1);
-            obj = *(u8 **)(data + 0x180);
-            switch (((Moby *)obj)->oclass) {
+            obj = arena->boss;
+            switch (obj->oclass) {
             case MOBY_CLASS_ROTOR_GROUP_STATE:
-                boss_pvars = ((Moby *)obj)->pvars;
-                if (*(f32 *)(boss_pvars + 0x20) > 0.0f) {
-                    hud_draw_boss_health_bar(*(f32 *)(boss_pvars + 0x20) / IntToFloat(*(s16 *)(boss_pvars + 0x24)));
+                boss_vars = obj->pvars;
+                if (boss_vars->info.health > 0.0f) {
+                    hud_draw_boss_health_bar(boss_vars->info.health / IntToFloat(boss_vars->info.max_health));
                 }
                 gfx_draw_scaled_object_two_axes(((char *)image_table_find(g_ui_l11[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 1.0f);
                 break;
             case MOBY_CLASS_ARACHNOID:
-                boss_pvars = ((Moby *)obj)->pvars;
-                hud_draw_boss_health_bar(*(f32 *)(boss_pvars + 0x20) / IntToFloat(*(s16 *)(boss_pvars + 0x24)));
+                boss_vars = obj->pvars;
+                hud_draw_boss_health_bar(boss_vars->info.health / IntToFloat(boss_vars->info.max_health));
                 gfx_draw_scaled_object_two_axes(((char *)image_table_find(g_ui_l11[0] + ofs, 0xE3)), g_challenge_icon_x, g_challenge_icon_color, g_challenge_icon_y, g_challenge_label_scale, 1.0f, 2.0f);
                 break;
             }
@@ -315,10 +318,10 @@ void joba_hud_draw_challenge(Moby *moby)
             LBL(0x4E, g_challenge_label_color_b, g_challenge_label_d_x, g_challenge_label_d_y, -1.0f, g_challenge_label_scale, 0.0f, 1);
             LBL(0x4F, g_challenge_label_color_a, g_challenge_label_d_x, g_challenge_label_d_y, -1.0f, g_challenge_label_scale, 0.0f, 1);
         }
-        if (*(s16 *)(data + 0x1F0) == 0xA) {
-            sprintf_n(buf, g_str_wave_number_format, *(s16 *)(data + 0x1F2) + 1);
+        if (arena->challenge == 0xA) {
+            sprintf_n(buf, g_str_wave_number_format, arena->wave + 1);
         } else {
-            sprintf_n(buf, g_str_wave_name_format, *(s16 *)(data + 0x1F2) + 1, *g_arena_challenge_table_2_l11[*(s16 *)(data + 0x1F0)]);
+            sprintf_n(buf, g_str_wave_name_format, arena->wave + 1, *g_arena_challenge_table_2_l11[arena->challenge]);
         }
         DRAWBUF(text_draw_window_large, &wave_window);
         DRAW(text_draw_window_small, &wave_label_window, ((char *)GetLocalizedString(0x2F60)));

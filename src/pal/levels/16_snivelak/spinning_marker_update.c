@@ -17,7 +17,7 @@ extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 #include "structs/moby.h"
 #include "structs/hero.h"
 typedef struct { VecQuad position,offset; HitInfo request; VecQuad direction; } MarkerWorkspace;
-extern void make_hit_descriptor(char *,int,int,float,DefaultEffectVector *);
+extern void make_hit_descriptor(char *,Moby *,int,float,DefaultEffectVector *);
 extern void hero_record_play_counters_pal(void);
 extern int g_current_map_index;
 extern CollisionHit g_collision_hit_l13 NOT_SDA;
@@ -53,7 +53,7 @@ active:
         vec_scale_to_length(&local.offset,g_hero.moby->rot_rows[2],0.75f);
         FastVecAdd(&local.position,&local.position,&local.offset);
         if (coll_test_point(&local.position,0,g_hero.moby,0.5f)!=0 && (char *)g_collision_hit_l13.moby!=0 && (char *)g_collision_hit_l13.moby==object) {
-            make_hit_descriptor((char *)&local.request,(int)object,1,100.0f,(DefaultEffectVector *)&g_zero_vector_l13);
+            make_hit_descriptor((char *)&local.request,object,1,100.0f,(DefaultEffectVector *)&g_zero_vector_l13);
             local.request.source_class=(u16)object->oclass;
             hero_record_play_counters_pal();
         }
@@ -63,7 +63,7 @@ active:
             ((float *)&local.direction)[2]=0.0f;
             ((float *)&local.direction)[3]=1.0f;
             vec_scale_to_length(&local.direction,&local.direction,10.0f);
-            make_hit_descriptor((char *)&local.request,(int)object,1,10.0f,(DefaultEffectVector *)&local.direction);
+            make_hit_descriptor((char *)&local.request,object,1,10.0f,(DefaultEffectVector *)&local.direction);
             local.request.source_class=(u16)object->oclass;
             hero_record_play_counters_pal();
         }

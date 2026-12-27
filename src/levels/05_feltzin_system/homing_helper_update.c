@@ -9,7 +9,7 @@
 #include "game/particles.h"
 #include "structs/flight_motion.h"
 extern void donor_transform_copy(char *);
-extern void feltzin_helper_clear_slot(int, int);
+extern void feltzin_helper_clear_slot(void *, int);
 extern int moby_get_sub_object_stored_value(void *);
 extern void object_step_along_direction(char *, int);
 extern void feltzin_helper_check_hit_attach(char *, char *);
@@ -109,7 +109,7 @@ void homing_helper_update(Moby *object)
     }
     case 4:
         part_spawn_explosion_with_sparks(object, object->position, -1, 3.0f, 13.0f);
-        feltzin_helper_clear_slot((int)sub->target_slot, sub->mode);
+        feltzin_helper_clear_slot(sub->target_slot, sub->mode);
         DeleteMoby(object);
         return;
     }

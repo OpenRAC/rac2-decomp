@@ -94,7 +94,7 @@ void UpdateHoverVehicleMoby(HoverMoby *moby) {
     if (moby->state) {
         moby->position.f[2]=hover->baseHeight;
         hit_slot=moby_get_hit(moby,0x30001,0);
-        if (hit_slot && hit_slot->source && *(short *)(*(char **)(&hit_slot->source)+0xAA)!=0x853 /* moby class 2131 */) {
+        if (hit_slot && hit_slot->source && hit_slot->source->oclass!=MOBY_CLASS_HOVER_VEHICLE) {
             hover->health-=hit_slot->damage;
             if(hover->health<=0) moby->state=5;
         }

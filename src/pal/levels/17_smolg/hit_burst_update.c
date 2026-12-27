@@ -34,7 +34,7 @@ void hit_burst_update_l17_pal(Moby *moby)
     case 2:
         part_explode_object_into_pieces(moby, &g_hit_burst_piece_table_c, &g_hit_burst_piece_table_b, &g_hit_burst_piece_table_a,
                           0xFFFF, 0, g_hit_burst_piece_param, 0, 0xFFFF, 0xFF, 0);
-        SpawnExplosion((int)moby->position, 0, 12, 10, 10, 10, 0, 0,
+        SpawnExplosion(moby->position, 0, 12, 10, 10, 10, 0, 0,
                       moby->scale * 10.0f, 20.0f, 1, 0, 0, 0);
         DeleteMoby(moby);
         break;

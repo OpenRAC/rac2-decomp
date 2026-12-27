@@ -1,4 +1,6 @@
 #include "common.h"
+#include "pvars/hero_ship.h"
+#include "structs/ship_item.h"
 #include "units.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
@@ -6,35 +8,22 @@
 #include "game/audio.h"
 #include "game/system.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct ShipDrawVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ void *unk_14;
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ u8 pad_20[0x24C];
-    /* 0x26C */ s32 unk_26C;
-    /* 0x270 */ s32 unk_270;
-    /* 0x274 */ u8 pad_274[0x8];
-    /* 0x27C */ f32 unk_27C;
-} ShipDrawVars;
-
 extern void DrawSpriteRing(u8,u8,float,float,float,float,u8,u8);
-extern int g_lock_on_reticle_enabled[];
+extern ShipItem g_ship_items_l05[];
 extern int g_ship_lock_threshold_alt __attribute__((sda)), g_ship_lock_duration_alt __attribute__((sda));
 extern int g_ship_lock_threshold_normal __attribute__((sda)), g_ship_lock_duration_normal __attribute__((sda));
 /* Draws the lock-on mark over the targeted enemy. The mark shrinks and fades as the lock builds, and its sounds are played. */
 void ship_draw_lock_on_reticle(Moby *object)
 {
  int point[2];
- ShipDrawVars *state=object->pvars;
- if (state->unk_14) {
+ HeroShipVars *state=object->pvars;
+ if (state->next_target) {
  int threshold, duration;
- gfx_convert_float_pair_bias_coords((state->unk_14)+0x10,point,&point[1],0);
- if (g_lock_on_reticle_enabled[0]) {threshold=g_ship_lock_threshold_alt;duration=g_ship_lock_duration_alt;}
+ gfx_convert_float_pair_bias_coords(state->next_target->position,point,&point[1],0);
+ if (g_ship_items_l05[SHIP_ITEM_MISSILE_2].is_active) {threshold=g_ship_lock_threshold_alt;duration=g_ship_lock_duration_alt;}
  else {threshold=g_ship_lock_threshold_normal;duration=g_ship_lock_duration_normal;}
- if (state->unk_1C>threshold) {
- float fraction=IntToFloat(state->unk_1C-threshold)/IntToFloat(duration);
+ if (state->lock_frames>threshold) {
+ float fraction=IntToFloat(state->lock_frames-threshold)/IntToFloat(duration);
  float fade=(1.0f-fraction)*2.0f;
  float size=fraction*5.0f+1.0f;
  unsigned char alpha;
@@ -43,25 +32,25 @@ void ship_draw_lock_on_reticle(Moby *object)
  if(fade>1.0f)fade=1.0f;
  alpha=FloatToInt(fade*96.0f);
  x=IntToFloat(point[0]);y=IntToFloat(point[1]);
- DrawSpriteRing(255,0,x,y,size,state->unk_27C,0,alpha);
- state->unk_27C=FastAddRotations(state->unk_27C,DEG(1));
- state->unk_18=state->unk_14;
- effect=VOICE_ROW(state->unk_270);
+ DrawSpriteRing(255,0,x,y,size,state->reticle_angle,0,alpha);
+ state->reticle_angle=FastAddRotations(state->reticle_angle,DEG(1));
+ state->target=state->next_target;
+ effect=VOICE_ROW(state->lock_voice);
  if ((char *)effect->voice.moby!=object || !effect->voice.state)
- state->unk_270=snd_play_from_class_bank(9,4,object,0xfbf);
+ state->lock_voice=snd_play_from_class_bank(9,4,object,0xfbf);
  } else {
  float x,y;
- if(!state->unk_26C) {snd_play_from_class_bank(8,0,object,0xfbf);state->unk_26C=1;}
+ if(!state->lock_sound_played) {snd_play_from_class_bank(8,0,object,0xfbf);state->lock_sound_played=1;}
  x=IntToFloat(point[0]);y=IntToFloat(point[1]);
  DrawSpriteRing(0,255,x,y,1.0f,0.0f,0,96);
  }
  } else {
- int id=state->unk_270;
+ int id=state->lock_voice;
  if(id!=-1) {
  VoicePoolRow *effect = VOICE_ROW(id);
  if((char *)effect->voice.moby==object && effect->voice.state)snd_stop_voice(id);
  }
- state->unk_26C=0;
- state->unk_270=-1;
+ state->lock_sound_played=0;
+ state->lock_voice=-1;
  }
 }

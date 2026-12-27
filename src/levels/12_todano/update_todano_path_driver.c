@@ -1,5 +1,6 @@
 /* Path driver with child coordination, sound phases and pose oscillation. */
 #include "common.h"
+#include "structs/voice.h"
 #include "structs/path.h"
 #include "units.h"
 #include "structs/impact.h"
@@ -23,15 +24,6 @@ typedef struct {
     s32 timer, sound, soundTimer;
 } DriverState;
 /* Partial sound anchor: indices advance by 0x70, independently of this view. */
-typedef struct {
-    u8 pad[0x74];
-    u8 active;
-    u8 pad75[9];
-    s16 kind;
-    u8 pad80[8];
-    Moby *owner;
-} DriverSound;
-extern u8 g_sound_state[];
 extern Moby *g_moby_pool_start_l12 MACRO_ADDR;
 extern Moby *g_moby_list_start_gp SDATA(D_L12_001B2E9C);
 extern LevelPath *g_paths_l12[];
@@ -51,16 +43,15 @@ extern int space_tourist_all_idle(int);
 extern void moby_reset_to_saved_position(void *);
 extern int path_is_at_last_point(void *);
 
-#define SOUND_ENTRY(index) ((DriverSound *)((s32)g_sound_state + (index) * 0x70))
-#define SOUND_LIVE(index) (SOUND_ENTRY(index)->owner == self && SOUND_ENTRY(index)->active)
+#define SOUND_LIVE(index) (VOICE_ROW(index)->voice.moby == self && VOICE_ROW(index)->voice.state)
 /* Stops the driver's sound if its voice slot is still active and still belongs to this moby,
    then forgets the slot (-1). */
 static __inline__ void driver_clear_sound(Moby *self, DriverState *state)
 {
     int voice = state->sound;
     if (voice != -1) {
-        DriverSound *voice_entry = SOUND_ENTRY(voice);
-        if (voice_entry->owner == self && voice_entry->active) snd_stop_voice(voice);
+        VoicePoolRow *voice_entry = VOICE_ROW(voice);
+        if (voice_entry->voice.moby == self && voice_entry->voice.state) snd_stop_voice(voice);
     }
     state->sound = -1;
 }
@@ -145,7 +136,7 @@ void UpdateTodanoPathDriver(Moby *self)
             } else state->timer = 45;
         } else if (state->timer >= 46) {
             if (state->sound == -1 || !SOUND_LIVE(state->sound) ||
-                SOUND_ENTRY(state->sound)->kind != 1)
+                VOICE_ROW(state->sound)->voice.sound != 1)
                 state->sound = PlayMobySound(1,0,self);
         }
         break;
@@ -182,7 +173,7 @@ void UpdateTodanoPathDriver(Moby *self)
                 state->sound = PlayMobySound(2,4,self);
         } else if (self->seq == 1 && !fast_dec_word_timer(&state->soundTimer)) {
             if (state->sound == -1 || !SOUND_LIVE(state->sound) ||
-                SOUND_ENTRY(state->sound)->kind != 1)
+                VOICE_ROW(state->sound)->voice.sound != 1)
                 state->sound = PlayMobySound(1,0,self);
         }
         break;
@@ -208,7 +199,7 @@ void UpdateTodanoPathDriver(Moby *self)
         if (damage_effect) {
             Moby *attacker = damage_effect->source;
             ignored_hit = 0;
-            if (attacker && (attacker->oclass == MOBY_CLASS_PROTOPET || attacker->oclass == 0xF9E /* moby class 3998 */))
+            if (attacker && (attacker->oclass == MOBY_CLASS_PROTOPET || attacker->oclass == MOBY_CLASS_FIREBALL))
                 ignored_hit = 1;
             if (!ignored_hit) {
                 SpawnExplosionEffects(self,self->position,0,0,0,10,3,9,4,2,9,0,-1,15,1,1,-1,0,0x810001);

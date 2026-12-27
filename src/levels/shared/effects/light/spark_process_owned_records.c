@@ -27,7 +27,7 @@
 extern s8 g_orbit_spark_records_l00[];
 
 /* Finds every sprite record owned by this moby and passes it to a helper. */
-void spark_process_owned_records(s32 owner) {
+void spark_process_owned_records(struct Moby *owner) {
     s8 *record;
     s8 *table_end;
 

@@ -557,7 +557,7 @@ void hero_reset_speeds_and_vectors(void)
 
 /* dispatch on the second integer argument: each arm runs a pair of sub-calls passing the first argument twice, the second call also forwarding the float argument */
 /* Flattens a push vector in one of two ways and then sets its strength. */
-void hero_flatten_push_vector(int vec, int useAlternate, float unusedScale, float scale)
+void hero_flatten_push_vector(void *vec, int useAlternate, float unusedScale, float scale)
 {
     if (useAlternate != 0) {
         cam_scale_view_space_sideways(vec, vec);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/camera.h"
 #include "structs/hero.h"
 #include "units.h"
 #include "enums/game_mode.h"
@@ -70,7 +71,7 @@ void game_mode_apply_request_pal(void)
             cutscene_end_pal();
         shared:
             g_fov_tangent = 0.62f;
-            cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
+            cam_set_fov(0, CAM_FOV_SPRING, CAM_DEFAULT_FOV, 0.005f, 0.2f, 0.0f);
             UpdateViewContext();
             goto E1;
     case 6:

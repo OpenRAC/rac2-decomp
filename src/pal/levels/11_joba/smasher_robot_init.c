@@ -92,10 +92,10 @@ void smasher_robot_init_pal(Moby *object, int mode, int active) {
     }
 }
 
-extern void arena_add_waiting_fighter(s32 a0, int a1);
+extern void arena_add_waiting_fighter(Moby *a0, int a1);
 extern void part_spawn_masked_debris_pal(char *a0, int a1, void *a2, float f12, float f13, float f14,
                         float f15, int a3);
-extern void arena_add_waiting_fighter(int, int);
+extern void arena_add_waiting_fighter(Moby *, int);
 extern char *SpawnExplosion_pal(char *, int, int, int, int, int, int, int,
                          float, float, int, int, int, int);
 extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, float, float, int);
@@ -108,7 +108,7 @@ void smasher_robot_deactivate_pal(Moby *object) {
     int i;
 
     if (state->alert_kind == 1)
-        arena_add_waiting_fighter((int)object->parent, 0xDCF);
+        arena_add_waiting_fighter(object->parent, 0xDCF);
     state->alert_kind = 0;
     state->target_moby = 0;
     if (object->in_view != 0) {

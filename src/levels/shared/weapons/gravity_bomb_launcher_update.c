@@ -78,7 +78,7 @@ void gravity_bomb_launcher_update(Moby *object) {
                 start_equipped_item_animation();
                 state->rumble = actuator_play_waves(g_gravity_bomb_rumble_waves);
                 anim_start_blended_with_flags(object, 2, 0, 2, 0);
-                gravity_bomb_spawn_projectile((int)object, (char *)&position, (char *)&config);
+                gravity_bomb_spawn_projectile(object, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, object);
                 {
                 WeaponRow *tu = (WeaponRow *)&g_weapon_table_l00[g_gravity_bomb_weapon_index[0]].is_weapon;

@@ -128,7 +128,7 @@ void wandering_creature_update_l06_pal(Moby *obj)
         break;
     case 6:
         if (flag_set_first_pending(obj) && obj->next_seq!=6) anim_start_blended_pal(obj,6,0,4);
-        if (!(obj->state_time&3)) vars->group_side = (float)moby_count_group_side_from_object(obj,(int)vars->aim.moby,-1)*DEG(5);
+        if (!(obj->state_time&3)) vars->group_side = (float)moby_count_group_side_from_object(obj,vars->aim.moby,-1)*DEG(5);
         actor_set_glow_effect_pal(obj,vars->aim.position,1);
         actor_aim_head_at_hero(obj);
         if (vars->move.target_distance<=1.25f) moby_set_state(obj,7,-1);

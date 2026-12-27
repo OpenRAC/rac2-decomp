@@ -1,8 +1,8 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/gs_packet.h"
 #include "structs/vector.h"
 #include "game/render.h"
-#include "globals/screen_adjust_offsets.h"
 
 /* Manual retail reconstruction, 2026-10-24.
  * Reference: lombyte-project/Lombyte, GPL-3.0,
@@ -27,7 +27,7 @@ typedef struct {
     u32 second_color;
     u64 second_alpha;
 } ScreenEffectSettingsView;
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 extern ScreenEffectSettingsView *g_screen_stripe_settings __attribute__((sda));
 /* Draws the striped screen effect, with alternating lines of two colours over a background. */
 void gfx_draw_screen_stripe_effect(void)
@@ -37,13 +37,13 @@ void gfx_draw_screen_stripe_effect(void)
     u64 background_alpha, first_alpha, second_alpha;
     u32 background_color, first_color, second_color;
     line = 0;
-    height = g_screen_adjust_offsets.height;
+    height = g_screen_adjust_offsets.display_height;
     background_alpha = g_screen_stripe_settings->background_alpha;
     if (background_alpha != 0)
         VU1_addGSregister(GS_REG_ALPHA, background_alpha & 0xFF000000FFULL);
     background_color = g_screen_stripe_settings->background;
     if (background_color & 0xFF000000)
-        gfx_draw_colored_rectangle(0, height, 0, g_screen_adjust_offsets.width, (unsigned long)background_color);
+        gfx_draw_colored_rectangle(0, height, 0, g_screen_adjust_offsets.display_width, (unsigned long)background_color);
     if (height > 0) {
         do {
             first_alpha = g_screen_stripe_settings->first_alpha;
@@ -54,7 +54,7 @@ void gfx_draw_screen_stripe_effect(void)
                 gfx_draw_colored_rectangle(line,
                     line + g_screen_stripe_settings->first_step < height - 1
                         ? line + g_screen_stripe_settings->first_step : height - 1,
-                    0, g_screen_adjust_offsets.width, (unsigned long)first_color);
+                    0, g_screen_adjust_offsets.display_width, (unsigned long)first_color);
             line += g_screen_stripe_settings->first_step;
             second_alpha = g_screen_stripe_settings->second_alpha;
             if (second_alpha != 0)
@@ -64,7 +64,7 @@ void gfx_draw_screen_stripe_effect(void)
                 gfx_draw_colored_rectangle(line,
                     line + g_screen_stripe_settings->second_step < height - 1
                         ? line + g_screen_stripe_settings->second_step : height - 1,
-                    0, g_screen_adjust_offsets.width, (unsigned long)second_color);
+                    0, g_screen_adjust_offsets.display_width, (unsigned long)second_color);
             line += g_screen_stripe_settings->second_step;
         } while (line < height);
     }

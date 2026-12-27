@@ -350,7 +350,7 @@ int actor_steer_toward_goal(Moby *moby, char *goal, float default_yaw, float spe
         int path_count = vars->node_count;
 
         desired_yaw = 0.0f;
-        ComputeRegionRouteHeading(moby->position, (int)goal, &desired_yaw, vars->route_nodes, path_count, &vars->route_node,
+        ComputeRegionRouteHeading(moby->position, goal, &desired_yaw, vars->route_nodes, path_count, &vars->route_node,
                           &vars->route_next, turn_rate, 0.5f);
         math_approach_target_with_direction_mode(&moby->rot[2], desired_yaw, &vars->brake, PER_SEC_SQ(DEG(780)), PER_SEC_SQ(DEG(780)), DEG_PER_SEC(1020), 0);
         if (FastDiffRots(moby->rot[2], desired_yaw) < DEG(75)) {
@@ -691,7 +691,7 @@ void wake_actors_trigger_update(Moby *moby)
     }
     vars = moby->pvars;
     hit_moby = (char *)moby_get_hit((char *)moby, 0x10000, 0);
-    if (hit_moby && hit_moby->source->oclass != 0xFE5 /* moby class 4069 */) {
+    if (hit_moby && hit_moby->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         if (vars->first_group == 255) { part_emit_spark_burst_remove((char *)moby); return; }
         {
             id_list = g_moby_group_lists_l06[vars->first_group];

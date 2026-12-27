@@ -286,7 +286,7 @@ int hero_probe_ground_slope_ahead(void)
     float angle;
     vec_build_spherical_offset(buf, 10.0f, *(float *)(view + 0x158), -*(float *)(view + 0x154));
     FastVecAdd(buf, buf, view + 320);
-    if (CollLine(view + 320, buf, 4, (int)g_hero.moby, 0)) {
+    if (CollLine(view + 320, buf, 4, g_hero.moby, 0)) {
         hero_build_relative_point(buf + 16, 1, 0.5f, 0.0f, 0.5f);
         FastVecSub(buf + 32, g_collision_hit_l00.point.i, buf + 16);
         angle = fast_arc_tan(*(float *)(buf + 0x20), *(float *)(buf + 0x24));

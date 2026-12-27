@@ -37,7 +37,7 @@ void space_enemy_move_and_fire(Moby *moby)
         if (!state_get_stored_pointer_value()) return;
         moby_init_reach_and_position(moby);
         vec_clear_128(scratch);
-        if (pvars->hasCallback) level_append_object(moby, moby_activate_link_list, 0, 0);
+        if (pvars->hasCallback) space_add_enemy_kind(moby, moby_activate_link_list, 0, 0);
         return;
     case 1:
         moby_update_movement_state(moby);
@@ -56,7 +56,7 @@ void space_enemy_move_and_fire(Moby *moby)
                 }
             }
             if (motion->is_on_screen && motion->sees_target) moby_spawn_effect_once(moby);
-            if (moby_can_take_next_step(moby)) moby_start_movement_state(moby);
+            if (space_enemy_can_attack(moby)) moby_start_movement_state(moby);
             fast_dec_word_timer(pvars->block1B8);
             qcopy(bounds, moby->position);
             bounds[3] = moby->bsphere[3] * 0.00097656f;
@@ -69,7 +69,7 @@ void space_enemy_move_and_fire(Moby *moby)
         moby_check_player_in_view_and_range(moby, 0, 176.0f);
         if (motion->is_active == 1) {
             if (motion->sees_target) moby_spawn_effect_once(moby);
-            if (moby_can_take_next_step(moby)) moby_start_movement_state(moby);
+            if (space_enemy_can_attack(moby)) moby_start_movement_state(moby);
             fast_dec_word_timer(pvars->block1B8);
             space_draw_tail_trails(moby);
         }

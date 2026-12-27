@@ -35,7 +35,7 @@ void SetupLevelCameras(void) {
         g_camera_active_flags_l00[slot_index] = 0;
     }
     cam_clear_override_slots();
-    cam_init_blend_values_l00();
+    cam_init_fov_l00();
     g_camera_l00.previous = 0;
     g_camera_l00.blend.phase = CAM_BLEND_NONE;
     qzero_nc(g_camera_l00.unk_3C0);

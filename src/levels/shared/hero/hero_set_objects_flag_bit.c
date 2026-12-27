@@ -48,7 +48,7 @@ void hero_set_objects_flag_bit(void)
         if (mode == 2) {
             found = 0;
             for (count = 0; count < g_scene_playback_state_l00.count; count++) {
-                if (*(s16 *)((void *)g_scene_playback_state_l00.objects[count] + 0xAA) == 0)
+                if (((Moby *)g_scene_playback_state_l00.objects[count])->oclass == 0)
                     found = 1;
             }
             if (found)

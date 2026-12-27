@@ -64,8 +64,8 @@ void set_hero_animation_pal(s32 seq, s32 frame, float speed)
     update_moby_animation_state(obj);
 
     if (obj->seq != 0xFF)
-        *(s32 *)&obj->cur_frame_data = anim_copy_entry_data(obj, obj->seq, obj->frame, (s32)g_hero_current_anim_buffer_l00);
-    *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, (s32)g_hero_next_anim_buffer);
+        *(s32 *)&obj->cur_frame_data = anim_copy_entry_data(obj, obj->seq, obj->frame, g_hero_current_anim_buffer_l00);
+    *(s32 *)&obj->next_frame_data = anim_copy_entry_data(obj, obj->next_seq, obj->next_frame, g_hero_next_anim_buffer);
 
     g_hero.anim_speed = 1.0f;
     if (speed > 0.0f) {

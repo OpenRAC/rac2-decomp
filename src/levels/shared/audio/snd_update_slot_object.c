@@ -5,7 +5,7 @@
 
 
 /* Keeps a sound slot playing the wanted object, starting a new sound if it changed or stopped. */
-void snd_update_slot_object(int index, int wanted, int handle)
+void snd_update_slot_object(int index, struct Moby *wanted, int handle)
 {
     VoicePoolRow *record = VOICE_ROW(g_hero.sound_slots[index]);
 

@@ -1,4 +1,7 @@
 #include "names.h"
+#include "globals/hero_moby_default.h"
+#include "globals/view_params.h"
+#include "globals/subtitle_state.h"
 #include "structs/cuboid.h"
 #include "enums/level.h"
 #include "structs/disc_table.h"
@@ -34,7 +37,6 @@
 #include "structs/collision.h"
 #include "globals/loader_archives.h"
 #include "globals/camera_def_entry.h"
-#include "globals/hud_float_params.h"
 #include "globals/tutorial_prompt_state.h"
 #include "globals/shrub_class_entry.h"
 #include "globals/rail_entry.h"
@@ -68,7 +70,6 @@
 #define PART(name) ((char *)file + file->name)
 #define SAVE_CELL(uid) g_moby_nibble_table[((uid) >> 1) + (g_current_map_index << 10)]
 
-typedef struct { void *hero; char pad04[0x3C]; int i40; int i44; int i48; } Sel00618;
 typedef struct { char pad00[8]; int i8; char pad0C[0x84]; } SoundInstance;
 typedef struct {
     Vec4 bounds;              /* 0x00 */
@@ -150,7 +151,7 @@ extern char g_collision_result_pointer[];
 extern char g_collision_result_buffer_l00[];
 extern char g_coll_cell_grid[];
 extern char g_coll_cell_slot_bitmap[];
-extern HudFloatParams g_view_params_l00;
+extern ViewParams g_view_params_l00;
 extern unsigned char g_fog_color_red_l00 MACRO_ADDR;
 extern unsigned char g_fog_color_green_l00 MACRO_ADDR;
 extern unsigned char g_fog_color_blue_l00 MACRO_ADDR;
@@ -164,7 +165,7 @@ extern float g_spherical_world_center_l00 MACRO_ADDR;
 extern float g_level_float_param_first MACRO_ADDR;
 extern float g_level_float_param_second MACRO_ADDR;
 extern float g_level_float_param_third MACRO_ADDR;
-extern Sel00618 g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 extern LevelChunks g_level_chunks_l00;
 extern int g_global_sound_count_l00 MACRO_ADDR;
 extern int g_particle_draw_distance_l00 MACRO_ADDR;
@@ -183,7 +184,7 @@ extern char g_environment_zone_lights_l00[];
 extern int g_tfrag_count MACRO_ADDR;
 typedef struct { char pad00[0x36]; unsigned short h36; char pad38[2]; unsigned short h3A; char pad3C; unsigned char b3D; char pad3E[2]; } TfragInstance;   /* 0x40 */
 extern char *g_tfrag_render_data MACRO_ADDR;
-extern TutorialPromptState g_subtitle_state_l00;
+extern SubtitleState g_subtitle_state_l00;
 extern unsigned char g_option_toggle_b[] MACRO_ADDR; extern LevelTextEntry *g_subtitle_entries_l00 MACRO_ADDR;
 extern int g_tie_count MACRO_ADDR;
 extern TieInstance *g_tie_table_l00 MACRO_ADDR;
@@ -318,9 +319,9 @@ char *load_level_data_us2(int reload)
     }
     start_pos = (float *)(p + 0x10);
     p += 0x20;
-    g_hero_moby_default.i40 = *(int *)p;
-    g_hero_moby_default.i44 = *(int *)(p + 4);
-    g_hero_moby_default.i48 = *(int *)(p + 8);
+    g_hero_moby_default.unk_040 = *(int *)p;
+    g_hero_moby_default.unk_044 = *(int *)(p + 4);
+    g_hero_moby_default.unk_048 = *(int *)(p + 8);
     g_level_chunks_l00.count = 0;
     p += 0x10;
     if (*(int *)(p + 0xC)) {
@@ -1360,7 +1361,7 @@ char *load_level_data_us2(int reload)
     FastMemZero16(g_particle_pool_bitmap_l00, 0x200);
 
     if (g_current_map_index >= 0) {
-        g_hero_moby_default.hero = 0;
+        g_hero_moby_default.object = 0;
         if (0.0f < start_pos[0]) {
             Moby *m = CreateMoby(0xD54);
 
@@ -1375,7 +1376,7 @@ char *load_level_data_us2(int reload)
             if (m->metal_dist)
                 m->metal_dist = 8;
             refresh_moby_spatial_bounds(m);
-            g_hero_moby_default.hero = m;
+            g_hero_moby_default.object = m;
             level_store_value_in_table_slot(m, 0);
         }
     }
@@ -1648,8 +1649,8 @@ char *load_level_data_us2(int reload)
     g_level_frame_count_l00 = 0;
     g_nanotech_ball_moby = 0;
     g_render_state_word = 0xE0;
-    if (g_hero_moby_default.hero) {
-        Moby *m = g_hero_moby_default.hero;
+    if (g_hero_moby_default.object) {
+        Moby *m = g_hero_moby_default.object;
 
         m->light = g_hero.moby->light;
     }

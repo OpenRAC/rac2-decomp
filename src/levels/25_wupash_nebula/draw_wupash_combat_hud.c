@@ -9,9 +9,9 @@
 #include "game/render.h"
 #include "game/ui.h"
 #include "game/math.h"
-#include "globals/hud_state_data.h"
+#include "structs/space_mission.h"
 
-extern HudStateData g_level_challenge_state_l25 __attribute__((nosda));
+extern SpaceMissionState g_space_mission_state_l25 __attribute__((nosda));
 extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_hud_ammo_format_l25[] __attribute__((nosda));
 extern char *g_mission_moby __attribute__((sda));
 extern char *g_hud_icon_a __attribute__((sda)), *g_hud_icon_b __attribute__((sda));
@@ -36,7 +36,6 @@ extern int sprintf(char *,char *,...);
    icon panels and the last three sprites. A unit of its own: its .rodata holds the panel colours.
    gfx_draw_scaled_object (src/game/gameplay/data_relocate_header_and_pack_rows.c) is declared object, x, y, colour: each register bank keeps
    the definition's order. */
-typedef struct { char pad[0x10]; int count1, count2; char pad2[0x10]; int health; } HudState;
 
 /* A label's y coordinate (a text line or a sprite) scaled for the display and rounded to a whole
    pixel. Its display-mode and handle tests do not change the result: flow deletes them after
@@ -79,16 +78,16 @@ int DrawWupashCombatHud(void)
     int selection=1, color, result;
     char *message;
     float edge, ammoCount, ammoStart, ammoWidth;
-    HudStateData *hud=&g_level_challenge_state_l25;
+    SpaceMissionState *hud=&g_space_mission_state_l25;
     char *fmt;
     int textX, textX2;
     hud_draw_fading_icon_pairs(0,selection,selection,selection);
     message=GetLocalizedString(0x31d1);
-    sprintf(text,fmt=g_str_hud_message_format,message,hud->paused);
+    sprintf(text,fmt=g_str_hud_message_format,message,hud->enemies);
     textX=g_hud_text_x_left-60;
     text_draw_medium(textX,label_y((void *)textX,g_hud_text_y_left-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
     message=GetLocalizedString(0x31d2);
-    sprintf(text,fmt,message,hud->completed+1);
+    sprintf(text,fmt,message,hud->wave+1);
     textX2=g_hud_text_x_right-60;
     text_draw_medium(textX2,label_y((void *)textX2,g_hud_text_y_right-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
     if (g_ui_l25) {
@@ -133,7 +132,7 @@ int DrawWupashCombatHud(void)
             }
             break;
         }
-        fill=(float)((HudState *)&g_level_challenge_state_l25)->health*0.01f;
+        fill=(float)g_space_mission_state_l25.health*0.01f;
         if(fill>0.3f) {
             *(int *)((u8 *)state + 0x28)=1;
         } else if(fast_dec_word_timer(state+0x24)) {

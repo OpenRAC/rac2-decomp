@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/hud.h"
 #include "game/text.h"
 #include "globals/tutorial_prompt_state.h"
 
-extern char g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 
 extern short g_level_second_table[];
 

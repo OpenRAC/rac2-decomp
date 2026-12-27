@@ -8,16 +8,15 @@
 #include "game/gameplay.h"
 #include "game/ui.h"
 #include "game/math.h"
-#include "globals/hud_state_data.h"
+#include "structs/space_mission.h"
 #include "structs/moby.h"
 
 typedef struct { u8 r, g, b, a; } Rgba;
 
-typedef struct { char pad[0x10]; int count1, count2; char pad2[0x10]; int health; } HudState;
 
 /* DrawWupashCombatHud_us2, the USA v2.00 copy of DrawWupashCombatHud: the same C, where rename level_set_counter_plus_one becomes level_store_value_plus_one_us2; rename ui_draw_help_box_l00 becomes hud_draw_scaled_us2. */
 
-extern HudStateData g_level_challenge_state_l25 __attribute__((nosda));
+extern SpaceMissionState g_space_mission_state_l25 __attribute__((nosda));
 extern char g_str_hud_message_format[] __attribute__((nosda)), g_str_hud_ammo_format_l25[] __attribute__((nosda));
 extern char *g_mission_moby __attribute__((sda));
 extern char *g_hud_icon_a __attribute__((sda)), *g_hud_icon_b __attribute__((sda));
@@ -85,16 +84,16 @@ int DrawWupashCombatHud_us2(void)
     int selection=1, color, result;
     char *message;
     float edge, ammoCount, ammoStart, ammoWidth;
-    HudStateData *hud=&g_level_challenge_state_l25;
+    SpaceMissionState *hud=&g_space_mission_state_l25;
     char *fmt;
     int textX, textX2;
     hud_draw_fading_icon_pairs(0,selection,selection,selection);
     message=GetLocalizedString(0x3067);
-    sprintf(text,fmt=g_str_hud_message_format,message,hud->paused);
+    sprintf(text,fmt=g_str_hud_message_format,message,hud->enemies);
     textX=g_hud_text_x_left-60;
     text_draw_medium(textX,label_y((void *)textX,g_hud_text_y_left-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
     message=GetLocalizedString(0x3068);
-    sprintf(text,fmt,message,hud->completed+1);
+    sprintf(text,fmt,message,hud->wave+1);
     textX2=g_hud_text_x_right-60;
     text_draw_medium(textX2,label_y((void *)textX2,g_hud_text_y_right-8,g_hud_scale_l25,0.5f,1),0x80808080,text,128);
     if (g_ui_l25) {
@@ -139,7 +138,7 @@ int DrawWupashCombatHud_us2(void)
             }
             break;
         }
-        fill=(float)((HudState *)&g_level_challenge_state_l25)->health*0.01f;
+        fill=(float)g_space_mission_state_l25.health*0.01f;
         if(fill>0.3f) {
             *(int *)((u8 *)state + 0x28)=1;
         } else if(fast_dec_word_timer(state+0x24)) {

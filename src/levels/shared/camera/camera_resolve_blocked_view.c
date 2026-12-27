@@ -13,8 +13,8 @@
 extern CollisionHit g_collision_hit_l01;
 extern int g_spherical_world_l01 MACRO_ADDR;
 
-extern int coll_test_point(float, void *, int, int);
-extern int coll_capsule(float, void *, int, int, float);
+extern int coll_test_point(float, void *, int, struct Moby *);
+extern int coll_capsule(float, void *, int, struct Moby *, float);
 extern int coll_process_triangles(void *, float);
 
 /* Moves the hero by this frame's offset and resolves it against the collision up to eight
@@ -59,7 +59,7 @@ int Camera_ResolveBlockedView(int arg)
 
         if (g_hero.gravity_mode || steep) {
             pos = (&g_hero.motion);
-            hit = coll_test_point(g_hero.capsule_radius, pos, 0x324, (int)g_hero.moby);
+            hit = coll_test_point(g_hero.capsule_radius, pos, 0x324, g_hero.moby);
             if (!g_hero.triangles_off_timer)
                 hit |= coll_process_triangles(pos, g_hero.capsule_radius);
         } else {
@@ -68,7 +68,7 @@ int Camera_ResolveBlockedView(int arg)
             if (h < 0.05f)
                 h = 0.05f;
             pos = (&g_hero.motion);
-            hit = coll_capsule(g_hero.capsule_radius, pos, 0x324, (int)g_hero.moby, h);
+            hit = coll_capsule(g_hero.capsule_radius, pos, 0x324, g_hero.moby, h);
             if (!g_hero.triangles_off_timer)
                 hit |= coll_process_triangles(pos, g_hero.capsule_radius);
         }

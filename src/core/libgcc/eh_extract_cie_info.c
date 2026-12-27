@@ -43,12 +43,12 @@ s8 *eh_extract_cie_info(s32 fde, s32 info) {
 
     cie_ptr = (fde - *(s32 *)(fde + 4)) + 0xD;
     *(s32 *)info = cie_ptr;
-    if (strcmp(cie_ptr, (s32) g_str_eh_cie_augmentation_a) != 0 && strcmp(*(s32 *)info, (s32) g_str_eh_cie_augmentation_b) != 0 && *(s8 *)*(s32 *)info != 0x7A) {
+    if (strcmp(cie_ptr, g_str_eh_cie_augmentation_a) != 0 && strcmp(*(s32 *)info, g_str_eh_cie_augmentation_b) != 0 && *(s8 *)*(s32 *)info != 0x7A) {
         return 0;
     }
     aug_end = *(s32 *)info + strlen(*(s32 *)info);
     read_ptr = aug_end + 1;
-    if (strcmp(*(s32 *)info, (s32) g_str_eh_cie_augmentation_b) == 0) {
+    if (strcmp(*(s32 *)info, g_str_eh_cie_augmentation_b) == 0) {
         *(s32 *)(info + 4) = ((UA32 *)read_ptr)->v;
         read_ptr = aug_end + 5;
     } else {

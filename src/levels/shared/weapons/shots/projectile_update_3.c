@@ -37,7 +37,7 @@ void projectile_update_l16(Moby *object)
     switch (object->state) {
     case 0:
         FastVecAdd(&local.next,object->position,state);
-        make_hit_descriptor((char *)&local.move, (int)object, 3, (Quad16 *)state, state->speed);
+        make_hit_descriptor((char *)&local.move, object, 3, (Quad16 *)state, state->speed);
         local.move.source_class=(u16)object->oclass;
         if (CollLine(object->position,&local.next,0,object,&local.move)!=0 || coll_test_point(object->position,0,object,0.3f)!=0) {
             if ((char *)g_collision_hit_l16.moby!=0) {
@@ -46,7 +46,7 @@ void projectile_update_l16(Moby *object)
                     FastVecScale(&local.direction,&local.direction,1.5f);
                     ((float *)&local.direction)[2]=1.0f;
                     ((float *)&local.direction)[3]=HIT_PUSH_MARK;
-                    make_hit_descriptor((char *)&local.area, (int)object, 0x10003, (Quad16 *)&local.direction, state->speed);
+                    make_hit_descriptor((char *)&local.area, object, 0x10003, (Quad16 *)&local.direction, state->speed);
                     local.area.strength=1;
                     local.area.source_class=(u16)object->oclass;
                     local.area.kind=0;
@@ -59,7 +59,7 @@ void projectile_update_l16(Moby *object)
                 FastVecScale(&local.direction,&local.direction,3.0f);
                 ((float *)&local.direction)[2]=1.0f;
                 ((float *)&local.direction)[3]=HIT_PUSH_MARK;
-                make_hit_descriptor((char *)&local.area, (int)object, 0x10003, (Quad16 *)&local.direction, state->speed);
+                make_hit_descriptor((char *)&local.area, object, 0x10003, (Quad16 *)&local.direction, state->speed);
                 local.area.strength=1;
                 local.area.source_class=(u16)object->oclass;
                 local.area.kind=0;

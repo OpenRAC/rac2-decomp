@@ -3,7 +3,6 @@
 #include "structs/ui.h"
 #include "game/gameplay.h"
 #include "game/text.h"
-#include "globals/hud_float_params.h"
 
 extern ViewParams g_view_params_l00;
 

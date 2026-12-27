@@ -32,7 +32,7 @@ void emitter_alt_update(Moby *spawner) {
         moby_set_state(spawner, 1, -1);
         return;
     case 1:
-        hit = moby_get_hit((s32)spawner, 0x04010000, 0);
+        hit = moby_get_hit(spawner, 0x04010000, 0);
         if ((char *)hit != 0 && vars->unbreakable == 0) {
             moby_set_state(spawner, 2, -1);
             return;

@@ -14,7 +14,7 @@ extern float g_bouncing_explosive_speed_scale __attribute__((sda));
    velocity, owner and timer. */
 char *bouncing_explosive_spawn(int owner, char *position, char *velocity, int value, float scale)
 {
-    Moby *object = CreateMoby(0xcf3 /* moby class 3315 */);
+    Moby *object = CreateMoby(MOBY_CLASS_BOUNCING_EXPLOSIVE);
     BouncingExplosiveVars *state;
     float angle;
     unsigned short timer;

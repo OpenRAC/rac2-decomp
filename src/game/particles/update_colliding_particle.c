@@ -60,7 +60,7 @@ void UpdateCollidingParticle(CollidingParticle *particle)
     FastVecAdd(&next_position, position, &data->velocity);
     collision_position = position;
     if ((data->velocity.f[0] != 0.0f) || (data->velocity.f[1] != 0.0f) || (data->velocity.f[2] != 0.0f)) {
-        if (CollLine(collision_position, &next_position, 2, (int)g_hero.moby, 0)) {
+        if (CollLine(collision_position, &next_position, 2, g_hero.moby, 0)) {
             particle->position = *(VecQuad *)((u8 *)&g_collision_hit + 0x20);
             vec_clear_128(&data->velocity);
             particle->size += particle->size;

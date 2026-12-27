@@ -205,7 +205,7 @@ void mat_normalize_columns(float (*matrix)[4])
 
 /* Returns one component (chosen by index) of the offset from origin to point, expressed in the
    local axes of the given rotation matrix. */
-float mat_get_product_element(int origin, int matrix, int point, int index)
+float mat_get_product_element(float *origin, void *matrix, float *point, int index)
 {
 	float workspace[24];
 	float *local = workspace + 4;
@@ -360,7 +360,7 @@ void mat_get_euler_angles(float *source, float *angles)
 /* Starts a flash of an object's light color. It does nothing while a flash is still fading in;
    if one is fading back out, it turns around at about the same brightness. Otherwise the current
    color is saved as the base. */
-void gfx_start_color_fade(int owner, char *fade)
+void gfx_start_color_fade(void *owner, char *fade)
 {
     ColorFade *state = fade;
     short old_timer = state->timer;
@@ -512,7 +512,7 @@ void AddMobyToIndexList(int moby, short *list, short capacity)
 
 /* Removes a moby from a count-prefixed list of moby slot numbers by moving the last entry into
    its place. */
-void RemoveMobyFromIndexList(int moby, unsigned short *list)
+void RemoveMobyFromIndexList(void *moby, unsigned short *list)
 {
     int i;
 

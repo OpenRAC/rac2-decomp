@@ -9,7 +9,7 @@ extern void sub_object_arm_defaults(void);
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 extern f32 moby_update_aim_target_strength_pal(void *, s32);
 extern void gfx_start_color_fade_pal(void *, void *);
-extern void gfx_update_color_fade_pal(void *, s32);
+extern void gfx_update_color_fade_pal(void *, void *);
 extern int weapon_select_aim_target(void *, s32, s32, s32, f32, f32);
 
 void dobbo_handle_damage_pal(Moby *moby) {
@@ -50,6 +50,6 @@ void dobbo_handle_damage_pal(Moby *moby) {
         }
         moby->hit_slot = MOBY_NO_HIT;
     }
-    gfx_update_color_fade_pal(moby, (s32)vars70);
+    gfx_update_color_fade_pal(moby, vars70);
     weapon_select_aim_target(moby, vars->color, 0, 0, 0.0f, 0.0f);
 }

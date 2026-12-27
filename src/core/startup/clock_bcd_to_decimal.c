@@ -9,7 +9,7 @@ typedef struct { char b[0xC]; } Cfg12;
 extern Cfg12 MonthLengths NOT_SDA;
 
 /* Qwen draft (branch qwen/autonomy, bb52125e), checked by tools/check.py */
-void snd_SendIOPCommandNoWait(int, int, int, long, int);
+void snd_SendIOPCommandNoWait(int, int, void *, long, int);
 
    /* current buffer */
 extern short g_snd_dma_busy;
@@ -210,7 +210,7 @@ ASM_FUNC("asm/core", ExitThread_2);
 void snd_UnloadBank(int bank) {
     int payload[4];
     payload[0] = bank;
-    snd_SendIOPCommandNoWait(SND_CMD_UNLOAD_BANK, 4, (int)payload, 0, 0);
+    snd_SendIOPCommandNoWait(SND_CMD_UNLOAD_BANK, 4, payload, 0, 0);
 }
 
 /* Sets the volume of a VOLUME_* group. */
@@ -218,7 +218,7 @@ void snd_SetMasterVolume(int group, int volume) {
     int payload[4];
     payload[0] = group;
     payload[1] = volume;
-    snd_SendIOPCommandNoWait(SND_CMD_SET_MASTER_VOLUME, 8, (int)payload, 0, 0);
+    snd_SendIOPCommandNoWait(SND_CMD_SET_MASTER_VOLUME, 8, payload, 0, 0);
 }
 
 typedef struct { char bytes[24]; } CommandParameters24;
@@ -234,14 +234,14 @@ void snd_send_cmd96_with_settings(int value, const CommandParameters24 *paramete
         payload.parameters = *parameters;
     else
         *(int *)&payload.parameters = -1;
-    snd_SendIOPCommandNoWait(96, 28, (int)&payload, 0, 0);
+    snd_SendIOPCommandNoWait(96, 28, &payload, 0, 0);
 }
 
 /* Sets the playback mode (mono, stereo, ...). */
 void snd_SetPlaybackMode(int mode) {
     int payload[4];
     payload[0] = mode;
-    snd_SendIOPCommandNoWait(SND_CMD_SET_PLAYBACK_MODE, 4, (int)payload, 0, 0);
+    snd_SendIOPCommandNoWait(SND_CMD_SET_PLAYBACK_MODE, 4, payload, 0, 0);
 }
 
 
@@ -251,7 +251,7 @@ void snd_SetGroupVoiceRange(int group, int first_voice, int last_voice) {
     payload[0] = group;
     payload[1] = first_voice;
     payload[2] = last_voice;
-    snd_SendIOPCommandNoWait(SND_CMD_SET_GROUP_VOICE_RANGE, 12, (int)payload, 0, 0);
+    snd_SendIOPCommandNoWait(SND_CMD_SET_GROUP_VOICE_RANGE, 12, payload, 0, 0);
 }
 
 
@@ -259,7 +259,7 @@ void snd_SetGroupVoiceRange(int group, int first_voice, int last_voice) {
 void snd_PauseAllSoundsInGroup(int groups) {
     int payload[4];
     payload[0] = groups;
-    snd_SendIOPCommandNoWait(SND_CMD_PAUSE_GROUPS, 4, (int)payload, 0, 0);
+    snd_SendIOPCommandNoWait(SND_CMD_PAUSE_GROUPS, 4, payload, 0, 0);
 }
 
 /* Lets every sound in GROUPS go on. */
@@ -273,7 +273,7 @@ void snd_ContinueAllSoundsInGroup(int groups) {
 void snd_SoundIsStillPlaying_CB(int handle, long callback, int data) {
     int payload[4];
     payload[0] = handle;
-    snd_SendIOPCommandNoWait(SND_CMD_SOUND_IS_PLAYING, 4, (int)payload, callback, data);
+    snd_SendIOPCommandNoWait(SND_CMD_SOUND_IS_PLAYING, 4, payload, callback, data);
 }
 
 
@@ -293,19 +293,19 @@ void snd_hold_command_batches(void) {
 void snd_ContinueVAGStream(int stream) {
     int payload[4];
     payload[0] = stream;
-    snd_SendIOPCommandNoWait(SND_CMD_CONTINUE_VAG_STREAM, 4, (int)payload, 0, 0);
+    snd_SendIOPCommandNoWait(SND_CMD_CONTINUE_VAG_STREAM, 4, payload, 0, 0);
 }
 
 /* Asks how much of VAG stream STREAM is left; the answer goes to CALLBACK. */
 void snd_GetVAGStreamTimeRemaining_CB(int stream, long callback, int data) {
     int payload[4];
     payload[0] = stream;
-    snd_SendIOPCommandNoWait(SND_CMD_VAG_STREAM_TIME_LEFT, 4, (int)payload, callback, data);
+    snd_SendIOPCommandNoWait(SND_CMD_VAG_STREAM_TIME_LEFT, 4, payload, callback, data);
 }
 
 /* Asks whether VAG stream STREAM is buffered; the answer goes to CALLBACK. */
 void snd_IsVAGStreamBuffered_CB(int stream, long callback, int data) {
     int payload[4];
     payload[0] = stream;
-    snd_SendIOPCommandNoWait(SND_CMD_VAG_STREAM_BUFFERED, 4, (int)payload, callback, data);
+    snd_SendIOPCommandNoWait(SND_CMD_VAG_STREAM_BUFFERED, 4, payload, callback, data);
 }

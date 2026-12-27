@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "globals/request_queue.h"
 #include "structs/memcard.h"
 #include "structs/menu.h"
@@ -13,7 +14,6 @@
 #include "game/particles.h"
 #include "globals/page_preview.h"
 #include "globals/save_slot_rows.h"
-#include "globals/map_overlay_state.h"
 extern int g_menu_panel_fill_color __attribute__((sda));
 
 /* Draws a small check box at the given spot, with a tick mark inside when it is on. */
@@ -46,11 +46,11 @@ extern volatile int g_menu_panel_active;
 extern UiState *g_ui __attribute__((sda));
 
 /* Prepares a menu page when it opens and clears its two image slots. */
-int save_slot_list_enter(char *object)
+int save_slot_list_enter(MenuSlotList *list)
 {
     menu_stream_chunk_table_init(1);
-    *(int *)(object + 0x48) = menu_stream_chunk_claim_free(0);
-    *(int *)(object + 0x4C) = 0;
+    list->buffer[0] = menu_stream_chunk_claim_free(0);
+    list->buffer[1] = 0;
     menu_clear_block_fields();
     menu_clear_counter();
     if (g_menu_panel_active != 0 && g_ui != 0)
@@ -70,17 +70,17 @@ extern int g_menu_texture_b_height;
 extern int g_menu_texture_b_extra;
 
 /* Draws two see-through pictures on a menu page once it has been open a few frames. */
-int controls_help_pictures_draw(char *object)
+int controls_help_pictures_draw(MenuPicture *picture)
 {
     unsigned long long color;
     unsigned long long packet;
-    if (*(int *)(object + 0x44) < 4)
+    if (picture->state < 4)
         return 0;
     color = 0x60A09080ULL;
     SetupGifPaging(0);
-    packet = load_texture_file(*(int *)(object + 0x48));
+    packet = load_texture_file(picture->buffer[0]);
     DrawTexturedQuad(g_menu_texture_a_width, g_menu_texture_a_data, g_menu_texture_a_height, g_menu_texture_a_extra, 0, 0, 0x100, 0x100, color, packet);
-    packet = load_texture_file(*(int *)(object + 0x4C));
+    packet = load_texture_file(picture->buffer[1]);
     DrawTexturedQuad(g_menu_texture_b_width, g_menu_texture_b_data, g_menu_texture_b_height, g_menu_texture_b_extra, 0, 0, 0x100, 0x100, color, packet);
     DoGifPaging();
     return 8;
@@ -112,7 +112,7 @@ extern char g_str_save_slot_date_fmt[] NOT_SDA;
 extern int sprintf(char *, char *, ...);
 
 /* Draws the four save slots with play time, extra count, score and date, or an empty-slot message. */
-int save_slot_list_draw(char *menu)
+int save_slot_list_draw(MenuSlotList *list)
 {
     char text[80];
     SaveSlotRows *record;
@@ -122,7 +122,7 @@ int save_slot_list_draw(char *menu)
     if (g_save_menu_screen == 10)
         return 2;
 
-    y = *(int *)(menu + 0x1C);
+    y = list->screen.y;
     SetupGifPaging(0);
     hud_draw_sprite(GetIconFrame(0xEAA9, 0), g_save_slot_icon_x, g_save_slot_icon_y_table[0], g_save_slot_icon_z, g_save_slot_icon_size_table[0], g_save_slot_icon_alpha);
 
@@ -133,7 +133,7 @@ int save_slot_list_draw(char *menu)
             y += g_save_slot_line_height * 3;
         } else if (record->state == -1) {
             y += g_save_slot_line_height;
-            text_draw_centered_medium(*(int *)(menu + 0x18) + *(int *)(menu + 0x20) / 2, y + g_save_slot_text_y_offset, 0x80F0F0F0UL,
+            text_draw_centered_medium(list->screen.x + list->screen.width / 2, y + g_save_slot_text_y_offset, 0x80F0F0F0UL,
                           GetLocalizedString(0x2F14), -1);
             y += g_save_slot_line_height;
             y += g_save_slot_line_height;
@@ -141,7 +141,7 @@ int save_slot_list_draw(char *menu)
             hours = record->ticks / 216000;
             minutes = record->ticks / 3600 - hours * 60;
             color = 0x80F0F0F0;
-            if (*(int *)(menu + 0x40) == i)
+            if (list->selected == i)
                 color = 0x70FFFEED;
             if (hours > 99) {
                 hours = 99;
@@ -196,7 +196,7 @@ typedef struct {
     int count;              /* 0xA0: rows on the current page */
 } PageMenu;
 
-extern MapOverlayState g_map_overlay_state;
+extern MapOverlay g_map_overlay_state;
 
 extern PagePreview g_page_preview;
 extern u8 g_page_planet_missions[];

@@ -351,7 +351,7 @@ void saur_beast_update_us2(Moby *saur) {
         f32 dir[4] __attribute__((aligned(16)));
         HitInfo hit_descriptor __attribute__((aligned(16)));
 
-        moby_transform_joint_to_world((u32)saur, 1, pos);
+        moby_transform_joint_to_world(saur, 1, pos);
         dir[0] = FastCos(saur->rot[2]);
         dir[1] = FastSin(saur->rot[2]);
         dir[2] = 2.0f;
@@ -396,7 +396,7 @@ void saur_beast_update_us2(Moby *saur) {
         f32 dir[4] __attribute__((aligned(16)));
         HitInfo hit_descriptor __attribute__((aligned(16)));
 
-        moby_transform_joint_to_world((u32)saur, 1, pos);
+        moby_transform_joint_to_world(saur, 1, pos);
         dir[0] = FastCos(saur->rot[2]);
         dir[1] = FastSin(saur->rot[2]);
         dir[2] = 2.0f;

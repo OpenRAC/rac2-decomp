@@ -31,7 +31,7 @@ short mpeg_read_ipu_vlc_code(int decoder_addr, int tbl) {
     j = 0;
     while ((IPU_CTRL & 0x80004000) == 0x80000000) {
         if (j++ > 5000) {
-            mpeg_send_event_one((int)d->mpeg);
+            mpeg_send_event_one(d->mpeg);
             j = 0;
         }
     }
@@ -41,7 +41,7 @@ short mpeg_read_ipu_vlc_code(int decoder_addr, int tbl) {
     r = IPU_CMD64;
     while (r < 0) {
         if (i++ > 5000) {
-            mpeg_send_event_one((int)d->mpeg);
+            mpeg_send_event_one(d->mpeg);
             i = 0;
         }
         r = IPU_CMD64;
@@ -113,7 +113,7 @@ void mpeg_skip_bits(MpegDecoder *decoder_ptr, int bit_count) {
 
     while ((((int)IPU_CTRL) & 0x80004000) == 0x80000000) {
         if (counter++ >= 0x1389) {
-            mpeg_send_event_one((int)decoder_ptr->mpeg);
+            mpeg_send_event_one(decoder_ptr->mpeg);
             counter = 0;
         }
     }
@@ -144,7 +144,7 @@ int mpeg_read_bits(void *decoder_ptr, int n) {
 
     while ((((int)IPU_CTRL) & 0x80004000) == 0x80000000) {
         if (counter++ >= 0x1389) {
-            mpeg_send_event_one((int)s->mpeg);
+            mpeg_send_event_one(s->mpeg);
             counter = 0;
         }
     }

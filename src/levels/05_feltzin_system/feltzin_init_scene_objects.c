@@ -32,7 +32,7 @@
 #include "game/animation.h"
 #include "game/hero.h"
 #include "globals/scene_objects.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BouncingShotVars {
@@ -99,7 +99,7 @@ extern CameraSystem g_camera_l05;
 
 extern char g_beam_records[];
 
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern SpaceMissionState g_space_mission_state_l05;
 
 extern Cuboid *g_spheres_l05 __attribute__((sda));
 
@@ -355,7 +355,7 @@ void feltzin_enemy_a_update(Moby *object)
         feltzin_enemy_init_position(object);
         vec_clear_128(buf);
         if (state->is_leaving != 0)
-            level_append_object(object, 0, 0, 0);
+            space_add_enemy_kind(object, 0, 0, 0);
         return;
     }
     info = (FeltzinEnemyTarget *)moby_get_motion_data(object);
@@ -383,7 +383,7 @@ void feltzin_enemy_a_update(Moby *object)
             }
             if (info->sees_target != 0)
                 feltzin_enemy_fire_burst_shot(object);
-            if (moby_can_take_next_step(object) != 0)
+            if (space_enemy_can_attack(object) != 0)
                 moby_start_movement_state(object);
             fast_dec_word_timer(&state->delay);
             tail_trail_spawn_marks_a(object);
@@ -404,8 +404,8 @@ void feltzin_enemy_init_position(Moby *obj)
     obj->state = 1;
     obj->flags = obj->flags | 0x100;
     moby_get_motion_data(obj)->max_health = 0x14;
-    moby_init_spawned_sub_object(obj, 1);
-    table = &g_spheres_l05[g_level_challenge_state_l05.count];
+    space_enemy_spawn(obj, 1);
+    table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     state->sound_26C = -1;
     state->sound_270 = -1;
     state->info.health = 20.0f;
@@ -458,7 +458,7 @@ void feltzin_enemy_b_update(Moby *object)
             int *p;
             int i;
 
-            level_append_object(object, (int)beam_clear_record_owners, 0, 0);
+            space_add_enemy_kind(object, (int)beam_clear_record_owners, 0, 0);
             base = g_beam_records;
             p = (int *)(base + 0x27F0);
             i = 0x7F;
@@ -492,7 +492,7 @@ void feltzin_enemy_b_update(Moby *object)
             }
             if (r->is_on_screen != 0 && r->sees_target != 0)
                 feltzin_enemy_fire_shot(object);
-            if (moby_can_take_next_step(object) != 0)
+            if (space_enemy_can_attack(object) != 0)
                 moby_start_movement_state(object);
             fast_dec_word_timer(&state->delay);
             tail_trail_spawn_marks_b(object);
@@ -531,8 +531,8 @@ void feltzin_enemy_init_with_helpers(Moby *obj)
     obj->flags = obj->flags | 0x100;
     info = moby_get_motion_data(obj);
     info->max_health = 5;
-    moby_init_spawned_sub_object(obj, 1);
-    table = &g_spheres_l05[g_level_challenge_state_l05.count];
+    space_enemy_spawn(obj, 1);
+    table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     state->sound = -1;
     state->info.health = 5.0f;
     state->delay = 0;
@@ -676,7 +676,7 @@ void feltzin_enemy_c_update(Moby *object)
             int *p;
             int i;
 
-            level_append_object(object, 0, 0, 0);
+            space_add_enemy_kind(object, 0, 0, 0);
             base = g_beam_owned_records;
             p = (int *)(base + 0x27F0);
             i = 0x7F;
@@ -704,7 +704,7 @@ void feltzin_enemy_c_update(Moby *object)
             }
             if (r->is_on_screen != 0 && r->sees_target != 0)
                 beam_fire_burst(object);
-            if (moby_can_take_next_step(object) != 0)
+            if (space_enemy_can_attack(object) != 0)
                 moby_start_movement_state(object);
             fast_dec_word_timer(&state->delay);
             qcopy(&buf, object->position);
@@ -726,8 +726,8 @@ void feltzin_enemy_init_position_fast(Moby *obj)
     obj->state = 1;
     obj->flags = obj->flags | 0x100;
     moby_get_motion_data(obj)->max_health = 5;
-    moby_init_spawned_sub_object(obj, 1);
-    table = &g_spheres_l05[g_level_challenge_state_l05.count];
+    space_enemy_spawn(obj, 1);
+    table = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     state->delay = 0;
     state->info.health = 5.0f;
     obj->scale = 0.08f;

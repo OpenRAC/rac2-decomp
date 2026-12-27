@@ -2,10 +2,11 @@
  * The switch needs `case 1: break;` (retail's table starts at 1). math_approach_target_with_direction_mode returns the new
  * heading in $f0: as a call_value, each turn call's f0 set ends the earlier f0 reads, which is
  * what orders retail's a0 move before mov.s $f12 at the turn calls in cases 4 and 13. One local
- * per heading, slot and sound handle; g_snivelak_boss_state is g_game_flag_table[0x83]; plain externs for the
+ * per heading, slot and sound handle; g_snivelak_boss_state is g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN]; plain externs for the
  * level scalars the assembler reaches through $gp only in delay slots.
  */
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -144,12 +145,12 @@ void snivelak_update(Moby *moby)
     switch (moby->behavior) {
     case 0:
         if (IsPointInCuboid(g_hero.motion.pos, state->entryArea) ||
-            (IsPointInCuboid(g_hero.motion.pos, state->exitArea) && g_game_flag_table[0x83] == 1)) {
+            (IsPointInCuboid(g_hero.motion.pos, state->exitArea) && g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN] == 1)) {
             flags = g_game_flag_table;
             if (!flags[0x83]) {
                 if (req_push_queue(&g_request_queue_l16, 132)) {
                     req_launch_queued((RequestQueueData *)&g_request_queue_l16);
-                    game_set_stored_value_pair((int)snivelak_finish_boss_intro_state, (int)moby);
+                    game_set_stored_value_pair((int)snivelak_finish_boss_intro_state, moby);
                     flags[0x83] = 1;
                     state->introStarted = 1;
                 }
@@ -276,7 +277,7 @@ void snivelak_update(Moby *moby)
         math_approach_target_with_direction_mode(heading1, angle, &state->turnVelocity, DEG_PER_SEC(3), DEG_PER_SEC(3), PER_SEC(DEG(360)), 0);
         if (fast_dec_word_timer(&state->fireTimer)) {
             snivelak_drop_falling_shot(moby);
-            snd_start_in_slot(17, 0, (int)moby);
+            snd_start_in_slot(17, 0, moby);
             state->fireTimer = math_random_int_range(45, 75);
         }
         if (vec_distance_xy(moby->position, g_hero.motion.pos) > 16.0f || math_fabs(g_hero.motion.pos[2] - state->floorHeight) > 10.0f) moby_set_state(moby, 2, -1);
@@ -496,12 +497,12 @@ void snivelak_update(Moby *moby)
         state->bodyMode = 0;
         state->verticalSpeed -= PER_SEC_SQ(20);
         moby->position[2] += state->verticalSpeed;
-        if (moby->state_time > 90 && g_game_flag_table[0x83] != 2 && req_push_queue(&g_request_queue_l16, 133)) {
+        if (moby->state_time > 90 && g_game_flag_table[PROGRESS_SNIVELAK_SCENE_SEEN] != 2 && req_push_queue(&g_request_queue_l16, 133)) {
             moby_set_state(moby, 19, -1);
             req_push_queue(&g_request_queue_l16, 17);
             req_push_queue(&g_request_queue_l16, 134);
             req_launch_queued((RequestQueueData *)&g_request_queue_l16);
-            game_set_stored_value_pair((int)snivelak_clean_up_boss_and_free, (int)moby);
+            game_set_stored_value_pair((int)snivelak_clean_up_boss_and_free, moby);
         }
         break;
     case 19:

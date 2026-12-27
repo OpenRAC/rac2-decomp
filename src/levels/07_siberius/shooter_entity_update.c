@@ -114,7 +114,7 @@ void shooter_entity_update(Moby *object)
                 math_apply_axis_rotation_to_quat(direction, direction, axis, -0.34906587f);
             } else FastVecSub(direction, targetPosition, origin);
             vec_scale_to_length(direction, direction, PER_SEC(20));
-            part_spawn_spinning_effect_moby(object, direction, origin, 0, (int)state->platform, (float)state->info.damage);
+            part_spawn_spinning_effect_moby(object, direction, origin, 0, state->platform, (float)state->info.damage);
         } else if (object->anim_flags & MOBY_ANIM_ENDED) {
             if (math_random_int_below(2) ||
                 FastDiffRots(object->rot[2],

@@ -35,7 +35,7 @@ void vec_transform_or_copy(void *dest, void *source) {
     s8 scratch[16];
     Moby *transform = g_turret_target_moby;
     if (transform != 0) {
-        moby_transform_point_and_rotation_by_parent((s32)g_hero.moby, (s32)transform, source, &g_zero_vector, dest, scratch);
+        moby_transform_point_and_rotation_by_parent(g_hero.moby, transform, source, &g_zero_vector, dest, scratch);
         return;
     }
     vec_copy(dest, source);

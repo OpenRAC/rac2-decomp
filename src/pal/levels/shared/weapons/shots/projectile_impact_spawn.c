@@ -216,7 +216,7 @@ void glow_ring_update_2_l05_pal(Moby *object)
             }
         }
         if (distance < 0.5f) {
-            slot_add_value_clamped(4, 1);
+            ship_item_add_ammo(4, 1);
             resident_msg_box_init_localized_pal(0x1285, 1, -1);
             snd_play_from_class_bank(0xC, 0, object, 0xFBF);
             DeleteMoby(object);

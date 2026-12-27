@@ -99,7 +99,7 @@ int help_page_update(void)
             char *data = tab_screen_get_selected_entry(&g_ui->tab_screen);
             message.key = *(unsigned short *)(data + 8);
             message.value = *(int *)(data + 0xC);
-            menu_start_action((int)&message);
+            menu_start_action(&message);
         }
     }
     return result;
@@ -125,7 +125,7 @@ int special_page_update(void)
             message.value = *(int *)(data + 0xC);
             if (message.value == 0)
                 snd_play_from_global_bank(5, 0, 0);
-            menu_start_action((int)&message);
+            menu_start_action(&message);
         }
     }
     return result;

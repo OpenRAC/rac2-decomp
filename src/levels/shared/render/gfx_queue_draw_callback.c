@@ -330,7 +330,7 @@ extern void text_expand_number_template(s32, s32, void *);
 /* The float varargs entry: 2.95.3 spills $a2-$a3, $t0-$t3 (eight bytes each)
    and $f12-$f18; the work is done by the shared worker on that save area. */
 /* Takes a variable argument list (including floats) and hands it to the shared worker function. */
-void thread_call_var_args_worker(s32 first, s32 second, ...) {
+void thread_call_var_args_worker(void *first, void *second, ...) {
     text_expand_number_template(first, second, (char *)__builtin_next_arg(second) - 0x30);
 }
 

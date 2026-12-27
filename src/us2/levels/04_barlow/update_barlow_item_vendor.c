@@ -105,7 +105,7 @@ void UpdateBarlowItemVendor_us2(Moby *object)
             (!other || (u8)(char)other->state == 254 || (u8)(char)other->state == 253)) {
             g_level_event_flag = 1;
             object->anim_speed = 1.0f;
-            level_apply_index_for_key((int)object);
+            level_apply_index_for_key(object);
             req_push_queue(&g_request_queue_l04,59);
             req_launch_queued(&g_request_queue_l04);
             moby_set_state(object,2,-1);
@@ -138,7 +138,7 @@ void UpdateBarlowItemVendor_us2(Moby *object)
         else if (hero_is_reachable_for_count(object,10,2.5f)) {
             module_call_table_handler(180);
             text_print_localized_formatted(0x12F2,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
-            level_apply_index_for_key((int)object);
+            level_apply_index_for_key(object);
         }
         break;
     case 4:
@@ -148,7 +148,7 @@ void UpdateBarlowItemVendor_us2(Moby *object)
         } else if (hero_is_reachable_for_count(object,10,2.5f) && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             module_call_table_handler(180);
             text_print_localized_formatted(0x12F1,(&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price,-1);
-            level_apply_index_for_key((int)object);
+            level_apply_index_for_key(object);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 req_push_queue(&g_request_queue_l04,60);
                 req_launch_queued(&g_request_queue_l04);
@@ -254,12 +254,12 @@ stopTracking:
         else if (yaw < -DEG(90)) yaw = -DEG(90);
         if (pitch > DEG(30)) pitch = DEG(30);
         else if (pitch < -DEG(30)) pitch = -DEG(30);
-        vars->pitch = pitch;
-        vars->head_yaw = yaw*0.6f;
-        vars->head_turn.goal[2] = yaw*0.4f;
+        vars->head_turn.goal[1] = pitch;
+        vars->head_turn.goal[2] = yaw*0.6f;
+        vars->neck_turn.goal[2] = yaw*0.4f;
     }
-    if (g_cheats) vars->talk_distance = 2.75f;
+    if (g_cheats) vars->head_turn.scale = 2.75f;
     joint_turn_update(object,vars,0,smoothing,blend);
-    joint_turn_update(object,&vars->head_turn,1,smoothing,blend);
+    joint_turn_update(object,&vars->neck_turn,1,smoothing,blend);
     if ((int)vars->child) moby_copy_joint_transform_to_object(object,vars->child,2,0);
 }

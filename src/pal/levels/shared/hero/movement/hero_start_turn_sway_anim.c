@@ -33,7 +33,7 @@ extern u16 g_particle_life_reload;
 void hero_start_turn_sway_anim_pal(void) {
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER)
         return;
-    moby_bob((u32)g_hero.moby, &g_hero.bob_phase, &g_hero.bob_offset,
+    moby_bob(g_hero.moby, &g_hero.bob_phase, &g_hero.bob_offset,
                   0.3f, 0.13962635f, -1.0f);
 }
 
@@ -41,6 +41,6 @@ void hero_start_turn_sway_anim_pal(void) {
 void hero_start_second_sway_anim_pal(void) {
     if (g_hero.state.current != HERO_STATE_FREEZE_IN_WATER)
         return;
-    moby_wobble((u32)g_hero.moby, &g_hero.rock_phase_a, &g_hero.rock_phase_b,
+    moby_wobble(g_hero.moby, &g_hero.rock_phase_a, &g_hero.rock_phase_b,
                   DEG(10), PAL_SPEED(PER_SEC(DEG(90))), 0.04188791f);
 }

@@ -211,7 +211,7 @@ extern fn_t g_overlay_draw_callbacks[];
 extern int g_overlay_draw_callback_args[];
 
 /* Adds a draw callback and its argument to a fourth list of up to 64. */
-void gfx_register_overlay_draw_callback(fn_t first, int second) {
+void gfx_register_overlay_draw_callback(fn_t first, void *second) {
     int index = g_overlay_draw_callback_count[0];
     if (index < 64) {
         g_overlay_draw_callbacks[index] = first;

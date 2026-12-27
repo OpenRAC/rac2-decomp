@@ -402,7 +402,7 @@
 #define moby_is_near_goal_point            func_L20_00435178
 #define message_trigger_update_l20         func_L20_00438F98
 #define tethered_body_update               func_L20_004395B0
-#define object_fill_settings_block         func_L20_0043D470
+#define rotating_object_setup_camera       func_L20_0043D470
 #define rotating_object_update             func_L20_0043D4D8
 #define orbiting_shard_update              func_L20_0043ECB0
 #define yeedil_enemy_spawn_shot            func_L20_0043F318

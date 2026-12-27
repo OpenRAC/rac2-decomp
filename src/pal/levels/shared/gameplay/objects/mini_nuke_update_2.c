@@ -32,7 +32,7 @@ extern void CalculateAimedLaunchVelocity(void *, void *, void *, int, float, flo
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
-extern char *mini_nuke_projectile_spawn_pal(int, char *, char *);
+extern char *mini_nuke_projectile_spawn_pal(Moby *, char *, char *);
 extern void moby_apply_active_effect_pal(void *);
 
 /* Mini-Nuke launcher held by the player: aims at the best target in the cone, fires the nuke projectile while the button is held and ammo lasts, and releases the sound slot afterwards (PAL version). */
@@ -84,7 +84,7 @@ void mini_nuke_update_l04_pal(Moby *moby) {
                 start_equipped_item_animation_pal();
                 vars->rumble = actuator_play_waves(g_mini_nuke_rumble_waves);
                 anim_start_blended_with_flags(moby, 2, 0, 2, 0);
-                mini_nuke_projectile_spawn_pal((int)moby, (char *)&position, (char *)&config);
+                mini_nuke_projectile_spawn_pal(moby, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, moby);
                 {
                 WeaponRow *tuning = (WeaponRow *)&g_weapon_table_l00[g_gravity_bomb_weapon_index[0]].is_weapon;

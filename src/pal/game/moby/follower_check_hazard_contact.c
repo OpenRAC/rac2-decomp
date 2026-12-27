@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_mission.h"
 #include "structs/cuboid.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -7,7 +8,7 @@
 #include "game/collision.h"
 #include "structs/flight_motion.h"
 
-extern int g_level_challenge_state[];
+extern SpaceMissionState g_space_mission_state;
 
 /* Checks if the follower touches one of the listed hazard spots; if so, it dies and switches to state 13. */
 void follower_check_hazard_contact_pal(Moby *owner)
@@ -15,7 +16,7 @@ void follower_check_hazard_contact_pal(Moby *owner)
     int i;
     unsigned int state;
 
-    if (g_level_challenge_state[36] == 0)
+    if (g_space_mission_state.hazard_count == 0)
         return;
     if (moby_get_motion_data(owner) == 0)
         return;
@@ -24,8 +25,8 @@ void follower_check_hazard_contact_pal(Moby *owner)
         return;
     if (state == 0xD)
         follower_set_state(owner, 1);
-    for (i = 0; i < g_level_challenge_state[36]; i++) {
-        if (coll_is_point_inside_unit_sphere(owner->position, g_level_challenge_state[39 + i])) {
+    for (i = 0; i < g_space_mission_state.hazard_count; i++) {
+        if (coll_is_point_inside_unit_sphere(owner->position, g_space_mission_state.hazard_spheres[i])) {
             moby_release_motion_slot(owner);
             follower_set_state(owner, 0xD);
             follower_start_push_from_target(owner);
@@ -47,7 +48,7 @@ void follower_start_random_push_pal(Moby *owner)
     object = moby_get_motion_data(owner);
     if (object == 0)
         return;
-    table = &g_spheres[g_level_challenge_state[0]];
+    table = &g_spheres[g_space_mission_state.arena_sphere];
     randX = FastCos(math_random_angle()) * math_random_float_range(0.0f, table->axes[0][0]);
     object->goal[0] = randX;
     randY = FastSin(math_random_angle()) * math_random_float_range(0.0f, table->axes[0][0]);

@@ -72,7 +72,7 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
     break;
     case 1:
     if (hero_is_reachable_for_count(moby, 10, 4.0f)) {
-        level_apply_index_for_key((int)moby);
+        level_apply_index_for_key(moby);
         if (req_push_queue(&g_request_queue_l04, 0x37)) {
             req_launch_queued(&g_request_queue_l04);
             moby_set_state(moby, 2, -1);
@@ -95,7 +95,7 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
     break;
     case 3:
     if (g_bike_variant_flag && hero_is_reachable_for_count(moby, 10, 2.5f)) {
-        level_apply_index_for_key((int)moby);
+        level_apply_index_for_key(moby);
         if (req_push_queue(&g_request_queue_l04, 0x39)) {
             req_push_queue(&g_request_queue_l04, 5);
             req_push_queue(&g_request_queue_l04, 0x3A);

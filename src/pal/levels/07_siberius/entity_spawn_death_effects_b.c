@@ -10,7 +10,7 @@
 
 extern void SetDeathBits_pal(char *, int, int);
 extern char *SpawnExplosion_pal(VecQuad *, int, int, int, int, int, int, int, float, float, int, int, int,
-                          int);
+                          void *);
 extern void part_spawn_masked_debris_pal(char *, int, VecQuad *, float, float, float, float, int);
 
 /* Blows up the entity when it dies: sets its death bits, spawns an explosion and throws debris pieces. */
@@ -27,7 +27,7 @@ void entity_spawn_death_effects_b_pal(Moby *moby)
     matrix_mul_vec3((VecQuad *)position, (VecQuad *)position, moby->rot_rows);
     FastVecAdd((VecQuad *)position, (VecQuad *)position, moby->position);
     SpawnExplosion_pal((VecQuad *)position, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f,
-                 1, 0, 0, (s32)vars->platform);
+                 1, 0, 0, vars->platform);
     PlayMobySound(9, 0, moby);
     vec_scale_to_length((VecQuad *)direction, (VecQuad *)vars->reaction.velocity, 0.060000002f);
     part_spawn_masked_debris_pal(moby, 0x7f8, (VecQuad *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);

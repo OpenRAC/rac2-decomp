@@ -4,7 +4,7 @@
 #include "structs/vector.h"
 #include "game/collision.h"
 
-extern MoveController *moby_get_vars_word_18(struct Moby *object);
+extern MoveController *moby_get_move_controller(struct Moby *object);
 
 /* Copies the requested vector into the child record and returns its flags.
    The fourth helper slot is a deliberately unused address of a reserved 16-byte local. */
@@ -12,7 +12,7 @@ extern MoveController *moby_get_vars_word_18(struct Moby *object);
    its current position. Returns the word at +0x94 of the record, or 8 when there is no record. */
 int moby_copy_vector_to_child(Moby *object, VecQuad *value)
 {
-    MoveController *child_record=(char *)moby_get_vars_word_18((unsigned int)object);
+    MoveController *child_record=(char *)moby_get_move_controller((unsigned int)object);
     Vec4 position, unused_out;
     int flags;
     if(child_record) {

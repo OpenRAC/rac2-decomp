@@ -56,16 +56,16 @@ void UpdateBoldanVerticalPlatform_pal(Moby *moby) {
             if(moby->position[2]==vars->upper_position[2]) {
                 if(vars->unk_B4) {
                     vars->camera=cam_alloc_override_slot_pal(5);
-                    *(float *)((u8 *)(vars->camera))=1.0f;
-                    *(float *)((u8 *)(vars->camera) + 4)=4.5f;
+                    vars->camera->dist = 1.0f;
+                    vars->camera->height = 4.5f;
                     vars->has_camera=1;
                 }
                 moby_set_state(moby,2,-1);
             } else {
                 if(vars->unk_B4) {
                     vars->camera=cam_alloc_override_slot_pal(5);
-                    *(float *)((u8 *)(vars->camera))=1.0f;
-                    *(float *)((u8 *)(vars->camera) + 4)=4.5f;
+                    vars->camera->dist = 1.0f;
+                    vars->camera->height = 4.5f;
                     vars->has_camera=1;
                 }
                 moby_set_state(moby,3,-1);

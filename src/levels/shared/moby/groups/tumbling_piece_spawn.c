@@ -16,7 +16,7 @@ extern char g_tumbling_piece_records[];
 
 /* Claims the first free record of the forty-eight 0xD0-byte records at g_tumbling_piece_records, keeps
    the owner and the caller's words in it, and fills it with eighteen drawn values. */
-void tumbling_piece_spawn(char *owner, int target, int other, char *pos, char *vel, int flag, int time_a, int time_b, int effect_slot, float scale)
+void tumbling_piece_spawn(char *owner, void *target, void *other, char *pos, char *vel, int flag, int time_a, int time_b, void *effect_slot, float scale)
 {
     char *records = g_tumbling_piece_records;
     TumblingPiece *record;

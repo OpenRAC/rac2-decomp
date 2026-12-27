@@ -16,7 +16,7 @@ typedef struct {
 
 
 /* Makes a small effect that spins, at a place, with the light of its parent. Returns the moby, or 0. */
-Moby *part_spawn_spinning_effect_moby(Moby *parent, f32 *rot, f32 *position, s32 unused, s32 unk_value, f32 scale)
+Moby *part_spawn_spinning_effect_moby(Moby *parent, f32 *rot, f32 *position, s32 unused, void *unk_value, f32 scale)
 {
     Moby *moby = CreateMoby(MOBY_CLASS_SMALL_PROJECTILE);
 

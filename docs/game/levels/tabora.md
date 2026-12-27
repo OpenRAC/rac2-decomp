@@ -8,10 +8,10 @@ The code is in [`src/levels/08_tabora/`](../../../src/levels/08_tabora) (58 file
 
 | Mission | In the list when | Done when |
 |---|---|---|
-| Meet with Mr. Fizzwidget | from the start | progress flag 0x19 is set (by `tabora_progress_update`) |
+| Meet with Mr. Fizzwidget | from the start | progress flag `FIZZWIDGET_MET` is set (by `tabora_progress_update`) |
 | Find a way out of the underground tunnels | from the start | the player has the coordinates of Dobbo (level 9) |
-| Find a ship | the player has the coordinates of Dobbo (level 9) | progress flag 0x1B is set (by `UpdateItemTraderNpc`) |
-| Return crystals to mystic | map marker 46 is found | progress flag 0x1C is set (by `UpdateItemTraderNpc`) |
+| Find a ship | the player has the coordinates of Dobbo (level 9) | progress flag `TABORA_SHIP_FOUND` is set (by `UpdateItemTraderNpc`) |
+| Return crystals to mystic | map marker 46 is found | progress flag `CRYSTALS_RETURNED` is set (by `UpdateItemTraderNpc`) |
 | Explore the area | the player has the coordinates of Dobbo (level 9) | the hero has the Glider |
 
 ## Enemies in the Monsterpedia
@@ -94,7 +94,7 @@ The code is in [`src/levels/08_tabora/`](../../../src/levels/08_tabora) (58 file
 | 2458 | [`raritanium_pickup_update`](../../../src/levels/shared/gameplay/objects/raritanium_pickup_update.c) | **Raritanium** \*. Updates a pickup (moby class 2458, Raritanium): it waits to be grabbed, is pulled towards the mining vehicle, then follows the hero while its amount drains, and disappears when used up. | 30 |
 | 2547 | [`counter_meter_update`](../../../src/levels/shared/ui/display/counter_meter_update.c) | Follows the hero; every tenth frame steps the shown count towards the live count, and hands the meter its update routine while there is anything to show. | 1 |
 | 2730 | [`moving_platform_update`](../../../src/levels/shared/gameplay/objects/moving_platform_update.c) | **Elevator** \*. Moves a platform back and forth between two spots when the hero stands on it, playing a sound while it moves. | 2 |
-| 2800 | [`trigger_area_effect_update`](../../../src/levels/shared/gameplay/level/trigger_area_effect_update.c) | Watches a trigger area: while the player is inside and its conditions hold, it creates an effect and can take over the camera. | 1 |
+| 2800 | [`camera_trigger_update`](../../../src/levels/shared/gameplay/level/camera_trigger_update.c) | Watches a trigger area: while the player is inside and its conditions hold, it creates an effect and can take over the camera. | 1 |
 | 3098 | [`spawner_update_l08`](../../../src/levels/shared/gameplay/objects/spawner_update.c) | **Spawner** \*. Updates a Spawner (moby class 3098): it fires off child objects (each aimed at a target or random spot) while it has some left, and removes itself when destroyed. | 10 |
 | 3171 | [`collectible_pickup_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates a collectible pickup: when the player touches it, it is marked as collected and the counters go up. | 3 |
 | 3174 | [`rotating_parts_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates an object made of several parts that spin, and keeps its parts turning. | 2 |

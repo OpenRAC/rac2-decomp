@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/menu_item.h"
 /* menu_build_entry_list_l20 is the level 20 copy of menu_fill_entries_from_item_list (menu_fill_entries_from_item_list.c), with the
  * level's own tables. Its catalogue entry starts at 0x0036AE78, after the previous body's
@@ -11,7 +12,7 @@ extern char g_menu_entry_callback_l20[];
 extern MenuPageItem g_menu_entry_list_2_l20[];
 /* Reloaded at each search step in retail. */
 extern int * volatile g_map_id_list_l20 __attribute__((sda));
-extern struct { char pad[0x230]; int selected; } g_map_overlay_state_l20;
+extern MapOverlay g_map_overlay_state_l20;
 
 /* Fills the menu entry list from a table of ids, then finds which entry is currently picked and stores its position in the menu. */
 int menu_build_entry_list_l20(char *menu) {
@@ -28,7 +29,7 @@ int menu_build_entry_list_l20(char *menu) {
     *(int *)(menu + 0x40) = 0;
     *(unsigned int *)(menu + 0x30) |= 0x8000;
     for (i = 0, item = item_list[0]; item; item = g_map_id_list_l20[++i]) {
-        if (g_map_overlay_state_l20.selected == item) {
+        if (g_map_overlay_state_l20.level == item) {
             *(int *)(menu + 0x40) = i;
             break;
         }

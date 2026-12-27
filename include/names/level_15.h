@@ -152,7 +152,7 @@
 #define g_spinning_particle_bytes_l15          D_L15_001FF4AC
 #define g_menu_system_l15                      D_L15_001FF640
 #define g_menu_row_table_l15                   D_L15_0021D8F0
-#define g_level_challenge_state_l15            D_L15_00221E10
+#define g_space_mission_state_l15              D_L15_00221E10
 #define g_player_view_mode_l15                 D_L15_00221E3C
 #define g_tie_class_ids_l15                    D_L15_00227500
 #define g_tether_collision_start_table         D_L15_0023B7B0

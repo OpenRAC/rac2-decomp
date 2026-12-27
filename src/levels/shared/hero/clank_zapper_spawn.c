@@ -27,7 +27,7 @@ extern ClankZapperLink *moby_get_target_info(void *);
 extern void refresh_moby_spatial_bounds(void *);
 
 /* Creates a Clank Zapper at a position, attached to a parent object, with random spin. */
-Moby *clank_zapper_spawn(f32 *pos, int param, f32 *parent, int extra)
+Moby *clank_zapper_spawn(f32 *pos, struct Moby *param, f32 *parent, int extra)
 {
     f32 parent_pos[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));

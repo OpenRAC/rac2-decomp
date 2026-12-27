@@ -18,6 +18,8 @@ extern void gfx_append_draw_list_packet_c(void);
  * locals, the nonempty do-while(0) groups and gfx_draw_scaled_object_two_axes's bank-preserving argument order are
  * allowed by owner rulings (2026-11-08/09). */
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
+#include "pvars/maktar_nebula_arena.h"
 #include "game/ui.h"
 
 extern s32 g_ui_l02[] __attribute__((sda));
@@ -95,8 +97,8 @@ extern s32 sprintf(char *, char *, ...);
         LBL4(0x50, g_hud_label_color_a, g_hud_label_b_word0, g_hud_label_b_word1, g_hud_label_unit_float, 1.0f, 0.0f, half, A)
 #define SUM() \
             sum = 0; \
-            for (obj = data + 0x90, i = 5; i >= 0; i--, obj += 4) { \
-                sum += *(s32 *)obj; \
+            for (i = 0; i < 6; i++) { \
+                sum += arena->placed[i]; \
             }
 #define DRAW(fn, r, s) \
             str = (s); \
@@ -169,9 +171,9 @@ void DrawMaktarChallengeHud(Moby *moby)
     FontWindow timer_label_window;
     FontWindow round_label_window;
     FontWindow round_window;
-    u8 *data;
-    u8 *obj;
-    u8 *pvars;
+    MaktarNebulaArenaVars *arena;
+    Moby *obj;
+    EnemyVars *boss_vars;
     f32 saved_text_scale;
     s32 sum;
     s32 i;
@@ -193,7 +195,7 @@ void DrawMaktarChallengeHud(Moby *moby)
     gfx_append_draw_list_packet_c();
     one = 1;
     half = 0.5f;
-    data = moby->pvars;
+    arena = moby->pvars;
     x = hud_coord((f32)g_hud_panel_d_pos_x, g_hud_scale_l02, half);
     y = hud_coord((f32)g_hud_panel_d_pos_y[0], g_hud_scale_l02, half);
     h = hud_coord((f32)g_hud_panel_d_height, g_hud_scale_l02, half);
@@ -224,33 +226,33 @@ void DrawMaktarChallengeHud(Moby *moby)
     saved_text_scale = g_view_params_l02.fov;
     g_view_params_l02.fov = 0.62f;
     UpdateViewContext();
-    if (*(s16 *)(data + 0x120) == three2) {
+    if (arena->challenge == three2) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
         /* Seconds left of 30; +0xD4 counts frames. */
-        sprintf_n(buf, g_str_hud_number_format, 0x1E - *(s32 *)(data + 0xD4) / 60);
+        sprintf_n(buf, g_str_hud_number_format, 0x1E - arena->challenge_frames / 60);
         DRAWBUF(text_draw_window_large, &timer_window);
         DRAW(text_draw_window_small, &timer_label_window, GetLocalizedString(0x2F63));
         LABEL(k2, one);
         SUM();
-        sprintf(buf, g_str_hud_number_format, 15 * *(s16 *)(data + 0x122) + sum - *(s32 *)(data + 0x60));
+        sprintf(buf, g_str_hud_number_format, 15 * arena->wave + sum - arena->alive_count);
         DRAWBUF(text_draw_window_large, &score_window);
         DRAW(text_draw_window_small, &score_label_window, GetLocalizedString(0x2F61));
-    } else if (*(s16 *)(data + 0x120) == 5) {
+    } else if (arena->challenge == 5) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
-        sprintf_n(buf, g_str_hud_number_format, 0x3C - *(s32 *)(data + 0xD4) / 60);
+        sprintf_n(buf, g_str_hud_number_format, 0x3C - arena->challenge_frames / 60);
         DRAWBUF(text_draw_window_large, &timer_window);
         DRAW(text_draw_window_small, &timer_label_window, GetLocalizedString(0x2F63));
         LABEL(k2, one);
         SUM();
-        sprintf(buf, g_str_hud_number_format, 15 * *(s16 *)(data + 0x122) + sum - *(s32 *)(data + 0x60));
+        sprintf(buf, g_str_hud_number_format, 15 * arena->wave + sum - arena->alive_count);
         DRAWBUF(text_draw_window_large, &score_window);
         DRAW(text_draw_window_small, &score_label_window, GetLocalizedString(0x2F61));
-    } else if (*(s16 *)(data + 0x120) == 0xC) {
+    } else if (arena->challenge == 0xC) {
         s32 ofs = 0x8710;
         TITLE(1, 1);
-        n = 120 - *(s32 *)(data + 0xD4) / 60;
+        n = 120 - arena->challenge_frames / 60;
         sprintf(buf, g_str_hud_number_format, n);
         if (n >= 100) {
             DRAWBUF(text_draw_window_small, &timer_window);
@@ -259,20 +261,20 @@ void DrawMaktarChallengeHud(Moby *moby)
         }
         DRAW(text_draw_window_small, &timer_label_window, GetLocalizedString(0x2F63));
     } else {
-        if (*(u8 **)(data + 0xD0) != 0) {
+        if (arena->boss != 0) {
             s32 ofs = 0x8710;
             LABEL(k2, 1);
             LABEL50(1);
-            obj = *(u8 **)(data + 0xD0);
-            switch (((Moby *)obj)->oclass) {
+            obj = arena->boss;
+            switch (obj->oclass) {
             case MOBY_CLASS_CHAINBLADE:
-                pvars = ((Moby *)obj)->pvars;
-                hud_draw_boss_health_bar(*(f32 *)(pvars + 0x20) / IntToFloat(*(s16 *)(pvars + 0x24)));
+                boss_vars = obj->pvars;
+                hud_draw_boss_health_bar(boss_vars->info.health / IntToFloat(boss_vars->info.max_health));
                 LBL4(0x51, g_hud_label_a_word0, g_hud_label_a_word1, g_hud_label_a_word2, g_hud_label_unit_float, 1.0f, 2.0f, half, k3);
                 break;
             case MOBY_CLASS_B2_BRAWLER_LEGS:
-                pvars = ((Moby *)obj)->pvars;
-                hud_draw_boss_health_bar(*(f32 *)(pvars + 0x20) / IntToFloat(*(s16 *)(pvars + 0x24)));
+                boss_vars = obj->pvars;
+                hud_draw_boss_health_bar(boss_vars->info.health / IntToFloat(boss_vars->info.max_health));
                 LBL4(0x51, g_hud_label_a_word0, g_hud_label_a_word1, g_hud_label_a_word2, g_hud_label_unit_float, 1.0f, 1.0f, half, k2);
                 break;
             }
@@ -282,7 +284,7 @@ void DrawMaktarChallengeHud(Moby *moby)
         LBL0(0x4E, g_hud_label_color_b, g_hud_label_e_float0, g_hud_label_e_float1, -1.0f, g_hud_label_unit_float, 0.0f, 0.5f, 1);
         LBL0(0x4F, g_hud_label_color_a, g_hud_label_e_float0, g_hud_label_e_float1, -1.0f, g_hud_label_unit_float, 0.0f, 0.5f, 1);
         }
-        sprintf(buf, g_str_hud_round_name_format, *(s16 *)(data + 0x122) + 1, *g_arena_challenge_table_2[*(s16 *)(data + 0x120)]);
+        sprintf(buf, g_str_hud_round_name_format, arena->wave + 1, *g_arena_challenge_table_2[arena->challenge]);
         DRAWBUF(text_draw_window_large, &round_window);
         DRAW(text_draw_window_small, &round_label_window, GetLocalizedString(0x2F60));
     }

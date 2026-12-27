@@ -17,8 +17,8 @@ extern void CalculateAimedLaunchVelocity(void *, void *, char *, float, float, f
 extern int coll_trace_projectile_to_impact_pal(float *, float *, float *, float *, void *, void *, int *, float);
 extern void start_equipped_item_animation_pal(void);
 extern void cancel_hero_item_animation_pal(void);
-extern char *part_spawn_flying_chunk_b_pal(int, void *, void *);
-extern char *part_spawn_flying_chunk_a_pal(int, void *, void *);
+extern char *part_spawn_flying_chunk_b_pal(Moby *, void *, void *);
+extern char *part_spawn_flying_chunk_a_pal(Moby *, void *, void *);
 extern void moby_update_attached_effect_by_state_pal(char *);
 typedef struct TargetVars {
     char pad0[0x14];
@@ -100,9 +100,9 @@ void beam_target_update_pal(Moby *obj)
             start_equipped_item_animation_pal();
             obj->state = 3;
             if (!vars->reverse) {
-                part_spawn_flying_chunk_b_pal((int)obj, vars->position, dir);
+                part_spawn_flying_chunk_b_pal(obj, vars->position, dir);
             } else {
-                part_spawn_flying_chunk_a_pal((int)obj, vars->position, dir);
+                part_spawn_flying_chunk_a_pal(obj, vars->position, dir);
             }
             snd_play_from_class_bank(1, 0, obj, 0xFB0);
             if (vars->reverse) {
@@ -124,9 +124,9 @@ void beam_target_update_pal(Moby *obj)
             spread[2] += math_random_float_range(-0.005f, 0.005f);
             vec_scale_to_length(spread, spread, length);
             if (!vars->reverse) {
-                part_spawn_flying_chunk_b_pal((int)obj, vars->position, spread);
+                part_spawn_flying_chunk_b_pal(obj, vars->position, spread);
             } else {
-                part_spawn_flying_chunk_a_pal((int)obj, vars->position, spread);
+                part_spawn_flying_chunk_a_pal(obj, vars->position, spread);
             }
             snd_play_from_class_bank(1, 0, obj, 0xFB0);
             if (vars->reverse) {

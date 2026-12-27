@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/moby_blocks.h"
 #include "units.h"
 #include "structs/gs_packet.h"
@@ -17,7 +18,6 @@
 #include "game/save.h"
 #include "structs/camera.h"
 #include "game/moby.h"
-#include "globals/screen_adjust_offsets.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct BlastVars {
@@ -31,7 +31,7 @@ extern int g_vram_zbuffer_address;
 
 extern int g_vram_zbuffer_restore_address;
 
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 
 extern char g_fading_moby_list[];
 
@@ -45,7 +45,7 @@ void blast_draw_screen_flash(Moby *object)
     s1 = object->pvars;
     if (s1->unk_24 != 0) {
         VU1_addGSregister(GS_REG_ZBUF, (((long long)(g_vram_zbuffer_address >> 13) | 0x1000000) | (1LL << 32)));
-        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, (s1->unk_24 << 24) | 0xFFFFFF);
+        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.display_height, 0, g_screen_adjust_offsets.display_width, (s1->unk_24 << 24) | 0xFFFFFF);
         VU1_addGSregister(GS_REG_ZBUF, GS_ZBUF_24(g_vram_zbuffer_restore_address));
     }
 }
@@ -223,8 +223,8 @@ void mini_nuke_blast_update(Moby *object)
         data->handle=AcquireEntitySlot(object,0,&allocation);
         mem=level_get_slot_body(object->oclass,data->handle);
         g_blast_effect_records=mem;
-        g_blast_pool_l00=(char *)mem_align_size_16((int)(mem+0x50));
-        g_blast_ripple_particles_l00[0]=(int *)mem_align_size_16((int)(g_blast_pool_l00+0xA000));
+        g_blast_pool_l00=(char *)mem_align_size_16((mem+0x50));
+        g_blast_ripple_particles_l00[0]=(int *)mem_align_size_16((g_blast_pool_l00+0xA000));
         i=0;
         do { g_blast_ripple_particles_l00[0][i]=0; i++; } while(i<144);
         { char *p = g_blast_pool_l00+319*128+124;
@@ -255,7 +255,7 @@ void mini_nuke_blast_update(Moby *object)
         scale*=8.0f;
         count=coll_process_hit(object->position, scale+0.001f, 0, object, 0);
         for(i=0;i<count;i++) {
-            if((moby_get_target_info(g_nearby_mobys_l00[i]) || (*(unsigned short *)(g_nearby_mobys_l00[i]+0x34)&0x4000)) && g_nearby_mobys_l00[i]!=g_hero.moby && *(short *)(g_nearby_mobys_l00[i]+0xAA)!=MOBY_CLASS_MINI_NUKE) {
+            if((moby_get_target_info(g_nearby_mobys_l00[i]) || (((Moby *)g_nearby_mobys_l00[i])->flags&0x4000)) && g_nearby_mobys_l00[i]!=g_hero.moby && ((Moby *)g_nearby_mobys_l00[i])->oclass!=MOBY_CLASS_MINI_NUKE) {
                 FastVecSub(direction,g_nearby_mobys_l00[i]+0x10,object->position);
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);
@@ -263,7 +263,7 @@ void mini_nuke_blast_update(Moby *object)
                 vec_copy(hit.point, direction);
                 hit.flags=3; hit.type=5; hit.active=1;
                 hit.point[3]=HIT_PUSH_MARK;
-                hit.id=*(short *)(g_nearby_mobys_l00[i]+0xAA);
+                hit.id=((Moby *)g_nearby_mobys_l00[i])->oclass;
                 QueueMobyImpact(g_nearby_mobys_l00[i],&hit);
                 StartAttachedEffect(g_nearby_mobys_l00[i],71,(int)object->parent);
             }

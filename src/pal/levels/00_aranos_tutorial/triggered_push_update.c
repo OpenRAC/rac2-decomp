@@ -18,7 +18,7 @@ void triggered_push_update_pal(Moby *object) {
     f32 ratio ;
     StackArgs args;
     s32 count;
-    if (object->state == 0 && IsPointInCuboid((s32)g_hero.motion.pos, state->cuboid) != 0) {
+    if (object->state == 0 && IsPointInCuboid(g_hero.motion.pos, state->cuboid) != 0) {
         object->state = 1;
         state->push_count = 0;
         PlayMobySound(0, 0, object);

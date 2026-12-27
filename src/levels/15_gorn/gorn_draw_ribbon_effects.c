@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/path.h"
 #include "units.h"
 #include "structs/gs_packet.h"
@@ -21,9 +22,8 @@
 #include "structs/voice.h"
 #include "game/particles.h"
 #include "game/text.h"
-#include "globals/screen_adjust_offsets.h"
 
-extern void moby_set_record_callback(int, void *);
+extern void moby_set_record_callback(Moby *, void *);
 
 /* Measured prefixes with integer/float views of the same game records. */
 
@@ -38,7 +38,7 @@ extern void backdrop_update_effects(void);
 extern void backdrop_draw_fade_layers(void);
 
 extern void DrawGornRibbon(void *, int, int, float, float, float, int, int, int);
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 extern char g_part_channel_points[];
 
 /* Sets the level's four effect blocks up: the screen context first, then, when
@@ -48,7 +48,7 @@ void gorn_draw_ribbon_effects(Moby *moby) {
     char *vars = moby->pvars;
 
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
-    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, 0x40404040);
+    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.display_height, 0, g_screen_adjust_offsets.display_width, 0x40404040);
     if (fast_dec_word_timer(vars + 0x50) == 0) {
         char *ribbon_data = g_part_channel_points;
 
@@ -74,7 +74,7 @@ void gorn_ship_update(Moby *moby) {
         if (!state_get_stored_pointer_value()) return;
         gorn_ship_init(moby);
         if (vars->is_leaving)
-            level_append_object(moby, ResetGroupToPathStart, 0, 0);
+            space_add_enemy_kind(moby, ResetGroupToPathStart, 0, 0);
         qcopy(vars->last_position, moby->position);
         break;
     case 1:
@@ -137,7 +137,7 @@ void gorn_ship_update(Moby *moby) {
         if (moby->position[0] < 2.0f || moby->position[0] > 1021.0f ||
             moby->position[1] < 2.0f || moby->position[1] > 1021.0f ||
             moby->position[2] < 2.0f || moby->position[2] > 1021.0f)
-            moby_reset_action_state(moby);
+            space_enemy_reset(moby);
         break;
     case 7:
         FastVecAdd(moby->position, vars->velocity, moby->position);
@@ -255,7 +255,7 @@ void gorn_ship_init(Moby *moby)
     char *position = moby->position;
     motion_data = moby_get_motion_data((unsigned char *)moby);
     motion_data->max_health = FloatToInt(150.0f);
-    moby_init_spawned_sub_object(moby, 1);
+    space_enemy_spawn(moby, 1);
     state->info.health = 150.0f;
     moby->state = 1;
     moby->update_dist = 255;
@@ -339,8 +339,8 @@ void gorn_ship_init(Moby *moby)
     state->joint19_part.offset.f[3] = 1.0f;
     state->timer_444 = 300;
     state->gun_side = 0;
-    level_set_object_state_field((int)moby, 0xFFFF);
-    moby_set_record_callback((int)moby, (void *)1);
+    enemy_ship_set_marker_value(moby, 0xFFFF);
+    moby_set_record_callback(moby, (void *)1);
 }
 
 /* Turns the ship's eight parts toward the camera by building a rotation for each joint pair. */
@@ -488,7 +488,7 @@ void UpdateGornPathMover(char *object) {
         }
         gorn_path_mover_init(mover);
         if (state->is_dying != 0) {
-            level_append_object(mover, path_start_following, 0, 0);
+            space_add_enemy_kind(mover, path_start_following, 0, 0);
         }
         DrawPath(mover, state->path, 0x8000FF00, 0x81, 1, 0.75f);
         break;
@@ -538,7 +538,7 @@ void gorn_path_mover_init(char *moby) {
     FlightMotion *owner = moby_get_motion_data((unsigned char *)moby);
 
     owner->max_health = 100;
-    moby_init_spawned_sub_object(mover, 1);
+    space_enemy_spawn(mover, 1);
     vars->info.health = 100.0f;
     mover->state = 1;
     mover->update_dist = 0xFF;
@@ -550,7 +550,7 @@ void gorn_path_mover_init(char *moby) {
     vars->unk_270 = 0;
     vars->fire_delay = 0;
     owner->path_speed = &vars->target_distance;
-    level_set_object_state_field((int)mover, 0xFFFF);
+    enemy_ship_set_marker_value(mover, 0xFFFF);
 }
 
 /* Registers the three scrolling grid draw callbacks for the object. */

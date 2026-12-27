@@ -73,7 +73,7 @@ int moby_apply_hit_damage_l15(Moby *obj, int flag)
                 moby_release_from_group(obj);
             }
             if (flag == 0) {
-                moby_reset_action_state(obj);
+                space_enemy_reset(obj);
             }
             ret = 1;
         }

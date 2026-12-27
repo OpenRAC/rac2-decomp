@@ -11,7 +11,7 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "globals/path_entry_entry.h"
-#include "globals/camera_override_slot.h"
+#include "structs/cam_override.h"
 
 #include "pvars/ant_bridge.h"
 #include "pvars/three_scroll_offsets.h"
@@ -88,7 +88,7 @@ void UpdateThreeScrollOffsets(Moby *moby)
 /* The object pointer is small data (the retail reaches it through $gp in
    ordinary flow, not only in a delay slot), the state word is not: the retail
    reads it with an absolute lui/%lo pair and clears it from a delay slot. */
-extern CameraOverrideSlot *g_camera_override_slot __attribute__((sda));
+extern CamOverride *g_camera_override_slot __attribute__((sda));
 extern u32 g_shared_record_pending;
 
 extern u8  *g_moby_pool_start_l03;
@@ -212,20 +212,20 @@ void shared_record_reset_update(char *moby)
         u32 pending = g_shared_record_pending;
 
         if (pending == 0) {
-            g_camera_override_slot->unk_000 = -1.0f;
-            g_camera_override_slot->unk_004 = -1.0f;
-            g_camera_override_slot->unk_008 = -1.0f;
-            g_camera_override_slot->f0_c = -1.0f;
-            g_camera_override_slot->unk_010 = -1.0f;
-            g_camera_override_slot->unk_014 = -1.0f;
-            g_camera_override_slot->unk_018 = 0;
-            g_camera_override_slot->unk_019 = 0;
-            g_camera_override_slot->h1_a = 0;
-            g_camera_override_slot->b1_e = 0;
-            g_camera_override_slot->b1_f = 0;
-            g_camera_override_slot->unk_030 = 0;
-            g_camera_override_slot->unk_034 = 6;
-            g_camera_override_slot->unk_032 = 120;
+            g_camera_override_slot->dist = -1.0f;
+            g_camera_override_slot->height = -1.0f;
+            g_camera_override_slot->z_ofs = -1.0f;
+            g_camera_override_slot->elv = -1.0f;
+            g_camera_override_slot->fov = -1.0f;
+            g_camera_override_slot->slide_fac = -1.0f;
+            g_camera_override_slot->strafe = 0;
+            g_camera_override_slot->slide = 0;
+            g_camera_override_slot->disable_user_cam = 0;
+            g_camera_override_slot->look_dir_lock = 0;
+            g_camera_override_slot->look_dir_release = 0;
+            g_camera_override_slot->lock_timer = 0;
+            g_camera_override_slot->turn_speed = 6;
+            g_camera_override_slot->lock_timer_default = 120;
         } else {
             g_shared_record_pending = 0;
         }

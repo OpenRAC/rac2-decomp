@@ -56,7 +56,7 @@ extern s32 rps_judge_round(struct Moby *object);
 extern s32 shooter_is_enemy_alive(struct Moby *moby);
 extern void spawner_activate_nearest_enemy(struct Moby *obj);
 extern char *spider_bot_create(char *position, char *velocity);
-extern void spinning_part_update_angles(struct Moby *moby);
+extern void func_L18_0043F040(struct Moby *moby);
 extern void tourist_increment_counters(s32 groupId);
 extern void trooper_attach_arm_parts(struct Moby *object);
 extern void trooper_compute_aim_target(struct Moby *moby);

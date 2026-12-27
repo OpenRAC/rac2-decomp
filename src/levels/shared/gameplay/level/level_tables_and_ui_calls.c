@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/ui.h"
 #include "structs/gs_packet.h"
 #include "globals/scene_playback_state.h"
@@ -193,7 +194,7 @@ extern void get_moby_joint_matrices(char *a, int b, int c, char *d);
 
 extern void gfx_flush_light_part_indices(unsigned long long);
 
-extern void CreatePointLight(unsigned long long);
+extern void light_list_parts(unsigned long long);
 
 extern void remove_light_from_tfrags(void *, void *, int);
 
@@ -269,7 +270,7 @@ void level_do_nothing_stub(void)
 void level_send_value_to_two_helpers(unsigned long long argument)
 {
     gfx_flush_light_part_indices(argument);
-    CreatePointLight(argument);
+    light_list_parts(argument);
 }
 
 /* walks the eight thirty-two-byte entries: for the ones with both flags set it
@@ -728,26 +729,7 @@ void level_clear_grid_bits_in_rect(int left, int top, int width, int height) {
     }
 }
 
-typedef union {
-    struct {
-        int key;
-        int age;
-        unsigned char *data;
-        int pad;
-    } s;
-    VecQuad q;
-} LevelLookupCacheEntry;
-
-typedef struct {
-    unsigned char *base;
-    short *info;
-    char pad8[0x28 - 8];
-    int active;
-    int pad2C;
-    LevelLookupCacheEntry e[8];
-} Cache;
-
-extern Cache g_map_overlay_state_l00;
+extern MapOverlay g_map_overlay_state_l00;
 extern int g_play_frame_count_l00[] __attribute__((sda));
 extern void decode_map_rle_row(unsigned char *, int, unsigned char *, short *);
 
@@ -758,47 +740,47 @@ int level_lookup_cache_entry(int key)
     int oldest;
     int i;
 
-    if (g_map_overlay_state_l00.active == 0)
+    if (g_map_overlay_state_l00.has_picture == 0)
         return 0;
     do {
         loaded = 0;
         oldest = 0;
         for (i = 0; i < 8; ++i) {
-            if (g_map_overlay_state_l00.e[i].s.key == key)
+            if (g_map_overlay_state_l00.cached_rows[i].row == key)
                 break;
-            if (g_map_overlay_state_l00.e[i].s.age < *(int *)((unsigned char *)&g_map_overlay_state_l00 + 0x34 + oldest * 16))
+            if (g_map_overlay_state_l00.cached_rows[i].frame < g_map_overlay_state_l00.cached_rows[oldest].frame)
                 oldest = i;
         }
         do {
             if (i == 8) {
-                Cache *cache = &g_map_overlay_state_l00;
-                unsigned char **data_slots = &cache->e[0].s.data;
-                LevelLookupCacheEntry *entry;
-                LevelLookupCacheEntry *entries;
+                MapOverlay *cache = &g_map_overlay_state_l00;
+                unsigned char **data_slots = &cache->cached_rows[0].pixels;
+                MapCachedRow *entry;
+                MapCachedRow *entries;
                 int entry_offset = oldest << 4;
-                decode_map_rle_row(*(unsigned char **)((char *)data_slots + entry_offset), key, g_map_overlay_state_l00.base, cache->info);
-                entries = cache->e;
-                entry = (LevelLookupCacheEntry *)((char *)entries + entry_offset);
-                entry->s.key = key;
+                decode_map_rle_row(*(unsigned char **)((char *)data_slots + entry_offset), key, g_map_overlay_state_l00.rows, cache->row_offsets);
+                entries = cache->cached_rows;
+                entry = (MapCachedRow *)((char *)entries + entry_offset);
+                entry->row = key;
                 i = oldest;
                 loaded = 1;
             }
         } while (0);
         if (i != 0) {
-            LevelLookupCacheEntry *front = g_map_overlay_state_l00.e;
-            LevelLookupCacheEntry *hit = front + i;
-            VecQuad saved_entry = hit->q;
-            hit->q = front->q;
-            front->q = saved_entry;
+            MapCachedRow *front = g_map_overlay_state_l00.cached_rows;
+            MapCachedRow *hit = front + i;
+            VecQuad saved_entry = *(VecQuad *)hit;
+            *(VecQuad *)hit = *(VecQuad *)front;
+            *(VecQuad *)front = saved_entry;
         }
     } while (0);
-    g_map_overlay_state_l00.e[0].s.age = g_play_frame_count_l00[0];
+    g_map_overlay_state_l00.cached_rows[0].frame = g_play_frame_count_l00[0];
     return loaded;
 }
 
 /* rac1-decomp src/overlays/shared/menu_00249720.c: func_L00_0024B1B0 */
 /* stores a value into a table slot chosen by the current index */
-void level_store_value_in_table_slot(int value, int slot_index) {
+void level_store_value_in_table_slot(struct Moby *value, int slot_index) {
     int i = g_current_map_index;
     if (i < 19) {
         slot_index += level_point_starts[i];
@@ -1389,7 +1371,7 @@ void ui_draw_quick_select_screen_l00(void)
 }
 
 /* Reads a bound global word; when it is zero it returns its first argument, otherwise it calls a helper with that value plus a fixed base offset and both of its arguments. */
-int ui_show_help_short_l00(int fallback, int extra)
+int ui_show_help_short_l00(void *fallback, int extra)
 {
     UiState *ui = D_L00_001A904C_7;
 
@@ -1398,7 +1380,7 @@ int ui_show_help_short_l00(int fallback, int extra)
 }
 
 /* Reads a bound global word; when it is zero it returns its first argument, otherwise it calls a helper with that value plus a fixed base offset and both of its arguments. */
-int ui_show_help_long_l00(int fallback, int extra)
+int ui_show_help_long_l00(void *fallback, int extra)
 {
     UiState *ui = D_L00_001A904C_7;
 
@@ -1625,7 +1607,7 @@ void level_build_data_block(L110E8Src *source, int list_index, int entry_index, 
 }
 
 /* scales a float field by 1/1024, fills a 64-byte stack buffer from the object, then applies three per-element helper calls over n 64-byte records. */
-void mat_transform_array(Moby *object, int count, int extra_arg, char *matrices)
+void mat_transform_array(Moby *object, int count, void *extra_arg, char *matrices)
 {
     char buf[64];
     float scale;

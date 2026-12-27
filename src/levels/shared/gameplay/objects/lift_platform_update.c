@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "units.h"
 #include "structs/checkpoint.h"
 #include "structs/moby.h"
@@ -31,14 +32,12 @@ typedef struct {
     float speed;
     int hold_cuboid;
 } Lift;
-typedef struct { char pad[0x74]; unsigned char active; char pad75[0x13]; void *owner; char pad8c[0x70-0x8c+0x70]; } SoundSlot;
-extern struct { char pad[0x70]; } g_sound_state[];
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 
 #define Z(o) (*(float *)((o) + 0x18))
 #define W(o) (*(unsigned short *)((o) + 0xB2))
-#define SLOT(id) ((SoundSlot *)&g_sound_state[id])
+#define SLOT(id) (VOICE_ROW(id))
 
 /* Updates a lift platform: waits for the player, then rides up or down between two heights with sound. */
 void lift_platform_update(Moby *moby)
@@ -151,7 +150,7 @@ play2:
         } else if (!hero_is_current_selected_id(moby)) {
             sound_id = lift->sound;
             lift->down = 0;
-            if (sound_id != -1 && SLOT(sound_id)->owner == moby && SLOT(sound_id)->active) {
+            if (sound_id != -1 && SLOT(sound_id)->voice.moby == moby && SLOT(sound_id)->voice.state) {
                 snd_stop_voice(sound_id);
             }
             lift->sound = -1;
@@ -160,7 +159,7 @@ play2:
             lift->timer = 0;
         } else {
             sound_id = lift->sound;
-            if (sound_id != -1 && SLOT(sound_id)->owner == moby && SLOT(sound_id)->active) {
+            if (sound_id != -1 && SLOT(sound_id)->voice.moby == moby && SLOT(sound_id)->voice.state) {
                 snd_stop_voice(sound_id);
             }
             lift->sound = -1;
@@ -181,7 +180,7 @@ play2:
         } else if (!hero_is_current_selected_id(moby) && Z((unsigned char *)moby) <= lift->lowerZ) {
             sound_id = lift->sound;
             lift->down = 1;
-            if (sound_id != -1 && SLOT(sound_id)->owner == moby && SLOT(sound_id)->active) {
+            if (sound_id != -1 && SLOT(sound_id)->voice.moby == moby && SLOT(sound_id)->voice.state) {
                 snd_stop_voice(sound_id);
             }
             lift->sound = -1;
@@ -189,7 +188,7 @@ play2:
             lift->timer = 0;
         } else {
             sound_id = lift->sound;
-            if (sound_id != -1 && SLOT(sound_id)->owner == moby && SLOT(sound_id)->active) {
+            if (sound_id != -1 && SLOT(sound_id)->voice.moby == moby && SLOT(sound_id)->voice.state) {
                 snd_stop_voice(sound_id);
             }
             lift->sound = -1;

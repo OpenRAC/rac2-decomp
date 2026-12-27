@@ -58,7 +58,7 @@ void moving_platform_update(Moby *moby)
             int i=platform->sound;
             if(i!=-1 && (int)g_sound_state.voices[i].moby==(int)moby && g_sound_state.voices[i].state) snd_stop_voice(i);
             platform->sound=-1;
-            if(moby->oclass!=0xd49 /* moby class 3401 */) PlayMobySound(1,0,moby);
+            if(moby->oclass!=MOBY_CLASS_MOVING_PLATFORM) PlayMobySound(1,0,moby);
             moby_set_state(moby,3,-1);
         }
         break;

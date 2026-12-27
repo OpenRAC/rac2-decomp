@@ -73,7 +73,7 @@ void vaporizer_update_pal(Moby *object)
         g_zoom_fov_value_c = g_vaporizer_vertical_size;
         g_zoom_fov_value_d = g_vaporizer_depth_size;
         g_zoom_fov_value_a = g_vaporizer_blend_angle;
-        cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
+        cam_set_fov(0, CAM_FOV_SPRING, CAM_DEFAULT_FOV, 0.005f, 0.2f, 0.0f);
         if (data->muzzle_light >= 0) gfx_free_point_light(data->muzzle_light);
         data->muzzle_light = -1;
         g_render_state_word = 224;
@@ -89,7 +89,7 @@ void vaporizer_update_pal(Moby *object)
         g_zoom_fov_value_c = g_vaporizer_vertical_size;
         g_zoom_fov_value_d = g_vaporizer_depth_size;
         g_zoom_fov_value_a = g_vaporizer_blend_angle;
-        cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
+        cam_set_fov(0, CAM_FOV_SPRING, CAM_DEFAULT_FOV, 0.005f, 0.2f, 0.0f);
         gfx_update_frame_time_scales(1);
         return;
     }
@@ -176,11 +176,11 @@ void vaporizer_update_pal(Moby *object)
             else if (g_pad_state.held & PAD_R2) data->zoom_fov += 0.01f;
             if (data->zoom_fov > data->initial_fov) data->zoom_fov = data->initial_fov;
             else if (data->zoom_fov < DEG(10)) data->zoom_fov = DEG(10);
-            cam_set_value_target(0, 3, data->zoom_fov, 0.02f, 0.2f, 0.0f);
+            cam_set_fov(0, CAM_FOV_SPRING, data->zoom_fov, 0.02f, 0.2f, 0.0f);
             gfx_update_frame_time_scales(0);
         } else if (data->scoped) {
             data->zoom_fov = data->initial_fov + (DEG(10) - data->initial_fov) * 0.25f;
-            cam_set_value_target(0, 3, data->initial_fov, 0.005f, 0.2f, 0.0f);
+            cam_set_fov(0, CAM_FOV_SPRING, data->initial_fov, 0.005f, 0.2f, 0.0f);
             data->scoped = 0;
             g_render_state_word = 224;
             gfx_update_frame_time_scales(1);

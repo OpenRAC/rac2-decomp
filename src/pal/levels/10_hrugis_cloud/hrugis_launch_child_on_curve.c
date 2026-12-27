@@ -6,11 +6,11 @@
 #include "pvars/hrugis_cloud_boss.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
-#include "globals/mission_state.h"
+#include "structs/space_mission.h"
 
-extern u8 *SpawnFreeLevelObjectById_pal(s32, s32);
+extern u8 *space_spawn_enemy_pal(s32, s32);
 extern Cuboid *g_spheres_l10 MACRO_ADDR;
-extern MissionState g_level_challenge_state_l10;
+extern SpaceMissionState g_space_mission_state_l10;
 extern f32 g_child_curve_distance NOT_SDA;
 extern s32 g_boss_flag_a __attribute__((sda));
 
@@ -32,7 +32,7 @@ void hrugis_launch_child_on_curve_pal(Moby *moby) {
     *(VecQuad *)up = 0;
     up[2] = 1.0f;
     if (vars->childpos) return;
-    record = SpawnFreeLevelObjectById_pal(0xF8D, 1);
+    record = space_spawn_enemy_pal(0xF8D, 1);
     vars->childpos = record;
     distance = g_child_curve_distance;
     best = 0;
@@ -45,7 +45,7 @@ void hrugis_launch_child_on_curve_pal(Moby *moby) {
         }
     }
     if (!best) return;
-    target = &g_spheres_l10[g_level_challenge_state_l10.idx];
+    target = &g_spheres_l10[g_space_mission_state_l10.arena_sphere];
     child_pos = vars->childpos->position;
     qcopy(child_pos, best->position);
     FastVecSub(delta, target->position, child_pos);

@@ -89,9 +89,9 @@ void camera_console_update_pal(Moby *obj)
             hero_reset_position_and_direction_pal(g_hero.motion.pos, g_hero.motion.rot, 0, 1);
             g_hero.ship_moby = 0;
             console_end_remote_view(&g_moby_pool_start_l03[vars->linked_moby]);
-            g_camera_l03.unk_3D4 = 64.42f;
-            g_camera_l03.active = 1;
-            g_camera_l03.mode = 0;
+            g_camera_l03.fov_goal = 64.42f;
+            g_camera_l03.fov_changes = 1;
+            g_camera_l03.fov_mode = 0;
             moby_set_state(obj, 2, -1);
             ui_clear_late_hook_pal(0);
         } else {

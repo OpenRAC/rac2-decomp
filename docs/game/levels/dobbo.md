@@ -9,9 +9,9 @@ The code is in [`src/levels/09_dobbo/`](../../../src/levels/09_dobbo) (50 files)
 | Mission | In the list when | Done when |
 |---|---|---|
 | Explore the testing facility | from the start | `menu_test_negative_subtitle_pending` says so |
-| Repair the power generator | scene 95 has played | progress flag 0x1F is set |
+| Repair the power generator | scene 95 has played | progress flag `POWER_GENERATOR_REPAIRED` is set |
 | Purchase information from terminal | scene 96 has played | the player has the coordinates of Hrugis Cloud (level 10) |
-| Defeat the Thug Leader | progress flag 0x1D is set (by `giant_clank_pad_update`) | progress flag 0x2E is set |
+| Defeat the Thug Leader | progress flag `THUG_LEADER_SEEN` is set (by `giant_clank_pad_update`) | progress flag `THUG_LEADER_DEFEATED` is set |
 
 ## Enemies in the Monsterpedia
 
@@ -73,7 +73,7 @@ The code is in [`src/levels/09_dobbo/`](../../../src/levels/09_dobbo) (50 files)
 | 2596 | [`table_positioned_update`](../../../src/levels/shared/gameplay/objects/table_positioned_update.c) | when the object is idle, retargets it at its state's table entry: takes the slot's limit and the entry's position, restarts the timer and switches to state 1 | 11 |
 | 2616 | [`tracked_state_update`](../../../src/levels/shared/gameplay/objects/hypnomatic_update.c) | State 0: unless the first two words of pvars are both -1, sets byte +0x30 to 0xFF, starts the track at pvars+0x30 and goes to state 1. | 1 |
 | 2645 | [`table_positioned_b_update`](../../../src/levels/shared/gameplay/objects/table_positioned_b_update.c) | when the object is idle, retargets it at its state's table entry: takes the entry's position, restarts the timer and switches to state 1 | 4 |
-| 2800 | [`trigger_area_effect_update`](../../../src/levels/shared/gameplay/level/trigger_area_effect_update.c) | Watches a trigger area: while the player is inside and its conditions hold, it creates an effect and can take over the camera. | 2 |
+| 2800 | [`camera_trigger_update`](../../../src/levels/shared/gameplay/level/camera_trigger_update.c) | Watches a trigger area: while the player is inside and its conditions hold, it creates an effect and can take over the camera. | 2 |
 | 2812 | [`moby_update_empty_4_l00`](../../../src/levels/shared/weapons/thief_weapon_update.c) | Does nothing (an empty handler). | 6 |
 | 3171 | [`collectible_pickup_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates a collectible pickup: when the player touches it, it is marked as collected and the counters go up. | 4 |
 | 3174 | [`rotating_parts_update`](../../../src/levels/shared/moby/moby_get_attachment_point.c) | Updates an object made of several parts that spin, and keeps its parts turning. | 2 |

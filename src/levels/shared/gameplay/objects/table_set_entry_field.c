@@ -34,7 +34,7 @@ extern MapPoint g_table_entries[];
 
 /* Looks up a table entry from an id and stores a value in it. */
 /* rac1-decomp src/overlays/shared/npc_dialog_and_pad_history.c: set_moby_map_point_state() */
-void table_set_entry_field(int moby, int state) {
+void table_set_entry_field(void *moby, int state) {
     int point = level_find_key_in_pair_table(moby, state);
     if (point != -1) {
         g_table_entries[point].state = state;
@@ -60,7 +60,7 @@ int vec_find_point_nearest_wanted_distance(void *pos, LevelPath *path, float tar
 }
 
 /* Looks for a matching record in a small list and updates it, or adds a new record at the end of the list. */
-void save_moby_bytes(s32 valueA, s32 valueB, Moby *owner, s32 mode, s32 *list)
+void save_moby_bytes(void *valueA, s32 valueB, Moby *owner, s32 mode, s32 *list)
 {
     char *newEntry;
     s32 count;

@@ -78,14 +78,14 @@ void hrugis_finish_mission_reward(Moby *obj, s32 kind) {
         mission_store_completion_counts();
         MemcardSave(0, -1);
     }
-    hero_set_state_value_c(1);
+    space_set_ship_stopped(1);
     if (!fast_dec_word_timer(&s->timer_40)) {
         tmp = g_pad_state.pressed & PAD_CROSS;
         if (tmp) {
             g_reward_active_flag = 0;
             s->timer_40 = 0x278D0;
             FadeToBlack(30);
-            hero_set_state_value_c(0);
+            space_set_ship_stopped(0);
             s->timer_58 = 120;
             s->unk_48 = 0x2A30;
             if (g_mission_completion_counts_gp[0] && g_feltzin_challenge_data_l10[1] && g_feltzin_challenge_data_l10[2])

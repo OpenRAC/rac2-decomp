@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/hero_moby_default.h"
+#include "structs/level_memory.h"
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
@@ -24,16 +26,7 @@ typedef struct {
 } LoadEngine;
 extern LoadEngine g_hero_state_scene_view;
 
-typedef struct {
-    char pad[0x1c];
-    int count; /* class slot of the HUD class */
-    short mode, selected;
-    char gap[8];
-    short a, b;
-    char gap2[8];
-    unsigned long long packet;
-} LoadState;
-extern LoadState g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 
 typedef struct {
     int texture, data, textureCount, textureInfo;
@@ -47,19 +40,7 @@ typedef struct {
 typedef struct { int offset; unsigned short dimension, pad6; int pad8[2]; } TextureRecord;
 typedef struct { int offset, id, special, padC; char map[16]; } MobyRecord;
 
-typedef struct {
-    char pad[0x18];
-    ArchiveHeader *header;
-    char gap[0x1c];
-    char *firstClass;
-    char gap2[0xc];
-    char *end;
-    char gap3[0x24];
-    char *uiClass;
-    char gap4[4];
-    char *uiInfo;
-} LoadBuffers;
-extern LoadBuffers g_level_memory;
+extern LevelMemory g_level_memory;
 
 typedef struct { char pad[0x28]; int left, right; } BankVolume;
 
@@ -93,7 +74,7 @@ extern int g_scene_sound_block_e[] __attribute__((sda));
 extern int g_transition_matrix_init[] SDATA(D_001ABEC0);
 
 extern DiscTable g_disc_table;
-extern char g_tex_block_reloc_state[];
+extern char g_class_reloc_texture_map[];
 extern char g_collision_result_buffer[];
 extern char g_directional_lights[], g_point_lights[], g_point_light_states[];
 extern unsigned long long g_tex_draw_packets[];
@@ -121,7 +102,7 @@ void InitializeLevelRuntime(void)
 
     g_hero_state_scene_view.time = -1.0f;
     g_hero_moby_default.mode = 2;
-    g_hero_moby_default.selected = -1;
+    g_hero_moby_default.frame = -1;
     g_black_fade = 1.0f;
     g_packet_buffer_size = 0x100000;
     g_hero_state_scene_view.x = 0;
@@ -142,19 +123,19 @@ void InitializeLevelRuntime(void)
         DiscTable *disc = &g_disc_table;
         int *sector = &disc->transitions[0].sector;
         int *length = &disc->transitions[0].size;
-        int index = g_hero_moby_default.b * sizeof(DiscFile);
+        int index = g_hero_moby_default.disc_file * sizeof(DiscFile);
 
-        load_read_disc_sectors_blocking((int)g_level_memory.header + 0x400000,
+        load_read_disc_sectors_blocking((int)g_level_memory.assets + 0x400000,
                       *(int *)(index + (int)sector) + disc->scene_base,
                       *(int *)(index + (int)length));
     }
     FadeToBlack(6);
     snd_CheckLoadInProgress(0);
     FlushCache(0);
-    size = fast_decompress((int)g_level_memory.header + 0x400000, (int)g_level_memory.header);
+    size = fast_decompress((int)g_level_memory.assets + 0x400000, (int)g_level_memory.assets);
     FlushCache(0);
 
-    header = g_level_memory.header;
+    header = g_level_memory.assets;
     UploadTextureImages((char *)header + header->texture, header->textureCount, 0,
                   (char *)header + header->textureInfo);
     base = (char *)header + header->data;
@@ -171,13 +152,13 @@ void InitializeLevelRuntime(void)
         char *object = moby->offset ? base + moby->offset : 0;
 
         if (moby->special) {
-            g_tex_draw_packets[0] = g_hero_moby_default.packet;
+            g_tex_draw_packets[0] = g_hero_moby_default.draw_packet;
             g_tex_draw_packets[1] = 0xFFA0000000E0ULL;
             g_tex_draw_packets[2] = 0x0040000400004000ULL;
-            load_register_class_cache_object(object, 0, g_tex_block_reloc_state, moby->id);
+            register_moby_class(object, 0, g_class_reloc_texture_map, moby->id);
             g_class_cache_sizes[g_moby_class_count - 1] = 0xfffc0000;
         } else
-            load_register_class_cache_object(object, (char *)header + header->classes, moby->map, moby->id);
+            register_moby_class(object, (char *)header + header->classes, moby->map, moby->id);
     }
 
     /* The HUD class (id 0xd54) takes the next class slot. The slot is read back
@@ -185,18 +166,18 @@ void InitializeLevelRuntime(void)
     {
         int n = g_moby_class_count;
 
-        g_hero_moby_default.count = n;
+        g_hero_moby_default.ship_class_slot = n;
         n++;
         g_moby_class_count = n;
-        g_moby_classes[g_hero_moby_default.count] = g_level_memory.uiClass;
-        g_moby_class_ids[g_hero_moby_default.count] = 0xd54; /* moby class 3412 */
-        g_moby_class_slots[0xd54 /* moby class 3412 */] = g_hero_moby_default.count;
-        g_class_cache_sizes[g_hero_moby_default.count] = 0xfffc0000;
-        g_level_memory.firstClass = g_moby_classes[0];
+        g_moby_classes[g_hero_moby_default.ship_class_slot] = g_level_memory.ship_class;
+        g_moby_class_ids[g_hero_moby_default.ship_class_slot] = 0xd54; /* moby class 3412 */
+        g_moby_class_slots[0xd54 /* moby class 3412 */] = g_hero_moby_default.ship_class_slot;
+        g_class_cache_sizes[g_hero_moby_default.ship_class_slot] = 0xfffc0000;
+        g_level_memory.moby_classes = g_moby_classes[0];
     }
     if (g_iop_block_table != g_current_texture_pack)
         tex_build_draw_packets(g_current_texture_pack);
-    load_copy_header_relocate_pointers(g_moby_classes[0], g_level_memory.uiInfo);
+    load_copy_header_relocate_pointers(g_moby_classes[0], g_level_memory.armor_class);
     g_class_cache_sizes[0] = 0xfffc0000;
 
     g_effect_texture_data = base + header->textureData;
@@ -208,8 +189,8 @@ void InitializeLevelRuntime(void)
         tex_rebase_pack_fill_ranges((char *)header + header->partInfo, partData, parts, header->partCount);
     }
 
-    p = (char *)g_level_memory.header + size;
-    g_level_memory.end = p;
+    p = (char *)g_level_memory.assets + size;
+    g_level_memory.assets_end = p;
     FastMemZero16(g_point_lights, 0x100);
     FastMemZero16(g_point_light_states, 0x180);
     FastMemZero16(g_directional_lights, 0x400);

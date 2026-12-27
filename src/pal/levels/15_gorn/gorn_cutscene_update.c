@@ -53,8 +53,8 @@ extern int g_level_frame_count_l15;
 extern Moby *g_moby_pool_start_l15;
 extern CollisionHit g_collision_hit_l15;
 
-extern void entry_spawn_list_objects_with_flag_pal(u8 *a0, s32 a1);
-extern void ship_start_transition_pal(void *, void *, int);
+extern void space_spawn_enemy_group_pal(u8 *a0, s32 a1);
+extern void ship_start_scene_pal(void *, void *, int);
 extern void gorn_finish_challenge_stage_pal(void *, int);
 
 void gorn_cutscene_update_pal(Moby *self)
@@ -72,14 +72,14 @@ void gorn_cutscene_update_pal(Moby *self)
         g_player_view_mode_l15 = 0;
         g_mission_initialized_l15 = 1;
         music_Unpause();
-        entry_init_all_registered();
-        hero_set_state_value_a(0);
+        space_reset_enemy_kinds();
+        space_set_no_enemies(0);
         vars->timer_6C = 25;
-        list = level_get_object_list();
+        list = space_get_enemy_kinds();
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
-            if (*(short *)(list[i] + 0xAA) == 0x1211)
-                entry_spawn_list_objects_with_flag_pal(list[i], 1);
+            if (((Moby *)list[i])->oclass == 0x1211)
+                space_spawn_enemy_group_pal(list[i], 1);
         }
         if (g_gate_first_l15 != 0) {
             DeleteMoby(g_gate_first_l15);
@@ -90,7 +90,7 @@ void gorn_cutscene_update_pal(Moby *self)
             g_gate_second_l15 = 0;
         }
     }
-    if (group_count_alive(level_find_object_by_class_id(MOBY_CLASS_GORN_SHIP)) != 0)
+    if (group_count_alive(space_find_enemy_kind(MOBY_CLASS_GORN_SHIP)) != 0)
         return;
     if (g_level_frame_count_l15 < 6)
         return;
@@ -128,7 +128,7 @@ void gorn_cutscene_update_pal(Moby *self)
         FastVecCross(basis[1], basis[0], basis[2]);
         basis[0][3] = basis[1][3] = basis[2][3] = 0.0f;
         mat_get_euler_angles(basis, g_cutscene_camera_rotation_l15);
-        ship_start_transition_pal(camera_pos, g_cutscene_camera_rotation_l15, 300);
+        ship_start_scene_pal(camera_pos, g_cutscene_camera_rotation_l15, 300);
         self->state = 3;
         g_gorn_cutscene_started_flag = 1;
     } else if (g_gorn_cutscene_active_flag != 0) {
@@ -143,10 +143,10 @@ void gorn_cutscene_update_pal(Moby *self)
         moby_set_flag_bit(&g_moby_pool_start_l15[*(int *)((u8 *)vars + 0x28)], 1);
         g_gorn_message_counter = 0;
         g_gorn_cutscene_active_flag = 0;
-        hero_set_state_value_c(1);
+        space_set_ship_stopped(1);
         moby_mark_flag_and_append_to_list(0x10);
     } else if (fast_dec_word_timer(&vars->timer_6C) != 0) {
-        entry_init_all_registered();
+        space_reset_enemy_kinds();
         gorn_finish_challenge_stage_pal(self, 0);
     }
 }

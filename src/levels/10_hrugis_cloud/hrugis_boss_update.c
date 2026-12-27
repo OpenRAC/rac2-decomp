@@ -65,7 +65,7 @@ void hrugis_boss_update(Moby *moby) {
             return;
         hrugis_boss_init(moby);
         if (pvars->unk_2B4)
-            level_append_object(moby, hrugis_init_group_states, 0, hrugis_release_group_effects);
+            space_add_enemy_kind(moby, hrugis_init_group_states, 0, hrugis_release_group_effects);
         g_boss_flag_a = 0;
         g_boss_flag_b = 0;
         g_boss_step_rate = 1.0f / (g_boss_time_limit * 60.0f);
@@ -177,7 +177,7 @@ void hrugis_boss_update(Moby *moby) {
             if (pvars->unk_2E0 >= 1.0f) {
                 pvars->timer = 0;
                 moby->state = 1;
-                moby_reset_action_state(pvars->childpos);
+                space_enemy_reset(pvars->childpos);
                 pvars->unk_2E0 = 1.0f;
                 pvars->childpos = 0;
                 motion_data = moby_get_motion_data(moby);

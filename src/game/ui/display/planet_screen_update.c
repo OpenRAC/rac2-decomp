@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/ui.h"
 #include "game/ui.h"
 #include "game/text.h"
@@ -6,7 +7,8 @@
 
 /* The x offsets use small-data loads; incomplete SDA y declarations retain
  * the absolute macro loads without claiming an unmeasured array extent. */
-extern char g_map_overlay_state[], g_circle_menu_icon_data[];
+extern MapOverlay g_map_overlay_state;
+extern char g_circle_menu_icon_data[];
 extern int g_menu_text_id_table[];
 extern float g_info_panel_offset_x_first __attribute__((sda));
 extern float g_info_panel_offset_y_first[] __attribute__((sda));
@@ -27,7 +29,7 @@ int planet_screen_update(UiPlanetScreen *object, int flags)
 {
     UiPromptBar *child = &object->prompts;
     UiLabel *label = &object->name_label;
-    char *state;
+    MapOverlay *state;
     int text;
     float x, y;
 
@@ -54,9 +56,9 @@ int planet_screen_update(UiPlanetScreen *object, int flags)
     x = g_info_panel_offset_x_fourth + object->position[0];
     y = g_info_panel_offset_y_fourth[0] + object->position[1];
     widget_set_position(&object->value, x, y, 0.0f, 0.0f);
-    state = g_map_overlay_state;
-    text_format_location_name(object->name, *(int *)(state + 0x230));
-    text = g_menu_text_id_table[*(int *)(state + 0x230) * 2 + 1];
+    state = &g_map_overlay_state;
+    text_format_location_name(object->name, state->level);
+    text = g_menu_text_id_table[state->level * 2 + 1];
     if (text >= 0)
         label_set_text(label, GetLocalizedString(text));
     else

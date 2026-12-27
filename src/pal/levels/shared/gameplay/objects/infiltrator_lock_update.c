@@ -158,8 +158,8 @@ void infiltrator_lock_update_pal(Moby *obj) {
         unsigned int elapsed;
         if (flag_set_first_pending(obj)) {
             PlayMobySound(0,0,obj);
-            g_camera_l03.unk_3D4=DEG(1);
-            cam_set_value_target(25,1,DEG(1),0.005f,0.2f,0.0f);
+            g_camera_l03.fov_goal=DEG(1);
+            cam_set_fov(25,CAM_FOV_LINEAR,DEG(1),0.005f,0.2f,0.0f);
         }
         g_hero.gadget_hold_timer=3;
         if (g_hero.state.current!=HERO_STATE_STAND_STILL) {gadget_reset_state(obj);moby_set_state(obj,1,-1);break;}
@@ -168,8 +168,8 @@ void infiltrator_lock_update_pal(Moby *obj) {
         elapsed=obj->state_time;
         g_white_fade_l03=lock_vars->fade;
         if (elapsed<26) break;
-        g_camera_l03.unk_3D4=1.1243411f;
-        cam_set_value_target(1,0,1.1243411f,0.005f,0.2f,0.0f);
+        g_camera_l03.fov_goal=CAM_DEFAULT_FOV;
+        cam_set_fov(1,CAM_FOV_SET,CAM_DEFAULT_FOV,0.005f,0.2f,0.0f);
         if (!game_mode_begin(GAME_MODE_PUZZLE, GAME_MODE_COMES_BACK,obj,0,0)) moby_set_state(obj,5,-1);
         break;
     }

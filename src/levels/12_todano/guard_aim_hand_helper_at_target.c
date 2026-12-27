@@ -30,7 +30,7 @@ void guard_aim_hand_helper_at_target(Moby *moby)
     if ((vars->torso->parts_left >> shift) & 1) {
         if (!guard_is_line_of_sight_blocked(moby,1,0,vars->shoots_up!=0)) return;
         hand = ((SlotVars *)vars)->slots[side];
-        if (hand && *(s16 *)(hand+0xAA)==0xD66 /* moby class 3430 */ && hand[0x20]!=0xFE && hand[0x20]!=0xFD) {
+        if (hand && ((Moby *)hand)->oclass==MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && hand[0x20]!=0xFE && hand[0x20]!=0xFD) {
             vars->shot_timer=g_guard_attack_sequence_value;
             moby_transform_joint_to_world(((SlotVars *)vars)->slots[side],0,hand_pos);
             FastVecSub(delta,vars->aim.position,hand_pos);

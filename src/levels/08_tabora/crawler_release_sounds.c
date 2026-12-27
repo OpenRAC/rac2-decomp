@@ -503,7 +503,7 @@ void thrown_object_update_l08(Moby *object)
     state->velocity[2] -= state->gravity;
     object->rot[1] = FastAddRotations(object->rot[1], state->spin);
     mount = state->mount;
-    if (!mount || *(short *)(mount + 0xAA) != 0x326 /* moby class 806 */ ||
+    if (!mount || ((Moby *)mount)->oclass != MOBY_CLASS_NANOTECH_BALL ||
         (unsigned char)mount[0x20] == 0xFE || (unsigned char)mount[0x20] == 0xFD ||
         object->position[0] < 2 || object->position[0] > 1021 ||
         object->position[1] < 2 || object->position[1] > 1021 ||

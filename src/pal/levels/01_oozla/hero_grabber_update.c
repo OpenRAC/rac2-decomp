@@ -90,7 +90,7 @@ void hero_grabber_update_pal(Moby *moby)
                 if (g_hero.health.hp < 2) hero_record_play_counters_pal();
                 else {
                     part_init_effect_record(scratch.query, moby, 1, (float)vars->info.damage);
-                    QueueMobyImpact((int)g_hero.moby, scratch.query);
+                    QueueMobyImpact(g_hero.moby, scratch.query);
                 }
                 g_hero.hide_hero = 0;
                 hero_start_move_state_walk_or_run(0);

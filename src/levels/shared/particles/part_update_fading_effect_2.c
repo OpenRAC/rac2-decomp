@@ -285,15 +285,8 @@ int level_get_stored_global_pointer(void)
 
 /* ---- Pause menu ---- */
 
-/* The first part of PauseMenu in src/game/particles/part_update_fading_drift_alt.c. KEPT: a shorter copy, since the
+/* The first part of MenuSystem in src/game/particles/part_update_fading_drift_alt.c. KEPT: a shorter copy, since the
    object notes the size of an extern. */
-typedef struct {
-    /* 0x000 */ u8 unk_000[0x14];
-    /* 0x014 */ MenuPage *current;
-    /* 0x018 */ MenuPage *next; /* the page asked for */
-    /* 0x01C */ u8 unk_01C[0x118];
-    /* 0x134 */ s32 close_locked; /* not 0: the buttons do not close the menu */
-} PauseMenu;
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x34];
@@ -320,7 +313,7 @@ typedef struct {
 #define MENU_LIST 0x3E1D8
 #define MENU_LIST_PAGE 0x3EDB8
 
-extern PauseMenu g_menu_system_l00;
+extern MenuSystem g_menu_system_l00;
 extern int g_level_reset_value;
 extern int D_L00_001A904C_3 __attribute__((sda)); /* linker name; the address of the module, 0: not loaded (assumed) */
 

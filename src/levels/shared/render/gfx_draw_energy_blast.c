@@ -96,7 +96,7 @@ void gfx_draw_energy_blast(Moby *object)
     FastVecAdd(basis[3],object->position,&point);
     width=g_energy_blast_width;
     height=g_energy_blast_height;
-    if (((Moby *)effect->owner)->oclass==0x97C /* moby class 2428 */) width=height=0.2f;
+    if (((Moby *)effect->owner)->oclass==MOBY_CLASS_SPACE_ENEMY_GUNNER) width=height=0.2f;
     {
         int i;
         for(i=0;i<34;i++) {

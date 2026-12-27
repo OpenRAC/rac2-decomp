@@ -58,7 +58,7 @@ void gravity_bomb_projectile_update(Moby *object) {
         gravity_get_up_direction((char *)&work.previous, (char *)&work.aim, 1);
         FastVecAdd(object->position, object->position, state);
         vec_transform_or_copy(object->position, object->position);
-        shop_trigger_current_state_effect((int)state, (int)state);
+        shop_trigger_current_state_effect(state, state);
         part_steer_effect_direction(state->effect_slot, state, 0);
         vec_add_object_direction_scaled(object->position, (float *)state, g_gravity_bomb_speed * PER_SEC_SQ(1));
         work.excluded[0] = 0;

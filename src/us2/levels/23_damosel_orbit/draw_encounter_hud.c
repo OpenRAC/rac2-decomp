@@ -77,7 +77,7 @@ extern int g_hud_draw_counter __attribute__((sda));
 extern int sprintf(char *, char *, ...);
 extern int ui_show_help_short_l00_us2(int, int);
 extern void resident_msg_box_init_localized_us2(int, int, int);
-extern void level_forward_draw_args_us2(int, int, int, int, int, int, int, int, int, int);
+extern void level_forward_draw_args_us2(void *, int, int, int, int, int, int, int, int, int);
 extern void hud_draw_scaled_us2(void);
 
 /* Screen-space y coordinates take an extra offset in display mode 1. */
@@ -236,7 +236,7 @@ int L23_DrawEncounterHud_us2(void) {
         FontSetWindow(panel, 240, 480, 44, 468, 256, scaled_coord(320, g_hud_scale_y, round, 1), 16, 3);
         label = GetLocalizedString(0x9FC);
         hint = GetLocalizedString(0x2dc2);
-        level_forward_draw_args_us2((int)panel, 0x80F0F0F0, label, 0, 0, -1, 0, hint, 0, 0);
+        level_forward_draw_args_us2(panel, 0x80F0F0F0, label, 0, 0, -1, 0, hint, 0, 0);
     }
     hud_draw_scaled_us2();
     return 1;

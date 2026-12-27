@@ -51,10 +51,10 @@ void DeflectHeroOffSteepSurface_pal(int force)
     type = -1;
     FastVecAdd(&upperEnd, &upperEnd, &upper);
     FastVecAdd(&lowerEnd, &lowerEnd, &lower);
-    if (CollLine(&lower, &lowerEnd, 2, (s32)g_hero.moby, 0) && g_collision_hit_l00.surface > 0)
+    if (CollLine(&lower, &lowerEnd, 2, g_hero.moby, 0) && g_collision_hit_l00.surface > 0)
         type = GetCollHitMaterial();
     slope = 0.0f;
-    if (CollLine(&upper, &upperEnd, 2, (s32)g_hero.moby, 0) && g_collision_hit_l00.surface > 0)
+    if (CollLine(&upper, &upperEnd, 2, g_hero.moby, 0) && g_collision_hit_l00.surface > 0)
         slope = cam_get_view_space_angle((Vec4f *)&g_collision_hit_l00.normal);
     if (slope >= DEG(50) || type == 8 || type == 12) {
         g_hero.moby_ahead = g_collision_hit_l00.moby;

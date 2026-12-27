@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/ui_pal.h"
 #include "game/particles.h"
 #include "game/text.h"
@@ -105,7 +106,8 @@ extern void prompt_bar_set_position(void *, float, float);
 extern void widget_set_position(void *, float, float, float, float);
 extern void planet_screen_place_counters_pal(void *);
 extern int map_page_update_pal(int);
-extern char g_map_overlay_state[], g_circle_menu_icon_data[];
+extern MapOverlay g_map_overlay_state;
+extern char g_circle_menu_icon_data[];
 extern int g_menu_text_id_table[];
 extern float g_info_panel_offset_x_first __attribute__((sda));
 extern float g_info_panel_offset_y_first[] __attribute__((sda));
@@ -127,7 +129,7 @@ int planet_screen_update_pal(char *object, int flags)
 {
     UiPromptBar *child = (UiPromptBar *)&((UiPlanetScreen *)object)->prompts;
     UiLabel *label = (UiLabel *)&((UiPlanetScreen *)object)->name_label;
-    char *state;
+    MapOverlay *state;
     int text;
     float x, y;
 
@@ -154,9 +156,9 @@ int planet_screen_update_pal(char *object, int flags)
     x = g_info_panel_offset_x_fourth + (((UiPlanetScreen *)object)->position)[0];
     y = g_info_panel_offset_y_fourth[0] + (((UiPlanetScreen *)object)->position)[1];
     widget_set_position(&((UiPlanetScreen *)object)->value, x, y, 0.0f, 0.0f);
-    state = g_map_overlay_state;
-    text_format_location_name(((UiPlanetScreen *)object)->name, *(int *)(state + 0x230));
-    text = g_menu_text_id_table[*(int *)(state + 0x230) * 2 + 1];
+    state = &g_map_overlay_state;
+    text_format_location_name(((UiPlanetScreen *)object)->name, state->level);
+    text = g_menu_text_id_table[state->level * 2 + 1];
     if (text >= 0)
         label_set_text(label, GetLocalizedString(text));
     else

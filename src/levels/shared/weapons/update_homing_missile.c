@@ -46,7 +46,7 @@ void UpdateHomingMissile(Moby *missile)
     float length, speed, scale;
     int random_value, i;
 
-    if (!save_is_record_value(vars->save_record, vars->save_index)) {
+    if (!save_is_record_value(vars->slot_class, vars->slot_index)) {
         effect_slot_free(vars->effect_slot);
         DeleteMoby(missile);
         return;

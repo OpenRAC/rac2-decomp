@@ -66,8 +66,8 @@ void mpeg_restart_hardware(MpegDecoder *decoder) {
 
 extern char g_str_mpeg_finish_picture_error[];
 extern void mpeg_report_error(void *, void *);
-extern void mpeg_output_picture(void *, int, int);
-extern void mpeg_output_field_pair(void *, int, int, int);
+extern void mpeg_output_picture(void *, void *, int);
+extern void mpeg_output_field_pair(void *, void *, void *, int);
 
 /* Finishes the last decoded picture, or reports an error if a decode was still in progress. */
 void mpeg_finish_picture(MpegDecoder *decoder) {
@@ -75,9 +75,9 @@ void mpeg_finish_picture(MpegDecoder *decoder) {
     if (decoder->second_field != 0)
         mpeg_report_error(decoder, g_str_mpeg_finish_picture_error);
     else if (decoder->picture_structure == MPEG_FRAME_PICTURE)
-        mpeg_output_picture(decoder, (int)decoder->ref_images[1], frame_number - 1);
+        mpeg_output_picture(decoder, decoder->ref_images[1], frame_number - 1);
     else
-        mpeg_output_field_pair(decoder, (int)decoder->ref_images[5], (int)decoder->ref_images[9], frame_number - 1);
+        mpeg_output_field_pair(decoder, decoder->ref_images[5], decoder->ref_images[9], frame_number - 1);
     decoder->second_field = 0;
 }
 

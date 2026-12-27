@@ -71,6 +71,6 @@ void dobbo_handle_damage(Moby *moby) {
         }
         moby->hit_slot = MOBY_NO_HIT;
     }
-    gfx_update_color_fade(moby, (s32)vars70);
+    gfx_update_color_fade(moby, vars70);
     weapon_select_aim_target(moby, vars->color, 0, 0, 0.0f, 0.0f);
 }

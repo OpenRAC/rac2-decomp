@@ -115,7 +115,7 @@ void part_start_record_effect_by_level_kind(char *first, char *second, int extra
         variant = 0x56;
         break;
     }
-    hero_reset_position_and_direction((int)first, (int)second, variant, 1);
+    hero_reset_position_and_direction(first, second, variant, 1);
     if (extra != -1)
         cam_reset_entry(extra);
 }
@@ -326,7 +326,7 @@ int path_find_route_node_containing_point(void *point, RouteNode *nodes, int cou
     return 0;
 }
 
-extern MoveController *moby_get_vars_word_18(char *a0);
+extern MoveController *moby_get_move_controller(char *a0);
 extern int moby_step_controller(void *a0, void *a1, float f12);
 
 /* Runs one movement controller step with the controller's flags replaced, and its maximum speed
@@ -339,7 +339,7 @@ int moby_move_to_target_temp_limits(void *moby, void *target, int flags, float s
     float saved_acceleration;
     int status;
 
-    controller = (char *)moby_get_vars_word_18(moby);
+    controller = (char *)moby_get_move_controller(moby);
     if (controller == 0)
         return 8;
     saved_flags = controller->flags;
@@ -369,8 +369,8 @@ int moby_check_target_point_from_offset(Moby *object, void *target) {
 
 extern int g_spherical_world_l02 __attribute__((sda));
 extern int moby_start_effect_from_entry(char *a0, float f12);
-extern MoveController *moby_get_vars_word_18(char *a0);
-extern float moby_aim_at_target(char *a0, void *a1, char *a2, int a3);
+extern MoveController *moby_get_move_controller(char *a0);
+extern float moby_aim_at_target(char *a0, void *a1, char *a2, void *a3);
 
 /* Turns the moby toward an offset. With the tether lock off it starts a turn to that heading and
    returns that call's result; otherwise it returns 1 when the heading error left after turning
@@ -382,7 +382,7 @@ int moby_check_move_target_reachable(char *moby, char *offset) {
     if (g_spherical_world_l02 == 0)
         return moby_start_effect_from_entry(moby, fast_arc_tan(*(float *)offset, *(float *)(offset + 4)));
 
-    controller = moby_get_vars_word_18(moby);
+    controller = moby_get_move_controller(moby);
     if (controller == 0)
         return 0;
     heading_error = moby_aim_at_target(moby, controller, offset, 0);
@@ -391,13 +391,13 @@ int moby_check_move_target_reachable(char *moby, char *offset) {
     return 1;
 }
 
-extern MoveController *moby_get_vars_word_18(char *a0);
+extern MoveController *moby_get_move_controller(char *a0);
 
 /* Launches the moby's movement controller toward a point: stores the gravity value, sets a
    horizontal velocity of the given speed and the vertical launch speed needed to reach the
    point. Returns 0 if the moby has no controller. */
 int moby_aim_move_record_at_target(Moby *moby, char *target_position, float horizontal_speed, float gravity) {
-    MoveController *controller = moby_get_vars_word_18(moby);
+    MoveController *controller = moby_get_move_controller(moby);
 
     if (controller == 0)
         return 0;
@@ -453,7 +453,7 @@ void moby_steer_toward_target_l02(Moby *object, MoveController *data, void *targ
     float vertical;
     float heading, distance, speed, height, drop;
     if (!(data->flags & 0x10))
-        moby_aim_at_target(object, data, input, (int)transform);
+        moby_aim_at_target(object, data, input, transform);
     heading = 0.0f;
     if (!(data->flags & 0x10))
         heading = moby_measure_step_angle(object, input, transform);

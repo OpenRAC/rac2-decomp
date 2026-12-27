@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/cuboid.h"
 #include "structs/level_chunks.h"
 #include "pal_units.h"
@@ -171,7 +172,7 @@ extern WeaponRow g_weapon_table_l11[];
 extern int sprintf(char *, const char *, ...);
 /* Defined returning int (level_do_nothing_stub.c), but retail compiled this caller as a void call, as
    the registers after the call show: the original header evidently declared it void. */
-extern void ui_show_help_short_l00(int, int);
+extern void ui_show_help_short_l00(void *, int);
 extern void blast_call_helper_no_args(void);
 extern int arena_get_challenge_display_id(unsigned int);
 extern int arena_get_challenge_flag_index(unsigned int);
@@ -361,8 +362,8 @@ void arena_controller_update_pal(u8 *obj) {
             }
         } else if (OBJ->command == 3) {
             if (vec_distance_xy(g_hero.motion.pos, arena_get_center_point(obj)) < 10.0f) {
-                if (g_game_flag_table[0x4A] == 0) {
-                    g_game_flag_table[0x4A] = 1;
+                if (g_game_flag_table[PROGRESS_JOBA_ARENA_ENTERED] == 0) {
+                    g_game_flag_table[PROGRESS_JOBA_ARENA_ENTERED] = 1;
                     OBJ->command = 1;
                     moby_set_flag_bit((u8 *)&g_moby_pool_start_l11[st->gate1], 1);
                     OBJ->state_time = 0;
@@ -472,7 +473,7 @@ void arena_controller_update_pal(u8 *obj) {
         break;
     case 7:
         if (flag_set_first_pending(obj) != 0) {
-            selection = g_game_flag_table[0x49];
+            selection = g_game_flag_table[PROGRESS_JOBA_ARENA_CHOICE];
             if (selection != 0 && (g_game_flag_table[arena_get_challenge_flag_index(g_arena_challenge_table_2_l11[selection]->id)] == 0 ||
                              (selection >= 11 && flag_is_byte_set() == 0) ||
                              (selection == 8 && g_arena_choice_enabled[0][(WeaponRow *)&g_weapon_table_l11[0].is_weapon].level == 0))) {
@@ -570,7 +571,7 @@ void arena_controller_update_pal(u8 *obj) {
                 }
                 sprintf(message, g_str_count_line_format, GetLocalizedString(0x1B37), g_arena_wave_kill_targets_a[st->wave] + kill_sum5 - st->lost,
                               GetLocalizedString(0xE86));
-                ui_show_help_short_l00((int)message, -1);
+                ui_show_help_short_l00(message, -1);
                 moby_set_state(obj, 11, -1);
                 tracked_moby_set_state(1, -1);
                 global_object_start((char *)1, -1);
@@ -595,7 +596,7 @@ void arena_controller_update_pal(u8 *obj) {
                 }
                 sprintf(message, g_str_count_line_format, GetLocalizedString(0x1B37), g_arena_wave_kill_targets_b[st->wave] + kill_sum8 - st->lost,
                               GetLocalizedString(0xE86));
-                ui_show_help_short_l00((int)message, -1);
+                ui_show_help_short_l00(message, -1);
                 moby_set_state(obj, 11, -1);
                 tracked_moby_set_state(1, -1);
                 global_object_start((char *)1, -1);
@@ -871,7 +872,7 @@ void arena_controller_update_pal(u8 *obj) {
                     }
                     sprintf(message, g_str_count_line_format, GetLocalizedString(0x1B37), g_arena_wave_kill_targets_c[st->wave] + kill_sum12 - st->lost,
                                   GetLocalizedString(0xE86));
-                    ui_show_help_short_l00((int)message, -1);
+                    ui_show_help_short_l00(message, -1);
                     light_end = &g_tie_matrix_table_l11[*g_instance_groups_l11[st->light] & 0x7FFF];
                     lamp_end = &g_moby_pool_start_l11[st->lamp];
                     light_end->height = 419.766f;

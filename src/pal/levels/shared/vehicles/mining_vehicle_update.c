@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/voice.h"
 #include "pal_units.h"
 #include "moby_classes.h"
 #include "enums/level.h"
@@ -161,13 +162,6 @@ extern float g_mining_hit_float_g __attribute__((sda));
 extern float g_mining_trail_param_a __attribute__((sda));
 extern float g_mining_trail_param_b __attribute__((sda));
 extern s32 g_current_map_index;
-extern u8 g_sound_state[];
-typedef struct {
-    u8 pad00[0x74];
-    u8 active;
-    u8 pad75[0x13];
-    Moby *owner;
-} EffectSlot;
 extern CollisionHit g_collision_hit_l08;
 extern CameraSystem g_camera_l08;
 extern float g_hud_bar_threshold_l08[] __attribute__((sda));
@@ -185,8 +179,8 @@ extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, s32,
 extern void *part_spawn_attached_effect(void *, void *);
 extern s32 part_fill_effect_record_pal(void *, s32, s32, void *, float, float);
 /* An effect record (0x70 bytes) still owned by this moby and active. */
-#define EFFECT(i) ((EffectSlot *)(g_sound_state + (i) * 0x70))
-#define EFFECT_LIVE(i) (EFFECT(i)->owner == moby && EFFECT(i)->active)
+#define EFFECT(i) VOICE_ROW((i))
+#define EFFECT_LIVE(i) (EFFECT(i)->voice.moby == moby && EFFECT(i)->voice.state)
 
 /* Update the rideable hovering vehicle and its player-control state. */
 /* Updates the Mining Vehicle (moby class 3823): it lets the hero board and drive it, handles steering, boost, effects and sounds, and drops the hero off when the ride ends (PAL: 50 Hz timings). */

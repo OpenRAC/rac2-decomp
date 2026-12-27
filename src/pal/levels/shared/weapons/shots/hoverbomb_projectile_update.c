@@ -71,7 +71,7 @@ void hoverbomb_projectile_update_pal(Moby *moby)
  moby->rot[1]=FastAddRotations(moby->rot[1],vars->pitch_speed);
  moby->rot[2]=FastAddRotations(moby->rot[2],vars->yaw_speed);
  fast_dec_word_timer(&vars->timer_44);
- if(coll_test_point(moby->position,0,(int)g_hero.moby,scale)) {
+ if(coll_test_point(moby->position,0,g_hero.moby,scale)) {
    qcopy(moby->position,g_collision_hit_l00.pushed.f);
    speed=FastVecLength(vars);bounce=speed*0.25f;if(bounce<PAL_SPEED(PER_SEC(2)))bounce=PAL_SPEED(PER_SEC(2));
    if(g_collision_hit_l00.moby) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/race_challenge_entry.h"
 #include "structs/ui_pal.h"
 #include "globals/view_params.h"
 #include "moby_classes.h"
@@ -39,8 +40,7 @@ extern u8 g_extras_unlocked_flag;
 extern unsigned char g_language_settings[] __attribute__((sda));
 extern UiState *g_ui_l04;
 extern ViewParams g_view_params_l04;
-typedef struct { s32 pad[2]; s32 times[14]; } RecordRow;
-extern RecordRow g_race_challenge_table[] NOT_SDA;
+extern RaceChallengeEntry g_race_challenge_table[] NOT_SDA;
 extern s32 g_race_rank_string_ids[] NOT_SDA;
 extern char g_str_race_label_format[] NOT_SDA, g_str_race_rank_format[] NOT_SDA;
 extern char g_str_localized_label_format[] NOT_SDA;
@@ -146,10 +146,10 @@ tick:
                 int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_hud_scale_l04, 0.5f, 1); char *str_ = GetLocalizedString(0x1233); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, str_, -1);
             }
             g_race_hud_message_timer--;
-        } else if (g_race_challenge_table[g_current_race_index].times[lap - 1]) {
+        } else if (g_race_challenge_table[g_current_race_index].rewards[lap - 1]) {
             s32 record_time;
             char *record_format = GetLocalizedString(0xeeb);
-            record_time = g_race_challenge_table[g_current_race_index].times[lap - 1];
+            record_time = g_race_challenge_table[g_current_race_index].rewards[lap - 1];
             if (g_extras_unlocked_flag) record_time *= 10;
             { int n_ = sprintf(text, record_format, record_time); int x_ = g_screen_width / 2; int row_ = label_y((void *)x_, 65.0f, g_hud_scale_l04, 0.5f, 1); int len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
         }

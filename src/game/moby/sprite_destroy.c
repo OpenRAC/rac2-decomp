@@ -38,10 +38,10 @@ void sprite_destroy(UiSprite *obj, s32 flags) {
     attached = ((s32)obj->base.pool);
     if (attached != 0) {
         if (obj->unk_34_is_shared == 0) {
-            pool_free_cell(attached, ((s32)obj->unk_34));
+            pool_free_cell(attached, obj->unk_34);
         }
         if (obj->frame_is_shared == 0) {
-            pool_free_cell(((s32)obj->base.pool), ((s32)obj->frame));
+            pool_free_cell(obj->base.pool, obj->frame);
         }
     }
     widget_destroy(&obj->base, flags);

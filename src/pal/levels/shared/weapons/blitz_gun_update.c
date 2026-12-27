@@ -229,11 +229,11 @@ void blitz_gun_update_pal(Moby *moby)
             for (rayIndex = 19; rayIndex >= 0; rayIndex--) {
                 Moby *hit;
                 float spread = math_random_float_range(0.01f,0.32724926f);
-                math_build_axis_angle_quat(rotation,(int)up,spread);
+                math_build_axis_angle_quat(rotation,up,spread);
                 vec_rotate_by_quaternion(ray,forward,rotation);
                 vec_rotate_by_quaternion(block.tail.bias,bias,rotation);
                 angle = FastAddRotations(math_random_float_range(step * 0.5f,step * 1.5f),angle);
-                math_build_axis_angle_quat(rotation,(int)forward,angle);
+                math_build_axis_angle_quat(rotation,forward,angle);
                 vec_rotate_by_quaternion(ray,ray,rotation);
                 vec_rotate_by_quaternion(block.tail.bias,block.tail.bias,rotation);
                 FastVecScale(ray,ray,32.0f);

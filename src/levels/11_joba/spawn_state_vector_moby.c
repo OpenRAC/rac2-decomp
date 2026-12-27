@@ -357,7 +357,7 @@ void enemy_reset_to_idle(Moby *obj)
     JobaEnemy3Vars *state = obj->pvars;
 
     if (state->is_dying == 1) {
-        arena_add_waiting_fighter(obj->parent, 0xD37 /* moby class 3383 */);
+        arena_add_waiting_fighter(obj->parent, MOBY_CLASS_FLYING_ENEMY_2);
         state->target = 0;
     } else {
         state->target = 0;

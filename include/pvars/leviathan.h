@@ -2,6 +2,7 @@
 #define PVARS_LEVIATHAN_H
 
 #include "structs/moby_blocks.h"
+#include "structs/cam_override.h"
 
 /*
  * Class 3927 (MOBY_CLASS_ARCTIC_LEVIATHAN).
@@ -41,7 +42,7 @@ typedef struct LeviathanVars {
     /* 0x308 */ s32 watched_group;
     /* 0x30C */ s32 linked_moby;
     /* 0x310 */ s32 has_camera;
-    /* 0x314 */ void *camera;
+    /* 0x314 */ CamOverride *camera;
     /* 0x318 */ u8 pad_318[0x8];
 } LeviathanVars;
 

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
+#include "structs/moby_blocks.h"
 #include "structs/hero.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "game/audio.h"
@@ -61,13 +62,13 @@ void arena_update_enemy_tally_pal(Moby *actor) {
                     entity->state != 1) {
                     kind = entity->oclass;
                     if (kind == 0x9CA || kind == 0xB22 || kind == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || kind == MOBY_CLASS_PX6_BLADEBALL) {
-                        value = *(f32 *)(entity->pvars + 0x20);
+                        value = ((EnemyVars *)entity->pvars)->info.health;
                         sum += value;
                         if (value > 0.0f)
                             count++;
                     } else if (kind == MOBY_CLASS_CHAINBLADE || kind == MOBY_CLASS_B2_BRAWLER_LEGS) {
                         count++;
-                        sum += *(f32 *)(entity->pvars + 0x20);
+                        sum += ((EnemyVars *)entity->pvars)->info.health;
                     }
                 }
             } while ((s16)*idCursor++ >= 0);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -7,9 +8,8 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
-#include "globals/game_flag_table.h"
 
-extern GameFlagTable g_game_flag_table;
+extern u8 g_game_flag_table[];
 /* Read as g_item_owned_flags[0x37] (0x001A7B2F): an sda incomplete array with a nonzero
  * index gives retail's unsplit `lui; lbu` pair, kept out of the delay slot. */
 extern u8 g_item_owned_flags[] __attribute__((sda));
@@ -29,7 +29,7 @@ void ship_part_pickup_update_us2(Moby *obj) {
     int i, sign, n;
     float size, angle, pitch;
     if (obj->state == 0) {
-        if (g_game_flag_table.second_086 || g_item_owned_flags[ITEM_HYPNOMATIC]) {
+        if (g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN] || g_item_owned_flags[ITEM_HYPNOMATIC]) {
             DeleteMoby(obj);
         } else {
             obj->rot[2] = FastAddRotations(obj->rot[2], DEG(5));
@@ -48,7 +48,7 @@ void ship_part_pickup_update_us2(Moby *obj) {
                 part_spawn_ground_effect(point, 3, 0x20ffffff, 1, -sign, velocity, size * 0.03f, size * 0.3f, 0.006f, 0);
             }
             if (vec_distance_xy(obj->position, g_hero.motion.pos) < 1.5f) {
-                g_game_flag_table.second_086 = 1;
+                g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN] = 1;
                 if (state->guard_index != -1) {
                     g_moby_pool_start_l18[state->guard_index].command = 1;
                     obj->in_view = 0;
@@ -66,8 +66,8 @@ void ship_part_pickup_update_us2(Moby *obj) {
         obj->state_time = timer;
         if (old > 40) {
             value_set_entry_by_index_us2(0x1293, 120);
-            n = g_game_flag_table.second_086 ? 1 : 2;
-            if (g_game_flag_table.third) n--;
+            n = g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN] ? 1 : 2;
+            if (g_game_flag_table[PROGRESS_MOONSTONES_TRADED]) n--;
             if (n > 0) subtitle_request_voice_line_us2(0xa0f, 0x66);
             else subtitle_request_voice_line_us2(0xa10, 0x67);
             DeleteMoby(obj);

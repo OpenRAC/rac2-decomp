@@ -24,8 +24,6 @@
 #include "game/collision.h"
 #include "game/particles.h"
 
-typedef union { u8 b[0x200]; s32 i[0x80]; } GameState;
-typedef union { u8 b[0x70]; s32 i[0x1C]; char *p[0x1C]; } SoundSlot;
 
 typedef struct { u8 b[0x10]; } TargetRecord;
 
@@ -51,7 +49,6 @@ extern TargetRecord g_scoped_weapon_rumble_waves[];
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern int gfx_add_point_light(void *, float, float, u32);
 
-#define GAME ((GameState *)g_pad_state)
 
 /* Per-frame update for the Pulse Rifle moby: lets the player zoom in, aim, fire and reload, and flashes the muzzle light. */
 void UpdateScopedWeapon(Moby *moby)
@@ -70,7 +67,7 @@ void UpdateScopedWeapon(Moby *moby)
         g_zoom_fov_value_c = g_zoom_saved_param_b;
         g_zoom_fov_value_d = g_zoom_saved_param_c;
         g_zoom_fov_value_a = g_zoom_saved_param_d;
-        cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
+        cam_set_fov(0, CAM_FOV_SPRING, CAM_DEFAULT_FOV, 0.005f, 0.2f, 0.0f);
         if (st->muzzle_light >= 0)
             gfx_free_point_light(st->muzzle_light);
         st->muzzle_light = -1;
@@ -89,7 +86,7 @@ void UpdateScopedWeapon(Moby *moby)
         g_zoom_fov_value_c = g_zoom_saved_param_b;
         g_zoom_fov_value_d = g_zoom_saved_param_c;
         g_zoom_fov_value_a = g_zoom_saved_param_d;
-        cam_set_value_target(0, 3, 1.1243411f, 0.005f, 0.2f, 0.0f);
+        cam_set_fov(0, CAM_FOV_SPRING, CAM_DEFAULT_FOV, 0.005f, 0.2f, 0.0f);
         gfx_update_frame_time_scales(1);
         return;
     }
@@ -104,7 +101,7 @@ void UpdateScopedWeapon(Moby *moby)
             st->locked = 0;
             vec_scale_to_length(muzzle, g_camera_l00.matrix[0], 128.0f);
             FastVecAdd(muzzle, muzzle, g_camera_l00.pos);
-            if (CollLine((char *)g_camera_l00.pos, muzzle, 0x10, (s32)g_hero.moby, 0) != 0) {
+            if (CollLine((char *)g_camera_l00.pos, muzzle, 0x10, g_hero.moby, 0) != 0) {
                 Moby *hit = (u8 *)(char *)g_collision_hit_l00.moby;
                 if (hit != 0 && hit->in_view != 0) {
                     TargetInfo *health = moby_get_target_info(hit);
@@ -179,22 +176,22 @@ void UpdateScopedWeapon(Moby *moby)
             g_hero.aim_target = g_hero.lock_target;
         if (g_hero.item_mode != 0) {
             if ((g_pad_state.held & PAD_R1) && st->zoom > DEG(10)) {
-                SoundSlot *slot = VOICE_ROW(st->sound);
-                if ((u8 *)slot->p[0x88 / 4] != moby || slot->b[0x74] == 0)
+                VoicePoolRow *slot = VOICE_ROW(st->sound);
+                if (slot->voice.moby != moby || slot->voice.state == 0)
                     st->sound = PlayMobySound(2, 4, moby);
                 g_trigger_id_word[0] = 0xFFFF;
                 st->zoom -= 0.01f;
             } else if ((g_pad_state.held & PAD_R2) && st->zoom < st->zoom_max) {
-                SoundSlot *slot = VOICE_ROW(st->sound);
-                if ((u8 *)slot->p[0x88 / 4] != moby || slot->b[0x74] == 0)
+                VoicePoolRow *slot = VOICE_ROW(st->sound);
+                if (slot->voice.moby != moby || slot->voice.state == 0)
                     st->sound = PlayMobySound(3, 4, moby);
                 g_trigger_id_word[0] = 0xFFFF;
                 st->zoom += 0.01f;
             } else {
                 int h = st->sound;
                 if (h != -1) {
-                    SoundSlot *slot = VOICE_ROW(h);
-                    if ((u8 *)slot->p[0x88 / 4] == moby && slot->b[0x74] != 0)
+                    VoicePoolRow *slot = VOICE_ROW(h);
+                    if (slot->voice.moby == moby && slot->voice.state != 0)
                         snd_stop_voice(h);
                 }
                 st->sound = -1;
@@ -203,20 +200,20 @@ void UpdateScopedWeapon(Moby *moby)
                 st->zoom = st->zoom_max;
             else if (st->zoom < DEG(10))
                 st->zoom = DEG(10);
-            cam_set_value_target(0, 3, st->zoom, 0.02f, 0.2f, 0.0f);
+            cam_set_fov(0, CAM_FOV_SPRING, st->zoom, 0.02f, 0.2f, 0.0f);
             gfx_update_frame_time_scales(0);
         } else {
             int h = st->sound;
             if (h != -1) {
-                SoundSlot *slot = VOICE_ROW(h);
-                if ((u8 *)slot->p[0x88 / 4] == moby && slot->b[0x74] != 0)
+                VoicePoolRow *slot = VOICE_ROW(h);
+                if (slot->voice.moby == moby && slot->voice.state != 0)
                     snd_stop_voice(h);
             }
             st->sound = -1;
             if (st->zoomed != 0) {
                 float max = st->zoom_max;
                 st->zoom = max + (DEG(10) - max) * 0.25f;
-                cam_set_value_target(0, 3, max, 0.005f, 0.2f, 0.0f);
+                cam_set_fov(0, CAM_FOV_SPRING, max, 0.005f, 0.2f, 0.0f);
                 st->zoomed = 0;
                 g_render_state_word = 0xE0;
                 gfx_update_frame_time_scales(1);
@@ -251,8 +248,8 @@ void UpdateScopedWeapon(Moby *moby)
         if (FastDecTimer(&st->fire_timer) != 0 || st->zoomed != 0) {
             int h = st->sound;
             if (h != -1) {
-                SoundSlot *slot = VOICE_ROW(h);
-                if ((u8 *)slot->p[0x88 / 4] == moby && slot->b[0x74] != 0)
+                VoicePoolRow *slot = VOICE_ROW(h);
+                if (slot->voice.moby == moby && slot->voice.state != 0)
                     snd_stop_voice(h);
             }
             st->sound = -1;

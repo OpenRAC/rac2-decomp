@@ -58,7 +58,7 @@ void sweeping_laser_update(Moby *object)
         break;
     }
     gfx_add_draw_callback_first(DrawBeamQuads,object);
-    make_hit_descriptor((char *)&local.request, (int)object, 1, (ParticleTemplate *)&g_zero_vector_l16, 4.0f);
+    make_hit_descriptor((char *)&local.request, object, 1, (ParticleTemplate *)&g_zero_vector_l16, 4.0f);
     local.request.source_class=(u16)object->oclass;
     ((float *)&local.beam)[0]=FastCos(object->rot[2])*25.0f;
     ((float *)&local.beam)[1]=FastSin(object->rot[2])*25.0f;

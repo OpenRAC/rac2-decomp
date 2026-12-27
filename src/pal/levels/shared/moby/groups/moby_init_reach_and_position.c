@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_mission.h"
 #include "structs/flight_motion.h"
 #include "structs/cuboid.h"
 #include "game/moby.h"
@@ -7,10 +8,10 @@
 #include "pvars/space_enemy_and.h"
 #include "structs/moby.h"
 
-extern int g_level_challenge_state_l05[];
-extern int g_level_challenge_state_l05[];
+extern SpaceMissionState g_space_mission_state_l05;
+extern SpaceMissionState g_space_mission_state_l05;
 extern Cuboid *g_spheres_l05 __attribute__((sda));
-extern void moby_init_spawned_sub_object_pal(char *, int);
+extern void space_enemy_spawn_pal(char *, int);
 
 /* Gives the object its reach: the table's entry for the object's id picks the record, and
  * the record takes the cone the object was given. */
@@ -23,8 +24,8 @@ void moby_init_reach_and_position_pal(Moby *moby)
     moby->state = 1;
     moby->flags = moby->flags | MOBY_OWN_MATRIX;
     moby_get_motion_data(moby)->max_health = 1;
-    moby_init_spawned_sub_object_pal(moby, 1);
-    spawn_cuboid = &g_spheres_l05[g_level_challenge_state_l05[0]];
+    space_enemy_spawn_pal(moby, 1);
+    spawn_cuboid = &g_spheres_l05[g_space_mission_state_l05.arena_sphere];
     sub->loop_sound = -1;
     sub->near_sound = -1;
     sub->info.health = 1.0f;

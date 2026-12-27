@@ -8,7 +8,7 @@
 #include "game/gameplay.h"
 
 
-extern int coll_process_hit(float, int, int, int, int);
+extern int coll_process_hit(float, f32 *, int, Moby *, int);
 extern int g_nearby_mobys_l00[];
 
 typedef struct {
@@ -18,7 +18,7 @@ typedef struct {
 } Trail;
 
 /* Makes the blast of a homing shot: hurts everything close by and shows the explosion. */
-void homing_shot_spawn_explosion(Moby *moby, void *normal, int hitTarget)
+void homing_shot_spawn_explosion(Moby *moby, void *normal, struct Moby *hitTarget)
 {
     Trail blast;
     WeaponRow *entry;
@@ -30,7 +30,7 @@ void homing_shot_spawn_explosion(Moby *moby, void *normal, int hitTarget)
     FastVecScale(blast.head, normal, -3.0f);
     entry = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
     scale = entry->damage_more[0];
-    count = coll_process_hit(entry->level != 0 ? 3.0f : 4.0f, (int)moby->position, 0x10, (int)moby, 0);
+    count = coll_process_hit(entry->level != 0 ? 3.0f : 4.0f, moby->position, 0x10, moby, 0);
     for (i = 0; i < count; i++) {
         if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]])->level != 0)
             StartAttachedEffect(g_nearby_mobys_l00[i], 0x45, (int)moby->parent);

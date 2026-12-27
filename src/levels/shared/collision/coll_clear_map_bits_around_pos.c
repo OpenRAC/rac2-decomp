@@ -1,8 +1,8 @@
 #include "common.h"
 #include "game/ui.h"
 #include "game/gameplay.h"
-#include "globals/format_root.h"
-extern FormatRoot g_map_overlay_state_l00;
+#include "structs/map_overlay.h"
+extern MapOverlay g_map_overlay_state_l00;
 extern int level_lookup_cache_entry(int);
 extern int g_current_map_index __attribute__((sda));
 /* Clears the unexplored-map bits around a world position wherever the map colour matches the colour at that spot. */
@@ -16,7 +16,7 @@ void coll_clear_map_bits_around_pos(float *position)
     unsigned int sample;
     unsigned char *cell;
     int bit;
-    if (g_map_overlay_state_l00.active == 0)
+    if (g_map_overlay_state_l00.has_picture == 0)
         return;
     if (level_dispatch_event_once())
         return;
@@ -42,7 +42,7 @@ void coll_clear_map_bits_around_pos(float *position)
         int index;
         sample = x & 31;
         index = (int)sample >> 1;
-        value = *(g_map_overlay_state_l00.samples + index + sampleRow);
+        value = *(g_map_overlay_state_l00.cached_rows[0].pixels + index + sampleRow);
         if (x & 1) value >>= 4;
         else value &= 15;
         colour = value;
@@ -54,16 +54,16 @@ void coll_clear_map_bits_around_pos(float *position)
         sampleRow = row & 31;
         sampleRow *= 16;
         for (col = minX; col < maxX; col++) {
-            cell = g_map_overlay_state_l00.bitmap + row * 64 + col / 8;
+            cell = g_map_overlay_state_l00.mask + row * 64 + col / 8;
             if (*cell != 0) {
                 bit = 1 << (col & 7);
                 if (*cell & bit) {
                     int dx = col - x + 16;
-                    if ((*(g_map_overlay_state_l00.mask[0] + (dx / 8 + (dy << 2))) >> (dx % 8)) & 1)
+                    if ((*(g_map_overlay_state_l00.circle[0] + (dx / 8 + (dy << 2))) >> (dx % 8)) & 1)
                         continue;
                     level_lookup_cache_entry((col >> 5) + regionRow);
                     sample = (col & 31) / 2;
-                    sample = *(g_map_overlay_state_l00.samples + sample + sampleRow);
+                    sample = *(g_map_overlay_state_l00.cached_rows[0].pixels + sample + sampleRow);
                     if (col & 1) sample >>= 4;
                     else sample &= 15;
                     if (colour == sample)

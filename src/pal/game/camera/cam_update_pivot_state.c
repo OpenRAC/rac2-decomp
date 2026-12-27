@@ -16,7 +16,7 @@ extern float g_cam_pivot_offset_scale __attribute__((sda));
 extern int g_cam_pivot_mode_value __attribute__((sda)), g_cam_pivot_state_value_a __attribute__((sda)), g_cam_pivot_state_value_b __attribute__((sda)), g_cam_pivot_state_value_c __attribute__((sda)), g_cam_pivot_state_half __attribute__((sda));
 extern float g_cam_pivot_angle_limit_a __attribute__((sda)), g_cam_pivot_angle_limit_b __attribute__((sda)), g_cam_pivot_lerp_factor __attribute__((sda));
 extern intFastDecTimer(void *),cam_resolve_position(void *,int);
-extern void hero_copy_vector_to_out(int, VecQuad *);
+extern void hero_copy_vector_to_out(void *, VecQuad *);
 /* Updates the camera pivot offset for the object, blending between the camera, hero and state
  * vectors by the pivot state (PAL: 50 Hz timings). */
 void cam_update_pivot_state_pal(Camera *moby, void *result)
@@ -63,7 +63,7 @@ void cam_update_pivot_state_pal(Camera *moby, void *result)
             }
         }
     }
-    hero_copy_vector_to_out((int)moby,&base_vec.q);
+    hero_copy_vector_to_out(moby,&base_vec.q);
     if (g_hero.state.current==HERO_STATE_FATAL_FALL) {
         FastVecScale(result,axis,FastVecDot(state,axis));
         FastVecSub(state,state,result);

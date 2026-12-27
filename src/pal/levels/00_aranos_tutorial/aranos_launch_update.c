@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/path.h"
 #include "globals/request_queue.h"
 #include "pal_units.h"
@@ -15,12 +16,6 @@
 
 #include "structs/hero.h"
 #include "structs/vector.h"
-typedef struct {
-    char pad00[0x30];
-    Vec4 position;
-    char pad40[0x30];
-    Vec4 rotation;
-} AranosLaunchPose;
 typedef struct LaunchMoby LaunchMoby;
 typedef struct {
     int flag;
@@ -52,7 +47,7 @@ struct LaunchMoby {
     char matrix[0x30];
     Vec4 rotation;
 };
-extern AranosLaunchPose *g_cuboids_l00 __attribute__((sda));
+extern Cuboid *g_cuboids_l00 __attribute__((sda));
 extern LevelPath *g_paths_l00[];
 extern LaunchMoby *g_equipment_pieces_l00[];
 extern int g_occlusion_mode_l00 __attribute__((sda));
@@ -88,7 +83,7 @@ void aranos_launch_update_pal(LaunchMoby *obj) {
             moby_mark_flag_and_append_to_list(0x18);
         state_set_flag_one();
         if (launch_ctx->pose != -1)
-            hero_reset_position_and_direction_pal(&g_cuboids_l00[launch_ctx->pose].position, &g_cuboids_l00[launch_ctx->pose].rotation, 0, 1);
+            hero_reset_position_and_direction_pal(g_cuboids_l00[launch_ctx->pose].position, g_cuboids_l00[launch_ctx->pose].rotation, 0, 1);
         moby_init_child_from_parent(launch_ctx->child = CreateMoby(0xD54), obj);
         initialPath = g_paths_l00[launch_ctx->path_index];
         /* The copies write only the child position, so the no-clobber form is enough. */
@@ -117,7 +112,7 @@ void aranos_launch_update_pal(LaunchMoby *obj) {
     case 1:
         if (!game_is_either_mode_two()) {
             if (launch_ctx->pose != -1)
-                hero_reset_position_and_direction_pal(&g_cuboids_l00[launch_ctx->pose].position, &g_cuboids_l00[launch_ctx->pose].rotation, 0, 1);
+                hero_reset_position_and_direction_pal(g_cuboids_l00[launch_ctx->pose].position, g_cuboids_l00[launch_ctx->pose].rotation, 0, 1);
             SpawnEquipmentPieces(launch_ctx->child);
             cam_lock_entry(launch_ctx->cue);
             g_occlusion_mode_l00 = 0;
@@ -139,20 +134,20 @@ void aranos_launch_update_pal(LaunchMoby *obj) {
         gfx_add_draw_callback_first(gfx_draw_object_multi_pass, launch_ctx->child);
         ++obj->timer;
         if (obj->timer > 10 && cam_is_trigger_ready(launch_ctx->cue)) {
-            AranosLaunchPose *poses;
+            Cuboid *poses;
 
             STUB_printf(g_str_aranos_launch_message);
             poses = g_cuboids_l00;
             launch_ctx->child->flags |= 0x41;
             launch_ctx->child->flags &= 0xEFFF;
             launch_ctx->child->f98 = 0;
-            offset.f[0] = FastCos(poses[launch_ctx->pose].rotation.f[2]);
+            offset.f[0] = FastCos(poses[launch_ctx->pose].rotation[2]);
             offset.f[0] += offset.f[0];
-            offset.f[1] = FastSin(g_cuboids_l00[launch_ctx->pose].rotation.f[2]);
+            offset.f[1] = FastSin(g_cuboids_l00[launch_ctx->pose].rotation[2]);
             offset.f[1] += offset.f[1];
             offset.f[2] = 0;
-            FastVecAdd(&offset, &offset, &g_cuboids_l00[launch_ctx->pose].position);
-            hero_start_target_state(&offset, 1, g_cuboids_l00[launch_ctx->pose].rotation.f[2]);
+            FastVecAdd(&offset, &offset, g_cuboids_l00[launch_ctx->pose].position);
+            hero_start_target_state(&offset, 1, g_cuboids_l00[launch_ctx->pose].rotation[2]);
             cam_reset_entry(launch_ctx->target);
             g_occlusion_mode_l00 = 2;
             moby_set_state(obj, 4, -1);

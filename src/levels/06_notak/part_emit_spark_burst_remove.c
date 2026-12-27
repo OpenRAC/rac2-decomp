@@ -443,7 +443,7 @@ void burst_on_hit_update(Moby *moby)
     }
 
     hit = moby_get_hit(moby, 0x4010000, 0);
-    if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5 /* moby class 4069 */) {
+    if (hit != 0 && hit->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         count = 3;
         if (g_frame_time_scale_l06 < 0.9f && g_draw_frame_time_ratio_alt < 0.9f)
             count = 0xE;
@@ -499,7 +499,7 @@ void debris_burst_on_hit(Moby *moby)
     int i;
 
     hit = moby_get_hit(moby, 0x4010001, 0);
-    if (hit != 0 && *(short *)(*(char **)(&hit->source) + 0xAA) != 0xFE5 /* moby class 4069 */) {
+    if (hit != 0 && hit->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         PlayMobySound(0, 0, moby);
         SpawnExplosionEffects(moby, moby->position, 0, 0.0f, 0.0f, 10, 3, 9, 4.0f, 2.0f, 9.0f, 0.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);
         vec_random_direction(velocity, PER_SEC(2), PER_SEC(4));
@@ -555,7 +555,7 @@ void particle_emitter_update_l06(Moby *moby)
         return;
     }
     hit = (char *)moby_get_hit(moby, 0x4010000, 0);
-    if (hit && hit->source->oclass != 0xFE5 /* moby class 4069 */) {
+    if (hit && hit->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         if (moby->state == 1) {
             moby_set_byte_on_group(moby->group, 0);
         }

@@ -382,7 +382,7 @@ void direction_list_reset(UiDirectionList *menu)
 
 /* Measured target: byte-identical across all 27 levels. */
 /* Stores a value in a menu field. */
-void menu_set_field_144(UiDirectionList *menu, s32 value) { menu->unk_144 = value; }
+void menu_set_field_144(UiDirectionList *menu, void *value) { menu->unk_144 = value; }
 
 /* Clears sixteen words of a block to zero and gives the block back. */
 u8 *keyframes_construct(UiKeyframes *block) {

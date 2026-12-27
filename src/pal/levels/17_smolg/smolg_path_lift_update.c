@@ -1,5 +1,5 @@
 #include "common.h"
-#include "globals/cam_override_slots.h"
+#include "structs/cam_override.h"
 #include "structs/path.h"
 #include "structs/pad.h"
 #include "structs/hero.h"
@@ -35,15 +35,15 @@ typedef struct {
     int needs_trigger;            
     int f0D0;                    
     int has_record;               
-    float *record;               
+    CamOverride *camera;               
     u8 padDC[0xE0 - 0xDC];
     Vec4 velocity;                
 } LiftVars;
 extern LevelPath *g_paths_l17[];
 extern float g_lift_speed __attribute__((sda));
-extern float g_lift_record_value_a __attribute__((sda));
-extern float g_lift_record_value_b __attribute__((sda));
-extern float g_lift_record_value_c __attribute__((sda));
+extern float g_lift_cam_dist __attribute__((sda));
+extern float g_lift_cam_height __attribute__((sda));
+extern float g_lift_cam_elv __attribute__((sda));
 extern void platform_attach_path_to_lift(void *);
 extern float *cam_alloc_override_slot_pal(int);
 
@@ -132,16 +132,16 @@ void smolg_path_lift_update_pal(Moby *moby)
             g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
             if (!vars->has_record) {
-                CamOverrideSlots *record = cam_alloc_override_slot_pal(5);
+                CamOverride *record = cam_alloc_override_slot_pal(5);
                 float value;
 
-                vars->record = record;
+                vars->camera = record;
                 if (record) {
                     vars->has_record = 1;
-                    record->unk_000 = g_lift_record_value_a;
-                    value = g_lift_record_value_b;
-                    vars->record[1] = value;
-                    vars->record[3] = g_lift_record_value_c;
+                    record->dist = g_lift_cam_dist;
+                    value = g_lift_cam_height;
+                    vars->camera->height = value;
+                    vars->camera->elv = g_lift_cam_elv;
                 }
             }
         }
@@ -158,7 +158,7 @@ void smolg_path_lift_update_pal(Moby *moby)
             }
             vars->sound = -1;
             if (vars->has_record) {
-                cam_end_override(vars->record);
+                cam_end_override(vars->camera);
                 vars->has_record = 0;
             }
             vars->at_last = !vars->at_last;
@@ -200,16 +200,16 @@ void smolg_path_lift_update_pal(Moby *moby)
             g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
             if (!vars->has_record) {
-                CamOverrideSlots *record = cam_alloc_override_slot_pal(5);
+                CamOverride *record = cam_alloc_override_slot_pal(5);
                 float value;
 
-                vars->record = (float *)record;
+                vars->camera = record;
                 if (record) {
                     vars->has_record = 1;
-                    record->unk_000 = g_lift_record_value_a;
-                    value = g_lift_record_value_b;
-                    vars->record[1] = value;
-                    vars->record[3] = g_lift_record_value_c;
+                    record->dist = g_lift_cam_dist;
+                    value = g_lift_cam_height;
+                    vars->camera->height = value;
+                    vars->camera->elv = g_lift_cam_elv;
                 }
             }
         }
@@ -219,7 +219,7 @@ void smolg_path_lift_update_pal(Moby *moby)
             vars->at_last = 0;
             moby_set_state(moby, 0, -1);
             if (vars->has_record) {
-                cam_end_override(vars->record);
+                cam_end_override(vars->camera);
                 vars->has_record = 0;
             }
             sound = vars->sound;
@@ -235,7 +235,7 @@ void smolg_path_lift_update_pal(Moby *moby)
     }
 
     if (!hero_is_on_moby(moby) && vars->has_record) {
-        cam_end_override(vars->record);
+        cam_end_override(vars->camera);
         vars->has_record = 0;
     }
     FastVecSub(&delta, moby->position, &old);

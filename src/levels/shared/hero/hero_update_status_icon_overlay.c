@@ -43,13 +43,13 @@ void hero_update_status_icon_overlay(void)
     }
     if(enabled) {
         if(!g_hero.condition_anim_slot) {
-            g_hero.condition_anim_slot=allocate_moby_animation_slot((int)g_hero.moby,24);
+            g_hero.condition_anim_slot=allocate_moby_animation_slot(g_hero.moby,24);
             g_hero.condition_anim_slot->weight=0;
         }
     } else {
         if(!g_hero.condition_anim_slot) return;
         if(ApproachValue(&g_hero.condition_anim_slot->weight,0.0f,0.05f)==0.0f)
-            release_moby_animation_slot((int)g_hero.moby,(char **)&g_hero.condition_anim_slot);
+            release_moby_animation_slot(g_hero.moby,(char **)&g_hero.condition_anim_slot);
     }
     overlay=g_hero.condition_anim_slot;
     if(!overlay) return;
@@ -59,7 +59,7 @@ void hero_update_status_icon_overlay(void)
         g_hero.condition_anim_slot->pose_buffers[0]=g_hero_status_overlay_buffer;
         g_hero.condition_anim_slot->pose_buffers[1]=g_hero_status_overlay_buffer+0x600;
         if(g_hero.condition_anim_slot->next_seq!=id)
-            initialize_moby_animation_blend((int)g_hero.moby,g_hero.condition_anim_slot,id,0,8,1);
-        else AdvanceAndDecodeAnimationFrames((int)g_hero.moby,g_hero.condition_anim_slot);
+            initialize_moby_animation_blend(g_hero.moby,g_hero.condition_anim_slot,id,0,8,1);
+        else AdvanceAndDecodeAnimationFrames(g_hero.moby,g_hero.condition_anim_slot);
     }
 }

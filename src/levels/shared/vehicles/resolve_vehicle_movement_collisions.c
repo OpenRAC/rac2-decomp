@@ -77,7 +77,7 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
                     hitpos->q = (VecQuad)((Vec4 *)(&g_collision_hit_l04.point))->q;
                     savedHit = 1;
                 }
-                type = 0xA1F /* moby class 2591 */;
+                type = MOBY_CLASS_PATH_FOLLOWER;
                 result = 1;
                 if (g_collision_hit_l04.moby->oclass == type) {
                     result = 2;
@@ -89,7 +89,7 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
                     *(int *)((u8 *)a + 0x178) = 40;
                     FastVecScale(&a->move.weave_timer, &horizontal, 0.05f);
                 } else if ((mode && g_collision_hit_l04.moby->oclass == MOBY_CLASS_ENEMY_HOVERBIKE)
-                           || (!mode && g_collision_hit_l04.moby->oclass == 0xBBC /* moby class 3004 */)) {
+                           || (!mode && g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE)) {
                     part_spawn_burst_l04(&g_collision_hit_l04.point, vel, 2, 0);
                     if (mode) {
                         b = object->pvars;
@@ -160,7 +160,7 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
                         *(float *)(&a->slots_1E4[1]) = 1;
                     }
                     *flag = 2;
-                } else if (g_collision_hit_l04.moby->oclass == 0x8BA /* moby class 2234 */ || g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
+                } else if (g_collision_hit_l04.moby->oclass == MOBY_CLASS_BARLOW_CREATURE || g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
                     *flag = 3;
                     make_hit_descriptor(&damage, object, 0x30000, &step, 1.0f);
                     (*&damage.kind) = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
@@ -104,10 +105,10 @@ void group_trigger_controller_update_us2(Moby *object)
             state_set_flag_one();
             hero_reset_position_and_direction(g_moby_pool_start_l19[0][state->placed_moby].position, g_moby_pool_start_l19[0][state->placed_moby].rot, 0, 1);
         }
-        if (g_game_flag_table[0x9F]) {
+        if (g_game_flag_table[PROGRESS_BACK_FROM_DAMOSEL_ORBIT]) {
             state_set_flag_one();
             hero_reset_position_and_direction(g_hero_reset_position_l19, g_hero_reset_direction_l19, 0, 1);
-            g_game_flag_table[0x9F] = 0;
+            g_game_flag_table[PROGRESS_BACK_FROM_DAMOSEL_ORBIT] = 0;
             g_warp_sequence_state = 1;
         }
         if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index_84))
@@ -130,7 +131,7 @@ void group_trigger_controller_update_us2(Moby *object)
                 g_weapon_wheel_slot_seven_l19[1] = 0;
                 hero_start_loader_state(0);
                 g_warp_sequence_state = 0;
-                if (!g_map_overlay_flag[0] && g_game_flag_table[0xA1]) {
+                if (!g_map_overlay_flag[0] && g_game_flag_table[PROGRESS_MOTHERSHIP_REWARD]) {
                     help_unlock_entry(5);
                     moby_handle_request_slot_state(5);
                     value_set_entry_by_index_us2(0x129F, -1);
@@ -176,19 +177,19 @@ void group_trigger_controller_update_us2(Moby *object)
             mode = 1;
             break;
         }
-        moby_set_color_effect(object, mode);
+        damosel_trigger_set_camera(object, mode);
         if (state->is_active) {
             part_update_timed_sequence(object);
         } else {
             int i;
             for (i = 0; i < 4; i++) {
                 if (*StateSlot(state, i, 0x90) != -1 &&
-                    ((u32)i >= 8 || (((g_game_flag_table[0x94] >> i) ^ 1) & 1)) &&
+                    ((u32)i >= 8 || (((g_game_flag_table[PROGRESS_AREA_SCENES_SEEN] >> i) ^ 1) & 1)) &&
                     IsPointInCuboid(g_hero.motion.pos, *StateSlot(state, i, 0x90))) {
                     *StateSlot(state, i, 0x90) = -1;
                     state->chosen = i;
                     part_start_timed_sequence(object);
-                    if ((u32)i < 8) g_game_flag_table[0x94] |= 1 << i;
+                    if ((u32)i < 8) g_game_flag_table[PROGRESS_AREA_SCENES_SEEN] |= 1 << i;
                 }
             }
         }

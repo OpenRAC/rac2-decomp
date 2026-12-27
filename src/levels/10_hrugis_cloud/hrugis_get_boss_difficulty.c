@@ -20,7 +20,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/weapons.h"
-#include "globals/mission_state.h"
+#include "structs/space_mission.h"
 
 /* The instance data of the moby that carries the class 0xF86 mobies. */
 typedef struct {
@@ -46,7 +46,7 @@ extern void part_spawn_large_tail_trail(u8 *arg0);
 extern void hrugis_init_flying_piece(Moby *arg0);
 extern void hrugis_start_timed_effect(u8 *arg0);
 
-extern MissionState g_level_challenge_state_l10;
+extern SpaceMissionState g_space_mission_state_l10;
 
 #define NOT_SDA __attribute__((section(".data")))
 
@@ -64,7 +64,7 @@ void hrugis_beam_init(Moby *moby) {
     FlightMotion *hero_info = moby_get_motion_data(moby);
 
     hero_info->max_health = 2;
-    moby_init_spawned_sub_object(moby, 1);
+    space_enemy_spawn(moby, 1);
     vars->info.health = 2.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
@@ -81,7 +81,7 @@ void hrugis_boss_init(Moby *moby) {
     HrugisCloudBossVars *vars = moby->pvars;
 
     moby_get_motion_data(moby)->max_health = 0x1E;
-    moby_init_spawned_sub_object(moby, 1);
+    space_enemy_spawn(moby, 1);
     vars->info.health = 30.0f;
     moby->state = 1;
     moby->update_dist = 0xFF;
@@ -328,7 +328,7 @@ void cloud_puff_update(u8 *moby) {
             return;
         cloud_puff_init(self);
         if (vars->is_active != 0)
-            level_append_object(self, (s32)moby_update_empty_4_l00, 0, 0);
+            space_add_enemy_kind(self, (s32)moby_update_empty_4_l00, 0, 0);
         break;
     case 1:
         moby_process_collision_hit(self, 0, 1, 1);
@@ -349,7 +349,7 @@ void cloud_puff_init(u8 *moby) {
     FlightMotion *hero_info = moby_get_motion_data(moby);
 
     hero_info->max_health = 2;
-    moby_init_spawned_sub_object(moby, 1);
+    space_enemy_spawn(moby, 1);
     *(s32 *)(vars + 0x268) = -1;
     *(f32 *)(vars + 0x180) = 2.0f;
     moby[0x20] = 1;
@@ -383,8 +383,8 @@ void hrugis_init_flying_piece(Moby *moby) {
     moby->state = 1;
     moby->flags |= 0x100;
     moby_get_motion_data(moby)->max_health = 10;
-    moby_init_spawned_sub_object(moby, 1);
-    spot = &g_spheres_alt[g_level_challenge_state_l10.idx];
+    space_enemy_spawn(moby, 1);
+    spot = &g_spheres_alt[g_space_mission_state_l10.arena_sphere];
     vars->effect_id = -1;
     vars->info.health = 10.0f;
     vars->sound = 0;
@@ -461,7 +461,7 @@ void pulsing_light_update_l10(Moby *moby) {
         if (state_get_stored_pointer_value() != 0) {
             pulsing_light_init(moby);
             if (*(s32 *)(pvars + 0x264) != 0) {
-                level_append_object(moby, (s32)moby_noop_callback, (s32)pulsing_light_draw_group_glows, 0);
+                space_add_enemy_kind(moby, (s32)moby_noop_callback, (s32)pulsing_light_draw_group_glows, 0);
             }
             *(f32 *)(pvars + 0x268) = math_random_angle();
         }
@@ -489,7 +489,7 @@ void pulsing_light_init(u8 *moby) {
     FlightMotion *hero_info = moby_get_motion_data(moby);
 
     hero_info->max_health = 1;
-    moby_init_spawned_sub_object(moby, 1);
+    space_enemy_spawn(moby, 1);
     hero_info->shows_marker = 0;
     *(f32 *)(vars + 0x180) = 1.0f;
     moby[0x30] = 0xFF;

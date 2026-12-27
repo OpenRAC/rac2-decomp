@@ -40,7 +40,7 @@ extern const QueryParams g_thrown_shot_query_params;
 extern CollisionHit g_collision_hit_l00;
 extern int g_thrown_shot_initialized SDATA(D_L00_001B0134);
 extern void part_spawn_hit_sparks_pal(void *, int, int);
-extern int StartAttachedEffect_pal(void *, int, int);
+extern int StartAttachedEffect_pal(void *, int, Moby *);
 extern void spark_spawn_targeted_pal(void *, void *, int);
 extern void part_spawn_spark_burst_pal(void *);
 extern void spark_update_targeted_pal(void *);
@@ -99,7 +99,7 @@ void shot_moby_update_pal(Moby *self)
             *(short *)(event.raw + 26) = self->oclass;
             QueueMobyImpact(obj, event.raw);
             part_spawn_hit_sparks_pal(self->position, 10, 1);
-            StartAttachedEffect_pal(obj, 28, (int)self->parent);
+            StartAttachedEffect_pal(obj, 28, self->parent);
             break;
         }
         if (!state->target) {

@@ -80,8 +80,8 @@ void MuseumVehicleUpdate_pal(Moby *obj) {
     if (obj->state) {
         obj->position[2]=vars->height;
         hit=moby_get_hit(obj,1,0);
-        if (hit && P(hit,0x20) && *(short *)(P(hit,0x20)+0xAA)!=0xF2F && *(short *)(P(hit,0x20)+0xAA)!=0x942) {
-            if (*(short *)(P(hit,0x20)+0xAA)!=0xFFF && (P(hit,0x20)!=vars->last_hit || !vars->hit_timer)) {
+        if (hit && P(hit,0x20) && ((Moby *)P(hit,0x20))->oclass!=0xF2F && ((Moby *)P(hit,0x20))->oclass!=0x942) {
+            if (((Moby *)P(hit,0x20))->oclass!=0xFFF && (P(hit,0x20)!=vars->last_hit || !vars->hit_timer)) {
                 B(vars,0x87)=0xD2;B(vars,0x88)=0xD2;B(vars,0x89)=0xD2;
                 gfx_start_color_fade_pal(obj,&vars->flash);
                 vars->health-=F(hit,0x2C);

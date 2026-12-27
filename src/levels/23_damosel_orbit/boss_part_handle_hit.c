@@ -67,7 +67,7 @@ void boss_part_handle_hit(Moby *moby) {
             vars->reaction.fade.color[0] = 0xFF;
             gfx_start_color_fade(moby, &vars->reaction.fade.timer);
             part_spawn_hit_sparks_l23(hit->source);
-            if (*(s16 *)(*(u8 **)(&hit->source) + 0xAA) != 0x118F)
+            if (hit->source->oclass != 0x118F)
                 vars->info.hit_timer = 0x14;
             if (moby->parts_left != 0) {
                 float health_ratio;

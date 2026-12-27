@@ -52,7 +52,7 @@ int moby_tick_death_timer(Moby *objectMoby, int flag)
                 moby_release_from_group(objectMoby);
             }
             if (flag == 0) {
-                moby_reset_action_state(objectMoby);
+                space_enemy_reset(objectMoby);
             }
             ret = 1;
         }

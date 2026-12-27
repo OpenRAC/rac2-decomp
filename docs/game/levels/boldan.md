@@ -9,9 +9,9 @@ The code is in [`src/levels/13_boldan/`](../../../src/levels/13_boldan) (21 file
 | Mission | In the list when | Done when |
 |---|---|---|
 | Find Mr. Fizzwidget | from the start | scene 119 has played |
-| Open the main entrance | progress flag 0x25 is set (by `boldan_set_progress_flags_from_triggers`) | progress flag 0x26 is set (by `boldan_set_progress_flags_from_triggers`) |
-| Explore Silver City | from the start | progress flag 0x27 is set (by `boldan_set_progress_flags_from_triggers`) |
-| Ride the power lines | progress flag 0x27 is set (by `boldan_set_progress_flags_from_triggers`) | progress flag 0x28 is set (by `boldan_set_progress_flags_from_triggers`) |
+| Open the main entrance | progress flag `MAIN_ENTRANCE_SEEN` is set (by `boldan_set_progress_flags_from_triggers`) | progress flag `MAIN_ENTRANCE_OPENED` is set (by `boldan_set_progress_flags_from_triggers`) |
+| Explore Silver City | from the start | progress flag `SILVER_CITY_EXPLORED` is set (by `boldan_set_progress_flags_from_triggers`) |
+| Ride the power lines | progress flag `SILVER_CITY_EXPLORED` is set (by `boldan_set_progress_flags_from_triggers`) | progress flag `POWER_LINES_RIDDEN` is set (by `boldan_set_progress_flags_from_triggers`) |
 
 ## Enemies in the Monsterpedia
 

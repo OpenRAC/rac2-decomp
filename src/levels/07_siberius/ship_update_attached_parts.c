@@ -60,7 +60,7 @@ void ship_update_attached_parts(Moby *moby)
  }
  attachment=vars->attachment;
  if(attachment==0) {
-  attachment=CreateMoby(0xd3b /* moby class 3387 */);
+  attachment=CreateMoby(MOBY_CLASS_BURST_DEBRIS);
   if(attachment) {
    moby_init_child_from_parent(attachment,moby);
    attachment->scale=attachment->pclass->scale*1.1f;

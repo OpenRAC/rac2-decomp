@@ -138,8 +138,8 @@ after_first:
 extern UiState *g_ui[] __attribute__((sda));
 
 /* Points the object at the menu panel data, if a panel exists. */
-int items_page_text_update(char *object) {
+int items_page_text_update(MenuLabel *label) {
     if (g_ui[0] != 0)
-        *(void **)(object + 0x34) = item_screen_get_selected_text(&g_ui[0]->item_screen);
+        label->text_id = item_screen_get_selected_text(&g_ui[0]->item_screen);
     return 0;
 }

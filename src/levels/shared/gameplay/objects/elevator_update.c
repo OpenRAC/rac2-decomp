@@ -60,7 +60,7 @@ void elevator_update_l02(Moby *moby) {
                 FastVecSub(delta_out,g_camera_eye_l02,(&g_elevator_stop_cuboids_abs[data->waypoint])->position);
                 matrix_mul_vec3(delta_out,delta_out,(&g_elevator_stop_cuboids_abs[data->waypoint])->inverse[0]);
                 if (IsPointInCuboid(g_hero.motion.pos,data->waypoint) || (math_fabs(delta[0])<1.0f && math_fabs(delta[1])<1.0f)) {
-                    if (moby->oclass==0xbf5 /* moby class 3061 */ ) target_z+=5.0f; else target_z+=3.0f;
+                    if (moby->oclass==MOBY_CLASS_ELEVATOR_2 ) target_z+=5.0f; else target_z+=3.0f;
                 }
                 speed+=speed;
             } else target_z+=0.15f;

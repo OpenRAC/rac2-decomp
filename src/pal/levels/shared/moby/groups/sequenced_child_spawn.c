@@ -9,7 +9,7 @@ typedef struct {
     char pad0[0x20];
     float f20;
 } SequencedChildPart;
-extern void *projectile_spawn_targeted_pal(int a, void *b, int c, char *d, float e, float f, float g, float h);
+extern void *projectile_spawn_targeted_pal(Moby *a, void *b, int c, char *d, float e, float f, float g, float h);
 extern float g_sequenced_child_offset_table[4][4] __attribute__((sda));
 extern int g_sequenced_child_flag __attribute__((nosda));
 
@@ -40,7 +40,7 @@ void sequenced_child_spawn_pal(Moby *self)
             offset[0] = 0.0f;
         }
     }
-    child = (Moby *)projectile_spawn_targeted_pal((int)self, spawnPos, vars->slot, (char *)offset, vars->turn_rate, 4.0f, 8.0f, 0.5f);
+    child = (Moby *)projectile_spawn_targeted_pal(self, spawnPos, vars->slot, (char *)offset, vars->turn_rate, 4.0f, 8.0f, 0.5f);
     if (child != 0) {
         SequencedChildPart *childVars;
         weapon_spend_ammo(-1, 1);

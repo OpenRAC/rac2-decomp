@@ -17,7 +17,7 @@
 
 typedef struct PoolRecord64 PoolRecord64;
 extern PoolRecord64 *cam_alloc_override_slot_pal(int);
-extern void object_fill_settings_block(char *);
+extern void rotating_object_setup_camera(char *);
 extern void glow_flicker_update_pal(void *, float *, int);
 extern CameraSystem g_camera_l20;
 
@@ -90,11 +90,11 @@ clone_failed:
         }
         break;
     }
-    if (hero_is_current_selected_id((int)object) && !state->has_camera) {
+    if (hero_is_current_selected_id(object) && !state->has_camera) {
         state->camera = cam_alloc_override_slot_pal(5);
         state->has_camera = 1;
-        object_fill_settings_block(object);
-    } else if (!hero_is_current_selected_id((int)object) && state->has_camera) {
+        rotating_object_setup_camera(object);
+    } else if (!hero_is_current_selected_id(object) && state->has_camera) {
         cam_end_override(state->camera);
         state->has_camera = 0;
     }

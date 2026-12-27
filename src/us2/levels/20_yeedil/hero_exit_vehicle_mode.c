@@ -76,11 +76,11 @@ void hero_exit_vehicle_mode_us2(s32 keep)
     hero_clear_queued_anim();
     current = g_hero.moby;
     if (current->seq != 255) {
-        value = anim_copy_entry_data(current, current->seq, current->frame, (s32)g_hero_current_anim_buffer_l20);
+        value = anim_copy_entry_data(current, current->seq, current->frame, g_hero_current_anim_buffer_l20);
         g_hero.moby->cur_frame_data = value;
     }
     current = g_hero.moby;
-    value = anim_copy_entry_data(current, current->next_seq, current->next_frame, (s32)g_hero_next_anim_buffer_l20);
+    value = anim_copy_entry_data(current, current->next_seq, current->next_frame, g_hero_next_anim_buffer_l20);
     g_hero.moby->next_frame_data = value;
     if (g_hero.state.current == HERO_STATE_CUTSCENE) {
         switch (g_current_game_mode_l20[0]) {

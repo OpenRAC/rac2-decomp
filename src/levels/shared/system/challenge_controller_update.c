@@ -142,13 +142,13 @@ void challenge_controller_update(Moby *object)
                 actor = &g_moby_pool_start_l02[*list & 0x7FFF];
                 if (actor->oclass != MOBY_CLASS_CHALLENGE_CONTROLLER)
                     gfx_pack_render_command_fields(actor, 0x505010, 14, 14, 14);
-                if (actor->oclass == 0xA24 /* moby class 2596 */ && state->gateCount < 20) {
+                if (actor->oclass == MOBY_CLASS_TABLE_POSITIONED && state->gateCount < 20) {
                     state->gates[state->gateCount] = actor;
                     *(float *)((actor->pvars) + 0x10) = (float)state->delayFrames * 0.016666668f;
                     actor->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                     state->gateCount++;
                 }
-                if (actor->oclass == 0xA55 /* moby class 2645 */ && state->platformCount < 20) {
+                if (actor->oclass == MOBY_CLASS_TABLE_POSITIONED_B && state->platformCount < 20) {
                     state->platforms[state->platformCount] = actor;
                     *(float *)((actor->pvars) + 4) = (float)state->delayFrames * 0.016666668f;
                     actor->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
@@ -393,7 +393,7 @@ void challenge_controller_update(Moby *object)
             } else if (g_challenge_pad_flags && PadPressedWithin(PAD_L2, 60, 0)) {
                 if (PadPressedWithin(PAD_R2, 60, 0)) {
                     if (state->platformCount > 0)
-                        snd_play_from_class_bank(5, 0, state->platforms[0], 0x896 /* moby class 2198 */);
+                        snd_play_from_class_bank(5, 0, state->platforms[0], MOBY_CLASS_CHALLENGE_CONTROLLER);
                     moby_set_state(object, 8, -1);
                 }
             }
@@ -436,7 +436,7 @@ void challenge_controller_update(Moby *object)
             }
             if (state->completed == state->gateCount) {
                 if (state->platformCount > 0)
-                    snd_play_from_class_bank(5, 0, state->platforms[0], 0x896 /* moby class 2198 */);
+                    snd_play_from_class_bank(5, 0, state->platforms[0], MOBY_CLASS_CHALLENGE_CONTROLLER);
                 moby_set_state(object, 8, -1);
             }
         } else {

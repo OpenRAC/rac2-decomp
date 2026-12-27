@@ -10,9 +10,9 @@ The code is in [`src/levels/18_damosel/`](../../../src/levels/18_damosel) (47 fi
 |---|---|---|
 | Save the overrun planet | from the start | scene 144 has played |
 | Bring Hypnomatic parts to Hypnotist | scene 144 has played | the hero has the Hypnomatic |
-| Ride the train rails | from the start | progress flag 0x86 is set (by `ship_part_pickup_update`) |
+| Ride the train rails | from the start | progress flag `TRAIN_RAILS_RIDDEN` is set (by `ship_part_pickup_update`) |
 | Explore the moon | from the start | the hero has the Mapper |
-| Defeat the mothership | progress flag 0x87 is set (by `giant_clank_pad_update`) | progress flag 0x88 is set |
+| Defeat the mothership | progress flag `MOTHERSHIP_SEEN` is set (by `giant_clank_pad_update`) | progress flag `MOTHERSHIP_DEFEATED` is set |
 
 ## Enemies in the Monsterpedia
 
@@ -97,7 +97,7 @@ The code is in [`src/levels/18_damosel/`](../../../src/levels/18_damosel) (47 fi
 
 | File | What is in it |
 |---|---|
-| [`draw_paired_branching_ribbon_effects.c`](../../../src/levels/18_damosel/draw_paired_branching_ribbon_effects.c) | Draws the crackling lightning on both sides of the Extermibot beam, with extra branches when the beam is strong, plus glows at both ends |
+| [`draw_paired_branching_ribbon_effects.c`](../../../src/levels/18_damosel/extermibot_draw_beams.c) | Draws the crackling lightning on both sides of the Extermibot beam, with extra branches when the beam is strong, plus glows at both ends |
 | [`enemy_update_movement.c`](../../../src/levels/18_damosel/enemy_update_movement.c) | Moves an enemy each frame: walks it along its path or toward its target, and drops it into state 3 when it takes a hit |
 | [`extermibot_aim_torso.c`](../../../src/levels/18_damosel/extermibot_aim_torso.c) | Turns the Extermibot's body and torso part toward its target, depending on which animation it is playing |
 | [`extermibot_init_parts.c`](../../../src/levels/18_damosel/extermibot_init_parts.c) | Sets up an Extermibot when it is created: it fills in the robot's health and speeds, then spawns its torso and arm parts and attaches them |

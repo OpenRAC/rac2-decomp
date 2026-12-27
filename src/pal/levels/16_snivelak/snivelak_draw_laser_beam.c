@@ -54,7 +54,7 @@ extern CollisionHit g_collision_hit_l16;
 extern Vec4 g_zero_vector_l16 MACRO_ADDR;
 extern int g_level_frame_count_l16;
 extern float turret_get_horizontal_speed(char *);
-extern void make_hit_descriptor(char *, int, int, float, ParticleTemplate *);
+extern void make_hit_descriptor(char *, Moby *, int, float, ParticleTemplate *);
 /* Particle calls consume six/three GPR inputs and five/one FP inputs.
  * Both return their allocated pointer or null; this caller ignores those results. */
 extern void *part_spawn_cloud_pal(void *, void *, int, int, int, int, float, float, float, float, float);
@@ -113,7 +113,7 @@ void snivelak_draw_laser_beam_pal(Moby *moby)
     vec_set_length_xy(end, end, length);
     FastVecAdd(end, end, target);
     damage = &g_zero_vector_l16;
-    make_hit_descriptor(effect, (int)moby, layers, (float)((u8 *)state)[0x36], damage);
+    make_hit_descriptor(effect, moby, layers, (float)((u8 *)state)[0x36], damage);
     if (CollLine(start, end, ignore, moby, effect))
         qcopy_nc(end, g_collision_hit_l16.point.f);
     eye = g_camera_l16.pos;

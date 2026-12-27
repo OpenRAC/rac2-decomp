@@ -1,9 +1,10 @@
 #include "common.h"
+#include "structs/map_overlay.h"
+#include "globals/view_params.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/save.h"
 #include "game/ui.h"
-#include "globals/map_overlay_state.h"
 #include "globals/ref_l000030cfe001.h"
 extern int g_skip_frame_updates[] __attribute__((sda));
 extern int g_current_game_mode[] __attribute__((sda));
@@ -94,7 +95,7 @@ typedef struct {
 typedef struct { int pad; void *fn; } FnBf;
 
 /* The camera object: its projection scale is at +0xB0. */
-extern RefL000030cfe001 g_view_params;
+extern ViewParams g_view_params;
 
 /* Like the previous routine, but also draws the level with a temporary camera scale. */
 void level_run_callbacks_and_draw(void)
@@ -145,11 +146,11 @@ void level_run_callbacks_and_draw(void)
         SubBf *b = g + 0x38000;
         g = (char *)b->draw;
         ((Cb)g)();
-        saved = g_view_params.scale;
-        g_view_params.scale = 0.62f;
+        saved = g_view_params.fov;
+        g_view_params.fov = 0.62f;
         UpdateViewContext();
         ui_draw_help_box();
-        g_view_params.scale = saved;
+        g_view_params.fov = saved;
         UpdateViewContext();
     }
 }
@@ -168,7 +169,7 @@ typedef struct MenuEntryStatesEntry {
     short state;
     short result;
 } MenuEntryStatesEntry;
-extern MapOverlayState g_map_overlay_state;
+extern MapOverlay g_map_overlay_state;
 extern MenuEntryStatesEntry *g_level_mission_lists[];
 typedef struct { int unused; int count; MenuEntryStatesEntry *list; } LevelCallbacksState;
 extern LevelCallbacksState g_menu_entry_list_state[] __attribute__((sda));

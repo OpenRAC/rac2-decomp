@@ -9,12 +9,6 @@
 #include "game/particles.h"
 
 /* The part of a voice of g_sound_state that this file reads. */
-typedef struct {
-    u8 unk_00[0x74];
-    /* 0x74 */ u8 status; /* 0: it is free */
-    u8 unk_75[0x13];
-    /* 0x88 */ Moby *owner;
-} VoiceView;
 
 #define VOICE_SIZE 112
 
@@ -85,10 +79,10 @@ void three_part_turret_update_parts(Moby *moby)
         int voice = vars->voice;
 
         if (voice != -1) {
-            VoiceView *playing = (VoiceView *)((u8 *)&g_sound_state + (voice * VOICE_SIZE) * 1);
+            VoicePoolRow *playing = (VoicePoolRow *)((u8 *)&g_sound_state + (voice * VOICE_SIZE) * 1);
 
             /* The voice may play for another moby by now. */
-            if ((playing->owner == vars->rotors[2]) && (playing->status != 0)) {
+            if ((playing->voice.moby == vars->rotors[2]) && (playing->voice.state != 0)) {
                 snd_stop_voice(voice);
             }
         }

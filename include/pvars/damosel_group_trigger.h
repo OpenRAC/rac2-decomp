@@ -2,6 +2,7 @@
 #define PVARS_DAMOSEL_GROUP_TRIGGER_H
 
 #include "common.h"
+#include "structs/cam_override.h"
 
 /*
  * Class 3841.
@@ -11,7 +12,7 @@ typedef struct DamoselGroupTriggerVars {
     /* 0x000 */ u8 pad_000[0x44];
     /* 0x044 */ s32 cuboid_index_44;
     /* 0x048 */ u8 pad_048[0x38];
-    /* 0x080 */ f32 *color;
+    /* 0x080 */ CamOverride *camera; /* while the hero is near the group */
     /* 0x084 */ s32 cuboid_index_84;
     /* 0x088 */ s32 mode;
     /* 0x08C */ u8 pad_08C[0x14];

@@ -109,7 +109,7 @@ void trooper_setup_stats_target(Moby *object) {
         object->flags = (object->flags | 0x4000) & 0xFFFB;
     }
     event = moby_get_hit(object, 0x10000, 0);
-    if (event && *(unsigned char **)(&event->source) && *(short *)(*(unsigned char **)(&event->source) + 0xAA) == MOBY_CLASS_MEGACORP_TROOPER_LEGS)
+    if (event && *(unsigned char **)(&event->source) && ((Moby *)(*(unsigned char **)(&event->source)))->oclass == MOBY_CLASS_MEGACORP_TROOPER_LEGS)
         object->hit_slot = 255;
     moby_apply_damage_to_object(object, &st->damage, 0);
     if (st->b2E == 2) {

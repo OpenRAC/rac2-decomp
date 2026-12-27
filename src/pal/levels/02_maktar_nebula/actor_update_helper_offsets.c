@@ -17,15 +17,15 @@ extern s32 arena_start_announcer_message(char *, s32);
 extern u8 g_game_flag_table[];
 extern s32 arena_get_challenge_save_index(s32);
 extern void *cam_alloc_override_slot_pal(s32);
-extern f32 g_helper_offset_a_x __attribute__((sda));
-extern f32 g_helper_offset_a_y __attribute__((sda));
-extern f32 g_helper_offset_a_z __attribute__((sda));
-extern f32 g_helper_offset_b_x __attribute__((sda));
-extern f32 g_helper_offset_b_y __attribute__((sda));
-extern f32 g_helper_offset_b_z __attribute__((sda));
-extern f32 g_helper_offset_c_x __attribute__((sda));
-extern f32 g_helper_offset_c_y __attribute__((sda));
-extern f32 g_helper_offset_c_z __attribute__((sda));
+extern f32 g_maktar_arena_cam_a_dist __attribute__((sda));
+extern f32 g_maktar_arena_cam_a_height __attribute__((sda));
+extern f32 g_maktar_arena_cam_a_z_ofs __attribute__((sda));
+extern f32 g_maktar_arena_cam_b_dist __attribute__((sda));
+extern f32 g_maktar_arena_cam_b_height __attribute__((sda));
+extern f32 g_maktar_arena_cam_b_z_ofs __attribute__((sda));
+extern f32 g_maktar_arena_cam_c_dist __attribute__((sda));
+extern f32 g_maktar_arena_cam_c_height __attribute__((sda));
+extern f32 g_maktar_arena_cam_c_z_ofs __attribute__((sda));
 
 /* In state 8 the actor's 0xC0 object is created through cam_alloc_override_slot_pal(5) when missing,
    otherwise it gets one of three float triples: by the class (+0xAA, MOBY_CLASS_CHAINBLADE or MOBY_CLASS_B2_BRAWLER_LEGS) of the
@@ -38,7 +38,7 @@ void actor_update_helper_offsets_pal(Moby *moby) {
     MaktarNebulaArenaVars *vars = moby->pvars;
 
     if (moby->state == 8) {
-        Vec3f *cam_slot = vars->camera;
+        CamOverride *cam_slot = vars->camera;
 
         if (cam_slot == 0) {
             vars->camera = cam_alloc_override_slot_pal(5);
@@ -47,18 +47,18 @@ void actor_update_helper_offsets_pal(Moby *moby) {
 
             if (target_moby != 0) {
                 if (target_moby->oclass == MOBY_CLASS_CHAINBLADE) {
-                    cam_slot->x = g_helper_offset_b_x;
-                    (((Vec3f *)vars->camera))->y = g_helper_offset_b_y;
-                    (((Vec3f *)vars->camera))->z = g_helper_offset_b_z;
+                    cam_slot->dist = g_maktar_arena_cam_b_dist;
+                    (((Vec3f *)vars->camera))->y = g_maktar_arena_cam_b_height;
+                    (((Vec3f *)vars->camera))->z = g_maktar_arena_cam_b_z_ofs;
                 } else if (target_moby->oclass == MOBY_CLASS_B2_BRAWLER_LEGS) {
-                    cam_slot->x = g_helper_offset_c_x;
-                    (((Vec3f *)vars->camera))->y = g_helper_offset_c_y;
-                    (((Vec3f *)vars->camera))->z = g_helper_offset_c_z;
+                    cam_slot->dist = g_maktar_arena_cam_c_dist;
+                    (((Vec3f *)vars->camera))->y = g_maktar_arena_cam_c_height;
+                    (((Vec3f *)vars->camera))->z = g_maktar_arena_cam_c_z_ofs;
                 }
             } else {
-                cam_slot->x = g_helper_offset_a_x;
-                (((Vec3f *)vars->camera))->y = g_helper_offset_a_y;
-                (((Vec3f *)vars->camera))->z = g_helper_offset_a_z;
+                cam_slot->dist = g_maktar_arena_cam_a_dist;
+                (((Vec3f *)vars->camera))->y = g_maktar_arena_cam_a_height;
+                (((Vec3f *)vars->camera))->z = g_maktar_arena_cam_a_z_ofs;
             }
         }
     } else {

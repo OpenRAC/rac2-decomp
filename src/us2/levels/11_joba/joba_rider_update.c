@@ -300,7 +300,7 @@ int joba_rider_update_us2(Moby *moby)
         }
         state->damage_taken = 0;
         state->fade.color[0] = 0xd2;
-        gfx_start_color_fade((int)moby, &state->fade);
+        gfx_start_color_fade(moby, &state->fade);
         if (moby->behavior != 2) tribesman_alert_group(moby);
         if ((unsigned int)(hit_result - 4) < 2 && g_moby_group_count_l11 >= moby->group &&
             moby_count_group_not_in_state(moby->group, -1) >= 2) {

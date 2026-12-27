@@ -9,12 +9,12 @@ The code is in [`src/levels/04_barlow/`](../../../src/levels/04_barlow) (43 file
 | Mission | In the list when | Done when |
 |---|---|---|
 | Find the Desert Riders | from the start | scene 55 has played |
-| Repair the broken hoverbike | scene 55 has played | progress flag 0xF is set |
-| Win the hoverbike race | progress flag 0xF is set | the player has the coordinates of Feltzin System (level 5) |
-| Scout the ruined machinery | from the start | progress flag 0x10 is set |
-| Free figure in ice | progress flag 0x10 is set | scene 59 has played |
+| Repair the broken hoverbike | scene 55 has played | progress flag `HOVERBIKE_REPAIRED` is set |
+| Win the hoverbike race | progress flag `HOVERBIKE_REPAIRED` is set | the player has the coordinates of Feltzin System (level 5) |
+| Scout the ruined machinery | from the start | progress flag `MACHINERY_SCOUTED` is set |
+| Free figure in ice | progress flag `MACHINERY_SCOUTED` is set | scene 59 has played |
 | Purchase the Thermanator | scene 59 has played | the hero has the Thermanator |
-| Battle the native tribesmen | progress flag 0x8E is set | scene 61 has played |
+| Battle the native tribesmen | progress flag `TRIBESMEN_SEEN` is set | scene 61 has played |
 
 ## Enemies in the Monsterpedia
 
@@ -111,7 +111,7 @@ The code is in [`src/levels/04_barlow/`](../../../src/levels/04_barlow) (43 file
 | 1140, 3311 | [`UpdateChildMobyStream`](../../../src/levels/shared/moby/groups/update_child_moby_stream.c) | Keeps five child mobies (class 0xF10 for an owner of class 0xCEF, 0xF0F otherwise) streaming along the owner's forward axis, spawning them on the first call: each call moves every child 1/12 unit on, wrapping from the end back to the start, and as a child travels it shrinks, fades in over the first quarter of the way and out over the last, and turns from yellow (252 + 2g, 224g, 6g with g = (1 - t)^4) to red. | 4 |
 | 2163 | [`rotating_piece_update`](../../../src/levels/shared/gameplay/objects/rotating_piece_update.c) | Update for the moby class 2163 rotating piece. | 9 |
 | 2198 | [`challenge_controller_update`](../../../src/levels/shared/system/challenge_controller_update.c) | Update for the moby class 2198 challenge controller. | 1 |
-| 2329 | [`field_override_update`](../../../src/levels/shared/gameplay/objects/field_override_update.c) | Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. | 7 |
+| 2329 | [`cam_override_moby_update`](../../../src/levels/shared/gameplay/objects/cam_override_moby_update.c) | Starts the settings override when the player gets close and its condition is met, and undoes it again when the condition stops being true. | 7 |
 | 2409 | [`moby_update_empty_alt`](../../../src/levels/shared/effects/light/flare_spawn.c) | Does nothing. Several object classes use it as an empty update. | 16 |
 | 2461 | [`blue_swingshot_target_update`](../../../src/levels/shared/moby/moby_place_held_object.c) | **Blue Swingshot Target** \*. Updates the Blue Swingshot Target. Once active, it turns two of its rotation values toward their goals. | 3 |
 | 2503 | [`target_follower_update_l00`](../../../src/levels/shared/moby/target_follower_update.c) | Per-frame update of the moby class 2503 object: it waits for its group, spawns a helper moby, then follows the target and blows up when hit. | 3 |

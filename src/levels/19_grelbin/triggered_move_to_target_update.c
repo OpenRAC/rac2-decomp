@@ -78,14 +78,14 @@ void triggered_move_to_target_update(Moby *moby)
             moby->flags|=1;
             (*((u8 *)(moby)+0x31))=0;
             moby->collision=0;
-            if (moby->oclass==0x10ED /* moby class 4333 */) PlayMobySound(0,0,moby);
+            if (moby->oclass==MOBY_CLASS_TRIGGERED_MOVER) PlayMobySound(0,0,moby);
             if ((*((u8 *)(vars)+0x93))) moby_mark_table_entry_flagged((*((u8 *)(moby)+0xB0)));
             moby_set_state(moby,2,-1);
         }
         (*((u8 *)(moby)+0xA8))=255;
         break;
     case 2:
-        if (flag_set_first_pending(moby) && (moby->oclass==0xEDB /* moby class 3803 */ || moby->oclass==0x1146 /* moby class 4422 */)) PlayMobySound(0,0,moby);
+        if (flag_set_first_pending(moby) && (moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET || moby->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET_2)) PlayMobySound(0,0,moby);
         vars->amount+=1.0f/ vars->move_frames;
         if (vars->amount>1) vars->amount=1;
         ease=1.0f-FastCos(vars->amount*PI);

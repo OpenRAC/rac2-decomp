@@ -56,7 +56,7 @@ void collectible_spot_update_pal(Moby *moby) {
         if (g_current_map_index == LEVEL_JOBA) {
             record = VOICE_ROW(childIds->slot);
             if ((int)record->voice.moby != (int)g_hero.moby || record->voice.state == VOICE_FREE)
-                childIds->slot = snd_start_in_slot(27, 6, (int)g_hero.moby);
+                childIds->slot = snd_start_in_slot(27, 6, g_hero.moby);
         }
     } else {
         slot = childIds->slot;

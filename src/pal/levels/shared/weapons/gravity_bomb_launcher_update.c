@@ -32,7 +32,7 @@ extern void CalculateAimedLaunchVelocity(void *, void *, void *, int, float, flo
 extern int coll_trace_projectile_to_impact_pal(void *, void *, void *, void *, void *, int, int, float);
 extern void cancel_hero_item_animation_pal(void);
 extern void start_equipped_item_animation_pal(void);
-extern char *gravity_bomb_spawn_projectile_pal(int, char *, char *);
+extern char *gravity_bomb_spawn_projectile_pal(Moby *, char *, char *);
 extern void weapon_draw_aim_effect_pal(void *);
 
 /* Updates the Gravity Bomb launcher held by the hero: it picks an aim target, and when fire is pressed it launches a bomb and starts the cooldown (PAL: 50 Hz). */
@@ -83,7 +83,7 @@ void gravity_bomb_launcher_update_pal(Moby *object) {
                 start_equipped_item_animation_pal();
                 state->rumble = actuator_play_waves(g_gravity_bomb_rumble_waves);
                 anim_start_blended_with_flags(object, 2, 0, 2, 0);
-                gravity_bomb_spawn_projectile_pal((int)object, (char *)&position, (char *)&config);
+                gravity_bomb_spawn_projectile_pal(object, (char *)&position, (char *)&config);
                 PlayMobySound(0, 0, object);
                 {
                 WeaponRow *tu = (WeaponRow *)&g_weapon_table_l00[g_gravity_bomb_weapon_index[0]].is_weapon;

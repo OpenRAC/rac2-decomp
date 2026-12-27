@@ -87,7 +87,7 @@ void glow_resize_matching_mobys(Moby *object) {
                 gfx_draw_billboard_quad_l00(cur->position, cur_vars[1], scale * ratio, 0.5f);
             }
         }
-        GetNextMobyInGroup(&out, (u32)out, 0, 0);
+        GetNextMobyInGroup(&out, out, 0, 0);
     }
 }
 
@@ -427,7 +427,7 @@ void guard_handle_hit_handover(Moby *moby) {
 void guard_aim_partner_hands(Moby *moby) {
     TrooperVars *vars=moby->pvars; float offset[4]; int i;
     Moby *p=vars->torso;
-    if(p && p->oclass==0x114B /* moby class 4427 */ && p->state!=254 && p->state!=253) {
+    if(p && p->oclass==MOBY_CLASS_TROOPER_TORSO && p->state!=254 && p->state!=253) {
         moby_copy_color(moby,p);
         moby_transform_joint_to_world(moby,0,vars->torso->position);
         math_approach_target_with_direction_mode(((u8 *)vars->torso)+0xF8, vars->torso_yaw, &vars->torso_turn_velocity, vars->move.turn_accel, vars->move.turn_braking, vars->move.max_turn_speed, 0);

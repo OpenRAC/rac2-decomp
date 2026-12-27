@@ -10,13 +10,13 @@
 #include "game/math.h"
 #include "game/save.h"
 #include "game/vehicles.h"
-#include "globals/feltzin_challenge_state.h"
+#include "structs/space_mission.h"
 
 extern int g_feltzin_challenge_active __attribute__((sda));
 extern int g_feltzin_no_challenge_flag __attribute__((sda));
 extern int g_feltzin_frame_counter __attribute__((sda));
 extern int g_feltzin_challenge_data __attribute__((sda));
-extern FeltzinChallengeState g_level_challenge_state_l05;
+extern SpaceMissionState g_space_mission_state_l05;
 extern int g_level_frame_count_l05;
 extern Moby *g_moby_pool_start_l05;
 extern char g_str_feltzin_transition_src[] SDATA(D_L05_001B1380);
@@ -37,12 +37,12 @@ void feltzin_mission_one_update(Moby *actor)
     int object_count;
 
     if (g_feltzin_challenge_active == 0) {
-        g_level_challenge_state_l05.pending = 0;
+        g_space_mission_state_l05.cease_fire = 0;
         g_feltzin_challenge_active = 1;
         music_Unpause();
-        entry_init_all_registered();
-        hero_set_state_value_a(0);
-        objects = level_get_object_list();
+        space_reset_enemy_kinds();
+        space_set_no_enemies(0);
+        objects = space_get_enemy_kinds();
         count = level_get_saved_value();
         point.q = 0;
         point.f[0] = 487.0f;
@@ -51,11 +51,11 @@ void feltzin_mission_one_update(Moby *actor)
         if (count > 0) {
             int remaining = count;
             do {
-                switch (*(short *)(*objects + 0xAA)) {
-                case 0x957 /* moby class 2391 */:
-                case 0x97C /* moby class 2428 */:
-                case 0xF76 /* moby class 3958 */:
-                    entry_spawn_list_objects_with_flag(*objects, 1);
+                switch (((Moby *)(*objects))->oclass) {
+                case MOBY_CLASS_SPACE_ENEMY:
+                case MOBY_CLASS_SPACE_ENEMY_GUNNER:
+                case MOBY_CLASS_FELTZIN_ENEMY_B:
+                    space_spawn_enemy_group(*objects, 1);
                     moby_scatter_group_on_radius(*objects, &point, 64.0f);
                     moby_set_group_random_push(*objects, &point, 64.0f);
                     break;
@@ -64,13 +64,13 @@ void feltzin_mission_one_update(Moby *actor)
             } while (--remaining != 0);
         }
     }
-    if (g_level_challenge_state_l05.objectives != 0 || g_level_frame_count_l05 < 6)
+    if (g_space_mission_state_l05.enemies != 0 || g_level_frame_count_l05 < 6)
         return;
-    if (g_level_challenge_state_l05.wave <= 0) {
+    if (g_space_mission_state_l05.wave <= 0) {
         if (fast_dec_word_timer(&vars->fifth) == 0)
             return;
         vars->fifth = 120;
-        ship_start_transition(g_str_feltzin_transition_src, g_str_feltzin_transition_dest, 200);
+        ship_start_scene(g_str_feltzin_transition_src, g_str_feltzin_transition_dest, 200);
         point.q = 0;
         second_point.q = 0;
         camera_target.q = 0;
@@ -85,16 +85,16 @@ void feltzin_mission_one_update(Moby *actor)
         camera_target.f[1] = 487.0f;
         camera_target.f[2] = 535.0f;
         ship_point_camera_at_target(&point, &camera_target);
-        objects = level_get_object_list();
+        objects = space_get_enemy_kinds();
         object_count = level_get_saved_value();
         if (object_count > 0) {
             int remaining = object_count;
             do {
-                switch (*(short *)(*objects + 0xAA)) {
-                case 0x957 /* moby class 2391 */:
-                case 0x97C /* moby class 2428 */:
-                case 0xF76 /* moby class 3958 */:
-                    entry_spawn_list_objects_with_flag(*objects, 1);
+                switch (((Moby *)(*objects))->oclass) {
+                case MOBY_CLASS_SPACE_ENEMY:
+                case MOBY_CLASS_SPACE_ENEMY_GUNNER:
+                case MOBY_CLASS_FELTZIN_ENEMY_B:
+                    space_spawn_enemy_group(*objects, 1);
                     moby_scatter_group_on_radius(*objects, &point, 10.0f);
                     moby_set_group_random_push(*objects, &second_point, 20.0f);
                     break;
@@ -112,7 +112,7 @@ void feltzin_mission_one_update(Moby *actor)
             moby_set_flag_bit(&g_moby_pool_start_l05[*(int *)&vars->unk_2C], 1);
             g_feltzin_frame_counter = 0;
             g_feltzin_no_challenge_flag = 0;
-            hero_set_state_value_c(1);
+            space_set_ship_stopped(1);
             moby_mark_flag_and_append_to_list(6);
         }
     } else if (fast_dec_word_timer(&vars->fifth) != 0) {

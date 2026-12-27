@@ -1,26 +1,20 @@
 #ifndef PVARS_BANNER_H
 #define PVARS_BANNER_H
 
-#include "common.h"
+#include "structs/wobble_curve.h"
 
 /*
  * Class 4626.
  * Its update: banner_update.
  */
 typedef struct BannerVars {
-    /* 0x000 */ u8 pad_000[0x10];
-    /* 0x010 */ f32 points[4];
-    /* 0x020 */ u8 pad_020[0x80];
-    /* 0x0A0 */ f32 unk_0A0[4];
-    /* 0x0B0 */ f32 unk_0B0[4];
-    /* 0x0C0 */ u8 pad_0C0[0x80];
+    /* 0x000 */ WobbleCurve ribbons[2];
     /* 0x140 */ f32 position[4];
     /* 0x150 */ f32 phase;
     /* 0x154 */ f32 bob_offset;
     /* 0x158 */ f32 progress;
     /* 0x15C */ f32 rise;
-    /* 0x160 */ s32 unk_160;
-    /* 0x164 */ s32 unk_164;
+    /* 0x160 */ s32 end_points[2]; /* of the ribbons, into g_emitter_offset_vectors */
     /* 0x168 */ u8 pad_168[0x8];
 } BannerVars;
 

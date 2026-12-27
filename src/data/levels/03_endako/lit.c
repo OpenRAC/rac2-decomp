@@ -1001,11 +1001,11 @@ s32 g_endako_boss_forced_behaviour DATA_SECTION(D_L03_001B108C) = {
 #include "data_inc/D_L03_001B108C.inc"
 };
 
-f32 g_endako_boss_view_angle_x DATA_SECTION(D_L03_001B1090) = {
+f32 D_L03_001B1090 DATA_SECTION(D_L03_001B1090) = {
 #include "data_inc/D_L03_001B1090.inc"
 };
 
-f32 g_endako_boss_view_angle_y DATA_SECTION(D_L03_001B1094) = {
+f32 D_L03_001B1094 DATA_SECTION(D_L03_001B1094) = {
 #include "data_inc/D_L03_001B1094.inc"
 };
 

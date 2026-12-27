@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/space_mission.h"
 #include "structs/vector.h"
 #include "moby_classes.h"
 #include "enums/level.h"
@@ -18,9 +19,9 @@
 #include "structs/camera.h"
 #include "globals/projectile_entry.h"
 extern ProjectileEntry g_projectile_table[];
-extern int g_level_challenge_state_l05[];
-extern void *g_level_object_list[];
-extern void (*g_level_object_callbacks[])(void *);
+extern SpaceMissionState g_space_mission_state_l05;
+extern void *g_space_enemy_kinds[];
+extern void (*g_space_enemy_kind_on_update[])(void *);
 extern int g_current_game_mode_l05;
 extern int g_marker_sound_handle __attribute__((sda));
 extern int g_current_map_index __attribute__((sda));
@@ -41,7 +42,7 @@ void UpdateSpaceProjectilePool(void *unused)
     (void)unused;
     if (g_current_game_mode_l05 == GAME_MODE_CUTSCENE) return;
     for (i=0;i<level_get_saved_value();i++) {
-        if (g_level_object_callbacks[i]) g_level_object_callbacks[i](g_level_object_list[i]);
+        if (g_space_enemy_kind_on_update[i]) g_space_enemy_kind_on_update[i](g_space_enemy_kinds[i]);
     }
     for (j=0;j<128;j++) {
         unsigned int base = (unsigned int)g_projectile_table;
@@ -50,7 +51,7 @@ void UpdateSpaceProjectilePool(void *unused)
         if (!record->object) continue;
         pos = record->position;
         state = moby_get_motion_data(record->object);
-        if (g_level_challenge_state_l05[0x2C/4] == 1 || state->is_active == 0 || record->distance >= 350.0f) {
+        if (g_space_mission_state_l05.cease_fire == 1 || state->is_active == 0 || record->distance >= 350.0f) {
             record->object = 0;
             continue;
         }

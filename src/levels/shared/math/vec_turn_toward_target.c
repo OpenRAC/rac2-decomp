@@ -8,8 +8,7 @@ extern float math_step_spring_damper_stored(void *velocity, float current, float
 
 
 /* Turns a facing vector part of the way toward a target, easing the turn, and can give back the rotation used. */
-void vec_turn_toward_target(char *origin, char *forward, char *target, int mode, float turn_param_a, float turn_param_b, float turn_param_c, char *side_vec, float close_range,
-                       char *out_quat)
+void vec_turn_toward_target(char *origin, char *forward, char *target, void *mode, float turn_param_a, float turn_param_b, float turn_param_c, char *side_vec, float close_range, char *out_quat)
 {
     char to_target[16];
     char axis[16];

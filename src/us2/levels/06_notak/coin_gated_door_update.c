@@ -169,8 +169,8 @@ void coin_gated_door_update_us2(Moby *moby)
         else if(yaw< -DEG(90)) yaw= -DEG(90);
         if(pitch>DEG(30)) pitch=DEG(30);
         else if(pitch< -DEG(30)) pitch= -DEG(30);
-        vars->pitch=pitch;vars->head_yaw=yaw*0.6f;vars->head_turn.goal[2]=yaw*0.4f;
+        vars->head_turn.goal[1]=pitch;vars->head_turn.goal[2]=yaw*0.6f;vars->neck_turn.goal[2]=yaw*0.4f;
     }
-    if(g_cheats) vars->talk_distance=2.75f;
-    joint_step(moby,vars,0,speed,0.3f);joint_step(moby,&vars->head_turn,1,speed,0.3f);
+    if(g_cheats) vars->head_turn.scale=2.75f;
+    joint_step(moby,vars,0,speed,0.3f);joint_step(moby,&vars->neck_turn,1,speed,0.3f);
 }

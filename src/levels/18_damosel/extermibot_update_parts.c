@@ -9,7 +9,7 @@
 #include "game/animation.h"
 
 extern void extermibot_beam_update(void *);
-extern void DrawPairedBranchingRibbonEffects(void *);
+extern void extermibot_draw_beams(void *);
 extern void extermibot_update_linked_parts(void *);
 extern void part_spawn_glow_flash(void *);
 extern void part_spawn_small_spark_smoke(void *,int);
@@ -53,7 +53,7 @@ void extermibot_update_parts(Moby *object)
     if(object && object->state!=MOBY_FREE && object->state!=MOBY_DELETED && object->state>=2) {
         if(state->cable_state==0 && state->child_7C8) {
             extermibot_beam_update(object);
-            gfx_add_draw_callback_third(DrawPairedBranchingRibbonEffects,object);
+            gfx_add_draw_callback_third(extermibot_draw_beams,object);
         }
         if(object->in_view)
             gfx_add_draw_callback_third(extermibot_update_linked_parts,object);

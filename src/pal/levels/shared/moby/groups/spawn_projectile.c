@@ -38,19 +38,11 @@ typedef struct {
     int pad4C;
     Vec4 backup;
 } ProjectileVars;
-typedef struct {
-    char pad[0x18];
-    char *moby;
-    int count;
-    Vec4 point;
-    Vec4 pushOut;
-    Vec4 normal;
-} ProjectileCollision;
 
 extern void SpawnExplosionEffects_pal(void *, void *, void *, float, float, int, int, int, float, float, float,
                           float, int, float, int, int, int, int, int);
 extern void projectile_damage_nearby_on_hit_pal(void *, void *, void *, int);
-extern ProjectileCollision g_collision_hit;
+extern CollisionHit g_collision_hit;
 extern int g_spherical_world MACRO_ADDR;
 
 /* Spawns a projectile moby at `position' and fills in its variables, then tests the first frame

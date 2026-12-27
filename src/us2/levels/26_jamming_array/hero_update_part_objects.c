@@ -52,8 +52,8 @@ void hero_update_part_objects_us2(void) {
             ((Moby *)object)->flags |= 0x800;
         }
         if (((Moby *)object)->oclass == 0xD54) UpdateEquipmentPieces_us2(object);
-        if (object && *(short *)(object + 0xAA) == MOBY_CLASS_TV_SCREENS && g_current_map_index[0] != 51 && *(char **)(object + 0x68))
-            math_store_angle_update_result(object, (float *)(*(char **)(object + 0x68) + 0xC),
+        if (object && ((Moby *)object)->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index[0] != 51 && ((Moby *)object)->pvars)
+            math_store_angle_update_result(object, (float *)(((Moby *)object)->pvars + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, PER_SEC(DEG(210)));
     }
     if (g_current_map_index[0] == LEVEL_JAMMING_ARRAY && g_scene_playback_state_l26.selected == 0 && g_scene_playback_state_l26.frame < 260) {

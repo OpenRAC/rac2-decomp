@@ -70,14 +70,14 @@ void update_equipment_pieces_pal(Moby *object)
                 if (object->command) {
                     qcopy(point, ((HeroPosition *)g_hero.motion.pos)->focus);
                     point[2] += 2.0f;
-                    if (CollLine(((HeroPosition *)g_hero.motion.pos)->focus, point, 0, (int)g_hero.moby, 0))
+                    if (CollLine(((HeroPosition *)g_hero.motion.pos)->focus, point, 0, g_hero.moby, 0))
                         blocked = 1;
                     else {
                         FastVecSub(old, object->position, ((char *)(HeroPosition *)g_hero.motion.pos));
                         old[2] = 0;
                         vec_scale_to_length(old, old, 0.4f);
                         FastVecAdd(point, point, old);
-                        blocked = CollLine(((HeroPosition *)g_hero.motion.pos)->focus, point, 0, (int)g_hero.moby, 0) != 0;
+                        blocked = CollLine(((HeroPosition *)g_hero.motion.pos)->focus, point, 0, g_hero.moby, 0) != 0;
                     }
                 } else {
                     qcopy(point, ((HeroPosition *)g_hero.motion.pos)->focus);

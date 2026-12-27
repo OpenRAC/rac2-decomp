@@ -86,7 +86,7 @@ void enemy_handle_hit_sparks(Moby *moby) {
         }
         if (vars->damage_ratio <= g_mothership_hit_damage_floor)
             vars->damage_ratio = g_mothership_hit_damage_floor;
-        if (*(short *)(*(char **)(&hit->source) + 0xAA) != 0x118F /* moby class 4495 */)
+        if (hit->source->oclass != MOBY_CLASS_HOMING_SHOT_4)
             vars->timer = 0x14;
         if (moby->parts_left != 0) {
             float damage_ratio;

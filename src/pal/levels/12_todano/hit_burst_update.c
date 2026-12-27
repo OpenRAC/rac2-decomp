@@ -34,7 +34,7 @@ void hit_burst_update_l12_pal(Moby *self)
     case 1:
         if (moby_get_hit(self, 0x4010000, 0) != 0 && vars->unbreakable == 0) {
             moby_set_state(self, 2, -1);
-            PlayMobySound(0, 0, (s32)self);
+            PlayMobySound(0, 0, self);
         }
         self->hit_slot = MOBY_NO_HIT;
         break;

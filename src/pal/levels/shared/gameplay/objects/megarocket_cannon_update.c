@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/usage_stat.h"
 #include "structs/camera.h"
 #include "pal_units.h"
 #include "moby_classes.h"
@@ -40,7 +41,7 @@ typedef struct {
     int unknown34;
 } BlasterVars;
 extern int g_item_ammo_counts[];
-extern u16 g_subtitle_history[];
+extern UsageStat g_subtitle_history[];
 extern int g_current_game_mode_l00 MACRO_ADDR;
 extern Vec4 g_megarocket_nozzle_offset __attribute__((sda));
 extern CameraSystem g_camera_l00;
@@ -257,8 +258,8 @@ void megarocket_cannon_update_pal(Moby *moby)
             start_equipped_item_animation_pal();
             vars->sound = actuator_play_waves(g_megarocket_rumble_waves);
             if (charged)
-                g_subtitle_history[0x3A8 / 2] = 0xFFFF;
-            else if (g_subtitle_history[0x3A8 / 2] < 40 && ++g_subtitle_history[0x3A8 / 2] == 40)
+                g_subtitle_history[78].count = 0xFFFF;
+            else if (g_subtitle_history[78].count < 40 && ++g_subtitle_history[78].count == 40)
                 subtitle_request_voice_line_pal(0x9F7, 0x4E);
         }
         if (!((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) &&

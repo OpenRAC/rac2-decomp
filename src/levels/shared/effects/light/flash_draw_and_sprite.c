@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/camera.h"
 #include "enums/level.h"
 #include "structs/gs_packet.h"
@@ -7,7 +8,6 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/collision.h"
-#include "globals/screen_adjust_offsets.h"
 #include "structs/world_quad.h"
 
 typedef struct {
@@ -15,7 +15,7 @@ typedef struct {
     float first, second, opacity;
     int unused14, effect, flash, unused20, unused24, unused28, unused2C, unused30, unused34, visible;
 } FlashSpriteContext;
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 extern int g_current_map_index __attribute__((sda));
 extern CameraSystem g_camera_l00;
 extern void gfx_draw_flash_quad_any(void *, float, float, float, float, float, int, int);
@@ -39,7 +39,7 @@ void flash_draw_and_sprite(Moby *object)
 
     if (context->end - context->current < 2 && context->active != 0 && context->flash != 0) {
         VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_ADD);
-        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, 0xFFFFFFFF80808080UL);
+        gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.display_height, 0, g_screen_adjust_offsets.display_width, 0xFFFFFFFF80808080UL);
     }
     if (context->effect != 0) {
         delta = context->end - context->current;

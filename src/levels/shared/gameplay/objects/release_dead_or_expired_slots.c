@@ -16,7 +16,7 @@ extern u8 g_owner_key_table[];
    0x1000 clear, null, or in state 0xFE/0xFD) or its timer runs out. Own unit: retail counts the
    loop up (-fno-strength-reduce), keeps the separate record copy `e` that gcse's copy propagation
    would fold (-fno-gcse), and leaves the counter increment at the join (-fno-sched-interblock). */
-void ReleaseDeadOrExpiredSlots(u32 key)
+void ReleaseDeadOrExpiredSlots(void *key)
 {
     OrbitalPairTableView16 *entry = (OrbitalPairTableView16 *)g_owner_key_table;
     int i;

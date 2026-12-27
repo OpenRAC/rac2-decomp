@@ -32,7 +32,7 @@ extern float g_space_ship_threshold __attribute__((sda));
 extern float g_ship_align_turn_threshold __attribute__((sda));
 
 /* Says whether the given player has an object in its slot. */
-s32 player_slot_has_object(u32 owner) {
+s32 player_slot_has_object(void *owner) {
     Moby *hero_moby = g_hero.moby;
     int *slot_flag = (owner == (u32)hero_moby) ? &g_player_slot_flag_hero : &g_player_slot_flag_other;
     return *slot_flag != 0;

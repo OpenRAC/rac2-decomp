@@ -58,9 +58,9 @@ void fast_shot_update(Moby *moby) {
                 u8 *base = g_last_ray_hit;
 
                 if (*(u8 **)(base + 0x18) != 0) {
-                    s16 hitClass = *(s16 *)(*(u8 **)(base + 0x18) + 0xAA);
+                    s16 hitClass = ((Moby *)(*(u8 **)(base + 0x18)))->oclass;
 
-                    if (hitClass != 0x7E5 /* moby class 2021 */ && hitClass != MOBY_CLASS_MOTHERSHIP_BOSS_PART && hitClass != 0xF7E /* moby class 3966 */) {
+                    if (hitClass != MOBY_CLASS_STATE_MACHINE_ENEMY && hitClass != MOBY_CLASS_MOTHERSHIP_BOSS_PART && hitClass != 0xF7E /* moby class 3966 */) {
                         vec_copy(vec, vars->velocity);
                         FastVecScale(vec, vec, 1.5f);
                         vec[2] = 1.0f;

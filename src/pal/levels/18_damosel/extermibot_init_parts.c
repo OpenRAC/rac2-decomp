@@ -47,7 +47,7 @@ void extermibot_init_parts_pal(Moby *moby) {
         s->target_7C0->light = moby->light;
         refresh_moby_spatial_bounds(s->target_7C0);
         s->target_7C0->collision = 0;
-        moby_transform_joint_to_world((int)moby, 0, pos);
+        moby_transform_joint_to_world(moby, 0, pos);
         qcopy_nc(s->target_7C0->position, pos);
         qcopy_nc(s->target_7C0->rot, moby->rot);
         values = g_extermibot_part_init_values;
@@ -75,21 +75,13 @@ void extermibot_init_parts_pal(Moby *moby) {
             /* Random starting angles, turn rates and sizes for the two lightning arcs of the beam. */
             if (!s->cable_state) {
                 int j;
-                u8 *amplitudes_b, *amplitudes_a, *angle_speeds_b, *angle_speeds_a, *angles_b, *angles_a;
-
-                amplitudes_b = s->swing_sizes_b;
-                amplitudes_a = s->swing_sizes_a;
-                angle_speeds_b = s->swing_speeds_b;
-                angle_speeds_a = s->swing_speeds_a;
-                angles_b = (u8 *)s + 0x660;
-                angles_a = (u8 *)s + 0x650;
-                for (j = 1; j >= 0; j--) {
-                    vec_random_direction(angles_a, -PI, PI); angles_a += 0xA0;
-                    vec_random_direction(angles_b, -PI, PI); angles_b += 0xA0;
-                    vec_random_direction(angle_speeds_a, 0.2792527f, 0.34906593f); angle_speeds_a += 0xA0;
-                    vec_random_direction(angle_speeds_b, 0.2792527f, 0.34906593f); angle_speeds_b += 0xA0;
-                    vec_random_direction(amplitudes_a, 1, 1.7f); amplitudes_a += 0xA0;
-                    vec_random_direction(amplitudes_b, 1, 1.7f); amplitudes_b += 0xA0;
+                for (j = 0; j < 2; j++) {
+                    vec_random_direction(s->beams[j].bend_angle[0], -PI, PI);
+                    vec_random_direction(s->beams[j].bend_angle[1], -PI, PI);
+                    vec_random_direction(s->beams[j].bend_turn[0], 0.2792527f, 0.34906593f);
+                    vec_random_direction(s->beams[j].bend_turn[1], 0.2792527f, 0.34906593f);
+                    vec_random_direction(s->beams[j].bend_size[0], 1, 1.7f);
+                    vec_random_direction(s->beams[j].bend_size[1], 1, 1.7f);
                 }
             }
             goto spawned;

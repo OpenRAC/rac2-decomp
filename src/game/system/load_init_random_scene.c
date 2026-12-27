@@ -1,12 +1,12 @@
 #include "common.h"
+#include "globals/hero_moby_default.h"
 #include "game/render.h"
 #include "game/math.h"
 #include "globals/scene_playback_state.h"
 #include "structs/level_memory.h"
 
 /* The loading-scene state: the variant drawn at random and a counter. */
-typedef struct { char pad[0x64]; int variant; int counter; } SceneState;
-extern SceneState g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state;
 /* The scene arena cursor (RAC1 current_vu_chain), read and written as an absolute word. */
 extern int g_packet_buffer_size MACRO_ADDR;
@@ -32,8 +32,8 @@ void load_init_random_scene(void) {
     int k;
     int workspace_offset;
 
-    g_hero_moby_default.variant = (rand() >> 16) & 3;
-    g_hero_moby_default.counter = 0;
+    g_hero_moby_default.scene = (rand() >> 16) & 3;
+    g_hero_moby_default.phase = 0;
     qcopy(&g_transition_vec_b, &g_transition_vec_a);
     FastMemSet(&g_scene_playback_state, 0, 0x1D0);
     FastMemSet(g_big_head_manipulator, 0, 0x40);
@@ -44,11 +44,11 @@ void load_init_random_scene(void) {
     g_packet_buffer_size = workspace_offset;
     header = g_level_memory.assets;
     data_base = (int)header + header->data_offset;
-    scene_chunk = (SceneChunk *)(data_base + header->scenes[g_hero_moby_default.variant]);
+    scene_chunk = (SceneChunk *)(data_base + header->scenes[g_hero_moby_default.scene]);
     for (k = 0; k < 70 && scene_chunk->size != 0; k++) {
         {
             int chunk_offset = scene_chunk->offset + 0x800;
-            g_scene_playback_state.entries[k] = (char *)(data_base + header->scenes[g_hero_moby_default.variant] + chunk_offset);
+            g_scene_playback_state.entries[k] = (char *)(data_base + header->scenes[g_hero_moby_default.scene] + chunk_offset);
         }
         scene_chunk++;
     }

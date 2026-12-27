@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/ui_us2.h"
 #include "globals/map_spot_entry.h"
 
@@ -20,7 +21,7 @@ extern float g_map_screen_offset_x_sixth __attribute__((sda));
 extern float g_map_screen_offset_y_sixth;
 extern float g_map_screen_offset_x_seventh __attribute__((sda));
 extern float g_map_screen_offset_y_seventh;
-extern char g_map_overlay_state[];
+extern MapOverlay g_map_overlay_state;
 
 extern MapSpotEntry g_map_spot_table[];
 
@@ -33,7 +34,7 @@ int map_screen_update_layout_us2(char *self, int unused)
 {
     float dx, dy;
     float *anchor;
-    char *game;
+    MapOverlay *game;
 
     anchor = ((UiMapScreen *)self)->position;
     widget_set_position(self, anchor[0], anchor[1], 0.0f, 0.0f);
@@ -42,15 +43,15 @@ int map_screen_update_layout_us2(char *self, int unused)
     anchor = ((UiMapScreen *)self)->position;
     widget_set_position(&((UiMapScreen *)self)->frame, anchor[0], anchor[1], 0.0f, 0.0f);
     dx = dy = 0.0f;
-    game = g_map_overlay_state;
-    if (*(int *)(game + 0x230) < 0x15) {
+    game = &g_map_overlay_state;
+    if (game->level < 0x15) {
         float step;
 
         dx = widget_get_position(&((UiMapScreen *)self)->marks[0])[0] - (g_map_screen_offset_x_first + (((UiMapScreen *)self)->position)[0]);
         if (widget_get_position(&((UiMapScreen *)self)->marks[0])[0] == 0.0f) {
             dx = 56.0f;
         } else {
-            step = (float)g_map_spot_table[*(int *)(game + 0x230)].first + g_map_spot_table[*(int *)(game + 0x230)].scale * 0.5f - dx;
+            step = (float)g_map_spot_table[game->level].first + g_map_spot_table[game->level].scale * 0.5f - dx;
             if (step > 5.0f)
                 step = 5.0f;
             else if (step < -5.0f)
@@ -61,8 +62,8 @@ int map_screen_update_layout_us2(char *self, int unused)
         if (widget_get_position(&((UiMapScreen *)self)->marks[2])[1] == 0.0f) {
             dy = -50.0f;
         } else {
-            char *game2 = g_map_overlay_state;
-            step = (float)g_map_spot_table[*(int *)(game2 + 0x230)].second + g_map_spot_table[*(int *)(game2 + 0x230)].scale * 0.5f - dy;
+            MapOverlay *game2 = &g_map_overlay_state;
+            step = (float)g_map_spot_table[game2->level].second + g_map_spot_table[game2->level].scale * 0.5f - dy;
             if (step > 3.0f)
                 step = 3.0f;
             else if (step < -3.0f)

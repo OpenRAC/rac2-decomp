@@ -33,7 +33,7 @@ void shot_update_l11(Moby *object) {
     switch (object->state) {
     case 0:
         FastVecAdd(&destination, object->position, vars);
-        make_hit_descriptor((char *)&filter, (int)object, 1, (Quad16 *)vars, vars->life_scale);
+        make_hit_descriptor((char *)&filter, object, 1, (Quad16 *)vars, vars->life_scale);
         filter.objectType = (u16)object->oclass;
         if (CollLine(object->position, &destination, 0, object, &filter) || coll_test_point(object->position, 0, object, 0.3f)) {
             if (!(char *)g_collision_hit_l11.moby || (char *)g_collision_hit_l11.moby != (void *)vars->owner) {

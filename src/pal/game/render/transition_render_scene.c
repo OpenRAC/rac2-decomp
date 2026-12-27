@@ -1,4 +1,6 @@
 #include "common.h"
+#include "globals/hero_moby_default.h"
+#include "structs/moby.h"
 #include "structs/draw.h"
 #include "structs/gs_packet.h"
 #include "game/render.h"
@@ -15,8 +17,7 @@
 #include "game/particles.h"
 extern char g_str_transition_debug[];
 extern ViewParams g_view_params;
-typedef struct { char pad[0x64]; int variant; } SceneMenu;
-extern SceneMenu g_hero_moby_default;
+extern HeroMobyDefault g_hero_moby_default;
 extern ScenePlaybackState g_scene_playback_state;
 extern char *g_transition_effect_list MACRO_ADDR;
 extern int g_play_frame_count MACRO_ADDR, g_transition_force_flag MACRO_ADDR;
@@ -46,7 +47,7 @@ void transition_render_scene_pal(void) {
     g_view_params.fov = saved;
     UpdateViewContext();
     update_camera_view_matrices();
-    if (g_hero_moby_default.variant==4) {
+    if (g_hero_moby_default.scene==4) {
         SetupGifPaging(1);
         gfx_draw_overlay_quads();
         DoGifPaging();
@@ -54,12 +55,12 @@ void transition_render_scene_pal(void) {
     DrawMobys();
     append_dma_tag(CHAIN_PART_DONE(CHAIN_MOBYS));
     SetupGifPaging(1);
-    if (g_hero_moby_default.variant==4 && g_scene_playback_state.frame>60) {
+    if (g_hero_moby_default.scene==4 && g_scene_playback_state.frame>60) {
         alpha = (g_scene_playback_state.frame-60)*2;
         if (alpha>128) alpha = 128;
         hud_draw_planet_name(alpha);
     }
-    if (!g_transition_effect_list || *(short *)(g_transition_effect_list + 0xAA)==0xD54) {
+    if (!g_transition_effect_list || ((Moby *)g_transition_effect_list)->oclass==0xD54) {
         object = g_scene_playback_state.objects[0];
         if (*(unsigned char *)(object + 0x95)>16) {
             ship_draw_engine_flames(object);
@@ -69,7 +70,7 @@ void transition_render_scene_pal(void) {
         else STUB_printf(g_str_transition_debug, *(unsigned char *)(object + 0x95), g_play_frame_count);
 
     } else if (*(unsigned char *)((g_scene_playback_state.objects[0]) + 0x95)>16) part_draw_effect_records();
-    if (g_transition_effect_list && ((unsigned short)(*(short *)(g_transition_effect_list + 0xAA)-0x128C)<2 || *(short *)(g_transition_effect_list + 0xAA)==0x1342)) ship_spawn_thruster_particles_pal(g_transition_effect_list);
+    if (g_transition_effect_list && ((unsigned short)(((Moby *)g_transition_effect_list)->oclass-0x128C)<2 || ((Moby *)g_transition_effect_list)->oclass==0x1342)) ship_spawn_thruster_particles_pal(g_transition_effect_list);
     if ((unsigned int)(g_memcard_state.state-15)<2 || g_memcard_state.job==CARD_SAVE_GAME || g_transition_force_flag) {
         float y, angle;
         VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(4) | GS_DEPTH_ALWAYS);

@@ -2,6 +2,7 @@
 #define PVARS_LIFT_SCENE_H
 
 #include "common.h"
+#include "structs/cam_override.h"
 
 /*
  * Class 4351.
@@ -9,7 +10,7 @@
  */
 typedef struct LiftSceneVars {
     /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ void *searchlight;
+    /* 0x14 */ CamOverride *camera;
     /* 0x18 */ s32 exit_trigger;
     /* 0x1C */ s32 enter_trigger;
     /* 0x20 */ s32 cuboids[4];

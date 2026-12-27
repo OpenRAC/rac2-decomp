@@ -61,7 +61,7 @@ void UpdateSplinePathCamera(Camera *camera)
     if (config->finished) done = 1;
     if (done) {
         config->finished = 1;
-        cam_set_value_target(0, 3, keys->old_fov, 0.005f, 0.2f, 0.0f);
+        cam_set_fov(0, CAM_FOV_SPRING, keys->old_fov, 0.005f, 0.2f, 0.0f);
         cam_set_transition_frames(4.0f);
         camera->transition_state = CAMERA_TRANSITION_CUT;
         if (config->is_cutscene) g_camera_lock_flag_gp = 0;
@@ -75,7 +75,7 @@ void UpdateSplinePathCamera(Camera *camera)
             span_length = span_travelled;
             span_travelled += motion->distance;
             for (k = motion->segment; k < keys->point[i + 1]; ++k) span_length += path->points[k].w;
-            cam_set_value_target(0, 3, math_cosine_blend(keys->fov[i],
+            cam_set_fov(0, CAM_FOV_SPRING, math_cosine_blend(keys->fov[i],
                 keys->fov[i + 1], span_travelled / span_length) * DEG(1), 0.005f, 0.2f, 0);
         }
     }

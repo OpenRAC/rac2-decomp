@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "pvars/yeedil_boss.h"
 #include "structs/moby.h"
@@ -10,18 +11,12 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 
-typedef struct {
-    unsigned char pad0[0x30];
-    float point_x;
-    float point_y;
-    unsigned char pad1[0x48];
-} BouncingMobyRecord;
 
 extern float g_yeedil_grab_turn_scale __attribute__((sda));
 
 extern float g_yeedil_jump_velocity_scale __attribute__((sda));
 
-extern BouncingMobyRecord *g_cuboids_l20;
+extern Cuboid *g_cuboids_l20;
 
 
 /* Makes the enemy fall and bounce on the ground while it turns toward the hero or its target. Returns 1 when the bouncing has stopped. */
@@ -31,7 +26,7 @@ int UpdateBouncingMoby(Moby *moby) {
     HeroMotion *hero_pos;
     float value;
     int path_index;
-    BouncingMobyRecord *path_point;
+    Cuboid *path_point;
 
     ApproachValue(&self->anim_speed, 1.0f, PER_SEC(2));
 
@@ -57,8 +52,8 @@ int UpdateBouncingMoby(Moby *moby) {
             g_hero.collision_off_frames = 5;
         }
         path_index = vars->path_index;
-        path_point = (BouncingMobyRecord *)((path_index << 7) + (unsigned int)g_cuboids_l20);
-        value = fast_arc_tan(path_point->point_x - self->position[0], path_point->point_y - self->position[1]);
+        path_point = (Cuboid *)((path_index << 7) + (unsigned int)g_cuboids_l20);
+        value = fast_arc_tan(path_point->position[0] - self->position[0], path_point->position[1] - self->position[1]);
         moby_start_effect_from_entry(self, value);
 
     } else {

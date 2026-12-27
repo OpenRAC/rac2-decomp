@@ -56,7 +56,7 @@ void electric_orb_update_trails_pal(Moby *object) {
             for (historyIndex = last; historyIndex > 0; --historyIndex)
                 qcopy_nc(&g_orb_arm_vectors[i][historyIndex], &g_orb_arm_vectors[i][historyIndex - 1]);
             head = g_orb_arm_vectors[i];
-            math_build_axis_angle_quat(&rotation, (int)&g_electric_orb_basis_vectors[i], g_electric_trail_angle * DEG(1));
+            math_build_axis_angle_quat(&rotation, &g_electric_orb_basis_vectors[i], g_electric_trail_angle * DEG(1));
             vec_rotate_by_quaternion(head, head, &rotation);
             vec_add_random_offset(head->f, 0.125f);
             length = FastVecLength(head);

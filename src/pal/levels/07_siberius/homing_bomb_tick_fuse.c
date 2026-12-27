@@ -7,7 +7,7 @@
 #include "structs/moby.h"
 #include "pvars/homing_bomb.h"
 #include "structs/vector.h"
-extern f32 moby_update_aim_target_strength_pal(u8 *, s32);
+extern f32 moby_update_aim_target_strength_pal(u8 *, void *);
 extern f32 g_bomb_scale __attribute__((sda));
 
 /* Starts the homing bomb on its first update. After that it counts its fuse angle down and switches to state 3 when it runs out. */
@@ -27,7 +27,7 @@ void homing_bomb_tick_fuse_pal(Moby *moby)
     }
     {
         Impact *id = moby_get_hit(moby, 0x10000, 0);
-        f32 angle = moby_update_aim_target_strength_pal(moby, (s32)id);
+        f32 angle = moby_update_aim_target_strength_pal(moby, id);
         ApproachValue(&vars->info.health, 0.0f, angle);
     }
     if (vars->info.health <= 0.0f)

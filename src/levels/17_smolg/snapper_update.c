@@ -85,7 +85,7 @@ void snapper_update(Moby *self) {
     target_heading = fast_arc_tan(pvars->aim.position[0] - self->position[0], pvars->aim.position[1] - self->position[1]);
     platform_index = pvars->platform_index;
     if (platform_index != -1) {
-        if (((Moby *)(u8 *)g_moby_pool_start_l17[0])[platform_index].oclass != 0x929 /* moby class 2345 */) {
+        if (((Moby *)(u8 *)g_moby_pool_start_l17[0])[platform_index].oclass != MOBY_CLASS_FALLING_OBJECT) {
             STUB_printf(g_str_snapper_debug_a);
         } else {
             platform_set_path_index((u8 *)&((Moby *)(u8 *)g_moby_pool_start_l17[0])[platform_index], self);
@@ -100,7 +100,7 @@ void snapper_update(Moby *self) {
             if (platform_index_now != -1) {
                 if (pvars->sees_target == 1 && ride_platform_can_start(&g_moby_pool_start_l17[0][platform_index_now])) {
                     ride_platform_start(&g_moby_pool_start_l17[0][pvars->platform_index]);
-                    if (((Moby *)(u8 *)g_moby_pool_start_l17[0])[pvars->platform_index].oclass == 0x929 /* moby class 2345 */) {
+                    if (((Moby *)(u8 *)g_moby_pool_start_l17[0])[pvars->platform_index].oclass == MOBY_CLASS_FALLING_OBJECT) {
                         if (self->state != 6) moby_set_state(self, 6, -1);
                         moby_pool = g_moby_pool_start_l17[0];
                         self->flags = self->flags & 0xFFBE;
@@ -277,7 +277,7 @@ b62:
         break;
     case 6:
         if (flag_set_first_pending(self) != 0) {
-            if (((Moby *)(u8 *)g_moby_pool_start_l17[0])[pvars->platform_index].oclass != 0x929 /* moby class 2345 */) {
+            if (((Moby *)(u8 *)g_moby_pool_start_l17[0])[pvars->platform_index].oclass != MOBY_CLASS_FALLING_OBJECT) {
                 if (self->next_seq != 1) anim_start_blended(self, 1, 0, g_snapper_anim_blend_frames);
                 moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * PER_SEC_SQ(1), g_snapper_speed_a * PER_SEC(1), PER_SEC(DEG(360)), PER_SEC(DEG(360)));
             } else {

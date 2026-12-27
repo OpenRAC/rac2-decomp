@@ -45,10 +45,6 @@ typedef struct {
     int target;
 } Row16b5;
 
-typedef struct {
-    unsigned char reserved00[32];
-    Row16b5 *rows;
-} ListObjectb5;
 
 typedef struct {
     short first;
@@ -57,7 +53,7 @@ typedef struct {
 
 extern int g_selected_object_table[];
 
-extern ListObjectb5 *g_moby_classes_l03[];
+extern MobyClass *g_moby_classes_l03[];
 
 extern Pairb5 g_point_list_pair_table[];
 
@@ -346,7 +342,7 @@ void moby_transform_point_list(Moby *moby, int n, char *p3, char *points)
 void PatchMobyGifs(void)
 {
     int *selected;
-    ListObjectb5 *object;
+    MobyClass *object;
     Row16b5 *row;
     unsigned char *keys;
     unsigned int *dst;
@@ -357,7 +353,7 @@ void PatchMobyGifs(void)
     while (*selected >= 0) {
         next = selected + 1;
         object = g_moby_classes_l03[*selected];
-        row = object->rows;
+        row = object->gifs;
         for (;;) {
             keys = (unsigned char *)row;
             dst = (unsigned int *)(row->target & 0x7FFFFFFF);
@@ -386,7 +382,7 @@ out:
 }
 
 extern float g_light_direction[];
-extern void get_moby_light_direction(int, float *);
+extern void get_moby_light_direction(Moby *, float *);
 
 /* Works out a small direction vector (length 0.14) from a stored angle and saves it, with a fixed -0.99 height. */
 void shadow_update_direction(void)
@@ -394,7 +390,7 @@ void shadow_update_direction(void)
     float v[2];
     float a;
 
-    get_moby_light_direction((int)g_hero.moby, v);
+    get_moby_light_direction(g_hero.moby, v);
     a = fast_arc_tan(v[0], v[1]);
     g_light_direction[0] = FastCos(a) * 0.14f;
     g_light_direction[1] = FastSin(a) * 0.14f;

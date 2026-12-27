@@ -1,11 +1,11 @@
 #include "common.h"
+#include "structs/map_overlay.h"
 #include "structs/music.h"
 #include "structs/memcard.h"
 #include "game/gameplay.h"
 #include "game/math.h"
 #include "game/ui.h"
 #include "game/render.h"
-#include "globals/map_overlay_state.h"
 
 /* The menu screen with the input, as a grid, a list or a save slot screen. */
 typedef struct {
@@ -74,7 +74,7 @@ typedef struct {
 } StreamImage;
 
 extern MenuSystem g_menu_system;
-extern MapOverlayState g_map_overlay_state;
+extern MapOverlay g_map_overlay_state;
 extern MemoryCardState g_memcard_state;
 extern int g_stream_sector_base, g_stream_sector_base_alt;
 extern int menu_stream_chunk_set_latch(int), menu_stream_chunk_clear_latch(int);
@@ -170,7 +170,7 @@ int menu_faded_picture_update(MenuStream *stream)
             logWidth = log2dim(image->width);
             logHeight = log2dim(image->height);
             *(u64 *)g_map_overlay_state.texture = register_8bit_texture(logWidth, logHeight, clut, pixels,
-                                            g_map_overlay_state.clut_vram, g_map_overlay_state.bufs[0]);
+                                            g_map_overlay_state.clut_vram, g_map_overlay_state.texture_vram[0]);
             flush_pending_texture_uploads();
             stream->frames = 0;
             stream->state = 2;

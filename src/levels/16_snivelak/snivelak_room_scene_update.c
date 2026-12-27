@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/part_tex_by_type.h"
 #include "globals/scene_playback_state.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -28,7 +29,7 @@ extern ScenePlaybackState g_scene_playback_state_l16;
 extern float g_white_fade_l16;
 extern CameraSystem g_camera_l16;
 extern Vec4 g_zero_vector_l16 __attribute__((sda));
-extern PartTexByTypeData g_particle_texture_table_l16;
+extern PartTexByType g_particle_texture_table_l16;
 extern void part_spawn_masked_debris(char *, int, void *, float, float, float, float, u8);
 
 /* Updates the boss room scene each frame and spawns the smoke and flash effects at the key moments. */
@@ -81,7 +82,7 @@ void snivelak_room_scene_update(void)
                 part_spawn_gravity_fade(randomPosition, &g_zero_vector_l16, 20, 0x808080, random, 127, 0, scale, scale, 0.0f, 0);
                 scale = 273000.0f;
                 particle = part_spawn_gravity_fade(&position, &g_zero_vector_l16, 30, 0x406080, random, 16, 0, scale, scale, 0.0f, 0);
-                if (particle) particle->texture = *g_particle_texture_table_l16.material;
+                if (particle) particle->texture = *g_particle_texture_table_l16.spark_colors;
                 FastVecAdd(&position, &position, step);
                 particleIndex--;
             } while (particleIndex >= 0);

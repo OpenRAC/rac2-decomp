@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "pal_units.h"
 #include "structs/pad.h"
 #include "enums/game_mode.h"
@@ -12,8 +13,7 @@
 #include "structs/camera.h"
 extern CameraDef *g_camera_defs_l00 __attribute__((section(".sdata")));
 extern CameraSystem g_camera_l00;
-typedef struct { char pad[0x30]; char pos[16]; char rest[0x40]; } Entry_b0898;
-extern Entry_b0898 *g_cuboids_l00 __attribute__((section(".sdata")));
+extern Cuboid *g_cuboids_l00 __attribute__((section(".sdata")));
 
 /* Tests whether the hero is inside any of the trigger's volumes (cuboid, record volume, sphere), after
    checking the camera is free and the hero is slow enough; returns 1 when it is. */
@@ -35,15 +35,15 @@ int cam_test_trigger_volumes_pal(Camera *camera)
     }
     if ((unsigned int)(g_hero.state.current - 0x62) >= 2 && g_hero.motion.flat_speed > PAL_SPEED(PER_SEC(1))) return 0;
     if (settings->clip_volume >= 0) {
-        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy(g_hero.motion.pos, g_cuboids_l00[settings->clip_volume].pos) < 3.0f) return 1;
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy(g_hero.motion.pos, g_cuboids_l00[settings->clip_volume].position) < 3.0f) return 1;
         if (IsPointInCuboid(g_hero.motion.pos, settings->clip_volume)) return 1;
     }
     if (settings->cylinder >= 0) {
-        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy(g_hero.motion.pos, g_cuboids_l00[settings->cylinder].pos) < 3.0f) return 1;
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy(g_hero.motion.pos, g_cuboids_l00[settings->cylinder].position) < 3.0f) return 1;
         if (coll_point_inside_record_volume(g_hero.motion.pos, settings->cylinder)) return 1;
     }
     if (settings->sphere >= 0) {
-        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy(g_hero.motion.pos, g_cuboids_l00[settings->sphere].pos) < 3.0f) return 1;
+        if (g_hero.state.current == HERO_STATE_APPROACH_TARGET_POSE && vec_distance_xy(g_hero.motion.pos, g_cuboids_l00[settings->sphere].position) < 3.0f) return 1;
         if (coll_is_point_inside_unit_sphere(g_hero.motion.pos, settings->sphere)) return 1;
     }
     settings->left = 1;

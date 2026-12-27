@@ -289,7 +289,7 @@ void EmitScaledObjectParticles(Moby *object)
     float weight, radius, energy;
     short type = object->oclass;
 
-    if ((type != 0x2EE /* moby class 750 */ && type != 0xCE0 /* moby class 3296 */) || object == 0)
+    if ((type != MOBY_CLASS_COLLECTABLE_PICKUP_NOTAK && type != 0xCE0 /* moby class 3296 */) || object == 0)
         return;
 
     moby_transform_joint_point(object, 0, matrix);
@@ -438,7 +438,7 @@ int moby_is_state_one_l03(unsigned char *object) { return object[0x20] == 1; }
 float bot_compute_speed_from_turn(unsigned char *);
 
 /* Asks where a bot should go next and moves it that way, returning the result of the check. */
-int bot_move_toward_waypoint(Moby *object, int index, int use_extra) {
+int bot_move_toward_waypoint(Moby *object, void *index, int use_extra) {
     BotVars *state = object->pvars;
     float extra = 0.0f;
     float out;

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "structs/map_overlay.h"
+#include "structs/gs.h"
+#include "structs/moby.h"
 #include "structs/hero.h"
 #include "units.h"
 #include "structs/gs_packet.h"
@@ -13,7 +16,6 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/text.h"
-#include "globals/map_overlay_state.h"
 #include "globals/page_preview.h"
 #include "globals/is_pal_video.h"
 #include "globals/lock_update_pause_menu_state.h"
@@ -79,7 +81,7 @@ extern signed char g_menu_arrow_offset_b[];
 extern void menu_stream_chunk_table_init(int);
 
 /* Starts a menu action using the two values stored in the menu object. */
-void menu_start_action(int args)
+void menu_start_action(void *args)
 {
   int result[4];
 
@@ -89,17 +91,17 @@ void menu_start_action(int args)
 }
 
 typedef struct { char pad[0xDB]; unsigned char active; char padDC[0x118 - 0xDC]; char *loaded; unsigned int limit; } MapPageLeaveState;
-extern MapOverlayState g_map_overlay_state;
+extern MapOverlay g_map_overlay_state;
 
 /* Cancels a pending map choice by flipping its flag back and clearing the selection. */
 int map_page_leave(void)
 {
     if (g_music_state.read_state == CD_READ_IDLE) {
-        int index = g_map_overlay_state.selected;
+        int index = g_map_overlay_state.reading;
         if (index != -1) {
             g_menu_system.map_is_read = 0;
-            g_map_overlay_state.flags[index] ^= 0x1000;
-            g_map_overlay_state.selected = -1;
+            g_map_overlay_state.picture_ids[index] ^= 0x1000;
+            g_map_overlay_state.reading = -1;
         }
     }
     if (g_music_state.read_state != CD_READ_IDLE) {
@@ -107,8 +109,8 @@ int map_page_leave(void)
         if (state->active != 0) {
             load_request_disc_read_break();
             state->active = 0;
-            g_map_overlay_state.flags[g_map_overlay_state.selected] = -1;
-            g_map_overlay_state.selected = -1;
+            g_map_overlay_state.picture_ids[g_map_overlay_state.reading] = -1;
+            g_map_overlay_state.reading = -1;
         }
     }
     return 0;
@@ -423,7 +425,7 @@ int part_update_effect_slots(EffectSlots *effects)
         if (g_effect_slot_flags[i] == 0)
             continue;
         if (i == 7
-            && *(short *)(effects->entries[7] + 0xAA) == 0x4A
+            && ((Moby *)(effects->entries[7]))->oclass == 0x4A
             && *(unsigned char *)(effects->entries[0] + 0x42)
                    != *(unsigned char *)(effects->entries[0] + 0x43))
             continue;
@@ -502,13 +504,8 @@ int map_page_buttons_draw(int *object)
 }
 
 /* The screen position the object is drawn at, and the 64-bit packet its draw call carries. */
-typedef struct {
-    char pad[0x160];
-    short x;
-    short y;
-} ScreenPos;
 
-extern ScreenPos g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 extern unsigned long long g_menu_image_texture;
 
 typedef struct {
@@ -552,10 +549,10 @@ int menu_faded_picture_draw(MenuFadedPictureObject *object)
             }
         }
         color = (shade << 24) | 0x808080;
-        DrawTexturedQuad(0, 0, g_screen_adjust_offsets.x, g_screen_adjust_offsets.y, 0, 0, object->width, object->height, color, g_menu_image_texture);
+        DrawTexturedQuad(0, 0, g_screen_adjust_offsets.target_width, g_screen_adjust_offsets.target_height, 0, 0, object->width, object->height, color, g_menu_image_texture);
     } else {
         color = 0x80808080ULL;
-        DrawTexturedQuad(0, 0, g_screen_adjust_offsets.x, g_screen_adjust_offsets.y, 0, 0, object->width, object->height, color, g_menu_image_texture);
+        DrawTexturedQuad(0, 0, g_screen_adjust_offsets.target_width, g_screen_adjust_offsets.target_height, 0, 0, object->width, object->height, color, g_menu_image_texture);
     }
     return 0x10;
 }
@@ -682,7 +679,7 @@ int menu_picture_draw(MenuPanel *menu)
         DrawTexturedQuad(menu->x, menu->y, menu->width, menu->height, 0, 0,
                       menu->u_width, menu->v_height, 0x80808080ULL, texture);
     else
-        DrawTexturedQuad(0, 0, g_screen_adjust_offsets.x, g_screen_adjust_offsets.y, 0, 0,
+        DrawTexturedQuad(0, 0, g_screen_adjust_offsets.target_width, g_screen_adjust_offsets.target_height, 0, 0,
                       menu->u_width, menu->v_height, 0x80808080ULL, texture);
     DoGifPaging();
     return 16;
@@ -779,7 +776,7 @@ int map_page_frame_draw(void)
     int page;
     Dialog *dialog;
 
-    if (g_map_overlay_state.loaded < 0)
+    if (g_map_overlay_state.loaded_level < 0)
         return 0;
     page = g_map_overlay_state.level;
     if (page == 5 || page == 10 || page == 15)
@@ -897,18 +894,18 @@ int menu_set_clip_rect(MenuScreen *screen)
 }
 
 /* Clears the menu lock flag and creates a new handle for the object. */
-int save_question_enter(char *object) {
+int save_question_enter(MenuPagedLabel *question) {
     g_menu_system.current->confirmed = 0;
-    *(int *)(object + 0x54) = menu_stream_chunk_claim_free(0);
+    question->value = menu_stream_chunk_claim_free(0);
     return 0;
 }
 
 /* Passes the object handle through a conversion step and stores the result back. */
-undefined8 save_question_leave(int object)
+undefined8 save_question_leave(MenuPagedLabel *question)
 {
   undefined4 handle;
-  handle = release_menu_stream_buffer(*(undefined4 *)(object + 0x54));
-  *(undefined4 *)(object + 0x54) = handle;
+  handle = release_menu_stream_buffer(question->value);
+  question->value = handle;
   return 0;
 }
 
@@ -953,58 +950,46 @@ int in_level_movies_list_enter(MenuList *list) {
 }
 
 /* Handles input for a list of 30 entries: close, back, and moving up or down with wrap-around. */
-int sketchbook_list_update(char *object)
+int sketchbook_list_update(MenuList *list)
 {
     int flags;
-    {
-        int *state = (int *)&g_pad_state;
-        if (state[0x1C4 / 4] & 0x900) {
-            if (g_menu_system.close_locked == 0)
-                return 1;
-        }
+    if (g_pad_state.pressed_unmasked & (PAD_START | PAD_SELECT)) {
+        if (g_menu_system.close_locked == 0)
+            return 1;
     }
-    {
-        int *state = (int *)&g_pad_state;
-        flags = state[0x1C4 / 4];
-    }
+    flags = g_pad_state.pressed_unmasked;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
     }
     {
-        int old = *(int *)(object + 0x40);
-        if (flags & 0x40)
-            *(int *)(object + 0x40) = (old + 1) % 30;
-        else if (flags & 0x20)
-            *(int *)(object + 0x40) = (old + 29) % 30;
-        if (*(int *)(object + 0x40) != old)
+        int old = list->selected;
+        if (flags & PAD_CROSS)
+            list->selected = (old + 1) % 30;
+        else if (flags & PAD_CIRCLE)
+            list->selected = (old + 29) % 30;
+        if (list->selected != old)
             snd_play_menu_sound_if_enabled(1, 17);
     }
     return 0;
 }
 
 /* Handles input for a list of 12 entries: close, back, and stepping forward or back with wrap-around. */
-int epilogue_list_update(char *object)
+int epilogue_list_update(MenuPagedLabel *epilogue)
 {
     int flags;
-    {
-        int *state = (int *)&g_pad_state;
-        if (state[0x1C4 / 4] & 0x900) {
-            if (g_menu_system.close_locked == 0)
-                return 1;
-        }
+    if (g_pad_state.pressed_unmasked & (PAD_START | PAD_SELECT)) {
+        if (g_menu_system.close_locked == 0)
+            return 1;
     }
-    {
-        int *state = (int *)&g_pad_state;
-        flags = state[0x1C4 / 4];
-    }
+    flags = g_pad_state.pressed_unmasked;
     if (flags & PAD_TRIANGLE) {
         return menu_go_back();
     }
-    if (flags & 0x2040) {
-        *(int *)(object + 0x54) = (*(int *)(object + 0x54) + 1) % 12;
+    if (flags & (PAD_RIGHT | PAD_CROSS)) {
+        epilogue->value = (epilogue->value + 1) % 12;
         snd_play_menu_sound_if_enabled(1, 17);
-    } else if (flags & 0x8020) {
-        *(int *)(object + 0x54) = (*(int *)(object + 0x54) + 11) % 12;
+    } else if (flags & (PAD_LEFT | PAD_CIRCLE)) {
+        epilogue->value = (epilogue->value + 11) % 12;
         snd_play_menu_sound_if_enabled(1, 17);
     }
     return 0;

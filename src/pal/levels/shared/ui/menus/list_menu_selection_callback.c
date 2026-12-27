@@ -5,7 +5,7 @@
 
 extern UiState *g_ui;
 extern char *list_menu_get_selected_record_pal(void *);
-extern void menu_start_action_pal(int);
+extern void menu_start_action_pal(void *);
 extern int ui_update_list_menu_l00_pal(int);
 
 /* Menu selection callback: handles the pad flags and sends the selected record's key and value
@@ -27,7 +27,7 @@ int list_menu_selection_callback_pal(void)
             char *data = list_menu_get_selected_record_pal(&g_ui->list_menu);
             message.key = *(unsigned short *)(data + 8);
             message.value = *(int *)(data + 0xC);
-            menu_start_action_pal((int)&message);
+            menu_start_action_pal(&message);
         }
     }
     return result;

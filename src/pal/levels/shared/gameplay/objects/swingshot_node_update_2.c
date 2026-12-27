@@ -20,7 +20,7 @@ extern unsigned int hero_set_move_state_l22_pal(int, int);
 extern void set_hero_animation_pal(int, int, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern s32 swingshot_hook_spawn_pal(s32 arg0, f32 fparg0);
+extern s32 swingshot_hook_spawn_pal(Moby *arg0, f32 fparg0);
 extern void DrawWavyLinkStrip(char *);
 
 /* Updates a swingshot target moby: spawns its hook, shows the hero's markers on it and steps its
@@ -40,7 +40,7 @@ void swingshot_node_update_l22_pal(Moby *moby)
         return;
     vars = 0;
     if (data->target == 0) {
-        data->target = (u8 *)swingshot_hook_spawn_pal((s32)moby, 0.96000004f);
+        data->target = (u8 *)swingshot_hook_spawn_pal(moby, 0.96000004f);
         if (data->target == 0)
             goto have;
     }

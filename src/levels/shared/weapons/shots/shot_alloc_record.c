@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/health_drain_slots_data.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "moby_classes.h"
@@ -41,7 +42,7 @@ typedef struct {
 
 typedef struct { SettingRow rows[238]; } SettingsBank;
 
-extern SettingSlotEntry g_health_drain_slots_l00[30];
+extern HealthDrainSlotsData g_health_drain_slots_l00[30];
 extern SettingsBank g_health_drain_table_l00;
 
 /* Sets up the shot tables at level start: clears 30 slots and fills in default values for two copies of 119 table rows. */
@@ -49,7 +50,7 @@ void shot_init_tables(void) {
     int i;
 
     for (i = 29; i >= 0; i--)
-        g_health_drain_slots_l00[i].active = 0;
+        g_health_drain_slots_l00[i].object = 0;
     g_health_drain_attacker_l00 = 0;
     shot_alloc_record(0);
     for (i = 119; i < 238; i++) {
@@ -151,7 +152,7 @@ extern char g_homing_moby_index_list[] MACRO_ADDR;
 char *SpawnAimedProjectile(Moby *owner, void *position, Moby *target, void *color, float height)
 {
     Vector aim, offset, tmp1, tmp2, tmp3, tmp4;
-    Moby *m = (Moby *)CreateMoby(0xed7 /* moby class 3799 */);
+    Moby *m = (Moby *)CreateMoby(MOBY_CLASS_HOMING_SHOT_7);
     ProjectileState *s;
     TargetInfo *hit;
     float scale;

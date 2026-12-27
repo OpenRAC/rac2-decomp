@@ -243,7 +243,7 @@ void hero_clear_target_flags(void)
 
     heldHandle = g_hero.fidget_moby;
     if (heldHandle != 0) {
-        DeleteMoby((int)heldHandle);
+        DeleteMoby(heldHandle);
         g_hero.fidget_moby = 0;
     }
     firstTarget = g_hero.items[3].moby;

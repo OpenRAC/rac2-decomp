@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/progress_flag.h"
 #include "structs/path.h"
 #include "structs/collision.h"
 #include "units.h"
@@ -176,7 +177,7 @@ void grulch_update_animation(Moby *moby) {
     GrulchVars *vars = moby->pvars;
 
     gfx_update_color_fade(moby, (s32)vars + 0x50);
-    fast_dec_word_timer((int)&vars->bark_delay);
+    fast_dec_word_timer(&vars->bark_delay);
     FastDecTimer((s32)vars + 0x402);
     if (moby->state_time < 0xFFFF) {
         moby->state_time = moby->state_time + 1;
@@ -253,7 +254,7 @@ s32 grulch_pick_random_path_point(Moby *moby) {
 
         point_index = math_random_int_below(point_count);
         offset = (point_index << 4) + 0x10;
-        if (vec_distance_xy((int)moby->position, (s32)((u8 *)path + offset)) > 3.0f) {
+        if (vec_distance_xy(moby->position, ((u8 *)path + offset)) > 3.0f) {
             return point_index;
         }
     } while (++attempts < 5);
@@ -264,7 +265,7 @@ s32 grulch_pick_random_path_point(Moby *moby) {
 s32 grulch_is_target_reachable(Moby *moby) {
     SnapperVars *vars = moby->pvars;
 
-    if (CollLine((int)moby->position, (int)vars->aim.position, 0, moby, 0) == 0)
+    if (CollLine(moby->position, vars->aim.position, 0, moby, 0) == 0)
         return 1;
     return g_collision_hit_l17.moby == (s32)vars->aim.moby;
 }
@@ -348,8 +349,8 @@ remove_self:
     }
     {
         msg_box_show_short_text_id(0x1292,0x78);
-        count=g_game_flag_table[0x86]?1:2;
-        if(g_game_flag_table[0x89])--count;
+        count=g_game_flag_table[PROGRESS_TRAIN_RAILS_RIDDEN]?1:2;
+        if(g_game_flag_table[PROGRESS_MOONSTONES_TRADED])--count;
         if(count>0)subtitle_request_voice_line(0xa0f,0x66);else subtitle_request_voice_line(0xa10,0x67);
         DeleteMoby(moby);
     }

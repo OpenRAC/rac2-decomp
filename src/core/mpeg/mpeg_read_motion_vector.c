@@ -4,7 +4,7 @@
 #include "game/gameplay.h"
 
 /* mpeg_read_ipu_vlc_code returns a short: its epilogue sign-extends $v0. */
-extern short mpeg_read_ipu_vlc_code(int, int);
+extern short mpeg_read_ipu_vlc_code(void *, int);
 
 extern int mpeg_read_bits(void *, int);
 
@@ -30,14 +30,14 @@ void mpeg_read_motion_vector(void *decoder_ptr, int *PMV, int *dmvector, int h_r
     int motion_code;
     int motion_residual;
 
-    motion_code = mpeg_read_ipu_vlc_code((int)s, 2);
+    motion_code = mpeg_read_ipu_vlc_code(s, 2);
     motion_residual = (h_r_size != 0 && motion_code != 0) ? mpeg_read_bits(s, h_r_size) : 0;
     mpeg_decode_motion_vector(PMV, h_r_size, motion_code, motion_residual, full_pel_vector);
     if (dmv) {
         dmvector[0] = mpeg_read_dual_prime_value((int)s);
     }
 
-    motion_code = mpeg_read_ipu_vlc_code((int)s, 2);
+    motion_code = mpeg_read_ipu_vlc_code(s, 2);
     motion_residual = (v_r_size != 0 && motion_code != 0) ? mpeg_read_bits(s, v_r_size) : 0;
     if (mvscale) {
         PMV[1] >>= 1;
@@ -67,7 +67,7 @@ void mpeg_wait_ipu_idle(MpegDecoder *decoder_ptr) {
 
     while ((((int)IPU_CTRL) & 0x80004000) == 0x80000000) {
         if (counter++ >= 0x1389) {
-            mpeg_send_event_one((int)decoder_ptr->mpeg);
+            mpeg_send_event_one(decoder_ptr->mpeg);
             counter = 0;
         }
     }
@@ -92,7 +92,7 @@ long mpeg_wait_ipu_command_done(MpegDecoder *decoder_ptr) {
     int counter = 0;
     while ((v = ((long)IPU_CMD64)) < 0 && (((int)IPU_CTRL) & 0x4000) == 0) {
         if (counter++ >= 0x1389) {
-            mpeg_send_event_one((int)decoder_ptr->mpeg);
+            mpeg_send_event_one(decoder_ptr->mpeg);
             counter = 0;
         }
     }

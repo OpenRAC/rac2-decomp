@@ -33,7 +33,7 @@ void weapon_update_target_lock_pal(Moby *object)
         FastVecAdd(&projection,g_hero.motion.pos,&projection);
         vec_build_spherical_offset(facing.f,1.0f,g_hero.held_pose_rot[2],g_hero.held_pose_rot[1]);
         aperture=DEG(10);
-        if(g_current_map_index==LEVEL_OOZLA && (void *)context->target_14 && (unsigned)(*(unsigned short *)((char *)(context->target_14) + 0xAA)-0xA8D)<2)
+        if(g_current_map_index==LEVEL_OOZLA && (void *)context->target_14 && (unsigned)((u16)context->target_14->oclass-0xA8D)<2)
             aperture=0.30543268f;
         target=moby_get_or_find_target(&projection,&facing,0,aperture,DEG(20),30.0f,DEG(45),DEG(35));
         if(target) {

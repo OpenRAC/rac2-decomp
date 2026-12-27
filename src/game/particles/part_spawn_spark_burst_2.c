@@ -88,7 +88,7 @@ extern char g_str_moby_release_debug[];
 extern void STUB_printf(void *format);
 
 /* Removes an id from the 16 slots; when it is not there it prints a message (which does nothing in the retail game). */
-void moby_release_slot_by_id(int slot_id) {
+void moby_release_slot_by_id(void *slot_id) {
     int i;
 
     for (i = 0; i < SLOT_ID_COUNT; i++) {
@@ -209,7 +209,7 @@ typedef struct {
 extern HealthDrainSlot g_health_drain_slot_table[HEALTH_DRAIN_SLOT_COUNT];
 
 /* Finds the health drain slot with an id. Returns its index, or -1. */
-s32 moby_find_entry_index_by_id(s32 id)
+s32 moby_find_entry_index_by_id(struct Moby *id)
 {
     s32 i;
     s32 found;
@@ -329,16 +329,6 @@ int cam_add_offset_by_mode(CameraWithTarget *self, void *point, void *out, int m
 
 /* The parts of a camera and of the active camera that cam_set_mode_state uses. */
 
-typedef struct {
-    u8 unk_000[0x190];
-    /* 0x190 */ Camera *camera;
-    u8 unk_194[0xFF];
-    /* 0x293 */ s8 unk_293;
-    u8 unk_294[0x14];
-    /* 0x2A8 */ f32 unk_2A8; /* a rate for each frame (assumed), as unk_2B4 */
-    u8 unk_2AC[8];
-    /* 0x2B4 */ f32 unk_2B4;
-} ActiveCamera;
 
 /* What cam_set_mode_state is asked for. */
 enum {
@@ -348,7 +338,7 @@ enum {
     CAMERA_MODE_5 = 4
 };
 
-extern ActiveCamera g_camera;
+extern CameraSystem g_camera;
 
 /* Puts the camera 1 unit behind and 1.2 units above the hero, or gives it another mode. */
 void cam_set_mode_state(int request)
@@ -358,7 +348,7 @@ void cam_set_mode_state(int request)
         float back[4];
         float matrix[16];
     } work;
-    Camera *camera = g_camera.camera;
+    Camera *camera = g_camera.current;
 
     moby_clear_visible_flags();
     if (request == CAMERA_RESETS) {
@@ -370,19 +360,19 @@ void cam_set_mode_state(int request)
         vec_scale_to_length(work.up, work.matrix + 8, 1.2f);
         FastVecAdd(position, g_hero.motion.pos, work.up);
         FastVecAdd(position, position, work.back);
-        g_camera.camera->snap = 1;
+        g_camera.current->snap = 1;
     } else if (request == CAMERA_MODE_2) {
-        g_camera.unk_293 = 0;
+        g_camera.blend.next_kind = 0;
         camera->transition_state = 2;
-        g_camera.unk_2B4 = 0.018f;
-        g_camera.unk_2A8 = 0.018f;
+        g_camera.blend.lerp.pos_rate_cfg = 0.018f;
+        g_camera.blend.lerp.rot_rate_cfg = 0.018f;
     } else if (request == CAMERA_MODE_3) {
         camera->transition_state = 3;
     } else if (request == CAMERA_MODE_5) {
-        g_camera.unk_293 = 0;
+        g_camera.blend.next_kind = 0;
         camera->transition_state = 5;
-        g_camera.unk_2B4 = 0.018f;
-        g_camera.unk_2A8 = 0.018f;
+        g_camera.blend.lerp.pos_rate_cfg = 0.018f;
+        g_camera.blend.lerp.rot_rate_cfg = 0.018f;
     }
 }
 
@@ -529,7 +519,7 @@ void widget_share_scale(UiWidget *widget, int size)
 {
     if (size != (int)widget->scale) {
         if ((widget->pool != 0) && (widget->scale_is_shared == 0)) {
-            pool_free_cell(widget->pool, (int)widget->scale);
+            pool_free_cell(widget->pool, widget->scale);
             widget->scale_is_shared = 1;
         }
         widget->scale = (f32 *)size;
@@ -540,7 +530,7 @@ void widget_share_scale(UiWidget *widget, int size)
 void widget_share_visible(UiWidget *widget, int visible) {
     if (visible != (int)widget->visible) {
         if ((widget->pool != 0) && (widget->visible_is_shared == 0)) {
-            pool_free_cell(widget->pool, (int)widget->visible);
+            pool_free_cell(widget->pool, widget->visible);
             widget->visible_is_shared = 1;
         }
         widget->visible = (f32 *)visible;
@@ -581,7 +571,7 @@ void widget_init(UiWidget *widget, int id, int pool)
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = ui_use_cell(16, pool_alloc_cell((int)pool_again));
+        cell = ui_use_cell(16, pool_alloc_cell(pool_again));
         pool_again = widget->pool;
         widget->unk_08 = (f32 *)cell;
         cell[1] = 0;
@@ -589,7 +579,7 @@ void widget_init(UiWidget *widget, int id, int pool)
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = ui_use_cell(16, pool_alloc_cell((int)pool_again));
+        cell = ui_use_cell(16, pool_alloc_cell(pool_again));
         pool_again = widget->pool;
         widget->scale = (f32 *)cell;
         cell[1] = 0;
@@ -597,7 +587,7 @@ void widget_init(UiWidget *widget, int id, int pool)
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = ui_use_cell(16, pool_alloc_cell((int)pool_again));
+        cell = ui_use_cell(16, pool_alloc_cell(pool_again));
         pool_again = widget->pool;
         widget->colors = cell;
         cell[1] = 0;
@@ -605,7 +595,7 @@ void widget_init(UiWidget *widget, int id, int pool)
         cell[3] = 0;
         cell[0] = 0;
 
-        cell = ui_use_cell(16, pool_alloc_cell((int)pool_again));
+        cell = ui_use_cell(16, pool_alloc_cell(pool_again));
         widget->visible = (f32 *)cell;
         cell[1] = 0;
         cell[2] = 0;
@@ -629,16 +619,16 @@ void widget_destroy(UiWidget *widget, int flags)
     /* BUG: the array of visible is never freed. */
     if (widget->pool) {
         if (widget->position_is_shared == 0) {
-            pool_free_cell(widget->pool, (int)widget->position);
+            pool_free_cell(widget->pool, widget->position);
         }
         if (widget->unk_08_is_shared == 0) {
-            pool_free_cell(widget->pool, (int)widget->unk_08);
+            pool_free_cell(widget->pool, widget->unk_08);
         }
         if (widget->scale_is_shared == 0) {
-            pool_free_cell(widget->pool, (int)widget->scale);
+            pool_free_cell(widget->pool, widget->scale);
         }
         if (widget->colors_are_shared == 0) {
-            pool_free_cell(widget->pool, (int)widget->colors);
+            pool_free_cell(widget->pool, widget->colors);
         }
     }
     if (flags & DESTROY_FREES) {
@@ -672,7 +662,7 @@ void sprite_init(UiSprite *widget)
         cell[2] = 0;
         cell[3] = 0;
         cell[0] = 0;
-        cell = (int *)ui_use_cell(16, pool_alloc_cell((int)pool));
+        cell = (int *)ui_use_cell(16, pool_alloc_cell(pool));
         widget->frame = (f32 *)cell;
         {
             f32 *size = widget->base.scale;
@@ -695,7 +685,7 @@ f32 *sprite_get_frame(UiSprite *widget) {
 }
 
 /* Gives the sprite the shape with this id. */
-void sprite_set_image(UiSprite *widget, int table, int id) {
+void sprite_set_image(UiSprite *widget, void *table, int id) {
     widget->image = (int)image_table_find(table, id);
 }
 
@@ -715,7 +705,7 @@ UiBar *bar_construct(UiBar *widget) {
 }
 
 /* Sets up a bar with a maximum of 100 on a black back. */
-void bar_init(UiBar *widget, int width, int unk_34, int id, UiPool *pool) {
+void bar_init(UiBar *widget, int width, int unk_34, void *id, UiPool *pool) {
     widget_init(widget, id, pool);
     widget->width = width;
     widget->unk_34 = unk_34;
@@ -759,7 +749,7 @@ UiIcon *icon_construct(UiIcon *widget) {
 extern void F081de6c9_FUN_00335FC8(UiWidget *widget, int id, char *pool);
 
 /* Sets up an icon at 100, 100 with a size of 64 by 64. */
-void icon_init(UiIcon *widget, int id, UiPool *pool)
+void icon_init(UiIcon *widget, void *id, UiPool *pool)
 {
     F081de6c9_FUN_00335FC8(widget, id, pool);
     if (pool != 0) {

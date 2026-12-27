@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "structs/path.h"
 #include "structs/moby.h"
 #include "structs/moby_anim.h"
@@ -45,11 +46,10 @@ typedef struct {
     int pad3C;
     int sound;
 } MotionState;
-typedef struct { Vec4 forward[4]; Vec4 inverse[4]; } MotionPath;
 
 
 extern int g_level_frame_count_l01[] __attribute__((sda));
-extern MotionPath *g_cuboids_l01[] __attribute__((sda));
+extern Cuboid *g_cuboids_l01[] __attribute__((sda));
 extern float g_coll_ground_height_l01;
 extern int coll_sweep_from_object(void *, void *, float, int, float, float, int, int, int);
 extern int coll_capsule(float, void *, int, void *, float);
@@ -149,7 +149,7 @@ extern void moby_set_light_color(void *a0, int a1);
 
 extern int moby_step_controller(char *a0, char *a1, float f12);
 
-extern char *moby_get_vars_word_18(int a0);
+extern char *moby_get_move_controller(int a0);
 
 extern float math_approach_target_with_direction_mode(char *a0, float f12, char *a1, float f13, float f14, float f15, int a2);
 
@@ -161,7 +161,7 @@ extern int g_map_band_offsets_l01[];
 
 extern int g_map_targets_l01[];
 
-extern void STUB_printf(int a0);
+extern void STUB_printf(void *a0);
 
 extern unsigned char g_path_segment_data[];
 
@@ -747,7 +747,7 @@ void pushable_moby_update(Moby *moby, MotionState *state, int path, float height
         if (state->frame != -1 && IsPointInCuboid(moby->position, state->frame)) {
             matrix_mul_vec3(&delta, &delta, g_cuboids_l01[0][state->frame].inverse);
             delta.f[1] = 0;
-            matrix_mul_vec3(&delta, &delta, g_cuboids_l01[0][state->frame].forward);
+            matrix_mul_vec3(&delta, &delta, g_cuboids_l01[0][state->frame].axes);
         }
         gain = 4.0f;
         if (state->gain != 0) {
@@ -884,14 +884,14 @@ int moby_push_out_of_wall(void *moby, void *unused, void *from, void *to) {
     float pushback;
     char *hit;
     char *normal_ptr;
-    char *hit_moby;
+    Moby *hit_moby;
     int hit_class;
 
     if (CollLine(from, to, 0x10, moby, 0) != 0) {
         hit = (char *)&g_collision_hit_l01;
         hit_moby = *(char **)(hit + 0x18);
         if (hit_moby != 0) {
-            hit_class = *(short *)(hit_moby + 0xAA);
+            hit_class = hit_moby->oclass;
             if (hit_class == 0x881 || hit_class == 0)
                 return 0;
             saved_height = *(float *)(moby + 0x18);
@@ -988,8 +988,8 @@ int moby_turn_toward_target_l01(Moby *moby, Moby *target) {
 }
 
 /* Starts an effect on a moby using values from its table entry. */
-int moby_start_effect_from_entry(int moby, float value) {
-    char *entry = moby_get_vars_word_18(moby);
+int moby_start_effect_from_entry(void *moby, float value) {
+    char *entry = moby_get_move_controller(moby);
     if (entry == 0)
         return 0;
     math_approach_target_with_direction_mode((char *)moby + 0xF8, value, entry + 0xB4, *(float *)(entry + 0x14), *(float *)(entry + 0x18), *(float *)(entry + 0x1C), 0);
@@ -1225,7 +1225,7 @@ float path_compute_segment_lengths_l01(unsigned char *path) {
     points = path;
     total = 0.0f;
     if (points == 0) {
-        STUB_printf((int)g_path_segment_data);
+        STUB_printf(g_path_segment_data);
         return -1.0f;
     }
     count = *(int *)points;

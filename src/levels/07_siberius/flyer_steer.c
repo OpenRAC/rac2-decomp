@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/cuboid.h"
 #include "units.h"
 #include "pvars/siberius_boss.h"
 #include "structs/moby.h"
@@ -19,7 +20,7 @@ extern f32 g_flyer_turn_rate __attribute__((sda));
 extern s32 g_flyer_interp_min __attribute__((sda));
 extern s32 g_flyer_interp_max;
 extern CameraSystem g_camera_l07;
-extern ShooterMountEntry *g_cuboids_l07;
+extern Cuboid *g_cuboids_l07;
 /* Works out where a flying enemy should drift next. In one mode it follows its parent; in the other it picks a new circling direction around the player every so often and bobs up and down. */
 void flyer_steer(Moby *moby)
 {
@@ -62,6 +63,6 @@ void flyer_steer(Moby *moby)
   }
   vars->hover_phase=FastAddRotations(vars->hover_phase,g_flyer_turn_rate*DEG_PER_SEC(1));
   angle=FastSin(vars->hover_phase);
-  vars->move_goal[2]=g_cuboids_l07[vars->mount_index].z+g_flyer_height_offset+g_flyer_height_angle_scale*angle;
+  vars->move_goal[2]=g_cuboids_l07[vars->mount_index].position[2]+g_flyer_height_offset+g_flyer_height_angle_scale*angle;
  }
 }

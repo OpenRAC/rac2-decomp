@@ -8,11 +8,11 @@ The code is in [`src/levels/03_endako/`](../../../src/levels/03_endako) (71 file
 
 | Mission | In the list when | Done when |
 |---|---|---|
-| Rescue Clank from the thief | from the start | progress flag 0x6 is set |
-| Repair Clank | progress flag 0x6 is set | progress flag 0x7 is set |
-| Free Ratchet | progress flag 0x7 is set | progress flag 0x8 is set |
+| Rescue Clank from the thief | from the start | progress flag `CLANK_RESCUED` is set |
+| Repair Clank | progress flag `CLANK_RESCUED` is set | progress flag `CLANK_REPAIRED` is set |
+| Free Ratchet | progress flag `CLANK_REPAIRED` is set | progress flag `RATCHET_FREED` is set |
 | Visit Clank's apartment | from the start | `menu_are_all_status_bytes_set` says so |
-| Shoot down the Thugs-4-Less ship | progress flag 0xA is set | progress flag 0xB is set |
+| Shoot down the Thugs-4-Less ship | progress flag `THUG_SHIP_SEEN` is set | progress flag `THUG_SHIP_SHOT_DOWN` is set |
 
 ## Enemies in the Monsterpedia
 

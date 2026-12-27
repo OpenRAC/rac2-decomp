@@ -47,7 +47,7 @@ extern void moby_wander_around_home_point_pal(char *, char *, float, float);
 extern float math_spring_float_to_goal(void *, float, void *, float, float, float);
 extern void STUB_printf(const char *, ...);
 extern float vec_spring_to_target(void *, void *, void *, float, float, float);
-extern int path_follow_nodes_pal(char *, u32);
+extern int path_follow_nodes_pal(char *, void *);
 extern int moby_turn_toward_target_and_step_pal(char *, void *, float);
 extern int moby_step_controller_pal(char *, void *, float);
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
@@ -446,7 +446,7 @@ void robot_update_pal(Moby *self)
         break;
     case ROBOT_CHASES:
         if (vars->path != -1) {
-            if (path_follow_nodes_pal(self, (u32)g_paths[vars->path]) != 0
+            if (path_follow_nodes_pal(self, g_paths[vars->path]) != 0
                 || vec_distance_xy(self->position, vars->aim.moby->position) <= 3.4f)
                 vars->path = -1;
         } else if (vec_distance_xy(self->position, vars->aim.moby->position) < 2.8f

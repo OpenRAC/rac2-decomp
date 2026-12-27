@@ -217,10 +217,10 @@ health_done:
             Obj_15D0 *part;
             part=(Obj_15D0 *)(moby_array+i*256);
             id=part->fAA;
-            if(id==0x27D /* moby class 637 */) start_marker=part;
-            if(id==0xE0B /* moby class 3595 */) g_player_ship_moby=part;
-            if(id==0x133A /* moby class 4922 */) part->f34|=0x41;
-            if(part->fAA==0xF6E /* moby class 3950 */) {
+            if(id==MOBY_CLASS_PROXIMITY_EFFECT) start_marker=part;
+            if(id==MOBY_CLASS_SPACE_SHIP) g_player_ship_moby=part;
+            if(id==MOBY_CLASS_TIMER_TRIGGER) part->f34|=0x41;
+            if(part->fAA==MOBY_CLASS_TRIGGER_ZONE) {
                 Sub_15D0 *sub;
                 g_space_ship_target_moby=part; part->f30=255;
                 sub=(Sub_15D0 *)g_space_ship_target_moby->f68;

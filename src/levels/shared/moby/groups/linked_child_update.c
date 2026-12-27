@@ -68,7 +68,7 @@ int linked_child_update(Moby *obj) {
     copy_matrix3x4(data->attached_moby->rot_rows[0],mat);
     qcopy(data->attached_moby->position,mat+12);
     hit=moby_get_hit(obj,0x10000,0);
-    if (hit && *(char **)((u8 *)hit + 0x20) && *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0xb5a /* moby class 2906 */) obj->hit_slot=MOBY_NO_HIT;
+    if (hit && *(char **)((u8 *)hit + 0x20) && *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==MOBY_CLASS_PROJECTILE_2) obj->hit_slot=MOBY_NO_HIT;
     if (moby_apply_damage_to_object(obj,&data->reaction,0)) moby_set_group_state_timer(obj);
     if ((unsigned char)data->info.morph==2) linked_effect_update(obj);
     if (data->unk_314!=-1 && (g_linked_child_frame_counter&15)==(((int)obj>>8)&15)) {

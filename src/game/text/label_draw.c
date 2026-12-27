@@ -11,7 +11,7 @@ extern int label_get_width(void *);
 
 extern int GetEffectTextureDescriptor(int);
 
-extern void FontPrintScaled(float, float, int, int, int, float, int, int);
+extern void FontPrintScaled(float, float, int, void *, int, float, int, void *);
 
 extern void g_assert_fail(char *assertion, int line, char *file);
 
@@ -75,7 +75,7 @@ void label_draw(UiLabel *label)
     depthPos = (char *)label->base.scale;
     fontId = *(int *)label->base.colors;
     color = GetEffectTextureDescriptor(label->style);
-    FontPrintScaled(drawX, *(float *)(position + 4), fontId, (int)label->text, textWidth, *(float *)depthPos, color, (int)label->font);
+    FontPrintScaled(drawX, *(float *)(position + 4), fontId, label->text, textWidth, *(float *)depthPos, color, label->font);
 }
 
 /* Complete boot bodies from liolu PRs #72 and #75; refreshed in one combined batch. */
@@ -149,7 +149,7 @@ void *ui_return_self(void *self) {
 
 /* shared native body of family 5b6bba31 */
 /* Sets up a pool that hands out fixed-size cells from a block of memory. */
-void pool_init_cells(UiPool *pool, unsigned int cellSize, int memory, int capacity)
+void pool_init_cells(UiPool *pool, unsigned int cellSize, void *memory, int capacity)
 {
     if (cellSize < 4)
         g_assert_fail(g_str_pool_cell_file, 37, g_str_pool_init_message);

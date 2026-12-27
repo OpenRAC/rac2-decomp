@@ -33,7 +33,7 @@ void flying_enemy_update_l10(Moby *self) {
         if (!state_get_stored_pointer_value()) return;
         flying_object_restore_state(self);
         if (state->is_leaving)
-            level_append_object((int)self, (int)hrugis_empty_func_any, 0, 0);
+            space_add_enemy_kind(self, (int)hrugis_empty_func_any, 0, 0);
         break;
     case 1:
         self->scale = 0.02f;
@@ -54,7 +54,7 @@ void flying_enemy_update_l10(Moby *self) {
                 motion->target = &g_moby_pool_start_l10[state->linked_moby];
             }
             if (motion->is_on_screen && motion->sees_target) lightning_object_update_state(self);
-            if (moby_can_take_next_step(self)) moby_start_movement_state(self);
+            if (space_enemy_can_attack(self)) moby_start_movement_state(self);
             fast_dec_word_timer(&state->delay);
             part_spawn_tail_trail_marks_l10(self);
         }
@@ -85,7 +85,7 @@ void flying_enemy_update_l10(Moby *self) {
             }
         }
         if (motion->sees_target) lightning_object_update_state(self);
-        if (moby_can_take_next_step(self)) moby_start_movement_state(self);
+        if (space_enemy_can_attack(self)) moby_start_movement_state(self);
         fast_dec_word_timer(&state->delay);
         part_spawn_tail_trail_marks_l10(self);
         break;

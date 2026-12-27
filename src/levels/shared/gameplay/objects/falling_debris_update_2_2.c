@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/spark_entry.h"
 #include "units.h"
 #include "pvars/thrown_burst.h"
 #include "structs/music.h"
@@ -14,8 +15,7 @@
 
 /* Advances a falling object through impact, particle emission and fade-out. */
 extern int g_debris_initialized __attribute__((sda));
-typedef struct { char pad[0x34]; int owner; char tail[8]; } ParticleRecord;
-extern ParticleRecord g_spark_records_l04[100];
+extern SparkEntry g_spark_records_l04[100];
 extern char g_coll_hit_position_l04[0x30];
 extern char g_debris_draw_callback_data[];
 /* Updates a falling piece of debris: it falls, bursts into sparks when it hits something, then fades and goes away. */

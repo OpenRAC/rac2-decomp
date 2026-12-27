@@ -8,7 +8,7 @@
 #include "game/gameplay.h"
 #include "game/system.h"
 
-/* Per-frame update of an object's controller record (moby_get_vars_word_18): runs at most once per
+/* Per-frame update of an object's controller record (moby_get_move_controller): runs at most once per
    frame counter value, keeps the record's previous result at +0x98, resets the record when a
    frame was skipped, then calls the three update steps with the object's inverse matrix.
    Built with -mno-split-addresses under -G0: the counter is small data, so only the copy reorg
@@ -24,7 +24,7 @@ int coll_update_controller(Moby *object, void *target, void *input) {
     float inverse[16], direction[4], rotated[12];
     float previous[4], output0[4], output1[4];
     float *m;
-    MoveController *data = (char *)moby_get_vars_word_18(object);
+    MoveController *data = (char *)moby_get_move_controller(object);
     if (!data)
         return 8;
     if (g_level_frame_count_l02 == data->last_frame)

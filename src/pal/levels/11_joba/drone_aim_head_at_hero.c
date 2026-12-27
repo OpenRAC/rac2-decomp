@@ -26,8 +26,8 @@ void drone_aim_head_at_hero_pal(Moby *moby) {
     vars = moby->pvars;
     moby_transform_joint_to_world(moby, 3, fr.b00);
     aim_target = ((s16 *)vars->aim.position);
-    FastVecSub(&fr.v10.x, (s32)aim_target, fr.b00);
-    distance = vec_distance_xy((s32)aim_target, fr.b00);
+    FastVecSub(&fr.v10.x, aim_target, fr.b00);
+    distance = vec_distance_xy(aim_target, fr.b00);
     vec_clear_128(&fr.v20);
     pitch = fast_arc_tan(fr.v10.z, distance) + -(PI / 2) + g_drone_head_pitch_offset;
     fr.v20.y = pitch;
@@ -37,7 +37,7 @@ void drone_aim_head_at_hero_pal(Moby *moby) {
         fr.v20.y = g_drone_head_pitch_min;
     }
     mat_build_rotation_from_angles(&fr.v30, &fr.v20);
-    vec_step_toward_target_limited((s32)vars->part_260.quat.f, &fr.v30, g_drone_head_blend_rate);
+    vec_step_toward_target_limited(vars->part_260.quat.f, &fr.v30, g_drone_head_blend_rate);
     vec_clear_128(&fr.v20);
     heading_to_hero = fast_arc_tan(fr.v10.x, fr.v10.y);
     fr.v20.z = heading_to_hero;

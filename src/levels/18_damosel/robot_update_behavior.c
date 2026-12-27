@@ -18,7 +18,7 @@
 #include "pvars/damosel_robot.h"
 
 /* Defined in path_advance_waypoint_index.c; the float takes its place among the integers here. */
-extern int protopet_try_use_counter(int);
+extern int protopet_try_use_counter(Moby *);
 extern Vec4 g_zero_vector_l18 __attribute__((sda));
 extern u16 *g_moby_group_lists_l18[];
 extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
@@ -99,9 +99,9 @@ enter_pause:
         } else if (state->guard_path != -1) {
             if (point_in_path_xy_by_id(object->position, state->guard_path, 0) &&
                 point_in_path_xy_by_id(g_hero.motion.pos, state->guard_path, 0) &&
-                protopet_try_use_counter((int)object->parent))
+                protopet_try_use_counter(object->parent))
                 moby_set_state(object, 6, -1);
-        } else if (protopet_try_use_counter((int)object->parent))
+        } else if (protopet_try_use_counter(object->parent))
             moby_set_state(object, 6, -1);
         break;
     case 6:
@@ -120,7 +120,7 @@ enter_pause:
             if (state->guard_path != -1 &&
                 (!point_in_path_xy_by_id(object->position, state->guard_path, 0) ||
                  !point_in_path_xy_by_id(g_hero.motion.pos, state->guard_path, 0))) {
-                protopet_increment_counter((int)object->parent);
+                protopet_increment_counter(object->parent);
                 moby_set_state(object, 5, -1);
             } else if (vec_distance_squared_xy(object->position, state->goal) < state->attack_range*state->attack_range) {
                 object->command = 2;
@@ -130,7 +130,7 @@ enter_pause:
         } else if (object->command == 2 && (object->anim_flags & 2))
             moby_set_state(object, 6, -1);
         if (!state->is_hostile) {
-            protopet_increment_counter((int)object->parent);
+            protopet_increment_counter(object->parent);
             if (state->prey) moby_set_state(object, 7, -1);
             else if (state->home_point != -1) moby_set_state(object, 8, -1);
             else moby_set_state(object, 2, -1);
@@ -176,7 +176,7 @@ enter_pause:
     case 9:
         hit=moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
         if ((object->seq==9 && math_random_int_below(30)==0) || (hit&1)) {
-                if (object->prev_state==6) protopet_increment_counter((int)object->parent);
+                if (object->prev_state==6) protopet_increment_counter(object->parent);
                 SetDeathBits(object, 0, 3);
                 SpawnExplosionEffects(object, &g_zero_vector_l18, object->position, 0.0f, 0.0f, 20, 0, 10,
                              0.0f, 0.0f, 9.0f, 1.0f, -1, 3.0f, 1, 5, -1, 0, 0x810001);

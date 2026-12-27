@@ -48,7 +48,7 @@ extern CameraSystem g_camera_l00;
 extern void homing_shot_spawn_explosion_pal(char *, void *, char *);
 extern void part_emit_shot_trail_pal(char *, void *);
 extern void shot_save_trail_transform(void);
-extern int StartAttachedEffect_pal(void *, int, int);
+extern int StartAttachedEffect_pal(void *, int, Moby *);
 extern char *part_spawn_blast_effect_moby_pal(char *, char *, void *, float);
 
 /* A homing shot: follows its target (turning at most as far as its speed allows), records
@@ -230,9 +230,9 @@ void homing_shot_update_l00_pal(Moby *object)
                 qcopy(object->position, g_collision_hit_l00.point.f);
                 owner = object;
                 if (g_weapon_table_l00[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]].level != 0) {
-                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x45, (int)object->parent);
+                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x45, object->parent);
                 } else {
-                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x1B, (int)object->parent);
+                    StartAttachedEffect_pal(g_collision_hit_l00.moby, 0x1B, object->parent);
                 }
             }
         }

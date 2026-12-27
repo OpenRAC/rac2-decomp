@@ -136,7 +136,7 @@ void feltzin_mission_handle_failure(Moby *actor, s32 mission)
         vars->delay = 0x1C20;
         FadeToBlack(0x1E);
         feltzin_challenge_reset(actor);
-        entry_init_all_registered();
+        space_reset_enemy_kinds();
         g_feltzin_failure_flag = 0;
     }
 }

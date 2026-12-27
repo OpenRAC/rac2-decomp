@@ -56,7 +56,7 @@ void hero_update_ground_contact_l00(void) {
     }
     if (hero_is_in_special_kind_or_mode()) probe_depth = 0.0f;
     BuildOffsetVectorPair(&ray_start, &ray_end, probe_mode, probe_depth, -48.0f);
-    if (CollLine(&ray_start, &ray_end, 2, (int)g_hero.moby, 0) == 0) {
+    if (CollLine(&ray_start, &ray_end, 2, g_hero.moby, 0) == 0) {
         goto tail;
     }
     surface_type = get_coll_hit_surface_kind();
@@ -70,7 +70,7 @@ void hero_update_ground_contact_l00(void) {
         if (g_hero.motion.pos[2] < g_hero.water_surface_z && g_hero.in_water_frames <= 0) {
             g_hero.in_water_frames = 1;
         }
-        if (CollLine(&ray_start, &ray_end, 0x24, (int)g_hero.moby, 0) == 0) {
+        if (CollLine(&ray_start, &ray_end, 0x24, g_hero.moby, 0) == 0) {
             goto tail;
         }
         surface_type = get_coll_hit_surface_kind();
@@ -79,14 +79,14 @@ void hero_update_ground_contact_l00(void) {
     if (g_hero.ground_type == GROUND_ICE_WATER) {
         g_hero.water_surface_z = g_collision_hit_l00.point.f[2];
         ray_start.f[2] = g_collision_hit_l00.point.f[2] - 0.01f;
-        if (CollLine(&ray_start, &ray_end, 4, (int)g_hero.moby, 0) == 0) {
+        if (CollLine(&ray_start, &ray_end, 4, g_hero.moby, 0) == 0) {
             goto tail;
         }
     }
     if (g_hero.ground_type == GROUND_QUICKSAND) {
         g_hero.sink_surface_z = g_collision_hit_l00.point.f[2];
         ray_start.f[2] = g_collision_hit_l00.point.f[2] - 0.01f;
-        if (CollLine(&ray_start, &ray_end, 4, (int)g_hero.moby, 0) == 0) {
+        if (CollLine(&ray_start, &ray_end, 4, g_hero.moby, 0) == 0) {
             goto tail;
         }
     }
@@ -189,7 +189,7 @@ tail:
         }
         hero_build_relative_offset(&side_start, 0.2f, angle, 0.45f, 1);
         hero_build_relative_offset(&side_end, 0.2f, angle, -0.45f, 1);
-        if (CollLine(&side_start, &side_end, 0x22, (int)g_hero.moby, 0)) {
+        if (CollLine(&side_start, &side_end, 0x22, g_hero.moby, 0)) {
             if (g_spherical_world_alt) g_hero.foot_height[i] = gravity_get_center_distance(&g_collision_hit_l00.point) - gravity_get_center_distance(g_hero.ground_point);
             else g_hero.foot_height[i] = g_collision_hit_l00.point.f[2] - g_hero.ground_z;
             if (0.4f < math_fabs(g_hero.foot_height[i])) {

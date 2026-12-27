@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hero_ship.h"
 #include "structs/moby_blocks.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -11,14 +12,6 @@
 #include "game/collision.h"
 #include "game/vehicles.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct ShipVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 next_target;
-    /* 0x18 */ s32 target;
-    /* 0x1C */ s32 unk_1C;
-} ShipVars;
-
 extern ShipItem g_ship_items_l05[];
 extern int g_ship_lock_duration_alt __attribute__((sda)),g_ship_lock_duration_normal __attribute__((sda));
 extern float g_ship_lock_angle_limit __attribute__((sda));
@@ -28,48 +21,48 @@ extern CameraSystem g_camera_l05;
 void ship_update_target_lock(Moby *object)
 {
     float delta[4];
-    ShipVars *state=object->pvars;
- int index=slot_find_active_in_chain(SHIP_ITEM_MISSILE);
+    HeroShipVars *state=object->pvars;
+ int index=ship_item_find_active_version(SHIP_ITEM_MISSILE);
     int limit;
     Moby *target;
     TargetInfo *health;
     float length,dot;
     if(index<0 || g_ship_items_l05[index].ammo<=0) {
-        state->target=0; state->next_target=0; state->unk_1C=0;
+        state->target=0; state->next_target=0; state->lock_frames=0;
         return;
     }
     limit=g_ship_items_l05[SHIP_ITEM_MISSILE_2].is_active?g_ship_lock_duration_alt:g_ship_lock_duration_normal;
-    target=(char *)state->target;
+    target=state->target;
     if(!target) {
-        char *nextTarget;
+        Moby *nextTarget;
         object->collision=0;
-        nextTarget=ship_find_lock_target((char *)state+0x20,0,(void *)state->next_target);
+        nextTarget=ship_find_lock_target(state->aim_point,0,state->next_target);
         object->collision=object->pclass->collision;
-        if(nextTarget==(char *)state->next_target) {
-            if(++state->unk_1C<=limit) return;
-            state->unk_1C=limit;
+        if(nextTarget==state->next_target) {
+            if(++state->lock_frames<=limit) return;
+            state->lock_frames=limit;
             goto clamp;
         }
-        *(char * *)&state->next_target=nextTarget;
+        state->next_target=nextTarget;
     } else {
         {
-            if ((u8)target->state == 0xfe) goto invalid;
-            if ((u8)target->state == 0xfd) goto invalid;
+            if (target->state == MOBY_FREE) goto invalid;
+            if (target->state == MOBY_DELETED) goto invalid;
             health=moby_get_target_info(target);
             if(health && health->health<=0.0f) {
                 invalid:
-                state->unk_1C=state->target=0; return;
+                state->lock_frames=state->target=0; return;
             }
-            FastVecSub(delta,(char *)state->target+0x10,object->position);
+            FastVecSub(delta,state->target->position,object->position);
             length=FastVecLength(delta);
             dot=FastVecDot(object->rot_rows,delta);
             if(length==0.0f) goto zeroLength;
             {
                 object->collision=0;
                 if(math_fabs((PI / 2)-FastArcSin(dot/length))>g_ship_lock_angle_limit*DEG(1) ||
-                   (g_level_frame_count_l05%5==0 && CollLine((char *)g_camera_l05.pos,(char *)state->target+0x10,16,(void *)state->target,0))) {
-                    state->target=0; state->next_target=0; state->unk_1C=0;
-                } else { if(++state->unk_1C>limit) state->unk_1C=limit; }
+                   (g_level_frame_count_l05%5==0 && CollLine((char *)g_camera_l05.pos,state->target->position,16,state->target,0))) {
+                    state->target=0; state->next_target=0; state->lock_frames=0;
+                } else { if(++state->lock_frames>limit) state->lock_frames=limit; }
                 object->collision=object->pclass->collision;
             }
         }
@@ -78,7 +71,7 @@ zeroLength:
         state->target=0;
         state->next_target=0;
     }
-    state->unk_1C=0;
+    state->lock_frames=0;
 clamp:
-    if(state->unk_1C>limit) state->unk_1C=limit;
+    if(state->lock_frames>limit) state->lock_frames=limit;
 }

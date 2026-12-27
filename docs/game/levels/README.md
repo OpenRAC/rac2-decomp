@@ -36,7 +36,9 @@ One page for each of the 27 levels. How the levels are stored and built is in [.
 
 - **Missions** come from the game's own list: `g_level_mission_lists`, one list of 0x28 byte rows for each level. A row has the
   text, a condition to show it and a condition for "done". `progress_condition_met` tests them.
-- **Conditions**: "progress flag 0x1B" is `g_game_flag_table[0x1B]`, a byte of the save file. "map marker 3" is
+- **Conditions**: "progress flag `TABORA_SHIP_FOUND`" is
+  `g_game_flag_table[PROGRESS_TABORA_SHIP_FOUND]`, a byte of the save file
+  ([`progress_flag.h`](../../../include/enums/progress_flag.h) has all the names). "map marker 3" is
   `g_map_marker_table[3]`. "scene 34 has played" is bit 34 of `g_scene_played_bits`; scenes 0 to 31 are movies.
 - **Enemies** are the classes that the Monsterpedia lists.
 - **A name in bold** is the game's own name of the object. With a \* it comes from the model list of the PS3 version, so it

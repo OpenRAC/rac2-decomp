@@ -106,7 +106,7 @@ typedef struct VendorState {
     /* 0x054 */ s32 chosen_models[2]; /* the chosen part of the ship, left and right */
     /* 0x05C */ u8 pad_05C[0x4];
     /* 0x060 */ s32 is_portable; /* opened without a vendor: it makes one for the time */
-    /* 0x064 */ s32 unk_064;
+    /* 0x064 */ s32 text_scroll; /* a text wider than its box moves by */
     /* 0x068 */ s32 bought_item; /* -1: none */
     /* 0x06C */ s32 row_scroll; /* how far the row of items still has to move */
     /* 0x070 */ s32 file_row; /* the row that file was read for */

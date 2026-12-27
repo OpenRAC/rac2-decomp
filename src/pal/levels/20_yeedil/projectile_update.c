@@ -26,15 +26,15 @@ void projectile_update_l20_pal(Moby *moby) {
     vec_copy(vars->last_position, position);
     velocity = ((char *)vars->velocity);
     FastVecAdd(position, position, velocity);
-    make_hit_descriptor(hit_info, (int)moby, 0x10001, velocity, vars->radius);
-    if (CollLine(vars, position, 0, (int)moby->parent, hit_info) != 0
+    make_hit_descriptor(hit_info, moby, 0x10001, velocity, vars->radius);
+    if (CollLine(vars, position, 0, moby->parent, hit_info) != 0
         || fast_dec_word_timer(&vars->life) != 0) {
         part_spawn_spark_burst_l20_pal((char *)g_collision_hit_l20.point.i, 0x14, 1);
         snd_play_from_class_bank(2, 0, moby, 0x12EF);
-        DeleteMoby((int)moby);
+        DeleteMoby(moby);
     } else {
         EmitJitteredParticleTrail_pal(moby);
-        gfx_add_draw_callback_third(gfx_draw_projectile_trail, (int)moby);
+        gfx_add_draw_callback_third(gfx_draw_projectile_trail, moby);
     }
 }
 

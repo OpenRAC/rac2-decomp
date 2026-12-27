@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/part_tex_by_type.h"
 #include "structs/collision.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -36,7 +37,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 
-extern FlamethrowerPalette g_particle_texture_table_l11;
+extern PartTexByType g_particle_texture_table_l11;
 extern s32 g_hollow_world_l11 __attribute__((sda));
 extern float g_flamethrower_range_min __attribute__((sda));
 extern float g_flamethrower_range_max __attribute__((sda));
@@ -196,8 +197,8 @@ void flamethrower_robot_update_l11(Moby *object)
                 Moby *other;
                 s16 id;
                 if (!CollLine(pos, &target, 1, object, 0) ||
-                    ((other = (u8 *)g_collision_hit_l11.moby) != 0 && (id = other->oclass) != MOBY_CLASS_SECURITY_ROBOT && id != 0xDCF /* moby class 3535 */ &&
-                     id != 0xDF4 /* moby class 3572 */ && id != 0xDF7 /* moby class 3575 */ && id != 0xDF9 /* moby class 3577 */ && id != 0xD37 /* moby class 3383 */)) {
+                    ((other = (u8 *)g_collision_hit_l11.moby) != 0 && (id = other->oclass) != MOBY_CLASS_SECURITY_ROBOT && id != MOBY_CLASS_SMASHER_ROBOT &&
+                     id != MOBY_CLASS_FLAMETHROWER_ROBOT && id != MOBY_CLASS_DRONE && id != MOBY_CLASS_JOBA_COMBAT_ACTOR && id != MOBY_CLASS_FLYING_ENEMY_2)) {
                     moby_set_state(object, 9, -1);
                     state->timer = g_flamethrower_timer;
                 }
@@ -260,7 +261,7 @@ void flamethrower_robot_update_l11(Moby *object)
                     Particle *part = part_spawn_cloud(&near_point, tmpl, 15, 60, 0x606060, 3,
                         105000.0f, 21000.0f, 1.0f, -0.0002f, 0.0f);
                     if (part) {
-                        part->texture = *g_particle_texture_table_l11.ids;
+                        part->texture = *g_particle_texture_table_l11.texture;
                         part->blend = 0x44;
                         if (math_random_int_range(0, 1)) {
                             u8 *tail;

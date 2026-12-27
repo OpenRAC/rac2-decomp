@@ -62,7 +62,7 @@ void water_patch_update(Moby *object)
     switch (object->state) {
     case 0:
         water_init_object(&water);
-        water_add_splash_entry((u32)object, state->splash_height);
+        water_add_splash_entry(object, state->splash_height);
     case 1:
         water_update_controller(&water);
         break;

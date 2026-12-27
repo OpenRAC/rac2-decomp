@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/cuboid.h"
 #include "globals/player_stats.h"
 #include "structs/collision.h"
@@ -33,7 +34,6 @@
 #include "globals/billboard_matrix.h"
 #include "structs/hero.h"
 #include "game/collision.h"
-#include "globals/screen_adjust_offsets.h"
 
 /* The private data of the object, as far as this file uses it. */
 /* The private data of the object, as far as this file uses it. */
@@ -442,7 +442,7 @@ void lift_scene_update(Moby *moby) {
         break;
     case 1:
         if (IsPointInCuboid(g_hero.motion.pos, state->enter_trigger)) {
-            ui_show_help_long_l00((int)g_lift_module_handler_arg, 1);
+            ui_show_help_long_l00(g_lift_module_handler_arg, 1);
             g_notice_style_l14 = 2;
             g_notice_owner_l14 = 8;
             if (g_pad_state.pressed & PAD_TRIANGLE)
@@ -558,7 +558,7 @@ void lift_scene_update(Moby *moby) {
     }
 }
 
-extern ScreenAdjustOffsets g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 
 /* Queues the level jingle for the owner with the volume its state block asks for. */
 void snd_queue_level_jingle(Moby *self)
@@ -569,7 +569,7 @@ void snd_queue_level_jingle(Moby *self)
     vars = self->pvars;
     fade_color = ((int)((1.0f - vars->unk_68) * 128.0f)) << 24;
     VU1_addGSregister(GS_REG_ALPHA, 9);
-    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.height, 0, g_screen_adjust_offsets.width, fade_color);
+    gfx_draw_colored_rectangle(0, g_screen_adjust_offsets.display_height, 0, g_screen_adjust_offsets.display_width, fade_color);
 }
 
 extern unsigned char *g_moby_group_lists_l14[];
@@ -897,12 +897,12 @@ void ambient_sound_surface_update(Moby *object)
     AmbientSoundSurfaceVars *vars = object->pvars;
     switch ((unsigned char)(s8)object->state) {
     case 0:
-        vars->unk_28 += 63;
-        vars->unk_2C += 63;
-        vars->unk_30 += 63;
-        vars->unk_34 += 63;
-        vars->unk_38 += 63;
-        vars->unk_3C = 10;
+        vars->noise_textures[0] += 63;
+        vars->noise_textures[1] += 63;
+        vars->textures[0] += 63;
+        vars->textures[1] += 63;
+        vars->textures[2] += 63;
+        vars->texture_frames = 10;
         vars->sound = -1;
         moby_set_state(object, 1, -1);
         break;

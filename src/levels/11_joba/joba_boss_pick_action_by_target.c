@@ -13,7 +13,7 @@ extern int arena_queue_voice_line(char *, int);
 void joba_boss_pick_action_by_target(Moby *moby) {
     int action;
     JobaArenaVars *state = moby->pvars;
-    Moby *target = (void *)state->target;
+    Moby *target = (void *)state->boss;
 
     if (target != 0) {
         action = -1;
@@ -33,7 +33,7 @@ void joba_boss_pick_action_by_target(Moby *moby) {
                 }
                 if (state->unk_2C0 == 0) {
                     if (targetState->info.health <= 0.0f) {
-                        if (state->active == 0) {
+                        if (state->enemies_left == 0) {
                             action = 0x10;
                         }
                     }

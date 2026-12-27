@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs.h"
 #include "structs/hero.h"
 #include "enums/game_mode.h"
 #include "structs/music.h"
@@ -9,7 +10,7 @@
 #include "game/text.h"
 #include "game/render.h"
 #include "structs/menu.h"
-#include "globals/map_overlay_state.h"
+#include "structs/map_overlay.h"
 #include "globals/page_preview.h"
 #include "globals/is_pal_video.h"
 #include "globals/lock_update_pause_menu_state.h"
@@ -51,13 +52,8 @@ extern MenuSystem g_menu_system;
    number: most first test the material on the shared record, and every slot
    that is still live is handed to the effect runner with the "run" flag. */
 /* The screen position the object is drawn at, and the 64-bit packet its draw call carries. */
-typedef struct {
-    char pad[0x160];
-    short x;
-    short y;
-} ScreenPos;
 
-extern ScreenPos g_screen_adjust_offsets;
+extern DisplayBuffers g_screen_adjust_offsets;
 
 /* Draws the object at the screen position in g_screen_adjust_offsets, sized by the object's own width
    and height. The draw's colour is a grey 0x808080 whose top byte comes from the object's
@@ -156,7 +152,7 @@ int menu_picture_draw_us2(MenuPanel *menu)
         DrawTexturedQuad(menu->x, menu->y, menu->width, menu->height, 0, 0,
                       menu->u_width, menu->v_height, 0x80808080ULL, texture);
     else
-        DrawTexturedQuad(0, 0, g_screen_adjust_offsets.x, g_screen_adjust_offsets.y, 0, 0,
+        DrawTexturedQuad(0, 0, g_screen_adjust_offsets.target_width, g_screen_adjust_offsets.target_height, 0, 0,
                       menu->u_width, menu->v_height, 0x80808080ULL, texture);
     DoGifPaging();
     return 16;
