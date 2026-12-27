@@ -15,10 +15,7 @@ extern int g_enemy_timer_max __attribute__((sda));
 extern f32 g_enemy_smooth_time __attribute__((sda));
 
 
-/* Per-frame timer tick for an enemy moby. When the byte at pvars+0x39A is set it clears it and
-   re-rolls the countdown at +0x390 if that is below the threshold; it then counts down the
-   timers at +0x392 and +0x396, counts up the frame counters at pvars+0x394 and moby+0x96 (the
-   latter stops at 0xFFFF), and updates the smoothed value at pvars+0x2C0. */
+/* Counts the timers of a walker one frame on. A hit also starts alert_timer again when it is nearly over. */
 void enemy_tick_timers(Moby *moby) {
     ReceiverBotVars *pvars = moby->pvars;
 
@@ -30,10 +27,10 @@ void enemy_tick_timers(Moby *moby) {
     }
     FastDecTimer(&pvars->state_timer);
     FastDecTimer(&pvars->take_over_timer);
-    *(u16 *)pvars->stuck_frames += 1;
+    pvars->attack_frames++;
     fast_dec_word_timer(pvars->jump_delay);
     if (moby->state_time <= 0xFFFE) {
         moby->state_time += 1;
     }
-    joint_turn_set_cheat_scale(moby, pvars->look, 1, 1, g_enemy_smooth_time);
+    joint_turn_set_cheat_scale(moby, &pvars->cheat_turn, 1, 1, g_enemy_smooth_time);
 }

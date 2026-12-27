@@ -15,7 +15,7 @@ extern char g_zero_vector_l03[] __attribute__((sda)), g_coll_hit_position_l03[],
 extern float g_vars_drift_rate_a __attribute__((sda)), g_vars_drift_rate_b __attribute__((sda));
 
 extern void part_spawn_emitter_pair_pal(void *,void *,void *);
-extern intPlayMobySound(int,int,void *),fast_dec_word_timer(void *);
+extern int fast_dec_word_timer(void *);
 extern void gfx_add_draw_callback_first(void *,void *),gfx_draw_glowing_beam_l03(void *);
 
 /* Interpolates the emitter position, keeps it relative to its attachment,
@@ -34,19 +34,19 @@ void UpdateInterpolatedParticleEmitter_pal(Moby *moby) {
     position = moby->position;
     if (beam->parent) {
         moby_transform_point_and_rotation_by_parent(moby, beam->parent, position, moby->rot, position, moby->rot);
-        FastVecSub(position, position, (beam->parent) + 0x10);
+        FastVecSub(position, position, beam->parent->position);
         vec_transform_by_object_or_given(beam->parent, position, position, 0);
     }
     lerp_vector(offset_step, beam, beam->offset_end, beam->progress);
     FastVecAdd(position, position, offset_step);
     ApproachValue(&beam->progress, 1.0f, beam->progress_step);
     if (beam->parent) {
-        matrix_mul_vec3(position, position, (beam->parent) + 0xC0);
-        FastVecAdd(position, position, (beam->parent) + 0x10);
+        matrix_mul_vec3(position, position, beam->parent->rot_rows);
+        FastVecAdd(position, position, beam->parent->position);
     }
     switch ((unsigned char)(s8)moby->state) {
     case 0:
-        beam->sound_slot = -1;
+        beam->sound = -1;
         if (beam->progress > 0.5f)
             moby_set_state(moby, 1, -1);
         break;
@@ -71,26 +71,26 @@ void UpdateInterpolatedParticleEmitter_pal(Moby *moby) {
             vec_random_direction(spawn_velocity, 0, 0.040000003f);
             part_spawn_emitter_pair_pal(moby, spawn_vector, spawn_velocity);
         }
-        sound_slot = (char *)(beam->sound_slot * 0x70);
+        sound_slot = (char *)(beam->sound * 0x70);
         sound_slot = (char *)((int)sound_slot + (int)g_sound_state);
         if (*(char **)((u8 *)sound_slot + 0x88) != moby || !((unsigned char *)sound_slot)[0x74])
-            beam->sound_slot = PlayMobySound(0, 4, moby);
+            beam->sound = PlayMobySound(0, 4, moby);
         if (beam->strength < 1)
             ApproachValue(&beam->strength, 1, 0.080000006f);
-        if (fast_dec_word_timer(&beam->unk_28))
+        if (fast_dec_word_timer(&beam->timer))
             moby_set_state(moby, 2, -1);
         break;
     case 2:
         ApproachValue(&beam->strength, 0, 0.040000003f);
         if (beam->strength <= 0) {
-            int handle = beam->sound_slot;
+            int handle = beam->sound;
             if (handle != -1) {
                 int offset = handle * 0x70;
                 char *slot = g_sound_state + offset;
                 if (*(char **)((u8 *)slot + 0x88) == moby && ((unsigned char *)slot)[0x74])
                     snd_stop_voice(handle);
             }
-            beam->sound_slot = -1;
+            beam->sound = -1;
             DeleteMoby(moby);
             return;
         }

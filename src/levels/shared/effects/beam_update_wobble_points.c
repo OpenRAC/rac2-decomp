@@ -200,7 +200,7 @@ void weapon_spawn_muzzle_effect(Moby *moby)
 
     vars = moby->pvars;
     moby_transform_joint_to_world(moby, 0, origin);
-    effect = projectile_spawn_targeted(moby, origin, vars->target, &g_zero_vector_l00, vars->turn_rate, 2.0f, 5.0f, 0.6f);
+    effect = projectile_spawn_targeted(moby, origin, vars->target, &g_zero_vector_l00, vars->lock_height, 2.0f, 5.0f, 0.6f);
     if (effect != 0) {
         effect->parent = moby;
     }

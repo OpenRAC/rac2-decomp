@@ -15,7 +15,7 @@ void part_spawn_sparks_along_segment_pal(void *unused, void *position, void *dir
     int i;
     unsigned int gray, green, color;
     unsigned int alpha;
-    char *particle;
+    Particle *particle;
 
     if (length == 0.0f)
         return;
@@ -41,12 +41,12 @@ void part_spawn_sparks_along_segment_pal(void *unused, void *position, void *dir
         vec_random_direction(local, 2.0000003e-05f, 0.008f);
         particle = part_spawn_spinning_spark_pal(0.3f, 1.0f, 1.01f, size, (char *)place, 0, (char *)local, gray, 1);
         if (particle != 0) {
-            char *ext = particle + 32;
+            char *ext = particle->data;
 
-            *(short *)(particle + 0xA) = 100;
+            particle->timer = 100;
             *(int *)(ext + 4) = 2;
             ext[10] = 127;
-            ext[11] = *(unsigned char *)(particle + 0xA);
+            ext[11] = *(unsigned char *)((u8 *)particle + 0xA);
         }
     }
 }

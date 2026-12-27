@@ -688,19 +688,12 @@ unsigned char *moby_find_nearest_pickup_target(Moby *object) {
     return (unsigned char *)best;
 }
 
-typedef struct {
-    unsigned char pad0[0x200];
-    int ids[8];
-    unsigned int ref220;
-    unsigned char pad1[0x354 - 0x224];
-    Moby *target;
-} L03SeekState;
 
 /* Picks the object's target or a nearer reachable entity (type 0x972) from its eight groups,
    then copies that entity's position to a1 (height set by coll_probe_ground_height_below) and its 0xF0 vector
    to a2. */
 void ChooseVisibleGroupTarget(Moby *object, float *out_position, float *out_forward) {
-    L03SeekState *vars = object->pvars;
+    BotVars *vars = object->pvars;
     unsigned char *chosen;
     unsigned char *reachable;
     Moby *entity;
@@ -711,10 +704,10 @@ void ChooseVisibleGroupTarget(Moby *object, float *out_position, float *out_forw
     int can_reach;
     int i;
 
-    best_distance = fast_vec_dist(object->position, vars->target->position);
-    chosen = vars->target;
-    if (route_check_points(vars->ref220, object->position, chosen + 0x10))
-        reachable = vars->target;
+    best_distance = fast_vec_dist(object->position, vars->leader->position);
+    chosen = vars->leader;
+    if (route_check_points(vars->route, object->position, chosen + 0x10))
+        reachable = vars->leader;
     else
         reachable = 0;
     for (i = 0; i < 8; i++) {
@@ -732,7 +725,7 @@ void ChooseVisibleGroupTarget(Moby *object, float *out_position, float *out_forw
                     lifted[2] += 1.0f;
                     if (coll_test_point(lifted, 0, object, 0.5f) == 0) {
                         chosen = entity;
-                        can_reach = route_check_points(vars->ref220, object->position, entity->position);
+                        can_reach = route_check_points(vars->route, object->position, entity->position);
                         best_distance = distance;
                         if (can_reach)
                             reachable = chosen;

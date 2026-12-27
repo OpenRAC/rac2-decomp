@@ -225,18 +225,18 @@ void slot_machine_roll_result(Moby *moby) {
             vars->mode_5C = 1;
     }
     mode = vars->mode_5C;
-    vars->first_reel = vars->second_reel = vars->mode_98 = mode;
+    vars->wanted_symbols[0] = vars->wanted_symbols[1] = vars->wanted_symbols[2] = mode;
     STUB_printf(g_str_slot_mode, mode);
     if (vars->mode_5C == 0) {
         int thirdRoll;
 
-        vars->first_reel = math_random_int_range(1, 5);
-        vars->second_reel = math_random_int_range(1, 5);
+        vars->wanted_symbols[0] = math_random_int_range(1, 5);
+        vars->wanted_symbols[1] = math_random_int_range(1, 5);
         do {
             thirdRoll = math_random_int_range(1, 5);
-            vars->mode_98 = thirdRoll;
-        } while (vars->first_reel == vars->second_reel &&
-                 vars->first_reel == thirdRoll);
+            vars->wanted_symbols[2] = thirdRoll;
+        } while (vars->wanted_symbols[0] == vars->wanted_symbols[1] &&
+                 vars->wanted_symbols[0] == thirdRoll);
     }
 }
 

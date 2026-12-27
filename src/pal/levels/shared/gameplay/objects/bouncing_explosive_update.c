@@ -19,6 +19,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "structs/particle.h"
 
 typedef struct { float r, g, b; } Color;
 typedef struct {
@@ -57,7 +58,7 @@ void bouncing_explosive_update_pal(Moby *object)
     } scratch;
     Vec4 point, temporary, vertical, tangent;
     ProjectileState *state = object->pvars;
-    char *particle;
+    Particle *particle;
     char **hit;
     int count, i, spin, crossed;
     int red, green, blue;
@@ -99,11 +100,11 @@ void bouncing_explosive_update_pal(Moby *object)
                                         life, (int)0x80808080, 1);
                 if (particle != 0) {
                     char *properties;
-                    *(short *)(particle + 0xa) = 100;
-                    properties = particle + 0x20;
+                    particle->timer = 100;
+                    properties = particle->data;
                     *(int *)(properties + 4) = 2;
                     *(unsigned char *)(properties + 0xa) = 127;
-                    *(unsigned char *)(properties + 0xb) = *(unsigned char *)(particle + 0xa);
+                    *(unsigned char *)(properties + 0xb) = *(unsigned char *)((u8 *)particle + 0xa);
                 }
             }
         }

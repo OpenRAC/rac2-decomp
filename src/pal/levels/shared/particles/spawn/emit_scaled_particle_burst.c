@@ -7,6 +7,7 @@
 
 #include "structs/explosion.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* emit_scaled_particle_burst_pal, the PAL copy of EmitScaledParticleBurst: the same C, with the five random
  * lifetimes scaled for 50 Hz and four rates raised to match. */
@@ -28,7 +29,8 @@ void emit_scaled_particle_burst_pal(Moby *moby)
     ExplosionVars *vars = moby->pvars;
     int i, j, k, sign;
     float angle;
-    char *particle, *particle_data;
+    Particle *particle;
+    char *particle_data;
 
     for (i = 0; i < vars->moon_rocks; i++) {
         int type, life;
@@ -74,24 +76,24 @@ void emit_scaled_particle_burst_pal(Moby *moby)
         particle = part_spawn_spinning_spark_pal(pos, sign, vel, vars->owner_or_slot ? 0xD10572 : 0x5A182, 0.0f, 1.0f, 1.01f, vars->scale * 31500.002f, 0);
         colors = g_record_particle_colors;
         if (particle) {
-            particle_data = particle + 0x20;
+            particle_data = particle->data;
             {
                 int index = rand() % 2;
-                particle[3] = colors.v[index];
+                particle->blend = colors.v[index];
             }
             if (vars->owner_or_slot)
-                *(short *)(particle + 0xA) = (math_random_int_range(120, 150) * 5 + 2) / 6;
+                particle->timer = (math_random_int_range(120, 150) * 5 + 2) / 6;
             else
-                *(short *)(particle + 0xA) = (math_random_int_range(90, 120) * 5 + 2) / 6;
-            particle[9] = FloatToInt(4.0f) + 64;
+                particle->timer = (math_random_int_range(90, 120) * 5 + 2) / 6;
+            particle->draw_range = FloatToInt(4.0f) + 64;
             *(int *)(particle_data + 4) = 3;
             *(float *)(particle_data + 0x1C) = IntToFloat((math_random_int_range(1, 10) * 5 + 2) / 6);
             particle_data[0xA] = math_random_int_range(64, 128);
-            particle_data[0xB] = particle[0xA];
+            particle_data[0xB] = ((u8 *)particle)[0xA];
             if (math_random_int_below(4) != 0)
-                particle[2] = g_particle_texture_table_l05[34][0];
+                particle->texture = g_particle_texture_table_l05[34][0];
             else
-                particle[2] = g_particle_texture_table_l05[105][0];
+                particle->texture = g_particle_texture_table_l05[105][0];
         }
     }
 }

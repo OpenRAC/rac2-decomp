@@ -10,7 +10,7 @@ extern int *g_ship_path_table[];
 
 /* Finds the lane point closest to a position and copies it to the output. */
 void lane_find_nearest_point(Moby *obj, char *out, char *pos, int flag) {
-    char *slots = (void *)(((SpaceShipVars *)obj->pvars)->lane_ids);
+    char *slots = ((SpaceShipVars *)obj->pvars)->lanes;
     float best = 30000.0f;
     int i;
 

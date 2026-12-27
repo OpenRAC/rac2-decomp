@@ -31,7 +31,7 @@ void breakable_debris_update_l01(Moby *moby)
     float rotation[4] __attribute__((aligned(16)));
     float dimensions[4] __attribute__((aligned(16)));
     BreakableDebrisVars *vars=moby->pvars;
-    char *debris_piece;
+    Moby *debris_piece;
     Impact *hit_moby;
     float step,scale,travelled,size_ratio;
     int i,j,save_byte,save_index;
@@ -78,7 +78,7 @@ initial_path:
             position[2]=math_random_angle();
             for(j=2;j>=0;j--) {
                 debris_piece=debris_spawn_piece_l01(moby,MOBY_CLASS_DEBRIS_PIECE_2,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,rotation,0.0f);
-                *(float *)(debris_piece+0x2C)*=scale;
+                debris_piece->scale*=scale;
                 position[2]=FastAddRotations(position[2],DEG(120));
             }
             scale*=0.85f;
@@ -89,7 +89,7 @@ initial_path:
         qcopy(position,moby->rot);
         for(j=2;j>=0;j--) {
             debris_piece=debris_spawn_piece_l01(moby,MOBY_CLASS_DEBRIS_PIECE,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,dimensions,0.0f);
-            *(float *)(debris_piece+0x2C)*=size_ratio;
+            debris_piece->scale*=size_ratio;
             position[2]=FastAddRotations(position[2],DEG(120));
         }
         moby_spawn_child_l00(moby,0xA29,0);

@@ -702,8 +702,8 @@
 #define DrawScrollingTwoLayerRibbon          func_L05_00398A38
 #define space_explosion_emit_burst           func_L05_00398F18
 #define EmitScaledParticleBurst              func_L05_00399268
-#define bouncing_shot_update_l05             func_L05_003A3CE0
-#define bouncing_shot_update_with_limit      func_L05_003A40F8
+#define bomb_glove_shot_update_l05           func_L05_003A3CE0
+#define bomb_glove_shot_update_plain_l05     func_L05_003A40F8
 #define tether_update_lock_on_l05            func_L05_003A96D8
 #define space_pickup_spawn                   func_L05_003CD1A8
 #define space_pickup_home_and_heal           func_L05_003CD280

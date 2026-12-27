@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "pvars/triggered_anchor_mover.h"
 
 /* triggered_anchor_mover_update_pal, the PAL copy of UpdateTriggeredAnchorMover: the same C, where the periods
    D * 60 become the 50 Hz (D * 300 + 2) / 6 and the cooldown 30 becomes 25.
@@ -13,17 +14,6 @@
    the end of the speed test's block, as GCC 2.95 does, instead of splitting the edge to
    check_clear (config/cflags.txt). */
 
-typedef struct {
-    char pad[0x3E];
-    unsigned short flags;
-    char gap[0x50];
-    int source0, source1, activeState, unused;
-    int destination0, destination1;
-    float timer, delay;
-    int once0, once1, blocked, cooldown;
-    float speed;
-    int direction;
-} MotionState;
 
 extern LevelPath *g_paths_l17[];
 /* One macro pointer: a GP load in case 1's delay slots, absolute in case 4. */
@@ -37,7 +27,7 @@ extern int platform_is_point_below(void *, void *);
 void triggered_anchor_mover_update_pal(Moby *obj)
 {
     struct { Vec4 old, delta, probe1, probe2; } frame;
-    MotionState *vars = obj->pvars;
+    TriggeredAnchorMoverVars *vars = obj->pvars;
     Moby *target;
     LevelPath *anchor;
 
@@ -45,11 +35,11 @@ void triggered_anchor_mover_update_pal(Moby *obj)
     fast_dec_word_timer(&vars->cooldown);
     switch (obj->state) {
     case 0:
-        vars->speed = 0;
+        vars->height_offset = 0;
         vars->blocked = 0;
         vars->cooldown = 0;
         obj->state = 1;
-        vars->flags |= 9;
+        vars->info.flags |= 9;
         if (vars->destination0 != -1)
             vec_copy(obj->position, &g_paths_l17[vars->destination0]->points[0].x);
         else if (vars->destination1 != -1)
@@ -59,8 +49,8 @@ void triggered_anchor_mover_update_pal(Moby *obj)
         if (vars->source0 != -1 && vars->destination0 != -1) {
             target = &g_moby_pool_start_l17[vars->source0];
             if (!target || (unsigned char)target->state == MOBY_FREE || (unsigned char)target->state == MOBY_DELETED
-                || (unsigned char)target->state == vars->activeState) {
-                vars->timer = 0;
+                || (unsigned char)target->state == vars->active_state) {
+                vars->angle = 0;
                 vars->direction = 0;
                 obj->state = 2;
                 break;
@@ -69,8 +59,8 @@ void triggered_anchor_mover_update_pal(Moby *obj)
         if (vars->destination0 == -1 && vars->source1 != -1 && vars->destination1 != -1) {
             target = &g_moby_pool_start_l17[vars->source1];
             if (!target || (unsigned char)target->state == MOBY_FREE || (unsigned char)target->state == MOBY_DELETED
-                || (unsigned char)target->state == vars->activeState) {
-                vars->timer = 0;
+                || (unsigned char)target->state == vars->active_state) {
+                vars->angle = 0;
                 vars->direction = 1;
                 obj->state = 2;
             }
@@ -78,19 +68,19 @@ void triggered_anchor_mover_update_pal(Moby *obj)
         break;
     case 2:
         if (!vars->blocked)
-            vars->timer += 1.0f;
-        if (vars->timer >= (g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f)
-            vars->timer = (g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f;
+            vars->angle += 1.0f;
+        if (vars->angle >= (g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f)
+            vars->angle = (g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f;
         if (vars->direction == 0)
             anchor = g_paths_l17[vars->destination0];
         else
             anchor = g_paths_l17[vars->destination1];
         platform_place_on_path_by_timer_pal(obj, anchor, &frame.old);
-        if (vars->timer >= (g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f) {
-            if (vars->once0 && !vars->direction) {
+        if (vars->angle >= (g_anchor_move_seconds * 300.0f + 2.0f) * 0.16666667f) {
+            if (vars->unk_B0 && !vars->direction) {
                 vars->destination0 = -1;
                 obj->state = 1;
-            } else if (vars->once1 && vars->direction == 1) {
+            } else if (vars->unk_B4 && vars->direction == 1) {
                 vars->destination1 = -1;
                 obj->state = 1;
             } else {
@@ -101,15 +91,15 @@ void triggered_anchor_mover_update_pal(Moby *obj)
         break;
     case 3:
         if (!vars->blocked)
-            vars->timer -= 1.0f;
-        if (vars->timer <= 0.0f)
-            vars->timer = 0.0f;
+            vars->angle -= 1.0f;
+        if (vars->angle <= 0.0f)
+            vars->angle = 0.0f;
         if (vars->direction == 0)
             anchor = g_paths_l17[vars->destination0];
         else
             anchor = g_paths_l17[vars->destination1];
         platform_place_on_path_by_timer_pal(obj, anchor, &frame.old);
-        if (vars->timer <= 0.0f)
+        if (vars->angle <= 0.0f)
             obj->state = 1;
         break;
     case 4:
@@ -129,7 +119,7 @@ void triggered_anchor_mover_update_pal(Moby *obj)
     }
     if (vars->cooldown) {
         vars->blocked = 1;
-    } else if (vars->speed < 0.0f) {
+    } else if (vars->height_offset < 0.0f) {
         frame.probe1.q = *(VecQuad *)&g_hero.motion;
         if (platform_is_point_below(obj, &frame.probe1)) {
             if (!vars->cooldown)

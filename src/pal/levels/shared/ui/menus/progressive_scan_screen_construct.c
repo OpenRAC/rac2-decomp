@@ -5,32 +5,33 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
+#include "structs/ui.h"
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *progressive_scan_screen_construct_l00_pal(char *object)
+char *progressive_scan_screen_construct_l00_pal(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 /* Tears down the prompt bar at +8 and returns the page object. */
-char *widescreen_screen_construct_l00_pal(char *object)
+char *widescreen_screen_construct_l00_pal(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 /* Tears down the prompt bar at +8 and returns the page object. */
-char *camera_screen_construct_l00_pal(char *object)
+char *camera_screen_construct_l00_pal(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 /* Tears down the prompt bar at +8 and returns the page object. */
-char *helpdesk_screen_construct_l00_pal(char *object)
+char *helpdesk_screen_construct_l00_pal(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
@@ -70,23 +71,23 @@ int helpdesk_screen_update_l00_pal(UiToggleScreen *page, int buttons)
 }
 
 /* Tears down the prompt bar at +8 and returns the page object. */
-char *subtitles_screen_construct_l00_pal(char *object)
+char *subtitles_screen_construct_l00_pal(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 /* Tears down the prompt bar at +8 and returns the page object. */
-char *controls_screen_construct_l00_pal(char *object)
+char *controls_screen_construct_l00_pal(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 /* Tears down the prompt bar at +8 and returns the page object. */
-char *vibration_screen_construct_l00_pal(char *object)
+char *vibration_screen_construct_l00_pal(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
@@ -97,20 +98,20 @@ extern unsigned char g_vibration_option __attribute__((sda));
 
 /* vibration_screen_update_l00_pal, the PAL copy of vibration_screen_update_l00: the same C, with the child's three
    text_a ids set up first and the two object fields 0x30 further on. */
-int vibration_screen_update_l00_pal(char *object, int buttons)
+int vibration_screen_update_l00_pal(UiToggleScreen *object, int buttons)
 {
     float *pos;
-    char *child = object + 8;
+    char *child = &object->prompts.position;
     int text_a, text_b;
 
     text_a = GetLocalizedString(0xB72);
     text_b = GetLocalizedString(0xB5F);
     prompt_bar_set_texts_pal(child, text_a, text_b, GetLocalizedString(0xB60));
     prompt_bar_update_pal(child);
-    pos = *(float **)(object + 0x2DC);
+    pos = *(float **)((u8 *)object + 0x2DC);
     prompt_bar_set_position_l00(child, pos[0], pos[1]);
 
-    if ((buttons & 0x40) && *(int *)(object + 0x2D8) == 0) {
+    if ((buttons & 0x40) && *(int *)((u8 *)object + 0x2D8) == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
         g_vibration_option = (g_vibration_option < 1);
@@ -120,28 +121,28 @@ int vibration_screen_update_l00_pal(char *object, int buttons)
 }
 
 /* Tears down the prompt bar at +8 and returns the page object. */
-char *single_toggle_d_construct_l00_pal(char *object)
+char *single_toggle_d_construct_l00_pal(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 /* single_toggle_d_update_l00_pal, the PAL copy of single_toggle_d_update_l00: the same C, with the child's three
    text_a ids set up first and the two object fields 0x30 further on. */
-int single_toggle_d_update_l00_pal(char *object, int buttons)
+int single_toggle_d_update_l00_pal(UiToggleScreen *object, int buttons)
 {
     float *pos;
-    char *child = object + 8;
+    char *child = &object->prompts.position;
     int text_a, text_b;
 
     text_a = GetLocalizedString(0xB72);
     text_b = GetLocalizedString(0xB5F);
     prompt_bar_set_texts_pal(child, text_a, text_b, GetLocalizedString(0xB60));
     prompt_bar_update_pal(child);
-    pos = *(float **)(object + 0x2DC);
+    pos = *(float **)((u8 *)object + 0x2DC);
     prompt_bar_set_position_l00(child, pos[0], pos[1]);
 
-    if ((buttons & 0x40) && *(int *)(object + 0x2D8) == 0) {
+    if ((buttons & 0x40) && *(int *)((u8 *)object + 0x2D8) == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
         g_vibration_option = (g_vibration_option < 1);
@@ -151,27 +152,27 @@ int single_toggle_d_update_l00_pal(char *object, int buttons)
 }
 
 /* Tears down the prompt bar at +8 and returns the page object. */
-char *single_toggle_e_construct_l00_pal(char *object)
+char *single_toggle_e_construct_l00_pal(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 /* single_toggle_e_update_l00_pal, the PAL copy of single_toggle_e_update_l00: as single_toggle_d_update_l00_pal. */
-int single_toggle_e_update_l00_pal(char *object, int buttons)
+int single_toggle_e_update_l00_pal(UiToggleScreen *object, int buttons)
 {
     float *pos;
-    char *child = object + 8;
+    char *child = &object->prompts.position;
     int text_a, text_b;
 
     text_a = GetLocalizedString(0xB72);
     text_b = GetLocalizedString(0xB5F);
     prompt_bar_set_texts_pal(child, text_a, text_b, GetLocalizedString(0xB60));
     prompt_bar_update_pal(child);
-    pos = *(float **)(object + 0x2DC);
+    pos = *(float **)((u8 *)object + 0x2DC);
     prompt_bar_set_position_l00(child, pos[0], pos[1]);
 
-    if ((buttons & 0x40) && *(int *)(object + 0x2D8) == 0) {
+    if ((buttons & 0x40) && *(int *)((u8 *)object + 0x2D8) == 0) {
         int discarded = snd_play_from_global_bank(4, 0, 0);
         (void)discarded;
         g_vibration_option = (g_vibration_option < 1);
@@ -184,9 +185,9 @@ extern void *prompt_bar_construct_pal(void *);
 extern unsigned long long option_list_construct(void *);
 
 /* Tears down the prompt bar and the text_b sub-object of the page and returns the page object. */
-void *list_page_construct_l00_pal(char *object) {
-    prompt_bar_construct_pal(object + 0x8);
-    option_list_construct(object + 0x2E0);
+void *list_page_construct_l00_pal(UiListPage *object) {
+    prompt_bar_construct_pal(&object->prompts.position);
+    option_list_construct((u8 *)object + 0x2E0);
     return object;
 }
 

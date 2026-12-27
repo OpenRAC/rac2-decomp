@@ -214,8 +214,8 @@
 #define fade_in_update                          func_L13_0038C718
 #define spinning_sprite_burst_update            func_L13_0038C810
 #define fade_in_spark_update                    func_L13_0038CA20
-#define flying_shot_update_l13                  func_L13_00397600
-#define bouncing_shot_update_l13                func_L13_00397A18
+#define bomb_glove_shot_update_l13              func_L13_00397600
+#define bomb_glove_shot_update_plain_l13        func_L13_00397A18
 #define lock_on_tether_update_boldan            func_L13_0039CFF8
 #define levitator_pad_update_l13                func_L13_003C5908
 #define hero_find_aim_target_l13                func_L13_003D1778

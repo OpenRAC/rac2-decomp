@@ -69,7 +69,7 @@ active:
         start_vendor_beam_pulse(moby);
         pvars->timer = pvars->off_frames;
         moby->state = 1;
-        pvars->unk_624 = 2.5f;
+        pvars->radius = 2.5f;
         pvars->unk_008 = 1;
         pvars->unk_00A = 1;
         *(s32 *)pvars->sound = -1;
@@ -94,15 +94,15 @@ active:
             if (pvars->starts_on)
                 moby->state = 2;
             pvars->timer = 0;
-        } else if (pvars->on_frames == 0) {
+        } else if (pvars->fade_frames == 0) {
             start_vendor_beam_pulse(moby);
         }
         break;
     }
-    if (pvars->on_frames) {
+    if (pvars->fade_frames) {
         if (g_beam_done_flag == 0)
             streak_effect_update(moby);
-        if (g_streak_fade_end_l16 < pvars->on_frames && g_beam_blocked_flag == 0)
+        if (g_streak_fade_end_l16 < pvars->fade_frames && g_beam_blocked_flag == 0)
             gfx_add_draw_callback_third(gfx_draw_electric_beam, moby);
     }
 }

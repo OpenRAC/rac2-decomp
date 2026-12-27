@@ -42,7 +42,7 @@ void spark_emitter_update(Moby *self)
 
     if (fast_dec_word_timer(&state->timer) == 0)
         return;
-    if (state->start_value != 0) {
+    if (state->disabled != 0) {
         qcopy(origin, self->position);
     } else {
         matrix_mul_vec3(origin, g_spark_origin_vector, self->rot_rows);

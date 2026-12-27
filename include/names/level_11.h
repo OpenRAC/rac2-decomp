@@ -746,8 +746,8 @@
 #define ribbon_draw_two_layer                    func_L11_00397E68
 #define gfx_draw_random_ribbon                   func_L11_003982F0
 #define level_update_progress_flags              func_L11_003983F0
-#define shot_update_with_sparks                  func_L11_003A2FF0
-#define shot_update_explode                      func_L11_003A3408
+#define bomb_glove_shot_update_l11               func_L11_003A2FF0
+#define bomb_glove_shot_update_plain_l11         func_L11_003A3408
 #define gadget_update_lock_on_tether_l11         func_L11_003A89E8
 #define levitator_pad_update_l11                 func_L11_003CF250
 #define path_follower_update_l11                 func_L11_003D6270

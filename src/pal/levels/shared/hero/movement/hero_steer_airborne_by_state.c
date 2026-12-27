@@ -47,7 +47,7 @@ void hero_steer_airborne_by_state_pal(void) {
         }
         if (g_hero.anim_frame >= 13.0f && g_hero.anim_frame <= 30.0f) {
             if (g_hero.anim_frame > 27.0f) {
-                ApproachValue(&g_hero.ledge_jump_speed, PAL_SPEED(0.0f), PAL_ACCEL(PER_SEC_SQ(8)));
+                ApproachValue(&g_hero.ledge_jump_speed, 0.0f, PAL_ACCEL(PER_SEC_SQ(8)));
             } else {
                 ApproachValue(&g_hero.ledge_jump_speed, PAL_SPEED(PER_SEC(2)), PAL_ACCEL(PER_SEC_SQ(8)));
             }

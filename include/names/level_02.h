@@ -809,8 +809,8 @@
 #define part_draw_group_glows_c                 func_L02_0038E838
 #define moby_raise_state_to_eight               func_L02_00392C70
 #define moby_raise_state_to_eight_copy          func_L02_003948D0
-#define debris_update_with_sparks               func_L02_00397D10
-#define debris_update_l02                       func_L02_00398128
+#define bomb_glove_shot_update_l02              func_L02_00397D10
+#define bomb_glove_shot_update_plain_l02        func_L02_00398128
 #define lock_on_tether_update_l02               func_L02_0039D708
 #define moby_finish_release_child               func_L02_003A6F78
 #define nanotech_crate_init                     func_L02_003A6FE8

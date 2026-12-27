@@ -47,15 +47,6 @@ typedef struct {
 } NativeCompactHeader;
 
 typedef struct {
-    unsigned char pad00[76];
-    short field4C;
-    unsigned char pad4E[2];
-    int field50;
-    float field54;
-    float field58;
-} Worker;
-
-typedef struct {
     float x;
     float y;
     float z;
@@ -518,22 +509,22 @@ void moby_follow_attached_motion(Moby *object)
 /* Advances a growing effect each frame and marks it finished when it reaches full size. */
 void part_advance_grow_effect(Moby *self)
 {
-    Worker *child = self->pvars;
+    MiniturretVars *child = self->pvars;
 
-    mat_build_rotation_toward_vector((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
-            math_ease_out_quad(child->field54));
+    mat_build_rotation_toward_vector(child->ground_normal, child->normal, &child->velocity, 0,
+            math_ease_out_quad(child->unk_54));
 
-    child->field54 = child->field54 + child->field58;
-    moby_build_linked_frame(self, (char *)child + 0x30);
+    child->unk_54 = child->unk_54 + child->unk_58;
+    moby_build_linked_frame(self, child->ground_normal);
 
-    if (child->field54 > 0.9f)
-        child->field50 = 1;
+    if (child->unk_54 > 0.9f)
+        child->recoil_frames = 1;
     else
-        child->field50 = 0;
+        child->recoil_frames = 0;
 
-    if (child->field54 >= 1.0f) {
-        child->field54 = 1.0f;
-        child->field4C = 1;
+    if (child->unk_54 >= 1.0f) {
+        child->unk_54 = 1.0f;
+        child->trigger = 1;
     }
 }
 
@@ -760,22 +751,22 @@ void moby_follow_attached_motion_2(Moby *object)
 /* Advances a growing effect each frame and marks it finished when it reaches full size. */
 void part_advance_grow_effect_2(Moby *self)
 {
-    Worker *child = self->pvars;
+    MiniturretVars *child = self->pvars;
 
-    mat_build_rotation_toward_vector((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
-            math_ease_out_quad(child->field54));
+    mat_build_rotation_toward_vector(child->ground_normal, child->normal, &child->velocity, 0,
+            math_ease_out_quad(child->unk_54));
 
-    child->field54 = child->field54 + child->field58;
-    moby_build_linked_frame_copy(self, (char *)child + 0x30);
+    child->unk_54 = child->unk_54 + child->unk_58;
+    moby_build_linked_frame_copy(self, child->ground_normal);
 
-    if (child->field54 > 0.9f)
-        child->field50 = 1;
+    if (child->unk_54 > 0.9f)
+        child->recoil_frames = 1;
     else
-        child->field50 = 0;
+        child->recoil_frames = 0;
 
-    if (child->field54 >= 1.0f) {
-        child->field54 = 1.0f;
-        child->field4C = 1;
+    if (child->unk_54 >= 1.0f) {
+        child->unk_54 = 1.0f;
+        child->trigger = 1;
     }
 }
 

@@ -15,6 +15,7 @@
    16-byte colour block g_hud_gradient_colors is reached through $gp, hence -G16 (with -g, which keeps the nop
    pairs before each div.s) in a unit of its own. */
 #include "structs/hero.h"
+#include "pvars/mothership.h"
 
 typedef unsigned long long U64;
 typedef union ColorView {
@@ -114,7 +115,7 @@ int L23_DrawEncounterHud(void) {
     char *text;
     ColorView color;
     unsigned short panel[16];
-    char *boss_pvars = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
+    MothershipVars *boss_pvars = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     int x, y, right, width, width2;
     int one, one2;
     float half, half2, unit, round;
@@ -153,7 +154,7 @@ int L23_DrawEncounterHud(void) {
         int labelY = hud_scale_y((float)g_hud_icon_b_y);
         hud_draw_sprite_gradient(sprite, g_hud_icon_b_x, labelY, g_hud_icon_b_width, g_hud_icon_b_height, g_hud_gradient_colors);
     }
-    hero_ratio = (float)g_hero.vehicle_hud_time / (float)*(short *)(boss_pvars + 0x2F4);
+    hero_ratio = (float)g_hero.vehicle_hud_time / (float)boss_pvars->hud_time_max;
     x = g_hud_bar_margin_x + g_hud_bar_inset_x + g_hud_bar_fill_pad_x;
     y = g_hud_bar_top_y + g_hud_bar_row_height / 2 - g_hud_bar_thickness / 2;
     width = g_hud_bar_full_width;
@@ -162,7 +163,7 @@ int L23_DrawEncounterHud(void) {
     color.word[1] = (color.word[1] & 0xFFFF00FF) | ((int)(hero_ratio * 255.0f) << 8);
     g_hud_draw_counter++;
     gfx_draw_screen_rectangle(x, y, x + (int)(hero_ratio * (float)width), y + g_hud_bar_thickness, 0xFFFFF1, &color);
-    boss_ratio = *(float *)(boss_pvars + 0x20) / (float)*(short *)(boss_pvars + 0x2F6);
+    boss_ratio = boss_pvars->info.health / (float)boss_pvars->part_health_step;
     width2 = g_hud_bar_full_width;
     color.half[0] = g_hud_label_color_top_alt;
     color.half[1] = g_hud_label_color_bottom_alt;
@@ -198,7 +199,7 @@ int L23_DrawEncounterHud(void) {
             break;
         case 2:
             GetLocalizedString(TEXT_GOT_BOMB_AMMO);
-            msg_box_show_text_id(TEXT_GOT_BOMB_AMMO, *(short *)(boss_pvars + 0x2FC), -1);
+            msg_box_show_text_id(TEXT_GOT_BOMB_AMMO, boss_pvars->second_stat_step, -1);
             break;
         case 1:
             GetLocalizedString(TEXT_GOT_MISSILE_AMMO);

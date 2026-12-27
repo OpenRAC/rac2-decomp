@@ -43,7 +43,7 @@ void wrench_update_pal(Moby *m)
     float angle;
     Moby *hero_moby;
     Moby *hero_moby_check;
-    char *hit_class;
+    MobyClass *hit_class;
     char *pos;
     VoicePoolRow *sound;
     TargetInfo *link;
@@ -413,7 +413,7 @@ void wrench_update_pal(Moby *m)
              || (moby_transform_joint_to_world(m, 0, vectors[5]), coll_process_hit(0.4f, vectors[5], 0, g_hero.moby, vectors[1]) != 0))
             && g_hero.wrench_hit_latch == 0 && (char *)g_collision_hit_l00.moby != 0) {
             hit_class = g_collision_hit_l00.moby->pclass;
-            if (hit_class == 0 || *(s16 *)(hit_class + 0x46) != 0x14) {
+            if (hit_class == 0 || hit_class->type != 0x14) {
                 link = moby_get_target_info(g_collision_hit_l00.moby);
                 if (link == 0 || link->attack_time == 0 || *(char **)(&link->attacker) != m) {
                     vec_copy(vectors[7], g_collision_hit_l00.moby->position);

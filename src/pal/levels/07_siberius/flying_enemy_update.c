@@ -365,10 +365,10 @@ void flying_l00_enemy_update_l07_pal(Moby *moby)
         } else if (vec_distance_xy(moby->position, (vars->target) + 0x10) > 2.8f) {
             moby_turn_toward_target_and_step_pal(moby, &vars->unk_230, vars->unk_284);
         } else {
-            char *target = vars->target;
+            Moby *target = vars->target;
             moby_step_controller_pal(moby, moby->position,
-                          fast_arc_tan(*(float *)(target + 0x10) - moby->position[0],
-                                        *(float *)(target + 0x14) - moby->position[1]));
+                          fast_arc_tan(target->position[0] - moby->position[0],
+                                        target->position[1] - moby->position[1]));
         }
         if (moby->seq == 0x1C)
             part_spawn_joint_hit_effects_pal(vars->unk_298, moby, &g_zero_vector_l00, 4);
@@ -379,8 +379,8 @@ void flying_l00_enemy_update_l07_pal(Moby *moby)
             gfx_add_draw_callback_third(robot_draw_joint_flash, moby);
         target = vars->target;
         moby_step_controller_pal(moby, moby->position,
-                      fast_arc_tan(*(float *)(target + 0x10) - moby->position[0],
-                                    *(float *)(target + 0x14) - moby->position[1]));
+                      fast_arc_tan(*(float *)((u8 *)target + 0x10) - moby->position[0],
+                                    *(float *)((u8 *)target + 0x14) - moby->position[1]));
         break;
     }
     case 14:

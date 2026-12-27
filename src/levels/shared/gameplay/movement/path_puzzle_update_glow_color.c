@@ -33,11 +33,11 @@ void path_puzzle_update_glow_color(Moby *moby) {
     f32 ease_step;
     f32 blend;
 
-    if (moby->state == 5 || vars->is_locked == 0) {
+    if (moby->state == 5 || vars->is_active == 0) {
         colors[0] = g_path_puzzle_glow_color_a;
         colors[1] = g_path_puzzle_glow_color_b;
         ease_step = g_path_puzzle_glow_ease_rate_a * DEG_PER_SEC(1);
-    } else if (vars->is_solved != 0) {
+    } else if (vars->time_left != 0) {
         colors[0] = g_path_puzzle_glow_color_c;
         colors[1] = g_path_puzzle_glow_color_d;
         ease_step = g_path_puzzle_glow_ease_rate_b * DEG_PER_SEC(1);

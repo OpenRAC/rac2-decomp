@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/interpolated_particle_emitter.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
@@ -6,14 +7,6 @@
 #include "vector_math.h"
 #include "game/render.h"
 #include "game/gameplay.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GfxDraw12Vars {
-    /* 0x00 */ u8 pad_00[0x2C];
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-} GfxDraw12Vars;
 
 extern CameraSystem g_camera_l03;
 extern float g_beam_uv_u_table_l03[][2] SDATA(D_L03_001B05B0);
@@ -33,7 +26,7 @@ void gfx_draw_glowing_beam_l03(Moby *moby)
     float phase[2];
     float ends[2][4] __attribute__((aligned(16)));
     float temp[2][4] __attribute__((aligned(16)));
-    GfxDraw12Vars *vars=moby->pvars;
+    InterpolatedParticleEmitterVars *vars=moby->pvars;
     char *pos=moby->position;
     int color;
     float rotation,step,alpha;
@@ -58,8 +51,8 @@ void gfx_draw_glowing_beam_l03(Moby *moby)
     FastVecCross(matrix[0],matrix[1],matrix[2]);
     gfx_init_quad_packet_state(beam,0x2F,1,0x80);
     gfx_init_quad_packet_state(&beam[1],0x2F,1,0x80);
-    phase[0]=vars->unk_30;
-    phase[1]=vars->unk_30+0.5f;
+    phase[0]=vars->scroll_b;
+    phase[1]=vars->scroll_b+0.5f;
     if(phase[1]>1) phase[1]-=1;
     *(VecQuad *)temp[0]=0;
     *(VecQuad *)temp[1]=0;
@@ -75,7 +68,7 @@ void gfx_draw_glowing_beam_l03(Moby *moby)
         for(j=0;j<2;j++) {
             qcopy(beam[j].corners[i],ends[j]);
             if(i&1) beam[j].corners[i][0]=-beam[j].corners[i][0];
-            beam[j].uv[i][0]=g_beam_uv_u_table_l03[i][0]+(vars->unk_2C+j*0.5f);
+            beam[j].uv[i][0]=g_beam_uv_u_table_l03[i][0]+(vars->scroll_a+j*0.5f);
             beam[j].uv[i][1]=g_beam_uv_v_table_l03[i][0];
         }
     }
@@ -84,9 +77,9 @@ void gfx_draw_glowing_beam_l03(Moby *moby)
     step=alpha/IntToFloat(g_glowing_beam_step_count);
     ((int *)temp)[0]=FastTweenColor(g_glowing_beam_colors_gp[0],g_glowing_beam_colors[1],phase[0]);
     ((int *)temp)[1]=FastTweenColor(g_glowing_beam_colors_gp[0],g_glowing_beam_colors[1],phase[1]);
-    if(vars->unk_34<alpha) {
-        ((int *)temp)[0]=FastTweenColor(((int *)temp)[0]&0xFFFFFF,((int *)temp)[0],vars->unk_34);
-        ((int *)temp)[1]=FastTweenColor(((int *)temp)[1]&0xFFFFFF,((int *)temp)[1],vars->unk_34);
+    if(vars->strength<alpha) {
+        ((int *)temp)[0]=FastTweenColor(((int *)temp)[0]&0xFFFFFF,((int *)temp)[0],vars->strength);
+        ((int *)temp)[1]=FastTweenColor(((int *)temp)[1]&0xFFFFFF,((int *)temp)[1],vars->strength);
     }
     { int i,j;
     for(i=0;i<g_glowing_beam_step_count;i++) {

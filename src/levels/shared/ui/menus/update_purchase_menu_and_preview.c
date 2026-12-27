@@ -20,7 +20,7 @@ extern float g_shop_sub_menu_flag_l00 __attribute__((sda));
 extern int g_frame_counter_first, g_frame_counter_second, g_previous_pad_pressed;
 extern DiscTable g_disc_table;
 extern short g_load_entry_index NOT_SDA;
-extern voidUpdateLightingEnvironment(void);
+extern void UpdateLightingEnvironment(void);
 extern float multiply_global_scale(float);
 extern void menu_dispatch_by_mode(void),shop_dispatch_purchase_confirm(void);
 extern void ui_set_fixed_weapon_l00(int),ui_show_ammo_l00(int,int);

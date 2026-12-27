@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/hero.h"
+#include "structs/ui.h"
 /* item_list_screen_reset_l00_pal, the PAL copy of item_list_screen_reset_l00: the same C. */
 
 void* list_page_construct_l00(void* param_1);
@@ -23,9 +24,9 @@ void* list_page_construct_l00(void* param_1);
 /* Return the measured signed-word getter result for the owner subview at 0x 298. */
 /* Invoke the measured cleanup helper on the owner subview at 0x 298. */
 /* Clears the state of the list sub-object at +0x2C8. */
-void item_list_screen_reset_l00_pal(unsigned char *owner)
+void item_list_screen_reset_l00_pal(UiItemListScreen *owner)
 {
-    item_list_reset(owner + 0x2c8);
+    item_list_reset(&owner->list.ids[2]);
 }
 
 /* Calls a fixed chain of sub-object initialisers at 76-byte steps and returns the base pointer. */

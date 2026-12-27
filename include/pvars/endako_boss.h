@@ -3,6 +3,7 @@
 
 #include "structs/moby_blocks.h"
 #include "structs/cam_override.h"
+#include "structs/path.h"
 
 struct Moby;
 
@@ -53,13 +54,11 @@ typedef struct EndakoBossVars {
     /* 0x210 */ JointTurn child_turn;
     /* 0x290 */ f32 base_position[4];
     /* 0x2A0 */ f32 base_rotation[4];
-    /* 0x2B0 */ u8 pad_2B0[0x8];
-    /* 0x2B8 */ f32 fall_start_z;
-    /* 0x2BC */ u8 pad_2BC[0x4];
+    /* 0x2B0 */ f32 start_position[4];
     /* 0x2C0 */ f32 bob_phase;
     /* 0x2C4 */ struct Moby *eased_child;
     /* 0x2C8 */ CamOverride *camera_override;
-    /* 0x2CC */ void *path;
+    /* 0x2CC */ LevelPath *path;
     /* 0x2D0 */ f32 blend;
     /* 0x2D4 */ s32 area;
     /* 0x2D8 */ s32 path_target;
@@ -79,10 +78,7 @@ typedef struct EndakoBossVars {
     /* 0x30A */ u8 attack_skips_2;
     /* 0x30B */ u8 attack_skips_3;
     /* 0x30C */ u8 pad_30C[0x8];
-    /* 0x314 */ s32 table[1];
-    /* 0x318 */ u8 pad_318[0x8];
-    /* 0x320 */ s32 start_point;
-    /* 0x324 */ u8 pad_324[0xC];
+    /* 0x314 */ s32 path_stops[7];       /* the points of its path where it can stop */
     /* 0x330 */ s32 side;
     /* 0x334 */ f32 threshold;
     /* 0x338 */ f32 rotor_angle;
@@ -91,7 +87,7 @@ typedef struct EndakoBossVars {
     /* 0x360 */ u8 pad_360[0x5C];
     /* 0x3BC */ s32 shot_count;
     /* 0x3C0 */ s16 has_fallen;
-    /* 0x3C2 */ s16 lane;
+    /* 0x3C2 */ s16 difficulty;
     /* 0x3C4 */ f32 base_turn_velocity;
     /* 0x3C8 */ f32 base_tilt_velocity;
     /* 0x3CC */ s32 sound;

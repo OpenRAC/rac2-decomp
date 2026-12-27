@@ -7,6 +7,7 @@
 
 /* part_update_keyframed_pal, the PAL copy of part_update_keyframed: the same C, where wrap (control- becomes scale - 1.0f) (({e}) * 1.2f); rename FastVecScale becomes FastVecScale; rename FastVecAdd becomes FastVecAdd; rename IntToFloat becomes IntToFloat. */
 #include "structs/hero.h"
+#include "structs/particle.h"
 /* Copy the xyz components and clear the fourth word. Adapted from RAC1. */
 
 extern int coll_process_hit(float, void *, int, int, int);
@@ -17,7 +18,6 @@ extern int rand(void);
 /* Qwen draft (branch qwen/autonomy, c8b09022), checked by tools/check.py */
 void part_kill(void *);
 
-int FastDecTimer(short *);
 
 extern int func_00282978_9(char *p);
 
@@ -104,16 +104,16 @@ typedef struct {
 
 /* Keyframed particle: moves with drag, then blends its colour and size between the keyframes
    by elapsed time. (PAL: 1.2f scaled drag) */
-void part_update_keyframed_pal(char *particle)
+void part_update_keyframed_pal(Particle *particle)
 {
-    char *motion = particle + 0x20;
+    char *motion = particle->data;
     ParticleKeyframes *keyframes = *(ParticleKeyframes **)(motion + 0x10);
     short elapsed;
     float duration, factor;
     FastVecScale(motion, motion, (((keyframes->scale - 1.0f)) * 1.2f) + 1.0f);
-    FastVecAdd(particle + 0x10, particle + 0x10, motion);
-    *(unsigned char *)(particle + 8) += *(unsigned char *)(motion + 0x18);
-    elapsed = keyframes->lifetime - *(short *)(particle + 0xA);
+    FastVecAdd(particle->position, particle->position, motion);
+    particle->spin += *(unsigned char *)(motion + 0x18);
+    elapsed = keyframes->lifetime - particle->timer;
     if (keyframes->times[*(short *)(motion + 0x14) + 1] < elapsed &&
         *(short *)(motion + 0x14) < keyframes->last_index)
         ++*(short *)(motion + 0x14);
@@ -121,13 +121,13 @@ void part_update_keyframed_pal(char *particle)
         keyframes->times[*(short *)(motion + 0x14)]);
     factor = (float)(elapsed -
         keyframes->times[*(short *)(motion + 0x14)]) / duration;
-    *(int *)(particle + 4) = color_tween(
+    particle->color = color_tween(
         keyframes->colors[*(short *)(motion + 0x14)],
         keyframes->colors[*(short *)(motion + 0x14) + 1], factor);
-    *(float *)(particle + 0xC) =
+    particle->size =
         ((float)keyframes->sizes[*(short *)(motion + 0x14)] +
          factor * (float)(keyframes->sizes[*(short *)(motion + 0x14) + 1] - keyframes->sizes[*(short *)(motion + 0x14)])) * 1000.0f;
-    if (FastDecTimer((short *)(particle + 0xA)))
+    if (FastDecTimer(&particle->timer))
         part_kill(particle);
 }
 

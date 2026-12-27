@@ -17,8 +17,7 @@ typedef struct SpaceShipVars {
     /* 0x110 */ MoveController move;
     /* 0x200 */ f32 ship_up[4];
     /* 0x210 */ u8 pad_210[0x90];
-    /* 0x2A0 */ s32 lane_ids[8];
-    /* 0x2C0 */ u8 pad_2C0[0x60];
+    /* 0x2A0 */ s32 lanes[32];             /* paths of g_ship_path_table, -1: none */
     /* 0x320 */ s16 hud_time_step;
     /* 0x322 */ s16 health_step;
     /* 0x324 */ s16 hud_time_max;
@@ -36,13 +35,13 @@ typedef struct SpaceShipVars {
     /* 0x348 */ u8 pad_348[0x4];
     /* 0x34C */ s16 was_hit;
     /* 0x34E */ s16 is_on_path;
-    /* 0x350 */ s16 attack_kind;
-    /* 0x352 */ u16 path_step;
-    /* 0x354 */ s16 previous_lane;
-    /* 0x356 */ s16 entry_end;
-    /* 0x358 */ u8 pad_358[0x6];
-    /* 0x35E */ s16 unk_35E;
-    /* 0x360 */ f32 approach_point[4];
+    /* 0x350 */ s16 lane_state;              /* how it follows a lane, see WalkPathUpdate; 0: it does not */
+    /* 0x352 */ s16 lane_step;               /* 1 or -1: the way that it goes along the lane */
+    /* 0x354 */ s16 lane;                    /* a slot of lanes */
+    /* 0x356 */ s16 lane_point;              /* the point of the lane that it goes to */
+    /* 0x358 */ u16 last_lanes[3];           /* a ring of the lanes before this one */
+    /* 0x35E */ s16 last_lanes_index;
+    /* 0x360 */ f32 waypoint[4];
     /* 0x370 */ u8 pad_370[0x8];
     /* 0x378 */ s16 avoiding;
     /* 0x37A */ u8 pad_37A[0x2];
@@ -53,14 +52,14 @@ typedef struct SpaceShipVars {
     /* 0x386 */ s16 turn_delay;
     /* 0x388 */ struct Moby *end_effect;
     /* 0x38C */ f32 anim_value;
-    /* 0x390 */ f32 aim_offset[4];
+    /* 0x390 */ f32 avoid_point[4];          /* where it goes to get around something */
     /* 0x3A0 */ f32 approach_distance;
     /* 0x3A4 */ u16 range_side;
     /* 0x3A6 */ s16 reload_attack_mode;
     /* 0x3A8 */ f32 approach_speed;
-    /* 0x3AC */ Moby *lane_target;
-    /* 0x3B0 */ f32 lane_position[4];
-    /* 0x3C0 */ s8 previous[16];
+    /* 0x3AC */ VecQuad *goal;               /* own_goal or the place of the hero */
+    /* 0x3B0 */ f32 own_goal[4];
+    /* 0x3C0 */ f32 avoid_start[4];
     /* 0x3D0 */ s32 facing_hero;
     /* 0x3D4 */ s32 can_attack;
     /* 0x3D8 */ s32 path_is_clear;
@@ -80,7 +79,7 @@ typedef struct SpaceShipVars {
     /* 0x430 */ s16 ammo_needed;
     /* 0x432 */ u8 pad_432[0x8];
     /* 0x43A */ s16 has_child_hit;
-    /* 0x43C */ f32 walk_limit;
+    /* 0x43C */ f32 goal_angle;              /* how far it has to turn to its goal */
     /* 0x440 */ struct Moby *child;
     /* 0x444 */ struct Moby *second_part;
     /* 0x448 */ struct Moby *wreck_part;

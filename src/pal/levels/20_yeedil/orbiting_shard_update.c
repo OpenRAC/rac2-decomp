@@ -11,16 +11,8 @@
 #include "game/collision.h"
 
 #include "structs/hero.h"
+#include "pvars/orbiting_shard.h"
 typedef float Vec[4] __attribute__((aligned(16)));
-typedef struct {
-    Vec velocity;
-    Vec trail[3];
-    float radius, angle, target_radius, target_z, radius_speed, spin, z_speed, base_z, pad60;
-    int timer;
-    int reverse;
-    int *clock;
-    float scale;
-} ShardState;
 extern int g_current_game_mode_l20;
 extern CollisionHit g_collision_hit_l20;
 extern int g_level_frame_count_l20;
@@ -39,7 +31,7 @@ void orbiting_shard_update_pal(Moby *obj)
 {
     Vec old, delta, target;
     float speed;
-    ShardState *shard = obj->pvars;
+    OrbitingShardVars *shard = obj->pvars;
 
     if (g_current_game_mode_l20 == 2) {
         DeleteMoby(obj);
@@ -122,7 +114,7 @@ void orbiting_shard_update_pal(Moby *obj)
         if (g_collision_hit_l20.moby) {
             FastVecSub(target, g_camera_l20.pos, obj->position);
             vec_scale_to_length(target, target, 1.0f);
-            coll_sweep_from_object(obj->parent, obj->position, 2.0f, shard->scale, 0x10001, 1.0f, 0, 1, 0);
+            coll_sweep_from_object(obj->parent, obj->position, 2.0f, shard->damage, 0x10001, 1.0f, 0, 1, 0);
             part_spawn_blast_effect_moby_pal(obj, obj->position, target, 0.0f);
         } else {
             SpawnExplosion_pal(obj->position, 0, 10, 20, 20, 20, 45, 0, 0.75f, 20.0f, 1, 0, 0, 0);

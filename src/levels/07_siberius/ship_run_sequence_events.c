@@ -14,15 +14,6 @@
 #include "game/math.h"
 #include "globals/hero_state_block.h"
 #include "structs/camera.h"
-typedef struct {
-    u8 pad0[0x90];
-    int path;
-    u8 pad94[0xe4-0x94];
-    float start;
-    float distance[3];
-    u8 padf4[0x11c-0xf4];
-    float speed;
-} ShipSequenceEventsMotion;
 extern u8 g_ship_sequence_event_states[] __attribute__((sda));
 extern int g_level_frame_count_l07[] __attribute__((sda));
 extern VecQuad g_ship_sequence_start_pos __attribute__((sda));
@@ -122,11 +113,11 @@ void ship_run_sequence_events(Moby *moby)
                 }
                 if(g_ship_sequence_event_states[3]==2) moby_steer_aim_yaw(moby);
             } else {
-                ShipSequenceEventsMotion *motion=(ShipSequenceEventsMotion *)vars->ship_part->pvars;
-                path=(int *)g_paths_l07[motion->path];
+                SiberiusShipVars *motion=(SiberiusShipVars *)vars->ship_part->pvars;
+                path=(int *)g_paths_l07[motion->pathid];
                 cursor=motion->distance;
                 for(j=0;j<3;j++,cursor++) {
-                    *cursor-=motion->speed*0.1f;
+                    *cursor-=motion->fly_height*0.1f;
                     if(*cursor<0) *cursor+=(float)path->count;
                 }
                 remaining=motion->distance[0]-motion->start;

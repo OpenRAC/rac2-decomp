@@ -72,10 +72,10 @@ void spring_holder_update_pal(Moby *moby)
                     switch (vars->contact->oclass) {
                     case MOBY_CLASS_EXPLOSIVE_CRATE_3:
                     case MOBY_CLASS_EXPLOSIVE_CRATE_4:
-                        moby_start_fall_state(vars->contact, (char *)vars + 0xE0);
+                        moby_start_fall_state(vars->contact, vars->velocity);
                         break;
                     case MOBY_CLASS_MEGACORP_LASER_BOT:
-                        laser_bot_set_state_copy_vector(vars->contact, (char *)vars + 0xE0);
+                        laser_bot_set_state_copy_vector(vars->contact, vars->velocity);
                         break;
                     }
                     vars->contact->collision =
@@ -97,7 +97,7 @@ void spring_holder_update_pal(Moby *moby)
             vars->hang_z + g_spring_holder_offset - moby->position[2],
             PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
         math_step_value_toward_target(&vars->length, &vars->stretch_speed,
-            PAL_SPEED(0.0f), PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(20)));
+            0.0f, PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(20)));
         held_platform_move_by_input_pal(moby);
         break;
     }

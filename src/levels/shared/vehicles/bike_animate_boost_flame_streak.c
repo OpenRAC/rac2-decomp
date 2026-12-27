@@ -71,7 +71,7 @@ void racer_update_bike_lean(Moby *moby, EnemyHoverbikeVars *vars)
 {
     float offset[4];
     float position[4];
-    float speed = vars->speed_138 + vars->effect_speed;
+    float speed = vars->speed + vars->boost_speed;
     float steer_term, speed_factor, steer_blend, target_roll, rate_scale;
     if (speed < PER_SEC(5)) speed = PER_SEC(5);
     steer_term = vars->turn_speed * 13.750985f;
@@ -92,18 +92,18 @@ void racer_update_bike_lean(Moby *moby, EnemyHoverbikeVars *vars)
         target_roll *= -DEG(30);
     }
     math_approach_with_velocity(moby->rot, target_roll, &vars->roll_velocity, rate_scale * 0.035f, 0.45f, rate_scale * DEG_PER_SEC(95), 0);
-    if (vars->child) {
-        Moby *child = vars->child;
+    if (vars->rider) {
+        Moby *child = vars->rider;
         if ((child->anim_flags & MOBY_ANIM_ENDED) && child->seq) anim_start_blended(child, 0, 0, 3);
-        vars->child->draw_dist = 30;
-        ((unsigned char *)vars->child)[0x31] = 1;
-        vec_copy(vars->child->position, moby->position);
-        vec_copy(vars->child->rot, moby->rot);
-        ((unsigned char *)vars->child)[0x30] = 0;
-        MobyAnimAdvance(vars->child);
-        refresh_moby_spatial_bounds(vars->child);
-        vars->child->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
-    } else vars->child = moby_spawn_at_parent_pose(moby, MOBY_CLASS_ENEMY_HOVERBIKE_RACER, 0.25f);
+        vars->rider->draw_dist = 30;
+        ((unsigned char *)vars->rider)[0x31] = 1;
+        vec_copy(vars->rider->position, moby->position);
+        vec_copy(vars->rider->rot, moby->rot);
+        ((unsigned char *)vars->rider)[0x30] = 0;
+        MobyAnimAdvance(vars->rider);
+        refresh_moby_spatial_bounds(vars->rider);
+        vars->rider->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
+    } else vars->rider = moby_spawn_at_parent_pose(moby, MOBY_CLASS_ENEMY_HOVERBIKE_RACER, 0.25f);
     if (((unsigned char *)vars->target)[0xbc] == 5) {
         if (vec_apply_scaled_value(moby, 20.0f) != -1) {
             gfx_add_draw_callback_third(bike_animate_boost_flame_streak, moby);
@@ -118,7 +118,7 @@ void racer_update_bike_lean(Moby *moby, EnemyHoverbikeVars *vars)
             vec_copy((offset), moby->position);
             offset[2] -= 0.25f;
             vec_copy((position), moby->position);
-            EmitTrailEffects(moby, position, vars->velocity, vars->speed_138 + vars->effect_speed);
+            EmitTrailEffects(moby, position, vars->velocity, vars->speed + vars->boost_speed);
         }
     }
 }
@@ -290,12 +290,12 @@ void racer_reset_state(Moby *moby, int keep)
     vars->moved = 0;
     vars->speed_change = 0;
     vars->stuck_frames = 0;
-    vars->drift_frames = 0;
-    vars->has_crashed = 0;
+    vars->frames_since_aim = 0;
+    vars->aim_state = 0;
     vars->view_angle = 90.0f;
     racer_release_sound_handles((int)moby, vars);
-    linked_racer = &g_moby_pool_start_l04[vars->linked_moby];
-    vars->unk_3A8 = 10;
+    linked_racer = &g_moby_pool_start_l04[vars->rider];
+    vars->course_path_time = 10;
     vars->scrape_voice = -1;
     vars->sound = -1;
     vars->engine_voice = -1;
@@ -307,15 +307,15 @@ void racer_reset_state(Moby *moby, int keep)
     vars->boost_time = 0;
     vars->angle = 0;
     vars->unk_390 = 0;
-    vars->bomb = 0;
-    vars->look_target = 0;
-    vars->unk_3AC = 0;
+    vars->rival = 0;
+    vars->nearest_racer = 0;
+    vars->last_nearest_racer = 0;
     vars->look_time = 0;
     vars->weapon = 0;
-    vars->weapon_time = 0;
-    vars->unk_368 = 0;
+    vars->shots_left = 0;
+    vars->shot_delay = 0;
     vars->has_shield = 0;
-    vars->unk_4DC = 0;
+    vars->shield_time = 0;
     if (linked_racer) anim_start_immediate(linked_racer, 0, 0);
     vars->rider_lean_anim = -1;
     vars->rider_lean_frames = 0;
@@ -324,11 +324,11 @@ void racer_reset_state(Moby *moby, int keep)
     vars->push_frames = 0;
     vars->wall_frames = 0;
     if (!keep) {
-        vars->unk_3A4 = 0;
-        vars->anim_id = -1;
-        vars->unk_3B8 = 0;
+        vars->wrong_way_frames = 0;
+        vars->course_path = -1;
+        vars->last_race_distance = 0;
         vars->race_distance = 0;
-        vars->anim_frame = 0;
+        vars->course_point = 0;
     }
     for (other_moby = g_moby_list_head_l04; other_moby; other_moby = other_moby->next) {
         unsigned short type = other_moby->oclass;
@@ -354,8 +354,8 @@ void racer_release_link_state(char *moby, char *vars)
 
     func_40E248(moby_copy, vars_copy);
     *(int *)(moby_copy + 0x48) = 0;
-    if (vars_copy->linked_moby != -1) {
-        g_moby_pool_start_l04[vars_copy->linked_moby].anim_speed = 0;
+    if (vars_copy->rider != -1) {
+        g_moby_pool_start_l04[vars_copy->rider].anim_speed = 0;
     }
 }
 
@@ -641,10 +641,10 @@ void racer_update_boost(Moby *moby)
                     snd_set_slot_field(vars->boost_voice, 0x400);
                 }
             }
-            if (vars->bomb) {
-                Moby *child = vars->bomb;
-                unsigned char *childState = child->pvars;
-                if (vars->boost_speed <= PER_SEC(1)) *(int *)(childState + 0x1c0) = 0;
+            if (vars->rival) {
+                Moby *rival = vars->rival;
+                EnemyHoverbikeVars *bike = rival->pvars;
+                if (vars->boost_speed <= PER_SEC(1)) bike->fight_frames = 0;
             }
             if (!vars->has_boost_trail) {
                 moby_trail_start(moby, &vars->trail);
@@ -677,8 +677,8 @@ void racer_update_boost(Moby *moby)
         g_fov_tangent_l04 = sine;
         UpdateViewContext();
     }
-    if (vars->group_25C != -1) {
-        GetFirstMobyInGroup(&pickup_moby, vars->group_25C, 0, 0);
+    if (vars->boost_item_group != -1) {
+        GetFirstMobyInGroup(&pickup_moby, vars->boost_item_group, 0, 0);
         if (pickup_moby) do {
             if (pickup_moby->oclass == MOBY_CLASS_ROTATING_EFFECT) {
                 data = pickup_moby->pvars;
@@ -693,8 +693,8 @@ void racer_update_boost(Moby *moby)
             GetNextMobyInGroup(&pickup_moby, pickup_moby, 0, 0);
         } while (pickup_moby);
     }
-    if (vars->effects[6] != -1) {
-        GetFirstMobyInGroup(&boost_moby, vars->effects[6], 0, 0);
+    if (vars->boost_pad_group != -1) {
+        GetFirstMobyInGroup(&boost_moby, vars->boost_pad_group, 0, 0);
         if (boost_moby) {
             /* One four-term OR would be rebalanced by fold, so the terms join in steps. */
             unsigned int high = (alpha << 24) | (blue << 16);
@@ -725,10 +725,10 @@ void racer_update_boost(Moby *moby)
                 if (moby->state != 3) PlayMobySound(12, 0, moby);
                 vars->pad_boost_length = *data;
                 boost_moby->command = 60;
-                if (vars->bomb) {
-                    Moby *child = vars->bomb;
-                    unsigned char *childState = child->pvars;
-                    if (vars->boost_speed <= PER_SEC(1)) *(int *)(childState + 0x1c0) = 0;
+                if (vars->rival) {
+                    Moby *rival = vars->rival;
+                    EnemyHoverbikeVars *bike = rival->pvars;
+                    if (vars->boost_speed <= PER_SEC(1)) bike->fight_frames = 0;
                 }
                 if (!vars->has_boost_trail) {
                     moby_trail_start(moby, &vars->trail);

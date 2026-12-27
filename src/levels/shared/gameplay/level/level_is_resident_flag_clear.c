@@ -11,16 +11,6 @@
 #include "game/particles.h"
 #include "game/moby.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct TargetVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x48];
-    /* 0x60 */ void *unk_60;
-    /* 0x64 */ u8 pad_64[0xC];
-    /* 0x70 */ s16 seg;
-} TargetVars;
-
 extern unsigned int g_current_game_mode_l02;
 
 /* Tells whether the game is in play: no movie, menu or message. */
@@ -43,7 +33,7 @@ extern int g_explode_color __attribute__((sda));
    the debris (part_explode_object_into_pieces, SpawnExplosionEffects); a live one tilts toward its turning speed
    (ApproachValue) and runs the level's two update calls. */
 void target_update_moving_on_path(Moby *moby) {
-    TargetVars *vars = moby->pvars;
+    MovingTargetVars *vars = moby->pvars;
     int *path = vars->unk_60;
     float range = (float)*path;
     float step = vars->unk_14;

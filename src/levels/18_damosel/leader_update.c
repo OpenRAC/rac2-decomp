@@ -11,6 +11,7 @@
 #include "game/animation.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "pvars/leader.h"
 
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern Moby *g_moby_pool_start_l18;
@@ -22,29 +23,9 @@ extern void leader_steer(u8 *, int, int);
 extern void part_spawn_masked_debris(u8 *, int, void *, float, float, float, float, int);
 extern LevelPath *g_paths_l18[];
 
-typedef struct {
-    u8 pad00[0x20];
-    float health;
-    u8 pad24[10];
-    u8 state;
-    u8 pad2F[0x21];
-    float hit[4];
-    u8 pad60[0x10];
-    float movement[4];
-    float velocity[4];
-    int piece_ids[6];
-    int paths[2];
-    short piece_stages[6];
-    short waypoint;
-    short stage;
-    int escapePath;
-    int trigger;
-    u8 padC8[0x14];
-    int voice;
-} LeaderState;
 
 /* Stops the boss's looping sound if the voice slot still belongs to it, then forgets the slot. */
-static inline void ReleaseVoice(u8 *moby, LeaderState *vars) {
+static inline void ReleaseVoice(u8 *moby, LeaderVars *vars) {
     int voice_slot = vars->voice;
     if (voice_slot != -1) {
         VoicePoolRow *voice = VOICE_ROW(voice_slot);
@@ -57,7 +38,7 @@ static inline void ReleaseVoice(u8 *moby, LeaderState *vars) {
 /* Updates the leader boss: it takes damage, follows its paths, drops pieces in
    stages, and explodes when its health runs out. */
 void leader_update(Moby *moby) {
-    LeaderState *vars = moby->pvars;
+    LeaderVars *vars = moby->pvars;
     float hit_damage;
     float velocity[4];
 
@@ -69,9 +50,9 @@ void leader_update(Moby *moby) {
     }
     hit_damage = moby_update_aim_target_strength(moby, moby_get_hit(moby, 0x10000, 0));
     if (moby->state >= 2) {
-        vars->health -= hit_damage;
-        part_spawn_damage_debris(moby, vars->hit, &vars->health);
-        if (vars->health <= 0.0f || vars->state == 2) {
+        vars->info.health -= hit_damage;
+        part_spawn_damage_debris(moby, &vars->parts, &vars->info.health);
+        if (vars->info.health <= 0.0f || vars->info.morph == 2) {
             int i;
             SpawnExplosion(moby->position, 1.0f, 1, 0x19, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
             for (i = 0; i < 6; i++) {
@@ -97,7 +78,7 @@ void leader_update(Moby *moby) {
         moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, -1);
-        vars->state = 1;
+        vars->info.morph = 1;
         ReleaseVoice(moby, vars);
         mobys = g_moby_pool_start_l18;
         moby->flags |= MOBY_IS_TARGET;
@@ -174,7 +155,7 @@ void leader_update(Moby *moby) {
             float speed = 5.0f;
             if (vars->waypoint == g_paths_l18[path_id]->count - 1)
                 speed = 0.3f;
-            if (!path_step_along_point(moby, vars->movement, path_id, &vars->waypoint, 0, speed)) {
+            if (!path_step_along_point(moby, vars->target, path_id, &vars->waypoint, 0, speed)) {
                 if (vars->stage <= 0 && vars->paths[1] != -1)
                     moby_set_state(moby, 3, -1);
                 else
@@ -186,9 +167,9 @@ void leader_update(Moby *moby) {
         break;
     case 4:
         if (moby_enters_state(moby)) {
-            vars->waypoint = path_measure_moby_against_entry(moby->position, vars->escapePath, 0.0f);
+            vars->waypoint = path_measure_moby_against_entry(moby->position, vars->escape_path, 0.0f);
             break;
-        } else if (!path_step_along_point(moby, vars->movement, vars->escapePath, &vars->waypoint, 0, 2.0f)) {
+        } else if (!path_step_along_point(moby, vars->target, vars->escape_path, &vars->waypoint, 0, 2.0f)) {
             if (snd_is_voice_playing_for_owner(moby, vars->voice))
                 ReleaseVoice(moby, vars);
             DeleteMoby(moby);

@@ -10,7 +10,7 @@ void part_spawn_spark_burst_l01_pal(float *position, float *matrix, int count, i
     float velocity[4];
     float size;
     int faded_color;
-    char *particle;
+    Particle *particle;
     char *spark_data;
     int i;
 
@@ -21,13 +21,13 @@ void part_spawn_spark_burst_l01_pal(float *position, float *matrix, int count, i
         FastVecAdd(velocity, velocity, matrix);
         particle = part_spawn_spinning_spark_pal(scale * 0.5f, position, 1.0f, k, size, 0, velocity, color, 0);
         if (particle != 0) {
-            FLD(particle, s16, 0xA) = 0x64;
-            spark_data = particle + 0x20;
+            particle->timer = 0x64;
+            spark_data = particle->data;
             FLD(spark_data, int, 4) = 2;
             FLD(spark_data, u8, 0xA) = faded_color >> 24;
             FLD(spark_data, u8, 0xB) = FLD(particle, u8, 0xA);
             if (flag != 0) {
-                FLD(particle, u8, 3) = PARTICLE_BLENDS;
+                particle->blend = PARTICLE_BLENDS;
             }
         }
     }

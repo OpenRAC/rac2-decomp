@@ -70,8 +70,8 @@ void enemy_hoverbike_update_pal(Moby *bike)
     case 0:
         if (coll_test_point(bike->position, 4, bike, vars->radius))
             vec_copy(bike->position, ((u8 *)&g_collision_hit_l04 + 0x30));
-        vec_copy(vars->saved_position, bike->position);
-        vec_copy(vars->saved_rotation, bike->rot);
+        vec_copy(vars->start_position, bike->position);
+        vec_copy(vars->start_rotation, bike->rot);
         dst = ((u8 *)vars->left_trail);
         ph = (f32 *)vars->phases;
         racer_compute_route_lengths(bike);
@@ -113,9 +113,9 @@ void enemy_hoverbike_update_pal(Moby *bike)
             vec_copy(bike->position, &vars->route->points[nearest_point]);
             f = IntToFloat(nearest_point) * vars->route->points[0].w +
                 (vars->near_hero != 0 ? 15.0f : 5.0f);
-            vars->target_distance = f;
+            vars->route_distance = f;
             anim_sample_key_track(f, vars->route->points[0].w, vars->route,
-                          &vars->old_index, &vars->route_node, vars->route_target);
+                          &vars->route_key, &vars->route_fraction, vars->route_point);
         }
         if (bike->state_time >= 250 && (leader = vars->target) != 0) {
             pos = (bike->position);
@@ -124,9 +124,9 @@ void enemy_hoverbike_update_pal(Moby *bike)
             if (fast_bsphere_check(pos, 60.0f) == -1 && FastVecDot(u.d, u.d) > 25.0f) {
                 bike->collision = bike->pclass->collision;
                 bike->flags = (bike->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1400;
-                if ((u8 *)vars->child != 0)
-                    vars->child->flags &= 0xFFBE;
-                FindNearestRoutePoint(bike, leader_vars, &vars->anim_id, &vars->anim_frame, &vars->race_distance, (void *)vars->mode);
+                if ((u8 *)vars->rider != 0)
+                    vars->rider->flags &= 0xFFBE;
+                FindNearestRoutePoint(bike, leader_vars, &vars->course_path, &vars->course_point, &vars->race_distance, (void *)vars->lap);
                 bike->state = 2;
             }
         }
@@ -134,8 +134,8 @@ void enemy_hoverbike_update_pal(Moby *bike)
         break;
     case 4:
         bike->anim_speed = 0;
-        if ((u8 *)vars->child != 0)
-            *(s32 *)((u8 *)vars->child + 0x48) = 0;
+        if ((u8 *)vars->rider != 0)
+            *(s32 *)((u8 *)vars->rider + 0x48) = 0;
         bike->state = 1;
         break;
     }

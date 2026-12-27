@@ -24,10 +24,10 @@ void enemy_tick_timers_pal(Moby *moby) {
     }
     FastDecTimer(&vars->state_timer);
     FastDecTimer(&vars->take_over_timer);
-    *(u16 *)vars->stuck_frames += 1;
+    vars->attack_frames++;
     fast_dec_word_timer(vars->jump_delay);
     if (moby->state_time <= 0xFFFE) {
         moby->state_time += 1;
     }
-    value_set_and_smooth_pal(moby, vars->look, 1, 1, g_enemy_smooth_time);
+    value_set_and_smooth_pal(moby, &vars->cheat_turn, 1, 1, g_enemy_smooth_time);
 }

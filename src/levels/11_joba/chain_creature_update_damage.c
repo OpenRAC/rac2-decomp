@@ -18,7 +18,6 @@ extern void drone_kill_with_effects(char *);
 extern void arena_set_boss_owner(char *, char *);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
 extern int weapon_select_aim_target(char *, int, float, float, int, int);
-typedef struct { char pad[0x330]; int children[10]; char gap[0x28]; unsigned char flags[10]; } ChildSlots;
 
 void chain_creature_update_damage(Moby *);
 
@@ -43,12 +42,12 @@ void chain_creature_update_damage(Moby *obj)
     if (obj->state>=3 && !vars->attacker) {
         consumed=0;
         for (i=0;i<10;i++) {
-            if (!((ChildSlots *)vars)->flags[i]) {
-                hit=moby_get_hit(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[i]],0x10000,0);
+            if (!((ChainCreatureVars *)vars)->joints_on[i]) {
+                hit=moby_get_hit(&g_moby_pool_start_l11[((ChainCreatureVars *)obj->pvars)->children[i]],0x10000,0);
                 damage=moby_update_aim_target_strength(obj,hit);
                 if (damage!=0.0f) {
                     g_enemy_damage_accum[vars->info.hit_kind]+=(int)(damage*32.0f);
-                    gfx_start_color_fade(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[i]],&vars->fade);
+                    gfx_start_color_fade(&g_moby_pool_start_l11[((ChainCreatureVars *)obj->pvars)->children[i]],&vars->fade);
                     if (hit->damage>3.0f) {
                         scale=damage*0.125f;
                         if (scale>1.0f) scale=1.0f;
@@ -66,12 +65,12 @@ void chain_creature_update_damage(Moby *obj)
                         vars->links_hit--;
                         vars->damage_taken=0;
                         consumed=1;
-                        part_spawn_blast_burst(obj,records+(((ChildSlots *)(obj->pvars))->children[i]<<8)+0x10);
+                        part_spawn_blast_burst(obj,records+(((ChainCreatureVars *)(obj->pvars))->children[i]<<8)+0x10);
                         rotor_aim_at_entry(obj,i,1);
                         moby_set_state(obj,5,-1);
                     }
                 } else vars->info.health-=damage;
-                g_moby_pool_start_l11[((ChildSlots *)(obj->pvars))->children[i]].hit_slot=255;
+                g_moby_pool_start_l11[((ChainCreatureVars *)(obj->pvars))->children[i]].hit_slot=255;
             }
         }
         hit=moby_get_hit(obj,0x10000,0);
@@ -95,7 +94,7 @@ void chain_creature_update_damage(Moby *obj)
             moby_set_state(obj,6,2);
     } else {
         obj->hit_slot=MOBY_NO_HIT;
-        for (j=0;j<10;j++) if (!((ChildSlots *)vars)->flags[j]) g_moby_pool_start_l11[((ChildSlots *)(obj->pvars))->children[j]].hit_slot=255;
+        for (j=0;j<10;j++) if (!((ChainCreatureVars *)vars)->joints_on[j]) g_moby_pool_start_l11[((ChainCreatureVars *)(obj->pvars))->children[j]].hit_slot=255;
         vars->damage_taken=0;
     }
     if ((char *)vars->attacker && *(unsigned char *)((char *)vars->attacker+0x20)<2) {
@@ -112,13 +111,13 @@ void chain_creature_update_damage(Moby *obj)
         vec_random_direction(random,PER_SEC(2),PER_SEC(4));
         FastVecAdd(velocity,direction,random);
         for (k=0;k<10;k++) {
-            if (!((ChildSlots *)vars)->flags[k]) {
+            if (!((ChainCreatureVars *)vars)->joints_on[k]) {
                 qcopy(pos,((char *)vars->points)+k*16);
                 vec_random_direction(random,PER_SEC(10),PER_SEC(20));
                 FastVecAdd(velocity,direction,random);
-                part_spawn_masked_debris(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[k]],3,velocity,3,6,3,6,255);
+                part_spawn_masked_debris(&g_moby_pool_start_l11[((ChainCreatureVars *)obj->pvars)->children[k]],3,velocity,3,6,3,6,255);
                 part_spawn_blast_burst(obj,(char *)pos);
-                drone_kill_with_effects(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[k]]);
+                drone_kill_with_effects(&g_moby_pool_start_l11[((ChainCreatureVars *)obj->pvars)->children[k]]);
             }
         }
     }

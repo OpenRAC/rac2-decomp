@@ -3,6 +3,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "structs/ui.h"
 
 /* choice_list_draw_us2, the v2.00 copy of choice_list_draw
    (src/game/gameplay/item_grid_build_descriptor_second_mode.c): the same C, where the menu's fields lie 0x70
@@ -51,7 +52,7 @@ HUD_SCALE_Y(g_hud_scale[0], g_hud_mode)
 
 /* Draws the list menu's rows centred on the screen: the background pieces, then each row's highlight, label
    box and text, with the selected row brighter. (USA v2.00) */
-void choice_list_draw_us2(char *rawMenu)
+void choice_list_draw_us2(UiChoiceList *rawMenu)
 {
     int color = color_ping_pong(0x20FFFEED, 0x70FFFEED, 20, 0, 0);
     int startY, i, spacing, halfHeight, rowCount;
@@ -60,10 +61,10 @@ void choice_list_draw_us2(char *rawMenu)
 
     if (menu->enabled) {
         sprite_draw(rawMenu);
-        sprite_draw(rawMenu + 0x130);
-        sprite_draw(rawMenu + 0x4C);
-        sprite_draw(rawMenu + 0x98);
-        sprite_draw(rawMenu + 0xE4);
+        sprite_draw(&rawMenu->border.base.position);
+        sprite_draw(&rawMenu->frame.base.position);
+        sprite_draw(&rawMenu->lines.base.position);
+        sprite_draw(&rawMenu->highlight.base.position);
         rowCount = menu->count;
         half = (float)rowCount * 0.5f;
         spacingF = (float)hud_scale_y(g_list_menu_label_y);
@@ -77,17 +78,17 @@ void choice_list_draw_us2(char *rawMenu)
 
             if (i == 7 && !menu->showSpecial)
                 continue;
-            rect = (ListRect *)((float *)widget_get_position(rawMenu + 0x17C));
+            rect = (ListRect *)((float *)widget_get_position(&rawMenu->row_back.base.position));
             rect->x = g_centered_rows_rect_x_offset + menu->origin->x;
             rect->y = (g_centered_rows_rect_y_base[0] + (float)i * g_centered_rows_rect_y_step) + (float)startY;
             rowColor = i == menu->selected ? color : 0x55F0C070;
-            *((int *)widget_get_colors(rawMenu + 0x1C8)) = rowColor;
-            sprite_draw(rawMenu + 0x17C);
-            rect = (ListRect *)((float *)widget_get_position(rawMenu + 0x1C8));
+            *((int *)widget_get_colors(&rawMenu->row_frame.base.position)) = rowColor;
+            sprite_draw(&rawMenu->row_back.base.position);
+            rect = (ListRect *)((float *)widget_get_position(&rawMenu->row_frame.base.position));
             rect->x = g_centered_rows_rect_x_offset + menu->origin->x;
             rect->y = (g_centered_rows_rect_y_base[0] + (float)i * g_centered_rows_rect_y_step) + (float)startY;
-            sprite_draw(rawMenu + 0x1C8);
-            slot = (char *)&((ListSlot *)(rawMenu + 0x218))[i];
+            sprite_draw(&rawMenu->row_frame.base.position);
+            slot = (char *)&((ListSlot *)(&rawMenu->labels[0].base.position))[i];
             rect = (ListRect *)((float *)widget_get_position(slot));
             rect->x = g_centered_rows_alt_x_offset + menu->origin->x;
             rect->y = (g_centered_rows_alt_y_base[0] + (float)i * g_centered_rows_alt_y_step) + (float)startY;

@@ -45,19 +45,19 @@ void cam_path_update_cinematic_pal(Camera *camera) {
     float v3[4];
     int aim_segment;
     float aim_progress;
-    char *vars;
-    char *motion;
+    PathCameraState *vars;
+    PathCameraRun *motion;
     PathCameraZoom *k;
     PathCameraInfo *settings;
     LevelPath *path;
     short phase;
 
     vars = camera->state_buf;
-    motion = vars + 0x40;
-    k = (PathCameraZoom *)(vars + 0x58);
+    motion = &vars->run.segment;
+    k = (PathCameraZoom *)(vars->zoom.point);
     settings = g_camera_defs_l00[camera->def_index].info;
     g_cinematic_phase_flag = 1;
-    phase = *(short *)(motion + 0x14);
+    phase = *(short *)((u8 *)motion + 0x14);
 
     /* Phases: 0 raises the fade (probably a screen fade) and then places the camera; 1 lowers it
        while following the path; 2 raises it again and hands control back; 3 is finished. */
@@ -75,7 +75,7 @@ void cam_path_update_cinematic_pal(Camera *camera) {
             g_black_fade_l00 = 1.0f;
             path_points = path_points + 0x10;
             g_cutscene_active_flag_l00 = 1;
-            *(short *)(motion + 0x14) = PATH_CAMERA_FLY;
+            motion->stage = PATH_CAMERA_FLY;
             qcopy(position, path_points);
             if (settings->look_moby >= 0) {
                 target_moby = &g_moby_pool_start_l00[settings->look_moby];
@@ -104,7 +104,7 @@ void cam_path_update_cinematic_pal(Camera *camera) {
         float cosine;
         g_black_fade_l00 += 0.05f;
         if (1.0f <= g_black_fade_l00) {
-            *(short *)(motion + 0x14) = PATH_CAMERA_DONE;
+            motion->stage = PATH_CAMERA_DONE;
             g_black_fade_l00 = 1.0f;
             x = k->fov[8] * 0.5f;
             sine = FastSin(x);
@@ -139,12 +139,12 @@ void cam_path_update_cinematic_pal(Camera *camera) {
 
         path = (char *)g_paths_l00[settings->path];
         qcopy(va, ((char *)camera->pos));
-        path_done = Spline_AdvanceByDistance(path, ((char *)camera->pos), (int *)motion, (float *)(motion + 4), settings->speed * PAL_SPEED(PER_SEC(1)), 0);
-        if (*(short *)(motion + 0x16) != 0) {
-            if (FastDecTimer(motion + 0x16) != 0) {
+        path_done = Spline_AdvanceByDistance(path, ((char *)camera->pos), (int *)motion, (float *)(&motion->segment_dist), settings->speed * PAL_SPEED(PER_SEC(1)), 0);
+        if (motion->timer != 0) {
+            if (FastDecTimer((u8 *)motion + 0x16) != 0) {
                 path_done = 1;
             } else if (settings->move_in_fade != 0) {
-                short s16 = *(short *)(motion + 0x16);
+                short s16 = motion->timer;
                 if (s16 < PAL_FRAMES(FloatToInt(20.0f))) {
                     path_done = 1;
                 }
@@ -154,7 +154,7 @@ void cam_path_update_cinematic_pal(Camera *camera) {
             path_done = 1;
         }
         if (path_done != 0) {
-            *(short *)(motion + 0x14) = PATH_CAMERA_FADE;
+            motion->stage = PATH_CAMERA_FADE;
             if (settings->move_in_fade == 0) {
                 return;
             }
@@ -165,7 +165,7 @@ void cam_path_update_cinematic_pal(Camera *camera) {
             if (*(int *)motion >= fov_keys->ids[i] && *(int *)motion < fov_keys->ids[i + 1]) {
                 ViewParams *view_params;
                 float distance_into_span = 0.0f;
-                float segment_progress = *(float *)(motion + 4);
+                float segment_progress = motion->segment_dist;
                 float span_length;
                 float fov_degrees;
                 float half_fov;
@@ -190,8 +190,8 @@ void cam_path_update_cinematic_pal(Camera *camera) {
             i++;
         }
         step = fast_vec_dist(va, ((char *)camera->pos));
-        travelled = *(float *)(motion + 0x10) + step;
-        *(float *)(motion + 0x10) = travelled;
+        travelled = motion->dist + step;
+        motion->dist = travelled;
         if (settings->look_moby >= 0) {
             Moby *target_moby = &g_moby_pool_start_l00[settings->look_moby];
             float *offset = settings->look_offset;
@@ -204,7 +204,7 @@ void cam_path_update_cinematic_pal(Camera *camera) {
             FastVecSub(v1, v3, ((char *)camera->pos));
         } else {
             LevelPath *aim_path;
-            step = (travelled / *(float *)(motion + 8)) * *(float *)(motion + 0xC);
+            step = (travelled / motion->path_length) * motion->look_path_length;
             aim_path = (char *)g_paths_l00[settings->look_path];
             aim_segment = 0;
             aim_progress = 0.0f;

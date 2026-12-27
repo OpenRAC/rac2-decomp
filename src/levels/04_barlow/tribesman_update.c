@@ -38,7 +38,7 @@ void tribesman_update_l04(Moby *object)
     BarlowTribesmanVars *state;
     u8 *other, *route;
     Moby *entity;
-    u8 *linked;
+    Moby *linked;
     u16 *ids;
     float oldHeight = object->position[2];
     float distance, angle, turn, nearest, firstDistance, lastDistance;
@@ -189,8 +189,8 @@ void tribesman_update_l04(Moby *object)
     case BARLOW_TRIBESMAN_RIDES:
         if (state->child_288) moby_copy_joint_transform_to_object(object, state->child_288, 1, 0);
         linked = state->linked;
-        vec_copy(object->position, linked + 0x10);
-        vec_copy(object->rot, linked + 0xF0);
+        vec_copy(object->position, linked->position);
+        vec_copy(object->rot, linked->rot);
         {
             Moby *rider = state->child_290;
             vec_copy(rider->position, object->position);

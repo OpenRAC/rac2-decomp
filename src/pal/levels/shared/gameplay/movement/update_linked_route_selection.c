@@ -126,7 +126,7 @@ void update_linked_route_selection_pal(Moby *object)
                 }
             }
         }
-        if (g_race_challenge_table[g_racer_route_race_index].flags & 4) {
+        if (g_race_challenge_table[g_racer_route_race_index].flags & RACE_LONG_COURSE) {
             for (i = 0; i < 4; i++) {
                 if (state->alt_links[i] != -1) {
                     LevelPath *alt_route = g_paths_l04[state->alt_links[i]];

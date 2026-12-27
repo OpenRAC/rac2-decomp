@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/homing_shot3799.h"
 #include "structs/moby_blocks.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -26,19 +27,6 @@ extern void *g_turret_target_moby_l00 MACRO_ADDR;
 extern void SpawnLineParticles(void *, void *);
 extern void *parented_explosion_spawn(void *, float, int, int, int, int, int, int, int, int, int, int, void *);
 
-typedef struct ProjectileStateA4A8 {
-    float last_target[3];
-    void *owner;
-    Moby *target;
-    float height, speed, yaw, spin_speed;
-    short life;
-    unsigned char homing, age;
-    float spin;
-    int history_index;
-    float forward[4], target_offset[4];
-    int sound, handle;
-} ProjectileStateA4A8;
-
 /* Per-frame update for a homing shot (moby class 3799). It steers toward its target, leaves a trail, and blows up when it hits something, leaves the map or runs out of time. */
 void homing_shot_update_3_l00(Moby *object)
 {
@@ -53,7 +41,7 @@ void homing_shot_update_3_l00(Moby *object)
     float axis[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
     Moby *hit_object = 0;
-    ProjectileStateA4A8 *state = object->pvars;
+    HomingShot3799Vars *state = object->pvars;
     Moby *target = state->target;
     TargetInfo *health;
     float length, distance, angle, turn;
@@ -101,7 +89,7 @@ void homing_shot_update_3_l00(Moby *object)
                 FastVecCross(scratch.v[1], delta, scratch.v[0]);
                 if (FastVecDot(direction, scratch.v[1]) < 0.0f)
                     angle = -angle;
-                turn = length / state->speed;
+                turn = length / state->length;
                 turn *= FastSin(angle);
                 while (turn > 1.0f) turn -= 1.0f;
                 while (turn < -1.0f) turn += 1.0f;
@@ -145,7 +133,7 @@ void homing_shot_update_3_l00(Moby *object)
             state->spin = FastAddRotations(state->spin, state->spin_speed * DEG(1));
         }
         object->rot_rows[0][3] = object->rot_rows[1][3] = object->rot_rows[2][3] = 0.0f;
-        FastVecScale(step, object->rot_rows[0], state->speed);
+        FastVecScale(step, object->rot_rows[0], state->length);
         FastVecAdd(object->position, object->position, step);
         vec_transform_or_copy(object->position, object->position);
         if (object->position[0] < 2.0f || object->position[0] > 1021.0f ||

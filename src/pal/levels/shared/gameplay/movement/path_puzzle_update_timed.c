@@ -15,20 +15,9 @@
    words scaled to 50 Hz, the rates become 0.2f and 0.02f, and the limits 900 and 100. */
 
 #include "structs/moby.h"
+#include "pvars/timed_path_puzzle.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct PathPuzzleUpdateTimedVars {
-    /* 0x00 */ u8 pad_00[0x52];
-    /* 0x52 */ u16 unk_52;
-    /* 0x54 */ u8 pad_54[0x4];
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ u16 unk_5C;
-    /* 0x5E */ u16 unk_5E;
-    /* 0x60 */ u8 pad_60[0x6];
-    /* 0x66 */ u16 unk_66;
-    /* 0x68 */ u8 pad_68[0x14];
-    /* 0x7C */ s32 sound;
-} PathPuzzleUpdateTimedVars;
 
 extern int g_current_game_mode_l03, g_current_map_index, g_frame_counter;
 extern u8 g_sound_state[];
@@ -43,7 +32,6 @@ extern int g_path_puzzle_limit __attribute__((sda));
 extern float g_path_puzzle_drain_rate __attribute__((sda));
 extern void path_puzzle_init_pal(u8 *),UpdateChoicePath(u8 *),path_puzzle_animate_turn_pal(u8 *),path_puzzle_update_glow_color_pal(u8 *),moby_set_flag_on(u8 *);
 extern int subtitle_request_voice_line_pal(int,int);
-extern intFastDecTimer(short *);
 extern void DrawPathPuzzleHud(u8 *);
 
 /* The signed halfword members preserve the record/global alias information
@@ -59,7 +47,7 @@ typedef struct {
 } PathRecord;
 
 void path_puzzle_update_timed_pal(Moby *moby) {
-    PathPuzzleUpdateTimedVars *vars = moby->pvars;
+    TimedPathPuzzleVars *vars = moby->pvars;
     PathRecord *path = (PathRecord *)vars;
     int i, voice;
     float ratio;
@@ -107,7 +95,7 @@ void path_puzzle_update_timed_pal(Moby *moby) {
         if (!path->unk_56)
             break;
         if (path->pending != -1) {
-            vars->unk_52 = vars->unk_66;
+            vars->next_node = vars->pending_node;
             path->pending = -1;
         } else {
             path_puzzle_choose_next_node(moby);
@@ -128,7 +116,7 @@ void path_puzzle_update_timed_pal(Moby *moby) {
             }
         }
         if (path->length > path->max_length) {
-            path->max_length = vars->unk_5E;
+            path->max_length = vars->length;
             path->timer += PAL_FRAMES(g_path_puzzle_limit);
             if (path->timer > PAL_FRAMES(g_path_puzzle_timer_max))
                 path->timer = PAL_FRAMES(g_path_puzzle_timer_max);
@@ -143,7 +131,7 @@ void path_puzzle_update_timed_pal(Moby *moby) {
     case 4:
         if (path->unk_56) {
             if (path->last != path->current) {
-                vars->unk_52 = vars->unk_5C;
+                vars->next_node = vars->last_node;
                 UpdateChoicePath(moby);
                 PlayMobySound(2, 0, moby);
             } else {
@@ -193,8 +181,8 @@ void path_puzzle_update_timed_pal(Moby *moby) {
         vars->sound = -1;
     }
     path_puzzle_update_glow_color_pal(moby);
-    vars->unk_58 -= g_path_puzzle_drain_rate * 0.020000001f;
-    if (vars->unk_58 < -1.0f)
-        vars->unk_58 += 1.0f;
+    vars->scroll -= g_path_puzzle_drain_rate * 0.020000001f;
+    if (vars->scroll < -1.0f)
+        vars->scroll += 1.0f;
     gfx_add_draw_callback_first(DrawPathPuzzleHud, moby);
 }

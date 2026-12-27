@@ -3,17 +3,17 @@
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "structs/particle.h"
 
 
 void part_kill(void *);
-int FastDecTimer(short *);
 
 /* Frees the particle when its timer runs out. */
-void part_free_when_expired_pal(void *particle)
+void part_free_when_expired_pal(Particle *particle)
 {
   int lVar1;
 
-  lVar1 = FastDecTimer((short *)((char *)particle + 0xA));
+  lVar1 = FastDecTimer(&particle->timer);
   if (lVar1 != 0) {
     part_kill(particle);
   }
@@ -31,9 +31,9 @@ extern CameraSystem g_camera;
    sub-object's float at 0x3C, the object's vector is moved by the sub-object's
    motion triple and the last pair of floats is written back from the angle
    kept in the sub-object. */
-void part_update_bubble_pal(char *particle)
+void part_update_bubble_pal(Particle *particle)
 {
-    char *state = particle + 0x20;
+    char *state = particle->data;
     float step[3];
     float f0;
     float f1;
@@ -42,41 +42,41 @@ void part_update_bubble_pal(char *particle)
     float side;
     unsigned int color;
 
-    if (FastDecTimer((short *)(particle + 0xA)) != 0) {
+    if (FastDecTimer(&particle->timer) != 0) {
         part_kill(particle);
         return;
     }
-    f1 = *(float *)(particle + 0x18);
+    f1 = particle->position[2];
     if (*(float *)(state + 0x10) < f1) {
         *(int *)(state + 8) = 0;
-        if (*(short *)(particle + 0xA) >= 11) {
-            *(short *)(particle + 0xA) = 10;
+        if (particle->timer >= 11) {
+            particle->timer = 10;
         }
     }
-    if (*(float *)(state + 0x10) < *(float *)(particle + 0x18) + 1.04f) {
+    if (*(float *)(state + 0x10) < particle->position[2] + 1.04f) {
         if (math_random_int_below(20) == 0) {
-            if (*(short *)(particle + 0xA) >= 11) {
-                *(short *)(particle + 0xA) = 10;
+            if (particle->timer >= 11) {
+                particle->timer = 10;
             }
         }
     }
-    if (*(short *)(particle + 0xA) < 12) {
-        color = *(unsigned int *)(particle + 4);
-        *(unsigned int *)(particle + 4) = (((int)(color >> 24) * (int)*(short *)(particle + 0xA) / 12) << 24) | (color & 0xFFFFFF);
+    if (particle->timer < 12) {
+        color = particle->color;
+        particle->color = (((int)(color >> 24) * (int)particle->timer / 12) << 24) | (color & 0xFFFFFF);
     }
-    f0 = *(float *)(particle + 0xC);
+    f0 = particle->size;
     f0 = f0 + PAL_SPEED(840.00006f);
-    *(float *)(particle + 0xC) = f0;
+    particle->size = f0;
     f1 = *(float *)(state + 0xC);
     if (f1 < f0) {
-        *(float *)(particle + 0xC) = f1;
+        particle->size = f1;
     }
     step[0] = *(float *)state;
     step[1] = *(float *)(state + 4);
     step[2] = *(float *)(state + 8);
     f0 = vec_length_xy(step);
     vec_set_length_xy((char *)step, (char *)step, f0 * 0.96400005f);
-    FastVecAdd(particle + 0x10, particle + 0x10, step);
+    FastVecAdd(particle->position, particle->position, step);
     ApproachValue(&step[2], 0.026f, 0.002f);
     *(float *)(state + 4) = step[1];
     *(float *)state = step[0];
@@ -90,7 +90,7 @@ void part_update_bubble_pal(char *particle)
     step[0] = f0 * f2;
     step[1] = FastSin(side) * f2;
     step[2] = 0.0f;
-    FastVecAdd(particle + 0x10, particle + 0x10, step);
+    FastVecAdd(particle->position, particle->position, step);
 }
 
 typedef struct {

@@ -23,9 +23,9 @@ void endako_boss_move_along_path_pal(Moby *entity) {
         next = state->path_target;
         if (state->path_point < next) next--;
         else if (next < state->path_point) next++;
-        FastVecSub(delta, (state->path)+(next*16+16), state->base_position);
+        FastVecSub(delta, &state->path->points[next], state->base_position);
         distance = FastVecLength(delta);
-        remaining=fast_vec_dist(state->base_position,(state->path)+(state->path_point*16+16));
+        remaining=fast_vec_dist(state->base_position,&state->path->points[state->path_point]);
         math_approach_target_with_braking(&state->blend,remaining,g_endako_boss_path_approach_speed*PAL_ACCEL(PER_SEC_SQ(1)),g_endako_boss_path_approach_speed*PAL_ACCEL(PER_SEC_SQ(1)),PAL_SPEED(PER_SEC(10)));
         vec_scale_to_length(delta,delta,state->blend);
         FastVecAdd(state->base_position,state->base_position,delta);

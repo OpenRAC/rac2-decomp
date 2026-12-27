@@ -7,15 +7,9 @@
 #include "enums/item_id.h"
 #include "game/math.h"
 #include "game/moby.h"
+#include "pvars/todano_subtitle_triggers.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct TodanoSubtitleTriggersUpdateVars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 cuboid_index_04;
-    /* 0x08 */ s32 cuboid_index_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 timer;
-} TodanoSubtitleTriggersUpdateVars;
 
 extern Moby *g_moby_pool_start_l12 __attribute__((sda));
 
@@ -32,7 +26,7 @@ extern int g_current_map_index[] __attribute__((sda));
    g_frame_counter is scaled to 50 Hz wherever it is read. Plays subtitle lines, each gated on its
    record in the subtitle history (the record index is the second argument of the call). */
 void todano_subtitle_triggers_update_pal(Moby *moby) {
-    TodanoSubtitleTriggersUpdateVars *vars = moby->pvars;
+    TodanoSubtitleTriggersVars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0:
@@ -60,7 +54,7 @@ void todano_subtitle_triggers_update_pal(Moby *moby) {
             }
         }
         if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index_08)) {
-            Moby *guide_moby = &g_moby_pool_start_l12[vars->unk_0C];
+            Moby *guide_moby = &g_moby_pool_start_l12[vars->linked_moby];
 
             if (guide_moby && guide_moby->oclass == MOBY_CLASS_THREE_CHILD_BREAK_CONTROLLER && guide_moby->state != MOBY_FREE && guide_moby->state != MOBY_DELETED) {
                 if (vars->timer < 0)

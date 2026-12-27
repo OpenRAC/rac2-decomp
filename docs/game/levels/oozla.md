@@ -144,7 +144,7 @@ While it is awake, a hero who falls 1.8 metres under the water dies.
 |---|---|
 | [`activate_spline_path_camera.c`](../../../src/levels/01_oozla/activate_spline_path_camera.c) | Starts a camera path: resets its motion and mark records, measures both paths' segment lengths, primes both springs and copies the template transform |
 | [`apply_hero_movement_and_resolve_displacement.c`](../../../src/levels/01_oozla/apply_hero_movement_and_resolve_displacement.c) | Apply the hero's velocity, resolve contacts, then measure the movement that resulted |
-| [`bouncing_debris_update.c`](../../../src/levels/01_oozla/bouncing_debris_update.c) | Moves a bouncing piece of debris through the air |
+| [`bomb_glove_shot_update_plain.c`](../../../src/levels/01_oozla/bomb_glove_shot_update_plain.c) | A Bomb Glove bomb in the air, the plain kind |
 | [`breakable_spawn_copy.c`](../../../src/levels/01_oozla/breakable_spawn_copy.c) | Creates a copy of the breakable object at the given position, using the colour and owner of the original |
 | [`build_wave_grid_packet.c`](../../../src/levels/01_oozla/build_wave_grid_packet.c) | Builds the animated water wave grid |
 | [`debris_spawn_piece.c`](../../../src/levels/01_oozla/debris_spawn_piece.c) | Creates one debris piece with a random speed, spin and size, and launches it from the given position |
@@ -196,7 +196,7 @@ While it is awake, a hero who falls 1.8 metres under the water dies.
 | [`swamp_monster_move_around_arena.c`](../../../src/levels/01_oozla/swamp_monster_move_around_arena.c) | Moves the Swamp Monster II around the arena centre towards its target, and returns its distance to the target |
 | [`swamp_monster_spawn_splash.c`](../../../src/levels/01_oozla/swamp_monster_spawn_splash.c) | Makes a water splash with bubbles and drops where the swamp monster hits the water |
 | [`swamp_monster_update_hit_reaction.c`](../../../src/levels/01_oozla/swamp_monster_update_hit_reaction.c) | Handles damage taken by the Swamp Monster II and moves its linked parts with it |
-| [`tossed_debris_update.c`](../../../src/levels/01_oozla/tossed_debris_update.c) | Moves a tossed bit of debris through the air, bounces it off the ground or walls, and makes a splash and sparks when it lands in water |
+| [`bomb_glove_shot_update.c`](../../../src/levels/01_oozla/bomb_glove_shot_update.c) | A Bomb Glove bomb in the air; in water it splashes and sinks |
 | [`update_hero_velocity_for_state.c`](../../../src/levels/01_oozla/update_hero_velocity_for_state.c) | Update directional movement for the active player locomotion state |
 | [`update_oozla_hero_ground_contacts.c`](../../../src/levels/01_oozla/update_oozla_hero_ground_contacts.c) | Probe the ground under the hero: surface type and height, slope, gravity direction and side tilts |
 | [`update_oozla_linked_group_damage.c`](../../../src/levels/01_oozla/update_oozla_linked_group_damage.c) | Handles damage to the swamp monster parts and reacts with hit animations, pushes and bubbles |

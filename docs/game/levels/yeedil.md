@@ -120,7 +120,7 @@ The code is in [`src/levels/20_yeedil/`](../../../src/levels/20_yeedil) (99 file
 | File | What is in it |
 |---|---|
 | [`activate_group_member_at.c`](../../../src/levels/20_yeedil/activate_group_member_at.c) | Finds the first unused object in a group, puts it at the given position and launches it with the given velocity |
-| [`bouncing_projectile_update.c`](../../../src/levels/20_yeedil/bouncing_projectile_update.c) | Moves a falling, bouncing object each frame and reacts when it hits something; Moves a bouncing object each frame, counts how many times it has moved, and bounces or breaks apart when it hits something |
+| [`bomb_glove_shot_update.c`](../../../src/levels/20_yeedil/bomb_glove_shot_update.c) | A Bomb Glove bomb in the air; in water it splashes and sinks |
 | [`debris_spawn_piece.c`](../../../src/levels/20_yeedil/debris_spawn_piece.c) | Creates a small piece of debris (moby class 4698) at the given place with a random size and spin |
 | [`electric_orb_draw_arms.c`](../../../src/levels/20_yeedil/electric_orb_draw_arms.c) | Draws the ten fading arms of the electric orb, each one following behind the orb |
 | [`electric_orb_draw_ball.c`](../../../src/levels/20_yeedil/electric_orb_draw_ball.c) | Draws the glowing ball of the electric orb and the small flares around it |

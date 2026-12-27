@@ -277,16 +277,16 @@ void swamp_monster_arm_update(Moby *moby)
         biased_yaw = FastAddRotations(moby->rot[2], turn_bias);
         moby->rot[2] = biased_yaw;
         target_heading = fast_arc_tan(vec_a[0] - moby->position[0], vec_a[1] - moby->position[1]);
-        MobySpringTurn(moby, target_heading, pvars->turn, DEG_PER_SEC(8), 0.1f, PER_SEC(DEG(480)));
+        MobySpringTurn(moby, target_heading, &pvars->turn_velocity, DEG_PER_SEC(8), 0.1f, PER_SEC(DEG(480)));
         if (moby->anim_flags & MOBY_ANIM_ENDED)
             moby->anim_speed = math_random_float_range(0.8f, 1.2f);
         if (g_current_game_mode_l01 != 2 && g_hero.state.current != HERO_STATE_STAND_STILL && pvars->timer_C4 == 0 &&
-            (moby->group == MOBY_NO_GROUP || **(s32 **)(&pvars->shared_delay) <= 0) && vec_distance_xy(track_position, pvars->aim.position) < 35.0f &&
+            (moby->group == MOBY_NO_GROUP || *pvars->shared_delay <= 0) && vec_distance_xy(track_position, pvars->aim.position) < 35.0f &&
             (target_heading = fast_arc_tan(vec_a[0] - moby->position[0], vec_a[1] - moby->position[1]),
              FastDiffRots(moby->rot[2], target_heading) < DEG(2))) {
             pvars->is_first_frame = 1;
             if (moby->group != MOBY_NO_GROUP)
-                **(s32 **)(&pvars->shared_delay) += 1;
+                *pvars->shared_delay += 1;
             if (moby->next_seq != 2)
                 anim_start_blended(moby, 2, 0, math_random_int_range(7, 12));
             moby_set_state(moby, 0, SWAMP_ARM_HITS);
@@ -355,7 +355,7 @@ void swamp_monster_arm_update(Moby *moby)
                 qcopy(vec_b, *(u8 **)(&pvars->aim.moby) + 0x10);
             }
             swing_heading = fast_arc_tan(vec_b[0] - moby->position[0], vec_b[1] - moby->position[1]);
-            MobySpringTurn(moby, swing_heading, pvars->turn, DEG_PER_SEC(8), 0.1f, PER_SEC(DEG(480)));
+            MobySpringTurn(moby, swing_heading, &pvars->turn_velocity, DEG_PER_SEC(8), 0.1f, PER_SEC(DEG(480)));
             swing_unbias = DEG(5.5f);
             if (pvars->is_turned_right != 0)
                 swing_unbias = -DEG(5.5f);

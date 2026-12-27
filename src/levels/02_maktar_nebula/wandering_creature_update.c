@@ -26,7 +26,7 @@ void wandering_creature_update_l02(Moby *moby) {
     float sphere[4];
     float point[4];
     WanderingCreatureVars *state = moby->pvars;
-    u8 *controller;
+    Moby *controller;
     float excitement, wave_angle, moby_angle, dx;
     int animation;
     if (!moby_is_state_at_least_2(&g_moby_pool_start_l02[state->linked_moby])) return;
@@ -43,7 +43,7 @@ void wandering_creature_update_l02(Moby *moby) {
     moby->draw_dist = 255;
     moby_start_idle_anim_variant(moby);
     controller = (u8 *)(state->linked_moby * 0x100 + (int)g_moby_pool_start_l02);
-    excitement = *(float *)(*(u8 **)(controller + 0x68) + 0x6C);
+    excitement = *(float *)(controller->pvars + 0x6C);
     switch (moby->state) {
     case MAKTAR_CREATURE_STANDS:
         if (moby_enters_state(moby) && moby->next_seq != math_random_int_below(2)) {

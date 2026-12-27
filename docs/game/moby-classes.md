@@ -217,7 +217,7 @@ The levels, the counts and the sizes were read from the gameplay file of each le
 | 2481 | Trash Can * | `UpdateCollisionTriggeredSpawner` | 3 | 6 | 0xA0 | [collision_triggered_spawner.h](../../include/pvars/collision_triggered_spawner.h) |
 | 2482 |  | `trigger_phase_update` | 3 | 12 | 0x80 |  |
 | 2484 | MSR II - Flamethrower v3.0 | `shooting_enemy_update` | 14 | 26 | 0x410 | [hover_enemy.h](../../include/pvars/hover_enemy.h) |
-| 2485 |  | `three_part_turret_update` | 0 | made by code |  | [three_part_turret.h](../../include/pvars/three_part_turret.h) |
+| 2485 |  | `three_part_turret_update` | 0 | made by code |  | [three_part_turret.h](../../include/structs/three_part_turret.h) |
 | 2486 |  | `attached_effect_update` | 3 | 4 | 0x120 | [attached_effect.h](../../include/pvars/attached_effect.h) |
 | 2487 | Scenery Ship * |  | 7, 13, 18, 20 | 50 | 0xD0 |  |
 | 2489 |  | `spark_lane_update` | 22, 26 | 12 | 0x40 | [spark_lane.h](../../include/pvars/spark_lane.h) |

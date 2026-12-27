@@ -20,19 +20,9 @@
 #include "structs/vector.h"
 #include "structs/pad.h"
 #include "enums/item_id.h"
+#include "pvars/steered.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct SteeredMobyUpdateVars {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ u8 pad_1C[0x24];
-    /* 0x40 */ s32 timer;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ u8 pad_48[0x4];
-    /* 0x4C */ f32 speed;
-    /* 0x50 */ u8 pad_50[0x4];
-    /* 0x54 */ f32 unk_54;
-} SteeredMobyUpdateVars;
 
 extern float g_hover_turn_rate_scale __attribute__((sda));
 extern float g_hover_collision_radius __attribute__((sda));
@@ -69,7 +59,7 @@ void steered_moby_update_pal(Moby *moby)
     float previous[4], velocity[4], position[4];
     float horizontal, vertical;
     float maximum, speed, progress, sign, angle, half;
-    SteeredMobyUpdateVars *state = moby->pvars;
+    SteeredVars *state = moby->pvars;
     int collision, count;
     /* Arguments named for the callees' parameters. They are set before the switch and read
        in its cases, so gcse folds them; they bring the RTL count to the 536 insns (269 hash
@@ -86,7 +76,7 @@ void steered_moby_update_pal(Moby *moby)
     qcopy(previous, moby->position);
     switch (moby->state) {
     case 0:
-        state->unk_44 = state->unk_18;
+        state->turn = state->lean;
         moby->state = 1;
         if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,10);
         break;
@@ -100,14 +90,14 @@ void steered_moby_update_pal(Moby *moby)
                 float start[4], angles[4], finish[4], shift[4], offset[4], hit[4], normal[4], force[4], adjustment[4], edge[4];
 
                 hero_get_clamped_stick_tilt(&horizontal,&vertical);
-                state->unk_18 = state->unk_44 = FastAddRotations(state->unk_44,g_hover_turn_rate_scale*(horizontal*0.0003490659f));
+                state->lean = state->turn = FastAddRotations(state->turn,g_hover_turn_rate_scale*(horizontal*0.0003490659f));
                 maximum = (&g_weapon_table_l01[g_item_slot_to_record[ITEM_SPIDERBOT_GLOVE]])->shot_speed*0.020000001f;
                 state->speed += (((vertical*maximum-state->speed)) * 1.2f)*g_hover_vertical_smoothing;
                 speed = state->speed/maximum;
                 moby->anim_speed = speed+speed+horizontal;
                 vec_scale_to_length(velocity,g_debris_velocity_vector,state->speed);
                 matrix_mul_vec3(velocity,velocity,moby->rot_rows);
-                velocity[2] += state->unk_54;
+                velocity[2] += state->fall_speed;
                 FastVecAdd(position,moby->position,velocity);
                 qcopy(moby->position, position);
                 moby_move_with_collision(moby);
@@ -167,7 +157,7 @@ void steered_moby_update_pal(Moby *moby)
                             g_hover_max_step_speed*0.020000001f < FastVecLength(edge)
                             ? g_hover_max_step_speed*0.020000001f : FastVecLength(edge));
                         FastVecAdd(moby->position,moby->position,edge);
-                        state->unk_54 = 0.0f;
+                        state->fall_speed = 0.0f;
                     }
                 } else {
                     qcopy(moby->position, previous);

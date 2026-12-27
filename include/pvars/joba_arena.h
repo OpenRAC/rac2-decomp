@@ -25,9 +25,8 @@ typedef struct JobaArenaVars {
     /* 0x084 */ f32 unk_084;
     /* 0x088 */ u8 pad_088[0x4];
     /* 0x08C */ f32 unk_08C;
-    /* 0x090 */ u8 pad_090[0x8];
-    /* 0x098 */ s32 unk_098;
-    /* 0x09C */ u8 pad_09C[0x14];
+    /* 0x090 */ f32 beam_sizes[4];
+    /* 0x0A0 */ f32 beam_levels[4];
     /* 0x0B0 */ f32 row_x[4];
     /* 0x0C0 */ s32 crowd_list;
     /* 0x0C4 */ s32 enemy_group;
@@ -81,7 +80,7 @@ typedef struct JobaArenaVars {
     /* 0x1EE */ s16 timer_1EE;
     /* 0x1F0 */ s16 challenge;
     /* 0x1F2 */ s16 wave;
-    /* 0x1F4 */ u8 pad_1F4[0x2];
+    /* 0x1F4 */ s16 bar_y;
     /* 0x1F6 */ s16 unk_1F6;
     /* 0x1F8 */ s16 unk_1F8;
     /* 0x1FA */ s16 crowd_mood;

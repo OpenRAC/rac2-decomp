@@ -18,6 +18,7 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "enums/item_id.h"
+#include "pvars/joba_purchase.h"
 typedef struct BarlowUtilityQueueView BarlowUtilityQueueView;
 extern u8 g_has_levitator, g_cheats;
 extern u32 g_object_state_flags_d NOT_SDA;
@@ -36,7 +37,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
     float destination[4] __attribute__((aligned(16)));
     float origin[4] __attribute__((aligned(16)));
     float difference[4] __attribute__((aligned(16)));
-    u8 *vars = moby->pvars;
+    JobaPurchaseVars *vars = moby->pvars;
     int record_index, tracking;
     float rate, blend;
     float yaw, pitch, distance, yaw_jitter, pitch_jitter, heading;
@@ -49,7 +50,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         moby_reset_vars_defaults(moby);
         break;
     case 1:
-        if (IsPointInCuboid(g_hero.motion.pos, *(int *)(vars + 0x120)) && req_push_queue(&g_request_queue_l11, 0x6B)) {
+        if (IsPointInCuboid(g_hero.motion.pos, vars->cuboid_index) && req_push_queue(&g_request_queue_l11, 0x6B)) {
             level_apply_index_for_key(moby);
             req_launch_queued((BarlowUtilityQueueView *)&g_request_queue_l11);
             moby_set_state(moby, 2, -1);
@@ -64,7 +65,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         if (!game_is_either_mode_two()) {
             Cuboid *record;
             g_level_state_flags[2] = 0;
-            record = (Cuboid *)((u32)g_cuboids_l11[0] + *(int *)(vars + 0x120) * sizeof(Cuboid));
+            record = (Cuboid *)((u32)g_cuboids_l11[0] + vars->cuboid_index * sizeof(Cuboid));
             hero_reset_position_and_direction_pal(record->position, record->rotation, 0, 1);
             moby->in_view = 1;
             *(u16 *)((char *)moby + 0x34) &= 0xFFFE;
@@ -111,7 +112,7 @@ void joba_purchase_controller_update_pal(Moby *moby) {
                 hud_show_bolts_for_l00(150);
                 give_item(8);
             }
-            record_index = *(int *)(vars + 0x124);
+            record_index = vars->linked_moby;
             if (record_index != -1) {
                 Cuboid *record = (Cuboid *)((u32)g_cuboids_l11[0] + record_index * sizeof(Cuboid));
                 hero_reset_position_and_direction_pal(record->position, record->rotation, 0, 1);
@@ -124,8 +125,8 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         break;
     }
     if (moby->state != 0) {
-        if (moby->next_seq == 0 && FastDecTimer(vars + 0x11E)) {
-            *(short *)(vars + 0x11E) = FloatToInt(((math_random_float_range(1200.0f, 2400.0f)) * 5.0f + 2.0f) * 0.16666667f);
+        if (moby->next_seq == 0 && FastDecTimer((u8 *)vars + 0x11E)) {
+            vars->timer_11E = FloatToInt(((math_random_float_range(1200.0f, 2400.0f)) * 5.0f + 2.0f) * 0.16666667f);
             if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 8);
         } else if ((moby->anim_flags & MOBY_ANIM_ENDED) && moby->next_seq != 0) {
             anim_start_blended_pal(moby, 0, 0, 8);
@@ -138,25 +139,25 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         tracking = 1;
         distance = vec_distance_xy(moby->position, g_hero.motion.pos);
         if (distance < 8.0f && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0], g_hero.motion.body_center[1] - moby->position[1])) < 1.5707965f) {
-            if (FastVecLength(g_hero.motion.displacement) > 0.01f) *(int *)(vars + 0x114) = 100;
-            else fast_dec_word_timer(vars + 0x114);
-        } else if (*(int *)(vars + 0x114)) {
-            *(int *)(vars + 0x114) = 0;
-            qcopy(vars + 0x100, g_hero.motion.body_center);
+            if (FastVecLength(g_hero.motion.displacement) > 0.01f) vars->timer_114 = 100;
+            else fast_dec_word_timer(&vars->timer_114);
+        } else if (vars->timer_114) {
+            vars->timer_114 = 0;
+            qcopy(vars->look_target, g_hero.motion.body_center);
         }
-        if (fast_dec_word_timer(vars + 0x118)) {
-            *(int *)(vars + 0x118) = FloatToInt(((math_random_float_range(180.0f, 300.0f)) * 5.0f + 2.0f) * 0.16666667f);
+        if (fast_dec_word_timer(&vars->timer_118)) {
+            vars->timer_118 = FloatToInt(((math_random_float_range(180.0f, 300.0f)) * 5.0f + 2.0f) * 0.16666667f);
             yaw_jitter = math_random_float_range(-90.0f, 90.0f);
             heading = FastAddRotations(moby->rot[2], yaw_jitter * 0.017453294f);
             pitch_jitter = math_random_float_range(0, 30.0f);
-            vec_build_spherical_offset((float *)(vars + 0x100), 6.0f, heading, pitch_jitter * 0.017453294f);
-            FastVecAdd((float *)(vars + 0x100), (float *)(vars + 0x100), (float *)moby->position);
+            vec_build_spherical_offset((float *)(vars->look_target), 6.0f, heading, pitch_jitter * 0.017453294f);
+            FastVecAdd((float *)(vars->look_target), (float *)(vars->look_target), (float *)moby->position);
         }
-        if (*(int *)(vars + 0x114)) {
+        if (vars->timer_114) {
             qcopy(destination, g_hero.motion.body_center);
             rate = 0.04f;
             blend = 0.3f;
-        } else qcopy(destination, vars + 0x100);
+        } else qcopy(destination, vars->look_target);
     }
     if (tracking) {
         qcopy(origin, moby->position);
@@ -168,12 +169,12 @@ void joba_purchase_controller_update_pal(Moby *moby) {
         else if (yaw < -1.5707965f) yaw = -1.5707965f;
         if (pitch > 0.52359885f) pitch = 0.52359885f;
         else if (pitch < -0.52359885f) pitch = -0.52359885f;
-        *(float *)(vars + 0x64) = pitch;
-        *(float *)(vars + 0x68) = yaw * 0.6f;
-        *(float *)(vars + 0xE8) = yaw * 0.4f;
+        vars->head_turn.goal[1] = pitch;
+        vars->head_turn.goal[2] = yaw * 0.6f;
+        vars->neck_turn.goal[2] = yaw * 0.4f;
     }
-    if (g_cheats) *(float *)(vars + 0x70) = 2.75f;
+    if (g_cheats) vars->head_turn.scale = 2.75f;
     joint_turn_update(moby, vars, 0, rate * 1.44f, blend * 1.44f);
-    joint_turn_update(moby, vars + 0x80, 1, rate * 1.44f, blend * 1.44f);
+    joint_turn_update(moby, &vars->neck_turn.manip, 1, rate * 1.44f, blend * 1.44f);
     return;
 }

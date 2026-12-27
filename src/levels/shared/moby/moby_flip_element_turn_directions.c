@@ -270,17 +270,17 @@ void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
     if (moby_count_group_not_in_state(obj->group, -1) < 2)
         return;
     list = g_moby_group_lists_l02[obj->group];
-    vars->color_a = FastAddRotations(vars->color_a, PER_SEC(DEG(360)));
+    vars->angles[0] = FastAddRotations(vars->angles[0], PER_SEC(DEG(360)));
     do {
         moby = &g_moby_pool_start_l02[*list & 0x7FFF];
         if (obj->state == 7) {
             if (moby->oclass != MOBY_CLASS_CHALLENGE_CONTROLLER) {
-                gfx_pack_render_command_fields(moby, PulseColor(vars->color_a, 0x5050DD, 0x505050),
+                gfx_pack_render_command_fields(moby, PulseColor(vars->angles[0], 0x5050DD, 0x505050),
                               14, 14, 14);
                 if (moby->oclass == MOBY_CLASS_ROTATING_PIECE) {
                     child = (ChallengeControllerVars *)moby->pvars;
                     gfx_pack_render_command_fields(child->restore_mode,
-                                  PulseColor(vars->color_a, 0x5050DD, 0x505050),
+                                  PulseColor(vars->angles[0], 0x5050DD, 0x505050),
                                   14, 14, 14);
                 }
             }
@@ -296,9 +296,9 @@ void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
             if (moby->oclass == MOBY_CLASS_ROTATING_PIECE) {
                 child = (ChallengeControllerVars *)moby->pvars;
                 *(u32 *)(child->restore_mode + 0x78) =
-                    PulseColor(vars->color_a, color1, color2);
+                    PulseColor(vars->angles[0], color1, color2);
             } else {
-                moby->glow_color = PulseColor(vars->color_a, color1, color2);
+                moby->glow_color = PulseColor(vars->angles[0], color1, color2);
             }
         }
     } while ((short)*list++ >= 0);
@@ -865,13 +865,19 @@ void moby_clear_busy_flag(Moby *moby) {
     *(int *)(moby->pvars + 0xBC) = 0;
 }
 
+/* Three children of a moby. */
+typedef struct ChildSlotsVars {
+    /* 0x00 */ u8 pad_00[0x10];
+    /* 0x10 */ struct Moby *children[3];
+} ChildSlotsVars;
+
 /* True when any of the three words at +0x10, +0x14, +0x18 of the object at +0x68 is set. */
 int moby_has_free_child_slot_state2(Moby *moby) {
-    ChallengeControllerVars *vars = moby->pvars;
+    ChildSlotsVars *vars = moby->pvars;
     int result = 0;
 
     if (moby->state == 2) {
-        if (vars->linked[0] == 0 || vars->linked[1] == 0 || vars->start_value == 0)
+        if (vars->children[0] == 0 || vars->children[1] == 0 || vars->children[2] == 0)
             result = 1;
     }
     return result;
@@ -879,10 +885,10 @@ int moby_has_free_child_slot_state2(Moby *moby) {
 
 /* True when any of the three words at +0x10, +0x14, +0x18 of the object at +0x68 is set. */
 int moby_has_any_child_slot_used(Moby *moby) {
-    ChallengeControllerVars *vars = moby->pvars;
+    ChildSlotsVars *vars = moby->pvars;
     int result = 0;
 
-    if (vars->linked[0] || vars->linked[1] || vars->start_value)
+    if (vars->children[0] || vars->children[1] || vars->children[2])
         result = 1;
     return result;
 }
@@ -899,14 +905,14 @@ int moby_is_state_two_no_children(Moby *moby) {
 /* True when the first free of the three words at +0x10, +0x14, +0x18 of the object at +0x68
    exists; A1 goes there and its kind byte is set to two. */
 void moby_attach_child_first_free_slot(Moby *owner, Moby *child) {
-    ChallengeControllerVars *vars = owner->pvars;
+    ChildSlotsVars *vars = owner->pvars;
 
-    if (vars->linked[0] == 0)
-        vars->linked[0] = child;
-    else if (vars->linked[1] == 0)
-        vars->linked[1] = child;
-    else if (vars->start_value == 0)
-        vars->start_value = (int)child;
+    if (vars->children[0] == 0)
+        vars->children[0] = child;
+    else if (vars->children[1] == 0)
+        vars->children[1] = child;
+    else if (vars->children[2] == 0)
+        vars->children[2] = child;
     child->state = 2;
 }
 

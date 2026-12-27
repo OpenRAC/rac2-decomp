@@ -35,9 +35,7 @@ typedef struct GrulchVars {
     /* 0x050 */ u8 pad_050[0x10];
     /* 0x060 */ HitReaction reaction;
     /* 0x110 */ WanderState wander;
-    /* 0x140 */ s32 frames;
-    /* 0x144 */ f32 frame;
-    /* 0x148 */ u8 pad_148[0x48];
+    /* 0x140 */ TargetMove step;
     /* 0x190 */ AimTarget aim;
     /* 0x1B0 */ MoveController move;
     /* 0x2A0 */ u8 pad_2A0[0x70];

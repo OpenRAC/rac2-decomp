@@ -37,9 +37,9 @@ void glow_ring_update_variant(Moby *moby)
             glow->phase[i] = value - 255.0f;
         else if (value <= 0.0f)
             glow->phase[i] = value + 255.0f;
-        if (fast_dec_word_timer(&glow->unk_30[i]))
-            glow->unk_30[i] = 0xFF;
-        value = math_fabs(0.5f - IntToFloat(0xFF - glow->unk_30[i]) * 0.003921569f);
+        if (fast_dec_word_timer(&glow->alpha[i]))
+            glow->alpha[i] = 0xFF;
+        value = math_fabs(0.5f - IntToFloat(0xFF - glow->alpha[i]) * 0.003921569f);
         color = FastTweenColor(0x4040FFFF, 0x1040FFFF, value);
         part_spawn_fading(sprite_pos, color, FloatToInt(glow->phase[i]) & 0xFF, 0x35, 1, 2, 0, glow->size[i]);
         FastVecAdd(sprite_pos, sprite_pos, sprite_step);

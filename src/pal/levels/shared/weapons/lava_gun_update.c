@@ -18,26 +18,9 @@
 #include "game/camera.h"
 #include "game/hero.h"
 #include "game/moby.h"
+#include "pvars/damosel_lava_gun.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct LavaL00L00GunUpdateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x14];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 handle;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ u8 pad_4C[0x4];
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-} LavaL00L00GunUpdateVars;
 
 typedef struct { char pad[0x30]; int active; char rest[12]; } EffectParticleSlot;
 typedef struct { char pad[0x514]; int active; char rest[24]; } EffectLargeSlot;
@@ -64,22 +47,22 @@ void lava_l00_gun_update_l00_pal(Moby *object)
     union { VecQuad word; float v[4]; } direction;
     struct { union { VecQuad word; float position[4]; } u; char pad[8]; unsigned char a,b; short id; int pad3c; int flags; } packet;
     int unused, i = 0, count, enabled;
-    LavaL00L00GunUpdateVars *state = object->pvars;
+    DamoselLavaGunVars *state = object->pvars;
     char **target;
     if (g_hero.items[0].state==HERO_ITEM_RELEASED && g_lava_gun_ring_entries) {
         for (;i<35;i++) { char *entry=g_lava_gun_ring_entries+i*64; if (*(int *)(entry+0x38)>=0) { effect_slot_free(*(int *)(entry+0x38)); *(int *)(entry+0x38)=-1; } }
     }
     if (!((unsigned char *)object)[0x20]) {
-        state->unk_34=AcquireEntitySlot(object,0,&unused);
-        g_lava_gun_beam_slots=level_get_slot_body(object->oclass,state->unk_34);
+        state->handle_2=AcquireEntitySlot(object,0,&unused);
+        g_lava_gun_beam_slots=level_get_slot_body(object->oclass,state->handle_2);
         g_lava_gun_particle_slots=(char *)mem_align_up_sixteen_alt((int)g_lava_gun_beam_slots+0x33e0);
         g_lava_gun_ring_entries=(char *)mem_align_up_sixteen_alt((int)g_lava_gun_particle_slots+0x1f40);
         for (i=124;i>=0;i--) ((EffectParticleSlot *)g_lava_gun_particle_slots)[i].active=1;
         for (i=9;i>=0;i--) ((EffectLargeSlot *)g_lava_gun_beam_slots)[i].active=0;
         { int invalid=-1; for (i=34;i>=0;i--) ((EffectHandleSlot *)g_lava_gun_ring_entries)[i].handle=invalid; }
-        state->unk_3C=0; state->unk_48=0; state->unk_40=0; state->unk_44=0;
-        state->unk_54=0; state->unk_50=0; state->unk_58=0; state->unk_5C=0;
-        state->unk_60=0; state->unk_64=0; ((unsigned char *)object)[0x20]=1; state->handle=-1;
+        state->ring_tail=0; state->ring_head=0; state->ring_frames=0; state->ring_count=0;
+        state->stream_accel=0; state->stream_speed=0; state->scroll=0; state->scroll_2=0;
+        state->fire_frames=0; state->is_firing=0; ((unsigned char *)object)[0x20]=1; state->handle=-1;
     }
     if (g_hero.items[0].state==HERO_ITEM_RELEASED) {
         { int handle=state->handle;
@@ -93,9 +76,9 @@ void lava_l00_gun_update_l00_pal(Moby *object)
     if (g_hero.state.current==HERO_STATE_LOOK_WITH_WEAPON) { if (!fast_dec_word_timer(&g_hero.weapon_cooldown)) enabled=0; }
     else g_hero.weapon_cooldown=33;
     if ((g_pad_state.held& g_hero.items[0].button_mask) && enabled && get_ammo(-1) && !g_hero.item_use_locked) {
-        math_spring_float_to_goal(&state->unk_50,&state->unk_54,10.0f,0.009000001f,0.0024f,12.0f);
-        { int divisor=10; if (state->unk_60%divisor==0) weapon_spend_ammo(-1,1); }
-        ++state->unk_60;
+        math_spring_float_to_goal(&state->stream_speed,&state->stream_accel,10.0f,0.009000001f,0.0024f,12.0f);
+        { int divisor=10; if (state->fire_frames%divisor==0) weapon_spend_ammo(-1,1); }
+        ++state->fire_frames;
         if (!snd_is_voice_playing_for_owner(object,state->handle)) state->handle=PlayMobySound(0,4,object);
         if (((unsigned char *)object)[0x43]!=2) anim_start_blended_pal(object,2,0,0);
         count=coll_process_hit(0.5f,state,16,object,0);
@@ -117,28 +100,28 @@ void lava_l00_gun_update_l00_pal(Moby *object)
         if (handle!=-1 && (char *)g_sound_state.voices[handle].moby==object && g_sound_state.voices[handle].state) snd_stop_voice(handle); }
         state->handle=-1;
         if ((g_pad_state.pressed& g_hero.items[0].button_mask) && !get_ammo(-1) && !g_hero.item_use_locked) PlayMobySound(2,0,object);
-        math_spring_float_to_goal(&state->unk_50,&state->unk_54,0,0.072000004f,0.012f,0.15f);
-        state->unk_60=0;
+        math_spring_float_to_goal(&state->stream_speed,&state->stream_accel,0,0.072000004f,0.012f,0.15f);
+        state->fire_frames=0;
     }
     if (g_hero.state.current==HERO_STATE_LOOK) hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON,1);
     moby_transform_joint_to_world(object,0,state);
     vec_clear_128(vector); vector[1]=-1;
     matrix_mul_vec3(vector,vector,object->rot_rows);
     vector[2]+=0.02f;
-    vec_scale_to_length(vector,vector,state->unk_50*0.05f);
+    vec_scale_to_length(vector,vector,state->stream_speed*0.05f);
     if (g_hero.lock_target) {
         g_hero.aim_target=g_hero.lock_target;
-        vec_compute_object_to_target(g_hero.lock_target,state,vector,state->unk_50*0.05f);
+        vec_compute_object_to_target(g_hero.lock_target,state,vector,state->stream_speed*0.05f);
         if (g_spherical_world_l00) { FastVecScale(&direction,object->rot_rows[2],0.02f); FastVecAdd(vector,vector,&direction); }
         else vector[2]+=0.02f;
     }
-    qcopy(state->unk_10,state);
+    qcopy(state->nozzle,state);
     if (g_hero.state.current) math_apply_axis_rotation_to_quat(vector,vector,g_hero.moby->rot_rows[1],-0.09817477f);
-    if (state->unk_50!=0) AppendVectorRingEntry(object,state,vector,33);
-    state->unk_58-=0.1f; if (state->unk_58<=-8) state->unk_58+=8;
-    state->unk_5C-=0.025f; if (state->unk_5C<=-8) state->unk_5C+=8;
-    if (state->unk_50!=0) { lava_gun_update_blobs_pal(object); lava_gun_update_ring_entries(object); }
-    else { state->unk_44=0; state->unk_3C=0; state->unk_48=0; state->unk_40=0; }
+    if (state->stream_speed!=0) AppendVectorRingEntry(object,state,vector,33);
+    state->scroll-=0.1f; if (state->scroll<=-8) state->scroll+=8;
+    state->scroll_2-=0.025f; if (state->scroll_2<=-8) state->scroll_2+=8;
+    if (state->stream_speed!=0) { lava_gun_update_blobs_pal(object); lava_gun_update_ring_entries(object); }
+    else { state->ring_count=0; state->ring_tail=0; state->ring_head=0; state->ring_frames=0; }
     part_update_effect_slots_2_l00_pal(object);
     if (g_current_game_mode_l00!=GAME_MODE_CUTSCENE && ((unsigned char *)object)[0x31]) gfx_register_overlay_draw_callback(lava_gun_draw_shot,object);
 }

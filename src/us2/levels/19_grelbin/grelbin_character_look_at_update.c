@@ -16,26 +16,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/grelbin_character_look_at.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct GrelbinCharacterLookAtUpdateVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ u8 pad_11C[0x2];
-    /* 0x11E */ s16 timer_11E;
-    /* 0x120 */ u8 pad_120[0x4];
-    /* 0x124 */ s32 unk_124;
-} GrelbinCharacterLookAtUpdateVars;
 
 extern int g_level_frame_count_l19[] __attribute__((sda));
 extern int g_weapon_wheel_slot_seven_l19[4] __attribute__((sda));
@@ -51,7 +34,7 @@ extern int moby_scan_award_when_cleared_us2(void);
 void grelbin_character_look_at_update_us2(Moby *moby)
 {
     Vec4 target, origin, direction;
-    GrelbinCharacterLookAtUpdateVars *vars = moby->pvars;
+    GrelbinCharacterLookAtVars *vars = moby->pvars;
     float rate, yaw, pitch, rotation, radians;
     int aiming;
     float blend = 0.3f;
@@ -63,9 +46,9 @@ void grelbin_character_look_at_update_us2(Moby *moby)
         moby->update_dist = 0xff;
         text_sum_subtitle_lengths();
         if (g_glow_class_flags & 0x4000000) {
-            if (vars->unk_124 != -1)
-                DeleteMoby(&g_moby_pool_start_l19[vars->unk_124]);
-            vars->unk_124 = -1;
+            if (vars->linked_moby != -1)
+                DeleteMoby(&g_moby_pool_start_l19[vars->linked_moby]);
+            vars->linked_moby = -1;
             DeleteMoby(moby);
             return;
         }
@@ -121,19 +104,19 @@ void grelbin_character_look_at_update_us2(Moby *moby)
             else fast_dec_word_timer(&vars->timer_114);
         } else if (vars->timer_114) {
             vars->timer_114=0;
-            qcopy(vars->unk_100, g_hero.motion.body_center);
+            qcopy(vars->look_target, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(&vars->timer_118)) {
             radians=DEG(1);
             vars->timer_118=FloatToInt(math_random_float_range(180.0f,300.0f));
             rotation=FastAddRotations(moby->rot[2],math_random_float_range(-90.0f,90.0f)*radians);
-            vec_build_spherical_offset(vars->unk_100,6.0f,rotation,math_random_float_range(0.0f,30.0f)*radians);
-            FastVecAdd(vars->unk_100,vars->unk_100,moby->position);
+            vec_build_spherical_offset(vars->look_target,6.0f,rotation,math_random_float_range(0.0f,30.0f)*radians);
+            FastVecAdd(vars->look_target,vars->look_target,moby->position);
         }
         if (vars->timer_114) {
             qcopy(&target, g_hero.motion.body_center);
             rate=0.04f;
-        } else qcopy(&target, vars->unk_100);
+        } else qcopy(&target, vars->look_target);
     }
     if (aiming) {
         qcopy(&origin, moby->position);
@@ -145,11 +128,11 @@ void grelbin_character_look_at_update_us2(Moby *moby)
         else if (yaw< -DEG(90)) yaw= -DEG(90);
         if (pitch>DEG(30)) pitch=DEG(30);
         else if (pitch< -DEG(30)) pitch= -DEG(30);
-        vars->pitch=pitch;
-        vars->unk_68=yaw*0.6f;
-        vars->unk_E8=yaw*0.4f;
+        vars->head_turn.goal[1]=pitch;
+        vars->head_turn.goal[2]=yaw*0.6f;
+        vars->neck_turn.goal[2]=yaw*0.4f;
     }
-    if (g_cheats[CHEAT_BIG_HEAD_NPCS]) vars->unk_70=1.9f;
+    if (g_cheats[CHEAT_BIG_HEAD_NPCS]) vars->head_turn.scale=1.9f;
     joint_turn_update(moby,vars,0,rate,blend);
     joint_turn_update(moby,(u8 *)vars+0x80,1,rate,blend);
 }

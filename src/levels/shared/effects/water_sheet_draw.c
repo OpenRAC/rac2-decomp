@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/water_sheet.h"
 #include "globals/view_params.h"
 #include "enums/level.h"
 #include "structs/gs_packet.h"
@@ -18,22 +19,6 @@
 #include "structs/hero.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
-
-typedef struct {
-    int strip_start_color;
-    int strip_end_color;
-    int f8;
-    int grid_inner_color;
-    int grid_outer_color;
-    float f14;
-    float tile_size;
-    int texture_offset;
-    int f20;
-    float f24;
-    float far_distance;
-    float f2C;
-    int pad30, pad34, f38;
-} WaterSheetData;
 
 extern int g_current_map_index MACRO_ADDR;
 extern ViewParams g_view_params_l09;
@@ -59,7 +44,7 @@ void water_sheet_draw(Moby *moby) {
     Vec4f left_edge;
     Vec4f right_edge;
     WorldQuad quad;
-    WaterSheetData *vars = (WaterSheetData *)moby->pvars;
+    WaterSheetVars *vars = (WaterSheetVars *)moby->pvars;
     float saved_fog_228 = g_view_params_l09.fog_near_value;
     float saved_fog_22c = g_view_params_l09.fog_far_value;
     int i;
@@ -78,7 +63,7 @@ void water_sheet_draw(Moby *moby) {
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(50));
     VU1_addGSregister(GS_REG_CLAMP, GS_CLAMP_REPEAT);
     VU1_addGSregister(GS_REG_TEX1, GS_TEX1_SMOOTH);
-    if (vars->f38) VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(16) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
+    if (vars->is_shown) VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(16) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     else VU1_addGSregister(GS_REG_TEST, GS_TEST_NO_ALPHA(63) | GS_FAIL_COLOUR_AND_ALPHA | GS_DEPTH_CLOSER);
     VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(0x16));
     font_queue_vu_state();
@@ -157,42 +142,42 @@ void water_sheet_draw(Moby *moby) {
         for (layer = 0; layer < 2; layer++) {
             int id = layer + 0x3F;
             VU1_addGSregister(GS_REG_TEX0, GetEffectTextureDescriptor(vars->texture_offset + id));
-            for (y = vars->tile_size * -2.0f; y < vars->tile_size * 2.0f; y += vars->tile_size) {
+            for (y = vars->wave_size * -2.0f; y < vars->wave_size * 2.0f; y += vars->wave_size) {
                 vertex_count = 0;
-                for (x = vars->tile_size * -2.0f; x < vars->tile_size * 2.0f; x += vars->tile_size) {
+                for (x = vars->wave_size * -2.0f; x < vars->wave_size * 2.0f; x += vars->wave_size) {
                     float z;
 
-                    g_water_sheet_fade_uvs[vertex_count].u = x / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
-                    g_water_sheet_fade_uvs[vertex_count].v = y / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
+                    g_water_sheet_fade_uvs[vertex_count].u = x / (vars->wave_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
+                    g_water_sheet_fade_uvs[vertex_count].v = y / (vars->wave_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
                     g_water_sheet_fade_positions[vertex_count].x = x + g_camera_l09.pos[0] + 1.0f;
                     g_water_sheet_fade_positions[vertex_count].y = y + g_camera_l09.pos[1] + 1.0f;
                     z = g_water_sheet_z;
                     z += (float)(layer + 1) * 0.05f;
                     g_water_sheet_fade_positions[vertex_count].z = z;
                     i = vertex_count + 1;
-                    g_water_sheet_fade_uvs[i].u = x / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
-                    g_water_sheet_fade_uvs[i].v = (y + vars->tile_size) / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
+                    g_water_sheet_fade_uvs[i].u = x / (vars->wave_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
+                    g_water_sheet_fade_uvs[i].v = (y + vars->wave_size) / (vars->wave_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
                     g_water_sheet_fade_positions[i].x = x + g_camera_l09.pos[0] + 1.0f;
-                    g_water_sheet_fade_positions[i].y = y + vars->tile_size + g_camera_l09.pos[1] + 1.0f;
+                    g_water_sheet_fade_positions[i].y = y + vars->wave_size + g_camera_l09.pos[1] + 1.0f;
                     g_water_sheet_fade_positions[i].z = z;
                     i = vertex_count + 2;
-                    g_water_sheet_fade_uvs[i].u = (x + vars->tile_size) / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
-                    g_water_sheet_fade_uvs[i].v = y / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
-                    g_water_sheet_fade_positions[i].x = x + vars->tile_size + g_camera_l09.pos[0] + 1.0f;
+                    g_water_sheet_fade_uvs[i].u = (x + vars->wave_size) / (vars->wave_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
+                    g_water_sheet_fade_uvs[i].v = y / (vars->wave_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
+                    g_water_sheet_fade_positions[i].x = x + vars->wave_size + g_camera_l09.pos[0] + 1.0f;
                     g_water_sheet_fade_positions[i].y = y + g_camera_l09.pos[1] + 1.0f;
                     g_water_sheet_fade_positions[i].z = z;
                     i = vertex_count + 3;
-                    g_water_sheet_fade_uvs[i].u = (x + vars->tile_size) / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
-                    g_water_sheet_fade_uvs[i].v = (y + vars->tile_size) / (vars->tile_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
-                    g_water_sheet_fade_positions[i].x = x + vars->tile_size + g_camera_l09.pos[0] + 1.0f;
-                    g_water_sheet_fade_positions[i].y = y + vars->tile_size + g_camera_l09.pos[1] + 1.0f;
+                    g_water_sheet_fade_uvs[i].u = (x + vars->wave_size) / (vars->wave_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].u;
+                    g_water_sheet_fade_uvs[i].v = (y + vars->wave_size) / (vars->wave_size * 2.0f) * g_water_sheet_uv_scales[layer] + g_water_layer_uv_offsets[layer].v;
+                    g_water_sheet_fade_positions[i].x = x + vars->wave_size + g_camera_l09.pos[0] + 1.0f;
+                    g_water_sheet_fade_positions[i].y = y + vars->wave_size + g_camera_l09.pos[1] + 1.0f;
                     g_water_sheet_fade_positions[i].z = z;
                     for (i = vertex_count; i < vertex_count + 4; i++) {
                         offset.x = g_water_sheet_fade_positions[i].x - g_camera_l09.pos[0];
                         offset.y = g_water_sheet_fade_positions[i].y - g_camera_l09.pos[1];
                         offset.z = g_water_sheet_fade_positions[i].z - g_camera_l09.pos[2];
                         offset.w = 1.0f;
-                        t = vec_length_xy(&offset) / (vars->tile_size * 2.0f);
+                        t = vec_length_xy(&offset) / (vars->wave_size * 2.0f);
                         if (t > 1.0f) {
                             t = 1.0f;
                         }

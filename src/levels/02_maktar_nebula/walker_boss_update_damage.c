@@ -28,7 +28,7 @@ void walker_boss_update_damage(Moby *moby) {
     Moby *owner_moby;
     Moby *body_part;
     char *legs_moby;
-    BrawlerLegsVars *legs_moby2;
+    Moby *legs_moby2;
     Impact *hit_info;
     Moby *hit_source;
     float damage_amount;
@@ -84,8 +84,7 @@ void walker_boss_update_damage(Moby *moby) {
                 vars->previous_state = moby->state;
                 legs_moby2 = (char *)((((BrawlerLegsVars *)moby->pvars)->body << 8) + D_L02_001B359C_1[0]);
                 vars->saved_anim =
-                    legs_moby2->info.unk_20[3] != 255 ? legs_moby2->info.unk_20[3]
-                                                               : legs_moby2->info.unk_20[2];
+                    legs_moby2->next_seq != 255 ? legs_moby2->next_seq : legs_moby2->seq;
                 vars->previous_behavior = moby->command;
                 moby_set_state(moby, 9, -1);
                 vars->turn_limit = 0.1939255f;

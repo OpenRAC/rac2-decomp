@@ -56,33 +56,33 @@ void prompt_bar_set_position_l00(float first, float second, float **cell)
 
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *progressive_scan_screen_construct_l00(char *object)
+char *progressive_scan_screen_construct_l00(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *widescreen_screen_construct_l00(char *object)
+char *widescreen_screen_construct_l00(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *camera_screen_construct_l00(char *object)
+char *camera_screen_construct_l00(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *helpdesk_screen_construct_l00(char *object)
+char *helpdesk_screen_construct_l00(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
@@ -122,9 +122,9 @@ int helpdesk_screen_update_l00(UiToggleScreen *page, int buttons)
 
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *subtitles_screen_construct_l00(char *object)
+char *subtitles_screen_construct_l00(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
@@ -152,9 +152,9 @@ int subtitles_screen_update_l00 (char *page, int buttons)
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *controls_screen_construct_l00(char *object)
+char *controls_screen_construct_l00(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
@@ -194,8 +194,8 @@ int controls_screen_update_l00(char *page, int buttons)
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *vibration_screen_construct_l00(char *object)
+char *vibration_screen_construct_l00(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }

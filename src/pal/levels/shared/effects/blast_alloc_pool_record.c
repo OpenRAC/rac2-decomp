@@ -25,7 +25,7 @@ typedef struct {
 } PoolRecord;
 extern PoolRecord *g_blast_pool_2_l00 __attribute__((sda));
 
-PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, float angle) {
+PoolRecord *blast_alloc_pool_record_pal(BlastRecord *owner, int kind, Vec4 *position, float angle) {
     Vec4 direction, offset;
     PoolRecord *slot;
     char *slotOwner;
@@ -46,31 +46,31 @@ PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, f
             continue;
         switch (kind) {
         case 0:
-            oldCount = *(int *)(owner + 0x40);
-            *(int *)(owner + 0x40) = oldCount + 1;
+            oldCount = owner->kind_0_count;
+            owner->kind_0_count = oldCount + 1;
             if (oldCount + 1 == 150) {
-                *(int *)(owner + 0x40) = oldCount;
+                owner->kind_0_count = oldCount;
                 return 0;
             }
             break;
         case 1:
-            oldCount = *(int *)(owner + 0x44);
-            *(int *)(owner + 0x44) = oldCount + 1;
+            oldCount = owner->kind_1_count;
+            owner->kind_1_count = oldCount + 1;
             if (oldCount + 1 == 150) {
-                *(int *)(owner + 0x44) = oldCount;
+                owner->kind_1_count = oldCount;
                 return 0;
             }
             break;
         }
         slot = (BlastPiece *)((char *)g_blast_pool_2_l00 + displacement);
         slot->owner = owner;
-        (*(int *)(owner + 0x38))++;
+        (owner->piece_count)++;
         slot->lifetime = slot->maximumLife = math_random_int_range(95, 127);
         slot->mode = rand() % 2 + 1;
         slot->kind = kind;
         if (kind == 0) {
             int shade;
-            math_apply_axis_rotation_to_quat(&slot->velocity, owner + 0x10, owner, angle);
+            math_apply_axis_rotation_to_quat(&slot->velocity, owner->side, owner, angle);
             slot->x = zero;
             slot->y = zero;
             slot->z = zero;
@@ -91,7 +91,7 @@ PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, f
             slot->kind = 2;
         } else if (kind == secondKind) {
             int shade;
-            math_apply_axis_rotation_to_quat(&slot->velocity, owner + 0x10, owner, math_random_angle());
+            math_apply_axis_rotation_to_quat(&slot->velocity, owner->side, owner, math_random_angle());
             slot->x = zero;
             slot->y = zero;
             slot->z = zero;
@@ -108,7 +108,7 @@ PoolRecord *blast_alloc_pool_record_pal(char *owner, int kind, Vec4 *position, f
             slot->angularSpeed = zero;
         } else if (kind == 2) {
             int shade;
-            math_apply_axis_rotation_to_quat(&slot->velocity, owner + 0x10, owner, angle);
+            math_apply_axis_rotation_to_quat(&slot->velocity, owner->side, owner, angle);
             slot->x = zero;
             slot->y = zero;
             slot->z = zero;

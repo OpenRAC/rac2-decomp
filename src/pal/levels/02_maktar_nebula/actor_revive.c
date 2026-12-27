@@ -24,13 +24,13 @@ void actor_revive_pal(Moby *actor, int value) {
     actor->death_count = 0;
     actor->flags = (actor->flags | 0x1000) & 0xFFB8;
     {
-        char **slot = (char **)(&state->target_4C0);
+        Moby **slot = state->parts;
 
         for (i = 1; i >= 0; i--) {
             if (*slot != 0) {
-                *(u16 *)(*slot + 0x34) &= 0xFFFE;
-                *(u8 *)(*slot + 0x31) = 1;
-                *(int *)(*slot + 0x98) = ((Moby *)*slot)->pclass->collision;
+                (*slot)->flags &= 0xFFFE;
+                (*slot)->in_view = 1;
+                (*slot)->collision = (*slot)->pclass->collision;
             }
             slot++;
         }
@@ -39,7 +39,7 @@ void actor_revive_pal(Moby *actor, int value) {
         short flag = state->reaction.fade.timer;
 
         state->state_frames = value;
-        state->unk_4EA = 0;
+        state->is_counted = 0;
         if (flag != 0) {
             state->reaction.fade.timer = 0;
             set_moby_color(actor, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
@@ -61,9 +61,9 @@ void actor_tear_down_pal(Moby *actor) {
     char buffer[0x10];
     int i;
 
-    if (state->unk_4EA == 1)
+    if (state->is_counted == 1)
         IncrementMaktarTypeCounter(actor->parent, 0xB22);
-    state->unk_4EA = 0;
+    state->is_counted = 0;
     state->aim_moby = 0;
     state->reaction.phase = 0;
     state->info.morph = 1;
@@ -75,13 +75,13 @@ void actor_tear_down_pal(Moby *actor) {
         part_spawn_masked_debris_pal(actor, 0x7F, buffer, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     {
-        char **slot = (char **)(&state->target_4C0);
+        Moby **slot = state->parts;
 
         for (i = 1; i >= 0; i--) {
             if (*slot != 0) {
-                *(unsigned short *)(*slot + 0x34) |= 1;
-                *(unsigned char *)(*slot + 0x31) = 0;
-                *(int *)(*slot + 0x98) = 0;
+                (*slot)->flags |= 1;
+                (*slot)->in_view = 0;
+                (*slot)->collision = 0;
             }
             slot++;
         }

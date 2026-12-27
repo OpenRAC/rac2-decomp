@@ -12,6 +12,8 @@
 #include "structs/hero.h"
 #include "structs/hit_info.h"
 #include "game/weapons.h"
+#include "structs/particle.h"
+
 extern char *part_spawn_spinning_spark_pal(float, void *, float, float, int, void *, float, unsigned int, int);
 
 /* Emit layered sparks while the object's effect timer remains active. */
@@ -35,19 +37,19 @@ void EmitLayeredSparks_pal(Moby *moby)
     FastVecAdd(position, position, offset);
     FastVecScale(velocity, moby->rot_rows[1], 0.120000005f);
     for (count = 3; count >= 0; count--) {
-        char *particle;
+        Particle *particle;
         rotation = math_random_int_below(16);
         if (math_random_int_below(2))
             rotation = -rotation;
         particle = part_spawn_spinning_spark_pal(0.04f, position, 1.0f, 0.9f, rotation, velocity, 52500.0f, 0x7F204080, 0);
         if (particle) {
             char *sub;
-            sub = particle + 0x20;
-            *(short *)(particle + 0xA) = firstStyle;
-            *(unsigned char *)(particle + 9) = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
+            sub = particle->data;
+            particle->timer = firstStyle;
+            particle->draw_range = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
             *(int *)(sub + 4) = firstKind;
             *(unsigned char *)(sub + 0xA) = firstAlpha;
-            *(unsigned char *)(sub + 0xB) = *(unsigned char *)(particle + 0xA);
+            *(unsigned char *)(sub + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
         }
     }
     rotation = 16;
@@ -60,11 +62,11 @@ void EmitLayeredSparks_pal(Moby *moby)
         if (particle) {
             char *sub;
             int brightness;
-            sub = particle + 0x20;
+            sub = (u8 *)particle + 0x20;
             brightness = ((moby->draw_dist >> 5) << 4) + FloatToInt(4.0f);
-            *(short *)(particle + 0xA) = style;
-            *(unsigned char *)(particle + 9) = brightness;
-            *(unsigned char *)(particle + 8) = math_random_int_below(255);
+            *(short *)((u8 *)particle + 0xA) = style;
+            *(unsigned char *)((u8 *)particle + 9) = brightness;
+            *(unsigned char *)((u8 *)particle + 8) = math_random_int_below(255);
             *(int *)(sub + 4) = secondKind;
             *(unsigned char *)(sub + 0xA) = secondAlpha;
             *(unsigned char *)(sub + 0xB) = *(unsigned char *)(particle + 0xA);
@@ -86,7 +88,7 @@ void weapon_spawn_muzzle_effect_pal(Moby *moby)
 
     vars = moby->pvars;
     moby_transform_joint_to_world(moby, 0, origin);
-    effect = projectile_spawn_targeted(moby, origin, vars->target, &g_zero_vector_l00, vars->turn_rate, 2.0f, 5.0f, 0.6f);
+    effect = projectile_spawn_targeted(moby, origin, vars->target, &g_zero_vector_l00, vars->lock_height, 2.0f, 5.0f, 0.6f);
     if (effect != 0) {
         effect->parent = moby;
     }
@@ -98,7 +100,7 @@ extern unsigned char g_ray_weapon_index;
 extern CollisionHit g_collision_hit_l00;
 
 /* Traces a beam from start to end, spawns the impact trail and applies distance-scaled damage to the object it hits. */
-int beam_trace_and_apply_damage_pal(char *shooter, char *start, char *end, HitInfo *impactInfo)
+char *beam_trace_and_apply_damage_pal(char *source, char *start, char *end, HitInfo *impactInfo)
 {
     char ray[16];
     float distance;
@@ -107,12 +109,12 @@ int beam_trace_and_apply_damage_pal(char *shooter, char *start, char *end, HitIn
 
     FastVecSub(impactInfo, end, start);
     vec_scale_to_length(impactInfo, impactInfo, 1.5f);
-    impactInfo->push.f[3] = HIT_PUSH_MARK;
+    impactInfo->push.f[3] = 5627.925f;
     if (CollLine(start, end, 0x10, g_hero.moby, 0) != 0) {
         FastVecSub(ray, end, start);
         vec_scale_to_length(ray, ray, 1.0f);
         FastVecSub(ray, g_collision_hit_l00.point.f, start);
-        spark_trail_create_pal(start, ray, g_collision_hit_l00.point.f, 1);
+        spark_trail_create_pal(start, ray, (char *)g_collision_hit_l00.point.f, 1);
         if (g_collision_hit_l00.moby != 0) {
             baseDamage = (&g_weapon_table_l00[g_ray_weapon_index])->damage;
             distance = fast_vec_dist(g_collision_hit_l00.point.f, start);
@@ -126,7 +128,7 @@ int beam_trace_and_apply_damage_pal(char *shooter, char *start, char *end, HitIn
                 impactInfo->damage = baseDamage * 0.125f;
             }
             QueueMobyImpact(g_collision_hit_l00.moby, impactInfo);
-            StartAttachedEffect_pal(g_collision_hit_l00.moby, 26, shooter);
+            StartAttachedEffect_pal(g_collision_hit_l00.moby, 26, source);
         }
         hitObject = g_collision_hit_l00.moby;
     } else {

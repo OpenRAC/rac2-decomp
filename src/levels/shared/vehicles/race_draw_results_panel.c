@@ -134,22 +134,22 @@ int race_draw_results_panel(void)
     TEXT(center,110,GetLocalizedString(g_race_challenge_table[g_selected_race_index].name));
     shift = g_current_map_index == LEVEL_JOBA ? 10 : 5;
     count = race_get_course_win_count(g_selected_race_index);
-    if ((g_race_challenge_table[g_selected_race_index].flags & 0x10000000) ||
+    if ((g_race_challenge_table[g_selected_race_index].flags & RACE_IS_OPEN) ||
         (g_selected_race_index > 0 && race_get_course_win_count(g_selected_race_index-1)>0)) {
         int first, second, lang;
-        if (g_race_challenge_table[g_selected_race_index].flags & 4) { lang = g_current_map_index_word; first=0x2f7a; second=0x2f9a; }
+        if (g_race_challenge_table[g_selected_race_index].flags & RACE_LONG_COURSE) { lang = g_current_map_index_word; first=0x2f7a; second=0x2f9a; }
         else { lang = g_current_map_index_word; second=0x2f99; first=0x2f79; }
         if (lang != LEVEL_JOBA) second = first;
         TEXT(center,150-shift,GetLocalizedString(second));
-        { char *label; if (g_race_challenge_table[g_selected_race_index].flags&1) label=GetLocalizedString(TEXT_WEAPONS_AND_TURBOS_AVAILABLE);
+        { char *label; if (g_race_challenge_table[g_selected_race_index].flags&RACE_HAS_WEAPONS) label=GetLocalizedString(TEXT_WEAPONS_AND_TURBOS_AVAILABLE);
         else label=GetLocalizedString(TEXT_TURBOS_AVAILABLE);
         TEXT(center,170-shift,label);
         if (g_current_map_index==LEVEL_JOBA) {
-            if (g_race_challenge_table[g_selected_race_index].flags&16) label=GetLocalizedString(TEXT_SINGLE_TURRET_ACTIVE);
+            if (g_race_challenge_table[g_selected_race_index].flags&RACE_ONE_TURRET) label=GetLocalizedString(TEXT_SINGLE_TURRET_ACTIVE);
             else label=GetLocalizedString(TEXT_ALL_TURRETS_ACTIVE);
             TEXT(center,190-shift,label);
-            if(g_race_challenge_table[g_selected_race_index].flags&2) { label=GetLocalizedString(TEXT_RACERS_ATTACK_RATCHET); TEXT(center,210-shift,label) }
-        } else if(g_race_challenge_table[g_selected_race_index].flags&2) { label=GetLocalizedString(TEXT_RACERS_ATTACK_RATCHET); { int row_ = hud_scale_y((float)(190-shift)); int len_ = strlen(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } } }
+            if(g_race_challenge_table[g_selected_race_index].flags&RACE_RIVALS_ATTACK) { label=GetLocalizedString(TEXT_RACERS_ATTACK_RATCHET); TEXT(center,210-shift,label) }
+        } else if(g_race_challenge_table[g_selected_race_index].flags&RACE_RIVALS_ATTACK) { label=GetLocalizedString(TEXT_RACERS_ATTACK_RATCHET); { int row_ = hud_scale_y((float)(190-shift)); int len_ = strlen(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } } }
         if(count>=3) count=2;
         if(g_race_challenge_table[g_selected_race_index].rewards[count]) {
             char *fmt = g_str_race_time_format_a;

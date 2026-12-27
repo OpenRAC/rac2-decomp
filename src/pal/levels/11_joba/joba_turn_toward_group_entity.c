@@ -6,12 +6,7 @@
 
 #include "structs/vector.h"
 #include "structs/moby.h"
-typedef struct {
-    u8 pad000[0x134];
-    float turn_rate;
-    u8 pad138[0x244 - 0x138];
-    s32 group;
-} AimState;
+#include "pvars/joba_fighter.h"
 extern u16 *g_moby_group_lists_l11[];
 extern Moby *g_moby_pool_start_l11[] __attribute__((sda));
 extern s32 g_moby_group_count_l11 __attribute__((sda));
@@ -24,7 +19,7 @@ extern void joba_fighter_walk_dust_pal(void *, void *);
    found turns the object toward it and runs the follow-up call with a tiny turn rate. */
 s32 joba_turn_toward_group_entity_pal(Moby *obj)
 {
-    AimState *state = obj->pvars;
+    JobaFighterVars *state = obj->pvars;
     float copy[4];
     float vec[4];
     u16 *ids;
@@ -71,10 +66,10 @@ s32 joba_turn_toward_group_entity_pal(Moby *obj)
                       fast_subtract_rotations(obj->rot[2], angle) >= 0.0f ? -turn : turn);
         FastVecAdd(vec, vec, entity->position);
 
-        saved_turn_rate = state->turn_rate;
-        state->turn_rate = 0.0001f;
+        saved_turn_rate = state->move.arrive_distance;
+        state->move.arrive_distance = 0.0001f;
         joba_fighter_walk_dust_pal(obj, vec);
-        state->turn_rate = saved_turn_rate;
+        state->move.arrive_distance = saved_turn_rate;
         return 1;
     }
     return 0;

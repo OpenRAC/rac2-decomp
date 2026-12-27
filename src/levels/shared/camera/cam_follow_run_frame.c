@@ -364,14 +364,14 @@ void UpdateCameraTransition(Camera *object)
             saved->pos_stiffness, saved->pos_damping, saved->pos_max_speed);
     }
     if (rotation->enabled == 1) {
-        *(float *)((char *)object + 0x40) = math_step_spring_damper_stored(rotation,
-            *(float *)((char *)object + 0x40), target->rot[0],
+        *(float *)(object->type_data) = math_step_spring_damper_stored(rotation,
+            *(float *)(object->type_data), target->rot[0],
             rotation->stiffness, rotation->damping, rotation->max_speed);
-        *(float *)((char *)object + 0x44) = math_step_spring_damper_stored(&saved->turn.vel[1],
-            *(float *)((char *)object + 0x44), target->rot[1],
+        *(float *)(&object->type_data[4]) = math_step_spring_damper_stored(&saved->turn.vel[1],
+            *(float *)(&object->type_data[4]), target->rot[1],
             rotation->stiffness, rotation->damping, rotation->max_speed);
-        *(float *)((char *)object + 0x48) = math_step_spring_damper_stored(&saved->turn.vel[2],
-            *(float *)((char *)object + 0x48), target->rot[2],
+        *(float *)(&object->type_data[8]) = math_step_spring_damper_stored(&saved->turn.vel[2],
+            *(float *)(&object->type_data[8]), target->rot[2],
             rotation->stiffness, rotation->damping, rotation->max_speed);
     }
 finish:

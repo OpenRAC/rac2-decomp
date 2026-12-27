@@ -42,8 +42,9 @@ typedef struct {
     /* 0x26C */ f32 sway_turn;
     /* 0x270 */ Moby *rotors[3];
     /* 0x27C */ f32 rotor_angle;
-    /* 0x280 */ s32 unk_280;
-    /* 0x284 */ u8 unk_284[8];
+    /* 0x280 */ s32 trail_count; /* points of its trail that are in use, at most 4 */
+    /* 0x284 */ s32 trail_index; /* the newest one */
+    /* 0x288 */ s32 unk_288;
     /* 0x28C */ s32 ticks; /* frames that it took to come down */
     /* 0x290 */ s32 voice; /* of the rotors' sound, -1: none */
     /* 0x294 */ s32 rotors_stand_still;
@@ -55,7 +56,10 @@ typedef struct {
     /* 0x370 */ f32 joint_4[4];
     /* 0x380 */ f32 joint_5[4];
     /* 0x390 */ f32 joint_6_tip[4];
-    /* 0x3A0 */ u8 unk_3A0[0x200];
+    /* 0x3A0 */ f32 trail_points[4][4];
+    /* 0x3E0 */ u8 unk_3E0[0xC0];
+    /* 0x4A0 */ f32 trail_rotations[4][4]; /* a matrix from the row of each point on, so they overlap */
+    /* 0x4E0 */ u8 unk_4E0[0xC0];
     /* 0x5A0 */ f32 start_position[4];
 } TurretVars;
 
@@ -89,6 +93,21 @@ enum TurretBehavior {
     TURRET_BEHAVIOR_REST = 3,
     TURRET_BEHAVIOR_ATTACK = 4,
     TURRET_BEHAVIOR_HURT = 5
+};
+
+/* Its animations, named after the state that plays them (assumed). */
+enum {
+    ANIM_WAKE = 1,
+    ANIM_IDLE = 4,
+    ANIM_REST = 7,
+    ANIM_WALK = 8,
+    ANIM_RUN = 11,
+    ANIM_COME_DOWN = 14,
+    ANIM_LAND = 15,
+    ANIM_STRIKE = 16,
+    ANIM_AFTER_HIT = 17,
+    ANIM_DROP = 25,
+    ANIM_FALL = 26
 };
 
 #endif /* STRUCTS_THREE_PART_TURRET_H */

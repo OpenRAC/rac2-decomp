@@ -103,8 +103,8 @@ The code is in [`src/levels/13_boldan/`](../../../src/levels/13_boldan) (21 file
 
 | File | What is in it |
 |---|---|
-| [`bouncing_shot_update.c`](../../../src/levels/13_boldan/bouncing_shot_update.c) | Moves a bouncing shot, checks what it hits, and on impact starts a bounce or a bigger burst after enough hits |
-| [`flying_shot_update.c`](../../../src/levels/13_boldan/flying_shot_update.c) | Moves a flying shot, checks what it hits, and on impact bounces it or bursts it into sparks |
+| [`bomb_glove_shot_update_plain.c`](../../../src/levels/13_boldan/bomb_glove_shot_update_plain.c) | A Bomb Glove bomb in the air, the plain kind |
+| [`bomb_glove_shot_update.c`](../../../src/levels/13_boldan/bomb_glove_shot_update.c) | A Bomb Glove bomb in the air; in water it splashes and sinks |
 | [`hero_find_aim_target.c`](../../../src/levels/13_boldan/hero_find_aim_target.c) | Target selection: the nearest visible candidate in front of the player within the aim cone |
 | [`hero_set_move_state.c`](../../../src/levels/13_boldan/hero_set_move_state.c) | Changes the hero's move state to `action`: saves the old one, sets up the new state's movement values and, when `animate` is set, starts its animation |
 | [`lightning_beam_build.c`](../../../src/levels/13_boldan/lightning_beam_build.c) | Builds a new random lightning beam for the object, with its path points, branches and sparks |

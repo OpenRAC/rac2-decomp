@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pal_units.h"
 #include "vector_math.h"
+#include "structs/particle.h"
 
 extern char *part_spawn_spinning_spark_pal(float fa, float fb, float fc, float fd, char *p, int z,
                      char *direction, unsigned int color, int one);
@@ -14,7 +15,7 @@ void part_spawn_spark_shower_l00_pal(char *unused, char *origin)
     unsigned int shade;
     unsigned int shade_high;
     unsigned int color_bits;
-    char *particle;
+    Particle *particle;
 
     i = 19;
     do {
@@ -30,12 +31,12 @@ void part_spawn_spark_shower_l00_pal(char *unused, char *origin)
                 0.008f);
         particle = part_spawn_spinning_spark_pal(0.3f, 1.0f, 1.01f, speed, origin, 0, direction, shade, 1);
         if (particle != 0) {
-            char *extra = particle + 32;
+            char *extra = particle->data;
 
-            *(short *)(particle + 0xA) = 100;
+            particle->timer = 100;
             *(int *)(extra + 4) = 2;
             *(char *)(extra + 0xA) = 127;
-            *(char *)(extra + 0xB) = *(unsigned char *)(particle + 0xA);
+            *(char *)(extra + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
         }
     } while (i >= 0);
 }

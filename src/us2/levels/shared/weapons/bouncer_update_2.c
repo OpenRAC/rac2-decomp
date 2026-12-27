@@ -17,11 +17,11 @@
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "game/render.h"
+#include "pvars/bouncer.h"
 extern u8 g_bouncer_weapon_index[];
 extern float ref_US2_L06_00446438_00 __attribute__((sda));
 extern int g_current_game_mode_l00;
 extern int g_bouncer_timer;
-typedef struct { float f00[4]; float f10[4]; char pad20[4]; int result; int handle; int timer; } AimState;
 extern s32 hero_set_move_state_l00_us2(int a0, int a1);
 extern void CalculateAimedLaunchVelocity(float, float, float, float, void *, void *, void *, void *);
 extern int coll_trace_projectile_to_impact(float, void *, void *, void *, void *, void *, int *, int *);
@@ -36,7 +36,7 @@ void bouncer_update_l06_us2(Moby *object) {
     float aim[4];
     WeaponRow *current_entry;
     WeaponRow *first_entry;
-    AimState *state = object->pvars;
+    BouncerVars *state = object->pvars;
     Moby *target;
     TargetInfo *target_data;
     int allowed;
@@ -67,7 +67,7 @@ void bouncer_update_l06_us2(Moby *object) {
     }
     else g_hero.weapon_cooldown = 40;
     CalculateAimedLaunchVelocity(1.6f, 10.0f, 0.25f, 0.004055556f, aim, origin, target, 0);
-    state->result = coll_trace_projectile_to_impact(0.004055556f, origin, aim, state, state->f10, object, 0, 0);
+    state->will_hit = coll_trace_projectile_to_impact(0.004055556f, origin, aim, state, state->owner, object, 0, 0);
     was_running = ref_US2_L06_00446438_00 > 0.0f;
     fast_dec_float_timer(&ref_US2_L06_00446438_00);
     if (was_running && ref_US2_L06_00446438_00 <= 0.0f && get_ammo(-1)) PlayMobySound(3, 0, object);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/grulch.h"
 #include "enums/text_id.h"
 #include "kill_counts.h"
 #include "missions.h"
@@ -105,94 +106,6 @@ void hit_burst_update_l17(Moby *moby)
 
 extern Moby *g_moby_pool_start_l17 __attribute__((sda));
 
-/* The 0x30-byte record MoveCtl_Init fills with its defaults. */
-typedef struct {
-    s32 i00;
-    f32 f04;
-    f32 f08;
-    f32 f0C;
-    u8 pad10[0x14];
-    f32 f24;
-    u8 pad28[8];
-} L17Timer;
-
-/* The object's state record, as far as grulch_init_state_check_hits uses it. Its stores are struct
-   members, so the sda float g_grulch_frame_scalar (a fixed scalar) is read ahead of them. */
-typedef struct {
-    u8 pad000[0x28];
-    u8 b28;
-    u8 b29;
-    u8 pad02A[6];
-    f32 f30;
-    u8 b34;
-    u8 pad035[0x13];
-    u8 b48;
-    u8 pad049;
-    u8 b4A;
-    u8 pad04B[0x15];
-    u8 ai[0x10];
-    u8 b70;
-    u8 b71;
-    u8 pad072[4];
-    u8 b76;
-    u8 b77;
-    u8 pad078[4];
-    f32 f7C;
-    f32 f80;
-    f32 f84;
-    f32 f88;
-    f32 f8C;
-    f32 f90;
-    f32 f94;
-    u8 pad098[4];
-    f32 f9C;
-    u8 pad0A0[8];
-    s32 iA8;
-    u8 pad0AC[0x20];
-    u8 bCC;
-    u8 bCD;
-    u8 bCE;
-    u8 bCF;
-    u8 pad0D0[2];
-    u8 bD2;
-    u8 bD3;
-    u8 pad0D4[0x1C];
-    s32 iF0;
-    f32 fF4;
-    u8 pad0F8[0x18];
-    VecQuad v110;
-    f32 f120;
-    u8 pad124[0x1C];
-    L17Timer t140;
-    u8 pad170[0x30];
-    u8 *target;
-    u8 pad1A4[0x16C];
-    u8 *p310;
-    u8 pad314[0x1C];
-    f32 f330;
-    u8 pad334[0xC];
-    f32 f340;
-    u8 pad344[0x8C];
-    union { VecQuad q; f32 f[4]; } v3D0;
-    u8 pad3E0[0x20];
-    s16 h400;
-    u8 pad402[2];
-    s16 h404;
-    u8 pad406[2];
-    u8 *p408;
-    f32 f40C;
-    u8 pad410[8];
-    s32 i418;
-    s32 i41C;
-    s32 i420;
-    s32 i424;
-    s32 i428;
-    u8 pad42C[4];
-    f32 f430;
-    u8 pad434[0x1C];
-    s32 i450;
-} L17Vars;
-
 extern float g_grulch_frame_scalar __attribute__((sda));
 extern u8 g_grulch_init_bytes[4] __attribute__((sda));
 extern CameraSystem g_camera_l17;
@@ -206,7 +119,7 @@ extern void STUB_printf(void *, ...);
    then checks for hits and picks the target it will chase. */
 void grulch_init_state_check_hits(Moby *obj)
 {
-    L17Vars *vars = obj->pvars;
+    GrulchVars *vars = obj->pvars;
     Impact *hit;
     u8 *target;
     int result;
@@ -219,60 +132,60 @@ void grulch_init_state_check_hits(Moby *obj)
         obj->position[2] = ground;
         obj->scale = radius;
         qzero_nc(obj->rot);
-        if (vars->i428 != -1) {
-            obj->position[2] = g_moby_pool_start_l17[vars->i428].position[2] + 1.4f;
+        if (vars->linked_moby != -1) {
+            obj->position[2] = g_moby_pool_start_l17[vars->linked_moby].position[2] + 1.4f;
             obj->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
             obj->collision = 0;
         }
-        vars->i420 = 0;
-        vars->i424 = 0;
-        vars->b48 = FloatToInt(15.0f);
-        vars->b4A = FloatToInt(4.0f);
-        vars->b29 = 1;
-        vars->b70 = 7;
-        vars->iA8 = 3;
-        vars->b71 = 9;
-        vars->b76 = 12;
-        vars->b77 = 15;
-        vars->f7C = PER_SEC(25);
-        vars->f80 = PER_SEC(3);
-        vars->f84 = PER_SEC_SQ(11);
-        vars->f88 = PER_SEC_SQ(20);
-        vars->f8C = PER_SEC_SQ(2);
-        vars->f90 = 0.35f;
-        vars->f94 = 0.35f;
-        vars->f9C = 0.4f;
-        vars->bCC = 6;
-        vars->bCD = 11;
-        vars->bCE = 6;
-        vars->bCF = 11;
-        vars->bD2 = 6;
-        vars->bD3 = 11;
-        MoveCtl_Init(&vars->t140);
-        vars->t140.f0C = 2.5f;
-        vars->t140.f08 = 2.0f;
-        vars->t140.i00 = FloatToInt(g_grulch_frame_scalar * 1024.0f);
-        vars->t140.f04 = g_grulch_frame_scalar;
-        vars->t140.f24 = vars->f40C * (1.0f / 60.0f);
-        if (vars->v3D0.f[3] != 12439.4f) {
-            vars->v3D0.q = *(VecQuad *)obj->position;
-            vars->v3D0.f[3] = 12439.4f;
+        vars->ground_moby = 0;
+        vars->fall_velocity = 0;
+        vars->info.look_range = FloatToInt(15.0f);
+        vars->info.look_height = FloatToInt(4.0f);
+        vars->info.is_living = 1;
+        vars->reaction.state = 7;
+        vars->reaction.behavior = 3;
+        vars->reaction.small_anim = 9;
+        vars->reaction.death_anim = 12;
+        vars->reaction.tumble_anim = 15;
+        vars->reaction.speed = PER_SEC(25);
+        vars->reaction.rise_speed = PER_SEC(3);
+        vars->reaction.gravity = PER_SEC_SQ(11);
+        vars->reaction.fall_gravity = PER_SEC_SQ(20);
+        vars->reaction.drag = PER_SEC_SQ(2);
+        vars->reaction.radius = 0.35f;
+        vars->reaction.height = 0.35f;
+        vars->reaction.bounce = 0.4f;
+        vars->reaction.small_top_time = 6;
+        vars->reaction.small_land_time = 11;
+        vars->reaction.big_top_time = 6;
+        vars->reaction.big_land_time = 11;
+        vars->reaction.death_top_time = 6;
+        vars->reaction.death_land_time = 11;
+        MoveCtl_Init(&vars->step);
+        vars->step.max_step_down = 2.5f;
+        vars->step.max_step_up = 2.0f;
+        vars->step.steps = FloatToInt(g_grulch_frame_scalar * 1024.0f);
+        vars->step.radius = g_grulch_frame_scalar;
+        vars->step.max_speed = vars->speed_bonus * (1.0f / 60.0f);
+        if (vars->hero_position[3] != 12439.4f) {
+            *(VecQuad *)vars->hero_position = *(VecQuad *)obj->position;
+            vars->hero_position[3] = 12439.4f;
         }
-        qcopy_nc(&vars->v110, &vars->v3D0);
-        vars->f120 = 0.5f;
-        vars->h400 = math_random_int_range(120, 700);
-        vars->i41C = 0;
+        qcopy_nc(vars->wander.home, vars->hero_position);
+        vars->wander.height = 0.5f;
+        vars->timer_400 = math_random_int_range(120, 700);
+        vars->timer_41C = 0;
         moby_copy_hero_light(obj);
-        vars->f340 = obj->scale;
-        vars->f330 = vars->f30;
-        vars->b28 = 0;
-        vars->i418 = 0;
-        vars->p310 = g_grulch_init_bytes;
-        vars->f430 = (float)vars->b34;
+        vars->full_scale = obj->scale;
+        vars->fall_speed = vars->info.aim_height;
+        vars->info.weight = 0;
+        vars->timer_418 = 0;
+        vars->unk_310 = g_grulch_init_bytes;
+        vars->damage = (float)vars->info.damage;
         moby_set_state(obj, 1, 0);
         if (obj->next_seq)
             anim_start_blended(obj, 0, 0, 0);
-        vars->i450 = vars->i428;
+        vars->partner = vars->linked_moby;
     }
     if (obj->in_view && fast_vec_dist(obj->position, g_camera_l17.pos) < 24.0f) {
         moby_update_ground_check(obj);
@@ -283,21 +196,21 @@ void grulch_init_state_check_hits(Moby *obj)
         obj->state = 9;
         obj->command = 4;
     }
-    result = moby_apply_damage_to_object(obj, vars->ai, 0);
+    result = moby_apply_damage_to_object(obj, &vars->reaction, 0);
     if (result) {
         if (result == 5) {
-            vars->iF0 = 0;
-            vars->fF4 = PER_SEC(DEG(2880));
+            vars->reaction.spin[0] = 0.0f;
+            vars->reaction.spin[1] = PER_SEC(DEG(2880));
         }
         moby_set_group_alert_flag_l17(obj);
     }
-    vars->h404 = weapon_select_aim_target(obj, -1, 15.0f, 3.0f, 0, 0);
-    target = vars->target;
+    vars->idle_count = weapon_select_aim_target(obj, -1, 15.0f, 3.0f, 0, 0);
+    target = vars->aim.moby;
     if (!target) {
         STUB_printf(g_str_returned_null);
         target = g_hero.moby;
     }
-    vars->p408 = target;
+    vars->target_408 = target;
 }
 
 /* The current level, read with the lw macro: absolute in ordinary flow, $gp in a

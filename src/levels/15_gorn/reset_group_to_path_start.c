@@ -7,6 +7,7 @@
 #include "game/gameplay.h"
 #include "structs/flight_motion.h"
 #include "globals/gorn_slot_entry.h"
+#include "pvars/gorn_ship.h"
 
 /* The grouped 16-byte transfer. As an inline its address argument is built in the parameter's own
    register, so a later use of the same record computes its address again, as retail does. */
@@ -38,7 +39,7 @@ void ResetGroupToPathStart(Moby *self) {
     u16 *list;
     u16 *entry;
     int id;
-    char *state;
+    GornShipVars *state;
     FlightMotion *owner;
     GornPath *path;
     u8 *velocity;
@@ -56,24 +57,24 @@ void ResetGroupToPathStart(Moby *self) {
         state = g_moby_pool_start_l15[0][id].pvars;
         owner = moby_get_flight_motion(&g_moby_pool_start_l15[0][id]);
         g_moby_pool_start_l15[0][id].parts_left = 0x3F;
-        GornCopyQuad(g_moby_pool_start_l15[0][id].position, state + 0x430);
+        GornCopyQuad(g_moby_pool_start_l15[0][id].position, state->last_position);
         set_identity_rotation_rows(((float *)g_moby_pool_start_l15[0][id].rot_rows[0]));
-        *(int *)(state + 0x27C) = 0;
-        vec_clear_128(state + 0x400);
+        *(int *)&state->fall_speed = 0;
+        vec_clear_128(state->angles);
         self->alpha = 0x7F;
         self->flags &= ~MOBY_SEE_THROUGH;
         g_moby_pool_start_l15[0][id].state = 1;
-        path = (GornPath *)g_paths_l15[*(int *)(state + 0x448)];
-        *(int *)(state + 0x44C) = 1;
+        path = (GornPath *)g_paths_l15[state->path];
+        state->route_index = 1;
         GornCopyQuad(g_moby_pool_start_l15[0][id].position, path->points);
         g_moby_pool_start_l15[0][id].position[3] = 0;
         follower_set_state(&g_moby_pool_start_l15[0][id], 2);
         velocity = owner->velocity;
-        follower_set_push_vector(&g_moby_pool_start_l15[0][id], &path->points[(*(int *)(state + 0x44C))++]);
+        follower_set_push_vector(&g_moby_pool_start_l15[0][id], &path->points[(state->route_index)++]);
         FastVecSub(velocity, owner->goal, g_moby_pool_start_l15[0][id].position);
         vec_scale_to_length(velocity, velocity, PER_SEC(1));
         owner->state_timer = 2000000;
-        *(int *)(state + 0x450) = 0;
-        *(int *)(state + 0x454) = math_random_int_below(2);
+        state->fire_delay = 0;
+        state->shot_index = math_random_int_below(2);
     } while (*(short *)entry++ >= 0);
 }

@@ -121,7 +121,7 @@ void LaunchSpawnerMobyUpdate_pal(Moby *moby)
         } else {
             unsigned char *q = vars->link;
             if (q && q[0x20] != 0xFE && q[0x20] != 0xFD) {
-                qcopy_nc(&vars->goal, q + 0x10);
+                qcopy_nc(&vars->goal, (u8 *)q + 0x10);
             } else {
                 vars->link = 0;
                 vars->linkState = 2;

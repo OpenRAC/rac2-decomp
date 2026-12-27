@@ -17,6 +17,7 @@
 #include "structs/vector.h"
 #include "enums/item_id.h"
 #include "structs/pad.h"
+#include "pvars/barlow_item_vendor.h"
 
 extern CheckpointState g_level_state_l04;
 extern CheckpointState g_level_checkpoint_l04;
@@ -25,25 +26,6 @@ extern CheckpointState g_level_checkpoint_l04;
    and smoothing rates are multiplied by 1.44 (1.2 squared) at the end. */
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct BarlowItemVendorUpdateVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ Moby *child;
-    /* 0x120 */ s32 cuboid_index;
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ s32 unk_128;
-    /* 0x12C */ s32 unk_12C;
-} BarlowItemVendorUpdateVars;
 
 extern u8 g_has_thermanator, g_level_event_flag NOT_SDA, g_level_event_byte, g_cheats;
 extern u32 g_scene_played_bits[];
@@ -66,7 +48,7 @@ extern void value_set_entry_by_index_pal(int,int);
    linked moby's flags. g_weapon_wheel_slot_seven_l04[1] is set while the cutscene runs. */
 void barlow_item_vendor_update_pal(Moby *moby)
 {
-    BarlowItemVendorUpdateVars *vars = moby->pvars;
+    BarlowItemVendorVars *vars = moby->pvars;
     union { VecQuad q; float f[4]; } target, rotation, difference;
     float smoothing;
     float blend;
@@ -81,7 +63,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
             Moby *other;
             unsigned index;
             int save;
-            other = &g_moby_pool_start_l04[0][vars->unk_124];
+            other = &g_moby_pool_start_l04[0][vars->linked_moby];
             other->state = 2;
             (((Moby *)other->pvars))->ray_collision = 0;
             save = g_current_map_index<<10;
@@ -95,7 +77,7 @@ void barlow_item_vendor_update_pal(Moby *moby)
                 if (index&1) value = flags & 0x8f;
                 *entry = value;
             }
-            if (vars->unk_12C != -1) DeleteMoby(&g_moby_pool_start_l04[0][vars->unk_12C]);
+            if (vars->moby_to_delete != -1) DeleteMoby(&g_moby_pool_start_l04[0][vars->moby_to_delete]);
             DeleteMoby(moby);
             return;
         }
@@ -117,13 +99,13 @@ void barlow_item_vendor_update_pal(Moby *moby)
         if (g_scene_played_bits[0x38 / sizeof(u32)] & 0x8000000) {
             if (moby->next_seq != 1) anim_start_blended_pal(moby,1,0,10);
             moby_set_state(moby,4,-1);
-            if (vars->unk_12C != -1)
-                DeleteMoby(&g_moby_pool_start_l04[0][vars->unk_12C]);
+            if (vars->moby_to_delete != -1)
+                DeleteMoby(&g_moby_pool_start_l04[0][vars->moby_to_delete]);
         }
         break;
     }
     case 1: {
-        Moby *other = &g_moby_pool_start_l04[0][vars->unk_12C];
+        Moby *other = &g_moby_pool_start_l04[0][vars->moby_to_delete];
         if (hero_is_reachable_for_count(moby,10,4.0f) &&
             (!other || (u8)(char)other->state == MOBY_FREE || (u8)(char)other->state == MOBY_DELETED)) {
             g_level_event_flag = 1;
@@ -206,8 +188,8 @@ void barlow_item_vendor_update_pal(Moby *moby)
                 hero_equip_item(39);
                 value_set_entry_by_index_pal(0x122a,-1);
             }
-            if (vars->unk_128 != -1) g_moby_pool_start_l04[0][vars->unk_128].command = 1;
-            other = &g_moby_pool_start_l04[0][vars->unk_124];
+            if (vars->moby_to_switch_on != -1) g_moby_pool_start_l04[0][vars->moby_to_switch_on].command = 1;
+            other = &g_moby_pool_start_l04[0][vars->linked_moby];
             other->state = 2;
             (((Moby *)other->pvars))->ray_collision = 0;
             save = g_current_map_index<<10;
@@ -248,21 +230,21 @@ void barlow_item_vendor_update_pal(Moby *moby)
 stopTracking:
                 if (vars->timer_114) {
                     vars->timer_114 = 0;
-                    qcopy(vars->unk_100, g_hero.motion.body_center);
+                    qcopy(vars->look_target, g_hero.motion.body_center);
                 }
             }
             if (fast_dec_word_timer((int *)&vars->timer_118)) {
                 float turn = 0.017453294f;
                 vars->timer_118 = FloatToInt(((math_random_float_range(180.0f,300.0f)) * 5.0f + 2.0f) * 0.16666667f);
                 angle = FastAddRotations(moby->rot[2],math_random_float_range(-90.0f,90.0f)*turn);
-                vec_build_spherical_offset(vars->unk_100,6.0f,angle,math_random_float_range(0.0f,30.0f)*turn);
-                FastVecAdd(vars->unk_100,vars->unk_100,moby->position);
+                vec_build_spherical_offset(vars->look_target,6.0f,angle,math_random_float_range(0.0f,30.0f)*turn);
+                FastVecAdd(vars->look_target,vars->look_target,moby->position);
             }
             if (vars->timer_114 != 0) {
                 qcopy(&target, g_hero.motion.body_center);
                 smoothing = 0.04f;
                 blend = 0.3f;
-            } else qcopy(&target, vars->unk_100);
+            } else qcopy(&target, vars->look_target);
         }
     } else {
         moby->anim_speed = 0.0f;
@@ -279,11 +261,11 @@ stopTracking:
         else if (yaw < -1.5707965f) yaw = -1.5707965f;
         if (pitch > 0.52359885f) pitch = 0.52359885f;
         else if (pitch < -0.52359885f) pitch = -0.52359885f;
-        vars->pitch = pitch;
-        vars->unk_68 = yaw*0.6f;
-        vars->unk_E8 = yaw*0.4f;
+        vars->head_turn.goal[1] = pitch;
+        vars->head_turn.goal[2] = yaw*0.6f;
+        vars->neck_turn.goal[2] = yaw*0.4f;
     }
-    if (g_cheats) vars->unk_70 = 2.75f;
+    if (g_cheats) vars->head_turn.scale = 2.75f;
     {
         float scale = 1.44f;
         float speed = smoothing * scale;

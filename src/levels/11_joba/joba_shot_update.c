@@ -21,7 +21,7 @@
 #include "structs/collision.h"
 #include "structs/particle.h"
 
-extern intCollLine(void *,void *,int,void *,int),coll_test_point(void *,int,void *,float),moby_enters_state(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
+extern int coll_test_point(void *,int,void *,float),moby_enters_state(void *),fast_dec_word_timer(void *),snd_is_voice_playing_for_owner(void *,int),PlayMobySound(int,int,void *);
 extern void reflect_vector(void *,void *,void *),LerpVector4(void *,void *,void *,float),snd_stop_voice(int),hit_info_init(void *,void *,int,float);
 extern int coll_process_hit(void *, float, int, void *, void *);
 typedef struct { int unused; int mode; short unused8; u8 alpha, duration; } ParticleAttributes;

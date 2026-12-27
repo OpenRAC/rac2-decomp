@@ -507,8 +507,8 @@ void glider_flight_update_pal(Moby *obj)
         dist_to_target = fast_vec_dist(d, d->goal);
         lim = DF(0x94) < dist_to_target ? DF(0x94) : dist_to_target;
         if (g_vehicle_active_flag != 0) {
-            StepAngleTowardTarget(&d->turn_speed[1], 0, PAL_SPEED(0.0f), g_vehicle_angle_step_zero * PAL_SPEED(DEG_PER_SEC(1)));
-            StepAngleTowardTarget(d->turn_speed, 0, PAL_SPEED(0.0f), g_vehicle_angle_step_zero * PAL_SPEED(DEG_PER_SEC(1)));
+            StepAngleTowardTarget(&d->turn_speed[1], 0, 0.0f, g_vehicle_angle_step_zero * PAL_SPEED(DEG_PER_SEC(1)));
+            StepAngleTowardTarget(d->turn_speed, 0, 0.0f, g_vehicle_angle_step_zero * PAL_SPEED(DEG_PER_SEC(1)));
         }
         if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->seq == 3) {
             SetAnimation(obj, 0, 0, 0xA);

@@ -331,8 +331,8 @@
 #define part_scatter_around_camera              func_L07_00379020
 #define snow_emitter_update_effect              func_L07_00379180
 #define level_hook_update                       func_L07_003791E8
-#define bouncing_projectile_update_l07          func_L07_003844C0
-#define bouncing_projectile_update_counted      func_L07_003848D8
+#define bomb_glove_shot_update_l07              func_L07_003844C0
+#define bomb_glove_shot_update_plain_l07        func_L07_003848D8
 #define lock_on_tether_update_l07               func_L07_00389EB8
 #define gfx_draw_fading_beam_pair               func_L07_003B72E8
 #define hero_find_aim_target_in_cone_l07        func_L07_003BA4D0

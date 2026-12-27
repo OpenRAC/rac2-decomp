@@ -9,6 +9,7 @@
 #include "structs/music.h"
 #include "structs/moby.h"
 #include "game/render.h"
+#include "structs/water_pool.h"
 
 extern CollisionHit g_collision_hit;
 extern void STUB_printf(const char *, ...);
@@ -22,7 +23,7 @@ void hero_check_under_falling_object_us2(Moby *self)
     Moby *hero_slot = g_collision_hit.moby;
     FallingChunkVars *vars = self->pvars;
     Moby *object;
-    unsigned char *player_vars;
+    WaterControl *player_vars;
     FallingChunkVars *player_vars2;
     float aux_vec[4];
     float ground_vec[4];
@@ -39,7 +40,7 @@ void hero_check_under_falling_object_us2(Moby *self)
     if (object->pclass->type == MOBY_TYPE_WATER) {
         player_vars = object->pvars;
         if (player_vars != 0) {
-            if (*(short *)(player_vars + 0x16) == 0) {
+            if (player_vars->freeze_timer == 0) {
                 *(int *)ground_vec = 0;
                 if (mode != 2)
                     SampleSurfaceHeightMap(ground_vec, aux_vec, self->position[0], self->position[1], self->position[2]);
@@ -51,7 +52,7 @@ void hero_check_under_falling_object_us2(Moby *self)
                     vars->lock_mode = 2;
                     return;
                 }
-                if (player_vars[0x14] == 0) {
+                if (player_vars->is_frozen == 0) {
                     RippleDisturb(g_ripple_surfaces[0], g_ripple_surface_count[0], 1, self->position[0], self->position[1], 0.5f, -0.03f);
                     if (stub_empty_30() == 0) {
                         object->command += 1;

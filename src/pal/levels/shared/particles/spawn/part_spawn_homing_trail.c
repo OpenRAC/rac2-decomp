@@ -18,7 +18,7 @@ void part_spawn_homing_trail_pal(u32 color, Vector point, Moby *moby)
     Vector target;
     Vector step;
     Vector offset;
-    u8 *particle;
+    Particle *particle;
 
     vec_copy(target, point);
     particle = part_alloc(PARTICLE_TETHERED);
@@ -28,13 +28,13 @@ void part_spawn_homing_trail_pal(u32 color, Vector point, Moby *moby)
     vec_copy(step, offset);
     FastVecScale(step, step, 0.25f);
     FastVecAdd(offset, moby->position, step);
-    vec_copy(particle + 0x10, offset);
-    vec_copy(particle + 0x20, target);
-    *(u32 *)(particle + 0x4) = color;
-    *(u32 *)(particle + 0xC) = color & 0xFFFFFF;
-    particle[0x9] = FloatToInt(4.0f) + 0x70;
-    particle[0x3] = PARTICLE_BLENDS;
-    particle[0x1] = 2;
-    *(u16 *)(particle + 0xA) = (g_homing_trail_value * 5 + 2) / 6;
-    *(u8 **)(particle + 0x30) = (unsigned char *)moby;
+    vec_copy(particle->position, offset);
+    vec_copy(particle->data, target);
+    particle->color = color;
+    *(u32 *)&particle->size = color & 0xFFFFFF;
+    particle->draw_range = FloatToInt(4.0f) + 0x70;
+    particle->blend = PARTICLE_BLENDS;
+    particle->shape = 2;
+    particle->timer = (g_homing_trail_value * 5 + 2) / 6;
+    *(u8 **)(&particle->data[16]) = (unsigned char *)moby;
 }

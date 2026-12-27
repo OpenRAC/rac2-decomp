@@ -1,14 +1,9 @@
 #include "common.h"
+#include "pvars/maktar_nebula_arena.h"
 #include "structs/gs.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarGfxDraw2Us2Vars {
-    /* 0x00 */ u8 pad_00[0x124];
-    /* 0x124 */ s16 unk_124;
-} MaktarGfxDraw2Us2Vars;
 
 extern u16 g_screen_wipe_height_step __attribute__((sda));
 extern s32 g_screen_wipe_band_color_start __attribute__((sda));
@@ -33,7 +28,7 @@ extern long long tex_get_effect_descriptor_us2(int);
    (config/cflags.txt): retail has two nops in front of the division, which the assembler puts after
    a line label, so the division is a statement of its own. */
 void gfx_draw_screen_wipe_us2(Moby *actor) {
-    MaktarGfxDraw2Us2Vars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     s32 color;
     float ratio;
     float height;

@@ -2,6 +2,7 @@
 #include "structs/particles/fading_puff.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "structs/particle.h"
 
 extern u8 *part_spawn_spinning_spark_pal(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 
@@ -11,7 +12,7 @@ void part_spawn_below_object_pal(Moby *moby)
     f32 velocity[4] __attribute__((aligned(16)));
     f32 pos[4] __attribute__((aligned(16)));
     s32 spin_speed;
-    u8 *first;
+    Particle *first;
     velocity[0] = 0.0f;
     velocity[2] = -0.5f;
     velocity[3] = 1.0f;
@@ -22,23 +23,23 @@ void part_spawn_below_object_pal(Moby *moby)
     pos[2] -= 0.25f;
     first = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, spin_speed, velocity, 420000.0f, 0xdf204080, 0);
     if (first) {
-        u8 *puff = first + 0x20;
-        *(s16 *)(first + 0xa) = 8;
-        first[9] = FloatToInt(4.0f) + 112;
+        u8 *puff = first->data;
+        first->timer = 8;
+        first->draw_range = FloatToInt(4.0f) + 112;
         *(s32 *)(puff + 4) = PUFF_FADES_OUT_FROM_MAX;
         puff[0xa] = 0xdf;
-        puff[0xb] = first[0xa];
+        puff[0xb] = ((u8 *)first)[0xa];
     }
     {
         u8 *particle = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, spin_speed, velocity, 420000.0f, 0xdf204080, 0);
         if (particle) {
             u8 *puff = particle + 0x20;
             /* Retail updates the first particle here as well. */
-            *(s16 *)(first + 0xa) = 8;
-            first[9] = FloatToInt(4.0f) + 112;
+            first->timer = 8;
+            first->draw_range = FloatToInt(4.0f) + 112;
             *(s32 *)(puff + 4) = PUFF_FADES_OUT_FROM_MAX;
             puff[0xa] = 0xdf;
-            puff[0xb] = first[0xa];
+            puff[0xb] = ((u8 *)first)[0xa];
         }
     }
     {
@@ -50,7 +51,7 @@ void part_spawn_below_object_pal(Moby *moby)
             particle[8] = math_random_int_below(255);
             *(s32 *)(puff + 4) = PUFF_FADES_OUT_FROM_MAX;
             puff[0xa] = 0xdf;
-            puff[0xb] = first[0xa];
+            puff[0xb] = ((u8 *)first)[0xa];
         }
     }
 }

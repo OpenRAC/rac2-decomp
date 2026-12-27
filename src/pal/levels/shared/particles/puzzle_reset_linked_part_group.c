@@ -37,10 +37,10 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
     int i;
     int j;
 
-    group->wait_timer = 0x3C;
+    group->wait_timer = 60;
     i = 0;
-    if (group->list_count > 0) {
-        lists = (Moby **)(group->rotators);
+    if (group->rotator_count > 0) {
+        lists = group->rotators;
         do {
             Moby *part = lists[i];
             L02ListSub *vars = part->pvars;
@@ -51,11 +51,11 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
             if (vars->f1C != 0)
                 vars->f1C->flags |= 0x41;
             lists[i]->flags &= 0xFFBE;
-        } while (++i < group->list_count);
+        } while (++i < group->rotator_count);
     }
     j = 0;
-    if (group->turning_count > 0) {
-        turning = (Moby **)(group->gates);
+    if (group->gate_count > 0) {
+        turning = group->gates;
         do {
             Moby *part = turning[j];
             L02TurnSub *vars = part->pvars;
@@ -67,11 +67,11 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
             vars->f0C = -1.0f;
             vars->f10 = turn;
             qcopy(turning[j]->position, (char *)vars->f18 + 0x10);
-        } while (++j < group->turning_count);
+        } while (++j < group->gate_count);
     }
     j = 0;
-    if (group->spinning_count > 0) {
-        spinning = (Moby **)(group->platforms);
+    if (group->platform_count > 0) {
+        spinning = group->platforms;
         do {
             Moby *part = spinning[j];
             L02SpinSub *vars = part->pvars;
@@ -80,6 +80,6 @@ void puzzle_reset_linked_part_group_pal(Moby *moby)
             vars->f04 = 0.040000003f;
             vars->f0C = -1.0f;
             qcopy(spinning[j]->position, (char *)vars->f10 + 0x10);
-        } while (++j < group->spinning_count);
+        } while (++j < group->platform_count);
     }
 }

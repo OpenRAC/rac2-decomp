@@ -14,26 +14,11 @@
 #include "game/camera.h"
 #include "game/text.h"
 #include "structs/space_mission.h"
+#include "pvars/hrugis_finish_mission_reward.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
 /* The controller's instance data. */
-typedef struct {
-    s32 index;                  /* 0x00: copied to the mission state */
-    u8 pad04[0x28 - 0x04];
-    s32 moby;                   /* 0x28: index in the moby table */
-    u8 pad2C[0x34 - 0x2C];
-    s32 f34;                    /* 0x34 */
-    u8 pad38[0x40 - 0x38];
-    s32 f40;                    /* 0x40 */
-    s32 f44;                    /* 0x44 */
-    s32 f48;                    /* 0x48 */
-    s32 f4C;                    /* 0x4C */
-    s32 f50;                    /* 0x50 */
-    s32 timer;                  /* 0x54: counted down by fast_dec_word_timer */
-    s32 f58;                    /* 0x58 */
-    s32 f5C;                    /* 0x5C */
-} ControllerVars;
 
 extern SpaceMissionState g_space_mission_state_l10;
 extern u8 g_game_flag_table[];
@@ -91,7 +76,7 @@ extern s32 ProcessObjectCollisionDamage(Moby *moby, s32 keep);
    back to state 1. */
 void hrugis_controller_update_us2(Moby *moby)
 {
-    ControllerVars *vars = moby->pvars;
+    HrugisFinishMissionRewardVars *vars = moby->pvars;
     u8 completed0;
     u8 completed1;
     u8 completed2;
@@ -119,15 +104,15 @@ void hrugis_controller_update_us2(Moby *moby)
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->state = 1;
-        vars->f34 = 0;
+        vars->unk_34 = 0;
         g_state_frame_count = 0;
-        vars->f40 = 162000;
-        vars->f50 = 240;
-        vars->f44 = 120;
-        vars->timer = 480;
-        vars->f58 = 120;
-        vars->f48 = 10800;
-        vars->f5C = 150;
+        vars->timer_40 = 162000;
+        vars->timer = 240;
+        vars->unk_44 = 120;
+        vars->unk_54 = 480;
+        vars->timer_58 = 120;
+        vars->unk_48 = 10800;
+        vars->unk_5C = 150;
         g_mission_timer_a = 540;
         g_mission_timer_b = 360;
         g_subtitle_second_queued = 0;
@@ -189,7 +174,7 @@ void hrugis_controller_update_us2(Moby *moby)
             subtitle_request_voice_line_us2(0xA18, 0x6F);
             g_subtitle_second_queued = 1;
         }
-        if (fast_dec_word_timer(&vars->timer))
+        if (fast_dec_word_timer(&vars->unk_54))
             g_space_mission_state_l10.cease_fire = 0;
         else
             g_space_mission_state_l10.cease_fire = 1;

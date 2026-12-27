@@ -38,8 +38,8 @@ typedef struct MiniturretVars {
     /* 0x4E */ u8 list_slot;
     /* 0x4F */ u8 effect_slot;
     /* 0x50 */ s32 recoil_frames;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ u8 pad_58[0x4];
+    /* 0x54 */ f32 unk_54;
+    /* 0x58 */ f32 unk_58;
     /* 0x5C */ f32 timer_5C;
     /* 0x60 */ s32 shot_delay;
     /* 0x64 */ s32 shots;

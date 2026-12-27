@@ -13,33 +13,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "globals/particle_template.h"
+#include "pvars/snivelak_aiming_and_debris.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakAimingAndDebrisUpdateVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 pad_24[0x234];
-    /* 0x258 */ s32 unk_258;
-    /* 0x25C */ s16 unk_25C;
-    /* 0x25E */ s16 timer;
-    /* 0x260 */ s32 unk_260;
-    /* 0x264 */ s32 unk_264;
-    /* 0x268 */ u8 pad_268[0xC];
-    /* 0x274 */ void *unk_274;
-    /* 0x278 */ u8 pad_278[0x10];
-    /* 0x288 */ s32 unk_288;
-    /* 0x28C */ f32 unk_28C;
-    /* 0x290 */ u8 pad_290[0x4];
-    /* 0x294 */ s32 unk_294;
-    /* 0x298 */ s32 unk_298;
-    /* 0x29C */ s32 unk_29C;
-    /* 0x2A0 */ u8 pad_2A0[0x8];
-    /* 0x2A8 */ s32 unk_2A8;
-    /* 0x2AC */ s32 unk_2AC;
-    /* 0x2B0 */ u8 pad_2B0[0x4];
-    /* 0x2B4 */ s32 unk_2B4;
-    /* 0x2B8 */ s32 unk_2B8;
-} SnivelakAimingAndDebrisUpdateVars;
 
 /* Interfaces as the call sites load them; ignored results stay unqualified.
  * Retail's call to path_follow_points_pal loads a1, f12 and f13 although the callee
@@ -75,7 +51,7 @@ extern struct {
  * then merges the exits, so the early-out branches into the debris tail. */
 void snivelak_aiming_and_debris_update_pal(Moby *moby)
 {
-    SnivelakAimingAndDebrisUpdateVars *state = moby->pvars;
+    SnivelakAimingAndDebrisVars *state = moby->pvars;
     float position[4] __attribute__((aligned(16)));
     float aim[4] __attribute__((aligned(16)));
     Moby *child;
@@ -89,39 +65,39 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
     switch (moby->behavior) {
     case 0:
         if (moby_enters_behavior(moby)) state->timer = PAL_FRAMES(math_random_int_range(0, 30));
-        if (state->unk_260 == 1) {
+        if (state->sees_target == 1) {
             if (moby->next_seq != 3) anim_start_blended_pal(moby, 3, 0, 8);
             moby_set_state(moby, 5, 2);
-            if (state->unk_288 || state->unk_2AC) {
+            if (state->first_part_lost || state->third_part_lost) {
                 if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 8);
                 moby_set_state(moby, 4, 2);
             }
-            if (state->unk_294 != -1) {
+            if (state->path != -1) {
                 moby_set_state(moby, 3, 2);
-                if (!state->unk_2A8 || state->unk_2AC)
+                if (!state->second_part_lost || state->third_part_lost)
                     if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 8);
             }
-        } else if (state->unk_264 && FastDecTimer(&state->timer)) {
+        } else if (state->has_timer && FastDecTimer(&state->timer)) {
             moby_set_state(moby, 2, 1);
-            state->unk_264 = 0;
-            if (state->unk_258 < 250)
-                state->unk_258 = PAL_FRAMES(math_random_int_range(480, 600));
+            state->has_timer = 0;
+            if (state->call_delay < 250)
+                state->call_delay = PAL_FRAMES(math_random_int_range(480, 600));
         }
         break;
     case 1:
-        if (state->unk_260 == 1 || state->unk_2B4 == 1)
+        if (state->sees_target == 1 || state->sees_target_2 == 1)
             moby_set_state(moby, 5, 2);
         break;
     case 2:
-        if (state->unk_260 == 1) break;
-        if (state->unk_2B4 != 1 && moby->state != 4 && moby->state != 3) {
+        if (state->sees_target == 1) break;
+        if (state->sees_target_2 != 1 && moby->state != 4 && moby->state != 3) {
             moby_set_state(moby, 1, 0);
             if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 8);
-            state->unk_258 = PAL_FRAMES(math_random_int_range(580, 600));
+            state->call_delay = PAL_FRAMES(math_random_int_range(580, 600));
         }
         break;
     case 3:
-        if (state->unk_20 <= 0.0f) {
+        if (state->info.health <= 0.0f) {
             SetDeathBits_pal(moby, 0, 3);
             for (i = 0; i < 5; i++) {
                 vec_random_direction(position, 0.16000001f, 0.24000001f);
@@ -140,7 +116,7 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
             g_camera_l16.strength = 0.2f;
             g_camera_l16.duration = 50;
             g_camera_l16.timer = 0;
-            DeleteMoby(state->unk_274);
+            DeleteMoby(state->created);
             position[0] = math_random_signed_float_range(0.5f, 4.0f) * 0.020000001f;
             position[1] = math_random_signed_float_range(0.0f, 4.0f) * 0.020000001f;
             position[2] = math_random_float_range(7.0f, 9.0f) * 0.020000001f;
@@ -154,18 +130,18 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
             return;
         }
         if (!(moby->anim_flags & MOBY_ANIM_ENDED)) break;
-        state->unk_2B8 = 0;
-        state->unk_25C = 0;
-        if (state->unk_260 == 1) {
+        state->frames = 0;
+        state->idle_frames = 0;
+        if (state->sees_target == 1) {
             if (moby->next_seq != 3) anim_start_blended_pal(moby, 3, 0, 8);
             moby_set_state(moby, 5, 2);
-            if (state->unk_298 != -1) moby_set_state(moby, 6, -1);
+            if (state->first_zone != -1) moby_set_state(moby, 6, -1);
         } else {
             moby_set_state(moby, 2, 1);
             if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 8);
-            state->unk_258 = PAL_FRAMES(math_random_int_range(580, 600));
+            state->call_delay = PAL_FRAMES(math_random_int_range(580, 600));
         }
-        if (state->unk_2AC) {
+        if (state->third_part_lost) {
             moby_set_state(moby, 4, 2);
             if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 8);
         }
@@ -177,24 +153,24 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
     case 2:
         break;
     case 3:
-        if (!state->unk_2AC)
+        if (!state->third_part_lost)
             moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                 g_hero.motion.pos[1] - moby->position[1]));
         if (path_follow_points_pal(moby, moby->position, 0.0f, 0.0f)) {
-            if (state->unk_298 != -1) {
+            if (state->first_zone != -1) {
                 moby_set_state(moby, 6, -1);
                 if (moby->next_seq != 3) anim_start_blended_pal(moby, 3, 0, 8);
             } else {
                 moby_set_state(moby, 5, -1);
                 if (moby->next_seq != 3) anim_start_blended_pal(moby, 3, 0, 8);
             }
-            if (state->unk_288 || state->unk_2AC) {
+            if (state->first_part_lost || state->third_part_lost) {
                 if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 8);
                 moby_set_state(moby, 4, 2);
-                state->unk_28C = moby->position[2] + 260.0f;
+                state->highest_z = moby->position[2] + 260.0f;
             }
         }
-        if (!state->unk_2AC) {
+        if (!state->third_part_lost) {
             pitch_field_3 = &moby->rot[1];
             pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
                 g_hero.moby->position[2] - moby->position[2]);
@@ -217,8 +193,8 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
     case 6:
         moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
-        if (path_check_entry_for_moby_pal((char *)moby, state->unk_298) &&
-            state->unk_29C != -1) moby_set_state(moby, 7, -1);
+        if (path_check_entry_for_moby_pal((char *)moby, state->first_zone) &&
+            state->second_zone != -1) moby_set_state(moby, 7, -1);
         pitch_field_6 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
@@ -250,8 +226,8 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
     case 7:
         moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
-        if (path_check_entry_for_moby_pal((char *)moby, state->unk_29C) &&
-            state->unk_298 != -1) moby_set_state(moby, 6, -1);
+        if (path_check_entry_for_moby_pal((char *)moby, state->second_zone) &&
+            state->first_zone != -1) moby_set_state(moby, 6, -1);
         pitch_field_7 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
@@ -282,12 +258,12 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
         break;
     case 4:
         math_step_value_toward_target(&moby->position[2], (float *)((u8 *)state + 0x290),
-            state->unk_28C, 0.018000001f, 0.004f, 0.080000006f);
-        if (!(state->unk_28C - moby->position[2] < 0.3f) ||
-            state->unk_2AC) break;
+            state->highest_z, 0.018000001f, 0.004f, 0.080000006f);
+        if (!(state->highest_z - moby->position[2] < 0.3f) ||
+            state->third_part_lost) break;
         if (moby->next_seq != 3) anim_start_blended_pal(moby, 3, 0, 8);
         moby_set_state(moby, 5, -1);
-        if (state->unk_298 != -1) moby_set_state(moby, 6, -1);
+        if (state->first_zone != -1) moby_set_state(moby, 6, -1);
         break;
     case 5:
         moby_turn_to_yaw(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
@@ -323,13 +299,13 @@ void snivelak_aiming_and_debris_update_pal(Moby *moby)
     }
     if ((unsigned int)moby->state - 6 < 2) {
         if (moby->seq == 3) {
-            if (++state->unk_2B8 > 200) {
+            if (++state->frames > 200) {
                 if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 8);
-                state->unk_2B8 = 0;
+                state->frames = 0;
             }
-        } else if (!moby->seq && ++state->unk_25C > 50) {
+        } else if (!moby->seq && ++state->idle_frames > 50) {
             if (moby->next_seq != 3) anim_start_blended_pal(moby, 3, 0, 8);
-            state->unk_25C = 0;
+            state->idle_frames = 0;
         }
     }
     boss_turret_update_pal(moby);

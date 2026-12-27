@@ -14,24 +14,11 @@
 #include "game/camera.h"
 #include "game/text.h"
 #include "structs/space_mission.h"
+#include "pvars/gorn_controller.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
 /* The controller's instance data. */
-typedef struct {
-    s32 index;                  /* 0x00: copied to the mission state */
-    u8 pad04[0x24 - 0x04];
-    s32 moby;                   /* 0x24: index in the moby table */
-    u8 pad28[0x34 - 0x28];
-    s32 f34;                    /* 0x34 */
-    u8 pad38[0x50 - 0x38];
-    s32 f50;                    /* 0x50 */
-    s32 f54;                    /* 0x54 */
-    u8 pad58[0x64 - 0x58];
-    s32 f64;                    /* 0x64 */
-    s32 timer;                  /* 0x68: counted down by fast_dec_word_timer */
-    s32 f6C;                    /* 0x6C */
-} ControllerVars;
 
 extern SpaceMissionState g_space_mission_state_l15;
 extern u8 g_game_flag_table[];
@@ -86,7 +73,7 @@ extern s32 moby_apply_hit_damage_l15(Moby *moby, s32 keep);
    goes back to state 1. */
 void gorn_controller_update_us2(Moby *moby)
 {
-    ControllerVars *vars = moby->pvars;
+    GornControllerVars *vars = moby->pvars;
     u8 completed0;
     u8 completed1;
     u8 completed2;
@@ -114,13 +101,13 @@ void gorn_controller_update_us2(Moby *moby)
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->state = 1;
-        vars->f34 = 0;
+        vars->unk_34 = 0;
         g_gorn_message_counter = 0;
-        vars->f50 = 5400;
-        vars->f54 = 120;
-        vars->f64 = 240;
-        vars->f6C = 180;
-        vars->timer = 360;
+        vars->timer_50 = 5400;
+        vars->unk_54 = 120;
+        vars->timer_64 = 240;
+        vars->timer_6C = 180;
+        vars->unk_68 = 360;
         g_gorn_timer_start_value = 540;
         g_gorn_timer_limit_value = 360;
         g_space_mission_state_l15.reset = mission_reset_counters_us2;
@@ -178,7 +165,7 @@ void gorn_controller_update_us2(Moby *moby)
             subtitle_request_voice_line_us2(0xA18, 0x6F);
             g_gorn_save_loaded_flag = 1;
         }
-        if (fast_dec_word_timer(&vars->timer))
+        if (fast_dec_word_timer(&vars->unk_68))
             g_space_mission_state_l15.cease_fire = 0;
         else
             g_space_mission_state_l15.cease_fire = 1;

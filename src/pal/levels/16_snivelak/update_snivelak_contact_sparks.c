@@ -9,18 +9,9 @@
 #include "game/moby.h"
 #include "game/collision.h"
 #include "game/render.h"
+#include "pvars/snivelak_contact_sparks.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct UpdateSnivelakContactSparks2Vars {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 cuboid_index;
-    /* 0x0C */ s32 loop_handle;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-} UpdateSnivelakContactSparks2Vars;
 
 /* update_snivelak_contact_sparks_pal, the PAL copy of UpdateSnivelakContactSparks: the same C, where both spin steps
    scale by 1.2 for 50 Hz and the second part_spawn_ground_effect argument 15 becomes 12. */
@@ -51,7 +42,7 @@ extern void *part_spawn_ground_effect(void *, int, unsigned int, float, float, i
 void update_snivelak_contact_sparks_pal(Moby *object)
 {
     SparkWorkspace local;
-    UpdateSnivelakContactSparks2Vars *state = object->pvars;
+    SnivelakContactSparksVars *state = object->pvars;
     Moby *target;
     VoicePoolRow *sound;
     float speed, first_angle, second_angle, magnitude;
@@ -74,16 +65,16 @@ void update_snivelak_contact_sparks_pal(Moby *object)
     }
     if (object->state != 2)
         return;
-    state->unk_10 += state->unk_14 * 1.2f;
-    state->unk_18 += state->unk_1C * 1.2f;
-    if (state->unk_10 >= 8.0f)
-        state->unk_10 -= 8.0f;
-    if (state->unk_18 >= 8.0f)
-        state->unk_18 -= 8.0f;
-    state->unk_14 = math_random_float_range(0.003f, 0.005f);
-    state->unk_1C = math_random_float_range(0.001f, 0.0025f);
+    state->offset_u += state->step_u * 1.2f;
+    state->offset_v += state->step_v * 1.2f;
+    if (state->offset_u >= 8.0f)
+        state->offset_u -= 8.0f;
+    if (state->offset_v >= 8.0f)
+        state->offset_v -= 8.0f;
+    state->step_u = math_random_float_range(0.003f, 0.005f);
+    state->step_v = math_random_float_range(0.001f, 0.0025f);
     gfx_add_draw_callback_third(moby_draw_fading_quads, object);
-    if (moby_count_group_not_in_state(state->unk_04, -1) == 0) {
+    if (moby_count_group_not_in_state(state->watched_group, -1) == 0) {
         object->collision = 0;
         object->state = 3;
     }

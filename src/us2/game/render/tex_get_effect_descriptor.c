@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/gs_packet.h"
+#include "globals/upload_slots.h"
 /* tex_get_effect_descriptor_us2, the USA v2.00 copy of GetEffectTextureDescriptor: the same C, where the entry has u8 width and
  * height at 0xC/0xD and an s16 format at 0xE, and the allocator stops past 0x3FF000. Measured notes:
  * - base is reused as the second upload pointer. That makes it global, so local-alloc serves height_bits
@@ -152,14 +153,14 @@ TextureBits tex_get_effect_descriptor_us2(int id)
                 return final;
             count = g_effect_texture_upload_count;
             if (count < 64) {
-                char *upload = g_effect_texture_upload_queue + (count << 4);
+                UploadSlots *upload = g_effect_texture_upload_queue + (count << 4);
                 *(unsigned int *)upload = (unsigned int)(g_effect_texture_data_base + (entry->second_offset << 4));
-                *(short *)(upload + 6) = palette;
-                *(short *)(upload + 4) = 0;
+                upload->palette_address = palette;
+                upload->zero = 0;
                 *(unsigned int *)(g_effect_texture_upload_queue + (count << 4) + 8) = base = (int)(g_effect_texture_data_base + (entry->first_offset << 4));
-                *(unsigned char *)(upload + 0xC) = entry->width_shift;
-                *(unsigned char *)(upload + 0xD) = entry->height_shift;
-                *(short *)(upload + 0xE) = texture;
+                upload->width = entry->width_shift;
+                upload->height = entry->height_shift;
+                upload->image_address = texture;
                 g_effect_texture_upload_count = count + 1;
             }
         }

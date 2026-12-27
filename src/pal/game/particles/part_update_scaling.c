@@ -55,16 +55,16 @@ void part_update_moving_fade_out_pal(u8 *part)
 }
 
 /* Grows a particle with a step value and fades its alpha out over the last 5 frames, removing it when its timer runs out. */
-void part_update_growing_fade_out_pal(char *part)
+void part_update_growing_fade_out_pal(Particle *part)
 {
-    char *data = part + 32;
+    char *data = part->data;
 
     if (fast_dec_word_timer(data) != 0) {
         part_kill(part);
         return;
     }
-    *(float *)(part + 0xC) = *(float *)(part + 0xC) + *(float *)(data + 4);
-    if (*(int *)(part + 0x20) < 5)
-        *(int *)(part + 4) = (*(int *)(part + 4) & 0xFFFFFF)
-                         | ((*(int *)(part + 0x20) * 127 / 5) << 24);
+    part->size = part->size + *(float *)(data + 4);
+    if (*(int *)(part->data) < 5)
+        part->color = (part->color & 0xFFFFFF)
+                         | ((*(int *)(part->data) * 127 / 5) << 24);
 }

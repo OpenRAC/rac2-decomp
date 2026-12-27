@@ -45,15 +45,6 @@ extern void *part_spawn_bubble(char *object, char *local, float amount, float ba
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
-typedef struct {
-    unsigned char pad00[76];
-    short field4C;
-    unsigned char pad4E[2];
-    int field50;
-    float field54;
-    float field58;
-} Worker;
-
 extern void moby_place_part_from_direction_l00(void *owner, void *out);
 
 /* Measured partial C views; original types and object ownership are unknown. */
@@ -276,22 +267,22 @@ void moby_follow_source_position_l00(void *object)
 /* Moves a child object forward along its blend and marks it done when it reaches the end. */
 void moby_advance_child_blend_l00(Moby *self)
 {
-    Worker *child = self->pvars;
+    MiniturretVars *child = self->pvars;
 
-    mat_build_rotation_toward_vector((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
-            math_ease_out_quad(child->field54));
+    mat_build_rotation_toward_vector(child->ground_normal, child->normal, &child->velocity, 0,
+            math_ease_out_quad(child->unk_54));
 
-    child->field54 = child->field54 + child->field58;
-    moby_place_part_from_direction_l00(self, (char *)child + 0x30);
+    child->unk_54 = child->unk_54 + child->unk_58;
+    moby_place_part_from_direction_l00(self, child->ground_normal);
 
-    if (child->field54 > 0.9f)
-        child->field50 = 1;
+    if (child->unk_54 > 0.9f)
+        child->recoil_frames = 1;
     else
-        child->field50 = 0;
+        child->recoil_frames = 0;
 
-    if (child->field54 >= 1.0f) {
-        child->field54 = 1.0f;
-        child->field4C = 1;
+    if (child->unk_54 >= 1.0f) {
+        child->unk_54 = 1.0f;
+        child->trigger = 1;
     }
 }
 
@@ -404,22 +395,22 @@ void moby_follow_source_position_2_l00(void *object)
 /* Moves a child object forward along its blend and marks it done when it reaches the end. */
 void moby_advance_child_blend_2_l00(Moby *self)
 {
-    Worker *child = self->pvars;
+    MiniturretVars *child = self->pvars;
 
-    mat_build_rotation_toward_vector((char *)child + 0x30, (char *)child + 0x10, (char *)child + 0x20, 0,
-            math_ease_out_quad(child->field54));
+    mat_build_rotation_toward_vector(child->ground_normal, child->normal, &child->velocity, 0,
+            math_ease_out_quad(child->unk_54));
 
-    child->field54 = child->field54 + child->field58;
-    moby_place_part_from_direction_2_l00(self, (char *)child + 0x30);
+    child->unk_54 = child->unk_54 + child->unk_58;
+    moby_place_part_from_direction_2_l00(self, child->ground_normal);
 
-    if (child->field54 > 0.9f)
-        child->field50 = 1;
+    if (child->unk_54 > 0.9f)
+        child->recoil_frames = 1;
     else
-        child->field50 = 0;
+        child->recoil_frames = 0;
 
-    if (child->field54 >= 1.0f) {
-        child->field54 = 1.0f;
-        child->field4C = 1;
+    if (child->unk_54 >= 1.0f) {
+        child->unk_54 = 1.0f;
+        child->trigger = 1;
     }
 }
 

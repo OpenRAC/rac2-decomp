@@ -88,7 +88,7 @@ int shot_spawn_impact_bursts_pal(Moby *moby)
                     particle = space_debris_spawn_piece(moby, pos, kind);
                     big = 0x956;
                     if (particle) {
-                        particle_data = *(char **)(particle + 0x68);
+                        particle_data = *(char **)((u8 *)particle + 0x68);
                         if (moby->oclass == big) {
                             FastVecSub(center, pos, moby->position);
                             vec_scale_to_length(center, center, size);
@@ -98,7 +98,7 @@ int shot_spawn_impact_bursts_pal(Moby *moby)
                             vec_build_spherical_offset(center, size, angle_a, angle_b);
                         }
                         FastVecAdd(particle_data + 0x10, base, center);
-                        particle[0x20] = 3;
+                        ((u8 *)particle)[0x20] = 3;
                     }
                 }
             }

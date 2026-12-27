@@ -14,6 +14,7 @@
 #include "game/save.h"
 #include "globals/scene_played_bits.h"
 #include "structs/hero.h"
+#include "pvars/dobbo_paid_offer_npc.h"
 
 extern MobyStates g_level_state_mobys_l09;
 
@@ -39,7 +40,7 @@ extern void snd_play_indexed_pal(int);
 /* Per-frame update of the bolt-trading character (moby class 3600): it talks to the hero, offers a deal for bolts, and takes the payment when he accepts. */
 void dobbo_paid_offer_npc_update_pal(Moby *obj)
 {
-    char *vars = obj->pvars;
+    DobboPaidOfferNpcVars *vars = obj->pvars;
     char *entry;
     int start_currency;
     int offer_currency;
@@ -104,9 +105,9 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
         if (game_is_either_mode_two())
             break;
         g_weapon_wheel_slot_six_l09[2] = 0;
-        if (*(int *)(vars + 8) != -1) {
+        if (vars->cuboid != -1) {
             entry = g_cuboids_l09;
-            entry += *(int *)(vars + 8) << 7;
+            entry += vars->cuboid << 7;
             hero_reset_position_and_direction_pal(entry + 0x30, entry + 0x70, 0, 1);
         }
         obj->in_view = 1;
@@ -141,9 +142,9 @@ void dobbo_paid_offer_npc_update_pal(Moby *obj)
         if (game_is_either_mode_two())
             break;
         g_weapon_wheel_slot_six_l09[2] = 0;
-        if (*(int *)(vars + 8) != -1) {
+        if (vars->cuboid != -1) {
             entry = g_cuboids_l09;
-            entry += *(int *)(vars + 8) << 7;
+            entry += vars->cuboid << 7;
             hero_reset_position_and_direction_pal(entry + 0x30, entry + 0x70, 0, 1);
         }
         obj->in_view = 1;

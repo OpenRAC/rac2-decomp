@@ -50,7 +50,7 @@ void UpdateHeroVelocityForStateWithYawSpring_pal(void)
         }
         if (13.0f <= g_hero.anim_frame && g_hero.anim_frame <= 30.0f) {
             if (27.0f < g_hero.anim_frame)
-                ApproachValue(&g_hero.ledge_jump_speed, PAL_SPEED(0.0f), PAL_ACCEL(PER_SEC_SQ(8)));
+                ApproachValue(&g_hero.ledge_jump_speed, 0.0f, PAL_ACCEL(PER_SEC_SQ(8)));
             else ApproachValue(&g_hero.ledge_jump_speed, PAL_SPEED(PER_SEC(2)), PAL_ACCEL(PER_SEC_SQ(8)));
         }
         local.f[0] = g_hero.ledge_jump_speed;

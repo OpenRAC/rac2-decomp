@@ -6,6 +6,7 @@
 #include "structs/movie.h"
 extern void prompt_bar_set_position_l00(float x, float y, char *p);
 #include "game/camera.h"
+#include "structs/ui.h"
 
 extern unsigned char g_vibration_option __attribute__((sda));
 
@@ -33,9 +34,9 @@ int vibration_screen_update_l00(char *page, int buttons)
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *single_toggle_d_construct_l00(char *object)
+char *single_toggle_d_construct_l00(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
@@ -59,9 +60,9 @@ int single_toggle_d_update_l00(char *page, int buttons)
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *single_toggle_e_construct_l00(char *object)
+char *single_toggle_e_construct_l00(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
@@ -147,15 +148,15 @@ int item_list_screen_fill_l00(char *p)
 }
 
 /* Return the measured signed-word getter result for the owner subview at 0x 298. */
-int item_list_screen_get_selected_l00(unsigned char *owner)
+int item_list_screen_get_selected_l00(UiItemListScreen *owner)
 {
-    return item_list_get_selected(owner + 0x298);
+    return item_list_get_selected(&owner->list.position);
 }
 
 /* Invoke the measured cleanup helper on the owner subview at 0x 298. */
-void item_list_screen_reset_l00(unsigned char *owner)
+void item_list_screen_reset_l00(UiItemListScreen *owner)
 {
-    item_list_reset(owner + 0x298);
+    item_list_reset(&owner->list.position);
 }
 
 /* Calls a fixed chain of sub-object initialisers at 76-byte steps and returns the base pointer. */

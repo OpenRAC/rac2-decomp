@@ -8,6 +8,7 @@
 #include "moby_classes.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
+#include "pvars/debris_piece.h"
 extern f32 g_debris_velocity_scale __attribute__((sda));
 extern s32 g_debris_lifetime_base __attribute__((sda));
 extern f32 g_debris_scale_factor_l11 __attribute__((sda));
@@ -17,29 +18,29 @@ extern u8 g_sheepinator_weapon_index[];
    limit, and runs the two animation angles through the engine's wrap function. */
 void debris_piece_update_l11_pal(u8 *object) {
     Moby *moby = object;
-    u8 *vars = moby->pvars;
+    DebrisPieceVars *vars = moby->pvars;
     f32 vel_x, vel_y, fall, min_fall;
 
     FastVecAdd(moby->position, moby->position, (f32 *)vars);
-    fall = *(f32 *)(vars + 0x8) - 0.006f;
+    fall = vars->height - 0.006f;
     vel_x = *(f32 *)(vars + 0x0) * g_debris_velocity_scale;
-    vel_y = *(f32 *)(vars + 0x4) * g_debris_velocity_scale;
-    min_fall = *(f32 *)(vars + 0x20);
-    *(f32 *)(vars + 0x8) = fall;
+    vel_y = *(f32 *)((u8 *)vars + 0x4) * g_debris_velocity_scale;
+    min_fall = *(f32 *)((u8 *)vars + 0x20);
+    vars->height = fall;
     *(f32 *)(vars + 0x0) = vel_x;
-    *(f32 *)(vars + 0x4) = vel_y;
+    *(f32 *)((u8 *)vars + 0x4) = vel_y;
     if (fall < min_fall)
-        *(f32 *)(vars + 0x8) = min_fall;
-    moby->rot[2] = FastAddRotations(moby->rot[2], *(f32 *)(vars + 0x28));
-    moby->rot[0] = FastAddRotations(moby->rot[0], *(f32 *)(vars + 0x2C) * (f32)*(s32 *)(vars + 0x24));
+        vars->height = min_fall;
+    moby->rot[2] = FastAddRotations(moby->rot[2], *(f32 *)((u8 *)vars + 0x28));
+    moby->rot[0] = FastAddRotations(moby->rot[0], *(f32 *)((u8 *)vars + 0x2C) * (f32)*(s32 *)((u8 *)vars + 0x24));
     vel_x = math_fabs(moby->rot[0]);
     if (vel_x > 0.78539824f)
-        *(s32 *)(vars + 0x24) = -*(s32 *)(vars + 0x24);
-    if (fast_dec_word_timer(vars + 0x1C) != 0) {
+        *(s32 *)((u8 *)vars + 0x24) = -*(s32 *)((u8 *)vars + 0x24);
+    if (fast_dec_word_timer((u8 *)vars + 0x1C) != 0) {
         DeleteMoby(moby);
     } else if (moby->in_view == 0) {
         DeleteMoby(moby);
-    } else if (*(s32 *)(vars + 0x1C) < 0x19) {
+    } else if (*(s32 *)((u8 *)vars + 0x1C) < 0x19) {
         if (fast_dec_byte_timer(&moby->alpha) != 0)
             DeleteMoby(moby);
     }

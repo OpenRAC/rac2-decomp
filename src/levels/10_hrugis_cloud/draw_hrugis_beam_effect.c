@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hrugis_beam.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
@@ -10,14 +11,6 @@
 /* A textured quad as gfx_init_quad_packet_state sets it up and draw_world_quad draws it. */
 
 /* The instance data of the beam moby. */
-typedef struct {
-    u8 pad000[0x260];
-    s32 target;                 /* 0x260: index of the moby the beam ends on */
-    u8 pad264[0x26C - 0x264];
-    s32 joint;                  /* 0x26C: the joint of that moby it ends at */
-    f32 scroll[2];              /* 0x270: texture scroll of the two beam layers */
-} BeamVars;
-
 /* The moby, as far as DrawHrugisBeamEffect reads it: one 0x100-byte moby table entry. */
 
 /* The moby table. Read as [0] of an incomplete sda array, for the absolute lui/lw
@@ -38,7 +31,7 @@ void DrawHrugisBeamEffect(Moby *moby)
     f32 direction[4];
     f32 side[4];
     Moby *mobies = g_moby_pool_start_l10[0];
-    BeamVars *vars = moby->pvars;
+    HrugisBeamVars *vars = moby->pvars;
     f32 *position;
     f32 *uv;
     s32 i;
@@ -48,7 +41,7 @@ void DrawHrugisBeamEffect(Moby *moby)
     f32 size1;
     f32 size2;
 
-    moby_transform_joint_point(&mobies[vars->target], vars->joint, matrix);
+    moby_transform_joint_point(&mobies[vars->linked_moby], vars->joint_index, matrix);
     qcopy(end, matrix[3]);
 
     /* First layer. */

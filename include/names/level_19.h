@@ -252,8 +252,8 @@
 #define UpdateCutsceneEffects               func_L19_002FA1A8
 #define linked_object_watcher_update        func_L19_00380918
 #define moby_toggle_active_by_level_mode    func_L19_00380A98
-#define falling_fragment_update_splash      func_L19_0038B580
-#define falling_fragment_update             func_L19_0038B998
+#define bomb_glove_shot_update_l19          func_L19_0038B580
+#define bomb_glove_shot_update_plain_l19    func_L19_0038B998
 #define lock_on_tether_update_l19           func_L19_00390F78
 #define hero_find_aim_target_l19            func_L19_003C7618
 #define infiltrator_ball_update             func_L19_003D2E38

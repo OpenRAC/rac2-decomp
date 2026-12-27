@@ -1474,7 +1474,7 @@ ref_L04_00400D48_00	g_linked_level_number_b	absolute symbol: the number of the l
 ref_L04_00400EE0_00	g_linked_level_number_c	absolute symbol: the number of the level this copy is linked for
 ref_L04_00402D90_00	g_linked_level_number_d	absolute symbol: the number of the level this copy is linked for
 ref_L04_0046CFB8_00	g_linked_level_number_e	absolute symbol: the number of the level this copy is linked for
-ref_L04_00418A58_04	g_rider_entry_words	first word is cleared by hoverbike_update_rider_entry_state
+ref_L04_00418A58_04	g_rider_entry_words	first word is cleared by hoverbike_update_ride
 ref_L04_00441100_00	g_proximity_trigger_debug_text	debug text printed by barlow_proximity_trigger_update
 ref_L04_0046CD68_05	g_follow_camera_distance	follow distance written by cam_init_follow_offset; the second mode uses 1.1 times it
 ref_L06_004576C8_02	g_radial_emitter_config	second argument of moby_create_configured

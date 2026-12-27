@@ -77,7 +77,8 @@ typedef struct BotVars {
     /* 0x398 */ f32 fall_gravity;
     /* 0x39C */ f32 tilt_velocity;
     /* 0x3A0 */ f32 ground_height;
-    /* 0x3A4 */ u8 pad_3A4[0xC];
+    /* 0x3A4 */ f32 initial_height;
+    /* 0x3A8 */ u8 pad_3A8[0x8];
 } BotVars;
 
 typedef char BotVarsSizeCheck[(sizeof(BotVars) == 0x3B0) ? 1 : -1];

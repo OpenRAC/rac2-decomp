@@ -12,6 +12,7 @@
 #include "structs/voice.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/joba_path_follower.h"
 extern u8 g_saved_mission_flags[];
 extern s32 g_current_map_index[] __attribute__((sda));
 extern LevelPath *g_paths_l11[];
@@ -25,7 +26,7 @@ void joba_path_follower_update_pal(Moby *object) {
     f32 rotation[4] __attribute__((aligned(16)));
     f32 point[4] __attribute__((aligned(16)));
     f32 step[4] __attribute__((aligned(16)));
-    u8 *state = object->pvars;
+    JobaPathFollowerVars *state = object->pvars;
     u8 *position;
     s32 slot;
     vec_copy((previous), object->position);
@@ -39,150 +40,150 @@ void joba_path_follower_update_pal(Moby *object) {
     if (hero_is_current_selected_id(object)) {
         if (object->state == 0) {
             {
-                VoicePoolRow *record = VOICE_ROW(*(s32 *)(state + 0x70));
+                VoicePoolRow *record = VOICE_ROW(state->slot);
                 if ((u8 *)record->voice.moby != object || record->voice.state == VOICE_FREE)
-                    *(s32 *)(state + 0x70) = PlayMobySound(0, 4, object);
+                    state->slot = PlayMobySound(0, 4, object);
             }
-            *(u8 **)(state + 0x68) = cam_alloc_override_slot_pal(5);
-            *(f32 *)(*(u8 **)(state + 0x68)) = 10.0f;
-            *(s16 *)(*(u8 **)(state + 0x68) + 0x1A) = 1;
-            *(s32 *)(*(u8 **)(state + 0x68) + 0x3C) = 1;
-            (*(u8 **)(state + 0x68))[0x18] = 1;
+            state->camera = cam_alloc_override_slot_pal(5);
+            *(f32 *)(state->camera) = 10.0f;
+            *(s16 *)(*(u8 **)((u8 *)state + 0x68) + 0x1A) = 1;
+            *(s32 *)(*(u8 **)((u8 *)state + 0x68) + 0x3C) = 1;
+            (*(u8 **)((u8 *)state + 0x68))[0x18] = 1;
             {
-                u8 *record = *(u8 **)(state + 0x68) + 0x20;
+                u8 *record = *(u8 **)((u8 *)state + 0x68) + 0x20;
                 vec_copy((record), object->rot_rows);
                 vec_scale_to_length(record, record, -1.0f);
             }
-            (*(u8 **)(state + 0x68))[0x1E] = 1;
+            (*(u8 **)((u8 *)state + 0x68))[0x1E] = 1;
             object->state = 1;
             if (MISSION_IS_DONE_ON(g_current_map_index[0], object->mission)) {
                 LevelPath *path;
-                cam_end_override(*(u8 **)(state + 0x68));
-                path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
+                cam_end_override(state->camera);
+                path = (unsigned char *)g_paths_l11[state->path];
                 object->state = 6;
-                *(s32 *)(state + 0x64) = path->count - 1;
+                state->point = path->count - 1;
             }
         }
     } else if (object->state == 0) {
-        slot = *(s32 *)(state + 0x70);
+        slot = state->slot;
         if (slot != -1) {
             VoicePoolRow *record = VOICE_ROW(slot);
             if ((u8 *)record->voice.moby == object && record->voice.state) snd_stop_voice(slot);
         }
-        *(s32 *)(state + 0x70) = -1;
+        state->slot = -1;
     }
     if (object->state == 1) {
         u8 *path;
-        path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
-        if (*(s32 *)(state + 0x64) >= *(s32 *)path) {
+        path = (unsigned char *)g_paths_l11[state->path];
+        if (state->point >= *(s32 *)path) {
             if (!hero_is_current_selected_id(object)) {
                 object->state = 2;
-                cam_end_override(*(u8 **)(state + 0x68));
+                cam_end_override(state->camera);
                 moby_set_group_command(object->group, 0);
             }
-            slot = *(s32 *)(state + 0x70);
+            slot = state->slot;
             if (slot != -1) {
                 VoicePoolRow *record = VOICE_ROW(slot);
                 if ((u8 *)record->voice.moby == object && record->voice.state) snd_stop_voice(slot);
             }
-            *(s32 *)(state + 0x70) = -1;
+            state->slot = -1;
         } else {
-            vec_copy((point), path + 0x10 + *(s32 *)(state + 0x64) * 16);
+            vec_copy((point), path + 0x10 + state->point * 16);
             FastVecSub(step, point, ((object->position)));
             vec_scale_to_length(step, step, 0.040000003f);
             FastVecAdd(((object->position)), ((object->position)), step);
-            if (vec_distance_xy(((object->position)), point) < 0.05f) ++*(s32 *)(state + 0x64);
+            if (vec_distance_xy(((object->position)), point) < 0.05f) ++state->point;
         }
-        if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(state + 0x6C))) {
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index)) {
             moby_set_group_command(object->group, 0);
             vec_copy(object->position, path + 0x10);
             object->state = 0;
-            *(s32 *)(state + 0x64) = 0;
-            slot = *(s32 *)(state + 0x70);
+            state->point = 0;
+            slot = state->slot;
             if (slot != -1) {
                 VoicePoolRow *record = VOICE_ROW(slot);
                 if ((u8 *)record->voice.moby == object && record->voice.state) snd_stop_voice(slot);
             }
-            *(s32 *)(state + 0x70) = -1;
-            cam_end_override(*(u8 **)(state + 0x68));
+            state->slot = -1;
+            cam_end_override(state->camera);
         }
     }
     position = ((u8 *)object->position);
     if (object->state == 2) {
         u8 *path;
-        if (IsPointInCuboid(g_hero.motion.pos, *(s32 *)(state + 0x6C))) {
-            path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
+        if (IsPointInCuboid(g_hero.motion.pos, state->cuboid_index)) {
+            path = (unsigned char *)g_paths_l11[state->path];
             moby_set_group_command(object->group, 0);
             vec_copy((position), path + 0x10);
             object->state = 0;
-            *(s32 *)(state + 0x64) = 0;
-            slot = *(s32 *)(state + 0x70);
+            state->point = 0;
+            slot = state->slot;
             if (slot != -1) {
                 VoicePoolRow *record = VOICE_ROW(slot);
                 if ((u8 *)record->voice.moby == object && record->voice.state) snd_stop_voice(slot);
             }
-            *(s32 *)(state + 0x70) = -1;
-            cam_end_override(*(u8 **)(state + 0x68));
+            state->slot = -1;
+            cam_end_override(state->camera);
         }
     }
     if (object->state == 3) {
         u8 *path;
-        path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
-        if (*(s32 *)(state + 0x64) < 0) {
+        path = (unsigned char *)g_paths_l11[state->path];
+        if (state->point < 0) {
             object->state = 0;
-            *(s32 *)(state + 0x64) = 0;
+            state->point = 0;
         } else {
-            vec_copy((point), path + 0x10 + *(s32 *)(state + 0x64) * 16);
+            vec_copy((point), path + 0x10 + state->point * 16);
             FastVecSub(step, point, position);
             vec_scale_to_length(step, step, 0.080000006f);
             FastVecAdd(position, position, step);
-            if (vec_distance_xy(position, point) < 0.05f) --*(s32 *)(state + 0x64);
+            if (vec_distance_xy(position, point) < 0.05f) --state->point;
         }
     }
     if (object->state == 5) {
         u8 *path;
-        path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
-        if (*(s32 *)(state + 0x64) < 0) {
+        path = (unsigned char *)g_paths_l11[state->path];
+        if (state->point < 0) {
             object->state = 0;
-            *(s32 *)(state + 0x64) = 0;
-            slot = *(s32 *)(state + 0x70);
+            state->point = 0;
+            slot = state->slot;
             if (slot != -1) {
                 VoicePoolRow *record = VOICE_ROW(slot);
                 if ((u8 *)record->voice.moby == object && record->voice.state) snd_stop_voice(slot);
             }
-            *(s32 *)(state + 0x70) = -1;
+            state->slot = -1;
         } else {
-            vec_copy((point), path + 0x10 + *(s32 *)(state + 0x64) * 16);
+            vec_copy((point), path + 0x10 + state->point * 16);
             FastVecSub(step, point, position);
             vec_scale_to_length(step, step, 0.080000006f);
             FastVecAdd(position, position, step);
-            if (fast_vec_dist(position, point) < 0.05f) --*(s32 *)(state + 0x64);
+            if (fast_vec_dist(position, point) < 0.05f) --state->point;
         }
     }
     if (object->state == 6) {
         u8 *path;
-        path = (unsigned char *)g_paths_l11[*(s32 *)(state + 0x60)];
-        if (*(s32 *)(state + 0x64) >= *(s32 *)path) {
+        path = (unsigned char *)g_paths_l11[state->path];
+        if (state->point >= *(s32 *)path) {
             if (!hero_is_current_selected_id(object)) {
                 object->state = 2;
-                *(s32 *)(state + 0x64) = 0;
+                state->point = 0;
                 moby_set_group_command(object->group, 0);
-                slot = *(s32 *)(state + 0x70);
+                slot = state->slot;
                 if (slot != -1) {
                     VoicePoolRow *record = VOICE_ROW(slot);
                     if ((u8 *)record->voice.moby == object && record->voice.state) snd_stop_voice(slot);
                 }
-                *(s32 *)(state + 0x70) = -1;
+                state->slot = -1;
             }
         } else {
-            vec_copy((point), path + 0x10 + *(s32 *)(state + 0x64) * 16);
+            vec_copy((point), path + 0x10 + state->point * 16);
             FastVecSub(step, point, position);
             vec_scale_to_length(step, step, 0.080000006f);
             FastVecAdd(position, position, step);
-            if (fast_vec_dist(position, point) < 0.05f) ++*(s32 *)(state + 0x64);
+            if (fast_vec_dist(position, point) < 0.05f) ++state->point;
         }
     }
     FastVecSub(delta, position, previous);
-    moby_ride_from_poses(state + 0x20, delta, rotation, rotation);
-    glow_flicker_update_pal(object, state + 0x74, object->command);
+    moby_ride_from_poses(state->ride.turn, delta, rotation, rotation);
+    glow_flicker_update_pal(object, (u8 *)state + 0x74, object->command);
 }

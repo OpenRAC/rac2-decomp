@@ -87,11 +87,11 @@ int barlow_enemy_update_core_pal(Moby *moby)
         vars->beam_damage = vars->info.damage;
         vars->info.aim_height = 0.75f;
         moby_set_state(moby, BARLOW_CREATURE_STANDS, BARLOW_CREATURE_IS_CALM);
-        if (vars->home_slot != -1) {
+        if (vars->home_slots[0] != -1) {
             moby->scale = moby->pclass->scale * 0.4f;
             vars->current = 0;
             *(VecQuad *)vars->aim_direction = *(VecQuad *)moby->position =
-                ((PositionRecord *)g_cuboids_l04)[vars->home_slot].position;
+                ((PositionRecord *)g_cuboids_l04)[vars->home_slots[0]].position;
             barlow_creature_start_paired_anims(moby, 1, 1,
                 math_random_int_below(moby->pclass->seqs[1]->nframes), 8);
             vars->timer_300 = PAL_FRAMES(math_random_int_range(1200, 3000));
@@ -113,7 +113,7 @@ int barlow_enemy_update_core_pal(Moby *moby)
         object_release_linked_pal(moby);
         return 1;
     }
-    if (vars->home_slot != -1) {
+    if (vars->home_slots[0] != -1) {
         target = moby_get_hit(moby, 0x10000, 1);
         if (moby->state == 22 || vars->unk_307) {
             moby->hit_slot = MOBY_NO_HIT;
@@ -164,7 +164,7 @@ int barlow_enemy_update_core_pal(Moby *moby)
             }
         }
     }
-    if (vars->home_slot != -1) {
+    if (vars->home_slots[0] != -1) {
         vars->info.health = vars->info.max_health;
     }
     vars->sees_near = weapon_select_aim_target(moby, vars->near_target, vars->near_distance, 10.0f, 0, 0);

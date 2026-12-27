@@ -36,9 +36,10 @@ typedef struct SwampMonsterArmVars {
     /* 0x0C0 */ s32 rest_delay;
     /* 0x0C4 */ s32 timer_C4;
     /* 0x0C8 */ s32 is_second_kind; /* it has other animations */
-    /* 0x0CC */ u8 turn[0x8]; /* the state of the turn helper */
+    /* 0x0CC */ f32 turn_velocity;
+    /* 0x0D0 */ f32 asleep_height;
     /* 0x0D4 */ f32 start_height;
-    /* 0x0D8 */ void *shared_delay;
+    /* 0x0D8 */ s32 *shared_delay;
     /* 0x0DC */ u8 is_first_frame;
     /* 0x0DD */ u8 is_turned_right;
     /* 0x0DE */ u8 has_hit; /* in this swing */

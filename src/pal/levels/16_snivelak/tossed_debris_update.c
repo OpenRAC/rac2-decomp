@@ -17,16 +17,7 @@
 #include "structs/vector.h"
 #include "structs/hit_info.h"
 #include "enums/item_id.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct TossedDebrisL16UpdateVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x8];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 timer;
-    /* 0x1C */ s32 unk_1C;
-} TossedDebrisL16UpdateVars;
+#include "pvars/bomb_glove_shot.h"
 
 extern int g_projectile_model_ref __attribute__((sda));
 extern int g_ripple_surfaces_l00 __attribute__((sda)), g_ripple_surface_count_l00 __attribute__((sda));
@@ -35,14 +26,14 @@ extern void part_emit_sparkle_pal(void *);
 extern void *part_spawn_water_drop_pal(void *, void *, int, int);
 extern void part_spawn_big_explosion_pal(void *, void *, void *);
 
-/* Moves a tossed bit of debris through the air, bounces it off surfaces, and makes a splash and sparks when it lands in water (PAL). */
-void tossed_debris_update_l16_pal(Moby *obj) {
+/* A Bomb Glove bomb in the air: it falls, leaves a trail and goes off when it hits something or its time is up. In water it makes a splash and sinks. */
+void bomb_glove_shot_update_l16_pal(Moby *obj) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
         Vec4 position, spread;
     } frame;
-    TossedDebrisL16UpdateVars *vars = obj->pvars;
+    BombGloveShotVars *vars = obj->pvars;
     char *position = obj->position;
     int i, lifetime;
     float angle, speed;
@@ -52,20 +43,20 @@ void tossed_debris_update_l16_pal(Moby *obj) {
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
-    FastVecAdd(position, vars, position);
-    part_steer_effect_direction(vars->unk_1C, vars, 0);
+    FastVecAdd(position, vars->velocity, position);
+    part_steer_effect_direction(vars->effect_slot, vars->velocity, 0);
     vec_transform_or_copy(position, position);
-    shop_trigger_current_state_effect(vars, vars);
-    vec_add_object_direction_scaled(position, vars, 0.0044f);
+    shop_trigger_current_state_effect(vars->velocity, vars->velocity);
+    vec_add_object_direction_scaled(position, vars->velocity, 0.0044f);
     part_emit_sparkle_pal(obj);
     frame.packet.source = obj;
     frame.packet.flags = 0x830000;
-    if (vars->timer < 0xF2)
+    if (vars->time_left < 0xF2)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage =
         (&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
-    qcopy(&frame.packet.push, vars);
+    qcopy(&frame.packet.push, vars->velocity);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.push.f[2] = 1.0f;
     frame.packet.push.f[3] = HIT_PUSH_MARK;
@@ -73,14 +64,14 @@ void tossed_debris_update_l16_pal(Moby *obj) {
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.strength = 1;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
-        if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
+        if (!GetCollHitMaterial() && vars->velocity[2] < 0.0f) {
             char *effect;
             Vec4 *spread;
             RippleDisturb(g_ripple_surfaces_l00, g_ripple_surface_count_l00, 1,
                 obj->position[0], obj->position[1], 0.5f, -0.35f);
-            vars->unk_14 = 1;
-            vec_clear_128(vars);
-            vars->unk_08 = -0.030000001f;
+            vars->flight = 1;
+            vec_clear_128(vars->velocity);
+            vars->velocity[2] = -0.030000001f;
             frame.position.f[0] = obj->position[0];
             frame.position.f[1] = obj->position[1];
             frame.position.f[2] = g_collision_hit_l00.point.f[2];
@@ -107,12 +98,12 @@ void tossed_debris_update_l16_pal(Moby *obj) {
             Moby *hit;
             hit = g_collision_hit_l00.moby;
             if (hit) {
-                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0xF1) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0xF1) {
                     model = g_collision_hit_l00.moby;
                     if (((int)model->update) != g_projectile_model_ref || model->oclass == 0x336) {
                         obj->command = 1;
                         qcopy(obj->position, &g_collision_hit_l00.point);
-                        reflect_vector(&frame.velocity, vars, &g_collision_hit_l00.normal);
+                        reflect_vector(&frame.velocity, vars->velocity, &g_collision_hit_l00.normal);
                         vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
                         vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                     }
@@ -121,18 +112,18 @@ void tossed_debris_update_l16_pal(Moby *obj) {
                 if (g_collision_hit_l00.surface >= 1) {
                     obj->command = 1;
                     qcopy(obj->position, &g_collision_hit_l00.point);
-                    reflect_vector(&frame.velocity, vars, &g_collision_hit_l00.normal);
+                    reflect_vector(&frame.velocity, vars->velocity, &g_collision_hit_l00.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, 0.040000003f);
                     vec_scale_to_length(&frame.normal, &g_collision_hit_l00.normal, 1.0f);
                 }
             }
         }
-    } else if (fast_dec_word_timer(&vars->timer)) {
+    } else if (fast_dec_word_timer(&vars->time_left)) {
         obj->command = 1;
-        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, vars->velocity);
     }
     if (obj->command) {
-        effect_slot_free(vars->unk_1C);
+        effect_slot_free(vars->effect_slot);
         part_spawn_big_explosion_pal(obj, &frame.velocity, &frame.normal);
     }
 }

@@ -24,6 +24,7 @@
  * owner ruling); a literal 1 there is shared by cse with the later g_race_status_message_phase == 1 test.
  * `half` holds the 0.5f rounding offset per row, so loop.c does not hoist it. */
 #include "structs/moby.h"
+#include "pvars/hoverbike_racer.h"
 
 extern u8 *g_race_controller __attribute__((sda));
 extern s32 g_race_extra_ticks __attribute__((sda));
@@ -63,7 +64,7 @@ HUD_SCALE_Y_WITH(g_race_hud_mode)
 s32 draw_race_standings_hud_pal(void) {
     char text[64];
     Moby *object = g_race_controller;
-    u8 *state = object->pvars;
+    HoverbikeRacerVars *state = object->pvars;
     s32 row = 0, bottom, ahead, player_seen = 0;
     s32 rank, time, y, lap, flag;
     Moby *racer;
@@ -76,7 +77,7 @@ s32 draw_race_standings_hud_pal(void) {
     f32 half;
     s32 one;
     if (g_race_extra_ticks < 8) g_hud_racer_ahead_flag = 0;
-    if (*(s32 *)(state + 0x320) >= 10) {
+    if (state->place >= 10) {
         if (g_race_extra_ticks < 501) {
             g_hud_top_scroll_pos = 0;
             g_hud_bottom_scroll_pos = 0;
@@ -104,7 +105,7 @@ tick:
     angle = 0.56217057f;
     g_view_params_l04.fov = FastSin(angle) / FastCos(angle);
     UpdateViewContext();
-    flag = *(s32 *)(state + 0x320);
+    flag = state->place;
     if (flag == 1) {
         lap = race_get_course_win_count(g_current_race_index);
         if (lap > 3) lap = 3;
@@ -139,12 +140,12 @@ tick:
     sprite = image_table_find(g_ui_l04->images, 0x46);
     gfx_draw_scaled_object_two_axes(sprite, 0x55F0C070, (f32)(g_screen_width / 2), (f32)hud_scale_y(196.0f), 0.92f, g_is_pal_video ? 0.9f : 0.92f, alpha);
     { int x_, row_, len_; sprintf(text, g_str_race_label_format, GetLocalizedString(0xea4),
-        GetLocalizedString(g_race_rank_string_ids[*(s32 *)(state + 0x320) - 1]), GetLocalizedString(0xea5));
+        GetLocalizedString(g_race_rank_string_ids[state->place - 1]), GetLocalizedString(0xea5));
       x_ = g_screen_width / 2; row_ = hud_label_y((void *)x_, 106.0f); len_ = strlen(text); text_draw_centered_small(x_, row_, 0x80F0F0F0ULL, text, len_); }
     { int row_ = hud_scale_y(fbottom); char *str_ = GetLocalizedString(0xe67); text_draw_right_aligned_medium(390, row_, 0x80F0F0F0ULL, str_, -1); }
     y = 138;
     ahead = 0;
-    racer = *(u8 **)(state + 0x39C);
+    racer = state->first_racer;
     g_hud_racer_ahead_flag = flag;
     while (racer) {
         s32 scroll = (s32)g_hud_top_scroll_pos - 138;
@@ -155,17 +156,17 @@ tick:
         y = row * 15 - scroll;
         if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
             if (y <= 138) { y = 138; g_hud_top_scroll_stopped = 1; }
-            rank = *(s32 *)(state + 0x320);
+            rank = state->place;
             time = g_race_time_ticks;
             player_seen = 1;
-            racer = *(u8 **)(state + 0x3A0);
+            racer = state->next_racer;
         } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
             u8 *rs = racer->pvars;
             rank = *(u8 *)(rs + 0xA2);
             time = *(s32 *)(rs + 0x1A0);
             racer = *(u8 **)(rs + 0x1A4);
             if (rank > 10) continue;
-            if (*(s32 *)(state + 0x320) < rank) {
+            if (state->place < rank) {
                 s32 projected = g_race_time_ticks + g_race_extra_ticks;
                 if (projected < time) { g_hud_racer_ahead_flag = 0; ahead++; }
                 if (time == projected) PlayMobySound(22, 17, object);
@@ -173,12 +174,12 @@ tick:
         }
         if (y < 128) { if (rank <= 10) row++; continue; }
         if (y > bottom - 10) continue;
-        if (rank == *(s32 *)(state + 0x320)) { color2 = 0x8000C0C0; color1 = 0x8000C0C0; }
+        if (rank == state->place) { color2 = 0x8000C0C0; color1 = 0x8000C0C0; }
         else { color2 = 0x80F0F0F0; color1 = 0xF0F0F0; }
         if (y < 138) {
             color = FastTweenColor(color1, color2, ((f32)y - 128.0f) * fade);
         }
-        else if (*(s32 *)(state + 0x320) < rank && bottom - y <= 20)
+        else if (state->place < rank && bottom - y <= 20)
         {
             color = FastTweenColor(color1, color2, (f32)(bottom - y - 10) * fade);
         }
@@ -202,8 +203,8 @@ tick:
         text_draw_medium(210, hud_scale_y(fy), (s64)color, text, -1); row++;
         if (row >= 10) break;
     }
-    if (*(s32 *)(state + 0x320) > 10 && !g_hud_top_scroll_stopped && !player_seen) {
-        sprintf(text, g_str_localized_label_format, GetLocalizedString(g_race_rank_string_ids[*(s32 *)(state + 0x320) - 1]), GetLocalizedString(0xea6));
+    if (state->place > 10 && !g_hud_top_scroll_stopped && !player_seen) {
+        sprintf(text, g_str_localized_label_format, GetLocalizedString(g_race_rank_string_ids[state->place - 1]), GetLocalizedString(0xea6));
         y += 15;
         { int row_ = hud_scale_y((f32)y); text_draw_centered_medium(175, row_, 0x8000C0C0ULL, text, -1); }
         if (g_race_time_ticks / 50 % 60 < 10)
@@ -214,7 +215,7 @@ tick:
     }
     if (object->state != 3) {
         f32 angle;
-        angle = *(f32 *)(state + 0x28C) * 0.008726647f;
+        angle = state->view_angle * 0.008726647f;
         g_view_params_l04.fov = FastSin(angle) / FastCos(angle);
         UpdateViewContext();
     }

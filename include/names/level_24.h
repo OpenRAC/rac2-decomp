@@ -70,8 +70,8 @@
 #define g_menu_source_entries_l24         D_L24_0028AE20
 #define menu_build_owner_rows             func_L24_0034C450
 #define interact_prompt_update            func_L24_00379A48
-#define projectile_update_bouncing_sparks func_L24_00383818
-#define projectile_update_bouncing_l24    func_L24_00383C30
+#define bomb_glove_shot_update_l24        func_L24_00383818
+#define bomb_glove_shot_update_plain_l24  func_L24_00383C30
 #define hero_update_lock_on_tether_l24    func_L24_00389210
 #define hero_select_aim_target_l24        func_L24_003B3C38
 #define thermanator_update_l24            func_L24_003EFA38

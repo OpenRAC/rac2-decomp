@@ -463,16 +463,6 @@ void part_spawn_random_row_effect(void *pos, int extra) {
     part_spawn_effect_in_free_slot(g_mothership_boss_moby, pos, row, extra);
 }
 /* The fields of the level state, the object and the hero this function reads. */
-typedef struct {
-    char pad0[0x408];
-    int handle;
-    char pad40C[0x588 - 0x40C];
-    float limit;
-    char pad58C[0x5B8 - 0x58C];
-    float dist;
-    float range;
-    float level;
-} C0E8State;
 
 extern int g_charged_blast_saved_value __attribute__((sda));
 
@@ -498,13 +488,13 @@ extern void *slot_effect_create(void *, void *, int, int, int, int, int, int, fl
 
 /* Runs the boss's charged blast: waits for the hero to charge, fires the blast, and pushes the hero back if close. */
 void mothership_update_charged_blast(Moby *boss) {
-    C0E8State *state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
+    MothershipVars *state = ((Moby *)(u8 *)g_mothership_boss_moby)->pvars;
     float impulse[4] __attribute__((aligned(16)));
     VecQuad spawnPos;
 
     fast_dec_word_timer(&g_charged_blast_timer_2_l23);
-    if (boss->state == 0x10 && state->dist < g_boss_blast_range && state->level > state->limit &&
-        math_fabs(state->level - state->limit) < g_boss_blast_level_tolerance) {
+    if (boss->state == 0x10 && state->target_distance < g_boss_blast_range && state->target_height > state->height_offset &&
+        math_fabs(state->target_height - state->height_offset) < g_boss_blast_level_tolerance) {
 
         if (g_hero.grounded_frames >= 11 && g_charged_blast_timer_l23 == 0) {
             g_charged_blast_fired_flag = 1;
@@ -546,12 +536,12 @@ void mothership_update_charged_blast(Moby *boss) {
         g_charged_blast_timer_l23++;
         if (g_charged_blast_timer_2_l23 == 0) {
 
-            if (g_hero.grounded_frames != 0 && state->range < 10.0f && state->level > state->limit) {
+            if (g_hero.grounded_frames != 0 && state->arena_distance < 10.0f && state->target_height > state->height_offset) {
                 FastVecSub(impulse, ((HeroMotion *)g_hero.motion.pos), boss->position);
                 vec_scale_to_length(impulse, impulse, 3.0f);
                 spawnPos = *(VecQuad *)boss->position;
                 impulse[3] = HIT_PUSH_MARK;
-                cam_play_effect_on_target(state->handle, 0x10007, 0x46, &spawnPos, impulse, 0);
+                cam_play_effect_on_target(state->held_moby, 0x10007, 0x46, &spawnPos, impulse, 0);
                 g_charged_blast_timer_2_l23 = g_charged_blast_saved_value;
                 SpawnExplosion(g_boss_hit_point, 3.0f, 1, 5, 0x46, 3, 15, 20, 1, 0, 1, 0, 0, 20.0f);
             }
@@ -559,11 +549,11 @@ void mothership_update_charged_blast(Moby *boss) {
     } else if (g_charged_blast_timer_l23 > 0) {
         fast_dec_word_timer(&g_charged_blast_timer_l23);
         if (g_charged_blast_timer_l23 == 0) {
-            state->handle = slot_effect_create(boss->position, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
+            state->held_moby = slot_effect_create(boss->position, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
             g_charged_blast_timer_l23 = -g_charged_blast_cooldown_frames;
             PlayMobySound(7, 0, boss);
             PlayMobySound(12, 0, boss);
-            if (state->range < 15.0f && state->level > state->limit) {
+            if (state->arena_distance < 15.0f && state->target_height > state->height_offset) {
 
                 if (g_hero.invulnerable_frames == 0) {
                     FastVecSub(impulse, ((HeroMotion *)g_hero.motion.pos), boss->position);

@@ -20,6 +20,7 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "globals/ship_trail_state.h"
+#include "structs/moby_blocks.h"
 
 extern unsigned char *g_burst_particle_color_table;
 extern void cancel_hero_item_animation(void);
@@ -222,7 +223,8 @@ extern int coll_test_point(void *, int, void *, float);
 int ProbeLedgeGrab(void *position, void *unused, char *out)
 {
     float probe_base[4], probe_top[4], probe_bottom[4], probe_step[4], offset[4], to_hit[4], top_point[4], above_top[4], behind_point[4], probe_point[4], ray_rise[4], wall_ray_end[4], wall_normal[4], edge_ray_end[4], edge_ray_start[4], start_offset[4], end_offset[4], half_gap[4], edge_point[4], hang_offset[4];
-    char *model_info, *collision_info;
+    MobyRide *collision_info;
+    TargetInfo *model_info;
     void *grab_moby;
     int can_grab, found, i, material, grabbable;
     int found_wall, j;
@@ -265,8 +267,8 @@ int ProbeLedgeGrab(void *position, void *unused, char *out)
             grabbable=0;
             model_info=moby_get_target_info(g_collision_hit_l01.moby);
             collision_info=moby_get_ride(g_collision_hit_l01.moby);
-            if(model_info && (*(unsigned short *)(model_info+0x1e)&1)) grabbable=1;
-            else if(collision_info) grabbable=*(int *)((u8 *)collision_info + 0x3c)&1;
+            if(model_info && (model_info->flags&1)) grabbable=1;
+            else if(collision_info) grabbable=collision_info->flags&1;
             if(!grabbable) return 0;
             grab_moby=g_collision_hit_l01.moby;
         }

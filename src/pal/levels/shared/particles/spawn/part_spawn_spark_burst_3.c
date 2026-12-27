@@ -20,7 +20,8 @@ void part_spawn_spark_burst_3_l00_pal(float *position, int unused, int has_flash
     float to_camera[4], velocity[4], point[4];
     float camera_yaw, size, speed, pitch, yaw;
     int spin_speed, i, spin;
-    char *particle, *puff;
+    Particle *particle;
+    char *puff;
     FastVecSub(to_camera, g_camera_l00.pos, position);
     camera_yaw = fast_arc_tan(to_camera[0], to_camera[1]);
     for (i = SPARK_COUNT - 1; i >= 0; i--) {
@@ -32,14 +33,14 @@ void part_spawn_spark_burst_3_l00_pal(float *position, int unused, int has_flash
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.2f);
         particle = part_spawn_spinning_spark_pal(point, 0.0f, 1.0f, spin_speed, velocity, 1.01f, size, 0x7F202020, 1);
         if (particle) {
-            particle[3] = 68;
-            *(short *)(particle + 0xA) = 75;
-            puff = particle + 32;
-            particle[9] = FloatToInt(4.0f) + 64;
+            particle->blend = 68;
+            particle->timer = 75;
+            puff = particle->data;
+            particle->draw_range = FloatToInt(4.0f) + 64;
             *(float *)(puff + 0x1C) = IntToFloat(4);
             *(int *)(puff + 4) = PUFF_FADES_IN_TO_MAX;
             puff[10] = 48;
-            puff[11] = particle[10];
+            puff[11] = ((u8 *)particle)[10];
         }
         speed = math_random_float_range(1.0f, 2.0f);
         pitch = math_random_float_range(0.0f, DEG(80));

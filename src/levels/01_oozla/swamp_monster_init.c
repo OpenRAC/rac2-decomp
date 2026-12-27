@@ -8,76 +8,6 @@
 #include "game/hero.h"
 
 
-typedef struct {
-    char pad0[40];
-    unsigned char f28;
-    unsigned char f29;
-    unsigned char f2a;
-    char pad2b[3];
-    unsigned char f2e;
-    char pad2f[1];
-    float f30;
-    char pad34[12];
-    float f40;
-    float f44;
-    unsigned char f48;
-    char pad49[1];
-    unsigned char f4a;
-    char pad4b[37];
-    unsigned char f70;
-    unsigned char f71;
-    unsigned char f72;
-    char pad73[3];
-    unsigned char f76;
-    unsigned char f77;
-    char pad78[4];
-    float f7c;
-    float f80;
-    float f84;
-    float f88;
-    float f8c;
-    float f90;
-    float f94;
-    char pad98[4];
-    float f9c;
-    char pada0[8];
-    int fa8;
-    char padac[32];
-    unsigned char fcc;
-    unsigned char fcd;
-    signed char fce;
-    signed char fcf;
-    char padd0[2];
-    signed char fd2;
-    signed char fd3;
-    char padd4[3];
-    unsigned char fd7;
-    char padd8[4];
-    int fdc;
-    char pade0[80];
-    float f130;
-    float f134;
-    float f138;
-    float f13c;
-    float f140;
-    char pad144[24];
-    float f15c;
-    float f160;
-    char pad164[8];
-    int f16c;
-    char pad170[336];
-    int f2c0;
-    int f2c4;
-    int f2c8;
-    char pad2cc[20];
-    unsigned char f2e0;
-    unsigned char f2e1;
-    unsigned char f2e2;
-    char pad2e3[5];
-    float f2e8;
-    float f2ec;
-} SwampMonsterState;
-
 extern void *hit_relay_create(void *, void *, int, float, float);
 extern LevelPath *g_paths_l01[];
 extern float g_swamp_monster_init_param __attribute__((sda));
@@ -90,69 +20,69 @@ extern float g_swamp_monster_limit_step_a __attribute__((sda));
 /* Sets up a Swamp Monster II when it first appears: its speeds, health and sizes, and its starting animation. */
 void swamp_monster_init(Moby *moby)
 {
-    SwampMonsterState *vars = moby->pvars;
+    SwampMonsterVars *vars = moby->pvars;
 
-    vars->fd7 = 1;
-    vars->f70 = 255;
-    vars->fa8 = 6;
-    vars->f71 = 19;
-    vars->f72 = 19;
-    vars->f76 = 20;
-    vars->f77 = 255;
-    vars->f7c = 0.22916667f;
-    vars->f80 = 0.15f;
-    vars->f84 = 0.01375f;
-    vars->f88 = PER_SEC_SQ(4.75f);
-    vars->f8c = PER_SEC_SQ(15);
-    vars->f90 = 0.5f;
-    vars->f94 = 0.5f;
-    vars->f9c = 0.15f;
-    vars->fcc = 6;
-    vars->fcd = 25;
-    vars->fdc = vars->f2c0;
-    vars->fce = -1;
-    vars->fcf = -1;
-    vars->fd2 = -1;
-    vars->fd3 = -1;
-    vars->f48 = FloatToInt(40.0f);
-    vars->f4a = FloatToInt(28.0f);
-    vars->f2a = 48;
-    vars->f28 = 4;
-    vars->f29 = 1;
-    vars->f2e = 1;
-    vars->f40 = 6.0f;
-    vars->f44 = 3.3f;
-    vars->f30 = 2.0f;
+    vars->reaction.ignores_small = 1;
+    vars->reaction.state = 255;
+    vars->reaction.behavior = 6;
+    vars->reaction.small_anim = 19;
+    vars->reaction.big_anim = 19;
+    vars->reaction.death_anim = 20;
+    vars->reaction.tumble_anim = 255;
+    vars->reaction.speed = 0.22916667f;
+    vars->reaction.rise_speed = 0.15f;
+    vars->reaction.gravity = 0.01375f;
+    vars->reaction.fall_gravity = PER_SEC_SQ(4.75f);
+    vars->reaction.drag = PER_SEC_SQ(15);
+    vars->reaction.radius = 0.5f;
+    vars->reaction.height = 0.5f;
+    vars->reaction.bounce = 0.15f;
+    vars->reaction.small_top_time = 6;
+    vars->reaction.small_land_time = 25;
+    vars->reaction.area_path = vars->reaction_area;
+    vars->reaction.big_top_time = -1;
+    vars->reaction.big_land_time = -1;
+    vars->reaction.death_top_time = -1;
+    vars->reaction.death_land_time = -1;
+    vars->info.look_range = FloatToInt(40.0f);
+    vars->info.look_height = FloatToInt(28.0f);
+    vars->info.radius = 48;
+    vars->info.weight = 4;
+    vars->info.is_living = 1;
+    vars->info.morph = 1;
+    vars->info.unk_20 = 6.0f;
+    vars->info.unk_24 = 3.3f;
+    vars->info.aim_height = 2.0f;
     moby->flags |= MOBY_IS_TARGET;
-    vars->f16c = vars->f2c4;
-    vars->f130 = 4.0f;
-    vars->f134 = 0.35f;
-    vars->f138 = 0.1f;
-    vars->f13c = 0.1f;
-    vars->f140 = DEG(20);
-    vars->f160 = DEG(30);
-    vars->f15c = g_swamp_monster_init_param * PER_SEC_SQ(1);
+    vars->move.area_path = vars->move_area;
+    vars->move.radius = 4.0f;
+    vars->move.clearance = 0.35f;
+    vars->move.max_step_up = 0.1f;
+    vars->move.max_step_down = 0.1f;
+    vars->move.max_slope = DEG(20);
+    vars->move.walk_angle = DEG(30);
+    vars->move.gravity = g_swamp_monster_init_param * PER_SEC_SQ(1);
     moby_set_controller_speed_limits(moby, g_swamp_monster_limit_speed_a * PER_SEC_SQ(1),
                  g_swamp_monster_limit_step_a * PER_SEC(1),
                  g_swamp_monster_limit_angular_a * DEG_PER_SEC_SQ(1),
                  g_swamp_monster_limit_turn_a * DEG_PER_SEC(1));
-    vars->f28 = 3;
+    vars->info.weight = 3;
     moby->command = 0;
-    if (vars->f2c8 != -1) {
-        path_compute_segment_lengths_l01(g_paths_l01[vars->f2c8]);
+    if (vars->unk_2C8 != -1) {
+        path_compute_segment_lengths_l01(g_paths_l01[vars->unk_2C8]);
     }
-    if (vars->f2c4 != -1) {
-        path_compute_segment_lengths_l01(g_paths_l01[vars->f2c4]);
+    if (vars->move_area != -1) {
+        path_compute_segment_lengths_l01(g_paths_l01[vars->move_area]);
     }
-    if (vars->f2c0 != -1) {
-        path_compute_segment_lengths_l01(g_paths_l01[vars->f2c0]);
+    if (vars->reaction_area != -1) {
+        path_compute_segment_lengths_l01(g_paths_l01[vars->reaction_area]);
     }
     hit_relay_create(moby, moby->position, 11, 1.2f, 2.0f);
-    vars->f2e1 = 1;
-    vars->f2e0 = 0;
-    vars->f2e2 = 0;
-    vars->f2e8 = moby->position[2];
-    vars->f2ec = g_swamp_monster_range_near;
+    vars->attack_stage = 1;
+    vars->unk_2E0 = 0;
+    vars->anim_index = 0;
+    vars->base_z = moby->position[2];
+    vars->near_distance = g_swamp_monster_range_near;
     moby_set_state(moby, 0, SWAMP_MONSTER_WAITS);
     moby_set_animation_and_speed(moby, 0, 0, 2);
 }

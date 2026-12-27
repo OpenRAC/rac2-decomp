@@ -123,12 +123,12 @@ void hero_copy_color_to_slot_objects(void)
 
     for (slot = 0; slot < 7; slot++) {
         for (part = 0; part < 3; part++) {
-            char *slotObject = *(char **)((char *)(u8 *)hero + 4640 + slot * 80);
+            char *slotObject = *(char **)((char *)&hero->items[0].moby + slot * 80);
 
             if (part == 1)
-                slotObject = *(char **)((char *)(u8 *)hero + 4644 + slot * 80);
+                slotObject = *(char **)((char *)&hero->items[0].moby2 + slot * 80);
             else if (part == 2)
-                slotObject = *(char **)((char *)(u8 *)hero + 4648 + slot * 80);
+                slotObject = *(char **)((char *)&hero->items[0].moby3 + slot * 80);
             if (slotObject != 0)
                 *(long long *)(slotObject + 56) = hero->moby->light;
         }

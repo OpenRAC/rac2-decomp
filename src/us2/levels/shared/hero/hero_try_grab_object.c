@@ -11,6 +11,7 @@
 #include "structs/hero.h"
 #include "structs/hit_info.h"
 #include "game/render.h"
+#include "structs/impact.h"
 extern char g_impact_queue_l00[];
 extern int g_current_game_mode_l00 __attribute__((sda));
 extern unsigned char g_multiplier_kills __attribute__((sda));
@@ -22,7 +23,7 @@ int hero_try_grab_object_us2(int apply)
 {
     float v[4] __attribute__((aligned(16)));
     Moby *obj;
-    char *slot;
+    Impact *slot;
     Moby *p;
     int special;
     float scale;
@@ -42,18 +43,18 @@ int hero_try_grab_object_us2(int apply)
     if ((unsigned char)(s8)obj->hit_slot == MOBY_NO_HIT)
         return 0;
     slot = g_impact_queue_l00 + (unsigned char)(s8)obj->hit_slot * 64;
-    if (*(char **)(slot + 0x38) != obj || !(*(int *)(slot + 0x24) & 9))
+    if (slot->target != obj || !(slot->flags & 9))
         return 0;
-    if (*(float *)(slot + 0x2c) != 0.0f) {
+    if (slot->damage != 0.0f) {
         g_multiplier_kills = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && !g_hero.vehicle_mode) {
-        *(float *)(slot + 0x2c) = fade_reduce_value(*(float *)(slot + 0x2c));
-        if (*(float *)(slot + 0x2c) == 0.0f)
+        slot->damage = fade_reduce_value(slot->damage);
+        if (slot->damage == 0.0f)
             return 0;
     }
-    g_hero.damage_source_moby = *(int *)(slot + 0x20);
+    g_hero.damage_source_moby = *(int *)&slot->source;
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
         g_hero.last_impact = slot;
         g_hero.grind_hit = 1;
@@ -63,13 +64,13 @@ int hero_try_grab_object_us2(int apply)
         return 1;
     hero_stop_slot_sounds();
     special = 0;
-    if (*(int *)(slot + 0x30) & 1) {
-        qcopy(v, slot + 0x10);
-        if (*(float *)(slot + 0x1c) == HIT_PUSH_MARK)
+    if (slot->has_push & 1) {
+        qcopy(v, slot->push);
+        if (slot->push[3] == HIT_PUSH_MARK)
             special = 1;
-    } else if (*(int *)(slot + 0x20)) {
+    } else if (*(int *)&slot->source) {
         FastVecSub(v, g_hero.motion.pos,
-                     *(char **)(slot + 0x20) + 0x10);
+                     *(char **)((u8 *)slot + 0x20) + 0x10);
     } else {
         hero_build_relative_point(v, 0, -1.0f, 0.0f, 0.0f);
     }
@@ -81,7 +82,7 @@ int hero_try_grab_object_us2(int apply)
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) &&
-            !(*(int *)(slot + 0x24) & 8)) {
+            !(slot->flags & 8)) {
             p = moby_get_hit(g_hero.moby, 1, 0);
             if (p)
                 AdjustPlayerHealth_us2(FloatToInt(p->scale));
@@ -97,7 +98,7 @@ int hero_try_grab_object_us2(int apply)
             stub_empty_8(114, 1);
         else if (g_hero.state.control_mode == HERO_MODE_SWIM)
             stub_empty_8(115, 1);
-        else if (*(int *)(slot + 0x24) & 8)
+        else if (slot->flags & 8)
             stub_empty_8(140, 1);
         else
             stub_empty_8(22, 1);
@@ -108,7 +109,7 @@ int hero_try_grab_object_us2(int apply)
             if (g_hero.on_magnet_ground)
                 scale = 0.0f;
             hero_flatten_push_vector(v, special, scale, 0.028333336f);
-            if (special && (unsigned char)slot[0x28] == 4)
+            if (special && (unsigned char)slot->kind == 4)
                 cam_scale_view_space_height(v, v, 2.0f);
         }
         break;

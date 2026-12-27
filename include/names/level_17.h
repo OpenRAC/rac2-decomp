@@ -236,8 +236,8 @@
 #define part_update_fading                  func_L17_00340EA0
 #define menu_build_level_rows_l17           func_L17_003583F8
 #define cutscene_update_spark_effects       func_L17_00385DE8
-#define splash_projectile_update            func_L17_00390CE0
-#define aging_projectile_update             func_L17_003910F8
+#define bomb_glove_shot_update_l17          func_L17_00390CE0
+#define bomb_glove_shot_update_plain_l17    func_L17_003910F8
 #define gadget_update_lock_on_tether_l17    func_L17_003966D8
 #define part_burst_update                   func_L17_003A14A0
 #define gfx_draw_fading_tile_grid           func_L17_003A4740

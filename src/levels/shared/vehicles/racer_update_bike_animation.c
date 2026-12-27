@@ -51,7 +51,7 @@ void racer_update_bike_animation(Moby *moby,HoverbikeRacerVars *vars) {
   if(moby->state!=3 && g_hero.stick_magnitude<0.2f) target=0;
  }
  math_approach_with_velocity(moby->rot,target,&vars->pitch_change,scale*0.035f,0.45f,scale*DEG_PER_SEC(95),0);
- obj=&g_moby_pool_start_l04[vars->linked_moby];
+ obj=&g_moby_pool_start_l04[vars->rider];
  if(obj) {
   obj->scale=obj->pclass->scale*0.25f;
   obj->draw_dist=127; obj->in_view=1;
@@ -75,8 +75,8 @@ void racer_update_bike_animation(Moby *moby,HoverbikeRacerVars *vars) {
    vars->head_turn.goal[2]=g_pad_state.analog[LEFT_X]*-0.5f;
    vars->head_turn.goal[1]=math_fabs(moby->rot[0])*-0.6f-moby->rot[1];
   } else { vars->head_turn.goal[1]=vars->head_turn.goal[2]=0; }
-  if(vars->look_target && g_race_time_ticks>=121) {
-   FastVecSub(v,(char *)*(void **)(&vars->look_target)+0x10,moby->position);
+  if(vars->nearest_racer && g_race_time_ticks>=121) {
+   FastVecSub(v,(char *)*(void **)(&vars->nearest_racer)+0x10,moby->position);
    if(vector_length_sq(v)<9.0f) {
     angle=fast_arc_tan(v[0],v[1]);
     angle=fast_subtract_rotations(moby->rot[2],angle);

@@ -597,8 +597,8 @@
 #define hero_apply_contact_push_l23            func_L23_002BBC50
 #define hero_update_state_machine_l23          func_L23_002C38B0
 #define menu_init_entry_table                  func_L23_0035CE90
-#define projectile_update_bouncing_l23         func_L23_00394218
-#define shell_update_thrown                    func_L23_00394630
+#define bomb_glove_shot_update_l23             func_L23_00394218
+#define bomb_glove_shot_update_plain_l23       func_L23_00394630
 #define gadget_update_lock_on_tether_l23       func_L23_00399C10
 #define enemy_update_state_machine             func_L23_003BEA00
 #define flying_enemy_init_and_update           func_L23_003BF9B0

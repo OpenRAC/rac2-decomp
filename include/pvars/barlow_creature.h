@@ -89,8 +89,7 @@ typedef struct BarlowCreatureVars {
     /* 0x2E4 */ f32 bite_damage;
     /* 0x2E8 */ f32 beam_damage;
     /* 0x2EC */ u8 pad_2EC[0x4];
-    /* 0x2F0 */ s32 home_slot;
-    /* 0x2F4 */ u8 pad_2F4[0xC];
+    /* 0x2F0 */ s32 home_slots[4];           /* cuboids that it can go to, -1: none */
     /* 0x300 */ s16 timer_300;
     /* 0x302 */ u8 pad_302[0x4];
     /* 0x306 */ u8 current;

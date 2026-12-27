@@ -54,7 +54,7 @@ typedef struct MaktarNebulaArenaVars {
     /* 0x11E */ u16 reload_time;
     /* 0x120 */ s16 challenge;
     /* 0x122 */ s16 wave;
-    /* 0x124 */ u8 pad_124[0x2];
+    /* 0x124 */ s16 unk_124;
     /* 0x126 */ s16 unk_126;
     /* 0x128 */ s16 unk_128;
     /* 0x12A */ u8 pad_12A[0xCA];

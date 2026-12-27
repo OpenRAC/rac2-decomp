@@ -10,15 +10,6 @@
 #include "game/particles.h"
 #include "game/audio.h"
 
-typedef struct TargetVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 pad_18[0x48];
-    /* 0x60 */ void *unk_60;
-    /* 0x64 */ u8 pad_64[0xC];
-    /* 0x70 */ s16 seg;
-} TargetVars;
-
 extern unsigned int g_moby_group_lists_l02[];
 extern Moby *g_moby_pool_start_l02;
 extern int g_moby_group_count_l02 __attribute__((sda));
@@ -41,7 +32,7 @@ extern void blinking_lamp_update_pal(void *e);
    the debris (part_explode_object_into_pieces_pal, SpawnExplosionEffects_pal); a live one tilts toward its turning speed
    (ApproachValue) and runs the level's two update calls. */
 void target_update_moving_on_path_pal(Moby *moby) {
-    TargetVars *vars = moby->pvars;
+    MovingTargetVars *vars = moby->pvars;
     int *path = vars->unk_60;
     float range = (float)*path;
     float step = vars->unk_14;

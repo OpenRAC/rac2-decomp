@@ -21,7 +21,7 @@ typedef struct HrugisFinishMissionRewardVars {
     /* 0x44 */ s32 unk_44;
     /* 0x48 */ s32 unk_48;
     /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ s32 unk_50;
+    /* 0x50 */ s32 timer;
     /* 0x54 */ s32 unk_54;
     /* 0x58 */ s32 timer_58;
     /* 0x5C */ s32 unk_5C;

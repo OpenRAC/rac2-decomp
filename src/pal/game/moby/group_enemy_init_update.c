@@ -32,7 +32,7 @@ int group_enemy_init_update_pal(Moby *self)
     float pos[4];
     unsigned short *list;
     Moby *peer_obj;
-    char *peer_vars;
+    RobotVars *peer_vars;
     if (self->state==0) {
         self->scale*=1.1f;
         self->unk_7E|=1;
@@ -107,10 +107,10 @@ int group_enemy_init_update_pal(Moby *self)
                 peer_obj=&g_moby_pool_start[*list&0x7FFF];
                 if (peer_obj->oclass==MOBY_CLASS_FLYING_ENEMY) {
                     peer_vars=peer_obj->pvars;
-                    if (!*(int *)(peer_vars + 0x294)) { *(int *)(peer_vars + 0x294)=1; break; }
+                    if (!peer_vars->may_fight) { peer_vars->may_fight=1; break; }
                 } else if (peer_obj->oclass==MOBY_CLASS_ROBOT) {
                     peer_vars=peer_obj->pvars;
-                    if (!*(int *)(peer_vars + 0x294)) { *(int *)(peer_vars + 0x294)=1; goto done1; }
+                    if (!peer_vars->may_fight) { peer_vars->may_fight=1; goto done1; }
                 }
                 if ((short)*list++<0) break;
             }
@@ -126,10 +126,10 @@ int group_enemy_init_update_pal(Moby *self)
                 peer_obj=&g_moby_pool_start[*list&0x7FFF];
                 if (peer_obj->oclass==MOBY_CLASS_FLYING_ENEMY) {
                     peer_vars=peer_obj->pvars;
-                    if (!*(int *)(peer_vars + 0x294)) { *(int *)(peer_vars + 0x294)=1; break; }
+                    if (!peer_vars->may_fight) { peer_vars->may_fight=1; break; }
                 } else if (peer_obj->oclass==MOBY_CLASS_ROBOT) {
                     peer_vars=peer_obj->pvars;
-                    if (!*(int *)(peer_vars + 0x294)) { *(int *)(peer_vars + 0x294)=1; goto done2; }
+                    if (!peer_vars->may_fight) { peer_vars->may_fight=1; goto done2; }
                 }
                 if ((short)*list++<0) break;
             }

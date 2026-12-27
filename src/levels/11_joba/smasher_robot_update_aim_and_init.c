@@ -54,8 +54,8 @@ void smasher_robot_update_aim_and_init(Moby *object)
         state->move.walk_angle = DEG(30);
         state->move.gravity = PER_SEC_SQ(20);
         state->info.weight = 3;
-        state->angle = 0;
-        enemy_spawn_child_parts(object, state->child_parts, 0, 1);
+        state->parts_angle = 0;
+        enemy_spawn_child_parts(object, state->parts, 0, 1);
         state->alert_kind = 0;
         smasher_robot_deactivate(object);
     }
@@ -66,9 +66,9 @@ void smasher_robot_update_aim_and_init(Moby *object)
             object->shadow_range = 22;
         }
     } else object->flags &= ~MOBY_HAS_SHADOW;
-    angle = FastAddRotations(state->angle, state->turn_degrees * DEG(1));
-    state->angle = angle;
-    enemy_attach_turn_child_parts(angle, object, state->child_parts, 1, &g_zero_vector_l11);
+    angle = FastAddRotations(state->parts_angle, state->turn_degrees * DEG(1));
+    state->parts_angle = angle;
+    enemy_attach_turn_child_parts(angle, object, state->parts, 1, &g_zero_vector_l11);
     group_sync_counter(object, &state->group_glow_time);
     if (object->state >= SMASHER_STANDS) {
         hit = moby_get_hit(object, 0x10000, 1);

@@ -10,6 +10,9 @@
 #include "structs/moby.h"
 #include "structs/voice.h"
 #include "structs/hero.h"
+#include "pvars/leader.h"
+#include "pal_frames.h"
+
 extern float moby_update_aim_target_strength_pal(u8 *, int);
 extern int part_spawn_damage_debris_pal(void *, void *, void *);
 extern char *SpawnExplosion_pal(void *, int, int, int, float, float, int, int, int, int, int, int, int, void *);
@@ -21,27 +24,7 @@ extern void leader_start_moving(u8 *);
 extern void leader_steer_pal(u8 *, int, int);
 extern void part_spawn_masked_debris(u8 *, int, void *, int, float, float, float, float);
 extern LevelPath *g_paths_l18[];
-typedef struct {
-    u8 pad00[0x20];
-    float health;
-    u8 pad24[10];
-    u8 state;
-    u8 pad2F[0x21];
-    float hit[4];
-    u8 pad60[0x10];
-    float movement[4];
-    float velocity[4];
-    int ids[6];
-    int paths[2];
-    short groups[6];
-    short waypoint;
-    short group;
-    int escapePath;
-    int trigger;
-    u8 padC8[0x14];
-    int voice;
-} LeaderState;
-static inline void ReleaseVoice(u8 *moby, LeaderState *vars) {
+static inline void ReleaseVoice(u8 *moby, LeaderVars *vars) {
     int slot = vars->voice;
     if (slot != -1) {
         VoicePoolRow *record = VOICE_ROW(slot);
@@ -54,7 +37,7 @@ extern u8 *g_level_base_pointer;
 
 /* Updates the leader boss: it takes damage, follows its paths, drops pieces in stages, and explodes when its health runs out. (PAL: 50 Hz timings) */
 void leader_update_pal(Moby *moby) {
-    LeaderState *vars = moby->pvars;
+    LeaderVars *vars = moby->pvars;
     float hit_damage;
     float vec[4];
 
@@ -66,14 +49,14 @@ void leader_update_pal(Moby *moby) {
     }
     hit_damage = moby_update_aim_target_strength_pal(moby, moby_get_hit(moby, 0x10000, 0));
     if (moby->state >= 2) {
-        vars->health -= hit_damage;
-        part_spawn_damage_debris_pal(moby, vars->hit, &vars->health);
-        if (vars->health <= 0.0f || vars->state == 2) {
+        vars->info.health -= hit_damage;
+        part_spawn_damage_debris_pal(moby, &vars->parts, &vars->info.health);
+        if (vars->info.health <= 0.0f || vars->info.morph == 2) {
             int i;
             SpawnExplosion_pal(moby->position, 1, 0x19, 20, 1.0f, 20.0f, 20, 20, 45, 1, 1, 1, 0, 0);
             for (i = 0; i < 6; i++) {
-                if (vars->ids[i] != -1)
-                    extermibot_destroy_piece_and_parts_pal(&g_moby_pool_start_l18[vars->ids[i]]);
+                if (vars->piece_ids[i] != -1)
+                    extermibot_destroy_piece_and_parts_pal(&g_moby_pool_start_l18[vars->piece_ids[i]]);
             }
             if (snd_is_voice_playing_for_owner(moby, vars->voice))
                 ReleaseVoice(moby, vars);
@@ -94,16 +77,16 @@ void leader_update_pal(Moby *moby) {
         moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_set_state(moby, 1, -1);
-        vars->state = 1;
+        vars->info.morph = 1;
         ReleaseVoice(moby, vars);
         mobys = g_level_base_pointer;
         moby->flags |= MOBY_IS_TARGET;
         all_gone = 1;
         for (i = 0; i < 6; i++) {
             u8 *piece;
-            if (vars->ids[i] == -1)
+            if (vars->piece_ids[i] == -1)
                 continue;
-            piece = mobys + (vars->ids[i] << 8);
+            piece = mobys + (vars->piece_ids[i] << 8);
             if (piece == 0)
                 continue;
             if (piece[0x20] == 0xFE)
@@ -130,8 +113,8 @@ void leader_update_pal(Moby *moby) {
             moby->command = 0;
             moby->anim_speed = 1.0f;
             for (i = 0; i < 6; i++) {
-                if (vars->ids[i] != -1)
-                    extermibot_shrink_piece_and_parts(&g_moby_pool_start_l18[vars->ids[i]], moby);
+                if (vars->piece_ids[i] != -1)
+                    extermibot_shrink_piece_and_parts(&g_moby_pool_start_l18[vars->piece_ids[i]], moby);
             }
         } else if (moby->command == 0) {
             leader_steer_pal(moby, 1, 1);
@@ -139,17 +122,17 @@ void leader_update_pal(Moby *moby) {
                 int i;
                 moby->command = 1;
                 for (i = 0; i < 6; i++) {
-                    if (vars->ids[i] != -1 && vars->groups[i] == vars->group) {
-                        extermibot_advance_piece_to_state(&g_moby_pool_start_l18[vars->ids[i]]);
-                        vars->ids[i] = -1;
+                    if (vars->piece_ids[i] != -1 && vars->piece_stages[i] == vars->stage) {
+                        extermibot_advance_piece_to_state(&g_moby_pool_start_l18[vars->piece_ids[i]]);
+                        vars->piece_ids[i] = -1;
                     }
                 }
-                vars->group++;
+                vars->stage++;
                 moby->anim_speed = 0;
             }
         } else if (moby->command == 1) {
             leader_steer_pal(moby, 1, 1);
-            if (moby->state_time >= 26) {
+            if (moby->state_time >= PAL_FRAMES(31)) {
                 moby->command = 2;
                 moby->anim_speed = 1.0f;
             }
@@ -164,15 +147,15 @@ void leader_update_pal(Moby *moby) {
     }
     case 3:
         if (moby_enters_state(moby)) {
-            vars->waypoint = path_measure_moby_against_entry(moby->position, vars->paths[vars->group], 0.0f);
+            vars->waypoint = path_measure_moby_against_entry(moby->position, vars->paths[vars->stage], 0.0f);
             break;
         } else {
-            int path_id = vars->paths[vars->group];
+            int path_id = vars->paths[vars->stage];
             float speed = 5.0f;
             if (vars->waypoint == g_paths_l18[path_id]->count - 1)
                 speed = 0.3f;
-            if (!path_step_along_point(moby, vars->movement, path_id, &vars->waypoint, 0, speed)) {
-                if (vars->group <= 0 && vars->paths[1] != -1)
+            if (!path_step_along_point(moby, vars->target, path_id, &vars->waypoint, 0, speed)) {
+                if (vars->stage <= 0 && vars->paths[1] != -1)
                     moby_set_state(moby, 3, -1);
                 else
                     moby_set_state(moby, 4, -1);
@@ -183,9 +166,9 @@ void leader_update_pal(Moby *moby) {
         break;
     case 4:
         if (moby_enters_state(moby)) {
-            vars->waypoint = path_measure_moby_against_entry(moby->position, vars->escapePath, 0.0f);
+            vars->waypoint = path_measure_moby_against_entry(moby->position, vars->escape_path, 0.0f);
             break;
-        } else if (!path_step_along_point(moby, vars->movement, vars->escapePath, &vars->waypoint, 0, 2.0f)) {
+        } else if (!path_step_along_point(moby, vars->target, vars->escape_path, &vars->waypoint, 0, 2.0f)) {
             if (snd_is_voice_playing_for_owner(moby, vars->voice))
                 ReleaseVoice(moby, vars);
             DeleteMoby(moby);

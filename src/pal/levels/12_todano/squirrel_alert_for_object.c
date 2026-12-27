@@ -15,7 +15,7 @@ extern LevelPath *g_paths_l12[];
 extern void anim_start_blended_pal(void *, s32, s32, s32);
 
 /* Finds the mutant squirrel in the group whose zone contains the object, wakes it and sends it after the object. Returns the squirrel or 0. */
-u8 *squirrel_alert_for_object_pal(s32 index, u8 *obj)
+u8 *squirrel_alert_for_object_pal(s32 index, Moby *obj)
 {
     u16 *list = g_moby_group_lists_l12[index];
     u16 *entry;
@@ -32,7 +32,7 @@ u8 *squirrel_alert_for_object_pal(s32 index, u8 *obj)
             u8 *vars = rec->pvars;
             LevelPath *zone = g_paths_l12[*(s32 *)(vars + 0x138)];
 
-            if (point_in_path_xy(obj + 0x10, zone->points, zone->count) != 0) {
+            if (point_in_path_xy(obj->position, zone->points, zone->count) != 0) {
                 if (rec->state == 9) {
                     rec->flags = (rec->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1000;
                     rec->collision = rec->pclass->collision;

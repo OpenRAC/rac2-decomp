@@ -118,13 +118,13 @@ void hero_update_frame_l20(void)
     }
     {
         char *pos = &g_hero.motion;
-        char *g;
+        Hero *g;
 
         coll_clear_map_bits_around_pos(pos);
         g = pos - 0x80;
-        if (*(u8 *)(g + 0x22B4) == 4 && g_target_lock_disabled_l20 == 0 && *(s16 *)(g + 0x1E0) == 0 &&
-            *(int *)(g + 0x2294) != 0x6F)
-            receiver_bot_start_sequence(*(int *)(g + 0x2290));
+        if (g->vehicle_mode == 4 && g_target_lock_disabled_l20 == 0 && g->move_lock_timer == 0 &&
+            g->state.current != 0x6F)
+            receiver_bot_start_sequence(*(int *)&g->moby);
     }
     UpdateHeroMobyProbedHeightBounds();
     light_moby_from_zones(g_hero.moby);

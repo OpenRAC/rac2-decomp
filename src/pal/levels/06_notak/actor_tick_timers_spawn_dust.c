@@ -16,7 +16,7 @@ void actor_tick_timers_spawn_dust_pal(Moby *moby)
     NotakPathGunnerVars *vars = moby->pvars;
     float velocity[4], position[4];
     int count;
-    unsigned char *first;
+    Particle *first;
     Particle *particle;
     gfx_update_color_fade_pal(moby, &vars->fade);
     if (moby->command) {
@@ -40,23 +40,23 @@ void actor_tick_timers_spawn_dust_pal(Moby *moby)
     first = part_spawn_spinning_spark_pal((char *)position, .1f, 1, .9f, count, (char *)velocity, 315000, 0xDF204080, 0);
     if (first) {
         unsigned char *state;
-        *(short *)(first + 0xA) = 7;
-        state = first + 0x20;
-        first[9] = FloatToInt(4) + 0x70;
+        first->timer = 7;
+        state = first->data;
+        first->draw_range = FloatToInt(4) + 0x70;
         *(int *)(state + 4) = 2;
         state[0xA] = 0xDF;
-        state[0xB] = first[0xA];
+        state[0xB] = ((u8 *)first)[0xA];
     }
     {
         unsigned char *second = part_spawn_spinning_spark_pal((char *)position, .1f, 1, .9f, count, (char *)velocity, 315000, 0xDF204080, 0);
         if (second) {
             unsigned char *state = second + 0x20;
             /* Retail reuses the first particle header here. */
-            *(short *)(first + 0xA) = 7;
-            first[9] = FloatToInt(4) + 0x70;
+            first->timer = 7;
+            first->draw_range = FloatToInt(4) + 0x70;
             *(int *)(state + 4) = 2;
             state[0xA] = 0xDF;
-            state[0xB] = first[0xA];
+            state[0xB] = ((u8 *)first)[0xA];
         }
     }
     particle = part_spawn_spinning_spark_pal((char *)position, .05f, 1, .97f, 16, (char *)velocity, 157500, 0x8FFFFFFF, 0);
@@ -68,6 +68,6 @@ void actor_tick_timers_spawn_dust_pal(Moby *moby)
         particle->spin = math_random_int_below(255);
         *(int *)(state + 4) = 2;
         state[0xA] = 0x8F;
-        state[0xB] = first[0xA];
+        state[0xB] = ((u8 *)first)[0xA];
     }
 }

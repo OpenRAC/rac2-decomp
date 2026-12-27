@@ -23,7 +23,7 @@ extern int moby_is_linked_running_l08(int),moby_is_linked_gone_2_l08(int),moby_i
 extern void STUB_printf(void *,int,int);
 extern int SelectNearestListedMoby(void *,void *,float,float,int,int,int,int);
 extern int crawler_move_toward_goal(void *,float,float,float,float,float,float,float);
-extern floatFastDiffRots(float,float);
+extern float FastDiffRots(float,float);
 extern u8 g_str_debug_object_ids[];
 extern CollisionHit g_collision_hit_l08;
 extern LevelPath *g_paths_l08[];

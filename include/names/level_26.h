@@ -116,8 +116,8 @@
 #define coll_sample_height_at_position     func_L26_00324598
 #define vec_scale_triangle_vertices        func_L26_00324DE8
 #define menu_fill_entry_table              func_L26_003547D8
-#define projectile_update_thrown           func_L26_0038BB28
-#define projectile_update_bouncing_aged    func_L26_0038BF40
+#define bomb_glove_shot_update_l26         func_L26_0038BB28
+#define bomb_glove_shot_update_plain_l26   func_L26_0038BF40
 #define hero_update_lock_on_tether_l26     func_L26_00391520
 #define hero_select_aim_target_l26         func_L26_003BFF58
 #define orbiting_moby_update               func_L26_003D4590

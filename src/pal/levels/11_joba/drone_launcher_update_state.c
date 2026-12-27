@@ -117,7 +117,7 @@ void drone_launcher_update_state_pal(Moby *moby)
             vec_random_direction(vec1, -0.2f, 0.2f);
             FastVecAdd(vec0, vec0, vec1);
             if (vars->mode == 0) {
-                vec0[2] = math_random_float_range(PAL_SPEED(0.0f), PAL_SPEED(0.0f)) * PAL_ACCEL(PER_SEC_SQ(1));
+                vec0[2] = math_random_float_range(0.0f, 0.0f) * PAL_ACCEL(PER_SEC_SQ(1));
                 vec0[3] = HIT_PUSH_MARK;
             } else {
                 FastVecSub(vec2, arena_get_center_point(moby->parent),

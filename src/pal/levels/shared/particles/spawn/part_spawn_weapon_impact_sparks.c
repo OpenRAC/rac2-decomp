@@ -5,13 +5,14 @@
 #include "vector_math.h"
 
 #include "structs/vector.h"
+#include "structs/moby.h"
 #define FIELD(type,p,off) (*(type *)((char *)(p)+(off)))
 extern void part_spawn_spark_pairs_l00_pal(Vec4 *,int);
 extern CollisionHit g_collision_hit_l00;
 extern Vec4 g_camera_eye_l00;
 
 /* Throws a burst of sparks and puffs from the spot where the weapon hit something (PAL). */
-void part_spawn_weapon_impact_sparks_pal(char *owner)
+void part_spawn_weapon_impact_sparks_pal(Moby *owner)
 {
     Vec4 velocity,position;
     float tilt,unused_heading,angle;
@@ -34,5 +35,5 @@ void part_spawn_weapon_impact_sparks_pal(char *owner)
         vec_build_spherical_offset(velocity.f,0.05f,FastAddRotations(math_random_signed_float_range(0,PI),tilt),angle);
         part_spawn_trailing_spark(&position,&velocity,0x4F007FFF,0x1FFFFFFF,math_random_int_range(8,17),1,20000);
     }
-    if(FIELD(short,FIELD(char *,owner,0x68),0x78)==43) part_spawn_spark_pairs_l00_pal(&g_collision_hit_l00.point,10);
+    if(FIELD(short,owner->pvars,0x78)==43) part_spawn_spark_pairs_l00_pal(&g_collision_hit_l00.point,10);
 }

@@ -30,8 +30,8 @@ int path_puzzle_select_node_from_stick(Moby *moby) {
         angle_diff = FastDiffRots(node_angle, angle);
         if (angle_diff < best) { selected = index; best = angle_diff; }
     }
-    index = vars->goal_index;
-    if (index != vars->start_index) {
+    index = vars->last_node;
+    if (index != vars->node) {
         matrix_mul_vec3(node_dir, g_puzzle_node_directions[index], moby->rot_rows);
         dot_x = FastVecDot(node_dir, g_camera_l03.matrix[1]);
         dot_y = FastVecDot(node_dir, g_camera_l03.matrix[2]);
@@ -39,6 +39,6 @@ int path_puzzle_select_node_from_stick(Moby *moby) {
         angle_diff = FastDiffRots(node_angle, angle);
         if (angle_diff < best) selected = index;
     }
-    if (selected != -1) { vars->selected = selected; return 1; }
+    if (selected != -1) { vars->next_node = selected; return 1; }
     return 0;
 }

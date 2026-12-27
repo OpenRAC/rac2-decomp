@@ -35,13 +35,13 @@ char *lightning_arc_spawn_pal(char *owner)
         vars->life = PAL_FRAMES(arc_flags);
         euler_rotation_basis(moby->rot_rows, g_hero.motion.rot);
         counter = g_lightning_arc_counter;
-        vars->point_buffer = g_lightning_arc_point_buffers + counter * 0xA0;
-        vars->state_buffer = g_lightning_arc_state_buffers + counter * 0x140;
+        vars->line_points = g_lightning_arc_point_buffers + counter * 0xA0;
+        vars->wave_points = g_lightning_arc_state_buffers + counter * 0x140;
         if ((unsigned int)counter >= 4)
             g_lightning_arc_counter = 0;
         g_lightning_arc_counter = (g_lightning_arc_counter + 1) % 4;
         vars->color = g_lightning_arc_value;
-        vars->child = owner;
+        vars->target = owner;
         FastVecScale(offset, g_hero.moby->rot_rows[2], 0.75f);
         FastVecAdd(moby->position, ((char *)&g_hero + 0x90) - 0x10, offset);
         wave_line_reset_effect_pal(moby);

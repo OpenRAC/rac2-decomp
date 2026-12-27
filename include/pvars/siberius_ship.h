@@ -27,7 +27,8 @@ typedef struct SiberiusShipVars {
     /* 0x0D8 */ void *camera;
     /* 0x00DC */ u8 pad_00DC[0x4];
     /* 0x0E0 */ s32 unk_0E0;
-    /* 0x00E4 */ u8 pad_00E4[0x10];
+    /* 0x00E4 */ f32 start;
+    /* 0x00E8 */ f32 distance[3];
     /* 0x0F4 */ struct Moby *ship_part;
     /* 0x0F8 */ Moby *target_F8;
     /* 0x0FC */ void *lift_moby;

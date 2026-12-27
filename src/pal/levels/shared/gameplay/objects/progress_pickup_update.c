@@ -69,7 +69,7 @@ void progress_pickup_update_pal(Moby *obj)
     case 1:
         d->pulse_phase=FastAddRotations(d->pulse_phase,g_pickup_spin_speed*PAL_SPEED(DEG_PER_SEC(1)));
         gfx_add_draw_callback_first(DrawPulsingRingEffect,obj);
-        if(d->fade!=PAL_SPEED(0.0f)) ApproachValue(&d->fade,PAL_SPEED(0.0f),PAL_SPEED(PER_SEC(2)));
+        if(d->fade!=0.0f) ApproachValue(&d->fade,0.0f,PAL_SPEED(PER_SEC(2)));
         if(obj->in_view && !math_random_int_below(5)) {
             angle=math_random_angle();
             pos[0]=FastCos(angle)*1.15f;

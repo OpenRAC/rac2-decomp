@@ -25,6 +25,7 @@
 #include "pvars/floating_platform.h"
 #include "structs/moby.h"
 #include "game/moby.h"
+#include "structs/impact.h"
 #ifndef NULL
 #define NULL 0
 #endif
@@ -36,13 +37,13 @@ void platform_sink_when_hit(Moby *moby) {
     s16 class_id;
     u8 attached_state;
     FloatingPlatformVars *vars;
-    void *hit_source;
+    Impact *hit_source;
     FloatingPlatformVars *hit_class_data;
     Moby *attached;
 
     vars = moby->pvars;
     hit_source = moby_get_hit(moby, 1, 0);
-    if ((hit_source != NULL) && (hit_class_data = (*(void **)((s8 *)hit_source + 0x20)), (hit_class_data != NULL))) {
+    if ((hit_source != NULL) && (hit_class_data = (hit_source->source), (hit_class_data != NULL))) {
         class_id = (hit_class_data->unk_AA);
         if ((class_id == MOBY_CLASS_FALLING_OBJECT_2) || (class_id == MOBY_CLASS_SWAMP_MONSTER_II)) {
             attached = vars->attached;

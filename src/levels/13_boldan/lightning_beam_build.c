@@ -1,5 +1,6 @@
 /* RAC1 counterpart: plasmabot.c start_vendor_beam_pulse. */
 #include "common.h"
+#include "pvars/lightning_beam.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/moby.h"
@@ -7,7 +8,6 @@
 #include "game/particles.h"
 #include "vector_math.h"
 #include "game/math.h"
-typedef struct { int idx; char pad4[14]; short s12; char pad14[4]; unsigned char cnt[8]; Vec4 pts[32],off[32],a[4][4],b[4][4]; int r620; char pad624[0x650-0x624]; float rotation[3]; } D_02C80;
 extern int g_lightning_beam_low_value __attribute__((sda)),g_lightning_beam_high_value __attribute__((sda));
 extern float g_lightning_beam_radius __attribute__((sda)),g_lightning_beam_jitter_speed __attribute__((sda)),g_lightning_beam_delta_w __attribute__((sda));
 extern int g_lightning_beam_head_color __attribute__((sda)),g_lightning_beam_tip_color __attribute__((sda)),g_lightning_beam_start_index __attribute__((sda)),g_lightning_beam_end_index __attribute__((sda));
@@ -17,7 +17,7 @@ extern CameraSystem g_camera_l13;
 extern const int D_L13_001B16C0_1[], D_L13_001B16C4_1[];
 /* Builds a new random lightning beam for the object, with its path points, branches and sparks. */
 void lightning_beam_build(Moby *moby) {
-    D_02C80 *beam = moby->pvars;
+    LightningBeamVars *beam = moby->pvars;
     Vec4 path[32];
     Vec4 path_steps[32];
     Vec4 work, delta;
@@ -31,8 +31,8 @@ void lightning_beam_build(Moby *moby) {
     high = g_lightning_beam_high_value;
     moby->position[3]=1.0f;
     duration = math_random_int_range(low,high);
-    beam->s12=(short)duration;
-    beam->r620=(short)duration;
+    beam->fade_frames=(short)duration;
+    beam->fade_length=(short)duration;
     length=math_random_float_range(4.0f,8.0f);
 
     for (i = 0; i < 32; i++) {
@@ -58,15 +58,15 @@ void lightning_beam_build(Moby *moby) {
 
     for (j = 0; j < 32; j++) {
         if (j == 0 || j == 31) {
-            qcopy(&beam->pts[j], &path[j]);
-            qcopy(&beam->off[j], &path_steps[j]);
+            qcopy(&beam->points[j], &path[j]);
+            qcopy(&beam->point_steps[j], &path_steps[j]);
         } else {
             FastVecAdd(&work, &path[j - 1], &path[j]);
             FastVecAdd(&work, &work, &path[j + 1]);
-            FastVecScale(&beam->pts[j], &work, 0.333f);
+            FastVecScale(&beam->points[j], &work, 0.333f);
             FastVecAdd(&work, &path_steps[j - 1], &path_steps[j]);
             FastVecAdd(&work, &work, &path_steps[j + 1]);
-            FastVecScale(&beam->off[j], &work, 0.333f);
+            FastVecScale(&beam->point_steps[j], &work, 0.333f);
         }
     }
 
@@ -75,9 +75,9 @@ void lightning_beam_build(Moby *moby) {
         float spread = g_lightning_beam_radius;
         vec_random_direction(&work, spread, spread);
         start = FloatToInt(math_random_float_range((float)branch * 6.0f, (float)(branch + 1) * 6.0f)) + 4;
-        beam->cnt[branch] = (unsigned char)start;
-        qcopy(&beam->a[0][branch], &beam->pts[start]);
-        qcopy(&beam->b[0][branch], &beam->off[start]);
+        beam->branch_starts[branch] = (unsigned char)start;
+        qcopy(&beam->branch_points[0][branch], &beam->points[start]);
+        qcopy(&beam->branch_steps[0][branch], &beam->point_steps[start]);
         {
             char *b_col, *prev_col, *cur_col;
             prev_col = (char *)(branch * 16);
@@ -109,8 +109,8 @@ void lightning_beam_build(Moby *moby) {
         euler_to_matrix(matrix,beam->rotation);
         qcopy(&matrix[3], moby->position);
         for (l = 0; l < 32; l += 8) {
-            transform_vector(&work, &beam->pts[l], matrix);
-            qcopy(&delta, &beam->off[l]);
+            transform_vector(&work, &beam->points[l], matrix);
+            qcopy(&delta, &beam->point_steps[l]);
             delta.f[3] = g_lightning_beam_delta_w;
             {
                 int heads = math_random_int_below(2) != 0;
@@ -125,8 +125,8 @@ void lightning_beam_build(Moby *moby) {
         }
         for (k = 0; k < 2; k++) {
             int n;
-            transform_vector(&work, &beam->a[3][k], matrix);
-            qcopy(&delta, &beam->b[3][k]);
+            transform_vector(&work, &beam->branch_points[3][k], matrix);
+            qcopy(&delta, &beam->branch_steps[3][k]);
             delta.f[3] = g_lightning_beam_delta_w;
             {
                 /* Result unused, as in RAC1's second loop. */
@@ -139,7 +139,7 @@ void lightning_beam_build(Moby *moby) {
                 int tip = g_lightning_beam_tip_color;
                 int start = g_lightning_beam_start_index;
                 int end = g_lightning_beam_end_index;
-                part_spawn_trail(&work, &delta, &delta, start, end, beam->cnt[k] >> 1, 15, n, tip);
+                part_spawn_trail(&work, &delta, &delta, start, end, beam->branch_starts[k] >> 1, 15, n, tip);
             }
             }
         }

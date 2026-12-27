@@ -2,6 +2,7 @@
 #define PVARS_SNIVELAK_LIGHTNING_BEAM_H
 
 #include "common.h"
+#include "structs/vector.h"
 
 /*
  * Class 2043.
@@ -16,12 +17,15 @@ typedef struct SnivelakLightningBeamVars {
     /* 0x00C */ u16 off_frames;
     /* 0x00E */ u8 pad_00E[0x2];
     /* 0x010 */ s16 timer;
-    /* 0x012 */ s16 on_frames;
+    /* 0x012 */ s16 fade_frames;
     /* 0x014 */ s32 unk_014;
-    /* 0x018 */ u8 selected[8];
-    /* 0x020 */ u8 pad_020[0x600];
-    /* 0x620 */ s32 duration;
-    /* 0x624 */ f32 unk_624;
+    /* 0x018 */ u8 branch_starts[8];
+    /* 0x020 */ Vec4 points[32];
+    /* 0x220 */ Vec4 point_steps[32];
+    /* 0x420 */ Vec4 branch_points[4][4];
+    /* 0x520 */ Vec4 branch_steps[4][4];
+    /* 0x620 */ s32 fade_length;
+    /* 0x624 */ f32 radius;
     /* 0x628 */ s32 linked_moby;
     /* 0x62C */ s32 watched_group;
     /* 0x630 */ u8 pad_630[0x20];

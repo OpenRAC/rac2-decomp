@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hoverbomb_gun.h"
 #include "enums/game_mode.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -32,13 +33,11 @@ struct RumbleWave;
 
 /* Coordinate the multi-object interaction and its repeat/cooldown timers. */
 
-typedef struct { char *target; int pad04; float timer; s16 delay; s16 repeat; } BeamState;
-
 /* Updates the Hoverbomb Gun moby: handles the button press, the delay and the repeat timer, and keeps the projectile target. */
 void hoverbomb_gun_update(Moby *object) {
     float origin[4];
     WeaponRow *entry;
-    BeamState *state = object->pvars;
+    HoverbombGunVars *state = object->pvars;
     Moby *member;
     u32 color;
     int allowed;
@@ -87,10 +86,10 @@ void hoverbomb_gun_update(Moby *object) {
         moby_fire_shot(object, origin);
         object->state = 3;
     } else {
-        member = state->target;
+        member = state->shot;
         if ((member == 0 || member->oclass != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)member->state == MOBY_FREE ||
              (u8)member->state == MOBY_DELETED) && !(g_pad_state.held & g_hero.items[0].button_mask)) {
-            state->target = 0;
+            state->shot = 0;
             object->state = 1;
         }
     }

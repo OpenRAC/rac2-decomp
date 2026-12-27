@@ -8,31 +8,13 @@
 #include "game/audio.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "pvars/bobbing_spinning_object.h"
 
 /* bobbing_spinning_object_update_pal, the PAL copy of UpdateBobbingSpinningObject: the same C, where the frame
    counts become the 50 Hz (x * 300 + 2) / 6, the 60-frame flash cycle 50 and its 15-frame
    flash 12, and the per-frame angles grow by 6/5. */
 
 /* The instance data of the bobbing object. */
-typedef struct {
-    float bob_phase;             /* 0x00 */
-    float bob_offset;            /* 0x04 */
-    float sway_phase;            /* 0x08 */
-    float tilt_phase;            /* 0x0C */
-    float rise;                 /* 0x10: height of the upper rest above the lower one */
-    int state;                  /* 0x14 */
-    int timer;                  /* 0x18 */
-    float base_z;                /* 0x1C */
-    float min_rise;              /* 0x20 */
-    float max_rise;              /* 0x24 */
-    float min_wait;              /* 0x28: seconds */
-    float max_wait;              /* 0x2C */
-    float rise_time;             /* 0x30 */
-    float fall_time;             /* 0x34 */
-    float spin_speed;            /* 0x38: radians per frame */
-    int sound;                  /* 0x3C */
-    int stopped;                /* 0x40 */
-} BobberVars;
 
 
 /* The frame counter is an incomplete array: it keeps its absolute address
@@ -55,7 +37,7 @@ extern void part_spawn_masked_debris(void *, int, void *, int, float, float, flo
    and is destroyed when hit. */
 void bobbing_spinning_object_update_pal(Moby *moby)
 {
-    BobberVars *vars = moby->pvars;
+    BobbingSpinningObjectVars *vars = moby->pvars;
     float spin;
     float ratio;
     int color;
@@ -68,7 +50,7 @@ void bobbing_spinning_object_update_pal(Moby *moby)
     if (vars->stopped == 1)
         return;
 
-    switch (vars->state) {
+    switch (vars->step) {
     case 0:
         /* First update: pick the rise, the spin and a random point in the cycle. */
         vars->base_z = moby->position[2];
@@ -80,33 +62,33 @@ void bobbing_spinning_object_update_pal(Moby *moby)
         vars->sound = -1;
         if (math_random_int_below(2)) {
             moby->position[2] += vars->rise;
-            vars->state = 3;
+            vars->step = 3;
         } else {
-            vars->state = 1;
+            vars->step = 1;
         }
-        vars->timer = math_random_int_range(FloatToInt((vars->min_wait * 300.0f + 2.0f) * 0.16666667f),
+        vars->step_time = math_random_int_range(FloatToInt((vars->min_wait * 300.0f + 2.0f) * 0.16666667f),
                                     FloatToInt((vars->max_wait * 300.0f + 2.0f) * 0.16666667f));
-        vars->timer = math_random_int_range(0, vars->timer);
+        vars->step_time = math_random_int_range(0, vars->step_time);
         break;
 
     case 1:
         /* Resting low. */
-        if (fast_dec_word_timer(&vars->timer)) {
-            vars->timer = FloatToInt((vars->rise_time * 300.0f + 2.0f) * 0.16666667f);
-            vars->state = 2;
+        if (fast_dec_word_timer(&vars->step_time)) {
+            vars->step_time = FloatToInt((vars->rise_time * 300.0f + 2.0f) * 0.16666667f);
+            vars->step = 2;
         }
         moby->position[2] = vars->base_z;
         break;
 
     case 2:
         /* Rising. */
-        if (fast_dec_word_timer(&vars->timer)) {
+        if (fast_dec_word_timer(&vars->step_time)) {
             moby->position[2] = vars->base_z + vars->rise;
-            vars->state = 3;
-            vars->timer = math_random_int_range(FloatToInt((vars->min_wait * 300.0f + 2.0f) * 0.16666667f),
+            vars->step = 3;
+            vars->step_time = math_random_int_range(FloatToInt((vars->min_wait * 300.0f + 2.0f) * 0.16666667f),
                                         FloatToInt((vars->max_wait * 300.0f + 2.0f) * 0.16666667f));
         } else {
-            ratio = IntToFloat(vars->timer) / ((vars->rise_time * 300.0f + 2.0f) * 0.16666667f);
+            ratio = IntToFloat(vars->step_time) / ((vars->rise_time * 300.0f + 2.0f) * 0.16666667f);
             moby->position[2] = vars->base_z +
                 vars->rise * (FastCos(ratio * 3.141593f) * 0.5f) +
                 vars->rise * 0.5f;
@@ -115,22 +97,22 @@ void bobbing_spinning_object_update_pal(Moby *moby)
 
     case 3:
         /* Resting high. */
-        if (fast_dec_word_timer(&vars->timer)) {
-            vars->timer = FloatToInt((vars->fall_time * 300.0f + 2.0f) * 0.16666667f);
-            vars->state = 4;
+        if (fast_dec_word_timer(&vars->step_time)) {
+            vars->step_time = FloatToInt((vars->fall_time * 300.0f + 2.0f) * 0.16666667f);
+            vars->step = 4;
         }
         moby->position[2] = vars->base_z + vars->rise;
         break;
 
     case 4:
         /* Falling. */
-        if (fast_dec_word_timer(&vars->timer)) {
+        if (fast_dec_word_timer(&vars->step_time)) {
             moby->position[2] = vars->base_z;
-            vars->state = 1;
-            vars->timer = math_random_int_range(FloatToInt((vars->min_wait * 300.0f + 2.0f) * 0.16666667f),
+            vars->step = 1;
+            vars->step_time = math_random_int_range(FloatToInt((vars->min_wait * 300.0f + 2.0f) * 0.16666667f),
                                         FloatToInt((vars->max_wait * 300.0f + 2.0f) * 0.16666667f));
         } else {
-            ratio = IntToFloat(vars->timer) / ((vars->fall_time * 300.0f + 2.0f) * 0.16666667f);
+            ratio = IntToFloat(vars->step_time) / ((vars->fall_time * 300.0f + 2.0f) * 0.16666667f);
             moby->position[2] = vars->base_z +
                 vars->rise * (FastCos((1.0f - ratio) * 3.141593f) * 0.5f) +
                 vars->rise * 0.5f;
@@ -139,7 +121,7 @@ void bobbing_spinning_object_update_pal(Moby *moby)
     }
 
     /* The periods are in seconds: 0.0003490659 is one degree per second, in radians per 50 Hz frame. */
-    moby_bob(moby, &vars->bob_phase, &vars->bob_offset, g_motion_bob_amplitude,
+    moby_bob(moby, &vars->phase, &vars->bob_offset, g_motion_bob_amplitude,
                   360.0f / g_motion_bob_period * 0.0003490659f, moby->position[2]);
     moby_wobble(moby, &vars->sway_phase, &vars->tilt_phase, g_motion_sway_amplitude,
                   360.0f / g_motion_sway_period * 0.0003490659f,

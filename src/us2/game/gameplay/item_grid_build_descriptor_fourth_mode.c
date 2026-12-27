@@ -6,6 +6,7 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "game/system.h"
+#include "structs/ui.h"
 
 extern char g_selection_menu_rows[];
 extern int g_item_grid_build_fourth_desc_a __attribute__((sda));
@@ -17,7 +18,7 @@ extern int g_item_grid_build_fourth_desc_f __attribute__((sda));
 extern int g_item_grid_build_fourth_desc_g __attribute__((sda));
 
 /* Draws the large selection menu page for its fourth mode (USA v2.00 copy). */
-void item_grid_build_descriptor_fourth_mode_us2(char *menu)
+void item_grid_build_descriptor_fourth_mode_us2(UiWeaponScreen *menu)
 {
     int desc[23];
 
@@ -25,21 +26,21 @@ void item_grid_build_descriptor_fourth_mode_us2(char *menu)
     desc[11] = 0;
     desc[13] = 0;
     desc[21] = 1;
-    desc[19] = *(int *)(menu + 0x504);
-    desc[21] = ((*(int *)(menu + 0x508) ^ 3) == 0);
-    desc[3] = *(int *)(menu + 0x4FC);
-    desc[4] = *(int *)(menu + 0x500);
-    desc[16] = (int)(menu + 0x4B8);
+    desc[19] = *(int *)((u8 *)menu + 0x504);
+    desc[21] = ((*(int *)((u8 *)menu + 0x508) ^ 3) == 0);
+    desc[3] = *(int *)((u8 *)menu + 0x4FC);
+    desc[4] = *(int *)((u8 *)menu + 0x500);
+    desc[16] = (int)((u8 *)menu + 0x4B8);
     desc[9] = (int)&g_item_grid_build_fourth_desc_g;
     desc[14] = 3;
     desc[1] = g_item_grid_build_fourth_desc_a;
     desc[2] = g_item_grid_build_fourth_desc_b;
     desc[0] = (int)g_selection_menu_rows;
-    desc[17] = (int)(menu + 0x220);
-    desc[10] = (int)(menu + 0x130);
-    desc[12] = (int)(menu + 0x17C);
-    desc[15] = (int)(menu + 0x278);
-    desc[18] = *(int *)(menu + 0x470);
+    desc[17] = (int)(&menu->name_label.base.visible);
+    desc[10] = (int)(&menu->border.base.position);
+    desc[12] = (int)(&menu->panel.base.position);
+    desc[15] = (int)((u8 *)menu + 0x278);
+    desc[18] = *(int *)((u8 *)menu + 0x470);
     desc[8] = (int)&g_item_grid_build_fourth_desc_f;
     desc[7] = (int)&g_item_grid_build_fourth_desc_e;
     desc[6] = (int)&g_item_grid_build_fourth_desc_d;
@@ -58,7 +59,7 @@ extern int g_item_grid_build_second_desc_f __attribute__((sda));
 extern int g_item_grid_build_second_desc_g __attribute__((sda));
 
 /* Draws the large selection menu page for its second mode (USA v2.00 copy). */
-void item_grid_build_descriptor_second_mode_us2(char *menu)
+void item_grid_build_descriptor_second_mode_us2(UiWeaponScreen *menu)
 {
     int desc[23];
 
@@ -67,20 +68,20 @@ void item_grid_build_descriptor_second_mode_us2(char *menu)
     desc[11] = 0;
     desc[13] = 0;
     desc[21] = 1;
-    desc[19] = *(int *)(menu + 0x504);
-    desc[21] = ((*(int *)(menu + 0x508) ^ 1) == 0);
-    desc[3] = *(int *)(menu + 0x4FC);
-    desc[4] = *(int *)(menu + 0x500);
-    desc[16] = (int)(menu + 0x4B8);
+    desc[19] = *(int *)((u8 *)menu + 0x504);
+    desc[21] = ((*(int *)((u8 *)menu + 0x508) ^ 1) == 0);
+    desc[3] = *(int *)((u8 *)menu + 0x4FC);
+    desc[4] = *(int *)((u8 *)menu + 0x500);
+    desc[16] = (int)((u8 *)menu + 0x4B8);
     desc[9] = (int)&g_item_grid_build_second_desc_g;
     desc[1] = g_item_grid_build_second_desc_a;
     desc[2] = g_item_grid_build_second_desc_b;
     desc[0] = (int)g_item_grid_second_mode_rows;
-    desc[17] = (int)(menu + 0x220);
-    desc[10] = (int)(menu + 0x130);
-    desc[12] = (int)(menu + 0x17C);
-    desc[15] = (int)(menu + 0x278);
-    desc[18] = *(int *)(menu + 0x470);
+    desc[17] = (int)(&menu->name_label.base.visible);
+    desc[10] = (int)(&menu->border.base.position);
+    desc[12] = (int)(&menu->panel.base.position);
+    desc[15] = (int)((u8 *)menu + 0x278);
+    desc[18] = *(int *)((u8 *)menu + 0x470);
     desc[8] = (int)&g_item_grid_build_second_desc_f;
     desc[7] = (int)&g_item_grid_build_second_desc_e;
     desc[6] = (int)&g_item_grid_build_second_desc_d;

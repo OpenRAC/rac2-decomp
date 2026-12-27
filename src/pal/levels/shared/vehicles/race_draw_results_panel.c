@@ -130,20 +130,20 @@ int race_draw_results_panel_pal(void)
     shift = g_current_map_index == LEVEL_JOBA ? 10 : 5;
     count = race_get_course_win_count(g_selected_race_index);
     if(count>=3) count=2;
-    if ((g_race_challenge_table[g_selected_race_index].flags & 0x10000000) ||
+    if ((g_race_challenge_table[g_selected_race_index].flags & RACE_IS_OPEN) ||
         (g_selected_race_index > 0 && race_get_course_win_count(g_selected_race_index-1)>0)) {
-        if (g_race_challenge_table[g_selected_race_index].flags & 4) label = GetLocalizedString(g_current_map_index_word == LEVEL_JOBA ? 0xebf : 0xe9f);
+        if (g_race_challenge_table[g_selected_race_index].flags & RACE_LONG_COURSE) label = GetLocalizedString(g_current_map_index_word == LEVEL_JOBA ? 0xebf : 0xe9f);
         else label = GetLocalizedString(g_current_map_index_word == LEVEL_JOBA ? 0xebe : 0xe9e);
         TEXTY(center,150-shift,label);
-        { if (g_race_challenge_table[g_selected_race_index].flags&1) label=GetLocalizedString(0xea1);
+        { if (g_race_challenge_table[g_selected_race_index].flags&RACE_HAS_WEAPONS) label=GetLocalizedString(0xea1);
         else label=GetLocalizedString(0xea0);
         TEXT(center,170-shift,label);
         if (g_current_map_index==LEVEL_JOBA) {
-            if (g_race_challenge_table[g_selected_race_index].flags&16) label=GetLocalizedString(0xec0);
+            if (g_race_challenge_table[g_selected_race_index].flags&RACE_ONE_TURRET) label=GetLocalizedString(0xec0);
             else label=GetLocalizedString(0xec1);
             TEXT(center,190-shift,label);
-            if(g_race_challenge_table[g_selected_race_index].flags&2) { label=GetLocalizedString(0xeea); TEXT(center,210-shift,label) }
-        } else if(g_race_challenge_table[g_selected_race_index].flags&2) { label=GetLocalizedString(0xeea); { int row_ = hud_label_y(label, (float)(190-shift)); int len_ = strlen(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } } }
+            if(g_race_challenge_table[g_selected_race_index].flags&RACE_RIVALS_ATTACK) { label=GetLocalizedString(0xeea); TEXT(center,210-shift,label) }
+        } else if(g_race_challenge_table[g_selected_race_index].flags&RACE_RIVALS_ATTACK) { label=GetLocalizedString(0xeea); { int row_ = hud_label_y(label, (float)(190-shift)); int len_ = strlen(label); text_draw_centered_small(center,row_,0x80f0f0f0UL,label,len_); } } }
         if(g_race_challenge_table[g_selected_race_index].rewards[count]) {
             char *fmt = g_str_race_time_format_a;
             char *str = GetLocalizedString(0xea2);

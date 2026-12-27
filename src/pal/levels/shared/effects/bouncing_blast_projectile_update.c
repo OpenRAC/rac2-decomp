@@ -16,16 +16,9 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "structs/moby_blocks.h"
+#include "pvars/bouncing_blast_projectile.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct BouncingBlastProjectileUpdateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 quaternion[4];
-    /* 0x20 */ u8 pad_20[0x2];
-    /* 0x22 */ s16 unk_22;
-    /* 0x24 */ s32 range;
-    /* 0x28 */ s32 unk_28;
-} BouncingBlastProjectileUpdateVars;
 
 typedef struct { int ignored[3]; } CollisionShape;
 typedef union {
@@ -56,7 +49,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
     CollisionShape shape[1];
     MoveQuery query;
     CollisionWorkspace workspace;
-    BouncingBlastProjectileUpdateVars *state = object->pvars;
+    BouncingBlastProjectileVars *state = object->pvars;
     char *position = object->position;
     int contacts, contact_kind, triggered;
     float range, fade;
@@ -68,7 +61,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
 
         qcopy(&previous, position);
         FastVecAdd(position, position, state);
-        part_steer_effect_direction(state->unk_28, state, 0);
+        part_steer_effect_direction(state->effect_slot, state, 0);
         vec_add_object_direction_scaled(position, state, 0.00584f);
         /* Set here rather than at its use: sched1 issues this constant right after the call, which
            leaves the %hi of the copy below in $v1 and the list pointer in $a1. */
@@ -174,7 +167,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
             (contacts > 0 && (unsigned int)(contact_kind - 1) <= 1)) {
             triggered = 1;
         } else {
-            if (state->unk_22 == 0) {
+            if (state->life == 0) {
                 int count, i;
                 count = coll_process_hit(object->position, range, 1, g_hero.moby, 0);
                 for (i = 0; i < count; i++) {
@@ -195,9 +188,9 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                     }
                 }
             } else {
-                state->unk_22--;
-                if (state->unk_22 < 0)
-                    state->unk_22 = 0;
+                state->life--;
+                if (state->life < 0)
+                    state->life = 0;
             }
         }
         if (triggered) {
@@ -208,7 +201,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                 blast_range = 2.4f;
             SpawnExplosion_pal(object->position, 0, 6, 5, 6, 8, 10, 0, 0, 0, 0, g_turret_target_moby_l00,
                           blast_range, 20.0f);
-            effect_slot_free(state->unk_28);
+            effect_slot_free(state->effect_slot);
             DeleteMoby(object);
             return;
         }

@@ -65,10 +65,10 @@ char *part_create_flash_pal(float size, char *position, int trigger, int puff_co
             vars->delay = 8;
             vars->fade = 0.125f;
             if (fast_vec_dist(position, camera) < 48.0f && trigger != 0) {
-                char *manager = camera - 0x140;
-                *(int *)(manager + 0x16c) = 0;
-                *(volatile float *)(manager + 0x160) = 0.075f;
-                *(volatile int *)(manager + 0x168) = 33;
+                CameraSystem *manager = camera - 0x140;
+                manager->shake[0].frames_max = 0;
+                *(volatile float *)((u8 *)manager + 0x160) = 0.075f;
+                *(volatile int *)((u8 *)manager + 0x168) = 33;
             }
             if (vars->flags != 0) {
                 FastVecSub(difference, object->position, g_camera_l00.pos);

@@ -10,6 +10,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/mothership.h"
 extern Moby *g_mothership_boss_moby __attribute__((sda));
 extern int g_charged_blast_timer_l23 __attribute__((sda));
 extern VecQuad g_boss_effect_position;
@@ -35,30 +36,30 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
     char tmp[16];
     float vec[4];
     float mtx[16];
-    unsigned char *st = g_mothership_boss_moby->pvars;
+    MothershipVars *st = g_mothership_boss_moby->pvars;
     Impact *hit;
     float total;
     int i;
 
     boss_pick_strongest_generator();
     fast_dec_word_timer(&g_boss_fight_timer);
-    if (*(int *)(st + 0x60C) == -1 && *(char **)(st + 0x610) == 0) {
+    if (st->hatch_index == -1 && st->held == 0) {
         FastVecScale(tmp, moby->rot_rows[2], g_boss_gun_vec_scale_a);
         FastVecAdd(tmp, tmp, moby->position);
         qcopy(&g_boss_effect_position, tmp);
         hit = moby_get_hit(moby, 0x30000, 0);
         moby->hit_slot = MOBY_NO_HIT;
-        FastDecTimer(st + 0x26);
+        FastDecTimer((u8 *)st + 0x26);
         if (hit != 0) {
-            if (*(short *)(st + 0x26) != 0 || *(int *)(st + 0x604) != 0
+            if (st->info.hit_timer != 0 || st->was_active != 0
                 || (((int)hit->source) == (int)g_hero.moby && g_charged_blast_timer_l23 < 0)) {
                 hit = 0;
-                if (*(int *)(st + 0x604) != 0 && *(unsigned short *)(st + 0x26) == 0)
+                if (st->was_active != 0 && st->info.hit_timer == 0)
                     boss_start_fight_once_pal();
             }
             if (hit != 0) {
-                st[0x147] = 0xFF;
-                gfx_start_color_fade_pal(moby, st + 0x140);
+                st->reaction.fade.color[0] = 0xFF;
+                gfx_start_color_fade_pal(moby, (u8 *)st + 0x140);
                 if (moby->parts_left != 0) {
                     for (i = 0; i < 4; i++) {
                         float angle;
@@ -80,9 +81,9 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
                     moby->parts_left = 0;
                 }
                 part_spawn_hit_sparks_l23_pal(hit->source);
-                *(float *)(st + 0x20) -= hit->damage;
-                *(short *)(st + 0x26) = 17;
-                if (*(float *)(st + 0x20) <= 0.0f) {
+                st->info.health -= hit->damage;
+                st->info.hit_timer = 17;
+                if (st->info.health <= 0.0f) {
                     moby_set_state(moby, 4, 0);
                     g_hero.state.current = HERO_STATE_IDLE;
                     cancel_hero_item_animation_pal();
@@ -93,21 +94,21 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
                 }
             }
         }
-        gfx_update_color_fade_pal(moby, st + 0x140);
-        part_spawn_damage_debris_pal(moby, st + 0x210, st + 0x20);
+        gfx_update_color_fade_pal(moby, (u8 *)st + 0x140);
+        part_spawn_damage_debris_pal(moby, st->parts.thresholds, &st->info.health);
     } else {
         char *held;
 
-        total = *(float *)(st + 0x32C) * (float)*(short *)(st + 0x2F6);
-        if (*(int *)(st + 0x60C) != -1) {
+        total = st->part_health * (float)st->part_health_step;
+        if (st->hatch_index != -1) {
             int k;
 
-            moby_transform_joint_point(moby, *(int *)(st + 0x60C) + 1, mtx);
+            moby_transform_joint_point(moby, st->hatch_index + 1, mtx);
             FastVecScale(tmp, (char *)(mtx + 4), g_boss_gun_vec_scale_b);
             FastVecAdd(tmp, tmp, moby->position);
             qcopy(&g_boss_effect_position, tmp);
             for (k = 0; k < 5; k++) {
-                char *gen = ((char **)(st + 0x358))[k];
+                char *gen = ((char **)(st->links))[k];
 
                 if (gen != 0) {
                     float v = *(float *)(*(char **)(gen + 0x68) + 0x20);
@@ -121,7 +122,7 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
             FastVecAdd(tmp, tmp, moby->position);
             qcopy(&g_boss_effect_position, tmp);
         }
-        held = *(char **)(st + 0x610);
+        held = st->held;
         if (held != 0) {
             float h = *(float *)(*(char **)(held + 0x68) + 0x20);
 
@@ -129,12 +130,12 @@ void UpdateShieldHitsAndStrength_pal(Moby *moby) {
                 total += h;
             } else {
                 DeleteMoby(held);
-                *(char **)(st + 0x610) = 0;
-                *(short *)(st + 0x26) = 25;
+                st->held = 0;
+                st->info.hit_timer = 25;
             }
         }
         if (moby->parts_left != 0)
-            total += *(float *)(st + 0x324) * (float)*(short *)(st + 0x2F6);
-        *(float *)(st + 0x20) = total;
+            total += st->core_health * (float)st->part_health_step;
+        st->info.health = total;
     }
 }

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pvars/hoverbike_racer.h"
+#include "pvars/enemy_hoverbike.h"
+#include "pvars/race_item_box.h"
 #include "moby_classes.h"
 #include "units.h"
 #include "vector_math.h"
@@ -33,17 +36,6 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 extern AttackChoices g_attack_choices;
-typedef struct {
- unsigned char pad0[0x260]; int trigger_list;
- unsigned char pad264[0x10]; short elevated;
- unsigned char pad276[6]; float height;
- unsigned char pad280[4]; float tilt;
- unsigned char pad288[8]; float offset[4];
- unsigned char pad2a0[0x6c]; float length;
- unsigned char pad310[0x50]; int state, duration, timer;
- unsigned char pad36c[0x16c]; int alternate, alternate_timer;
- unsigned char pad4e0[0x284]; int cooldown, ready;
-} AttackState;
 extern RaceChallengeEntry g_race_challenge_table[];
 
 extern unsigned char *g_nearby_mobys_l04[];
@@ -61,70 +53,70 @@ void racer_update_item_use_pal(Moby *racer)
 {
  AttackChoices choices;
  float origin[4],dir[4],delta[4],probe[4],temp[4];
- unsigned char *target; float pitch,yaw,aim_pitch,aim_yaw,extra; AttackState *racerState=racer->pvars; unsigned char *item_box_vars; int count,i,state,choice;
+ Moby *target; float pitch,yaw,aim_pitch,aim_yaw,extra; HoverbikeRacerVars *vars=racer->pvars; RaceItemBoxVars *box; int count,i,state,choice;
  choices=g_attack_choices;
- FastVecScale(probe,racerState->offset,3);
+ FastVecScale(probe,vars->velocity,3);
  FastVecAdd(probe,probe,((&g_hero)->motion.body_center));
  count=coll_process_hit(probe,0.7f,0,g_hero.moby,0);
  if(count) {
-  FastVecScale(delta,racerState->offset,7);
+  FastVecScale(delta,vars->velocity,7);
   for(i=0;i<count;i++) if(moby_is_in_special_class_range(g_nearby_mobys_l04[i]) || *(short *)((g_nearby_mobys_l04[i]) + 0xaa)==0x85)
    moby_queue_hit(g_nearby_mobys_l04[i],g_hero.moby,0x10000,g_hero.motion.pos,delta,1);
  }
  racer_update_boost_pal(racer);
- if((g_race_challenge_table[g_current_race_index].flags&1) && racerState->trigger_list!=-1) {
-  GetFirstMobyInGroup(&target,racerState->trigger_list,0,0);
+ if((g_race_challenge_table[g_current_race_index].flags&RACE_HAS_WEAPONS) && vars->item_box_group!=-1) {
+  GetFirstMobyInGroup(&target,vars->item_box_group,0,0);
   while(target) {
-   if(*(short *)(target + 0xaa)==MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX) {
-    item_box_vars=*(unsigned char **)(target + 0x68);FastVecSub(delta,target+16,racer->position);
-    if(!*(int *)item_box_vars && vector_length_sq(delta)<1) {
-     choice=racerState->state;state=choice;
-     if(*(int *)(item_box_vars + 4)==-1) do {choice=math_random_int_range(1,4);} while(state==choice && *(int *)(item_box_vars + 4)==-1);
-     if(choice==4) {racerState->alternate=1;racerState->alternate_timer=choices.durations[4];}
-     else {int duration; racerState->state=choice;duration=choices.durations[choice];racerState->timer=0;racerState->duration=duration;}
+   if(target->oclass==MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX) {
+    box=target->pvars;FastVecSub(delta,target->position,racer->position);
+    if(!box->hidden_time && vector_length_sq(delta)<1) {
+     choice=vars->weapon;state=choice;
+     if(box->weapon==-1) do {choice=math_random_int_range(RACE_WEAPON_SHOTS,RACE_WEAPON_SHIELD);} while(state==choice && box->weapon==-1);
+     if(choice==RACE_WEAPON_SHIELD) {vars->has_shield=1;vars->shield_time=choices.durations[RACE_WEAPON_SHIELD];}
+     else {int duration; vars->weapon=choice;duration=choices.durations[choice];vars->shot_delay=0;vars->shots_left=duration;}
      if(racer->state!=3)snd_play_from_class_bank(0,0,racer,MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX);
-     part_spawn_burst_l04_pal(target+16,racerState->offset,8,0);*(int *)item_box_vars=250;
+     part_spawn_burst_l04_pal(target->position,vars->velocity,8,0);box->hidden_time=250;
     }
    }
    GetNextMobyInGroup(&target,target,0,0);
   }
  }
- if(racerState->alternate) {
-  racerState->ready=0;
-  if(fast_dec_word_timer(&racerState->alternate_timer)) {racerState->alternate=0;racerState->ready=1;}
+ if(vars->has_shield) {
+  vars->has_glow=0;
+  if(fast_dec_word_timer(&vars->shield_time)) {vars->has_shield=0;vars->has_glow=1;}
  }
- if(racerState->ready && fast_dec_word_timer(&racerState->cooldown)) {racerState->ready=0;racerState->cooldown=33;}
+ if(vars->has_glow && fast_dec_word_timer(&vars->glow_time)) {vars->has_glow=0;vars->glow_time=33;}
  if(racer->state==3)return;
- switch(racerState->state) {
- case 0: break;
- case 1:
-  if(fast_dec_word_timer(&racerState->timer) && (g_pad_state.held&(PAD_L2 | PAD_L1))) {
-   racerState->timer=2;moby_transform_joint_to_world(racer,((racerState->duration^1)&1),origin);
-   if(racerState->elevated)vec_build_spherical_offset(dir,racerState->length+0.6f,racer->rot[2],-racerState->tilt);
-   else vec_build_spherical_offset(dir,racerState->length+0.6f,racer->rot[2],-racer->rot[1]);
+ switch(vars->weapon) {
+ case RACE_WEAPON_NONE: break;
+ case RACE_WEAPON_SHOTS:
+  if(fast_dec_word_timer(&vars->shot_delay) && (g_pad_state.held&(PAD_L2 | PAD_L1))) {
+   vars->shot_delay=2;moby_transform_joint_to_world(racer,((vars->shots_left^1)&1),origin);
+   if(vars->is_airborne)vec_build_spherical_offset(dir,vars->speed+0.6f,racer->rot[2],-vars->tilt);
+   else vec_build_spherical_offset(dir,vars->speed+0.6f,racer->rot[2],-racer->rot[1]);
    add_vectors(temp,origin,dir);SpawnHomingShot_pal(racer,origin,dir,100);PlayMobySound(7,0,racer);
-   if(fast_dec_word_timer(&racerState->duration))racerState->state=0;
+   if(fast_dec_word_timer(&vars->shots_left))vars->weapon=RACE_WEAPON_NONE;
   }return;
- case 2: {
+ case RACE_WEAPON_ROCKETS: {
   unsigned char *target; float tilt;
-  if(fast_dec_word_timer(&racerState->timer) && (g_pad_state.pressed&(PAD_L2 | PAD_L1))) {
-   yaw=0;extra=0;racerState->timer=25;moby_transform_joint_to_world(racer,((racerState->duration^1)&1),origin);tilt=racer->rot[2];
-   if(racerState->elevated)vec_build_spherical_offset(dir,racerState->length+0.6f+racerState->height,tilt,yaw);
-   else {vec_build_spherical_offset(dir,racerState->length+0.6f+racerState->height,tilt,-racer->rot[1]);yaw=racer->rot[1];}
+  if(fast_dec_word_timer(&vars->shot_delay) && (g_pad_state.pressed&(PAD_L2 | PAD_L1))) {
+   yaw=0;extra=0;vars->shot_delay=25;moby_transform_joint_to_world(racer,((vars->shots_left^1)&1),origin);tilt=racer->rot[2];
+   if(vars->is_airborne)vec_build_spherical_offset(dir,vars->speed+0.6f+vars->boost_speed,tilt,yaw);
+   else {vec_build_spherical_offset(dir,vars->speed+0.6f+vars->boost_speed,tilt,-racer->rot[1]);yaw=racer->rot[1];}
    pitch=tilt;yaw-=DEG(20);
    target=bike_find_aim_target(racer,origin,dir,&aim_pitch,&aim_yaw,&extra,DEG(45),30);
    if(target) {
-    FastVecSub(delta,origin,target+16);
+    FastVecSub(delta,origin,(u8 *)target+16);
     if(vector_length_sq(delta)<25) {pitch=aim_pitch;yaw=aim_yaw;}
    } else {aim_pitch=pitch;aim_yaw=yaw;extra=0.2f;}
    actuator_play_pattern(47);add_vectors(temp,origin,dir);
    homing_rocket_spawn_pal(racer,origin,target,aim_pitch,aim_yaw,extra,pitch,yaw);PlayMobySound(8,0,racer);
-   if(fast_dec_word_timer(&racerState->duration))racerState->state=0;
+   if(fast_dec_word_timer(&vars->shots_left))vars->weapon=RACE_WEAPON_NONE;
   }return; }
- case 3:
-  if(fast_dec_word_timer(&racerState->timer) && (g_pad_state.pressed&(PAD_L2 | PAD_L1))) {
-   racerState->timer=25;FastVecAdd(temp,racer->position,racerState->offset);vec_copy(origin, temp);shield_dome_spawn_pal(racer,origin);
-   if(fast_dec_word_timer(&racerState->duration))racerState->state=0;
+ case RACE_WEAPON_BLAST:
+  if(fast_dec_word_timer(&vars->shot_delay) && (g_pad_state.pressed&(PAD_L2 | PAD_L1))) {
+   vars->shot_delay=25;FastVecAdd(temp,racer->position,vars->velocity);vec_copy(origin, temp);shield_dome_spawn_pal(racer,origin);
+   if(fast_dec_word_timer(&vars->shots_left))vars->weapon=RACE_WEAPON_NONE;
   }
   break;
  }

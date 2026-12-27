@@ -162,9 +162,9 @@ void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
         {
             u8 *effect = part_spawn_spinning_spark_pal(position, 0.0f, 1.0f, spin_side, velocity, 0x7F20FF60, 0, 1.01f, vars->scale * 315000.0f);
             if (effect) {
-                u8 *puff = effect + 0x20;
-                *(u16 *)(effect + 0xA) = ((s32)(math_random_int_range(40, 70)) * 5 + 2) / 6;
-                effect[9] = FloatToInt(4.0f) + 64;
+                u8 *puff = (u8 *)effect + 0x20;
+                *(u16 *)((u8 *)effect + 0xA) = ((s32)(math_random_int_range(40, 70)) * 5 + 2) / 6;
+                ((u8 *)effect)[9] = FloatToInt(4.0f) + 64;
                 *(int *)((u8 *)puff + 0x4) = 3;
                 *(float *)((u8 *)puff + 0x1C) = IntToFloat(((s32)(math_random_int_range(1, 10)) * 5 + 2) / 6);
                 puff[0xA] = 64;

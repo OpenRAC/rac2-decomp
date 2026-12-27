@@ -6,10 +6,7 @@
 #include "game/math.h"
 
 #include "structs/moby.h"
-typedef struct {
-    int active;
-    int timer;
-} OozlaCountdown;
+#include "pvars/breakable_object4484.h"
 extern int g_oozla_intro_timer MACRO_ADDR;
 extern float g_draw_frame_time_ratio_l01, g_frame_time_scale_l01;
 extern int g_breakable_count MACRO_ADDR;
@@ -19,7 +16,7 @@ extern void part_spawn_scaled_bolts_pal(void *, int, float);
 /* Breakable object. When something hits it, it breaks into pieces, hides, and removes itself after a short wait (PAL). */
 void breakable_object_update_l01_pal(Moby *moby)
 {
-    OozlaCountdown *vars = moby->pvars;
+    BreakableObject4484Vars *vars = moby->pvars;
 
     switch (moby->state) {
     case 0: {
@@ -29,7 +26,7 @@ void breakable_object_update_l01_pal(Moby *moby)
         break;
     }
     case 1:
-        if (moby_get_hit(moby, 0x4010000, 0) && !vars->active) {
+        if (moby_get_hit(moby, 0x4010000, 0) && !vars->unk_00) {
             g_oozla_intro_timer = g_oozla_intro_timer - 1;
             moby_set_state(moby, 2, -1);
         }

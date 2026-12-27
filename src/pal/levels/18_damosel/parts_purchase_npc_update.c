@@ -19,26 +19,9 @@
 #include "game/math.h"
 #include "game/animation.h"
 #include "game/ui.h"
+#include "pvars/parts_purchase_npc.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct PartsPurchaseNpcUpdateVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ u8 pad_11C[0x2];
-    /* 0x11E */ u16 timer_11E;
-    /* 0x120 */ s32 cuboid_index;
-    /* 0x124 */ s32 unk_124;
-} PartsPurchaseNpcUpdateVars;
 
 extern WeaponRow g_weapon_table_l18[];
 extern RequestQueue g_request_queue_l18;
@@ -58,7 +41,7 @@ void parts_purchase_npc_update_pal(Moby *obj)
     float target[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    PartsPurchaseNpcUpdateVars *state = obj->pvars;
+    PartsPurchaseNpcVars *state = obj->pvars;
     float speed, yaw, pitch, random_yaw;
     float blend;
     int active;
@@ -156,8 +139,8 @@ void parts_purchase_npc_update_pal(Moby *obj)
                     if (!g_has_hypnomatic) {
                         g_player_bolts -= (&g_weapon_table_l18[g_purchase_level_index])->price;
                         hud_show_bolts_for_l00(150);
-                        if (state->unk_124 != -1)
-                            (*((u8 *)(g_moby_pool_start_l18 + state->unk_124 * 256) + 0xBC)) = 1;
+                        if (state->linked_moby != -1)
+                            (*((u8 *)(g_moby_pool_start_l18 + state->linked_moby * 256) + 0xBC)) = 1;
                         give_item(55);
                         hero_equip_item(55);
                     }
@@ -208,21 +191,21 @@ void parts_purchase_npc_update_pal(Moby *obj)
                 fast_dec_word_timer(&state->timer_114);
         } else if (state->timer_114) {
             state->timer_114 = 0;
-            qcopy_nc(state->unk_100, g_hero.motion.body_center);
+            qcopy_nc(state->label_position, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(&state->timer_118)) {
             state->timer_118 = FloatToInt((math_random_float_range(180, 300) * 5 + 2) * 0.16666667f);
             random_yaw = FastAddRotations(obj->rot[2], math_random_float_range(-90, 90) * 0.017453294f);
             pitch = math_random_float_range(0, 30);
-            vec_build_spherical_offset(state->unk_100, 6, random_yaw, pitch * 0.017453294f);
-            FastVecAdd(state->unk_100, state->unk_100, obj->position);
+            vec_build_spherical_offset(state->label_position, 6, random_yaw, pitch * 0.017453294f);
+            FastVecAdd(state->label_position, state->label_position, obj->position);
         }
         if (state->timer_114) {
             qcopy_nc(target, g_hero.motion.body_center);
             speed = 0.04f;
             blend = 0.3f;
         } else {
-            qcopy_nc(target, state->unk_100);
+            qcopy_nc(target, state->label_position);
         }
     }
     if (active) {
@@ -239,12 +222,12 @@ void parts_purchase_npc_update_pal(Moby *obj)
             pitch = 0.52359885f;
         else if (pitch < -0.52359885f)
             pitch = -0.52359885f;
-        state->pitch = pitch;
-        state->unk_68 = yaw * 0.6f;
-        state->unk_E8 = yaw * 0.4f;
+        state->head_turn.goal[1] = pitch;
+        state->head_turn.goal[2] = yaw * 0.6f;
+        state->neck_turn.goal[2] = yaw * 0.4f;
     }
     if (g_cheats)
-        state->unk_70 = 2.75f;
+        state->head_turn.scale = 2.75f;
     joint_turn_update(obj, state, 0, speed * 1.44f, blend * 1.44f);
     joint_turn_update(obj, (u8 *)state + 0x80, 1, speed * 1.44f, blend * 1.44f);
 }

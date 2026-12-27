@@ -52,9 +52,9 @@ void homing_bomb_move_to_target_pal(Moby *self, float *target)
     FastVecSub(&offset, target, position);
     rate = g_bomb_rate * (0.00040000002f);
     elapsed = g_bomb_elapsed_param * (0.020000001f);
-    movement = (u8 *)state + 0x50;
+    movement = state->velocity;
     offset.f[2] = 0.0f;
-    math_step_value_toward_target(&self->position[2], (float *)((u8 *)state + 0x5C), state->rest_yaw, rate, rate, elapsed);
+    math_step_value_toward_target(&self->position[2], (float *)(&state->velocity[3]), state->rest_yaw, rate, rate, elapsed);
     vec_scale_to_length(&velocity, &offset, elapsed);
     rotationInput.q = 0;
     rotationInput.f[2] = state->turn_speed;

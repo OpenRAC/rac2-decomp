@@ -182,7 +182,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
         factor = 2.75f;
         limit = limit * 1.25f;
     }
-    if (st->bomb != 0) {
+    if (st->rival != 0) {
         factor = 4.0f;
         limit = limit * st->turn_scale;
     }
@@ -285,8 +285,8 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
             st->wall_frames = 0;
         switch (result) {
         case 1:
-            if (st->linked_moby != -1) {
-                Moby *target = &g_moby_pool_start_l04[st->linked_moby];
+            if (st->rider != -1) {
+                Moby *target = &g_moby_pool_start_l04[st->rider];
                 float a = fast_subtract_rotations(object->rot[2], fast_arc_tan(vec_30.f[0] - object->position[0], vec_30.f[1] - object->position[1]));
                 int dir;
                 if (a > DEG(30) && a < DEG(150)) {
@@ -364,7 +364,7 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
                     SPAWN(MOBY_CLASS_DEBRIS_PIECE_5, 0.0f, 0.0f)
                     SPAWN(MOBY_CLASS_DEBRIS_PIECE_6, 0.0f, 0.05f)
                     SPAWN(MOBY_CLASS_DEBRIS_PIECE_6, 0.0f, 0.05f)
-                    if (st->linked_moby != -1) {
+                    if (st->rider != -1) {
                         vec_90.q = *(VecQuad *)object->position;
                         vec_90.f[2] = vec_90.f[2] + 0.25f;
                         vec_80.f[0] = FastCos(object->rot[2]);

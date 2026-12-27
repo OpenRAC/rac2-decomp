@@ -11,21 +11,20 @@
 
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "pvars/flock_member.h"
 
-typedef union { VecQuad whole; float f[4] __attribute__((aligned(16))); } Vector;
 
-typedef struct { Vector velocity; char *owner; char *successor; short timeout; unsigned char handoff, cooldown; } FlockStatePrefix;
 
 extern CollisionHit g_collision_hit_l06;
 #define COLLISION (*(CollisionHit *)&D_L06_001BFC80)
-extern char *SpawnSpawnerChild(char *, Vector *);
+extern char *SpawnSpawnerChild(char *, Vec4 *);
 extern void flock_release_member(char *, char *);
 
 /* Move a small flock member, separating it from walls and its live siblings. */
 void flock_member_update_pal(Moby *object)
 {
-    FlockStatePrefix *state = object->pvars;
-    struct { Vector old_position, probe, separation; } work;
+    FlockMemberVars *state = object->pvars;
+    struct { Vec4 old_position, probe, separation; } work;
     Moby *other;
     char **siblings;
     int i;
@@ -39,7 +38,7 @@ void flock_member_update_pal(Moby *object)
         vec_scale_to_length(&work.probe, state, 0.2f);
         FastVecAdd(&work.probe, &work.probe, object->position);
         object->collision = 0;
-        ((Moby *)state->owner)->collision = 0;
+        state->owner->collision = 0;
         if (CollLine(&work.old_position, &work.probe, 4, object, 0)) {
             FastVecSub(&work.probe, &COLLISION.point, &work.probe);
             vec_scale_to_length(&work.probe, &work.probe, 0.215f);
@@ -88,7 +87,7 @@ void flock_member_update_pal(Moby *object)
                 state->cooldown = 12;
             }
         }
-        siblings = (char **)(((Moby *)state->owner)->pvars + 0xa0);
+        siblings = (char **)(state->owner->pvars + 0xa0);
         for (i = 0; i < 20; i++, siblings++) {
             other = *siblings;
             if (other != object && other != 0 && other->oclass == MOBY_CLASS_FLOCK_MEMBER && other->state != 0xfe && other->state != 0xfd) {
@@ -106,7 +105,7 @@ void flock_member_update_pal(Moby *object)
         object->rot[0] = math_wrap_angle_to_pi(state->velocity.f[0]);
         object->rot[1] = math_wrap_angle_to_pi(state->velocity.f[1]);
         object->collision = object->pclass->collision;
-        ((Moby *)state->owner)->collision = ((Moby *)state->owner)->pclass->collision;
+        state->owner->collision = state->owner->pclass->collision;
         state->velocity.f[2] -= 0.00392f;
         object->rot[0] += PAL_SPEED(0.01f);
         object->rot[1] += PAL_SPEED(0.02f);
@@ -114,7 +113,7 @@ void flock_member_update_pal(Moby *object)
     case 1:
         object->position[2] = coll_probe_ground_height_below(object->position, 0, 0.5f) + 0.2f;
         object->position[3] = 0;
-        work.probe.whole = ((Vector *)object->position)->whole;
+        work.probe.q = ((Vec4 *)object->position)->q;
         state->successor = SpawnSpawnerChild(state->owner, &work.probe);
         object->state = 2;
         break;

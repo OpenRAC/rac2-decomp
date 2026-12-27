@@ -23,7 +23,7 @@ void part_spawn_muzzle_spark_burst_pal(void *shooter, void *position, void *dire
     unsigned int shade;
     unsigned int shadeMid;
     unsigned int shadeHigh;
-    char *particle;
+    Particle *particle;
 
     for (i = 19; i >= 0; i--) {
         math_random_int_below(2);
@@ -37,12 +37,12 @@ void part_spawn_muzzle_spark_burst_pal(void *shooter, void *position, void *dire
                 0.008f);
         particle = part_spawn_spinning_spark_pal(0.3f, 1.0f, 1.01f, radius, position, 0, velocity, shade, 1);
         if (particle != 0) {
-            char *extra = particle + 32;
+            char *extra = particle->data;
 
-            *(short *)(particle + 0xA) = 100;
+            particle->timer = 100;
             *(int *)(extra + 4) = 2;
             *(char *)(extra + 0xA) = 127;
-            *(char *)(extra + 0xB) = *(unsigned char *)(particle + 0xA);
+            *(char *)(extra + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
         }
     }
     vec_scale_to_length(g_muzzle_spark_burst_template, direction, 1.5f);

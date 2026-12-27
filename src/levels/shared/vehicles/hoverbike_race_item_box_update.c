@@ -41,7 +41,7 @@ void hoverbike_race_item_box_update(Moby *moby) {
         }
     }
     if (moby->state == 0) {
-        vars->unk_00 = 0;
+        vars->hidden_time = 0;
         moby->update_dist = 0xFF;
         moby->draw_dist = 0x7F;
         moby->state = 1;
@@ -217,7 +217,7 @@ void LaunchSpawnerMobyUpdate(Moby *moby)
         } else {
             unsigned char *q = vars->link;
             if (q && q[0x20] != 0xFE && q[0x20] != 0xFD) {
-                qcopy_nc(&vars->goal, q + 0x10);
+                qcopy_nc(&vars->goal, (u8 *)q + 0x10);
             } else {
                 vars->link = 0;
                 vars->linkState = 2;

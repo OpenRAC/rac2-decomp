@@ -38,7 +38,7 @@ typedef struct InfiltratorLockVars {
     /* 0x60 */ s32 completed;
     /* 0x64 */ s32 active_gadget_item;
     /* 0x68 */ s32 unk_68;
-    /* 0x6C */ f32 unk_6C;
+    /* 0x6C */ f32 fade;
     /* 0x70 */ s32 resume;
     /* 0x74 */ u8 pad_74[0xC];
 } InfiltratorLockVars;

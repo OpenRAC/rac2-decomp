@@ -13,66 +13,6 @@
 #include "structs/vector.h"
 #include "game/particles.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct RacerResetForRaceVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ s32 unk_50;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ u8 pad_58[0x34];
-    /* 0x8C */ void *child;
-    /* 0x90 */ u8 pad_90[0x16];
-    /* 0xA6 */ s16 unk_A6;
-    /* 0xA8 */ f32 fraction;
-    /* 0xAC */ s32 unk_AC;
-    /* 0xB0 */ u8 pad_B0[0x60];
-    /* 0x110 */ void *route;
-    /* 0x114 */ s32 unk_114;
-    /* 0x118 */ s32 track;
-    /* 0x11C */ s32 unk_11C;
-    /* 0x120 */ s32 unk_120;
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ s32 unk_128;
-    /* 0x12C */ s32 unk_12C;
-    /* 0x130 */ s32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ s32 unk_138;
-    /* 0x13C */ s32 unk_13C;
-    /* 0x140 */ s16 unk_140;
-    /* 0x142 */ s16 unk_142;
-    /* 0x144 */ s32 unk_144;
-    /* 0x148 */ s32 unk_148;
-    /* 0x14C */ s32 unk_14C;
-    /* 0x150 */ s32 unk_150;
-    /* 0x154 */ s32 unk_154;
-    /* 0x158 */ s32 unk_158;
-    /* 0x15C */ s32 unk_15C;
-    /* 0x160 */ s32 unk_160;
-    /* 0x164 */ u8 pad_164[0x8];
-    /* 0x16C */ f32 unk_16C;
-    /* 0x170 */ s32 unk_170;
-    /* 0x174 */ s32 unk_174;
-    /* 0x178 */ s32 unk_178;
-    /* 0x17C */ s16 unk_17C;
-    /* 0x17E */ s16 unk_17E;
-    /* 0x180 */ s32 unk_180;
-    /* 0x184 */ u8 pad_184[0x18];
-    /* 0x19C */ s32 unk_19C;
-    /* 0x1A0 */ s32 unk_1A0;
-    /* 0x1A4 */ u8 pad_1A4[0x4];
-    /* 0x1A8 */ s32 unk_1A8;
-    /* 0x1AC */ s32 unk_1AC;
-    /* 0x1B0 */ u8 pad_1B0[0x10];
-    /* 0x1C0 */ s32 unk_1C0;
-    /* 0x1C4 */ u8 pad_1C4[0x30];
-    /* 0x1F4 */ s32 unk_1F4;
-    /* 0x1F8 */ f32 unk_1F8;
-    /* 0x1FC */ u8 pad_1FC[0x44];
-    /* 0x240 */ s32 unk_240;
-    /* 0x244 */ s32 unk_244;
-    /* 0x248 */ s32 unk_248;
-    /* 0x24C */ s32 unk_24C;
-} RacerResetForRaceVars;
-
 typedef struct { Vec4 row[4]; } EffectMatrix4;
 
 /* Blend the nearby pressure-surface contact using a full64-byte inverse matrix. */
@@ -83,8 +23,11 @@ void racer_update_boost_pad_contact_pal(Moby *object, EnemyHoverbikeVars *vars) 
     unsigned char *contact;
     int kind;
     float distance_squared;
-    if (vars->group == -1) return;
-    GetFirstMobyInGroup(&pad, vars->group, 0, 0);
+
+    if (vars->boost_pad_group == -1) {
+        return;
+    }
+    GetFirstMobyInGroup(&pad, vars->boost_pad_group, 0, 0);
     while (pad) {
         kind = pad->oclass;
         if (kind == MOBY_CLASS_HOVERBOARD_BOOST_PAD || kind == MOBY_CLASS_CHILD_MOBY_STREAM) {
@@ -96,21 +39,21 @@ void racer_update_boost_pad_contact_pal(Moby *object, EnemyHoverbikeVars *vars) 
                 transform_vector(&delta, &delta, &inverse);
                 if (math_fabs(delta.f[0]) < 2.8f && math_fabs(delta.f[1]) < 1.25f && math_fabs(delta.f[2]) < 1.5f) {
                     contact = pad->pvars;
-                    if (vars->skid_frames == 0 && ((unsigned char *)vars->target)[0x20] != 3)
+                    if (vars->boost_time == 0 && ((unsigned char *)vars->target)[0x20] != 3)
                         PlayMobySound(0, 0, pad);
-                    vars->skid_frames = *(unsigned short *)contact;
+                    vars->boost_time = *(unsigned short *)contact;
                 }
             }
         }
         GetNextMobyInGroup(&pad, pad, 0, 0);
     }
-    if (vars->skid_frames != 0) {
+    if (vars->boost_time != 0) {
         vars->is_boosted = 1;
-        ApproachValue(&vars->effect_speed, 0.120000005f, 0.008f);
-        if (vars->skid_frames) FastDecTimer(&vars->skid_frames);
+        ApproachValue(&vars->boost_speed, 0.120000005f, 0.008f);
+        if (vars->boost_time) FastDecTimer(&vars->boost_time);
     } else {
         vars->is_boosted = 0;
-        ApproachValue(&vars->effect_speed, 0.0f, 0.004f);
+        ApproachValue(&vars->boost_speed, 0.0f, PAL_ACCEL(PER_SEC_SQ(10)));
     }
 }
 
@@ -122,70 +65,84 @@ extern LevelPath *g_paths_l04[];
 extern void anim_sample_key_track(void *, void *, void *, void *, float, float);
 extern void func_PAL_002A0F68(void *);
 
-void racer_reset_for_race_pal(Moby *racer) {
-    RacerResetForRaceVars *vars = racer->pvars;
-    float rank_step;
-    unsigned char *route;
-    ((unsigned char *)vars)[0xA2] = ((unsigned char *)vars)[0x9C];
-    vec_copy(racer->position, (unsigned char *)vars + 0xB0);
-    vec_copy(racer->rot, (unsigned char *)vars + 0xC0);
-    ((unsigned char *)vars)[0xA0] = 0;
-    rank_step = IntToFloat(((unsigned char *)vars)[0xA2]-1);
-    vars->unk_134 = PAL_SPEED(0.36916667f) - rank_step * 0.014f - (1.0f - (float)vars->unk_1A8*0.1f)*PAL_SPEED(PER_SEC(2));
-    vars->unk_138=0;
-    vars->unk_158=0;
-    vars->unk_13C=0;
-    vars->unk_142=0;
-    vars->unk_140=0;
-    vars->unk_160=0;
-    vars->unk_24C=0;
-    if (vars->unk_54==-1) vars->route=(char *)g_paths_l04[vars->unk_50];
-    else vars->route=(char *)g_paths_l04[vars->unk_54];
-    vars->fraction=5.0f;
-    vars->unk_1F8=1.0f;
-    vars->unk_AC=0;
-    vars->unk_114=0;
-    vars->track=0;
-    vars->unk_128=0;
-    vars->unk_12C=0;
-    vars->unk_130=0;
-    vars->unk_244=0;
-    vars->unk_1F4=0;
-    vars->unk_144=0;
-    ((unsigned char *)vars)[0xA4]=0; ((unsigned char *)vars)[0xA5]=0; vars->unk_A6=0;
-    vars->unk_154=0;
-    vars->unk_150=0;
-    vars->unk_148=0;
-    vars->unk_178=0;
-    vars->unk_248=0;
-    vars->unk_14C=0;
-    vars->unk_15C=0;
-    ((unsigned char *)vars)[0xA1]=0;
-    qzero((unsigned char *)vars+0xD0); qzero((unsigned char *)vars+0xE0); qzero((unsigned char *)vars+0x100);
-    route=vars->route;
-    anim_sample_key_track(route,&vars->unk_114,&vars->track,(unsigned char *)vars+0xF0,vars->fraction,*(float *)(route+0x1C));
-    vars->unk_16C=math_random_float_range(-1.5f,1.5f);
-    vars->unk_174=FloatToInt((math_random_float_range(3.0f,6.0f)*300.0f + 2.0f) * 0.16666667f);
-    vars->unk_170=0;
-    racer->collision=racer->pclass->collision;
-    racer->flags=(racer->flags&~(MOBY_HIDDEN | MOBY_NO_ANIM))|0x1400;
-    if (!vars->child) {
-        vars->child=moby_spawn_at_parent_pose(racer,MOBY_CLASS_ENEMY_HOVERBIKE_RACER,0.25f);
-        if (!vars->child) goto done;
+void racer_reset_for_race_pal(Moby *racer)
+{
+    EnemyHoverbikeVars *vars = racer->pvars;
+    float places_behind;
+    LevelPath *route;
+
+    vars->place = vars->start_place;
+    vec_copy(racer->position, vars->start_position);
+    vec_copy(racer->rot, vars->start_rotation);
+    vars->unk_0A0 = 0;
+    places_behind = IntToFloat(vars->place - 1);
+    vars->goal_speed = PAL_SPEED(0.36916667f) - places_behind * 0.014f
+                      - (1.0f - (float)vars->skill * 0.1f) * PAL_SPEED(PER_SEC(2));
+    vars->speed = 0;
+    vars->speed_velocity = 0;
+    vars->boost_speed = 0;
+    vars->is_boosted = 0;
+    vars->boost_time = 0;
+    vars->lap = 0;
+    vars->wall_frames = 0;
+    if (vars->path == -1) {
+        vars->route = g_paths_l04[vars->start_route];
+    } else {
+        vars->route = g_paths_l04[vars->path];
+    }
+    vars->route_distance = 5.0f;
+    vars->rate_scale = 1.0f;
+    vars->unk_0AC = 0;
+    vars->route_key = 0;
+    vars->route_fraction = 0;
+    vars->roll_velocity = 0;
+    vars->up_velocity = 0;
+    vars->turn_speed = 0;
+    vars->near_hero = 0;
+    vars->target_roll = 0;
+    vars->ground_hit = 0;
+    vars->ramp_phase = 0;
+    vars->in_air = 0;
+    vars->air_frames = 0;
+    vars->sink = 0;
+    vars->wobble_phase = 0;
+    vars->land_frames = 0;
+    vars->knock_frames = 0;
+    vars->can_crash = 0;
+    vars->land_tilt = 0;
+    vars->passed_checkpoint = 0;
+    vars->route_choice_frames = 0;
+    qzero(vars->velocity);
+    qzero(vars->gravity);
+    qzero(vars->knock_direction);
+    route = vars->route;
+    anim_sample_key_track(route, &vars->route_key, &vars->route_fraction, vars->route_point, vars->route_distance, route->points[0].w);
+    vars->side_offset = math_random_float_range(-1.5f, 1.5f);
+    vars->side_offset_time = FloatToInt((math_random_float_range(3.0f, 6.0f) * 300.0f + 2.0f) * 0.16666667f);
+    vars->extra_side_offset = 0;
+    racer->collision = racer->pclass->collision;
+    racer->flags = (racer->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1400; /* without 0x41: hidden (assumed) */
+    if (!vars->rider) {
+        vars->rider = moby_spawn_at_parent_pose(racer, MOBY_CLASS_ENEMY_HOVERBIKE_RACER, 0.25f);
+        if (!vars->rider) {
+            goto done;
+        }
     }
     {
-    Moby *rider=vars->child;
-    rider->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
+        Moby *rider = vars->rider;
+
+        rider->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
     }
-    vec_copy((((unsigned char *)vars->child)+0x10), racer->position);
-    vec_copy((((unsigned char *)vars->child)+0xF0), racer->rot);
-    (((unsigned char *)vars->child))[0x30]=0;
-    func_PAL_002A0F68(vars->child);
-    refresh_moby_spatial_bounds(vars->child);
+    vec_copy(vars->rider->position, racer->position);
+    vec_copy(vars->rider->rot, racer->rot);
+    vars->rider->update_dist = 0;
+    func_PAL_002A0F68(vars->rider);
+    refresh_moby_spatial_bounds(vars->rider);
 done:
-    vars->unk_17E=0; vars->unk_17C=-1;
-    vars->unk_180=0; racer->state=2;
-    vars->unk_120=-1;
-    vars->unk_240=vars->unk_1C0=vars->unk_124=
-    vars->unk_11C=vars->unk_1AC=vars->unk_1A0=vars->unk_19C=0;
+    vars->was_bumped = 0;
+    vars->hit_side = -1;
+    vars->taunt_delay = 0;
+    racer->state = 2;
+    vars->course_path = -1;
+    vars->has_chosen_route = vars->fight_frames = vars->course_point = vars->race_distance = vars->crash_count = vars->finish_time = vars->unk_19C = 0;
 }

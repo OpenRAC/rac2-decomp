@@ -4,6 +4,7 @@
  * needs -G8, and retail clears the stack vector at 0($sp) with a materialised por zero
  * (-frac2-zero-ti-por). */
 #include "common.h"
+#include "pvars/hrugis_finish_mission_reward.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "moby_classes.h"
@@ -19,15 +20,6 @@
 #include "game/camera.h"
 #include "game/particles.h"
 #include "structs/space_mission.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct GateCourseUpdateVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 pad_28[0x28];
-    /* 0x50 */ s32 timer;
-} GateCourseUpdateVars;
 
 typedef struct { int pointCount; int pad[3]; Vec4 point[1]; } PathRoute;
 extern SpaceMissionState g_space_mission_state_l10 NOT_SDA;
@@ -56,7 +48,7 @@ extern int D_L10_001B3550_1 __attribute__((sda));
 void gate_course_update_us2(Moby *self)
 {
     Vec4 up, camera, from_hero, from_camera;
-    GateCourseUpdateVars *state = self->pvars;
+    HrugisFinishMissionRewardVars *state = self->pvars;
     Moby *object;
     Moby *hero;
     LevelPath *path;
@@ -123,7 +115,7 @@ void gate_course_update_us2(Moby *self)
     if (g_gate_search_flag) return;
     D_L10_001B3550_1 = g_mission_time_value + 1;
     if (D_L10_001B3550_1 < 2) return;
-    hero = &g_moby_pool_start_l10[state->unk_24];
+    hero = &g_moby_pool_start_l10[state->linked_moby];
     qcopy(&camera, g_camera_l10.pos);
     FastVecSub(&from_camera, &camera, g_gate_first + 0x10);
     vec_scale_to_length(&from_camera, &from_camera, 1);

@@ -18,7 +18,7 @@ typedef struct TrailL03L03ProjectileUpdatePal2Vars {
 } TrailL03L03ProjectileUpdatePal2Vars;
 
 extern void part_spawn_spark_burst_3_l00_pal(void *,int,int);
-extern intFastDecTimer(void *);
+extern int FastDecTimer(void *);
 extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern CollisionHit g_collision_hit_l03;
 

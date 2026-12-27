@@ -39,5 +39,5 @@ void slot_timers_update_pal(Moby *object) {
     age = object->state_time;
     if (age <= 0xFFFE)
         object->state_time = age + 1;
-    value_set_and_smooth_pal(state->torso, (u8 *)state + 0x420, 3, g_slot_timer_effect_param, 1);
+    value_set_and_smooth_pal(state->torso, &state->squad, 3, g_slot_timer_effect_param, 1);
 }

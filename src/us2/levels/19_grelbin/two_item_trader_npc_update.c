@@ -18,14 +18,9 @@
  * the text ids moved from 0x27DC-0x27E2 to 0x132E-0x1334. */
 #include "enums/cheat.h"
 #include "structs/moby.h"
+#include "pvars/two_item_trader_npc.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct TwoItemTraderNpcUpdateVars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0xC];
-    /* 0x80 */ s32 unk_80;
-} TwoItemTraderNpcUpdateVars;
 
 /* One entity of the group: the kind word is at 0xAA. */
 typedef struct L19Thing {
@@ -60,7 +55,7 @@ extern int moby_scan_award_when_cleared_us2(void);
    state 3 or 6), then buys the remaining quantity back at 30000 or 3000 each (states 7-8). */
 void two_item_trader_npc_update_us2(Moby *moby)
 {
-    TwoItemTraderNpcUpdateVars *vars = moby->pvars;
+    TwoItemTraderNpcVars *vars = moby->pvars;
     u8 *companion;
     int remaining;
 
@@ -126,10 +121,10 @@ void two_item_trader_npc_update_us2(Moby *moby)
             moby->in_view = 0;
             moby->flags |= MOBY_HIDDEN;
         }
-        if (vars->unk_80 != -1 && g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
+        if (vars->linked_moby != -1 && g_current_game_mode_l19[0] == GAME_MODE_CUTSCENE) {
             companion = g_moby_pool_start_l19;
-            *(u16 *)((u8 *)(companion + vars->unk_80 * 0x100) + 0x34) |= 1;
-            (companion + vars->unk_80 * 0x100)[0x31] = 0;
+            *(u16 *)((u8 *)(companion + vars->linked_moby * 0x100) + 0x34) |= 1;
+            (companion + vars->linked_moby * 0x100)[0x31] = 0;
         }
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l19[1] = 0;
@@ -138,9 +133,9 @@ void two_item_trader_npc_update_us2(Moby *moby)
             g_player_bolts[9] -= (g_price_flags[0xF] ? g_mystic_prices_l19[15] : g_mystic_prices_l19[14]);
             if (moby->group != MOBY_NO_GROUP)
                 moby_set_group_command(moby->group, 1);
-            if (vars->unk_80 != -1) {
-                DeleteMoby(&g_moby_pool_start_l19[vars->unk_80]);
-                vars->unk_80 = -1;
+            if (vars->linked_moby != -1) {
+                DeleteMoby(&g_moby_pool_start_l19[vars->linked_moby]);
+                vars->linked_moby = -1;
             }
             MemcardSave(0, -1);
             if ((u32)g_player_bolts[9] <= (g_price_flags[0xF] ? g_mystic_prices_l19[17] : g_mystic_prices_l19[16]))

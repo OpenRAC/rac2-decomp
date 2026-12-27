@@ -652,7 +652,7 @@ void moby_init_vars_once(Moby *moby)
     HoverbombGunVars *vars = moby->pvars;
 
     if (moby->state == 0) {
-        vars->unk_08 = 0;
+        vars->timer = 0;
         vars->repeat = 0;
         vars->shot = 0;
         moby->state = 1;

@@ -87,7 +87,7 @@ void glow_ring_init_variant_pal(Moby *moby)
     vars->phase_step[1] = -2.25f;
     vars->phase_step[2] = 1.25f;
     vars->phase_step[3] = 2.5f;
-    delay = (int *)(vars->unk_30);
+    delay = (int *)(vars->alpha);
     for (j = 0; j < 4; j++) {
         delay[j] = PAL_FRAMES(0x3F + j * 0x40);
     }

@@ -13,18 +13,9 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "structs/flight_motion.h"
+#include "pvars/point_route.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct FeltzinFollowerUpdateVars {
-    /* 0x00 */ u8 pad_00[0x1B0];
-    /* 0x1B0 */ s32 unk_1B0;
-    /* 0x1B4 */ s32 unk_1B4;
-    /* 0x1B8 */ s32 unk_1B8;
-    /* 0x1BC */ s32 unk_1BC;
-    /* 0x1C0 */ s32 sound_1C0;
-    /* 0x1C4 */ s32 sound_1C4;
-    /* 0x1C8 */ s32 timer;
-} FeltzinFollowerUpdateVars;
 
 extern void moby_init_spawned_effect_pal(void *);
 extern void follower_update_l05_pal(void *);
@@ -38,7 +29,7 @@ extern Moby *g_moby_pool_start_l05 MACRO_ADDR;
 void feltzin_follower_update_pal(Moby *actor)
 {
     Vec4 direction, facing;
-    FeltzinFollowerUpdateVars *state = actor->pvars;
+    PointRouteVars *state = actor->pvars;
     FlightMotion *movement;
     LevelPath *path;
     int one, mode;
@@ -47,7 +38,7 @@ void feltzin_follower_update_pal(Moby *actor)
         if (state_get_stored_pointer_value() == 0)
             return;
         moby_init_spawned_effect_pal(actor);
-        if (state->unk_1B4 != 0)
+        if (state->is_active != 0)
             space_add_enemy_kind(actor, (int)moby_reset_counters_and_flag, 0, 0);
         g_route_flag_l05 = 0;
         return;
@@ -58,21 +49,21 @@ void feltzin_follower_update_pal(Moby *actor)
     path = g_paths_l05[g_gate_path_index_l05];
     one = 1;
     follower_set_state(actor, 11);
-    if (state->unk_1B8 == 0) {
-        state->unk_1B8 = one;
-        state->unk_1BC = one;
+    if (state->has_arrived == 0) {
+        state->has_arrived = one;
+        state->route_point = one;
         qcopy(actor->position, path->points);
-        state->unk_1BC = 2;
+        state->route_point = 2;
         follower_set_push_vector(actor, &path->points[1]);
         FastVecSub(movement->velocity, movement->goal, actor->position);
         vec_scale_to_length(movement->velocity, movement->velocity, 1.0f);
         movement->state_timer = 1666667;
     } else if (follower_has_reached_target(actor) != 0) {
-        int next = state->unk_1BC;
+        int next = state->route_point;
         if (next >= path->count)
             g_route_flag_l05 = one;
         else {
-            state->unk_1BC = next + 1;
+            state->route_point = next + 1;
             follower_set_push_vector(actor, &path->points[next]);
             movement->state_timer = 1666667;
         }
@@ -83,10 +74,10 @@ void feltzin_follower_update_pal(Moby *actor)
     }
     mode = movement->is_active;
     if (mode == 1) {
-        if (state->unk_1B0 != -1) {
+        if (state->target_index != -1) {
             Moby *other;
             movement->wants_side_offset = mode;
-            other = &g_moby_pool_start_l05[state->unk_1B0];
+            other = &g_moby_pool_start_l05[state->target_index];
             *(u8 **)(&movement->target) = other;
             if (fast_vec_dist(other->position, actor->position) < 15.0f) {
                 float alignment;

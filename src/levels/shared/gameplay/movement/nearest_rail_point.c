@@ -38,7 +38,7 @@ int nearest_rail_point(Vec4 *source, void **pathOut, Vec4 *destination,
         hero = &g_hero;
         radius = 0.9f;
         height = 1.5f;
-        if (*(unsigned int *)((char *)(u8 *)hero + 0x229C) < 2) radius = 0.3f;
+        if (*(unsigned int *)((char *)&hero->state.control_mode) < 2) radius = 0.3f;
         if (hero->rail_catch_grace) { radius += 0.5f; height = 10.0f; }
         clear = 1;
         if (!ignoreObstruction) {

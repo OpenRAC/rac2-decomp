@@ -10,23 +10,9 @@
 #include "game/audio.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "pvars/interpolated_particle_emitter.h"
 
 #define PER_SECOND (1.0f / 60.0f)
-
-/* The emitter's own data. */
-typedef struct {
-    /* 0x00 */ f32 offset_start[4];
-    /* 0x10 */ f32 offset_end[4];
-    /* 0x20 */ f32 progress; /* 0 to 1, also the length of the beam */
-    /* 0x24 */ f32 progress_step;
-    /* 0x28 */ s32 timer; /* frames that it stays on */
-    /* 0x2C */ f32 scroll_a; /* these two: of the beam's texture (assumed) */
-    /* 0x30 */ f32 scroll_b;
-    /* 0x34 */ f32 strength; /* 0 to 1 */
-    /* 0x38 */ s32 damage; /* (assumed) */
-    /* 0x3C */ s32 sound; /* its slot, -1: none */
-    /* 0x40 */ Moby *parent; /* may be 0 */
-} BeamEmitter;
 
 enum BeamEmitterState { BEAM_GROWS = 0, BEAM_IS_ON = 1, BEAM_FADES = 2 };
 
@@ -46,7 +32,7 @@ extern void gfx_draw_glowing_beam_l03(void *moby);
 void UpdateInterpolatedParticleEmitter(Moby *moby)
 {
     float offset[4], ray_start[4], ray_end[4], hit[12], spawn_vector[4], spawn_velocity[4];
-    BeamEmitter *beam = moby->pvars;
+    InterpolatedParticleEmitterVars *beam = moby->pvars;
     f32 *position;
     VoicePoolRow *slot;
     float angle, speed;

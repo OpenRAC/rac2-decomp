@@ -79,7 +79,7 @@ void joba_submit_scene_effect_params(Moby *moby)
 {
     SmasherRobotVars *vars = moby->pvars;
 
-    part_draw_trail_ribbon(&g_scene_effect_param_bytes, 4, vars->trail_positions[0], vars->trail_rotations[0],
+    part_draw_trail_ribbon(&g_scene_effect_param_bytes, 4, vars->trail_points[0], vars->trail_rotations[0],
                 vars->trail_index, vars->trail_count,
                 g_scene_effect_param_a, g_scene_effect_param_b,
                 vars->unk_4B8);

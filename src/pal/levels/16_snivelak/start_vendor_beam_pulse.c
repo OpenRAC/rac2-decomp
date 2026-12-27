@@ -1,5 +1,6 @@
 /* start_vendor_beam_pulse_pal, the PAL copy of start_vendor_beam_pulse: the same C, at 50 Hz. */
 #include "common.h"
+#include "pvars/snivelak_lightning_beam.h"
 #include "structs/cuboid.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -12,18 +13,6 @@
 #include "game/particles.h"
 #include "globals/camera_position_data.h"
 typedef Vec4A Row[4];
-typedef struct {
-    int index;
-    char pad4[0xe];
-    short lifetime;
-    int pad14;
-    u8 selected[8];
-    Vec4A positions[32], velocities[32];
-    Vec4A branches[4][4], branchVelocities[4][4];
-    int duration;
-    char pad624[0x2c];
-    float rotation[3];
-} Beam;
 extern int g_current_map_index;
 extern int g_beam_lifetime_min __attribute__((sda)), g_vendor_beam_lifetime_max __attribute__((sda));
 extern float g_beam_spark_spread_angle __attribute__((sda)), g_beam_velocity_spread __attribute__((sda)), g_beam_jitter_w __attribute__((sda));
@@ -48,7 +37,7 @@ static inline void flipCoin(int *heads)
 /* Builds the beam's random zigzag path and its four side branches, and spawns trail particles along it (PAL: 50 Hz timings). */
 void start_vendor_beam_pulse_pal(Moby *object)
 {
-    Beam *beam = object->pvars;
+    SnivelakLightningBeamVars *beam = object->pvars;
     Vec4A positions[32], velocities[32], scratch, jitter;
     Vec4A transform[4];
     const float frameTime = PAL_SPEED(PER_SEC(1));
@@ -58,8 +47,8 @@ void start_vendor_beam_pulse_pal(Moby *object)
     int i, smoothIndex, branchIndex, particleIndex, j, k;
     int selected;
     object->position[3] = 1.0f;
-    beam->lifetime = math_random_int_range(PAL_FRAMES(g_beam_lifetime_min),PAL_FRAMES(g_vendor_beam_lifetime_max));
-    beam->duration = beam->lifetime;
+    beam->fade_frames = math_random_int_range(PAL_FRAMES(g_beam_lifetime_min),PAL_FRAMES(g_vendor_beam_lifetime_max));
+    beam->fade_length = beam->fade_frames;
     if (g_current_map_index == 0xd5 || g_current_map_index == LEVEL_SNIVELAK)
         spread = math_random_float_range(40.0f, 45.0f);
     else spread = math_random_float_range(4.0f, 8.0f);
@@ -87,15 +76,15 @@ void start_vendor_beam_pulse_pal(Moby *object)
     }
     for (smoothIndex = 0; smoothIndex < 32; smoothIndex++) {
         if (smoothIndex == 0 || smoothIndex == 31) {
-            qcopy(&beam->positions[smoothIndex], &positions[smoothIndex]);
-            qcopy(&beam->velocities[smoothIndex], &velocities[smoothIndex]);
+            qcopy(&beam->points[smoothIndex], &positions[smoothIndex]);
+            qcopy(&beam->point_steps[smoothIndex], &velocities[smoothIndex]);
         } else {
             FastVecAdd(&scratch, &positions[smoothIndex-1], &positions[smoothIndex]);
             FastVecAdd(&scratch, &scratch, &positions[smoothIndex+1]);
-            FastVecScale(&beam->positions[smoothIndex], &scratch, 0.333f);
+            FastVecScale(&beam->points[smoothIndex], &scratch, 0.333f);
             FastVecAdd(&scratch, &velocities[smoothIndex-1], &velocities[smoothIndex]);
             FastVecAdd(&scratch, &scratch, &velocities[smoothIndex+1]);
-            FastVecScale(&beam->velocities[smoothIndex], &scratch, 0.333f);
+            FastVecScale(&beam->point_steps[smoothIndex], &scratch, 0.333f);
         }
     }
     for (branchIndex = 0; branchIndex < 4; branchIndex++) {
@@ -103,20 +92,20 @@ void start_vendor_beam_pulse_pal(Moby *object)
             vec_random_direction(&scratch, 1.0f, 1.0f);
         else vec_random_direction(&scratch, g_beam_spark_spread_angle, g_beam_spark_spread_angle);
         selected = FloatToInt(math_random_float_range((float)branchIndex * 6.0f, (float)(branchIndex + 1) * 6.0f)) + 4;
-        beam->selected[branchIndex] = selected;
-        qcopy(&beam->branches[0][branchIndex], &beam->positions[selected]);
-        qcopy(&beam->branchVelocities[0][branchIndex], &beam->velocities[selected]);
+        beam->branch_starts[branchIndex] = selected;
+        qcopy(&beam->branch_points[0][branchIndex], &beam->points[selected]);
+        qcopy(&beam->branch_steps[0][branchIndex], &beam->point_steps[selected]);
         {
-            int velOffset = (int)&((Beam *)0)->branchVelocities[0][branchIndex];
-            int curOffset = (int)&((Beam *)0)->branches[0][branchIndex];
+            int velOffset = (int)&((SnivelakLightningBeamVars *)0)->branch_steps[0][branchIndex];
+            int curOffset = (int)&((SnivelakLightningBeamVars *)0)->branch_points[0][branchIndex];
             for (j = 1; j < 4; j++) {
-                Beam *column = (Beam *)(branchIndex * 16);
-                column = (Beam *)((int)column + (int)beam);
+                SnivelakLightningBeamVars *column = (SnivelakLightningBeamVars *)(branchIndex * 16);
+                column = (SnivelakLightningBeamVars *)((int)column + (int)beam);
                 vec_random_direction(&jitter, 0.1f, 0.1f);
                 if (g_current_map_index == 0xd5 || g_current_map_index == LEVEL_SNIVELAK)
                     vec_random_direction(((Row *)((char *)beam + velOffset))[j], 0.0f, 0.24000001f);
                 else vec_random_direction(((Row *)((char *)beam + velOffset))[j], 0.0f, g_beam_velocity_spread * frameTime);
-                FastVecAdd(((Row *)((char *)beam + curOffset))[j], column->branches[j-1], &scratch);
+                FastVecAdd(((Row *)((char *)beam + curOffset))[j], column->branch_points[j-1], &scratch);
                 FastVecAdd(((Row *)((char *)beam + curOffset))[j], ((Row *)((char *)beam + curOffset))[j], &jitter);
             }
         }
@@ -130,8 +119,8 @@ void start_vendor_beam_pulse_pal(Moby *object)
         qcopy(&transform[3], (Vec4A *)object->position);
         for (particleIndex = 0; particleIndex < 32; particleIndex += 8) {
             int color, duration;
-            transform_vector(&scratch, &beam->positions[particleIndex], transform);
-            qcopy(&jitter, &beam->velocities[particleIndex]);
+            transform_vector(&scratch, &beam->points[particleIndex], transform);
+            qcopy(&jitter, &beam->point_steps[particleIndex]);
             jitter.w = g_beam_jitter_w;
             color = math_random_int_below(2) ? g_beam_color_a : g_beam_color_b_l16;
             duration = math_random_int_below(10);
@@ -139,12 +128,12 @@ void start_vendor_beam_pulse_pal(Moby *object)
         }
         for (k = 0; k < 2; k++) {
             int duration, heads;
-            transform_vector(&scratch, &beam->branches[3][k], transform);
-            qcopy(&jitter, &beam->branchVelocities[3][k]);
+            transform_vector(&scratch, &beam->branch_points[3][k], transform);
+            qcopy(&jitter, &beam->branch_steps[3][k]);
             jitter.w = g_beam_jitter_w;
             flipCoin(&heads);
             duration = math_random_int_below(10);
-            part_spawn_trail(&scratch, &jitter, &jitter, g_beam_trail_param_a, g_beam_trail_param_b, beam->selected[k] >> 1, 15, PAL_FRAMES(duration + 20), g_beam_color_b_l16);
+            part_spawn_trail(&scratch, &jitter, &jitter, g_beam_trail_param_a, g_beam_trail_param_b, beam->branch_starts[k] >> 1, 15, PAL_FRAMES(duration + 20), g_beam_color_b_l16);
         }
     }
 }

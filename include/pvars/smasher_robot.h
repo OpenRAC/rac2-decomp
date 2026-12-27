@@ -26,28 +26,26 @@ typedef struct SmasherRobotVars {
     /* 0x020 */ TargetInfo info;
     /* 0x050 */ HitReaction reaction;
     /* 0x100 */ MoveController move;
-    /* 0x1F0 */ BreakableParts parts;
+    /* 0x1F0 */ BreakableParts breakable;
     /* 0x204 */ u8 pad_204[0xC];
     /* 0x210 */ AimTarget aim;
     /* 0x230 */ f32 last_target[4];
     /* 0x240 */ u8 pad_240[0x20];
     /* 0x260 */ f32 up[4];
-    /* 0x270 */ f32 trail_positions[4][4];
+    /* 0x270 */ f32 trail_points[4][4];
     /* 0x2B0 */ u8 pad_2B0[0xC0];
-    /* 0x370 */ f32 trail_rotations[4][4];
+    /* 0x370 */ f32 trail_rotations[4][4]; /* a matrix from the row of each point on, so they overlap */
     /* 0x3B0 */ u8 pad_3B0[0xC0];
     /* 0x470 */ f32 goal[4];
     /* 0x480 */ f32 turn_center[4];
     /* 0x490 */ struct Moby *target_moby;
     /* 0x494 */ f32 speed;
     /* 0x498 */ u8 pad_498[0x4];
-    /* 0x49C */ f32 angle;
-    /* 0x4A0 */ u8 child_parts[4];
-    /* 0x4A4 */ void *target_record;
-    /* 0x4A8 */ u8 pad_4A8[0x4];
-    /* 0x4AC */ f32 turn_degrees;
-    /* 0x4B0 */ s32 trail_count;
-    /* 0x4B4 */ s32 trail_index;
+    /* 0x49C */ f32 parts_angle;
+    /* 0x4A0 */ struct Moby *parts[3];      /* mobys that turn on its joints, 0: none */
+    /* 0x4AC */ f32 turn_degrees;           /* that the parts turn in a frame */
+    /* 0x4B0 */ s32 trail_count;            /* points of the trail that are in use, at most 4 */
+    /* 0x4B4 */ s32 trail_index;            /* the newest one */
     /* 0x4B8 */ f32 unk_4B8;
     /* 0x4BC */ s32 group_glow_time;
     /* 0x4C0 */ s32 group;

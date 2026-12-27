@@ -6,6 +6,7 @@
 
 #include "structs/vector.h"
 #include "structs/particle.h"
+#include "structs/moby.h"
 
 typedef struct {
     unsigned char pad0[4];
@@ -27,7 +28,7 @@ extern u8 *part_spawn_spinning_spark_pal(u8 *p, float fa, float fb, float fc, fl
 
 /* Spawns a ring of sparks around the object, spread evenly around the line to the camera. (PAL: 50
  * Hz timings) */
-void part_spawn_spark_ring_l00_pal(u8 *moby)
+void part_spawn_spark_ring_l00_pal(Moby *moby)
 {
     Vec4 radius;
     Vec4 to_camera;
@@ -38,10 +39,10 @@ void part_spawn_spark_ring_l00_pal(u8 *moby)
 
     radius.q = 0;
     radius.f[2] = g_spark_ring_radius;
-    FastVecSub(&to_camera, g_camera_l00.pos, moby + 0x10);
+    FastVecSub(&to_camera, g_camera_l00.pos, moby->position);
     angle_step = (2 * PI) / IntToFloat(g_spark_ring_spark_count);
     for (i = 0; i < g_spark_ring_spark_count; i++) {
-        u8 *particle;
+        Particle *particle;
         int spin_speed;
 
         math_apply_axis_rotation_to_quat(&direction, &radius, &to_camera, (float)i * angle_step);
@@ -50,13 +51,13 @@ void part_spawn_spark_ring_l00_pal(u8 *moby)
         if (math_random_int_below(2) != 0) {
             spin_speed = -spin_speed;
         }
-        particle = part_spawn_spinning_spark_pal(moby + 0x10, 0.5f, 1.0f, g_spark_ring_max_growth, g_spark_ring_size * 210000.0f, spin_speed, &velocity, g_spark_ring_color, 0);
+        particle = part_spawn_spinning_spark_pal(moby->position, 0.5f, 1.0f, g_spark_ring_max_growth, g_spark_ring_size * 210000.0f, spin_speed, &velocity, g_spark_ring_color, 0);
         if (particle != 0) {
-            PartSparkRingPart *puff = (PartSparkRingPart *)(particle + 0x20);
-            *(unsigned short *)(particle + 0xA) = g_spark_ring_life;
+            PartSparkRingPart *puff = (PartSparkRingPart *)(particle->data);
+            particle->timer = g_spark_ring_life;
             puff->w4 = PUFF_FADES_OUT_FROM_MAX;
             puff->ba = g_spark_ring_alpha;
-            puff->bb = particle[0xA];
+            puff->bb = ((u8 *)particle)[0xA];
         }
     }
 }

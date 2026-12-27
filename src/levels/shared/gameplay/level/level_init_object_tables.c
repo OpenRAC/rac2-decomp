@@ -4,6 +4,7 @@
 #include "game/particles.h"
 #include "game/system.h"
 #include "game/weapons.h"
+#include "structs/moby.h"
 extern unsigned int g_fade_timer;
 extern int g_fade_level[] __attribute__((sda));
 
@@ -22,7 +23,7 @@ void level_init_object_tables(void)
     int i;
     int empty;
     union { int q __attribute__((mode(TI))); float f[4]; } spawn_position;
-    unsigned char *new_object;
+    Moby *new_object;
     g_turret_target_moby_l00 = 0;
     record = g_object_slot_table_l00;
     do {
@@ -55,8 +56,8 @@ void level_init_object_tables(void)
     spawn_position.f[2] = 5.0f;
     new_object = moby_place_fixed_id_object(&spawn_position);
     g_object_table_ptrs[0] = new_object;
-    *(int *)(new_object + 0x98) = 0;
-    *(unsigned short *)(new_object + 0x34) |= 2;
+    new_object->collision = 0;
+    new_object->flags |= 2;
     g_fade_level[0] = 0;
     g_fade_timer = 0;
     CollectClass135FObjects();

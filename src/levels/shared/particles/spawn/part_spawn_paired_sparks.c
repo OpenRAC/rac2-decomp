@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/enemy_hoverbike.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -28,13 +29,6 @@ extern void set_identity_matrix(void *);
 #define MOBY_CLASS_OF(moby) ((moby)->pclass)
 
 /* The keys of a path, all the same distance apart. */
-typedef struct {
-    /* 0x00 */ s32 count;
-    u8 unk_04[0xC];
-    /* 0x10 */ f32 keys[2][4]; /* there are count of them. w of the first: the distance between two */
-} Route;
-
-#define ROUTE_STEP(route) ((route)->keys[0][3])
 
 /* ---- The sparks ---- */
 
@@ -320,7 +314,7 @@ void glow_ring_init_variant(Moby *moby)
     vars->phase_step[2] = 1.25f;
     vars->phase_step[3] = 2.5f;
     j = GLOW_RING_COUNT - 1;
-    timer = &vars->unk_30[GLOW_RING_COUNT - 1];
+    timer = &vars->alpha[GLOW_RING_COUNT - 1];
     value = GLOW_RING_PERIOD;
     for (; j >= 0; j--) {
         *timer = value;
@@ -728,89 +722,12 @@ void *moby_create_at_parent_pose(Moby *parent, void *oclass, float scale_factor)
 
 /* ---- The racers ---- */
 
-/* A racer's own data. Many of its words are only cleared here, so their use is not known. */
-typedef struct {
-    u8 unk_000[0x50];
-    /* 0x050 */ s32 route; /* the route it starts on when routes[0] is not set */
-    /* 0x054 */ s32 routes[6]; /* numbers of routes, -1: none */
-    /* 0x06C */ s32 more_routes[4]; /* the same */
-    /* 0x07C */ s32 last_route; /* the same */
-    /* 0x080 */ s32 pad_group; /* the group of the boost pads, -1: none */
-    u8 unk_084[8];
-    /* 0x08C */ Moby *rider; /* a moby that goes with it (assumed) */
-    u8 unk_090[0xC];
-    /* 0x09C */ u8 start_place; /* from 1 */
-    u8 unk_09D[3];
-    /* 0x0A0 */ u8 unk_0A0;
-    /* 0x0A1 */ u8 unk_0A1;
-    /* 0x0A2 */ u8 place;
-    u8 unk_0A3;
-    /* 0x0A4 */ u8 unk_0A4;
-    /* 0x0A5 */ u8 unk_0A5;
-    /* 0x0A6 */ s16 unk_0A6;
-    /* 0x0A8 */ f32 route_distance; /* how far along the route it is */
-    /* 0x0AC */ s32 unk_0AC;
-    /* 0x0B0 */ f32 start_position[4];
-    /* 0x0C0 */ f32 start_rot[4];
-    /* 0x0D0 */ f32 unk_0D0[4];
-    /* 0x0E0 */ f32 unk_0E0[4];
-    /* 0x0F0 */ f32 route_point[4]; /* the place at route_distance */
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ Route *current_route;
-    /* 0x114 */ s32 route_key; /* the last key it passed */
-    /* 0x118 */ f32 route_fraction; /* how far it is past that key */
-    /* 0x11C */ s32 unk_11C;
-    /* 0x120 */ s32 unk_120;
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ s32 unk_128;
-    /* 0x12C */ s32 unk_12C;
-    /* 0x130 */ s32 unk_130;
-    /* 0x134 */ f32 top_speed; /* units a frame (assumed) */
-    /* 0x138 */ s32 unk_138;
-    /* 0x13C */ f32 boost; /* what the boost pads add to the speed (assumed) */
-    /* 0x140 */ s16 boost_timer; /* in frames */
-    /* 0x142 */ s16 is_boosted;
-    /* 0x144 */ s32 unk_144;
-    /* 0x148 */ s32 unk_148;
-    /* 0x14C */ s32 unk_14C;
-    /* 0x150 */ s32 unk_150;
-    /* 0x154 */ s32 unk_154;
-    /* 0x158 */ s32 unk_158;
-    /* 0x15C */ s32 unk_15C;
-    /* 0x160 */ s32 unk_160;
-    /* 0x164 */ Moby *race; /* the moby that runs the race (assumed) */
-    u8 unk_168[4];
-    /* 0x16C */ f32 side_offset; /* from the middle of the route (assumed) */
-    /* 0x170 */ s32 unk_170;
-    /* 0x174 */ s32 side_timer; /* 3 to 6 seconds, in frames (assumed) */
-    /* 0x178 */ s32 unk_178;
-    /* 0x17C */ s16 unk_17C;
-    /* 0x17E */ s16 unk_17E;
-    /* 0x180 */ s32 unk_180;
-    u8 unk_184[0x18];
-    /* 0x19C */ s32 unk_19C;
-    /* 0x1A0 */ s32 unk_1A0;
-    u8 unk_1A4[4];
-    /* 0x1A8 */ s32 skill; /* 10 is the best (assumed) */
-    /* 0x1AC */ s32 unk_1AC;
-    u8 unk_1B0[0x10];
-    /* 0x1C0 */ s32 unk_1C0;
-    u8 unk_1C4[0x30];
-    /* 0x1F4 */ s32 unk_1F4;
-    /* 0x1F8 */ f32 unk_1F8;
-    u8 unk_1FC[0x44];
-    /* 0x240 */ s32 unk_240;
-    /* 0x244 */ s32 unk_244;
-    /* 0x248 */ s32 unk_248;
-    /* 0x24C */ s32 unk_24C;
-} RacerVars;
-
 /* The own data of a boost pad. */
 typedef struct {
     /* 0x00 */ u16 boost_frames;
 } BoostPadVars;
 
-#define RACE_IS_OVER 3 /* Moby.state of RacerVars.race: the pads make no sound (assumed) */
+#define RACE_IS_OVER 3 /* Moby.state of EnemyHoverbikeVars.race: the pads make no sound (assumed) */
 #define RACER_RACES 2 /* Moby.state of a racer */
 #define PAD_RANGE_SQUARED 20.0f
 
@@ -820,7 +737,7 @@ typedef struct {
 
 /* Starts a racer's boost when it is on a boost pad (moby classes 1140 and 3311) and counts the boost down. The speed of
    the boost comes and goes slowly. */
-void racer_update_boost_pad_contact(Moby *racer, RacerVars *vars)
+void racer_update_boost_pad_contact(Moby *racer, EnemyHoverbikeVars *vars)
 {
     Vec4 delta;
     Matrix inverse;
@@ -829,10 +746,10 @@ void racer_update_boost_pad_contact(Moby *racer, RacerVars *vars)
     int oclass;
     float distance_squared;
 
-    if (vars->pad_group == -1) {
+    if (vars->boost_pad_group == -1) {
         return;
     }
-    GetFirstMobyInGroup(&pad, vars->pad_group, 0, 0);
+    GetFirstMobyInGroup(&pad, vars->boost_pad_group, 0, 0);
     while (pad) {
         oclass = pad->oclass;
         if ((oclass == MOBY_CLASS_HOVERBOARD_BOOST_PAD) || (oclass == MOBY_CLASS_CHILD_MOBY_STREAM)) {
@@ -846,24 +763,24 @@ void racer_update_boost_pad_contact(Moby *racer, RacerVars *vars)
                 if ((math_fabs(delta.f[0]) < 2.8f) && (math_fabs(delta.f[1]) < 1.25f)
                     && (math_fabs(delta.f[2]) < 1.5f)) {
                     pad_vars = pad->pvars;
-                    if ((vars->boost_timer == 0) && (vars->race->state != RACE_IS_OVER)) {
+                    if ((vars->boost_time == 0) && (vars->target->state != RACE_IS_OVER)) {
                         PlayMobySound(0, 0, pad);
                     }
-                    vars->boost_timer = pad_vars->boost_frames;
+                    vars->boost_time = pad_vars->boost_frames;
                 }
             }
         }
         GetNextMobyInGroup(&pad, pad, 0, 0);
     }
-    if (vars->boost_timer != 0) {
+    if (vars->boost_time != 0) {
         vars->is_boosted = 1;
-        ApproachValue(&vars->boost, PER_SEC(6), PER_SEC_SQ(20));
-        if (vars->boost_timer) {
-            FastDecTimer(&vars->boost_timer);
+        ApproachValue(&vars->boost_speed, PER_SEC(6), PER_SEC_SQ(20));
+        if (vars->boost_time) {
+            FastDecTimer(&vars->boost_time);
         }
     } else {
         vars->is_boosted = 0;
-        ApproachValue(&vars->boost, 0.0f, PER_SEC_SQ(10));
+        ApproachValue(&vars->boost_speed, 0.0f, PER_SEC_SQ(10));
     }
 }
 
@@ -875,59 +792,59 @@ extern LevelPath *g_paths_alt2[];
    none. The further back it starts, the slower it is. */
 void racer_reset_for_race(Moby *racer)
 {
-    RacerVars *vars = racer->pvars;
+    EnemyHoverbikeVars *vars = racer->pvars;
     float places_behind;
-    Route *route;
+    LevelPath *route;
 
     vars->place = vars->start_place;
     vec_copy(racer->position, vars->start_position);
-    vec_copy(racer->rot, vars->start_rot);
+    vec_copy(racer->rot, vars->start_rotation);
     vars->unk_0A0 = 0;
     places_behind = IntToFloat(vars->place - 1);
-    vars->top_speed = 0.36916667f - places_behind * PER_SEC_SQ(42)
+    vars->goal_speed = 0.36916667f - places_behind * PER_SEC_SQ(42)
                       - (1.0f - (float)vars->skill * 0.1f) * PER_SEC(2);
-    vars->unk_138 = 0;
-    vars->unk_158 = 0;
-    vars->boost = 0;
+    vars->speed = 0;
+    vars->speed_velocity = 0;
+    vars->boost_speed = 0;
     vars->is_boosted = 0;
-    vars->boost_timer = 0;
-    vars->unk_160 = 0;
-    vars->unk_24C = 0;
-    if (vars->routes[0] == -1) {
-        vars->current_route = (Route *)g_paths_l04[vars->route];
+    vars->boost_time = 0;
+    vars->lap = 0;
+    vars->wall_frames = 0;
+    if (vars->path == -1) {
+        vars->route = g_paths_l04[vars->start_route];
     } else {
-        vars->current_route = (Route *)g_paths_l04[vars->routes[0]];
+        vars->route = g_paths_l04[vars->path];
     }
     vars->route_distance = 5.0f;
-    vars->unk_1F8 = 1.0f;
+    vars->rate_scale = 1.0f;
     vars->unk_0AC = 0;
     vars->route_key = 0;
     vars->route_fraction = 0;
-    vars->unk_128 = 0;
-    vars->unk_12C = 0;
-    vars->unk_130 = 0;
-    vars->unk_244 = 0;
-    vars->unk_1F4 = 0;
-    vars->unk_144 = 0;
-    vars->unk_0A4 = 0;
-    vars->unk_0A5 = 0;
-    vars->unk_0A6 = 0;
-    vars->unk_154 = 0;
-    vars->unk_150 = 0;
-    vars->unk_148 = 0;
-    vars->unk_178 = 0;
-    vars->unk_248 = 0;
-    vars->unk_14C = 0;
-    vars->unk_15C = 0;
-    vars->unk_0A1 = 0;
-    qzero(vars->unk_0D0);
-    qzero(vars->unk_0E0);
-    qzero(vars->unk_100);
-    route = vars->current_route;
-    anim_sample_key_track(vars->route_distance, ROUTE_STEP(route), route, &vars->route_key, &vars->route_fraction, vars->route_point);
+    vars->roll_velocity = 0;
+    vars->up_velocity = 0;
+    vars->turn_speed = 0;
+    vars->near_hero = 0;
+    vars->target_roll = 0;
+    vars->ground_hit = 0;
+    vars->ramp_phase = 0;
+    vars->in_air = 0;
+    vars->air_frames = 0;
+    vars->sink = 0;
+    vars->wobble_phase = 0;
+    vars->land_frames = 0;
+    vars->knock_frames = 0;
+    vars->can_crash = 0;
+    vars->land_tilt = 0;
+    vars->passed_checkpoint = 0;
+    vars->route_choice_frames = 0;
+    qzero(vars->velocity);
+    qzero(vars->gravity);
+    qzero(vars->knock_direction);
+    route = vars->route;
+    anim_sample_key_track(vars->route_distance, route->points[0].w, route, &vars->route_key, &vars->route_fraction, vars->route_point);
     vars->side_offset = math_random_float_range(-1.5f, 1.5f);
-    vars->side_timer = FloatToInt(math_random_float_range(3.0f, 6.0f) * 60.0f);
-    vars->unk_170 = 0;
+    vars->side_offset_time = FloatToInt(math_random_float_range(3.0f, 6.0f) * 60.0f);
+    vars->extra_side_offset = 0;
     racer->collision = MOBY_CLASS_OF(racer)->collision;
     racer->flags = (racer->flags & ~(MOBY_HIDDEN | MOBY_NO_ANIM)) | 0x1400; /* without 0x41: hidden (assumed) */
     if (!vars->rider) {
@@ -947,29 +864,29 @@ void racer_reset_for_race(Moby *racer)
     MobyAnimAdvance(vars->rider);
     refresh_moby_spatial_bounds(vars->rider);
 done:
-    vars->unk_17E = 0;
-    vars->unk_17C = -1;
-    vars->unk_180 = 0;
+    vars->was_bumped = 0;
+    vars->hit_side = -1;
+    vars->taunt_delay = 0;
     racer->state = RACER_RACES;
-    vars->unk_120 = -1;
-    vars->unk_240 = vars->unk_1C0 = vars->unk_124 = vars->unk_11C = vars->unk_1AC = vars->unk_1A0 = vars->unk_19C = 0;
+    vars->course_path = -1;
+    vars->has_chosen_route = vars->fight_frames = vars->course_point = vars->race_distance = vars->crash_count = vars->finish_time = vars->unk_19C = 0;
 }
 
 /* Stores in each of a racer's routes how far apart its keys are, which is the distance between the first two. */
 void racer_compute_route_lengths(Moby *racer)
 {
-    RacerVars *vars = racer->pvars;
-    Route *route;
+    EnemyHoverbikeVars *vars = racer->pvars;
+    LevelPath *route;
 
     {
         s32 *slot;
         int i;
 
-        slot = vars->routes;
+        slot = &vars->path;
         for (i = 5; i >= 0; i--, slot++) {
             if (*slot != -1) {
-                route = (Route *)g_paths_alt2[*slot];
-                ROUTE_STEP(route) = fast_vec_dist(route->keys[0], route->keys[1]);
+                route = g_paths_alt2[*slot];
+                route->points[0].w = fast_vec_dist(&route->points[0], &route->points[1]);
             }
         }
     }
@@ -978,16 +895,16 @@ void racer_compute_route_lengths(Moby *racer)
         s32 *slot;
         int i;
 
-        slot = vars->more_routes;
+        slot = vars->extra_branches;
         for (i = 3; i >= 0; i--, slot++) {
             if (*slot != none) {
-                route = (Route *)g_paths_alt2[*slot];
-                ROUTE_STEP(route) = fast_vec_dist(route->keys[0], route->keys[1]);
+                route = g_paths_alt2[*slot];
+                route->points[0].w = fast_vec_dist(&route->points[0], &route->points[1]);
             }
         }
     }
     if (vars->last_route != -1) {
-        route = (Route *)g_paths_alt2[vars->last_route];
-        ROUTE_STEP(route) = fast_vec_dist(route->keys[0], route->keys[1]);
+        route = g_paths_alt2[vars->last_route];
+        route->points[0].w = fast_vec_dist(&route->points[0], &route->points[1]);
     }
 }

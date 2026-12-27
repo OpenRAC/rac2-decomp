@@ -4,6 +4,7 @@
 
 #include "pvars/group_switch.h"
 #include "structs/moby.h"
+#include "pvars/path_group_member.h"
 
 extern float g_bob_amplitude_l06 __attribute__((sda));
 
@@ -30,23 +31,23 @@ void update_path_moby_spacing_pal(Moby *moby)
         state->speed += state->deceleration;
     next = state->neighbour;
     if (next && next != moby) {
-        char *other = next->pvars;
+        PathGroupMemberVars *other = next->pvars;
         float next_speed;
-        float gap = *(float *)(other + 0x10) - state->path_position;
+        float gap = other->path_position - state->path_position;
         float own_speed;
         if (gap < 0.0f)
             gap += (float)*((int *)state->path);
-        next_speed = *(float *)(other + 0x38);
+        next_speed = other->speed;
         own_speed = state->next_speed;
         if (next_speed < own_speed) {
             float difference = own_speed - next_speed;
             float deceleration = state->deceleration;
-            float next_margin = *(float *)(other + 0x1C);
+            float next_margin = other->margin;
             float own_margin = state->margin;
             deceleration += deceleration;
             /* The shared source line preserves the measured debug-label padding. */
             difference *= difference; if (gap < difference / deceleration + next_margin + own_margin) {
-                *(float *)(other + 0x38) = own_speed;
+                other->speed = own_speed;
                 state->next_speed = next_speed;
             }
         }
@@ -57,13 +58,13 @@ void update_path_moby_spacing_pal(Moby *moby)
         }
         if (state->neighbour->state == 3) {
             state->next_speed = state->start_speed;
-            state->neighbour = *(char **)(other + 0x34);
+            state->neighbour = other->neighbour;
         }
         if (state->next_speed != 0.0f)
             return;
-        if (*(float *)(other + 0x38) == 0.0f)
+        if (other->speed == 0.0f)
             return;
-        state->next_speed = *(float *)(other + 0x38);
+        state->next_speed = other->speed;
     } else {
         float random = math_random_float_range(state->random_min, state->random_max);
         state->next_speed = (state->target_speed * (0.020000001f)) * random;

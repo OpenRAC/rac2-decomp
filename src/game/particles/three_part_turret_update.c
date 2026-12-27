@@ -18,21 +18,6 @@ extern void euler_rotation_basis(void *, void *);
 extern float math_step_value_toward_target(void *value, void *velocity, float target, float step, float acceleration,
     float maximum);
 
-/* The animations, named after the state that plays them (assumed). */
-enum {
-    ANIM_WAKE = 1,
-    ANIM_IDLE = 4,
-    ANIM_REST = 7,
-    ANIM_WALK = 8,
-    ANIM_RUN = 11,
-    ANIM_COME_DOWN = 14,
-    ANIM_LAND = 15,
-    ANIM_STRIKE = 16,
-    ANIM_AFTER_HIT = 17,
-    ANIM_DROP = 25,
-    ANIM_FALL = 26
-};
-
 #define KEEP_BEHAVIOR -1 /* for moby_set_state */
 
 /* For moby_set_controller_speed_limits. */
@@ -270,7 +255,7 @@ void three_part_turret_update(Moby *moby)
             if (moby->next_seq != ANIM_STRIKE) {
                 anim_start_blended(moby, ANIM_STRIKE, 4, 3);
             }
-            vars->unk_280 = 0;
+            vars->trail_count = 0;
         } else if (vec_distance_xy(moby->position, g_hero.motion.pos) > 2.8f) {
             moby_turn_toward_target_and_step(moby, g_hero.motion.pos, vars->walk_angle);
         } else {

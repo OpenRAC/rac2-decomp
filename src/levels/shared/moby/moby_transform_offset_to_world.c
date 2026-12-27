@@ -18,6 +18,7 @@
 #include "game/moby.h"
 #include "game/particles.h"
 #include "game/system.h"
+#include "pvars/moving_beam.h"
 
 /* Small-data sibling of spawn_projectile.c: the body below reaches the level's
    globals through $gp (the file gets -G8 by its name, see config/cflags.txt). */
@@ -66,11 +67,6 @@ typedef struct {
     float rate;
 } TrailSlot;
 
-typedef struct {
-    char pad0[0x18];
-    short index;
-    short id;
-} TrailSource;
 
 extern float g_trail_time_step __attribute__((sda));
 extern float g_trail_u_scroll_step __attribute__((sda));
@@ -81,9 +77,9 @@ extern int *level_get_slot_header(int, int);
 /* Moves one trail slot along with its owner and keeps its two spin timers wrapping. */
 int trail_update_slot(Moby *self)
 {
-    TrailSource *source = self->pvars;
-    char *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, source->id);
-    char *data = base + *level_get_slot_header(MOBY_CLASS_PULSE_RIFLE, source->id);
+    MovingBeamVars *source = self->pvars;
+    char *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, source->weapon_slot);
+    char *data = base + *level_get_slot_header(MOBY_CLASS_PULSE_RIFLE, source->weapon_slot);
     TrailSlot *slots = (TrailSlot *)data;
     VecQuad rot[1];
 

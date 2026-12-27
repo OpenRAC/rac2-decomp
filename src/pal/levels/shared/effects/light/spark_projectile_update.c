@@ -13,6 +13,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 #include "game/particles.h"
+#include "pvars/projectile_trail_impact.h"
 
 extern void DeleteMoby(void *object);
 
@@ -67,7 +68,7 @@ void spark_projectile_update_pal(Moby *object)
             Impact impact;
         } payload;
     } scratch;
-    u8 *state = object->pvars;
+    ProjectileTrailImpactVars *state = object->pvars;
     Moby *hit;
     float length;
     int collision;
@@ -103,9 +104,9 @@ void spark_projectile_update_pal(Moby *object)
             part_spawn_trailing_spark(scratch.payload.effects.point.f, scratch.payload.effects.axis.f, 0x4F007FFF,
                           0x1FFFFFFF, 11, 1, 25000.0f);
     }
-    make_hit_descriptor(&scratch.payload.impact, *(int *)(state + 0x3C), 0x10001, *(float *)(state + 0x40), state);
+    make_hit_descriptor(&scratch.payload.impact, *(int *)&state->owner, 0x10001, state->speed, state);
     scratch.payload.impact.object_class = (u16)object->oclass;
-    FastVecSub(scratch.payload.impact.direction, object->position, *(u8 **)(state + 0x3C) + 0x10);
+    FastVecSub(scratch.payload.impact.direction, object->position, *(u8 **)((u8 *)state + 0x3C) + 0x10);
     scratch.payload.impact.direction[2] = 0.0f;
     vec_scale_to_length(scratch.payload.impact.direction, scratch.payload.impact.direction, 2.0000002f);
     scratch.payload.impact.direction[3] = HIT_PUSH_MARK;
@@ -113,15 +114,15 @@ void spark_projectile_update_pal(Moby *object)
     scratch.payload.impact.kind = 4;
     collision = CollLine(object->position, scratch.predicted, 0, object, &scratch.payload.impact);
     if (collision || coll_test_point(object->position, 1, object, 0.3f)
-        || fast_dec_word_timer(state + 0x38)) {
+        || fast_dec_word_timer(&state->unk_38)) {
         hit = g_collision_hit_l09.moby;
         if (hit) {
-            if ((unsigned char *)hit == *(u8 **)(state + 0x3C)) {
+            if ((unsigned char *)hit == state->owner) {
                 qcopy(object->position, scratch.predicted);
                 return;
             }
             if (hit->oclass != 0x4E)
-                coll_process_hit(object->position, 0, *(u8 **)(state + 0x3C), &scratch.payload.impact, 0.5f);
+                coll_process_hit(object->position, 0, state->owner, &scratch.payload.impact, 0.5f);
             /* The calls are written out per arm: a call ending a block that falls into a label
                gets a (use 0) from flow, which stops jump2 from cross-jumping the tails. */
             SpawnExplosionEffects_pal(object, &g_zero_vector_l09, 0, 0.0f, 0.0f, 0, 2, 10, 0.0f, 0.0f, 9.0f,

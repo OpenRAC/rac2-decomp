@@ -13,12 +13,9 @@
 extern CheckpointState g_level_checkpoint_l03;
 
 #include "structs/hero.h"
+#include "pvars/collision_triggered_spawner.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct CollisionTriggeredSpawnerUpdateVars {
-    /* 0x00 */ u8 pad_00[0x84];
-    /* 0x84 */ s32 dialogue;
-} CollisionTriggeredSpawnerUpdateVars;
 
 extern u8 g_moby_kill_counts[];
 extern Vec4 g_zero_vector_l03 __attribute__((sda));
@@ -44,7 +41,7 @@ void collision_triggered_spawner_update_pal(Moby *obj)
     float velocity[4] __attribute__((aligned(16)));
     float temporary[4] __attribute__((aligned(16)));
     float angles[4] __attribute__((aligned(16)));
-    CollisionTriggeredSpawnerUpdateVars *vars = obj->pvars;
+    CollisionTriggeredSpawnerVars *vars = obj->pvars;
     Impact *collision = moby_get_hit(obj, 0x10000, 0);
     int i, dialogue;
     float value;

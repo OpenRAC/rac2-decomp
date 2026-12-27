@@ -5,10 +5,8 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/particles.h"
+#include "pvars/breakable_debris3890.h"
 
-typedef struct {
-    s32 busy;
-} BreakableDebrisVars2;
 
 
 extern s32 g_debris2_piece_speed_range[2] __attribute__((sda));
@@ -23,14 +21,14 @@ void breakable_debris_update_2_l18(Moby *self) {
     f32 lo[4] __attribute__((aligned(16)));
     f32 hi[4] __attribute__((aligned(16)));
     f32 ext[4] __attribute__((aligned(16)));
-    BreakableDebrisVars2 *vars = self->pvars;
+    BreakableDebris3890Vars *vars = self->pvars;
 
     switch (self->state) {
     case 0:
         moby_set_state(self, 1, -1);
         break;
     case 1:
-        if (moby_get_hit(self, 0x4010000, 0) != 0 && vars->busy == 0) {
+        if (moby_get_hit(self, 0x4010000, 0) != 0 && vars->unbreakable == 0) {
             *(VecQuad *)ext = 0;
             ext[0] = 3.0f;
             ext[1] = 3.0f;

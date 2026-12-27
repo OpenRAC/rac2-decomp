@@ -37,7 +37,7 @@ int map_update_overlay_pan_zoom(void)
         return 0;
     if (mapState->loaded_level < 0)
         return 0;
-    zoom = (float *)((u8 *)mapState + 0xB4);
+    zoom = (float *)(mapState->zoom);
     zoom[mapState->loaded_level] *= 1.0f - padState->analog_unmasked[1] * 0.02f;
     if (zoom[mapState->loaded_level] > 4.0f)
         zoom[mapState->loaded_level] = 4.0f;

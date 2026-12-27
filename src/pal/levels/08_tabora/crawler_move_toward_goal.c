@@ -21,9 +21,9 @@
 extern int moby_turn_toward_target_and_step_pal(u8 *, void *, float);
 
 /* Walks the Spitting Dune Crawler toward its goal at the given speed and turn rate, switches its wobble now and then, and sets its animation speed from how fast it moves (PAL: 50 Hz timings). */
-int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float damping,
+int crawler_move_toward_goal_pal(Moby *object, float accel, float unused1, float damping,
                      float speed, float unused4, float turn, float friction) {
-    u8 *state = *(u8 **)(object + 0x68);
+    CrawlerVars *state = object->pvars;
     int result;
     float amount;
 
@@ -31,28 +31,28 @@ int crawler_move_toward_goal_pal(u8 *object, float accel, float unused1, float d
                   turn * PAL_SPEED(PER_SEC(1)),
                   accel * PAL_ACCEL(DEG_PER_SEC_SQ(1)),
                   damping * PAL_SPEED(DEG_PER_SEC(1)));
-    *(float *)(state + 0x154) = friction;
-    if (fast_dec_word_timer(state + 0x474) != 0) {
-        *(float *)(state + 0x46C) = -*(float *)(state + 0x46C);
-        *(float *)(state + 0x470) = *(float *)(state + 0x46C) * 0.017453294f;
-        *(int *)(state + 0x474) = ((s32)(math_random_float_range(30.0f, 90.0f)) * 5 + 2) / 6;
+    state->move.arrive_distance = friction;
+    if (fast_dec_word_timer(&state->unk_474) != 0) {
+        state->unk_46C = -state->unk_46C;
+        state->unk_470 = state->unk_46C * 0.017453294f;
+        state->unk_474 = ((s32)(math_random_float_range(30.0f, 90.0f)) * 5 + 2) / 6;
     }
-    if (*(int *)(state + 0x48C) != 0 ||
-        (object[0x20] == 8 && object[0x95] != 0) ||
-        vec_distance_xy(object + 0x10, state + 0x3F0) < 5.0f)
-        *(float *)(state + 0x470) = 0;
-    result = moby_turn_toward_target_and_step_pal(object, state + 0x3F0, *(float *)(state + 0x470));
-    amount = FastVecLength(state + 0x1C0);
-    amount += math_fabs(*(float *)(state + 0x1D4));
+    if (state->alert_frames != 0 ||
+        (object->state == 8 && object->behavior != 0) ||
+        vec_distance_xy(object->position, state->point) < 5.0f)
+        state->unk_470 = 0;
+    result = moby_turn_toward_target_and_step_pal(object, state->point, state->unk_470);
+    amount = FastVecLength(state->move.velocity);
+    amount += math_fabs(state->move.turn_velocity);
     if (result & 15) {
-        fast_dec_word_timer(state + 0x448);
-        amount = math_fabs(*(float *)(state + 0x1D4)) + PAL_SPEED(PER_SEC(0.6f));
+        fast_dec_word_timer(&state->chase_frames);
+        amount = math_fabs(state->move.turn_velocity) + PAL_SPEED(PER_SEC(0.6f));
     }
-    *(float *)(object + 0x48) = amount * 24.999998f;
-    if (*(float *)(object + 0x48) > 1.5f)
-        *(float *)(object + 0x48) = 1.5f;
-    else if (*(float *)(object + 0x48) < 0.0f)
-        *(float *)(object + 0x48) = 0;
+    object->anim_speed = amount * 24.999998f;
+    if (object->anim_speed > 1.5f)
+        object->anim_speed = 1.5f;
+    else if (object->anim_speed < 0.0f)
+        object->anim_speed = 0;
     return result;
 }
 
@@ -89,41 +89,41 @@ extern int coll_cast_object_line(void *, void *, void *, int, int, int, int, flo
 /* crawler_spawn_spit_effect_pal, the PAL copy of crawler_spawn_spit_effect: the same C, with speeds and
    accelerations times 6/5 and each particle lifetime scaled to 50 Hz, (x * 5 + 2) / 6. */
 /* Makes the Spitting Dune Crawler's spit attack: a flash in front of it and two sprays of particles (PAL: 50 Hz timings). */
-void crawler_spawn_spit_effect_pal(char *object)
+void crawler_spawn_spit_effect_pal(Moby *object)
 {
     float origin[4], end[4], start[4], step[4], matrix[12], point[4];
     float velocity[4], accel[4], position[4];
-    char *state = *(char **)(object + 0x68);
+    CrawlerVars *state = object->pvars;
     Particle *particle;
     float heading, angle;
     int fade_in, hold, fade_out;
-    coll_test_hit_at_bone(object,1,1,0,1,0,0.5f,(float)*(u8 *)(state+0x34),1.0f);
-    copy_matrix_rotation(matrix,object+0xC0);
+    coll_test_hit_at_bone(object,1,1,0,1,0,0.5f,(float)state->info.damage,1.0f);
+    copy_matrix_rotation(matrix,object->rot_rows[0]);
     moby_transform_joint_to_world(object,1,point);
     qcopy_nc(origin,point);
     matrix[2]=0;
     qcopy_nc(start,origin);
     vec_scale_to_length(end,matrix,3.0f);
-    if (*(int *)(state+0x250)) {
-        if ((unsigned)(g_hero.state.control_mode-17)<2) end[2]=*(float *)(state+0x218)-start[2];
-        else end[2]=*(float *)(state+0x248)-start[2];
+    if (state->hit) {
+        if ((unsigned)(g_hero.state.control_mode-17)<2) end[2]=state->search_center[2]-start[2];
+        else end[2]=state->unk_248-start[2];
         if (end[2]>1.2f) end[2]=1.2f;
         else if(end[2]<-1.2f) end[2]=-1.2f;
     }
     FastVecAdd(end,end,start);
     effect_create_timed(end,object,1,0x808080,127,30,255,0.5f);
-    coll_cast_object_line(object,start,end,1,0,1,0,(float)*(u8 *)(state+0x34),1.0f);
+    coll_cast_object_line(object,start,end,1,0,1,0,(float)state->info.damage,1.0f);
     vec_scale_to_length(step,matrix+4,0.1f);
     FastVecAdd(start,start,step);
     FastVecAdd(end,end,step);
     end[2]+=math_random_float_range(-0.2f,0.2f);
-    coll_cast_object_line(object,start,end,1,0,1,0,(float)*(u8 *)(state+0x34),1.0f);
+    coll_cast_object_line(object,start,end,1,0,1,0,(float)state->info.damage,1.0f);
     vec_scale_to_length(step,matrix+4,-0.2f);
     FastVecAdd(start,start,step);
     FastVecAdd(end,end,step);
     end[2]+=math_random_float_range(-0.2f,0.2f);
-    coll_cast_object_line(object,start,end,1,0,1,0,(float)*(u8 *)(state+0x34),1.0f);
-    heading=*(float *)(object+0xF8);
+    coll_cast_object_line(object,start,end,1,0,1,0,(float)state->info.damage,1.0f);
+    heading=object->rot[2];
     velocity[3]=0.6f; accel[3]=1.5f;
     { int i; for(i=1;i>=0;i--) {
         qcopy_nc(position,origin);

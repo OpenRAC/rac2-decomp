@@ -318,8 +318,8 @@
 #define menu_build_entry_list_l09            func_L09_00352150
 #define water_sheet_draw                     func_L09_0037FCE8
 #define water_sheet_update                   func_L09_003806A0
-#define debris_update_falling                func_L09_0038B700
-#define debris_update_ground                 func_L09_0038BB18
+#define bomb_glove_shot_update_l09           func_L09_0038B700
+#define bomb_glove_shot_update_plain_l09     func_L09_0038BB18
 #define hero_update_lock_on_tether_l09       func_L09_003910F8
 #define pulsing_light_update_l09             func_L09_0039BA18
 #define projectile_update_trail_impact       func_L09_003A01D8

@@ -7,22 +7,9 @@
 #include "game/moby.h"
 #include "game/math.h"
 #include "game/gameplay.h"
+#include "pvars/snivelak_activation.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct SnivelakActivationAndDebrisUpdateVars {
-    /* 0x00 */ u8 pad_00[0x1F0];
-    /* 0x1F0 */ f32 unk_1F0[4];
-    /* 0x200 */ u8 pad_200[0x38];
-    /* 0x238 */ s32 unk_238;
-    /* 0x23C */ u8 pad_23C[0x2];
-    /* 0x23E */ s16 timer;
-    /* 0x240 */ s32 unk_240;
-    /* 0x244 */ s32 unk_244;
-    /* 0x248 */ u8 pad_248[0x4];
-    /* 0x24C */ s32 unk_24C;
-    /* 0x250 */ u8 pad_250[0x104];
-    /* 0x354 */ s32 unk_354;
-} SnivelakActivationAndDebrisUpdateVars;
 
 /* snivelak_activation_and_debris_update_pal, the PAL copy of UpdateSnivelakActivationAndDebris: the same C, where the frame counts and
    rates take PAL's 50 Hz values and all three timer rolls are scaled by 5/6. */
@@ -58,7 +45,7 @@ extern struct {
 /* Updates the object's activation states, death debris and timed aiming sequence. */
 void snivelak_activation_and_debris_update_pal(Moby *moby)
 {
-    SnivelakActivationAndDebrisUpdateVars *state = moby->pvars;
+    SnivelakActivationVars *state = moby->pvars;
     float velocity[4] __attribute__((aligned(16)));
     float aim[4] __attribute__((aligned(16)));
     DispatchFlags flags;
@@ -68,28 +55,28 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
     switch (moby->behavior) {
     case 0:
         state->timer = math_random_int_below(30);
-        if (state->unk_240 == 1 && FastDecTimer((short *)&state->timer)) {
+        if (state->sees_target == 1 && FastDecTimer((short *)&state->timer)) {
             if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 8);
             moby_set_state(moby, 3, 2);
             break;
         }
-        if (state->unk_244) {
+        if (state->was_hit) {
             moby_set_state(moby, 2, 1);
-            state->unk_244 = 0;
-            if (state->unk_238 < 250)
-                state->unk_238 = PAL_FRAMES(math_random_int_range(480, 600));
+            state->was_hit = 0;
+            if (state->call_delay < 250)
+                state->call_delay = PAL_FRAMES(math_random_int_range(480, 600));
         }
         break;
     case 1:
-        if (state->unk_354 != 1 && state->unk_240 != 1)
+        if (state->sees_target_2 != 1 && state->sees_target != 1)
             break;
         moby_set_state(moby, 3, 2);
         break;
     case 2:
-        if (state->unk_240 == 1) break;
-        if (state->unk_354 == 1) break;
+        if (state->sees_target == 1) break;
+        if (state->sees_target_2 == 1) break;
         moby_set_state(moby, 2, 1);
-        state->unk_238 = PAL_FRAMES(math_random_int_range(580, 600));
+        state->call_delay = PAL_FRAMES(math_random_int_range(580, 600));
         break;
     case 3:
         flags = moby_update_hit_reaction(moby, (DispatchContext *)((u8 *)state + 0x140));
@@ -127,12 +114,12 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
             return;
         }
         if ((flags & 2UL) == 2UL) {
-            if (state->unk_240 == 1 || state->unk_354 == 1) {
+            if (state->sees_target == 1 || state->sees_target_2 == 1) {
                 if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 8);
                 moby_set_state(moby, 3, 2);
             } else {
                 moby_set_state(moby, 2, 1);
-                state->unk_238 = PAL_FRAMES(math_random_int_range(580, 600));
+                state->call_delay = PAL_FRAMES(math_random_int_range(580, 600));
             }
         }
         break;
@@ -145,20 +132,20 @@ void snivelak_activation_and_debris_update_pal(Moby *moby)
     case 3:
         if (moby_anim_passes_pal(moby, 1.0f)) {
             moby_transform_joint_to_world(moby, 2, velocity);
-            FastVecSub(aim, state->unk_1F0, velocity);
+            FastVecSub(aim, state->aim.position, velocity);
             vec_scale_to_length(aim, aim, 0.50000006f);
             snivelak_spawn_spark_projectile_pal(moby, aim, velocity, 0, 2.0f);
         }
-        if (state->unk_24C != -1)
-            path_check_entry_for_moby_pal((char *)moby, state->unk_24C);
+        if (state->path != -1)
+            path_check_entry_for_moby_pal((char *)moby, state->path);
         if (moby->state_time > 180) {
             if (moby->next_seq) anim_start_blended_pal(moby, 0, 0, 8);
             moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        if (state->unk_24C != -1)
-            path_check_entry_for_moby_pal((char *)moby, state->unk_24C);
+        if (state->path != -1)
+            path_check_entry_for_moby_pal((char *)moby, state->path);
         if (moby->state_time > 180) {
             if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 8);
             moby_set_state(moby, 3, -1);

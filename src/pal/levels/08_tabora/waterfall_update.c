@@ -62,7 +62,7 @@ extern void water_stop_effect(float, float, float, float);
 
 /* Waterfall: opens and closes with its linked switch, spins its texture, and sprays mist and drops while flowing (PAL: 50 Hz timings). */
 void waterfall_update_pal(Moby *object) {
-    char * state = FIELD(object, char *, 0x68), *sound;
+    char * state = object->pvars, *sound;
     int rotation_delta;
     int slot;
     float first, second;
@@ -74,8 +74,8 @@ void waterfall_update_pal(Moby *object) {
     float inverse_basis[12] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
 
-    if (!FIELD(object, u8, 0x20)) {
-        if (FIELD(object, s16, 0xAA) == 0x8F9) {
+    if (!object->state) {
+        if (object->oclass == 0x8F9) {
             FIELD(state, s16, 4) = g_waterfall_vars_short;
             FIELD(state, u8, 0x1E) = g_waterfall_vars_byte;
             FIELD(state, float, 8) = IntToFloat(FIELD(state, u8, 0x1C));
@@ -84,12 +84,12 @@ void waterfall_update_pal(Moby *object) {
             FIELD(state, void *, 0x18) = waterfall_spawn_piece(object, 0x8F6, g_waterfall_piece_param, FIELD(state, u8, 0x1C), FIELD(state, int, 0), g_waterfall_piece_flag, FIELD(state, u8, 0x1D));
         }
         FIELD(state, float, 0xC) = moby_get_height(FIELD(state, int, 0));
-        FIELD(object, float, 0x18) += g_waterfall_height_offset;
-        FIELD(object, u16, 0x34) |= 0x2008;
+        object->position[2] += g_waterfall_height_offset;
+        object->flags |= 0x2008;
         FIELD(state, s8, 0x1F) = -1;
-        FIELD(object, u8, 0x20) = 1;
+        object->state = 1;
     }
-    FIELD(object, float, 0x18) += ((FIELD(state, float, 0xC) + 0.2f + g_waterfall_height_offset * (1.0f - FIELD(state, float, 8))) - FIELD(object, float, 0x18)) * 0.1f;
+    object->position[2] += ((FIELD(state, float, 0xC) + 0.2f + g_waterfall_height_offset * (1.0f - FIELD(state, float, 8))) - object->position[2]) * 0.1f;
     if (moby_is_linked_switched_on(FIELD(state, int, 0))) {
         if (!FIELD(state, u8, 0x1C)) {
             FIELD(state, float, 8) += ((g_waterfall_level_step) * 1.2f);
@@ -105,7 +105,7 @@ void waterfall_update_pal(Moby *object) {
             FIELD(state, u8, 0x1C) = 0;
         }
     }
-    FIELD(object, u8, 0x23) = FIELD(state, u8, 0x1E) + FloatToInt(IntToFloat(255 - FIELD(state, u8, 0x1E)) * FIELD(state, float, 8));
+    object->alpha = FIELD(state, u8, 0x1E) + FloatToInt(IntToFloat(255 - FIELD(state, u8, 0x1E)) * FIELD(state, float, 8));
     if (FIELD(state, float, 8) < 1) {
         if (FIELD(state, u8, 0x1D)) {
             rotation_delta = -FloatToInt(IntToFloat(FIELD(state, s16, 4)) * (1.0f - FIELD(state, float, 8)));
@@ -117,7 +117,7 @@ void waterfall_update_pal(Moby *object) {
                 FIELD(state, s16, 6) += 4096;
                 rotation_delta += 4096;
             }
-            offset_moby_class_point_pairs(FIELD(object, void *, 0x24), 0, rotation_delta);
+            offset_moby_class_point_pairs(object->pclass, 0, rotation_delta);
         }
         if (!math_random_int_below(g_waterfall_spawn_chance_base + FloatToInt(g_waterfall_spawn_chance_scale * FIELD(state, float, 8)) - 1)) {
             vec_scale_to_length(acceleration, object->rot_rows, math_random_float_range(-g_waterfall_accel_range_a, g_waterfall_accel_range_a));
@@ -132,7 +132,7 @@ void waterfall_update_pal(Moby *object) {
         }
     }
     if (!FIELD(state, u8, 0x1C)) {
-        if (FIELD(object, s16, 0xAA) == 0x8F9) {
+        if (object->oclass == 0x8F9) {
             slot = FIELD(state, s8, 0x1F);
             sound = g_sound_state + slot * 0x70;
             if (FIELD(sound, void *, 0x88) != object || !FIELD(sound, u8, 0x74))
@@ -179,10 +179,10 @@ void waterfall_update_pal(Moby *object) {
                 part_spawn_trail(position, velocity, acceleration, g_waterfall_trail_param_a, g_waterfall_trail_param_b, g_waterfall_trail_param_c, g_waterfall_trail_param_d, g_waterfall_trail_param_e, -1);
             }
         }
-        FIELD(object, int, 0x98) = 0;
+        object->collision = 0;
     } else {
         int stop_slot;
-        if (FIELD(object, s16, 0xAA) == 0x8F9 && FIELD(state, s8, 0x1F) != -1) {
+        if (object->oclass == 0x8F9 && FIELD(state, s8, 0x1F) != -1) {
             stop_slot = FIELD(state, s8, 0x1F);
             sound = g_sound_state + stop_slot * 0x70;
             if (FIELD(sound, void *, 0x88) == object && FIELD(sound, u8, 0x74))
@@ -190,6 +190,6 @@ void waterfall_update_pal(Moby *object) {
             stop_slot = -1;
             FIELD(state, s8, 0x1F) = stop_slot;
         }
-        FIELD(object, int, 0x98) = FIELD(FIELD(object, char *, 0x24), int, 0x10);
+        object->collision = FIELD(object->pclass, int, 0x10);
     }
 }

@@ -1,15 +1,10 @@
 #include "common.h"
+#include "pvars/maktar_nebula_arena.h"
 #include "structs/gs.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
 
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct MaktarGfxDraw2Vars {
-    /* 0x00 */ u8 pad_00[0x124];
-    /* 0x124 */ u16 unk_124;
-} MaktarGfxDraw2Vars;
 
 extern u16 g_screen_wipe_height_step __attribute__((sda));
 extern s32 g_screen_wipe_band_color_start __attribute__((sda));
@@ -31,7 +26,7 @@ extern float IntToFloat(short);
    a line label, so the division is a statement of its own. */
 /* Draws a screen-wipe transition that fades the screen and slides a band down it. */
 void gfx_draw_screen_wipe(Moby *actor) {
-    MaktarGfxDraw2Vars *state = actor->pvars;
+    MaktarNebulaArenaVars *state = actor->pvars;
     s32 color;
     float ratio;
     float height;

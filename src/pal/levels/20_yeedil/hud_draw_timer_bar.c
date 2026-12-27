@@ -11,6 +11,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "globals/screen_width.h"
+#include "pvars/hero_timer.h"
 
 extern float g_tethered_body_param_a __attribute__((sda));
 extern float g_tethered_body_param_b __attribute__((sda));
@@ -40,7 +41,7 @@ s32 hud_draw_timer_bar_l20_pal(void)
 {
     s32 colors[2];
     char text[16];
-    u8 *state;
+    HeroTimerVars *state;
     s32 middle;
     float ratio;
     float amount;
@@ -60,8 +61,8 @@ s32 hud_draw_timer_bar_l20_pal(void)
         gfx_draw_scaled_object_two_axes((char *)handle, 0x55F0C070, (float)(g_screen_width.width / 2),
                       (float)(g_timer_bar_y + g_timer_bar_y_offset), 1.0f, 1.0f, 0.0f);
         state = g_hero.moby->pvars;
-        amount = IntToFloat(*(s16 *)(state + 0x3BC));
-        ratio = amount / IntToFloat(PAL_FRAMES(*(s16 *)(state + 0x3BE)));
+        amount = IntToFloat(state->time_left);
+        ratio = amount / IntToFloat(PAL_FRAMES(state->time_full));
         colors[0] = FastTweenColor(g_timer_bar_color_a_start, g_timer_bar_color_a_end, ratio);
         colors[1] = FastTweenColor(g_timer_bar_color_b_start, g_timer_bar_color_b_end, ratio);
         middle = g_screen_width.width / 2;
@@ -71,7 +72,7 @@ s32 hud_draw_timer_bar_l20_pal(void)
         gfx_draw_screen_rectangle(middle - g_timer_bar_half_gap, g_timer_bar_y,
                       (s32)((float)(middle - g_timer_bar_half_gap) - (float)g_timer_bar_width * ratio),
                       g_timer_bar_y + g_timer_bar_height, 0xFFFFF1, colors);
-        remaining = *(u16 *)(state + 0x3BC);
+        remaining = state->time_left;
         if (remaining < 32 || remaining > 250 || (remaining & 24)) {
             sprintf(text, g_str_timer_format_l18, (s16)remaining / 50);
             FontPrintCenterScaled_pal(middle, g_timer_text_y + 1, 0xFF000000, text, 3, 0.96f);

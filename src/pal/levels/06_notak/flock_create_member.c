@@ -37,8 +37,8 @@ char *flock_create_member_pal(char *owner, VecQuad *position, VecQuad *motion, i
         member->state = 0;
         angle = member->pclass->scale * 0.3f;
         member->scale = angle;
-        vars->slot_byte = byte1c;
-        vars->kind_byte = byte1a;
+        vars->slot = byte1c;
+        vars->handoff = byte1a;
         vars->cooldown = 0;
         refresh_moby_spatial_bounds(member);
     }

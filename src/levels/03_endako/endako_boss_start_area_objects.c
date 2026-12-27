@@ -115,7 +115,7 @@ void endako_boss_pick_pose(Moby *entity, s32 selector) {
         else
             value = math_random_int_below(7);
     } while (value == state->path_point);
-    state->path_point = state->table[value];
+    state->path_point = state->path_stops[value];
 }
 
 /* Blends the boss body parts and animation speed each frame. */

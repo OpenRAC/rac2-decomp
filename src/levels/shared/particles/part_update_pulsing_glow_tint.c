@@ -28,7 +28,7 @@ void part_update_pulsing_glow_tint(Moby *moby)
     TurnPair turn = g_glow_turn_pair;
     ColorPair low_colors = g_glow_low_pair;
     ColorPair high_colors = g_glow_high_pair;
-    float *angle = &vars->color_a;
+    float *angle = &vars->angles[0];
     float *speed = turn.speed;
     int i;
     int j;
@@ -42,13 +42,13 @@ void part_update_pulsing_glow_tint(Moby *moby)
         speed++;
     }
     if (moby->state == STATE_BRIGHT) {
-        mix = FastSin(vars->color_a);
-        mix = mix + FastSin(vars->unk_12C);
+        mix = FastSin(vars->angles[0]);
+        mix = mix + FastSin(vars->angles[1]);
         mix = mix * 0.25f;
         moby->glow_color = FastTweenColor(high_colors.from, high_colors.to, mix + 0.5f);
     } else {
-        wave = FastSin(vars->color_a) * 0.5f + 0.5f;
-        second_wave = FastSin(vars->unk_12C) * 0.5f + 0.5f;
+        wave = FastSin(vars->angles[0]) * 0.5f + 0.5f;
+        second_wave = FastSin(vars->angles[1]) * 0.5f + 0.5f;
         if (wave < second_wave) {
             wave = second_wave;
         }

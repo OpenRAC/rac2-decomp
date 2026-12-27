@@ -17,6 +17,7 @@
 #include "structs/world_quad.h"
 #include "game/moby.h"
 #include "game/particles.h"
+#include "pvars/hero_lightning_burst.h"
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct GfxDrawVars {
@@ -267,12 +268,6 @@ void vaporizer_add_chain_joint(Moby *object, char *position)
 
 typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 
-typedef struct {
-    int pending, timer;
-    char *first, *second;
-    int light;
-    float radius;
-} EffectState;
 extern CameraSystem g_camera_l00;
 extern CollisionHit g_collision_hit_l00;
 extern float g_blast_uv_angles_l00[137][2];
@@ -296,9 +291,9 @@ void hero_lightning_burst_update(Moby *object)
     Vec4 point;
     HitInfo request;
     HitInfo *req;
-    EffectState *state = object->pvars;
+    HeroLightningBurstVars *state = object->pvars;
     char **hit;
-    char *satellite;
+    Moby *satellite;
     PointLight *light;
     int count, remaining, i;
     float progress, first_angle, second_angle;
@@ -368,9 +363,9 @@ void hero_lightning_burst_update(Moby *object)
         if (state->timer == 40) object->state = 4;
         break;
     case 4:
-        if (fast_dec_word_timer(&state->timer) != 0 && state->pending == 0) {
-            if (state->first != 0) DeleteMoby(state->first);
-            if (state->second != 0) DeleteMoby(state->second);
+        if (fast_dec_word_timer(&state->timer) != 0 && state->node_count == 0) {
+            if (state->outer_glow != 0) DeleteMoby(state->outer_glow);
+            if (state->inner_glow != 0) DeleteMoby(state->inner_glow);
             if (state->light != -1) gfx_free_point_light(state->light);
             g_lightning_burst_object = 0;
             DeleteMoby(object);
@@ -384,23 +379,23 @@ void hero_lightning_burst_update(Moby *object)
     progress -= PI;
     progress = FastCos(progress);
     progress = (progress + 1.0f) * 0.5f;
-    if (state->first != 0) {
-        *((int *)((Moby *)state->first)->pvars) = FloatToInt(progress * 32.0f);
-        ((Moby *)state->first)->rot[2] = FastAddRotations(((Moby *)state->first)->rot[2], 0.052359887f);
-        satellite = state->first;
-        euler_rotation_basis((Vec4 *)(satellite + 0xc0), (Vec4 *)(satellite + 0xf0));
-        ((Moby *)state->first)->rot_rows[0][0] *= 0.5f;
-        ((Moby *)state->first)->rot_rows[1][1] *= 0.5f;
-        ((Moby *)state->first)->rot_rows[2][2] = progress * 1.5f;
-        qcopy(state->first + 0x10, g_hero.moby->position);
+    if (state->outer_glow != 0) {
+        *((int *)state->outer_glow->pvars) = FloatToInt(progress * 32.0f);
+        state->outer_glow->rot[2] = FastAddRotations(state->outer_glow->rot[2], 0.052359887f);
+        satellite = state->outer_glow;
+        euler_rotation_basis(satellite->rot_rows, satellite->rot);
+        state->outer_glow->rot_rows[0][0] *= 0.5f;
+        state->outer_glow->rot_rows[1][1] *= 0.5f;
+        state->outer_glow->rot_rows[2][2] = progress * 1.5f;
+        qcopy(state->outer_glow->position, g_hero.moby->position);
     }
-    if (state->second != 0) {
-        *((int *)((Moby *)state->second)->pvars) = FloatToInt(progress * 32.0f);
-        ((Moby *)state->second)->rot[2] = fast_subtract_rotations(((Moby *)state->second)->rot[2], 0.052359887f);
-        satellite = state->second;
-        euler_rotation_basis((Vec4 *)(satellite + 0xc0), (Vec4 *)(satellite + 0xf0));
-        ((Moby *)state->second)->rot_rows[2][2] = progress;
-        qcopy(state->second + 0x10, g_hero.moby->position);
+    if (state->inner_glow != 0) {
+        *((int *)state->inner_glow->pvars) = FloatToInt(progress * 32.0f);
+        state->inner_glow->rot[2] = fast_subtract_rotations(state->inner_glow->rot[2], 0.052359887f);
+        satellite = state->inner_glow;
+        euler_rotation_basis(satellite->rot_rows, satellite->rot);
+        state->inner_glow->rot_rows[2][2] = progress;
+        qcopy(state->inner_glow->position, g_hero.moby->position);
     }
     if (state->light != -1) {
         light = &g_point_lights_l00[state->light];

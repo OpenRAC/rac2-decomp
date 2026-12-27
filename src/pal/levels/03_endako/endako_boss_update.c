@@ -74,13 +74,13 @@ void endako_boss_update_pal(Moby *entity) {
     switch(entity->state) {
     case ENDAKO_BOSS_WAITS:
         if (IsPointInCuboid(g_hero_position_l03,((AttackState *)vars)->activation[vars->area])) {
-            u8 *path;
+            LevelPath *path;
             moby_set_state(entity,ENDAKO_BOSS_FLIES_ALONG_PATH,-1);
             entity->flags=(entity->flags&0xFFBE)|0x1000;
             entity->collision=entity->pclass->collision;
             path=g_paths_l03[((AttackState *)vars)->paths[vars->area]];
             vars->path_target=0; vars->path=path; vars->path_point=0;
-            qcopy(vars->base_position,path+0x10);
+            qcopy(vars->base_position,&path->points[0]);
             vars->base_position[2]-=7.0f;
             qcopy(entity->position,vars->base_position); qzero(vars->base_rotation);
             vars->base_rotation[2]=fast_arc_tan(g_hero_l03.motion.pos[0]-entity->position[0],g_hero_l03.motion.pos[1]-entity->position[1]);
@@ -91,7 +91,7 @@ void endako_boss_update_pal(Moby *entity) {
     case ENDAKO_BOSS_FLIES_ALONG_PATH:
         if(IsPointInCuboid(g_hero_position_l03,((AttackState *)vars)->ready[vars->area])) {
             g_endako_boss_flags[0]=1; moby_set_state(entity,ENDAKO_BOSS_ENDS_PATH,-1);
-            vars->path_point=*(s32 *)((u8 *)(vars->path))-1;
+            vars->path_point=vars->path->count-1;
         }
         break;
     case ENDAKO_BOSS_ENDS_PATH:
@@ -115,13 +115,13 @@ void endako_boss_update_pal(Moby *entity) {
         break;
     case ENDAKO_BOSS_STARTS_FIGHT:
         if(entity->state_time>=18 && g_current_game_mode_l03!=GAME_MODE_CUTSCENE) {
-            u8 *path;
+            LevelPath *path;
             moby_set_state(entity,ENDAKO_BOSS_STANDS,2);
             entity->flags=(entity->flags&0xFFBE)|0x1000;
             entity->collision=entity->pclass->collision;
             path=g_paths_l03[vars->entry_path];
-            vars->path_point=vars->start_point; vars->path=path; vars->path_target=vars->start_point;
-            qcopy(vars->base_position,path+vars->start_point*16+0x10); qcopy(entity->position,vars->base_position);
+            vars->path_point=vars->path_stops[3]; vars->path=path; vars->path_target=vars->path_stops[3];
+            qcopy(vars->base_position,&path->points[vars->path_stops[3]]); qcopy(entity->position,vars->base_position);
             vars->base_rotation[2]=fast_arc_tan(g_hero_l03.motion.pos[0]-entity->position[0],g_hero_l03.motion.pos[1]-entity->position[1]);
             entity->rot[2]=vars->base_rotation[2];
             {u8 *linked=g_moby_pool_start_l03+(vars->linked_moby_2<<8);
@@ -173,7 +173,7 @@ void endako_boss_update_pal(Moby *entity) {
     case 9: break;
     case ENDAKO_BOSS_PREPARES_THROW:
         if(moby_enters_state(entity)) {
-            switch(vars->lane) {
+            switch(vars->difficulty) {
             case 3: vars->timer_33C=math_random_int_range(4,6); break;
             case 2: vars->timer_33C=math_random_int_range(3,5); break;
             case 1: default: vars->timer_33C=math_random_int_range(2,3); break;
@@ -204,11 +204,11 @@ void endako_boss_update_pal(Moby *entity) {
             height=limit-a[2];
             *(VecQuad *)(c)=0; c[0]=0.020000001f;
             side=(float)vars->side*PAL_SPEED(PER_SEC(1));
-            lateral=g_endako_boss_lateral_offsets[vars->lane-1]*side;
+            lateral=g_endako_boss_lateral_offsets[vars->difficulty-1]*side;
             c[2]=2*height/(float)n; c[1]=lateral;}
             vec_copy(b, c);matrix_mul_vec3(b,b,entity->rot_rows);
             FastVecScale(c,b,(float)(n>>1));FastVecAdd(c,c,a);FastVecSub(c,vars->aim.position,c);c[2]=0;
-            vec_scale_to_length(c,c,g_endako_boss_lateral_offsets[vars->lane-1]*PAL_SPEED(PER_SEC(1)));
+            vec_scale_to_length(c,c,g_endako_boss_lateral_offsets[vars->difficulty-1]*PAL_SPEED(PER_SEC(1)));
             part_create_interpolated_emitter(entity,0,a,b,c,n,250,vars->info.attack_damage[0]);
         }
         break;
@@ -242,8 +242,8 @@ void endako_boss_update_pal(Moby *entity) {
         }
         StepAngleTowardTarget(vars->base_rotation,0,DEG(45),PAL_SPEED(PER_SEC(DEG(90))));StepAngleTowardTarget(&vars->base_rotation[1],0,DEG(90),PAL_SPEED(PER_SEC(DEG(90))));
         fall_time=IntToFloat(entity->state_time);vars->blend-=fall_time*0.00016000001f;vars->base_position[2]+=vars->blend;
-        if(!vars->has_fallen && vars->base_position[2]<vars->fall_start_z-1) {vars->has_fallen=1;SetDeathBits_pal(entity,0,3);}
-        if(vars->base_position[2]<vars->fall_start_z-12) {
+        if(!vars->has_fallen && vars->base_position[2]<vars->start_position[2]-1) {vars->has_fallen=1;SetDeathBits_pal(entity,0,3);}
+        if(vars->base_position[2]<vars->start_position[2]-12) {
             cam_end_override(vars->camera_override);moby_switch(g_moby_pool_start_l03+(vars->linked_moby<<8),0);script_queue_keyed_request(vars->request_key_B4,vars->request);
             if((s32)vars->eased_child)DeleteMoby((void *)(s32)vars->eased_child);
             g_endako_boss_flags[1]=1;mission_set_done(entity->mission);n=vars->sound;

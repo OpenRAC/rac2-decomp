@@ -1,4 +1,10 @@
 #include "common.h"
+#include "pal_units.h"
+#include "game/particles.h"
+#include "game/animation.h"
+#include "pvars/hoverbike_racer.h"
+#include "units.h"
+#include "structs/hit_info.h"
 #include "moby_classes.h"
 #include "structs/collision.h"
 #include "vector_math.h"
@@ -11,8 +17,8 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "pvars/enemy_hoverbike.h"
-extern int g_race_mode_active_flag SDATA(D_L04_001B092C);
-extern u8 *g_race_controller SDATA(D_L04_001B0914);
+extern int g_race_crash_request SDATA(D_L04_001B092C);
+extern Moby *g_race_controller SDATA(D_L04_001B0914);
 extern Moby *g_moby_pool_start_l04;
 extern CollisionHit g_collision_hit_l04;
 extern int coll_test_point(void *, float, int, void *);
@@ -23,24 +29,24 @@ extern void part_spawn_burst_l04_pal(void *, void *, int, int);
 /* Moves a vehicle along its velocity in steps shorter than its collision radius,
    handles each hit by what was struck, and slides the velocity along the surface. */
 int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *prev, Vec4 *hitpos,
-                      Vec4 *bounce, Vec4 *normal_out, int *flag, int mode, int *wall,
-                      float friction, float slope, float slope_limit, float height, float radius)
+                      Vec4 *bounce, Vec4 *normalOut, int *flag, int mode, int *wall,
+                      float friction, float slope, float slopeLimit, float height, float radius)
 {
     Vec4 oldpos, cur, direction, step, up, horizontal, normal;
-    u8 damage[0x30] __attribute__((aligned(16)));
-    int result = 0, ground, saved_hit, type;
-    float remaining, segment, dot, vertical, old_vertical, angle;
+    HitInfo damage __attribute__((aligned(16)));
+    int result = 0, ground, savedHit, type;
+    float remaining, segment, dot, vertical, oldVertical, angle;
     int animation;
     EnemyHoverbikeVars *a;
-    u8 *b;
+    HoverbikeRacerVars *b;
     Moby *anim;
     Moby *other;
 
     cur.q = oldpos.q = (VecQuad)pos->q;
     ground = 1;
-    saved_hit = 0;
-    if (mode && g_race_mode_active_flag) {
-        g_race_mode_active_flag = 0;
+    savedHit = 0;
+    if (mode && g_race_crash_request) {
+        g_race_crash_request = 0;
         return 2;
     }
     cur.f[2] += height;
@@ -70,9 +76,9 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                 cur.f[2] = vertical;
                 horizontal.f[2] = 0;
                 sceVu0Normalize(&horizontal, &horizontal);
-                if (!saved_hit) {
+                if (!savedHit) {
                     hitpos->q = (VecQuad)((Vec4 *)(&g_collision_hit_l04.point))->q;
-                    saved_hit = 1;
+                    savedHit = 1;
                 }
                 type = MOBY_CLASS_PATH_FOLLOWER;
                 result = 1;
@@ -92,91 +98,91 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                         b = object->pvars;
                         other = g_collision_hit_l04.moby;
                         a = other->pvars;
-                        FastVecScale(b + 0x2F0, &horizontal, 0.04f);
+                        FastVecScale(b->push_velocity, &horizontal, 0.04f);
                         FastVecScale(a->knock_direction, &horizontal, -0.04f);
                     } else {
                         a = object->pvars;
                         other = object;
-                        b = *(u8 **)((u8 *)*(u8 **)(&a->target) + 0x68);
+                        b = a->target->pvars;
                         PlayMobySound(2, 0, a->target);
-                        FastVecScale(b + 0x2F0, &horizontal, -0.04f);
+                        FastVecScale(b->push_velocity, &horizontal, -0.04f);
                         FastVecScale(a->knock_direction, &horizontal, 0.04f);
-                        if (*(int *)((u8 *)b + 0x1DC) != -1) {
-                            anim = &g_moby_pool_start_l04[*(int *)((u8 *)b + 0x1DC)];
+                        if (b->rider != -1) {
+                            anim = &g_moby_pool_start_l04[b->rider];
                             angle = fast_arc_tan(g_collision_hit_l04.point.f[0] - object->position[0],
                                                   g_collision_hit_l04.point.f[1] - object->position[1]);
-                            angle = fast_subtract_rotations(*(float *)((u8 *)*(u8 **)(&a->target) + 0xF8), angle);
-                            if (angle > 0.52359885f && angle < 2.617994f) {
+                            angle = fast_subtract_rotations(a->target->rot[2], angle);
+                            if (angle > DEG(30) && angle < DEG(150)) {
                                 animation = 3;
                             } else {
                                 animation = 5;
-                                if (angle < -0.52359885f && angle > -2.617994f) animation = 4;
+                                if (angle < -DEG(30) && angle > -DEG(150)) animation = 4;
                             }
-                            if (*(int *)((u8 *)b + 0x36C) && *(short *)((u8 *)b + 0x34A) == animation) {
-                                *(int *)((u8 *)b + 0x36C) = 25;
+                            if (b->rider_lean_frames && b->rider_lean_anim == animation) {
+                                b->rider_lean_frames = 25;
                             } else {
-                                *(int *)((u8 *)b + 0x36C) = 25;
-                                *(short *)((u8 *)b + 0x34A) = animation;
+                                b->rider_lean_frames = 25;
+                                b->rider_lean_anim = animation;
                                 anim_start_blended_pal(anim, animation, 3, 2);
                             }
                         }
                     }
                     dot = FastVecDot(other->rot_rows[1], a->knock_direction);
                     if (dot < 0) {
-                        a->target_roll = 0.17453295f;
-                        *(float *)((u8 *)b + 0x4C8) = -0.26179942f;
+                        a->target_roll = DEG(10);
+                        b->bump_roll = -DEG(15);
                         a->rate_scale = 5;
                     } else {
-                        a->target_roll = -0.17453295f;
-                        *(float *)((u8 *)b + 0x4C8) = 0.26179942f;
+                        a->target_roll = -DEG(10);
+                        b->bump_roll = DEG(15);
                         a->rate_scale = 5;
                     }
-                    if (a->route_frames > 0) {
-                        a->spin_frames++;
-                        if (a->spin_frames >= 4) FastVecScale(&step, other->rot_rows, 0.02f);
+                    if (a->fight_frames > 0) {
+                        a->ram_count++;
+                        if (a->ram_count >= 4) FastVecScale(&step, other->rot_rows, 0.02f);
                         else FastVecScale(&step, other->rot_rows, 0.005f);
                         if (dot < 0) FastVecScale(a->knock_direction, other->rot_rows[1], -0.035f);
                         else FastVecScale(a->knock_direction, other->rot_rows[1], 0.035f);
                         FastVecAdd(a->knock_direction, a->knock_direction, &step);
-                        FastVecScale(a->knock_direction, a->knock_direction, (float)*(int *)(&a->spin_frames) * 0.05f + 1.0f);
-                        FastVecScale(b + 0x2F0, b + 0x2F0, 1.15f);
+                        FastVecScale(a->knock_direction, a->knock_direction, (float)a->ram_count * 0.05f + 1.0f);
+                        FastVecScale(b->push_velocity, b->push_velocity, 1.15f);
                     } else {
                         dot = 1.0f;
-                        if (*(int *)((u8 *)b + 0x4D8)) dot = 1.5f;
+                        if (b->has_shield) dot = 1.5f;
                         FastVecScale(a->knock_direction, a->knock_direction, dot);
                     }
-                    if ((*(short *)((u8 *)b + 0x274) || (*(&a->in_air))) && FastVecDot(&up, &normal) > 0.707f) {
-                        a->speed_138 *= 0.65f;
-                        a->effect_speed *= 0.65f;
+                    if ((b->is_airborne || a->in_air) && FastVecDot(&up, &normal) > 0.707f) {
+                        a->speed *= 0.65f;
+                        a->boost_speed *= 0.65f;
                     }
-                    *(int *)((u8 *)b + 0x71C) = 0;
-                    *(int *)((u8 *)b + 0x64C) = 33;
+                    b->push_is_added = 0;
+                    b->push_frames = 33;
                     if (a->knock_frames <= 0) a->knock_frames = 33;
-                    if (a->route_frames > 0 && a->boost_mode == 1) {
-                        *(int *)((u8 *)b + 0x64C) = 48;
-                        a->boost_target = 1;
+                    if (a->fight_frames > 0 && a->fight_state == 1) {
+                        b->push_frames = 48;
+                        a->side_distance_goal = 1;
                     }
                     *flag = 2;
                 } else if (g_collision_hit_l04.moby->oclass == MOBY_CLASS_BARLOW_CREATURE || g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
                     *flag = 3;
-                    make_hit_descriptor(damage, object, 0x30000, &step, 1.0f);
-                    (*((u8 *)damage + 0x18)) = 0;
-                    (*((u8 *)damage + 0x19)) = 1;
-                    *(short *)((u8 *)damage + 0x1A) = object->oclass;
-                    QueueMobyImpact(g_collision_hit_l04.moby, damage);
+                    make_hit_descriptor(&damage, object, 0x30000, &step, 1.0f);
+                    damage.kind = 0;
+                    damage.strength = 1;
+                    damage.source_class = object->oclass;
+                    QueueMobyImpact(g_collision_hit_l04.moby, &damage);
                     if (friction > 0.3f || g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_BOMB) result = 2;
                 }
             } else {
                 cur.q = (VecQuad)((Vec4 *)(&g_collision_hit_l04.pushed))->q;
                 result = 1;
-                if (!saved_hit) {
+                if (!savedHit) {
                     hitpos->q = (VecQuad)((Vec4 *)(&g_collision_hit_l04.point))->q;
-                    saved_hit = 1;
+                    savedHit = 1;
                 }
                 dot = FastVecDot(&direction, &normal);
                 if (dot < -0.2f) *wall = 1;
                 else *wall = 0;
-                if ((slope_limit < slope && dot < -0.866f) || GetCollHitMaterial() == 1 || GetCollHitMaterial() == 3) {
+                if ((slopeLimit < slope && dot < -0.866f) || GetCollHitMaterial() == 1 || GetCollHitMaterial() == 3) {
                     cur.q = (VecQuad)((Vec4 *)(&g_collision_hit_l04.pushed))->q;
                     reflect_vector(bounce, vel, &normal);
                     result = 2;
@@ -186,9 +192,9 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                 if (GetCollHitMaterial() == 2 || GetCollHitMaterial() == 4) *flag = 1;
             }
             if (normal.f[2] > 0.707f && !g_collision_hit_l04.moby) {
-                normal_out->q = (VecQuad)normal.q;
-                dot = FastVecDot(vel, normal_out);
-                FastVecScale(&step, normal_out, -dot);
+                normalOut->q = (VecQuad)normal.q;
+                dot = FastVecDot(vel, normalOut);
+                FastVecScale(&step, normalOut, -dot);
                 FastVecAdd(vel, vel, &step);
                 vertical = vel->f[2];
                 vel->f[2] = 0;
@@ -207,11 +213,11 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                 FastVecScale(&step, &normal, -dot);
                 FastVecAdd(vel, vel, &step);
                 if (mode) {
-                    a = object->pvars;
+                    HoverbikeRacerVars *racer = object->pvars;
                     dot = FastVecLength(vel);
-                    if (dot < (*(float *)((u8 *)a + 0x30C) + a->child_turn.manip.scale.f[3]) * 0.020000001f) {
-                        a->child_turn.manip.scale.f[3] = 0;
-                        if (dot < *(float *)((u8 *)a + 0x30C)) *(float *)((u8 *)a + 0x30C) = dot;
+                    if (dot < (racer->speed + racer->boost_speed) * PAL_SPEED(PER_SEC(1))) {
+                        racer->boost_speed = 0;
+                        if (dot < racer->speed) racer->speed = dot;
                     }
                 }
             }
@@ -227,17 +233,17 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
             if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 3) result = 2;
             pos->q = (VecQuad)((Vec4 *)(&g_collision_hit_l04.pushed))->q;
             angle = fast_arc_tan(g_collision_hit_l04.normal.f[2], vec_length_xy(&g_collision_hit_l04.normal));
-            if (angle < 0.78539824f) {
-                old_vertical = vel->f[2];
-                vec_scale_to_length(normal_out, &g_collision_hit_l04.normal, 1.0f);
-                dot = FastVecDot(vel, normal_out);
-                FastVecScale(&step, normal_out, -dot);
+            if (angle < DEG(45)) {
+                oldVertical = vel->f[2];
+                vec_scale_to_length(normalOut, &g_collision_hit_l04.normal, 1.0f);
+                dot = FastVecDot(vel, normalOut);
+                FastVecScale(&step, normalOut, -dot);
                 FastVecAdd(vel, vel, &step);
                 vertical = vel->f[2];
                 vel->f[2] = 0;
                 vec_clamp_length(vel, friction);
                 if (!g_collision_hit_l04.moby || vertical < 0) vel->f[2] = vertical;
-                if (old_vertical < 0 && vel->f[2] > 0) vel->f[2] = 0;
+                if (oldVertical < 0 && vel->f[2] > 0) vel->f[2] = 0;
                 prev->f[2] = vel->f[2];
             } else if (vel->f[2] > 0) {
                 vel->f[2] = 0;
@@ -248,6 +254,6 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
         result = 2;
         pos->q = (VecQuad)oldpos.q;
     }
-    if ((*((u8 *)g_race_controller + 0xBC)) == 1 || (*((u8 *)g_race_controller + 0xBC)) == 3 || (*((u8 *)g_race_controller + 0xBC)) == 4) result = 0;
+    if (g_race_controller->command == 1 || g_race_controller->command == 3 || g_race_controller->command == 4) result = 0;
     return result;
 }

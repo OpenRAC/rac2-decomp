@@ -27,13 +27,13 @@ extern char g_str_tweak_shake_camera[];
 char *museum_explosion_spawn_pal(void *, float, int, int, int, int, int, int, int, int, int, int);
 
 /* Updates a museum explosion test spot: with both buttons pressed in its zone it opens a tweak menu, and every 45 frames it spawns an explosion with the tweaked values (PAL version). */
-void museum_explosion_tweak_update_pal(char *moby) {
-    char *state = *(char **)(moby + 0x68);
+void museum_explosion_tweak_update_pal(Moby *moby) {
+    char *state = moby->pvars;
     Moby *menu;
     long buttons;
-    switch (*(unsigned char *)(moby + 0x20)) {
+    switch (moby->state) {
     case 0:
-        *(int *)(moby + 0x1C) = 0;
+        *(int *)&moby->position[3] = 0;
         moby_set_state(moby, 1, -1);
         break;
     case 1:
@@ -68,13 +68,13 @@ void museum_explosion_tweak_update_pal(char *moby) {
         }
         break;
     }
-    if (*(float *)(moby + 0x1C) >= 45.0f) {
+    if (moby->position[3] >= 45.0f) {
         int color;
-        *(int *)(moby + 0x1C) = 0;
+        *(int *)&moby->position[3] = 0;
         color = (*(int *)(state + 0x28) << 16) | (*(int *)(state + 0x24) << 8) | *(int *)(state + 0x20);
-        *(char **)state = museum_explosion_spawn_pal(moby + 0x10, *(float *)(state + 4), *(int *)(state + 8), *(int *)(state + 0xC), *(int *)(state + 0x10), *(int *)(state + 0x14), *(int *)(state + 0x18), *(int *)(state + 0x1C), *(int *)(state + 0x30), *(int *)(state + 0x34), *(int *)(state + 0x38), color);
+        *(char **)state = museum_explosion_spawn_pal(moby->position, *(float *)(state + 4), *(int *)(state + 8), *(int *)(state + 0xC), *(int *)(state + 0x10), *(int *)(state + 0x14), *(int *)(state + 0x18), *(int *)(state + 0x1C), *(int *)(state + 0x30), *(int *)(state + 0x34), *(int *)(state + 0x38), color);
     }
-    *(float *)(moby + 0x1C) += 1.0f;
+    moby->position[3] += 1.0f;
 }
 
 #include "structs/moby.h"

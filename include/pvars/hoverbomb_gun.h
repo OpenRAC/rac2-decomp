@@ -8,9 +8,9 @@
  * Its update: hoverbomb_gun_update.
  */
 typedef struct HoverbombGunVars {
-    /* 0x00 */ s32 shot;
+    /* 0x00 */ u8 *shot;
     /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ f32 timer;
     /* 0x0C */ s16 delay;
     /* 0x0E */ s16 repeat;
 } HoverbombGunVars;

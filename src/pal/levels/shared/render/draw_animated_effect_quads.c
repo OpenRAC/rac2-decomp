@@ -9,6 +9,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "structs/gs_packet.h"
+#include "structs/moby.h"
 
 typedef struct {
     Vec4 point[4];
@@ -69,7 +70,7 @@ static __inline__ float EffectTime(u8 *effect)
 }
 
 /* Assemble four animated strips in the object's coordinate frame. */
-void DrawAnimatedEffectQuads_pal(u8 *object)
+void DrawAnimatedEffectQuads_pal(Moby *object)
 {
     EffectPacket packet[4];
     Vec4 frame[4];
@@ -78,8 +79,8 @@ void DrawAnimatedEffectQuads_pal(u8 *object)
     u8 *effect=GetPointer(object,0x68);
     float alpha,spread,shrink,time;
     int k;
-    copy_matrix_rotation(frame,object+0xC0);
-    qcopy(&frame[3],object+0x10);
+    copy_matrix_rotation(frame,object->rot_rows[0]);
+    qcopy(&frame[3],object->position);
     for(k=0;k<4;k++) {
         packet[k].texture=GetEffectTextureDescriptor(g_teleporter_effect_texture_id);
         packet[k].setup=GS_TEX1_SMOOTH;
@@ -91,7 +92,7 @@ void DrawAnimatedEffectQuads_pal(u8 *object)
     if(alpha>1.0f) alpha=1.0f;
     else if(alpha<0.0f) alpha=0.0f;
     if(EffectTime(effect)<1.15f) {
-        FastVecSub(g_hero.motion.platform_delta,object+0x10,g_hero.motion.pos);
+        FastVecSub(g_hero.motion.platform_delta,object->position,g_hero.motion.pos);
         g_hero.motion.platform_delta[2]=0;
         vec_clamp_length(g_hero.motion.platform_delta,PAL_SPEED(PER_SEC(1)));
         time=EffectTime(effect);

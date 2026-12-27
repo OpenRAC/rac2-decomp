@@ -122,5 +122,5 @@ The code is in [`src/levels/06_notak/`](../../../src/levels/06_notak) (50 files)
 | [`part_spawn_debris_pieces.c`](../../../src/levels/06_notak/part_spawn_debris_pieces.c) | Breaks the object into fifteen flying pieces, each with its own update callback |
 | [`part_spawn_radial_emitters.c`](../../../src/levels/06_notak/part_spawn_radial_emitters.c) | Sets up eight effect emitters around the object, each aimed in its own direction |
 | [`part_update_attached_scale.c`](../../../src/levels/06_notak/part_update_attached_scale.c) | Starts or stops an attached effect depending on a global switch, and sets its three size values while it is on |
-| [`thrown_object_update.c`](../../../src/levels/06_notak/thrown_object_update.c) | Updates a thrown object: it moves each frame, checks what it hits, and either bounces off or splashes into a spray of particles |
+| [`bomb_glove_shot_update.c`](../../../src/levels/06_notak/bomb_glove_shot_update.c) | A Bomb Glove bomb in the air; in water it splashes and sinks |
 | [`update_notak_scene_effects.c`](../../../src/levels/06_notak/update_notak_scene_effects.c) | Update special scene objects, then emit the ship's paired exhaust particles |

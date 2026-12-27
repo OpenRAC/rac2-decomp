@@ -13,17 +13,9 @@
 #include "game/gameplay.h"
 #include "game/render.h"
 #include "game/collision.h"
+#include "pvars/orbiting_shard.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
-typedef struct {
-    Vec velocity;
-    Vec trail[3];
-    float radius, angle, targetRadius, targetZ, radiusSpeed, spin, zSpeed, baseZ, pad60;
-    int timer;
-    int reverse;
-    int *clock;
-    float scale;
-} ShardState;
 extern int g_current_game_mode_l20;
 extern CollisionHit g_collision_hit_l20;
 extern int g_level_frame_count_l20;
@@ -41,7 +33,7 @@ void orbiting_shard_update(Moby *moby)
 {
     Vec old, delta, target;
     float speed;
-    ShardState *shard = moby->pvars;
+    OrbitingShardVars *shard = moby->pvars;
 
     if (g_current_game_mode_l20 == 2) {
         DeleteMoby(moby);
@@ -50,21 +42,21 @@ void orbiting_shard_update(Moby *moby)
     qcopy(old, moby->position);
     switch (moby->state) {
     case 0:
-        math_step_value_toward_target(&shard->radius, &shard->radiusSpeed, shard->targetRadius, g_shard_radius_speed * PER_SEC_SQ(1), g_shard_radius_speed * PER_SEC_SQ(1), g_shard_radius_param * PER_SEC(1));
+        math_step_value_toward_target(&shard->radius, &shard->radius_speed, shard->target_radius, g_shard_radius_speed * PER_SEC_SQ(1), g_shard_radius_speed * PER_SEC_SQ(1), g_shard_radius_param * PER_SEC(1));
         ((float *)moby->position)[0] = FastCos(shard->angle) * shard->radius;
         ((float *)moby->position)[1] = FastSin(shard->angle) * shard->radius;
         ((float *)moby->position)[2] = 0.0f;
         FastVecAdd(moby->position, moby->position, *(char * *)&moby->parent + 0x10);
         ((float *)moby->position)[2] = old[2];
-        if (math_fabs(shard->radius - shard->targetRadius) < 0.5f) {
+        if (math_fabs(shard->radius - shard->target_radius) < 0.5f) {
             speed = g_shard_spin_target * DEG_PER_SEC(1);
             if (shard->reverse == 0)
                 speed = -speed;
             ApproachValue(&shard->spin, speed, g_shard_spin_rate * DEG_PER_SEC_SQ(1));
             shard->angle = FastAddRotations(shard->angle, shard->spin);
-            math_step_value_toward_target((float *)&moby->position[2], &shard->zSpeed, shard->targetZ, g_shard_z_speed * PER_SEC_SQ(1), g_shard_z_speed * PER_SEC_SQ(1), g_shard_z_rate * PER_SEC(1));
-            if (math_fabs(((float *)moby->position)[2] - shard->targetZ) < 0.1f)
-                shard->targetZ = shard->baseZ + math_random_float_range(3.0f, 8.0f);
+            math_step_value_toward_target((float *)&moby->position[2], &shard->z_speed, shard->target_z, g_shard_z_speed * PER_SEC_SQ(1), g_shard_z_speed * PER_SEC_SQ(1), g_shard_z_rate * PER_SEC(1));
+            if (math_fabs(((float *)moby->position)[2] - shard->target_z) < 0.1f)
+                shard->target_z = shard->base_z + math_random_float_range(3.0f, 8.0f);
         }
         if (fast_dec_word_timer(&shard->timer)
             && FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - ((float *)moby->position)[0], g_hero.motion.pos[1] - ((float *)moby->position)[1])) < 0.62831855f) {
@@ -81,7 +73,7 @@ void orbiting_shard_update(Moby *moby)
         {
             float rate;
 
-            { float z_rate = g_shard_z_rate * PER_SEC(1); math_step_value_toward_target((float *)&moby->position[2], &shard->zSpeed, shard->baseZ + 1.0f, g_shard_z_speed * PER_SEC_SQ(1), g_shard_z_speed * PER_SEC_SQ(1), z_rate); }
+            { float z_rate = g_shard_z_rate * PER_SEC(1); math_step_value_toward_target((float *)&moby->position[2], &shard->z_speed, shard->base_z + 1.0f, g_shard_z_speed * PER_SEC_SQ(1), g_shard_z_speed * PER_SEC_SQ(1), z_rate); }
             rate = g_shard_length_rate * PER_SEC(1);
             FastVecSub(target, g_hero.motion.near_ground_point, moby->position);
             target[2] = 0.0f;
@@ -124,7 +116,7 @@ void orbiting_shard_update(Moby *moby)
         if (g_collision_hit_l20.moby) {
             FastVecSub(target, g_camera_l20.pos, moby->position);
             vec_scale_to_length(target, target, 1.0f);
-            coll_sweep_from_object(moby->parent, moby->position, 2.0f, 0x10001, shard->scale, 1.0f, 0, 1, 0);
+            coll_sweep_from_object(moby->parent, moby->position, 2.0f, 0x10001, shard->damage, 1.0f, 0, 1, 0);
             part_spawn_blast_effect_moby(moby, moby->position, target, 0.0f);
         } else {
             SpawnExplosion(moby->position, 0.75f, 0, 10, 20, 20, 20, 45, 0, 1, 0, 0, 0, 20.0f);

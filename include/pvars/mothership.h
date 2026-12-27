@@ -62,7 +62,7 @@ typedef struct MothershipVars {
     /* 0x404 */ u8 path_is_clear;
     /* 0x405 */ u8 target_is_visible;
     /* 0x406 */ s16 unk_406;
-    /* 0x408 */ u8 pad_408[0x4];
+    /* 0x408 */ s32 held_moby;
     /* 0x40C */ struct Moby *effect;
     /* 0x410 */ f32 up[4];
     /* 0x420 */ u8 pad_420[0x10];

@@ -26,7 +26,6 @@ extern int g_path_puzzle_step_count __attribute__((sda)), g_path_puzzle_timer_ma
 extern u16 g_path_puzzle_duration __attribute__((sda));
 extern u16 g_path_puzzle_limit __attribute__((sda));
 extern float g_path_puzzle_drain_rate __attribute__((sda));
-extern intFastDecTimer(short *);
 extern void DrawPathPuzzleHud(u8 *);
 
 /* The signed halfword members preserve the record/global alias information
@@ -91,7 +90,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
         if (!path->f56)
             break;
         if (path->pending != -1) {
-            vars->selected = vars->next_index;
+            vars->next_node = vars->pending_node;
             path->pending = -1;
         } else {
             path_puzzle_choose_next_node(moby);
@@ -112,7 +111,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
             }
         }
         if (path->length > path->maximumLength) {
-            path->maximumLength = vars->max_length;
+            path->maximumLength = vars->length;
             path->timer += g_path_puzzle_limit;
             if (path->timer > g_path_puzzle_timer_max)
                 path->timer = g_path_puzzle_timer_max;
@@ -127,7 +126,7 @@ void UpdateTimedPathPuzzle(Moby *moby) {
     case 4:
         if (path->f56) {
             if (path->last != path->current) {
-                vars->selected = vars->goal_index;
+                vars->next_node = vars->last_node;
                 UpdateChoicePath(moby);
                 PlayMobySound(2, 0, moby);
             } else {
@@ -177,8 +176,8 @@ void UpdateTimedPathPuzzle(Moby *moby) {
         vars->sound = -1;
     }
     path_puzzle_update_glow_color(moby);
-    vars->charge -= g_path_puzzle_drain_rate * PER_SEC(1);
-    if (vars->charge < -1.0f)
-        vars->charge += 1.0f;
+    vars->scroll -= g_path_puzzle_drain_rate * PER_SEC(1);
+    if (vars->scroll < -1.0f)
+        vars->scroll += 1.0f;
     gfx_add_draw_callback_first(DrawPathPuzzleHud, moby);
 }

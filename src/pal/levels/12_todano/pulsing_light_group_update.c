@@ -78,9 +78,9 @@ void pulsing_light_group_update_l12_pal(Moby *moby) {
         }
     case 2:
         for (i = 0; i < vars[9]; i++) {
-            u8 *target = &g_moby_pool_start_l12[0][vars[12 + i]];
-            if (target[0x31]) {
-                *(int *)(target + 0x78) = pulse_colour(vars);
+            Moby *target = &g_moby_pool_start_l12[0][vars[12 + i]];
+            if (target->in_view) {
+                target->glow_color = pulse_colour(vars);
             }
         }
         break;

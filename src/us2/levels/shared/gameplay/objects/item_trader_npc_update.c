@@ -18,26 +18,9 @@
 #include "enums/cheat.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "pvars/item_trader_npc.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct ItemTraderNpcUpdateVars {
-    /* 0x00 */ u8 pad_00[0x64];
-    /* 0x64 */ f32 pitch;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ u8 pad_11C[0x2];
-    /* 0x11E */ u16 timer_11E;
-    /* 0x120 */ s32 unk_120;
-    /* 0x124 */ s32 unk_124;
-} ItemTraderNpcUpdateVars;
 
 extern s32 g_current_game_mode_l08[] __attribute__((sda));
 extern u8 g_cheats[] __attribute__((sda));
@@ -73,7 +56,7 @@ void item_trader_npc_update_us2(Moby *self)
     float dest[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
-    ItemTraderNpcUpdateVars *data = self->pvars;
+    ItemTraderNpcVars *data = self->pvars;
     int bolt_multiplier, active;
     float speed, yaw, pitch, angle;
     float blend = 0.3f;
@@ -94,9 +77,9 @@ void item_trader_npc_update_us2(Moby *self)
     case 0:
         if (!g_game_flag_table[PROGRESS_CRYSTALS_RETURNED])
             moby_disable_object_list_flags();
-        else if (data->unk_124 != -1) {
-            DeleteMoby(&g_moby_pool_start_l08[data->unk_124]);
-            data->unk_124 = -1;
+        else if (data->moby_to_delete != -1) {
+            DeleteMoby(&g_moby_pool_start_l08[data->moby_to_delete]);
+            data->moby_to_delete = -1;
         }
         level_get_saved_count();
         moby_reset_vars_defaults(self);
@@ -128,18 +111,18 @@ void item_trader_npc_update_us2(Moby *self)
             self->in_view = 0;
             self->flags |= MOBY_HIDDEN;
         }
-        if (data->unk_124 != -1 && g_current_game_mode_l08[0] == 2) {
-            g_moby_pool_start_l08[data->unk_124].flags |= 1;
-            g_moby_pool_start_l08[data->unk_124].in_view = 0;
+        if (data->moby_to_delete != -1 && g_current_game_mode_l08[0] == 2) {
+            g_moby_pool_start_l08[data->moby_to_delete].flags |= 1;
+            g_moby_pool_start_l08[data->moby_to_delete].in_view = 0;
         }
         g_weapon_wheel_slot_seven_l08[1] = 1;
         if (!game_is_either_mode_two()) {
             g_weapon_wheel_slot_seven_l08[1] = 0;
             self->in_view = 1;
             self->flags &= ~MOBY_HIDDEN;
-            if (data->unk_124 != -1) {
-                g_moby_pool_start_l08[data->unk_124].flags &= 0xFFFE;
-                g_moby_pool_start_l08[data->unk_124].in_view = 1;
+            if (data->moby_to_delete != -1) {
+                g_moby_pool_start_l08[data->moby_to_delete].flags &= 0xFFFE;
+                g_moby_pool_start_l08[data->moby_to_delete].in_view = 1;
             }
             if (g_player_stats.crystals < (g_mystic_state[0xF] ? g_mystic_prices[3] : g_mystic_prices[2]))
                 moby_set_state(self, 3, -1);
@@ -175,9 +158,9 @@ void item_trader_npc_update_us2(Moby *self)
             self->in_view = 0;
             self->flags |= MOBY_HIDDEN;
         }
-        if (data->unk_124 != -1 && g_current_game_mode_l08[0] == 2) {
-            DeleteMoby(&g_moby_pool_start_l08[data->unk_124]);
-            data->unk_124 = -1;
+        if (data->moby_to_delete != -1 && g_current_game_mode_l08[0] == 2) {
+            DeleteMoby(&g_moby_pool_start_l08[data->moby_to_delete]);
+            data->moby_to_delete = -1;
         }
         g_weapon_wheel_slot_seven_l08[1] = 1;
         if (!game_is_either_mode_two()) {
@@ -189,12 +172,12 @@ void item_trader_npc_update_us2(Moby *self)
             g_game_flag_table[PROGRESS_CRYSTALS_RETURNED] = 1;
             moby_restore_object_list_flags();
             STUB_printf(g_str_mystic_debug);
-            if (data->unk_124 != -1) {
-                DeleteMoby(&g_moby_pool_start_l08[data->unk_124]);
-                data->unk_124 = -1;
+            if (data->moby_to_delete != -1) {
+                DeleteMoby(&g_moby_pool_start_l08[data->moby_to_delete]);
+                data->moby_to_delete = -1;
             }
-            if (data->unk_120 != -1)
-                g_moby_pool_start_l08[data->unk_120].command = 1;
+            if (data->moby_to_switch_on != -1)
+                g_moby_pool_start_l08[data->moby_to_switch_on].command = 1;
             MemcardSave(0, -1);
             if (g_player_stats.crystals <= 0)
                 moby_set_state(self, 6, -1);
@@ -266,20 +249,20 @@ void item_trader_npc_update_us2(Moby *self)
                 fast_dec_word_timer(&data->timer_114);
         } else if (data->timer_114) {
             data->timer_114 = 0;
-            qcopy(data->unk_100, g_hero.motion.body_center);
+            qcopy(data->look_target, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer(&data->timer_118)) {
             data->timer_118 = FloatToInt(math_random_float_range(180, 300));
             angle = FastAddRotations(self->rot[2], math_random_float_range(-90, 90) * DEG(1));
             pitch = math_random_float_range(0, 30) * DEG(1);
-            vec_build_spherical_offset(data->unk_100, 6, angle, pitch);
-            FastVecAdd(data->unk_100, data->unk_100, self->position);
+            vec_build_spherical_offset(data->look_target, 6, angle, pitch);
+            FastVecAdd(data->look_target, data->look_target, self->position);
         }
         if (data->timer_114) {
             qcopy(dest, g_hero.motion.body_center);
             speed = 0.04f;
         } else
-            qcopy(dest, data->unk_100);
+            qcopy(dest, data->look_target);
     }
     if (active) {
         qcopy(pos, self->position);
@@ -295,12 +278,12 @@ void item_trader_npc_update_us2(Moby *self)
             pitch = DEG(30);
         else if (pitch < -DEG(30))
             pitch = -DEG(30);
-        data->pitch = pitch;
-        data->unk_68 = yaw * 0.6f;
-        data->unk_E8 = yaw * 0.4f;
+        data->head_turn.goal[1] = pitch;
+        data->head_turn.goal[2] = yaw * 0.6f;
+        data->neck_turn.goal[2] = yaw * 0.4f;
     }
     if (g_cheats[CHEAT_BIG_HEAD_NPCS])
-        data->unk_70 = 2.75f;
+        data->head_turn.scale = 2.75f;
     joint_turn_update(self, data, 0, speed, blend);
     joint_turn_update(self, (u8 *)data + 0x80, 1, speed, blend);
 }

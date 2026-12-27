@@ -83,7 +83,7 @@ void barlow_creature_update_pal(Moby *moby) {
     case BARLOW_CREATURE_IS_CALM: {
         s32 link_index;
 
-        link_index = vars->home_slot;
+        link_index = vars->home_slots[0];
         if (link_index != -1)
             break;
         if (moby_enters_behavior(moby) != 0) {
@@ -179,7 +179,7 @@ void barlow_creature_update_pal(Moby *moby) {
             return;
         }
         if (move_flags & 2) {
-            link_index = vars->home_slot;
+            link_index = vars->home_slots[0];
             if (link_index != -1) {
                 barlow_creature_start_paired_anims(moby, 6, 5, 0, 8);
                 moby_set_state(moby, BARLOW_CREATURE_IS_PUSHED_TO_SLOT, BARLOW_CREATURE_IS_CALM);

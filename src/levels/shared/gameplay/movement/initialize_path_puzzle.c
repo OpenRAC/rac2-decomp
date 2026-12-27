@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_path_puzzle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -11,26 +12,6 @@
 
 /* The path record at +0x68 of the puzzle object (the fields UpdateTimedPathPuzzle and
    UpdateChoicePath use from +0x50 on). */
-typedef struct {
-    u8 order[16];   /* the nodes walked, by path length */
-    u8 visited[16];
-    u8 path[16];    /* the generated path (path_puzzle_generate_route) */
-    u8 facing[16];  /* per path length, the neighbour turned to the front (ComputePathPuzzleTurn) */
-    u8 choices[16]; /* the neighbours that can be taken next, 255-terminated */
-    s16 current;
-    s16 next;
-    u8 pad54[8];
-    s16 last;
-    s16 length;
-    s16 maximumLength;
-    s16 cursor;
-    s16 depth;
-    s16 pending;
-    s16 timer;
-    s16 active;
-    s16 sound;
-} PuzzlePath;
-
 extern Vec4f g_puzzle_node_directions[14];
 extern int g_path_puzzle_adjacency[14][6];
 extern u16 g_path_puzzle_duration __attribute__((sda));
@@ -43,7 +24,7 @@ extern void choice_list_build(u8 *);
    from the angles at +0xF0, builds the path (path_puzzle_generate_route, SelectPathStepNodes) and the
    choice list, and starts the walk at node 0 with the starting timer. */
 void InitializePathPuzzle(Moby *moby) {
-    PuzzlePath *path_state = moby->pvars;
+    TimedPathPuzzleVars *path_state = moby->pvars;
     u8 *position;
     u8 *rotation;
     Vec4f *node;
@@ -79,7 +60,7 @@ void InitializePathPuzzle(Moby *moby) {
 
     mat_get_euler_angles(rotation, position);
     mat_build_rotation_from_angles(g_puzzle_rotation_quat, position);
-    srand(path_state->sound);
+    srand(path_state->seed);
     path_puzzle_generate_route(moby);
     SelectPathStepNodes(moby);
     choice_list_build(moby);
@@ -91,11 +72,11 @@ void InitializePathPuzzle(Moby *moby) {
     }
     path_state->order[0] = 0;
     path_state->visited[0] = 1;
-    path_state->pending = -1;
-    path_state->timer = g_path_puzzle_duration;
-    path_state->current = 0;
-    path_state->last = 0;
-    path_state->next = 0;
+    path_state->pending_node = -1;
+    path_state->time_left = g_path_puzzle_duration;
+    path_state->node = 0;
+    path_state->last_node = 0;
+    path_state->next_node = 0;
     path_state->cursor = 0;
     path_state->depth = 0;
     path_state->length = 0;

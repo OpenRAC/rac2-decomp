@@ -5,10 +5,12 @@
 #include "game/moby.h"
 
 #include "structs/moby.h"
+#include "structs/cuboid.h"
+#include "pvars/enemy_hoverbike.h"
+#include "pvars/hoverbike_racer.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "game/vehicles.h"
-#define F(p,T,o) (((struct { char pad[o]; T v; } *)(p))->v)
 extern char *g_cuboids_l04[] __attribute__((sda)) NOT_SDA, *g_moby_list_head_l04[] __attribute__((sda)) NOT_SDA, *g_moby_pool_start_l04[] __attribute__((sda)) NOT_SDA;
 extern CameraSystem g_camera_l04 NOT_SDA;
 extern int g_current_lap, g_race_time_ticks;
@@ -21,9 +23,10 @@ extern void part_refresh_active_records(char *),racer_activate_linked(char *),le
 void race_reset_controller_pal(Moby *controller,int hidden)
 {
     float point[4] __attribute__((aligned(16))), rotation[4] __attribute__((aligned(16)));
-    char *vars=controller->pvars, *obj;
-    *(VecQuad *)point=F((F(vars,int,0x198)<<7)+(unsigned int)g_cuboids_l04[0],VecQuad,0x30);
-    *(VecQuad *)rotation=F((F(vars,int,0x198)<<7)+(unsigned int)g_cuboids_l04[0],VecQuad,0x70);
+    HoverbikeRacerVars *vars = controller->pvars;
+    Moby *obj;
+    *(VecQuad *)point=*(VecQuad *)((Cuboid *)((vars->start_area<<7)+(unsigned int)g_cuboids_l04[0]))->position;
+    *(VecQuad *)rotation=*(VecQuad *)((Cuboid *)((vars->start_area<<7)+(unsigned int)g_cuboids_l04[0]))->rotation;
     g_camera_l04.shake[0].frames_max=g_camera_l04.shake[2].frames=*(int *)&g_camera_l04.shake[2].amplitude=g_camera_l04.shake[0].frames=*(int *)&g_camera_l04.shake[0].amplitude=0;
     racer_release_sound_handles(controller,vars);
     racer_reset_state(controller,0);
@@ -32,45 +35,45 @@ void race_reset_controller_pal(Moby *controller,int hidden)
     controller->state=2;
     vec_copy(controller->position, point);vec_copy(controller->rot, rotation);
     controller->flags=(controller->flags&0xffbe)|0x400;
-    F(vars,int,0x394)=125;
+    vars->race_frames=125;
     controller->update_dist=255;
-    F(vars,int,0x270)=0;
+    vars->respawn_area=0;
     g_current_lap=0;g_race_time_ticks=0;g_race_progress_counter=0;
     obj=g_moby_list_head_l04[0];
-    F(vars,int,0x31c)=0;
-    for(;obj;obj=F(obj,char *,0x28)) {
-        unsigned short type=F(obj,unsigned short,0xaa);
+    vars->passed_checkpoint=0;
+    for(;obj;obj=obj->next) {
+        unsigned short type=(unsigned short)obj->oclass;
         if ((unsigned int)(type-MOBY_CLASS_HOMING_ROCKET)<2 || (short)type==MOBY_CLASS_DEBRIS_PIECE_3 || (short)type==MOBY_CLASS_DEBRIS_PIECE_4 || (short)type==MOBY_CLASS_DEBRIS_PIECE_5 || (short)type==MOBY_CLASS_DEBRIS_PIECE_6 || (short)type==MOBY_CLASS_FLASH_LIGHT || (short)type==MOBY_CLASS_GLOW_PARTICLE || (short)type==MOBY_CLASS_FALLING_SPARK) DeleteMoby(obj);
     }
     part_refresh_active_records(controller);racer_activate_linked(controller);
-    F(&g_hero,int,0x24a0)=26;
+    g_hero.camera_id=26;
     g_camera_l04.in_water=0;
-    F(&g_hero,unsigned char,0x22b7)=1;
-    F(&g_hero,unsigned char,0x22b5)=1;
-    F(F(&g_hero,char *,0x2290),int,0x98)=0;
-    F(&g_hero,unsigned char,0x22c2)=1;
+    g_hero.item_select_blocked=1;
+    g_hero.hide_hero=1;
+    g_hero.moby->collision=0;
+    g_hero.quick_drops=1;
     if (hidden) {
-        char *hiddenObj;
+        Moby *hiddenObj;
         controller->command=0;
         controller->flags|=0x41;
         level_store_value_pair_pal(0,0);
-        if (F(vars,int,0x1dc)!=-1) {
+        if (vars->rider!=-1) {
             Moby *child;
-            hiddenObj=g_moby_pool_start_l04[0]+(F(vars,int,0x1dc)<<8);
+            hiddenObj=(Moby *)(g_moby_pool_start_l04[0]+(vars->rider<<8));
             child=g_race_bike_child_moby;
-            F(hiddenObj,unsigned short,0x34)|=0x41;
+            hiddenObj->flags|=0x41;
             if(child) child->flags|=0x41;
         }
         { char *base=g_moby_pool_start_l04[0];
         int noChild=-1;
         int i, *slot;
-        for(slot=(int *)(vars+0x1e4),i=20;i>=0;i--,slot++) {
+        for(slot=(int *)vars->racers,i=20;i>=0;i--,slot++) {
             if(*slot!=noChild) {
-                char *child;
-                hiddenObj=base+(*slot<<8);
-                F(hiddenObj,unsigned short,0x34)|=0x41;
-                child=F(F(hiddenObj,char *,0x68),char *,0x8c);
-                if(child) F(child,unsigned short,0x34)|=0x41;
+                Moby *child;
+                hiddenObj=(Moby *)(base+(*slot<<8));
+                hiddenObj->flags|=0x41;
+                child=((EnemyHoverbikeVars *)hiddenObj->pvars)->rider;
+                if(child) child->flags|=0x41;
             }
         }
         }

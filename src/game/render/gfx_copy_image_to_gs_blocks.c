@@ -13,6 +13,7 @@
 #include "game/particles.h"
 #include "globals/object_preview_state.h"
 #include "structs/dma_regs.h"
+#include "structs/hero.h"
 
 extern char g_facing_hero_state[];
 extern int g_facing_use_axis_point __attribute__((sda));
@@ -275,10 +276,10 @@ void vec_add_object_direction_scaled(void *object, float *destination, float sca
 /* Works out the up or facing direction for an object, depending on the player's state. */
 void moby_get_facing_direction(void *object, float *destination)
 {
-    char *state = g_facing_hero_state;
-    if (*(short *)(state + 0x348)) {
+    Hero *state = g_facing_hero_state;
+    if (state->magnet_mode) {
         if (!g_facing_use_axis_point) {
-            qcopy(destination, *(char **)(state + 0x2290) + 0xE0);
+            qcopy(destination, *(char **)((u8 *)state + 0x2290) + 0xE0);
             return;
         }
     }
@@ -288,8 +289,8 @@ void moby_get_facing_direction(void *object, float *destination)
         vec_scale_to_length(destination, destination, 1.0f);
     } else if (g_facing_use_hero_anchor) {
         float sign = 1.0f;
-        if (*(float *)(state + 0xBC) > 0.0f) sign = -1.0f;
-        FastVecSub(destination, (float *)(state + 0xB0), object);
+        if (state->motion.gravity_point[3] > 0.0f) sign = -1.0f;
+        FastVecSub(destination, state->motion.gravity_point, object);
         vec_scale_to_length(destination, destination, sign);
     } else {
         set_vector_unit_z(destination);

@@ -15,12 +15,10 @@ typedef struct SlotVars {
     /* 0x58 */ s32 group;
     /* 0x5C */ s32 mode_5C;
     /* 0x60 */ f32 pos[3];
-    /* 0x6C */ s32 unk_6C[3];
-    /* 0x78 */ s32 unk_78[3];
+    /* 0x6C */ s32 timer[3];
+    /* 0x78 */ s32 mode[3];
     /* 0x84 */ f32 rates[3];
-    /* 0x90 */ s32 first_reel;
-    /* 0x94 */ s32 second_reel;
-    /* 0x98 */ s32 mode_98;
+    /* 0x90 */ s32 wanted_symbols[3];
     /* 0x9C */ u8 pad_9C[0x8];
     /* 0xA4 */ s32 has_started;
     /* 0xA8 */ u8 pad_A8[0x8];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/wave_line.h"
 #include "units.h"
 #include "structs/weapon_row.h"
 #include "structs/moby.h"
@@ -176,20 +177,6 @@ typedef union {
     HitInfo packet;
 } BoltHit;
 
-typedef struct {
-    Vec4 *line;
-    Vec4 *wave;
-    float phase1;
-    float phase2;
-    float phase3;
-    char pad14[8];
-    short timer;
-    void *target;
-    int color;
-    char pad28[8];
-    Vec4 pos;
-} BoltState;
-
 extern unsigned char g_wave_line_weapon_index[];
 extern Vec4 g_zero_vector_l00 MACRO_ADDR;
 extern char wave_line_draw_effect[];
@@ -214,8 +201,8 @@ extern char *part_spawn_ground_effect(void *position, int size, float life, floa
 void UpdateWaveLineEffect(Moby *object)
 {
     BoltHit scratch;
-    BoltState *state = object->pvars;
-    float distance = fast_vec_dist(object->position, &state->pos);
+    WaveLineVars *state = object->pvars;
+    float distance = fast_vec_dist(object->position, &state->end);
     float burst, ratio, spacing, step, burst_speed, yaw, pitch;
     float point10, amp10, point19, phase19, wave19, amp19, rate19;
     int i, sign, line_idx, wave_idx;
@@ -226,7 +213,7 @@ void UpdateWaveLineEffect(Moby *object)
             scratch.packet.has_push = 1;
             scratch.packet.source = object;
             scratch.packet.damage = (&g_weapon_table_l00[g_wave_line_weapon_index[0]])->damage;
-            FastVecSub(&scratch, &state->pos, object->position);
+            FastVecSub(&scratch, &state->end, object->position);
             vec_scale_to_length(&scratch, &scratch, 1);
             scratch.vector.f[3] = HIT_PUSH_MARK;
             scratch.packet.kind = 3;
@@ -256,23 +243,23 @@ void UpdateWaveLineEffect(Moby *object)
             amp10 *= FastSin(math_wrap_angle_to_pi(state->phase1 + point10 * step));
             amp10 += math_random_signed_float_range(0, g_wave_ribbon_noise_max);
         }
-        state->line[line_idx].f[2] = amp10;
-        state->line[line_idx].f[1] = 0.0f;
-        state->line[line_idx].f[0] = spacing * point10;
-        state->line[line_idx].f[3] = 1;
+        state->line_points[line_idx].f[2] = amp10;
+        state->line_points[line_idx].f[1] = 0.0f;
+        state->line_points[line_idx].f[0] = spacing * point10;
+        state->line_points[line_idx].f[3] = 1;
     }
 
     for (wave_idx = 0; wave_idx < 19; wave_idx++) {
         point19 = IntToFloat(wave_idx);
         rate19 = point19 * g_wave_ribbon_rate_scale;
-        state->wave[wave_idx].f[2] = 0.0f;
+        state->wave_points[wave_idx].f[2] = 0.0f;
         phase19 = math_wrap_angle_to_pi(state->phase2 + rate19);
         wave19 = g_wave_ribbon_wave_amplitude * FastSin(math_wrap_angle_to_pi(state->phase3 + point19 * g_wave_ribbon_phase3_spread));
         amp19 = wave19 * FastSin(phase19) + math_random_signed_float_range(g_wave_ribbon_noise_min, g_wave_ribbon_noise_max);
-        state->wave[wave_idx].f[2] += amp19;
-        state->wave[wave_idx].f[1] = g_wave_ribbon_wave_gain * FastCos(phase19);
-        state->wave[wave_idx].f[0] = spacing * point19;
-        state->wave[wave_idx].f[3] = 1;
+        state->wave_points[wave_idx].f[2] += amp19;
+        state->wave_points[wave_idx].f[1] = g_wave_ribbon_wave_gain * FastCos(phase19);
+        state->wave_points[wave_idx].f[0] = spacing * point19;
+        state->wave_points[wave_idx].f[3] = 1;
     }
 
     gfx_register_overlay_draw_callback(wave_line_draw_effect, object);
@@ -291,14 +278,14 @@ void UpdateWaveLineEffect(Moby *object)
                 sign = -sign;
             }
             size = math_random_float_range(0.4f, 0.8f);
-            part_spawn_ground_effect(&state->pos, 15, size * 0.3f, size, state->color | 0x7F000000, 0, sign, &scratch, third, 0);
-            part_spawn_ground_effect(&state->pos, 15, size * 0.15f, size * 0.5f, 0x307F7F7F, 0, -sign, &scratch, third, 0);
+            part_spawn_ground_effect(&state->end, 15, size * 0.3f, size, state->color | 0x7F000000, 0, sign, &scratch, third, 0);
+            part_spawn_ground_effect(&state->end, 15, size * 0.15f, size * 0.5f, 0x307F7F7F, 0, -sign, &scratch, third, 0);
         }
         sign = math_random_int_range(1, 8);
         if (math_random_int_below(2)) {
             sign = -sign;
         }
         burst = math_random_float_range(0.15f, 3);
-        part_spawn_ground_effect(&state->pos, 12, burst * 0.1f, burst, state->color | 0x7F000000, 0, sign, &g_zero_vector_l00, 0, 0);
+        part_spawn_ground_effect(&state->end, 12, burst * 0.1f, burst, state->color | 0x7F000000, 0, sign, &g_zero_vector_l00, 0, 0);
     }
 }

@@ -26,95 +26,17 @@ extern LevelChunks g_level_chunks_l08;
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern void *g_path_segment_list __attribute__((section(".data")));
 
-typedef struct {
-    u8 pad0[0x10];
-    void *unk_10;
-    u8 pad14[0x14];
-    u8 unk_28;
-    u8 unk_29;
-    u8 pad2a[0x6];
-    float unk_30;
-    u8 pad34[0x14];
-    u8 unk_48;
-    u8 pad49[0x1];
-    u8 unk_4A;
-    u8 pad4b[0x15];
-    u8 unk_60;
-    u8 unk_61;
-    u8 unk_62;
-    u8 pad63[0x3];
-    u8 unk_66;
-    u8 unk_67;
-    u8 pad68[0x2];
-    u8 unk_6A;
-    u8 pad6b[0x1];
-    float unk_6C;
-    float unk_70;
-    float unk_74;
-    float unk_78;
-    float unk_7C;
-    float unk_80;
-    float unk_84;
-    u16 unk_88;
-    u8 pad8a[0x2];
-    float unk_8C;
-    u8 pad90[0x8];
-    int unk_98;
-    u8 pad9c[0xC];
-    float unk_A8;
-    float unk_AC;
-    u8 padb0[0xC];
-    u8 unk_BC;
-    u8 unk_BD;
-    u8 unk_BE;
-    u8 unk_BF;
-    u8 padc0[0x2];
-    u8 unk_C2;
-    u8 unk_C3;
-    u8 unk_C4;
-    u8 padc5[0x1];
-    u8 unk_C6;
-    u8 padc7[0x31];
-    float unk_F8;
-    u8 padfc[0x24];
-    float unk_120;
-    u8 pad124[0xC];
-    float unk_130;
-    u8 pad134[0x1C];
-    float unk_150;
-    u8 pad154[0x8];
-    int unk_15C;
-    u8 pad160[0x2A4];
-    int unk_404;
-    u16 unk_408;
-    u16 unk_40A;
-    u8 unk_40C;
-    u8 pad40d[0x3];
-    int unk_410;
-    int unk_414;
-    int unk_418;
-    int unk_41C;
-    int unk_420;
-    int unk_424;
-    int unk_428;
-    int unk_42C;
-    int unk_430;
-    float unk_434;
-    u8 pad438[0x18];
-    int unk_450;
-} InitState;
-
 /* Sets up a sheep or herd animal when it loads: picks its starting pose and speeds, and removes it if its save flags say it has already been dealt with (PAL: 50 Hz timings). */
 void herd_animal_init_pal(Moby *object)
 {
-    InitState *vars = object->pvars;
+    CrawlerVars *vars = object->pvars;
     float position[4], depth;
     int linked_entry;
     unsigned short linked_flag;
     int flag_bits;
-    vars->unk_48 = FloatToInt(15.0f);
-    vars->unk_4A = FloatToInt(9.6f);
-    vars->unk_29 = 1;
+    vars->info.look_range = FloatToInt(15.0f);
+    vars->info.look_height = FloatToInt(9.6f);
+    vars->info.is_living = 1;
     if (g_level_chunks_l08.count) {
         if (object->position[2] < g_level_chunks_l08.plane_points[0][2] && g_level_chunks_l08.current == 1)
             return;
@@ -127,7 +49,7 @@ void herd_animal_init_pal(Moby *object)
                 return;
         }
     }
-    linked_entry = vars->unk_404;
+    linked_entry = vars->handle;
     if (linked_entry != -1) {
         /* Entries are 0x100 bytes; the global holds their base address. */
         linked_entry = &g_moby_pool_start_l08[linked_entry];
@@ -145,60 +67,60 @@ void herd_animal_init_pal(Moby *object)
             }
         }
     }
-    qcopy_nc((char *)vars + 0x3E0, object->position);
+    qcopy_nc(vars->target_position, object->position);
     moby_store_ground_height(object);
-    vars->unk_408 = object->update_dist;
+    vars->near_range = object->update_dist;
     vec_copy(position, object->position);
-    depth = coll_point_depth_in_volumes(position, vars->unk_410, vars->unk_418, vars->unk_414, -1);
+    depth = coll_point_depth_in_volumes(position, vars->face_box_index_410, vars->edge_box_index_418, vars->near_group, -1);
     if (depth > 0)
         object->update_dist = FloatToInt(depth + 2.0f);
-    vars->unk_408 = vars->unk_40A = object->update_dist;
+    vars->near_range = vars->unk_40A = object->update_dist;
     vec_copy(position, object->position);
-    depth = coll_point_depth_in_volumes(position, vars->unk_41C, vars->unk_424, vars->unk_420, -1);
+    depth = coll_point_depth_in_volumes(position, vars->face_box_index_41C, vars->edge_box_index_424, vars->far_group, -1);
     if (depth > 0)
-        vars->unk_408 = FloatToInt(depth + 2.0f);
-    if (vars->unk_428 == -1)
+        vars->near_range = FloatToInt(depth + 2.0f);
+    if (vars->shape_index == -1)
         path_compute_segment_lengths_l01(g_path_segment_list);
-    vars->unk_88 = 0;
-    vars->unk_6A = 0;
-    vars->unk_98 = -1;
-    vars->unk_10 = (char *)vars + 0x50;
-    vars->unk_60 = 9;
-    vars->unk_62 = vars->unk_61 = 12;
-    vars->unk_66 = 13;
-    vars->unk_67 = 10;
-    vars->unk_6C = 0.3f;
-    vars->unk_70 = PAL_SPEED(PER_SEC(7));
-    vars->unk_78 = 0.012f;
-    vars->unk_7C = vars->unk_74 = 0.006f;
-    vars->unk_84 = vars->unk_80 = 0.8f;
-    vars->unk_8C = 0.4f;
-    vars->unk_BE = vars->unk_BC = 2;
-    vars->unk_BF = vars->unk_BD = 8;
-    vars->unk_C2 = 4;
-    vars->unk_C3 = 14;
-    vars->unk_A8 = 0.1f;
-    vars->unk_AC = 0.3f;
-    vars->unk_F8 = 0;
-    vars->unk_28 = 1;
-    vars->unk_30 = 0.2f;
-    vars->unk_C6 = 0;
-    vars->unk_C4 = 0;
-    vars->unk_430 = 0;
+    vars->reaction.flags = 0;
+    vars->reaction.phase = 0;
+    vars->reaction.behavior = -1;
+    vars->blocks.reaction = &vars->reaction;
+    vars->reaction.state = 9;
+    vars->reaction.big_anim = vars->reaction.small_anim = 12;
+    vars->reaction.death_anim = 13;
+    vars->reaction.tumble_anim = 10;
+    vars->reaction.speed = 0.3f;
+    vars->reaction.rise_speed = PAL_SPEED(PER_SEC(7));
+    vars->reaction.fall_gravity = 0.012f;
+    vars->reaction.drag = vars->reaction.gravity = 0.006f;
+    vars->reaction.height = vars->reaction.radius = 0.8f;
+    vars->reaction.bounce = 0.4f;
+    vars->reaction.big_top_time = vars->reaction.small_top_time = 2;
+    vars->reaction.big_land_time = vars->reaction.small_land_time = 8;
+    vars->reaction.death_top_time = 4;
+    vars->reaction.death_land_time = 14;
+    vars->reaction.small_hit = 0.1f;
+    vars->reaction.big_hit = 0.3f;
+    vars->reaction.own_class_damage = 0;
+    vars->info.weight = 1;
+    vars->info.aim_height = 0.2f;
+    vars->reaction.no_motion = 0;
+    vars->reaction.unk_74 = 0;
+    vars->hit_frames = 0;
     if (vars->unk_42C != -1)
-        vars->unk_15C = vars->unk_42C;
+        vars->move.area_path = vars->unk_42C;
     else
-        vars->unk_15C = vars->unk_428;
-    vars->unk_150 = DEG(5);
-    vars->unk_120 = 0.7f;
-    vars->unk_130 = DEG(45);
-    qcopy((char *)vars + 0x3F0, object->position);
+        vars->move.area_path = vars->shape_index;
+    vars->move.walk_angle = DEG(5);
+    vars->move.radius = 0.7f;
+    vars->move.max_slope = DEG(45);
+    qcopy(vars->point, object->position);
     vars->unk_450 = 0;
-    switch (vars->unk_40C) {
+    switch (vars->wake_mode) {
     case 0:
-        object->position[2] = vars->unk_434;
-        qcopy_nc((char *)vars + 0x3E0, object->position);
-        qzero_nc((char *)vars + 0x1C0);
+        object->position[2] = vars->ground_z;
+        qcopy_nc(vars->target_position, object->position);
+        qzero_nc(vars->move.velocity);
         if (object->next_seq != 11)
             anim_start_blended(object, 11, 0, 2);
         moby_set_state(object, CRAWLER_WAITS, -1);
@@ -208,9 +130,9 @@ void herd_animal_init_pal(Moby *object)
         break;
     case 1:
     case 3:
-        object->position[2] = vars->unk_434;
-        qcopy_nc((char *)vars + 0x3E0, object->position);
-        qzero_nc((char *)vars + 0x1C0);
+        object->position[2] = vars->ground_z;
+        qcopy_nc(vars->target_position, object->position);
+        qzero_nc(vars->move.velocity);
         if (object->next_seq != (rand() & 1))
             anim_start_blended(object, rand() & 1, 0, 2);
         moby_set_state(object, CRAWLER_WANDERS, -1);
@@ -218,9 +140,9 @@ void herd_animal_init_pal(Moby *object)
         object->flags = (object->flags | 0x1000) & 0xFFFE;
         break;
     case 2:
-        qzero_nc((char *)vars + 0x1C0);
-        FastVecAdd(object->position, object->position, (char *)vars + 0xD0);
-        qcopy_nc((char *)vars + 0x3E0, object->position);
+        qzero_nc(vars->move.velocity);
+        FastVecAdd(object->position, object->position, vars->reaction.velocity);
+        qcopy_nc(vars->target_position, object->position);
         if (object->next_seq != 14)
             anim_start_blended(object, 14, 0, 2);
         object->scale = object->pclass->scale * 0.5f;

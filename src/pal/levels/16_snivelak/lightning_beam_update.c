@@ -68,7 +68,7 @@ active:
         start_vendor_beam_pulse_pal(object);
         state->timer = PAL_FRAMES(*(int *)&state->off_frames);
         object->state = 1;
-        state->unk_624 = 2.5f;
+        state->radius = 2.5f;
         state->unk_008 = 1;
         state->unk_00A = 1;
         *(int *)state->sound = -1;
@@ -93,15 +93,15 @@ active:
             if (state->starts_on)
                 object->state = 2;
             state->timer = 0;
-        } else if (state->on_frames == 0) {
+        } else if (state->fade_frames == 0) {
             start_vendor_beam_pulse_pal(object);
         }
         break;
     }
-    if (state->on_frames) {
+    if (state->fade_frames) {
         if (g_beam_done_flag == 0)
             streak_effect_update(object);
-        if (g_streak_fade_end_l16 < state->on_frames && g_beam_blocked_flag == 0)
+        if (g_streak_fade_end_l16 < state->fade_frames && g_beam_blocked_flag == 0)
             gfx_add_draw_callback_third(gfx_draw_electric_beam, object);
     }
 }

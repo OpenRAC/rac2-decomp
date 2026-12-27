@@ -75,15 +75,15 @@ typedef struct {
 /* The velocity decays by 0.98 per frame. While g_current_game_mode is clear the spark
    follows its owner (its offset moved by the velocity, then rotated by the
    owner's matrix at 0xC0) and dies with it; otherwise it drifts. */
-void part_update_owner_following_spark_pal(char *self)
+void part_update_owner_following_spark_pal(Particle *self)
 {
     float velocity[4], offset[4], rotated[4];
-    SparkMotion_C4D18 *spark = (SparkMotion_C4D18 *)(self + 0x20);
+    SparkMotion_C4D18 *spark = (SparkMotion_C4D18 *)(self->data);
     int *rec = spark->rec;
     Moby *owner;
 
-    *(float *)(self + 0xC) =
-        IntToFloat(*(short *)((char *)rec + 8) * (rec[3] - *(short *)(self + 0xA)) / rec[3]
+    self->size =
+        IntToFloat(*(short *)((char *)rec + 8) * (rec[3] - self->timer) / rec[3]
                       + *(short *)((char *)rec + 0xA)) * 1000.0f;
     velocity[0] = spark->vx;
     velocity[1] = spark->vy;
@@ -103,16 +103,16 @@ void part_update_owner_following_spark_pal(char *self)
             spark->oy = offset[1];
             spark->oz = offset[2];
             matrix_mul_vec3(rotated, offset, spark->owner + 0xC0);
-            FastVecAdd(self + 0x10, spark->owner + 0x10, rotated);
+            FastVecAdd(self->position, spark->owner + 0x10, rotated);
         } else {
             part_kill(self);
             return;
         }
     } else {
-        FastVecAdd(self + 0x10, self + 0x10, velocity);
+        FastVecAdd(self->position, self->position, velocity);
     }
-    *(unsigned char *)(self + 8) = *(unsigned char *)(self + 8) + 1;
-    *(int *)(self + 4) = color_tween(rec[1], rec[0], (float)*(short *)(self + 0xA) / IntToFloat(rec[3]));
-    if (FastDecTimer((short *)(self + 0xA)) != 0)
+    self->spin = self->spin + 1;
+    self->color = color_tween(rec[1], rec[0], (float)self->timer / IntToFloat(rec[3]));
+    if (FastDecTimer(&self->timer) != 0)
         part_kill(self);
 }

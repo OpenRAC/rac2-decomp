@@ -50,7 +50,7 @@ void level_apply_nearest_env_preset(Moby *object)
         EnvironmentPreset *row = (EnvironmentPreset *)(best * 32 + (int)g_environment_samples);
         gfx_pack_render_command_fields(object, ((row->b << 16) + (row->g << 8)) | row->r, 0, 0, 0);
     }
-    *(int *)((char *)object + 0x38) = g_environment_samples[best].objectValue;
+    *(int *)(&object->light) = g_environment_samples[best].objectValue;
     {
         EnvironmentPreset *row = (EnvironmentPreset *)(best * 32 + (int)g_environment_samples);
         if (row->audioEnabled) {

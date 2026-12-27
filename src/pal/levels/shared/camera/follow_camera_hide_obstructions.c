@@ -23,7 +23,7 @@ extern Moby *g_nearby_mobys_l00[], *g_hidden_area_hit_targets[];
 extern char *g_cam_collision_mask_l00;
 extern float g_cam_follow_probe_minimum __attribute__((sda));
 extern int coll_process_hit(void *,int,void *,int,float);
-extern floatFastArcSin(float);
+extern float FastArcSin(float);
 extern int cam_follow_sweep_probe_pal(void *), cam_check_noop(void *);
 extern int coll_is_point_in_grid(void *);
 typedef struct { char pad[16]; float pos[4]; char pad20[4]; struct { char pad[16]; int value; } *info; char pad28[112]; int visible; char pad9C[14]; short type; } Moby243;
@@ -102,8 +102,8 @@ void follow_camera_hide_obstructions_pal(char *obj)
     }
     }
     {
-    char *active_camera=g_camera_l00.previous;
-    if(active_camera && ((camera_type=*(short *)((u8 *)active_camera + 0x86))==4 || camera_type==81) && g_camera_l00.water_frames<8) state->timer=1417;
+    Camera *active_camera=g_camera_l00.previous;
+    if(active_camera && ((camera_type=active_camera->id)==4 || camera_type==81) && g_camera_l00.water_frames<8) state->timer=1417;
     }
     if(!state->flag) {
         timer=(unsigned short)state->timer;

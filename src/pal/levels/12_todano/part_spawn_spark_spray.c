@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vector_math.h"
+#include "structs/particle.h"
 
 extern unsigned char *part_spawn_spinning_spark_pal(void *,float,float,float,int,void *,float,unsigned int,int);
 struct SparkPayloadPrefix {
@@ -16,7 +17,8 @@ void part_spawn_spark_spray_l12_pal(unsigned char *object,int positive)
     float velocity[4] __attribute__((aligned(16)));
     float position[4] __attribute__((aligned(16)));
     int rotation;
-    unsigned char *first,*particle;
+    Particle *first;
+    unsigned char*particle;
     velocity[0]=0.0f;
     velocity[2]=positive?0.5f:-0.5f;
     velocity[1]=0.0f;
@@ -29,23 +31,23 @@ void part_spawn_spark_spray_l12_pal(unsigned char *object,int positive)
     first=part_spawn_spinning_spark_pal(position,0.1f,1.0f,0.9f,rotation,velocity,420000.0f,0xDF204080,0);
     if(first) {
         unsigned char *state;
-        *(unsigned short *)(first+0xA)=8;
-        state=first+0x20;
-        first[9]=FloatToInt(4.0f)+0x70;
+        first->timer=8;
+        state=first->data;
+        first->draw_range=FloatToInt(4.0f)+0x70;
         *(int *)(state+4)=2;
         state[0xA]=0xDF;
-        state[0xB]=first[0xA];
+        state[0xB]=((u8 *)first)[0xA];
     }
     {
         unsigned char *second_spark=part_spawn_spinning_spark_pal(position,0.1f,1.0f,0.9f,rotation,velocity,420000.0f,0xDF204080,0);
         if(second_spark) {
             unsigned char *state=second_spark+0x20;
             /* The retail second_spark allocation updates the first_spark header. */
-            *(unsigned short *)(first+0xA)=8;
-            first[9]=FloatToInt(4.0f)+0x70;
+            first->timer=8;
+            first->draw_range=FloatToInt(4.0f)+0x70;
             *(int *)(state+4)=2;
             state[0xA]=0xDF;
-            state[0xB]=first[0xA];
+            state[0xB]=((u8 *)first)[0xA];
         }
     }
     particle=part_spawn_spinning_spark_pal(position,0.05f,1.0f,0.97f,16,velocity,210000.0f,0xDFFFFFFF,0);
@@ -57,6 +59,6 @@ void part_spawn_spark_spray_l12_pal(unsigned char *object,int positive)
         particle[8]=math_random_int_below(255);
         state->mode=2;
         state->alpha=0xDF;
-        state->lifetime=first[0xA];
+        state->lifetime=((u8 *)first)[0xA];
     }
 }

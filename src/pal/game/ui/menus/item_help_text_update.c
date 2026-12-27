@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/ui_pal.h"
 #include "structs/weapon_row.h"
+#include "structs/ui.h"
 
 typedef struct {
     char pad00[6];
@@ -15,9 +16,9 @@ extern int item_list_screen_get_selected_pal(unsigned char *);
 extern int menu_get_word_360_pal(char *);
 
 /* Enables the preview tab menu and copies the selected weapon record fields into the preview object (PAL). */
-int item_help_text_update_pal(char *object)
+int item_help_text_update_pal(UiItemList *object)
 {
-    char *extra_data;
+    UiItemList *extra_data;
     int item_id;
 
     if (g_ui != 0) {
@@ -27,11 +28,11 @@ int item_help_text_update_pal(char *object)
             ClassRecord *weapon = (ClassRecord *)&g_weapon_table[g_item_slot_to_record[item_id]].is_weapon;
             int value = weapon->f42;
             UiItemListScreen *item_menu = &g_ui->item_list_screen;
-            *(int *)(object + 0x34) = value;
+            object->ids[3] = value;
             extra_data = menu_get_word_360_pal(item_menu);
         }
         item_id = item_list_screen_get_selected_pal(&g_ui->item_list_screen);
-        *(int *)(extra_data + 0x58) = g_weapon_table[g_item_slot_to_record[item_id]].unk_06;
+        extra_data->ids[12] = g_weapon_table[g_item_slot_to_record[item_id]].unk_06;
     }
     return 0;
 }

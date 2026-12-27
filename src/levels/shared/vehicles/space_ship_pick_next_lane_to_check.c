@@ -36,7 +36,7 @@ void space_ship_pick_next_lane_to_check(Moby *moby) {
     while (SlotAt(g_lane_check_index = (g_lane_check_index + 1) % g_space_ship_lane_count[0]) == -1) {
         if (previous_index == g_lane_check_index) return;
     }
-    lane_path = g_ship_path_table[vars->lane_ids[g_lane_slot_list[g_lane_check_index]]];
+    lane_path = g_ship_path_table[vars->lanes[g_lane_slot_list[g_lane_check_index]]];
     qcopy_nc(left_start, lane_path + 16);
     qcopy_nc(left_end, lane_path + *(int *)lane_path * 16);
     qcopy_nc(right_start, lane_path + 16);

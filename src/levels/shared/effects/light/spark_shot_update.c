@@ -9,7 +9,7 @@
 #include "game/particles.h"
 #include "vector_math.h"
 
-extern intFastDecTimer(void *),math_random_int_below(int);
+extern int FastDecTimer(void *),math_random_int_below(int);
 extern Vec4 g_zero_vector_l03 __attribute__((sda));
 extern CollisionHit g_collision_hit_l03;
 /* Moves a fired shot, leaves sparkles behind it, and removes it when it hits something or runs out of time. */

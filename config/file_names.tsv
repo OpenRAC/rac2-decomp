@@ -2400,9 +2400,9 @@ src/levels/01_oozla/L01_002BEB90.c	src/levels/01_oozla/ship_build_trail_mesh.c
 src/levels/01_oozla/L01_002C37C8.c	src/levels/01_oozla/hero_update_state_transitions.c
 src/levels/01_oozla/L01_002F2570-g8.c	src/levels/01_oozla/oozla_intro_scene_update.c
 src/levels/01_oozla/L01_003835D8-g8.c	src/levels/01_oozla/level_get_water_height.c
-src/levels/01_oozla/L01_003835D8-match.c	src/levels/01_oozla/tossed_debris_update.c
+src/levels/01_oozla/L01_003835D8-match.c	src/levels/01_oozla/bomb_glove_shot_update.c
 src/levels/01_oozla/L01_003835D8.c	src/levels/01_oozla/hit_relay_update.c
-src/levels/01_oozla/L01_003839F0.c	src/levels/01_oozla/bouncing_debris_update.c
+src/levels/01_oozla/L01_003839F0.c	src/levels/01_oozla/bomb_glove_shot_update_plain.c
 src/levels/01_oozla/L01_00388FD0-tether-g8.c	src/levels/01_oozla/hero_lock_on_tether_update.c
 src/levels/01_oozla/L01_003A6028-g8.c	src/levels/01_oozla/oozla_spawn_splash_particles.c
 src/levels/01_oozla/L01_003A6280-helper-g8.c	src/levels/01_oozla/hit_relay_create.c
@@ -2752,7 +2752,7 @@ src/levels/06_notak/L06_00361728-helpers.c	src/levels/06_notak/moby_find_nearest
 src/levels/06_notak/L06_003660F0.c	src/levels/06_notak/part_update_attached_scale.c
 src/levels/06_notak/L06_00396268-init-g8.c	src/levels/06_notak/menu_build_level_rows.c
 src/levels/06_notak/L06_003C5ED8.c	src/levels/06_notak/particle_burst_update.c
-src/levels/06_notak/L06_003D0AC8.c	src/levels/06_notak/thrown_object_update.c
+src/levels/06_notak/L06_003D0AC8.c	src/levels/06_notak/bomb_glove_shot_update.c
 src/levels/06_notak/L06_003D64C0-tether-g8.c	src/levels/06_notak/lock_on_tether_update.c
 src/levels/06_notak/L06_003F3800-g8.c	src/levels/06_notak/spawner_moby_update.c
 src/levels/06_notak/L06_003F3EF0-helpers.c	src/levels/06_notak/flock_create_member.c
@@ -3227,8 +3227,8 @@ src/levels/13_boldan/L13_00306F38-gate.c	src/levels/13_boldan/gate_update.c
 src/levels/13_boldan/L13_00306F38.c	src/levels/13_boldan/boldan_init_level_objects.c
 src/levels/13_boldan/L13_0038C578-g8.c	src/levels/13_boldan/spark_burst_update.c
 src/levels/13_boldan/L13_0038C810-g8.c	src/levels/13_boldan/spinning_sprite_burst_update.c
-src/levels/13_boldan/L13_00397600.c	src/levels/13_boldan/flying_shot_update.c
-src/levels/13_boldan/L13_00397A18.c	src/levels/13_boldan/bouncing_shot_update.c
+src/levels/13_boldan/L13_00397600.c	src/levels/13_boldan/bomb_glove_shot_update.c
+src/levels/13_boldan/L13_00397A18.c	src/levels/13_boldan/bomb_glove_shot_update_plain.c
 src/levels/13_boldan/L13_0039CFF8-tether-g8.c	src/levels/13_boldan/lock_on_tether_update_boldan.c
 src/levels/13_boldan/L13_003D1778-g8.c	src/levels/13_boldan/hero_find_aim_target.c
 src/levels/13_boldan/L13_003E8850.c	src/levels/13_boldan/trigger_hint_update.c
@@ -3550,7 +3550,7 @@ src/levels/20_yeedil/L20_0039F268-g8.c	src/levels/20_yeedil/electric_orb_draw_ar
 src/levels/20_yeedil/L20_0039F560-g8.c	src/levels/20_yeedil/electric_orb_draw_ball.c
 src/levels/20_yeedil/L20_0039F968-g8.c	src/levels/20_yeedil/electric_orb_update_trails.c
 src/levels/20_yeedil/L20_003A0320-g8.c	src/levels/20_yeedil/triggered_burst_update.c
-src/levels/20_yeedil/L20_003AB090.c	src/levels/20_yeedil/bouncing_projectile_update.c
+src/levels/20_yeedil/L20_003AB090.c	src/levels/20_yeedil/bomb_glove_shot_update.c
 src/levels/20_yeedil/L20_003B0A88-tether-g8.c	src/levels/20_yeedil/lock_on_tether_update.c
 src/levels/20_yeedil/L20_003C0048-g8.c	src/levels/20_yeedil/scripted_pickup_update.c
 src/levels/20_yeedil/L20_003E6728.c	src/levels/20_yeedil/gfx_draw_ribbon_along_points.c
@@ -3635,7 +3635,7 @@ src/levels/23_damosel_orbit/L23_002C38B0.c	src/levels/23_damosel_orbit/hero_upda
 src/levels/23_damosel_orbit/L23_0035CE90-f7-g8.c	src/levels/23_damosel_orbit/item_give_trigger_update.c
 src/levels/23_damosel_orbit/L23_0035CE90-g8.c	src/levels/23_damosel_orbit/tether_update_glow.c
 src/levels/23_damosel_orbit/L23_0035CE90.c	src/levels/23_damosel_orbit/shell_update_thrown.c
-src/levels/23_damosel_orbit/L23_00394218.c	src/levels/23_damosel_orbit/projectile_update_bouncing.c
+src/levels/23_damosel_orbit/L23_00394218.c	src/levels/23_damosel_orbit/bomb_glove_shot_update.c
 src/levels/23_damosel_orbit/L23_00399C10-tether-g8.c	src/levels/23_damosel_orbit/gadget_update_lock_on_tether.c
 src/levels/23_damosel_orbit/L23_003BDA20-g8.c	src/levels/23_damosel_orbit/update_charged_blast.c
 src/levels/23_damosel_orbit/L23_003BEA00-g8.c	src/levels/23_damosel_orbit/enemy_update_state_machine.c
@@ -3709,7 +3709,7 @@ src/levels/23_damosel_orbit/L23_0042AD10.c	src/levels/23_damosel_orbit/counter_e
 src/levels/23_damosel_orbit/L23_0042ADB0-g8.c	src/levels/23_damosel_orbit/gfx_draw_spinning_quad_table.c
 src/levels/23_damosel_orbit/L23_004402D8-g8.c	src/levels/23_damosel_orbit/cam_update_control_zone.c
 src/levels/24_ship_shack/L24_0034C450-init-g8.c	src/levels/24_ship_shack/menu_build_owner_rows.c
-src/levels/24_ship_shack/L24_0034C450.c	src/levels/24_ship_shack/projectile_update_bouncing_sparks.c
+src/levels/24_ship_shack/L24_0034C450.c	src/levels/24_ship_shack/bomb_glove_shot_update.c
 src/levels/24_ship_shack/L24_00379A48-g8.c	src/levels/24_ship_shack/interact_prompt_update.c
 src/levels/24_ship_shack/L24_00389210-tether-g8.c	src/levels/24_ship_shack/hero_update_lock_on_tether.c
 src/levels/24_ship_shack/L24_003B3C38-g8.c	src/levels/24_ship_shack/hero_select_aim_target.c
@@ -4734,7 +4734,7 @@ src/levels/shared/L04_002CC748-g8.c	src/levels/shared/effects/water_update_rippl
 src/levels/shared/L04_002CC748-lighting-g8.c	src/levels/shared/gameplay/level/level_setup_lighting.c
 src/levels/shared/L04_002CC748-movement.c	src/levels/shared/hero/apply_hero_velocity_and_resolve_displacement.c
 src/levels/shared/L04_002CC748-pre.c	src/levels/shared/hero/hero_get_weapon_animation_id.c
-src/levels/shared/L04_002CC748-projectile.c	src/levels/shared/weapons/shots/bouncing_shot_update_2.c
+src/levels/shared/L04_002CC748-projectile.c	src/levels/shared/weapons/shots/bomb_glove_shot_update_l04.c
 src/levels/shared/L04_002CC748-search-g8.c	src/levels/shared/hero/find_hero_or_moby_target.c
 src/levels/shared/L04_002CC748-water-g8.c	src/levels/shared/render/render_water_grids.c
 src/levels/shared/L04_002CC748-water-header.c	src/levels/shared/effects/water_register_model_header.c
@@ -4817,8 +4817,8 @@ src/levels/shared/L04_00417028.c	src/levels/shared/render/draw_race_timer_hud.c
 src/levels/shared/L04_00417308-g8.c	src/levels/shared/camera/cam_reset_follow_state.c
 src/levels/shared/L04_00417308-hud-g8.c	src/levels/shared/ui/display/hud_draw_race_ruler.c
 src/levels/shared/L04_00417308.c	src/levels/shared/moby/moby_apply_fade_color_to_linked.c
-src/levels/shared/L04_00418A58-g8.c	src/levels/shared/vehicles/hoverbike_update_rider_entry_state.c
-src/levels/shared/L04_00418BF0-g8.c	src/levels/shared/vehicles/hoverbike_update_rail_grind_trick.c
+src/levels/shared/L04_00418A58-g8.c	src/levels/shared/vehicles/hoverbike_update_ride.c
+src/levels/shared/L04_00418BF0-g8.c	src/levels/shared/vehicles/race_update_rival_aim.c
 src/levels/shared/L04_004195E0-g8.c	src/levels/shared/vehicles/hoverbike_init_race_course.c
 src/levels/shared/L04_00419918-g8.c	src/levels/shared/vehicles/update_hoverbike_race.c
 src/levels/shared/L04_0041AD18-g8.c	src/levels/shared/gameplay/objects/falling_debris_update_2_2.c
@@ -5185,8 +5185,8 @@ src/levels/shared/L14_003DE908.c	src/levels/shared/gameplay/movement/path_advanc
 src/levels/shared/L14_003E5030-g8.c	src/levels/shared/moby/moby_store_pos_lookup_links.c
 src/levels/shared/L14_00429A18-por.c	src/levels/shared/particles/moby_explode_into_parts.c
 src/levels/shared/L15_0036DAB0-init-g8.c	src/levels/shared/ui/menus/menu_build_rows.c
-src/levels/shared/L15_0036DAB0.c	src/levels/shared/weapons/shots/projectile_bounce_update.c
-src/levels/shared/L15_003AA298.c	src/levels/shared/weapons/shots/projectile_bounce_count_update.c
+src/levels/shared/L15_0036DAB0.c	src/levels/shared/weapons/shots/bomb_glove_shot_update_l15.c
+src/levels/shared/L15_003AA298.c	src/levels/shared/weapons/shots/bomb_glove_shot_update_plain_l15.c
 src/levels/shared/L15_003E2788-g8.c	src/levels/shared/gameplay/movement/target_find_nearest_in_aim_cone.c
 src/levels/shared/L15_00430C80-g8.c	src/levels/shared/movie/scene_trigger_update.c
 src/levels/shared/L15_00432008-g8.c	src/levels/shared/audio/snd_clamp_copy_volumes.c
@@ -6135,7 +6135,7 @@ src/pal/levels/01_oozla/L01_002F3E90.c	src/pal/levels/01_oozla/oozla_intro_scene
 src/pal/levels/01_oozla/L01_0037B680-nsa-g8.c	src/pal/levels/01_oozla/oozla_intro_sequence_trigger.c
 src/pal/levels/01_oozla/L01_0037B680.c	src/pal/levels/01_oozla/oozla_intro_sequence_trigger_2.c
 src/pal/levels/01_oozla/L01_003864B0-tether-g8.c	src/pal/levels/01_oozla/hero_lock_on_tether_update.c
-src/pal/levels/01_oozla/L01_003864B0.c	src/pal/levels/01_oozla/tossed_debris_update.c
+src/pal/levels/01_oozla/L01_003864B0.c	src/pal/levels/01_oozla/bomb_glove_shot_update.c
 src/pal/levels/01_oozla/L01_003A9238-cc-g8.c	src/pal/levels/01_oozla/path_flying_target_update.c
 src/pal/levels/01_oozla/L01_003A9238-g8.c	src/pal/levels/01_oozla/oozla_spawn_splash_particles.c
 src/pal/levels/01_oozla/L01_003A9238.c	src/pal/levels/01_oozla/path_flying_target_update_2.c
@@ -6253,7 +6253,7 @@ src/pal/levels/02_maktar_nebula/L02_00302438.c	src/pal/levels/02_maktar_nebula/l
 src/pal/levels/02_maktar_nebula/L02_0033ED74-g.c	src/pal/levels/02_maktar_nebula/update_chain_particle.c
 src/pal/levels/02_maktar_nebula/L02_0033ED74.c	src/pal/levels/02_maktar_nebula/update_chain_particle_2.c
 src/pal/levels/02_maktar_nebula/L02_0039AED0-tether-g8.c	src/pal/levels/02_maktar_nebula/lock_on_tether_update.c
-src/pal/levels/02_maktar_nebula/L02_0039AED0.c	src/pal/levels/02_maktar_nebula/debris_update_with_sparks.c
+src/pal/levels/02_maktar_nebula/L02_0039AED0.c	src/pal/levels/02_maktar_nebula/bomb_glove_shot_update.c
 src/pal/levels/02_maktar_nebula/L02_003CE368-sw-g8.c	src/pal/levels/02_maktar_nebula/update_path_follower_ai.c
 src/pal/levels/02_maktar_nebula/L02_003CE368.c	src/pal/levels/02_maktar_nebula/update_path_follower_ai_2.c
 src/pal/levels/02_maktar_nebula/L02_003CECB0.c	src/pal/levels/02_maktar_nebula/enemy_follow_path_toward_point.c
@@ -6410,7 +6410,7 @@ src/pal/levels/03_endako/L03_00386E60.c	src/pal/levels/03_endako/hit_spark_updat
 src/pal/levels/03_endako/L03_00387350-g8.c	src/pal/levels/03_endako/linked_effect_spawn_particles.c
 src/pal/levels/03_endako/L03_00387350.c	src/pal/levels/03_endako/linked_effect_spawn_particles_2.c
 src/pal/levels/03_endako/L03_00396A58-tether-g8.c	src/pal/levels/03_endako/lock_on_tether_update.c
-src/pal/levels/03_endako/L03_00396A58.c	src/pal/levels/03_endako/flying_object_update_splash.c
+src/pal/levels/03_endako/L03_00396A58.c	src/pal/levels/03_endako/bomb_glove_shot_update.c
 src/pal/levels/03_endako/L03_003CA028-g8.c	src/pal/levels/03_endako/rotor_update.c
 src/pal/levels/03_endako/L03_003CA028.c	src/pal/levels/03_endako/rotor_update_2.c
 src/pal/levels/03_endako/L03_003CAA68-6a28-g8.c	src/pal/levels/03_endako/camera_console_update.c
@@ -6490,7 +6490,7 @@ src/pal/levels/04_barlow/L04_002E04A0-sw.c	src/pal/levels/04_barlow/hero_decide_
 src/pal/levels/04_barlow/L04_002E04A0-sw2.c	src/pal/levels/04_barlow/hero_set_move_state.c
 src/pal/levels/04_barlow/L04_002E04A0.c	src/pal/levels/04_barlow/hero_update_state_machine_2.c
 src/pal/levels/04_barlow/L04_003B6250-tether-g8.c	src/pal/levels/04_barlow/tether_update_lock_on.c
-src/pal/levels/04_barlow/L04_003B6250.c	src/pal/levels/04_barlow/tossed_debris_update.c
+src/pal/levels/04_barlow/L04_003B6250.c	src/pal/levels/04_barlow/bomb_glove_shot_update.c
 src/pal/levels/04_barlow/L04_003E61CC-g8.c	src/pal/levels/04_barlow/barlow_creature_update.c
 src/pal/levels/04_barlow/L04_003E61CC-sw.c	src/pal/levels/04_barlow/barlow_enemy_update_core.c
 src/pal/levels/04_barlow/L04_003E61CC.c	src/pal/levels/04_barlow/barlow_creature_update_2.c
@@ -6535,7 +6535,7 @@ src/pal/levels/04_barlow/L04_00462038.c	src/pal/levels/04_barlow/barlow_puff_upd
 src/pal/levels/04_barlow/L04_004746D0.c	src/pal/levels/04_barlow/snd_update_ambient_volume.c
 src/pal/levels/05_feltzin_system/L05_003168F8.c	src/pal/levels/05_feltzin_system/feltzin_init_scene_objects.c
 src/pal/levels/05_feltzin_system/L05_003A6EA8-tether-g8.c	src/pal/levels/05_feltzin_system/tether_update_lock_on.c
-src/pal/levels/05_feltzin_system/L05_003A6EA8.c	src/pal/levels/05_feltzin_system/projectile_falling_update.c
+src/pal/levels/05_feltzin_system/L05_003A6EA8.c	src/pal/levels/05_feltzin_system/bomb_glove_shot_update.c
 src/pal/levels/05_feltzin_system/L05_00419C60-f7-g8.c	src/pal/levels/05_feltzin_system/trigger_zone_update.c
 src/pal/levels/05_feltzin_system/L05_00419C60-qcopy.c	src/pal/levels/05_feltzin_system/tail_trail_spawn_marks_a.c
 src/pal/levels/05_feltzin_system/L05_00419C60.c	src/pal/levels/05_feltzin_system/feltzin_enemy_a_update.c
@@ -6654,7 +6654,7 @@ src/pal/levels/07_siberius/L07_0037B4C0-g8.c	src/pal/levels/07_siberius/rotating
 src/pal/levels/07_siberius/L07_0037B4C0.c	src/pal/levels/07_siberius/part_scatter_around_camera.c
 src/pal/levels/07_siberius/L07_0037B708-cc-g8.c	src/pal/levels/07_siberius/snowfall_update.c
 src/pal/levels/07_siberius/L07_003873C8-tether-g8.c	src/pal/levels/07_siberius/lock_on_tether_update.c
-src/pal/levels/07_siberius/L07_003873C8.c	src/pal/levels/07_siberius/projectile_falling_update.c
+src/pal/levels/07_siberius/L07_003873C8.c	src/pal/levels/07_siberius/bomb_glove_shot_update.c
 src/pal/levels/07_siberius/L07_003E8E10-g8.c	src/pal/levels/07_siberius/entity_sender_update.c
 src/pal/levels/07_siberius/L07_003E8E10.c	src/pal/levels/07_siberius/entity_sender_update_2.c
 src/pal/levels/07_siberius/L07_003E93E8-g8.c	src/pal/levels/07_siberius/group_entity_base_update.c
@@ -6724,7 +6724,7 @@ src/pal/levels/08_tabora/L08_002CB6E0.c	src/pal/levels/08_tabora/hero_update_sta
 src/pal/levels/08_tabora/L08_0030A2B8-cc.c	src/pal/levels/08_tabora/tabora_cutscene_update_effects.c
 src/pal/levels/08_tabora/L08_0030A2B8.c	src/pal/levels/08_tabora/tabora_cutscene_update_effects_2.c
 src/pal/levels/08_tabora/L08_003A0D28-tether-g8.c	src/pal/levels/08_tabora/hero_lock_on_tether_update.c
-src/pal/levels/08_tabora/L08_003A0D28.c	src/pal/levels/08_tabora/falling_spark_update.c
+src/pal/levels/08_tabora/L08_003A0D28.c	src/pal/levels/08_tabora/bomb_glove_shot_update.c
 src/pal/levels/08_tabora/L08_003D0538-g8.c	src/pal/levels/08_tabora/orb_update.c
 src/pal/levels/08_tabora/L08_003D0538.c	src/pal/levels/08_tabora/orb_update_2.c
 src/pal/levels/08_tabora/L08_003D0B88-cc-g8.c	src/pal/levels/08_tabora/waterfall_update.c
@@ -6780,7 +6780,7 @@ src/pal/levels/09_dobbo/L09_002BC480.c	src/pal/levels/09_dobbo/hero_update_state
 src/pal/levels/09_dobbo/L09_002FA660-draw-g8.c	src/pal/levels/09_dobbo/gfx_draw_state_nine_pulsing_quad.c
 src/pal/levels/09_dobbo/L09_002FA660.c	src/pal/levels/09_dobbo/mob_list_update_flags.c
 src/pal/levels/09_dobbo/L09_0038E768-tether-g8.c	src/pal/levels/09_dobbo/hero_update_lock_on_tether.c
-src/pal/levels/09_dobbo/L09_0038E768.c	src/pal/levels/09_dobbo/debris_update_falling.c
+src/pal/levels/09_dobbo/L09_0038E768.c	src/pal/levels/09_dobbo/bomb_glove_shot_update.c
 src/pal/levels/09_dobbo/L09_0039EEE0-flags.c	src/pal/levels/09_dobbo/pulsing_light_update.c
 src/pal/levels/09_dobbo/L09_003C693C-flags.c	src/pal/levels/09_dobbo/mob_store_angle_update.c
 src/pal/levels/09_dobbo/L09_003C693C.c	src/pal/levels/09_dobbo/turn_record_update.c
@@ -6833,7 +6833,7 @@ src/pal/levels/09_dobbo/L09_00427530-cc.c	src/pal/levels/09_dobbo/part_update_pe
 src/pal/levels/10_hrugis_cloud/L10_00318BA0-g8.c	src/pal/levels/10_hrugis_cloud/menu_fill_entries_from_item_list.c
 src/pal/levels/10_hrugis_cloud/L10_00318BA0-scene-g8.c	src/pal/levels/10_hrugis_cloud/hrugis_update_scene_markers.c
 src/pal/levels/10_hrugis_cloud/L10_00318BA0.c	src/pal/levels/10_hrugis_cloud/hrugis_update_scene_effects.c
-src/pal/levels/10_hrugis_cloud/L10_003A95E8-flags.c	src/pal/levels/10_hrugis_cloud/projectile_falling_update.c
+src/pal/levels/10_hrugis_cloud/L10_003A95E8-flags.c	src/pal/levels/10_hrugis_cloud/bomb_glove_shot_update.c
 src/pal/levels/10_hrugis_cloud/L10_003A95E8-g8.c	src/pal/levels/10_hrugis_cloud/weapon_select_aim_assist_target.c
 src/pal/levels/10_hrugis_cloud/L10_003A95E8-tether-g8.c	src/pal/levels/10_hrugis_cloud/gadget_update_lock_on_tether.c
 src/pal/levels/10_hrugis_cloud/L10_003A95E8-zp.c	src/pal/levels/10_hrugis_cloud/hrugis_beam_update.c
@@ -6890,7 +6890,7 @@ src/pal/levels/11_joba/L11_0039A880-flags.c	src/pal/levels/11_joba/part_spawn_pa
 src/pal/levels/11_joba/L11_0039A880.c	src/pal/levels/11_joba/part_spawn_particle_burst_2.c
 src/pal/levels/11_joba/L11_0039B240-effect.c	src/pal/levels/11_joba/level_update_progress_flags.c
 src/pal/levels/11_joba/L11_0039B240-tether-g8.c	src/pal/levels/11_joba/gadget_update_lock_on_tether.c
-src/pal/levels/11_joba/L11_0039B240.c	src/pal/levels/11_joba/shot_update_with_sparks.c
+src/pal/levels/11_joba/L11_0039B240.c	src/pal/levels/11_joba/bomb_glove_shot_update.c
 src/pal/levels/11_joba/L11_003D9F88-path.c	src/pal/levels/11_joba/path_follower_update.c
 src/pal/levels/11_joba/L11_003D9F88.c	src/pal/levels/11_joba/path_follower_update_2.c
 src/pal/levels/11_joba/L11_003E0D58-g8.c	src/pal/levels/11_joba/hoverbike_bomb_update.c
@@ -7145,7 +7145,7 @@ src/pal/levels/13_boldan/L13_004280E8.c	src/pal/levels/13_boldan/update_boldan_v
 src/pal/levels/13_boldan/L13_00431420.c	src/pal/levels/13_boldan/rising_platform_update.c
 src/pal/levels/14_aranos_prison/L14_00306108.c	src/pal/levels/14_aranos_prison/level_process_mob_list.c
 src/pal/levels/14_aranos_prison/L14_0039CF70-tether-g8.c	src/pal/levels/14_aranos_prison/hero_tether_beam_update.c
-src/pal/levels/14_aranos_prison/L14_0039CF70.c	src/pal/levels/14_aranos_prison/projectile_falling_update.c
+src/pal/levels/14_aranos_prison/L14_0039CF70.c	src/pal/levels/14_aranos_prison/bomb_glove_shot_update.c
 src/pal/levels/14_aranos_prison/L14_003CD430-q.c	src/pal/levels/14_aranos_prison/entity_apply_corrected_pos.c
 src/pal/levels/14_aranos_prison/L14_003CD430.c	src/pal/levels/14_aranos_prison/entity_apply_corrected_pos_2.c
 src/pal/levels/14_aranos_prison/L14_003CF0B8-g8.c	src/pal/levels/14_aranos_prison/swing_update.c
@@ -7437,7 +7437,7 @@ src/pal/levels/19_grelbin/L19_002BC990-sw.c	src/pal/levels/19_grelbin/hero_decid
 src/pal/levels/19_grelbin/L19_002BC990-sw2.c	src/pal/levels/19_grelbin/hero_set_move_state.c
 src/pal/levels/19_grelbin/L19_002BC990.c	src/pal/levels/19_grelbin/cutscene_update_effects.c
 src/pal/levels/19_grelbin/L19_0038E3B0-tether-g8.c	src/pal/levels/19_grelbin/lock_on_tether_update.c
-src/pal/levels/19_grelbin/L19_0038E3B0.c	src/pal/levels/19_grelbin/bouncing_shot_update_ripple.c
+src/pal/levels/19_grelbin/L19_0038E3B0.c	src/pal/levels/19_grelbin/bomb_glove_shot_update.c
 src/pal/levels/19_grelbin/L19_003D6F70-g8.c	src/pal/levels/19_grelbin/infiltrator_ball_update.c
 src/pal/levels/19_grelbin/L19_003D6F70.c	src/pal/levels/19_grelbin/infiltrator_ball_update_2.c
 src/pal/levels/19_grelbin/L19_003ED868-cc.c	src/pal/levels/19_grelbin/linked_object_mover_update.c
@@ -7502,7 +7502,7 @@ src/pal/levels/20_yeedil/L20_003A1B00-qcopy.c	src/pal/levels/20_yeedil/bobbing_p
 src/pal/levels/20_yeedil/L20_003A28D8-cc-g8.c	src/pal/levels/20_yeedil/electric_orb_update_trails.c
 src/pal/levels/20_yeedil/L20_003A28D8-g8.c	src/pal/levels/20_yeedil/triggered_burst_update.c
 src/pal/levels/20_yeedil/L20_003A28D8-tether-g8.c	src/pal/levels/20_yeedil/lock_on_tether_update.c
-src/pal/levels/20_yeedil/L20_003A28D8.c	src/pal/levels/20_yeedil/bouncing_projectile_update.c
+src/pal/levels/20_yeedil/L20_003A28D8.c	src/pal/levels/20_yeedil/bomb_glove_shot_update.c
 src/pal/levels/20_yeedil/L20_003C37F0-g8.c	src/pal/levels/20_yeedil/scripted_pickup_update.c
 src/pal/levels/20_yeedil/L20_003C37F0.c	src/pal/levels/20_yeedil/scripted_pickup_update_2.c
 src/pal/levels/20_yeedil/L20_0040D400-sw-g8.c	src/pal/levels/20_yeedil/update_linked_platform_controller.c
@@ -7572,7 +7572,7 @@ src/pal/levels/22_dobbo_orbit/L22_002BF0A8-hero.c	src/pal/levels/22_dobbo_orbit/
 src/pal/levels/22_dobbo_orbit/L22_002BF0A8.c	src/pal/levels/22_dobbo_orbit/hero_update_state_machine_2.c
 src/pal/levels/22_dobbo_orbit/L22_00388CB8-flags.c	src/pal/levels/22_dobbo_orbit/moby_wait_no_active_trigger_event.c
 src/pal/levels/22_dobbo_orbit/L22_00388CB8-tether-g8.c	src/pal/levels/22_dobbo_orbit/lock_on_update_tether_chain.c
-src/pal/levels/22_dobbo_orbit/L22_00388CB8.c	src/pal/levels/22_dobbo_orbit/projectile_update_bouncing.c
+src/pal/levels/22_dobbo_orbit/L22_00388CB8.c	src/pal/levels/22_dobbo_orbit/bomb_glove_shot_update.c
 src/pal/levels/22_dobbo_orbit/L22_003BCCAC-g8.c	src/pal/levels/22_dobbo_orbit/charged_shot_update.c
 src/pal/levels/22_dobbo_orbit/L22_003BCCAC.c	src/pal/levels/22_dobbo_orbit/charged_shot_update_2.c
 src/pal/levels/22_dobbo_orbit/L22_003EC9E0-flags.c	src/pal/levels/22_dobbo_orbit/text_show_message_at_moby.c
@@ -7594,7 +7594,7 @@ src/pal/levels/23_damosel_orbit/L23_002BBAE8-hero.c	src/pal/levels/23_damosel_or
 src/pal/levels/23_damosel_orbit/L23_002BBAE8.c	src/pal/levels/23_damosel_orbit/hero_apply_contact_push.c
 src/pal/levels/23_damosel_orbit/L23_00397268-g8.c	src/pal/levels/23_damosel_orbit/flying_enemy_init_and_update.c
 src/pal/levels/23_damosel_orbit/L23_00397268-tether-g8.c	src/pal/levels/23_damosel_orbit/gadget_update_lock_on_tether.c
-src/pal/levels/23_damosel_orbit/L23_00397268.c	src/pal/levels/23_damosel_orbit/bouncing_shot_update.c
+src/pal/levels/23_damosel_orbit/L23_00397268.c	src/pal/levels/23_damosel_orbit/bomb_glove_shot_update.c
 src/pal/levels/23_damosel_orbit/L23_003C1280-g8.c	src/pal/levels/23_damosel_orbit/charged_blast_update.c
 src/pal/levels/23_damosel_orbit/L23_003C2268-cc-g8.c	src/pal/levels/23_damosel_orbit/enemy_update_state_machine.c
 src/pal/levels/23_damosel_orbit/L23_003C3738-flags.c	src/pal/levels/23_damosel_orbit/hero_launch_hit_effect.c
@@ -7670,7 +7670,7 @@ src/pal/levels/23_damosel_orbit/L23_004302F8-g82.c	src/pal/levels/23_damosel_orb
 src/pal/levels/23_damosel_orbit/L23_004302F8.c	src/pal/levels/23_damosel_orbit/shared_object_start_with_value.c
 src/pal/levels/24_ship_shack/L24_0037C748-g8.c	src/pal/levels/24_ship_shack/interact_prompt_update.c
 src/pal/levels/24_ship_shack/L24_0037C748-tether-g8.c	src/pal/levels/24_ship_shack/hero_update_lock_on_tether.c
-src/pal/levels/24_ship_shack/L24_0037C748.c	src/pal/levels/24_ship_shack/projectile_update_bouncing_sparks.c
+src/pal/levels/24_ship_shack/L24_0037C748.c	src/pal/levels/24_ship_shack/bomb_glove_shot_update.c
 src/pal/levels/24_ship_shack/L24_003FED38-g8.c	src/pal/levels/24_ship_shack/lava_gun_update.c
 src/pal/levels/24_ship_shack/L24_003FED38.c	src/pal/levels/24_ship_shack/lava_gun_update_2.c
 src/pal/levels/25_wupash_nebula/L25_00363700-g8.c	src/pal/levels/25_wupash_nebula/menu_fill_entries_from_item_list.c
@@ -7679,7 +7679,7 @@ src/pal/levels/25_wupash_nebula/L25_00377A28-g8.c	src/pal/levels/25_wupash_nebul
 src/pal/levels/25_wupash_nebula/L25_00377A28.c	src/pal/levels/25_wupash_nebula/level_offer_entries_ptr_2.c
 src/pal/levels/25_wupash_nebula/L25_0039FA98-g8.c	src/pal/levels/25_wupash_nebula/hero_find_aim_target_in_cone.c
 src/pal/levels/25_wupash_nebula/L25_0039FA98-tether-g8.c	src/pal/levels/25_wupash_nebula/hero_update_lock_on_tether.c
-src/pal/levels/25_wupash_nebula/L25_0039FA98.c	src/pal/levels/25_wupash_nebula/projectile_update_bouncing_sparks.c
+src/pal/levels/25_wupash_nebula/L25_0039FA98.c	src/pal/levels/25_wupash_nebula/bomb_glove_shot_update.c
 src/pal/levels/25_wupash_nebula/L25_00411898-cc-g8.c	src/pal/levels/25_wupash_nebula/mission_timer_update.c
 src/pal/levels/25_wupash_nebula/L25_00411D00-cc-g8.c	src/pal/levels/25_wupash_nebula/draw_wupash_combat_hud.c
 src/pal/levels/25_wupash_nebula/L25_00412938-cc-g8.c	src/pal/levels/25_wupash_nebula/hud_draw_fading_icon_pairs.c
@@ -7687,7 +7687,7 @@ src/pal/levels/25_wupash_nebula/L25_00412938.c	src/pal/levels/25_wupash_nebula/h
 src/pal/levels/26_jamming_array/L26_002FE4A8-g64.c	src/pal/levels/26_jamming_array/update_jamming_array_quad_vertices.c
 src/pal/levels/26_jamming_array/L26_002FE4A8.c	src/pal/levels/26_jamming_array/hero_update_part_objects.c
 src/pal/levels/26_jamming_array/L26_0038ECA0-tether-g8.c	src/pal/levels/26_jamming_array/hero_update_lock_on_tether.c
-src/pal/levels/26_jamming_array/L26_0038ECA0.c	src/pal/levels/26_jamming_array/projectile_update_bouncing_sparks.c
+src/pal/levels/26_jamming_array/L26_0038ECA0.c	src/pal/levels/26_jamming_array/bomb_glove_shot_update.c
 src/pal/levels/26_jamming_array/L26_003D881C-g8.c	src/pal/levels/26_jamming_array/orbiting_moby_update.c
 src/pal/levels/26_jamming_array/L26_003D881C.c	src/pal/levels/26_jamming_array/orbiting_moby_update_2.c
 src/pal/levels/26_jamming_array/L26_003DFB1C-g8.c	src/pal/levels/26_jamming_array/creature_update.c
@@ -7705,7 +7705,7 @@ src/pal/levels/30_insomniac_museum/L30_003890DC-g8.c	src/pal/levels/30_insomniac
 src/pal/levels/30_insomniac_museum/L30_003890DC-g82.c	src/pal/levels/30_insomniac_museum/museum_look_state_update.c
 src/pal/levels/30_insomniac_museum/L30_003890DC-shard.c	src/pal/levels/30_insomniac_museum/museum_shard_update.c
 src/pal/levels/30_insomniac_museum/L30_003890DC-tether-g8.c	src/pal/levels/30_insomniac_museum/hero_update_lock_on_tether.c
-src/pal/levels/30_insomniac_museum/L30_003890DC.c	src/pal/levels/30_insomniac_museum/museum_bouncing_shot_update.c
+src/pal/levels/30_insomniac_museum/L30_003890DC.c	src/pal/levels/30_insomniac_museum/bomb_glove_shot_update.c
 src/pal/levels/30_insomniac_museum/L30_003B7808-sw-g8.c	src/pal/levels/30_insomniac_museum/museum_info_stand_update.c
 src/pal/levels/30_insomniac_museum/L30_003B7808-sw.c	src/pal/levels/30_insomniac_museum/update_hover_vehicle_moby.c
 src/pal/levels/30_insomniac_museum/L30_003B7808.c	src/pal/levels/30_insomniac_museum/update_hover_vehicle_moby_2.c
@@ -8702,14 +8702,14 @@ src/pal/levels/shared/L04_00417578.c	src/pal/levels/shared/gameplay/movement/upd
 src/pal/levels/shared/L04_00417CB0-g8.c	src/pal/levels/shared/vehicles/hoverbike_update_route_steering.c
 src/pal/levels/shared/L04_00418DE8-cc-g8.c	src/pal/levels/shared/gameplay/objects/hoverboard_update_rider_physics.c
 src/pal/levels/shared/L04_0041A660-g8.c	src/pal/levels/shared/effects/emit_trail_effects.c
-src/pal/levels/shared/L04_0041A660-g82.c	src/pal/levels/shared/vehicles/hoverbike_update_rider_entry_state.c
+src/pal/levels/shared/L04_0041A660-g82.c	src/pal/levels/shared/vehicles/hoverbike_update_ride.c
 src/pal/levels/shared/L04_0041A660.c	src/pal/levels/shared/vehicles/racer_start_trail.c
 src/pal/levels/shared/L04_0041A790-cc-g8.c	src/pal/levels/shared/vehicles/racer_update_trails.c
 src/pal/levels/shared/L04_0041AF28-g8.c	src/pal/levels/shared/vehicles/racer_update_bike_animation.c
 src/pal/levels/shared/L04_0041B5C0-box.c	src/pal/levels/shared/ui/menus/menu_draw_box_two_labels.c
 src/pal/levels/shared/L04_0041B850-cc.c	src/pal/levels/shared/render/draw_race_timer_hud.c
 src/pal/levels/shared/L04_0041BC68-hud-g8.c	src/pal/levels/shared/ui/display/hud_draw_race_ruler.c
-src/pal/levels/shared/L04_0041D788-cc-g8.c	src/pal/levels/shared/vehicles/hoverbike_update_rail_grind_trick.c
+src/pal/levels/shared/L04_0041D788-cc-g8.c	src/pal/levels/shared/vehicles/race_update_rival_aim.c
 src/pal/levels/shared/L04_0041E49C-cc-g8.c	src/pal/levels/shared/vehicles/update_hoverbike_race.c
 src/pal/levels/shared/L04_0041E49C-sw.c	src/pal/levels/shared/gameplay/objects/thrown_burst_update.c
 src/pal/levels/shared/L04_0041E49C.c	src/pal/levels/shared/vehicles/update_hoverbike_race_unit.c
@@ -8839,7 +8839,7 @@ src/pal/levels/shared/L06_00360A78-fall.c	src/pal/levels/shared/weapons/mine_fal
 src/pal/levels/shared/L06_00360A78.c	src/pal/levels/shared/weapons/mine_fall_unit.c
 src/pal/levels/shared/L06_003D3C28-flags.c	src/pal/levels/shared/gameplay/objects/collectable_pickup_update.c
 src/pal/levels/shared/L06_003D3C28-tether-g8.c	src/pal/levels/shared/gameplay/objects/lock_on_tether_update.c
-src/pal/levels/shared/L06_003D3C28.c	src/pal/levels/shared/moby/thrown_object_update.c
+src/pal/levels/shared/L06_003D3C28.c	src/pal/levels/shared/moby/bomb_glove_shot_update_l06.c
 src/pal/levels/shared/L06_003E7350-sw-g8.c	src/pal/levels/shared/ui/display/hud_show_event_notice.c
 src/pal/levels/shared/L06_003E7350.c	src/pal/levels/shared/ui/display/hud_show_event_notice_unit.c
 src/pal/levels/shared/L06_003E7588-rc2.c	src/pal/levels/shared/moby/moby_turn_parts_toward_targets.c
@@ -9033,7 +9033,7 @@ src/pal/levels/shared/L13_00420460-sw.c	src/pal/levels/shared/effects/warp_ring_
 src/pal/levels/shared/L13_00420460.c	src/pal/levels/shared/effects/warp_ring_update_unit.c
 src/pal/levels/shared/L14_0042C988-g32.c	src/pal/levels/shared/particles/spawn/part_spawn_spark_side.c
 src/pal/levels/shared/L14_0042C988.c	src/pal/levels/shared/particles/spawn/part_spawn_spark_side_unit.c
-src/pal/levels/shared/L15_003AD0C0.c	src/pal/levels/shared/moby/flying_object_update_splash.c
+src/pal/levels/shared/L15_003AD0C0.c	src/pal/levels/shared/moby/bomb_glove_shot_update_l15.c
 src/pal/levels/shared/L16_002B5D88-motion.c	src/pal/levels/shared/hero/movement/hero_apply_movement.c
 src/pal/levels/shared/L16_002B5D88.c	src/pal/levels/shared/hero/movement/hero_apply_movement_unit.c
 src/pal/levels/shared/L16_003984D8-flags.c	src/pal/levels/shared/moby/spinning_object_move_along_ground.c
@@ -9794,8 +9794,8 @@ src/us2/levels/09_dobbo/L09_0040B7D8-sw-g8.c	src/us2/levels/09_dobbo/talking_npc
 src/us2/levels/09_dobbo/L09_0040B7D8.c	src/us2/levels/09_dobbo/talking_npc_update_2.c
 src/us2/levels/10_hrugis_cloud/L10_00318158-g8.c	src/us2/levels/10_hrugis_cloud/menu_fill_entry_table.c
 src/us2/levels/10_hrugis_cloud/L10_00318158.c	src/us2/levels/10_hrugis_cloud/hrugis_update_scene_effects.c
-src/us2/levels/10_hrugis_cloud/L10_003A78A0-flags.c	src/us2/levels/10_hrugis_cloud/falling_debris_update.c
-src/us2/levels/10_hrugis_cloud/L10_003A78A0.c	src/us2/levels/10_hrugis_cloud/bouncing_shot_update.c
+src/us2/levels/10_hrugis_cloud/L10_003A78A0-flags.c	src/us2/levels/10_hrugis_cloud/bomb_glove_shot_update_plain.c
+src/us2/levels/10_hrugis_cloud/L10_003A78A0.c	src/us2/levels/10_hrugis_cloud/bomb_glove_shot_update.c
 src/us2/levels/10_hrugis_cloud/L10_003DA8A8-g8.c	src/us2/levels/10_hrugis_cloud/weapon_select_aim_assist_target.c
 src/us2/levels/10_hrugis_cloud/L10_003DA8A8.c	src/us2/levels/10_hrugis_cloud/weapon_select_aim_assist_target_2.c
 src/us2/levels/10_hrugis_cloud/L10_00416FF0-cc-g8.c	src/us2/levels/10_hrugis_cloud/trigger_zone_update.c
@@ -9921,7 +9921,7 @@ src/us2/levels/16_snivelak/L16_002F6CE0-g8.c	src/us2/levels/16_snivelak/snivelak
 src/us2/levels/16_snivelak/L16_002F6CE0.c	src/us2/levels/16_snivelak/snivelak_room_scene_update_2.c
 src/us2/levels/16_snivelak/L16_0034DE08-g8.c	src/us2/levels/16_snivelak/menu_fill_entries_from_item_list.c
 src/us2/levels/16_snivelak/L16_0034DE08-tether-g8.c	src/us2/levels/16_snivelak/tether_rope_update.c
-src/us2/levels/16_snivelak/L16_0034DE08.c	src/us2/levels/16_snivelak/thrown_projectile_update.c
+src/us2/levels/16_snivelak/L16_0034DE08.c	src/us2/levels/16_snivelak/bomb_glove_shot_update.c
 src/us2/levels/16_snivelak/L16_003C0260-g8.c	src/us2/levels/16_snivelak/aim_find_target.c
 src/us2/levels/16_snivelak/L16_003C0260.c	src/us2/levels/16_snivelak/aim_find_target_2.c
 src/us2/levels/16_snivelak/L16_00404D28-sw-g8.c	src/us2/levels/16_snivelak/update_snivelak_aiming_and_debris.c

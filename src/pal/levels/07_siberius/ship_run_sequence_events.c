@@ -16,15 +16,6 @@
 #include "structs/vector.h"
 #include "pal_frames.h"
 
-typedef struct {
-    u8 pad0[0x90];
-    int path;
-    u8 pad94[0xe4-0x94];
-    float start;
-    float distance[3];
-    u8 padf4[0x11c-0xf4];
-    float speed;
-} ShipSequenceEventsMotion;
 
 extern u8 g_ship_sequence_event_states[] __attribute__((sda));
 extern int g_level_frame_count_l07[] __attribute__((sda));
@@ -54,7 +45,7 @@ void ship_run_sequence_events_pal(Moby *moby)
     Vec4 position, rotation;
     int i,j;
     SiberiusShipVars *vars=moby->pvars;
-    u8 *part_vars;
+    SiberiusShipVars *part_vars;
     Moby *target;
     float *cursor;
     LevelPath *path;
@@ -77,8 +68,8 @@ void ship_run_sequence_events_pal(Moby *moby)
                 }
             } else {
                 part_vars=vars->ship_part->pvars;
-                math_approach_target_with_direction_mode(part_vars+0x114,0.0f,part_vars+0x118,0,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))));
-                if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
+                math_approach_target_with_direction_mode(&part_vars->hatch_angle_2,0.0f,&part_vars->hatch_velocity,0,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))));
+                if(part_vars->hatch_angle_2<=0) g_ship_sequence_event_states[i]=2;
             }
             break;
         case 2:
@@ -96,8 +87,8 @@ void ship_run_sequence_events_pal(Moby *moby)
         case 1:
             if(g_ship_sequence_event_states[i]==0) {
                 part_vars=vars->target_F8->pvars;
-                if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x94),-1)<3) {
-                    moby_switch(&g_moby_pool_start_l07[0][*(int *)((u8 *)part_vars + 0xb8)],1);
+                if(moby_count_group_not_in_state(part_vars->groups[0],-1)<3) {
+                    moby_switch(&g_moby_pool_start_l07[0][part_vars->switch_moby],1);
                     g_ship_sequence_event_states[i]=2;
                 }
             }
@@ -105,7 +96,7 @@ void ship_run_sequence_events_pal(Moby *moby)
         case 3:
             if(g_ship_sequence_event_states[i]==0) {
                 part_vars=vars->target_F8->pvars;
-                if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x98),-1)==0 && moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x9c),-1)==0) {
+                if(moby_count_group_not_in_state(part_vars->groups[1],-1)==0 && moby_count_group_not_in_state(part_vars->groups[2],-1)==0) {
                     entity_set_state_five(&g_moby_pool_start_l07[0][*(int *)((u8 *)vars->target_F8->pvars + 0xb8)]);
                     boss_start_move_tier(&g_moby_pool_start_l07[0][vars->linked_moby],vars->target_F8,0);
                     g_ship_sequence_event_states[i]=2;
@@ -128,11 +119,11 @@ void ship_run_sequence_events_pal(Moby *moby)
                 }
                 if(g_ship_sequence_event_states[3]==2) moby_steer_aim_yaw_pal(moby);
             } else {
-                ShipSequenceEventsMotion *motion=(ShipSequenceEventsMotion *)vars->ship_part->pvars;
-                path=(int *)g_paths_l07[motion->path];
+                SiberiusShipVars *motion=(SiberiusShipVars *)vars->ship_part->pvars;
+                path=(int *)g_paths_l07[motion->pathid];
                 cursor=motion->distance;
                 for(j=0;j<3;j++,cursor++) {
-                    *cursor-=motion->speed*0.1f;
+                    *cursor-=motion->fly_height*0.1f;
                     if(*cursor<0) *cursor+=(float)path->count;
                 }
                 remaining=motion->distance[0]-motion->start;
@@ -147,8 +138,8 @@ void ship_run_sequence_events_pal(Moby *moby)
         case 5:
             if(g_ship_sequence_event_states[i]!=0) {
                 part_vars=((u8 *)((Moby *)vars->lift_moby)->pvars);
-                math_approach_target_with_direction_mode(part_vars+0x110,0.0f,part_vars+0x118,0,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))));
-                if(*(float *)((u8 *)part_vars + 0x110)>=0) g_ship_sequence_event_states[i]=2;
+                math_approach_target_with_direction_mode(&part_vars->hatch_angle,0.0f,&part_vars->hatch_velocity,0,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))));
+                if(part_vars->hatch_angle>=0) g_ship_sequence_event_states[i]=2;
             }
             break;
         case 6:
@@ -160,16 +151,16 @@ void ship_run_sequence_events_pal(Moby *moby)
         case 7:
             if(g_ship_sequence_event_states[i]==0) {
                 part_vars=((u8 *)((Moby *)vars->lift_moby)->pvars);
-                if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0xa0),-1)==0) {
-                    *(int *)((u8 *)part_vars + 0x16cc)=snd_play_from_class_bank(2,4,vars->lift_moby,0x11d9);
-                    g_ship_sequence_event_states[i]=2; *(float *)((u8 *)part_vars + 0x16c8)=6.0f;
+                if(moby_count_group_not_in_state(part_vars->guard_group,-1)==0) {
+                    part_vars->sound_id=snd_play_from_class_bank(2,4,vars->lift_moby,0x11d9);
+                    g_ship_sequence_event_states[i]=2; part_vars->tilt_goal=6.0f;
                 }
             }
             break;
         case 8:
             if(g_ship_sequence_event_states[i]==0) {
                 part_vars=((u8 *)((Moby *)vars->lift_moby)->pvars);
-                if(moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x98),-1)==0 && moby_count_group_not_in_state(*(int *)((u8 *)part_vars + 0x9c),-1)==0) {
+                if(moby_count_group_not_in_state(part_vars->groups[1],-1)==0 && moby_count_group_not_in_state(part_vars->groups[2],-1)==0) {
                     g_ship_sequence_event_states[i]=1;
                     snd_play_from_class_bank(1,0,vars->lift_moby,0x11d9);
                 } else if((g_level_frame_count_l07[0]&7)==(((int)vars->lift_moby>>8)&7)) {
@@ -182,8 +173,8 @@ void ship_run_sequence_events_pal(Moby *moby)
                 }
             } else {
                 part_vars=((u8 *)((Moby *)vars->lift_moby)->pvars);
-                math_approach_target_with_direction_mode(part_vars+0x114,0.0f,part_vars+0x118,0,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))));
-                if(*(float *)((u8 *)part_vars + 0x114)<=0) g_ship_sequence_event_states[i]=2;
+                math_approach_target_with_direction_mode(&part_vars->hatch_angle_2,0.0f,&part_vars->hatch_velocity,0,PAL_ACCEL(DEG_PER_SEC(6)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(360))));
+                if(part_vars->hatch_angle_2<=0) g_ship_sequence_event_states[i]=2;
             }
             break;
         case 9:

@@ -19,30 +19,12 @@
 #include "structs/camera.h"
 #include "structs/vector.h"
 #include "game/render.h"
+#include "pvars/blitz_cannon.h"
 
 typedef float AlignedFloat4[4] __attribute__((aligned(16)));
 typedef float Mat3[12] __attribute__((aligned(16)));
 typedef float Mat4[16] __attribute__((aligned(16)));
 
-typedef struct {
-    float timer;          /* 0x00 */
-    s16 t4;               /* 0x04 */
-    s16 t6;               /* 0x06 */
-    s16 t8;               /* 0x08 */
-    s16 tA;               /* 0x0A */
-    float fC;             /* 0x0C */
-    AlignedFloat4 v10; /* 0x10 */
-    float f20;            /* 0x20 */
-    float f24;            /* 0x24 */
-    int t28;              /* 0x28 */
-    float f2C;            /* 0x2C */
-    AlignedFloat4 q30; /* 0x30 */
-    int t40;              /* 0x40 */
-    int t44;              /* 0x44 */
-    float f48;            /* 0x48 */
-    int t4C;              /* 0x4C */
-    int handle;           /* 0x50 */
-} TurretState;
 
 typedef struct {
     AlignedFloat4 pos;             /* 0x00: copied by the request consumer as one quadword */
@@ -97,21 +79,21 @@ void UpdateSpreadWeapon_pal(Moby *self)
 {
     AlignedFloat4 local_pos;
     AlignedFloat4 world_pos;
-    TurretState *vars = self->pvars;
+    BlitzCannonVars *vars = self->pvars;
     int ready;
-    u8 *hit_object;
+    Moby *hit_object;
 
     if (self->state == 0) {
         self->state = 1;
-        vars->handle = -1;
-        vars->t8 = 0;
-        vars->tA = 0;
-        vars->t28 = 0;
-        vars->t44 = 0;
-        vars->t4C = 0;
+        vars->rumble_handle = -1;
+        vars->unk_08 = 0;
+        vars->arc_frames = 0;
+        vars->flash_frames = 0;
+        vars->ring_frames = 0;
+        vars->anim_frames = 0;
     }
     if (self->state == 6) {
-        if (FastDecTimer(&vars->t4))
+        if (FastDecTimer(&vars->cooldown_frames))
             self->state = 1;
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
@@ -125,7 +107,7 @@ void UpdateSpreadWeapon_pal(Moby *self)
             color = 0x600FFF0F;
         hud_add_moby_marker(self, 1.3f, color, 0, 0x21, 0.0f, -1, 90.0f, 4);
     }
-    if (vars->t4C != 0 && fast_dec_word_timer(&vars->t4C))
+    if (vars->anim_frames != 0 && fast_dec_word_timer(&vars->anim_frames))
         cancel_hero_item_animation_pal();
     if (self->seq == self->next_seq && (self->anim_flags & MOBY_ANIM_ENDED))
         anim_start_blended_with_flags(self, 1, 0, 2, 0);
@@ -133,7 +115,7 @@ void UpdateSpreadWeapon_pal(Moby *self)
      * they keep the insn count and the PRE expression numbers that give retail's spill slots at 0x23C-0x270. */
     {
         Moby *moby = self;
-        TurretState *vars_copy = vars;
+        BlitzCannonVars *vars_copy = vars;
         int large = 6;
         int small = 3;
         int mode = 2;
@@ -149,54 +131,54 @@ void UpdateSpreadWeapon_pal(Moby *self)
         if (self->state == 1 && g_hero.item_use_locked == 0 && vars->timer == 0.0f && g_hero.items[0].ready_frames >= 0x13 && ready) {
             if ((g_pad_state.held & g_hero.items[0].button_mask) && weapon_spend_ammo(-1, 1)) {
                 if (g_hero.moby->next_seq == (&g_weapon_table_l00[g_hero_weapon_id_index])->fire_anim || g_hero.state.control_mode != HERO_MODE_IDLE || g_hero.item_near_wall != 0) {
-                    vars->t6 = PAL_FRAMES(g_effect_state_param_a);
-                    vars->t40 = 1;
+                    vars->fire_delay = PAL_FRAMES(g_effect_state_param_a);
+                    vars->strong_shake = 1;
                 } else {
-                    vars->t6 = 2;
-                    vars->t40 = 0;
+                    vars->fire_delay = 2;
+                    vars->strong_shake = 0;
                 }
                 start_equipped_item_animation_pal();
-                vars->handle = actuator_play_waves(g_spread_weapon_rumble_waves);
+                vars->rumble_handle = actuator_play_waves(g_spread_weapon_rumble_waves);
                 anim_start_blended_with_flags(self, 2, 0, 2, 0);
-                vars->t4C = PAL_FRAMES(g_effect_state_param);
+                vars->anim_frames = PAL_FRAMES(g_effect_state_param);
                 self->state = 2;
-                vars->fC = math_random_angle();
-                vars->t8 = PAL_FRAMES(g_effect_state_param_b);
-                vars->f20 = 1.0f / IntToFloat(vars->t8);
-                vars->t8 += 2;
-                vars->tA = PAL_FRAMES(g_effect_state_param_c);
-                vars->f24 = 1.0f / IntToFloat(vars->tA);
-                vars->t28 = PAL_FRAMES(g_effect_timer_limit_a);
-                vars->f2C = 1.0f / IntToFloat(vars->t28);
-                vars->t44 = PAL_FRAMES(g_effect_timer_limit_b);
-                vars->f48 = 1.0f / IntToFloat(vars->t44);
-                vars->t44 += 2;
+                vars->random_angle = math_random_angle();
+                vars->unk_08 = PAL_FRAMES(g_effect_state_param_b);
+                vars->unk_20 = 1.0f / IntToFloat(vars->unk_08);
+                vars->unk_08 += 2;
+                vars->arc_frames = PAL_FRAMES(g_effect_state_param_c);
+                vars->arc_step = 1.0f / IntToFloat(vars->arc_frames);
+                vars->flash_frames = PAL_FRAMES(g_effect_timer_limit_a);
+                vars->flash_step = 1.0f / IntToFloat(vars->flash_frames);
+                vars->ring_frames = PAL_FRAMES(g_effect_timer_limit_b);
+                vars->ring_step = 1.0f / IntToFloat(vars->ring_frames);
+                vars->ring_frames += 2;
             } else if (g_pad_state.pressed & g_hero.items[0].button_mask) {
                 PlayMobySound(5, 0, self);
             }
             if (!(g_pad_state.held & g_hero.items[0].button_mask) || !get_ammo(-1) || g_hero.item_anim_active == 0) {
-                if (vars->handle >= 0) {
-                    actuator_end_looping_waves(vars->handle);
-                    vars->handle = -1;
+                if (vars->rumble_handle >= 0) {
+                    actuator_end_looping_waves(vars->rumble_handle);
+                    vars->rumble_handle = -1;
                 }
             }
         }
-        if (vars->t6 == 0) {
-            FastDecTimer(&vars->tA);
-            FastDecTimer(&vars->t8);
-            fast_dec_word_timer(&vars->t28);
-            fast_dec_word_timer(&vars->t44);
-            if (vars->t8 != 0 || vars->tA != 0 || vars->t28 != 0 || vars->t44 != 0)
+        if (vars->fire_delay == 0) {
+            FastDecTimer(&vars->arc_frames);
+            FastDecTimer(&vars->unk_08);
+            fast_dec_word_timer(&vars->flash_frames);
+            fast_dec_word_timer(&vars->ring_frames);
+            if (vars->unk_08 != 0 || vars->arc_frames != 0 || vars->flash_frames != 0 || vars->ring_frames != 0)
                 gfx_register_overlay_draw_callback(RenderRadialRingAndQuad_pal, self);
             lightning_update_arcs_pal(self);
         }
         if (self->state == 2 || self->state == 3) {
             Moby *cannon = moby;
-            TurretState *shot_state = vars_copy;
-            if (FastDecTimer(&shot_state->t6)) {
+            BlitzCannonVars *shot_state = vars_copy;
+            if (FastDecTimer(&shot_state->fire_delay)) {
                 if (cannon->state == 2) {
                     cannon->state = 3;
-                    qcopy(shot_state->q30, g_hero.facing);
+                    qcopy(shot_state->shot_direction, g_hero.facing);
                     local_pos[0] = g_effect_local_pos_x;
                     local_pos[1] = g_local_pos_y_offset - 0.25f;
                     local_pos[2] = g_local_pos_z_offset;
@@ -239,11 +221,11 @@ void UpdateSpreadWeapon_pal(Moby *self)
                     local_pos[2] = 0.0f;
                     local_pos[1] = g_local_pos_y_offset;
                     matrix_mul_vec3(world_pos, local_pos, cannon->rot_rows);
-                    FastVecAdd(shot_state->v10, world_pos, cannon->position);
-                    InitEffectStrips_pal(cannon, shot_state->v10, 0);
+                    FastVecAdd(shot_state->muzzle_position, world_pos, cannon->position);
+                    InitEffectStrips_pal(cannon, shot_state->muzzle_position, 0);
                     gfx_register_overlay_draw_callback(RenderRadialRingAndQuad_pal, cannon);
                     PlayMobySound(0, 0, cannon);
-                    if (shot_state->t40)
+                    if (shot_state->strong_shake)
                         SetShake(0.12f);
                     else
                         SetShake(0.06f);
@@ -267,7 +249,7 @@ void UpdateSpreadWeapon_pal(Moby *self)
                     float angle, spread;
 
                     cannon->state = 6;
-                    shot_state->t4 = 0x17;
+                    shot_state->cooldown_frames = 0x17;
                     hit.flags = 0x10000;
                     hit.count = 1;
                     hit.b18 = 3;
@@ -302,7 +284,7 @@ void UpdateSpreadWeapon_pal(Moby *self)
                         FastVecScale(fwd, g_hero.basis[2], -0.1f);
                         multiply_matrix3x3(basis, g_hero.facing - 12, inv);
                     }
-                    qcopy(shot_state->q30, up);
+                    qcopy(shot_state->shot_direction, up);
                     spread = DEG(60);
                     count = 0;
                     angle = 0.0f;
@@ -323,9 +305,9 @@ void UpdateSpreadWeapon_pal(Moby *self)
                         FastVecAdd(to, from, dir);
                         hit_object = ((u8 *)weapon_fire_damage_ray_pal(cannon, from, to, &hit));
                         if (hit_object) {
-                            saved_hit_data[count] = *(int *)(hit_object + 0x98);
+                            saved_hit_data[count] = hit_object->collision;
                             hit_mobys[count] = hit_object;
-                            *(int *)(hit_object + 0x98) = 0;
+                            hit_object->collision = 0;
                             count++;
                         }
                     }

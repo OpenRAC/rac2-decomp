@@ -905,21 +905,19 @@ void moby_start_or_forward_anim(Moby *moby, BatchA_A18_s32 anim_id, BatchA_A18_s
 extern void moby_set_controller_speed_limits(BatchA_A18_u8 *, float, float, float, float);
 extern int fast_dec_word_timer(void *a0);
 
-/* If the pending flag at pvars+0x39F is set, converts four tuning values from per-second units
-   (angles in degrees) to per-frame units and applies them as the controller's speed limits.
-   Clears the flag. */
+/* Gives the speeds of a walker, which are per second, to its move controller when they are new. */
 void moby_apply_pending_speed_limits(Moby *moby) {
     ReceiverBotVars *pvars = moby->pvars;
     if (moby->group != 0xFF) {
-        if (*(BatchA_A18_u8 *)(&pvars->unk_39D[2]) != 0) {
+        if (pvars->has_new_limits) {
             moby_set_controller_speed_limits(moby, PER_SEC_SQ(1) * pvars->accel,
                           PER_SEC(1) * pvars->speed,
                           DEG_PER_SEC_SQ(1) * pvars->turn_accel,
                           DEG_PER_SEC(1) * pvars->turn_speed);
-            fast_dec_word_timer(*(void **)pvars->unk_388);
+            fast_dec_word_timer(pvars->unk_388);
         }
     }
-    *(BatchA_A18_u8 *)(&pvars->unk_39D[2]) = 0;
+    pvars->has_new_limits = 0;
 }
 
 extern int fast_dec_word_timer(void *a0);

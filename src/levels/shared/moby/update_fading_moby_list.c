@@ -5,6 +5,7 @@
 #include "game/math.h"
 #include "game/particles.h"
 #include "globals/fading_moby_entry.h"
+#include "structs/moby.h"
 
 extern FadingMobyEntry g_fading_moby_list[];
 extern int g_fading_moby_count[] __attribute__((sda));
@@ -24,7 +25,7 @@ void UpdateFadingMobyList(void) {
         do {
             float *fade = (float *)((char *)base + (i * 32 + 12));
             FadingMobyEntry *entry = &g_fading_moby_list[i];
-            char *fade_object = entry->object;
+            Moby *fade_object = entry->object;
             if (*fade != zero) {
                 ApproachValue(fade, 0.0f, g_fade_duration_scale * PER_SEC(1));
                 part_spawn_model_trails(fade_object, g_model_trail_params, *fade);
@@ -34,8 +35,8 @@ void UpdateFadingMobyList(void) {
                 void (**callback)(char *) = (void (**)(char *))(i * 32 + callbacks);
                 if (*callback) {
                     set_moby_color(fade_object, entry->rgb[0], entry->rgb[1], entry->rgb[2]);
-                    *(unsigned char *)(fade_object + 0x23) = 128;
-                    *(unsigned short *)(fade_object + 0x34) &= ~2;
+                    fade_object->alpha = 128;
+                    fade_object->flags &= ~2;
                     (*callback)(fade_object);
                 } else DeleteMoby(fade_object);
                 {

@@ -35,25 +35,26 @@ typedef struct CombatActorVars {
     /* 0x110 */ MoveController move;
     /* 0x200 */ AimTarget aim;
     /* 0x220 */ JointTurn joint7_turn;
-    /* 0x2A0 */ u8 pad_2A0[0x200];
+    /* 0x2A0 */ f32 trail_points[4][4];
+    /* 0x2E0 */ u8 pad_2E0[0xC0];
+    /* 0x3A0 */ f32 trail_rotations[4][4]; /* a matrix from the row of each point on, so they overlap */
+    /* 0x3E0 */ u8 pad_3E0[0xC0];
     /* 0x4A0 */ f32 target[4];
     /* 0x4B0 */ struct Moby *aim_moby;
     /* 0x4B4 */ f32 turn_direction;
     /* 0x4B8 */ u8 pad_4B8[0x4];
-    /* 0x4BC */ f32 unk_4BC;
-    /* 0x4C0 */ struct Moby *target_4C0;
-    /* 0x4C4 */ s32 weapon;
-    /* 0x4C8 */ u8 pad_4C8[0x4];
-    /* 0x4CC */ f32 range;
-    /* 0x4D0 */ s32 burst_shots;
-    /* 0x4D4 */ s32 trail_slot;
+    /* 0x4BC */ f32 parts_angle;
+    /* 0x4C0 */ struct Moby *parts[3];      /* mobys that turn on its joints, 0: none */
+    /* 0x4CC */ f32 turn_degrees;           /* that they turn in a frame */
+    /* 0x4D0 */ s32 trail_count;            /* points of the trail that are in use, at most 4 */
+    /* 0x4D4 */ s32 trail_index;            /* the newest one */
     /* 0x4D8 */ s32 unk_4D8;
-    /* 0x4DC */ u8 pad_4DC[0x4];
+    /* 0x4DC */ s32 group_glow_time;
     /* 0x4E0 */ s32 group;
     /* 0x4E4 */ s32 aim_target;
-    /* 0x4E8 */ s16 unk_4E8;
-    /* 0x4EA */ s16 unk_4EA;
-    /* 0x4EC */ s16 next_state;
+    /* 0x4E8 */ s16 hits_left;
+    /* 0x4EA */ s16 is_counted;             /* in the counters of the arena (assumed) */
+    /* 0x4EC */ s16 last_state;
     /* 0x4EE */ s16 sub_state;
     /* 0x4F0 */ s16 state_frames;
     /* 0x4F2 */ u8 pad_4F2[0xE];

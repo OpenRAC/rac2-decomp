@@ -133,15 +133,6 @@ void brawler_head_react_hero_near(Moby *actor) {
 extern int g_slot_reel_symbol_table[3][9];
 
 /* The actor's state, as far as this function goes: three tracks of nine positions each. */
-typedef struct {
-    char pad0[0x60];
-    float pos[3];
-    int timer[3];
-    int mode[3];
-    float speed[3];
-    int want[3];
-} SlotReelState;
-
 /* Advances the actor's three tracks (position +0x60, countdown +0x6C, mode +0x78, speed +0x84,
    wanted table entry +0x90), each position kept in [0, 9). The first time moby_enters_state agrees the
    countdowns are set (100 for the middle track, 50 and 180 for the others, swapped when bit 15 of
@@ -151,7 +142,7 @@ typedef struct {
    than 0.2 above a whole number: the mode is then 0. Once all three modes are 0 the actor changes
    state (moby_set_state with 4). */
 void slot_machine_update_reels(Moby *actor) {
-    SlotReelState *st = actor->pvars;
+    SlotVars *st = actor->pvars;
     int i;
 
     if (moby_enters_state(actor)) {
@@ -171,17 +162,17 @@ void slot_machine_update_reels(Moby *actor) {
         case 0:
             break;
         case 1:
-            st->pos[i] = st->pos[i] - st->speed[i];
+            st->pos[i] = st->pos[i] - st->rates[i];
             if (st->pos[i] < 0.0f)
                 st->pos[i] += 9.0f;
             if (fast_dec_word_timer(&st->timer[i]))
                 st->mode[i] = 2;
             break;
         case 2:
-            st->pos[i] = st->pos[i] - st->speed[i];
+            st->pos[i] = st->pos[i] - st->rates[i];
             if (st->pos[i] < 0.0f)
                 st->pos[i] += 9.0f;
-            if (g_slot_reel_symbol_table[i][FloatToInt(st->pos[i] + 9.0f) % 9] == st->want[i]) {
+            if (g_slot_reel_symbol_table[i][FloatToInt(st->pos[i] + 9.0f) % 9] == st->wanted_symbols[i]) {
                 if (st->pos[i] - (float)FloatToInt(st->pos[i]) < 0.2f)
                     st->mode[i] = 0;
             }
@@ -415,50 +406,6 @@ extern void actor_update_loop_effect(Moby *);
 extern Vec4 g_zero_vector_l02 __attribute__((sda));
 
 /* The actor's state: only the words this function touches are named. */
-typedef struct {
-    u8 pad0[0x18];
-    char *p18;
-    u8 pad1c[0xC];
-    u8 b28;
-    u8 pad29[5];
-    u8 b2E;
-    u8 pad2f[0x19];
-    u8 b48;
-    u8 pad49;
-    u8 b4A;
-    u8 pad4b[0x15];
-    u8 x60[0x10];
-    u8 b70;
-    u8 pad71[0x1F];
-    float f90;
-    float f94;
-    u8 pad98[4];
-    float f9C;
-    u8 pada0[8];
-    int fA8;
-    u8 padac[0x44];
-    int fF0;
-    float fF4;
-    u8 padf8[0x18];
-    float f110;
-    float f114;
-    float f118;
-    float f11C;
-    float f120;
-    u8 pad124[0x18];
-    float f13C;
-    float f140;
-    u8 pad144[0x370];
-    float f4B4;
-    u8 pad4b8[4];
-    float f4BC;
-    u8 x4C0[0xC];
-    float f4CC;
-    u8 pad4d0[0xC];
-    u8 x4DC[0xE];
-    short s4EA;
-} St;
-
 /* Update with a lazy start: the first call (state byte +0x20 still 0) sets the actor up (a random
    sway angle of 15 to 40 degrees, either sign, two random bytes from 15 and 12, its speed and
    timing words), registers it and runs actor_tear_down; every call then fires moby_update_ground_check when
@@ -466,35 +413,35 @@ typedef struct {
    and for a visible actor of state 3 or more looks for the object of class 0xA03 / 0xB89 that
    it is attached to and releases it. */
 void swaying_actor_update(Moby *actor) {
-    St *vars = actor->pvars;
+    CombatActorVars *vars = actor->pvars;
     float sway_angle;
 
     if (actor->state == 0) {
-        vars->p18 = (char *)&vars->f110;
+        vars->blocks.move = &vars->move;
         sway_angle = math_random_float_range(15.0f, 40.0f) * DEG(1);
-        vars->f4B4 = (math_random_int_below(2) != 0) ? -sway_angle : sway_angle;
-        vars->b48 = FloatToInt(15.0f);
-        vars->b4A = FloatToInt(12.0f);
+        vars->turn_direction = (math_random_int_below(2) != 0) ? -sway_angle : sway_angle;
+        vars->info.look_range = FloatToInt(15.0f);
+        vars->info.look_height = FloatToInt(12.0f);
         if (math_random_int_below(2) == 1)
             actor->flags |= MOBY_MIRRORED;
-        vars->f4CC = 8.0f;
-        vars->f90 = 0.8f;
-        vars->b70 = 10;
-        vars->fA8 = 5;
-        vars->f94 = 0.8f;
-        vars->f9C = 0.4f;
-        vars->f118 = 0.4f;
-        vars->f110 = 0.6f;
-        vars->f114 = 0.2f;
-        vars->f11C = 0.4f;
-        vars->f4BC = 0.0f;
-        vars->f120 = DEG(90);
-        vars->f140 = DEG(30);
-        vars->f13C = PER_SEC_SQ(20);
-        vars->b28 = 3;
-        vars->b2E = 1;
-        enemy_spawn_child_parts(actor, vars->x4C0, 0, 1);
-        vars->s4EA = 0;
+        vars->turn_degrees = 8.0f;
+        vars->reaction.radius = 0.8f;
+        vars->reaction.state = 10;
+        vars->reaction.behavior = 5;
+        vars->reaction.height = 0.8f;
+        vars->reaction.bounce = 0.4f;
+        vars->move.max_step_up = 0.4f;
+        vars->move.radius = 0.6f;
+        vars->move.clearance = 0.2f;
+        vars->move.max_step_down = 0.4f;
+        vars->parts_angle = 0.0f;
+        vars->move.max_slope = DEG(90);
+        vars->move.walk_angle = DEG(30);
+        vars->move.gravity = PER_SEC_SQ(20);
+        vars->info.weight = 3;
+        vars->info.morph = 1;
+        enemy_spawn_child_parts(actor, vars->parts, 0, 1);
+        vars->is_counted = 0;
         actor_tear_down(actor);
     }
     if (actor->in_view != 0) {
@@ -503,9 +450,9 @@ void swaying_actor_update(Moby *actor) {
             actor->shadow_range = 0x16;
         }
     }
-    vars->f4BC = FastAddRotations(vars->f4BC, vars->f4CC * DEG(1));
-    enemy_attach_turn_child_parts(vars->f4BC, actor, vars->x4C0, 1, &g_zero_vector_l02);
-    group_sync_counter(actor, vars->x4DC);
+    vars->parts_angle = FastAddRotations(vars->parts_angle, vars->turn_degrees * DEG(1));
+    enemy_attach_turn_child_parts(vars->parts_angle, actor, vars->parts, 1, &g_zero_vector_l02);
+    group_sync_counter(actor, &vars->group_glow_time);
     if (actor->in_view != 0 && actor->state >= 3) {
         Impact *contact = moby_get_hit(actor, 0x10000, 1);
 
@@ -513,11 +460,11 @@ void swaying_actor_update(Moby *actor) {
             (contact->source->oclass == MOBY_CLASS_SND_EMITTER ||
              contact->source->oclass == MOBY_CLASS_BEAM_HAZARD))
             *(int *)(&contact->damage) = 0;
-        if (moby_apply_damage_to_object(actor, vars->x60, 0) == 5) {
-            vars->fF0 = 0;
-            vars->fF4 = PER_SEC(DEG(2880));
+        if (moby_apply_damage_to_object(actor, &vars->reaction, 0) == 5) {
+            vars->reaction.spin[0] = 0;
+            vars->reaction.spin[1] = PER_SEC(DEG(2880));
         }
-        if (actor->state >= 2 && vars->b2E == 2)
+        if (actor->state >= 2 && vars->info.morph == 2)
             actor_tear_down(actor);
         actor_update_loop_effect(actor);
     }
@@ -549,22 +496,22 @@ void actor_update_loop_effect(Moby *actor) {
         goto done;
     }
 
-    if (state->unk_4EA == 1) {
-        state->unk_4E8 =
+    if (state->is_counted == 1) {
+        state->hits_left =
             weapon_select_aim_target(actor, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->aim_moby = state->aim.moby;
     } else {
         if (arena_take_enemy_quota(actor->parent, actor->oclass) == MOBY_CLASS_RATCHET)
             goto done;
-        state->unk_4EA = 1;
-        state->unk_4E8 =
+        state->is_counted = 1;
+        state->hits_left =
             weapon_select_aim_target(actor, state->aim_target, 100.0f, 100.0f, 0, 0);
         state->aim_moby = state->aim.moby;
     }
     return;
 
 done:
-    state->unk_4EA = 0;
+    state->is_counted = 0;
 }
 
 /* Sets the actor up: re-registers its sub-objects and arms its effects. */
@@ -583,13 +530,13 @@ void actor_revive(Moby *actor, int value) {
     actor->death_count = 0;
     actor->flags = (actor->flags | 0x1000) & 0xFFB8;
     {
-        char **slot = (char **)(&state->target_4C0);
+        Moby **slot = state->parts;
 
         for (i = 1; i >= 0; i--) {
             if (*slot != 0) {
-                *(u16 *)(*slot + 0x34) &= 0xFFFE;
-                *(u8 *)(*slot + 0x31) = 1;
-                *(int *)(*slot + 0x98) = ((Moby *)*slot)->pclass->collision;
+                (*slot)->flags &= 0xFFFE;
+                (*slot)->in_view = 1;
+                (*slot)->collision = (*slot)->pclass->collision;
             }
             slot++;
         }
@@ -598,7 +545,7 @@ void actor_revive(Moby *actor, int value) {
         short flag = state->reaction.fade.timer;
 
         state->state_frames = value;
-        state->unk_4EA = 0;
+        state->is_counted = 0;
         if (flag != 0) {
             state->reaction.fade.timer = 0;
             set_moby_color(actor, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
@@ -620,9 +567,9 @@ void actor_tear_down(Moby *actor) {
     char buffer[0x10];
     int i;
 
-    if (state->unk_4EA == 1)
+    if (state->is_counted == 1)
         IncrementMaktarTypeCounter(actor->parent, 0xB22);
-    state->unk_4EA = 0;
+    state->is_counted = 0;
     state->aim_moby = 0;
     state->reaction.phase = 0;
     state->info.morph = 1;
@@ -634,13 +581,13 @@ void actor_tear_down(Moby *actor) {
         part_spawn_masked_debris(actor, 0x7F, buffer, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
     {
-        char **slot = (char **)(&state->target_4C0);
+        Moby **slot = state->parts;
 
         for (i = 1; i >= 0; i--) {
             if (*slot != 0) {
-                *(unsigned short *)(*slot + 0x34) |= 1;
-                *(unsigned char *)(*slot + 0x31) = 0;
-                *(int *)(*slot + 0x98) = 0;
+                (*slot)->flags |= 1;
+                (*slot)->in_view = 0;
+                (*slot)->collision = 0;
             }
             slot++;
         }
@@ -659,7 +606,7 @@ void actor_tear_down(Moby *actor) {
 void actor_save_state_and_switch(Moby *actor) {
     CombatActorVars *state = actor->pvars;
 
-    state->next_state = actor->state;
+    state->last_state = actor->state;
     state->sub_state = actor->behavior;
     moby_set_state(actor, COMBAT_ACTOR_IS_THROWN, COMBAT_ACTOR_FIGHTS);
 }

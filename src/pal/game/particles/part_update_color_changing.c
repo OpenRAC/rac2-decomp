@@ -2,14 +2,15 @@
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "structs/particle.h"
 
 
 /* Like part_update_drift with a second vector at +0x30 scaled into the motion. Its
  * address e is an integer: retail loads that vector's last two words only after
  * the first vector is stored, the order alias analysis gives an untraced base. */
-void part_update_color_changing_pal(char *particle)
+void part_update_color_changing_pal(Particle *particle)
 {
-    char *d = particle + 32;
+    char *d = particle->data;
     int drift_address = (int)particle + 48;
     float drift_step[4], direction[4], drift[4], step[4];
     int color, alpha, fading, spin;
@@ -27,30 +28,30 @@ void part_update_color_changing_pal(char *particle)
     speed = IntToFloat(*(unsigned char *)(d + 0x1C)) * (1.0f / 128);
     speed_end = IntToFloat(*(unsigned char *)(d + 0x1D)) * (1.0f / 128);
     drift_scale = IntToFloat(*(unsigned char *)(d + 0xF)) * (1.0f / 128);
-    vec_transform_or_copy(particle + 16, particle + 16);
-    left = IntToFloat(*(short *)(particle + 0xA));
+    vec_transform_or_copy(particle->position, particle->position);
+    left = IntToFloat(particle->timer);
     left /= IntToFloat(*(unsigned char *)(d + 0xE)); done = 1.0f - left;
     if (!fading) {
-        *(int *)(particle + 4) = FastTweenColor(0x103080, color, done) | (alpha << 24);
-        *(float *)(particle + 0xC) = size0 + (size1 - size0) * done;
+        particle->color = FastTweenColor(0x103080, color, done) | (alpha << 24);
+        particle->size = size0 + (size1 - size0) * done;
         speed += (speed_end - speed) * done;
         FastVecScale(drift_step, drift, drift_scale * math_square(done));
     } else {
         speed = speed_end;
         full_alpha = IntToFloat(alpha); lost_alpha = IntToFloat(alpha);
         lost_alpha *= math_square(done);
-        *(int *)(particle + 4) = color | (FloatToInt(full_alpha - lost_alpha) << 24);
+        particle->color = color | (FloatToInt(full_alpha - lost_alpha) << 24);
         FastVecScale(drift_step, drift, drift_scale);
     }
     vec_scale_to_length(step, direction, speed);
-    FastVecAdd(particle + 16, particle + 16, step);
-    FastVecAdd(particle + 16, drift_step, particle + 16);
-    *(unsigned char *)(particle + 8) += spin;
-    if (FastDecTimer(particle + 10)) {
+    FastVecAdd(particle->position, particle->position, step);
+    FastVecAdd(particle->position, drift_step, particle->position);
+    particle->spin += spin;
+    if (FastDecTimer((u8 *)particle + 10)) {
         if (!fading) {
             *(unsigned char *)(d + 0xE) = 17;
             *(unsigned char *)(d + 0xD) |= 1;
-            *(short *)(particle + 0xA) = 17;
+            particle->timer = 17;
         } else part_kill(particle);
     }
 }

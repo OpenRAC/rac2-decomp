@@ -733,8 +733,8 @@
 #define moby_restore_object_list_flags       func_L08_0036F030
 #define moby_copy_group_word_to_members      func_L08_0037E6D8
 #define gfx_append_vectors_to_packet         func_L08_00389B68
-#define thrown_projectile_update_l08         func_L08_0039DBE8
-#define bouncing_projectile_update_l08       func_L08_0039E000
+#define bomb_glove_shot_update_l08           func_L08_0039DBE8
+#define bomb_glove_shot_update_plain_l08     func_L08_0039E000
 #define tether_rope_update                   func_L08_003A35E0
 #define SpawnDirectedEffectObject            func_L08_003B2DB0
 #define bolt_effect_update                   func_L08_003B2F70

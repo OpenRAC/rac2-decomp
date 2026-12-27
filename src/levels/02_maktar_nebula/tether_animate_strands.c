@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/moby.h"
 #include "game/math.h"
+#include "pvars/tether.h"
 extern float g_tether_strand_length __attribute__((sda));
 extern float g_tether_height_phase_spacing __attribute__((sda)), g_tether_height_min __attribute__((sda)), g_tether_height_max __attribute__((sda));
 extern float g_tether_l02_height_phase __attribute__((sda)), g_tether_height_phase_speed_l02 __attribute__((sda));
@@ -20,17 +21,9 @@ extern float g_tether_strand_points[2][20][4];
 extern float g_tether_strand_prev_heights[20], g_tether_strand_sideways[20][4], g_tether_strand_heights[20];
 extern Vec4 g_zero_vector_l02 __attribute__((sda));
 extern char *part_spawn_ground_effect(void *, int, float, float, unsigned int, int, int, void *, float, int);
-typedef struct {
-    char pad[0x20];
-    float start[4];
-    float end[4];
-    char gap[0x0C];
-    char *target;
-    int count;
-} TetherState;
 /* Relaxes and animates a pair of twenty-point tether strands, then emits sparks. */
 void tether_animate_strands(Moby *actor) {
-    TetherState *state = actor->pvars;
+    TetherVars *state = actor->pvars;
     float endpoint[4], direction[4], delta[4], blended[4], tangent[4], sideways[4], toward[4];
     float length = g_tether_strand_length * 0.05f;
     float phase, span, distance, oscillation, lateral, radius;
@@ -38,16 +31,16 @@ void tether_animate_strands(Moby *actor) {
     g_tether_l02_height_phase = FastAddRotations(g_tether_l02_height_phase, g_tether_height_phase_speed_l02);
     g_tether_lateral_phase = fast_subtract_rotations(g_tether_lateral_phase, g_tether_lateral_phase_speed);
     g_tether_wave_phase_2_l02 = FastAddRotations(g_tether_wave_phase_2_l02, g_tether_wave_phase_speed_l02);
-    if (state->target) {
-        TargetInfo *settings = moby_get_target_info(state->target);
-        qcopy(endpoint, state->target + 0x10);
+    if (state->unk_4C) {
+        TargetInfo *settings = moby_get_target_info(state->unk_4C);
+        qcopy(endpoint, state->unk_4C + 0x10);
         endpoint[2] += settings->aim_height;
         length = fast_vec_dist(state->start, endpoint) * 0.05f;
     }
-    state->count = 20;
+    state->unk_50 = 20;
     FastVecSub(direction, state->end, state->start);
     vec_scale_to_length(direction, direction, 1.0f);
-    if (state->target) {
+    if (state->unk_4C) {
         FastVecCross(delta, direction, g_hero.gravity_dir);
         math_apply_axis_rotation_to_quat(direction, direction, delta, DEG(10));
     }
@@ -78,7 +71,7 @@ void tether_animate_strands(Moby *actor) {
         }
         g_tether_strand_points[0][i][2] += height;
         FastVecSub(delta, g_tether_strand_points[0][i], g_tether_strand_points[0][i - 1]);
-        if (state->target) {
+        if (state->unk_4C) {
             FastVecSub(toward, endpoint, g_tether_strand_points[0][i]);
             distance = FastVecLength(toward);
             if (distance != zero) {

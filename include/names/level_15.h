@@ -183,8 +183,8 @@
 #define menu_build_rows                        func_L15_0036DAB0
 #define moby_set_record_callback               func_L15_003804B8
 #define CountActiveLinkedListObjects           func_L15_00381CF0
-#define projectile_bounce_update               func_L15_003A9E80
-#define projectile_bounce_count_update         func_L15_003AA298
+#define bomb_glove_shot_update_l15             func_L15_003A9E80
+#define bomb_glove_shot_update_plain_l15       func_L15_003AA298
 #define hero_lock_on_tether_update_l15         func_L15_003AF878
 #define ranged_enemy_update_l15                func_L15_003DBB08
 #define target_find_nearest_in_aim_cone        func_L15_003E2788

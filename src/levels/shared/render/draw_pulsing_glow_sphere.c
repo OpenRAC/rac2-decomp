@@ -6,20 +6,9 @@
 #include "game/math.h"
 #include "game/render.h"
 #include "structs/world_quad.h"
+#include "pvars/hoverbike_racer.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct DrawPulsingGlowSphereVars {
-    /* 0x00 */ u8 pad_00[0x30C];
-    /* 0x30C */ f32 unk_30C;
-    /* 0x310 */ u8 pad_310[0x1A4];
-    /* 0x4B4 */ f32 angle_4B4;
-    /* 0x4B8 */ f32 angle_4B8;
-    /* 0x4BC */ f32 angle_4BC;
-    /* 0x4C0 */ f32 jitter;
-    /* 0x4C4 */ u8 pad_4C4[0x180];
-    /* 0x644 */ s32 size;
-    /* 0x648 */ s32 texture;
-} DrawPulsingGlowSphereVars;
 
 extern int g_level_frame_count_l04[] __attribute__((sda));
 extern void gfx_draw_billboard_sprite_l04(void *, int, unsigned int, int, float, float, float, float);
@@ -37,7 +26,7 @@ void DrawPulsingGlowSphere(Moby *moby, int alpha)
 {
     WorldQuad quad;
     float matrix[4][4] __attribute__((aligned(16)));
-    DrawPulsingGlowSphereVars *vars = moby->pvars;
+    HoverbikeRacerVars *vars = moby->pvars;
     float t, u_scroll, lat0, lat1, lon0, lon1, u0, v0, v1, cos0, cos1;
     unsigned int color, alpha_bits, flare_color;
     int i, j;
@@ -98,23 +87,23 @@ void DrawPulsingGlowSphere(Moby *moby, int alpha)
             draw_world_quad(&quad, matrix, 0);
         }
     }
-    vars->angle_4B4 = FastAddRotations(vars->angle_4B4, 0.01f);
-    vars->angle_4B8 = FastAddRotations(vars->angle_4B8, -0.007f);
-    vars->angle_4BC = FastAddRotations(vars->angle_4BC, 0.007f);
-    vars->jitter = FastAddRotations(vars->jitter, vars->unk_30C * 0.1f);
+    vars->shield_flare_angle = FastAddRotations(vars->shield_flare_angle, 0.01f);
+    vars->shield_flare_angle_2 = FastAddRotations(vars->shield_flare_angle_2, -0.007f);
+    vars->shield_glow_angle = FastAddRotations(vars->shield_glow_angle, 0.007f);
+    vars->shield_flash_angle = FastAddRotations(vars->shield_flash_angle, vars->speed * 0.1f);
     if (alpha == -1) {
-        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, 0x0fc8c8c8, 1, 0.495f, 0.35f, vars->angle_4B4, moby->rot[1]);
-        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, 0x0fc8c8c8, 1, 0.495f, 0.35f, vars->angle_4B8, moby->rot[1]);
-        gfx_draw_billboard_sprite_l04(moby->position, 54, 0x28969600, 1, 0.385f, 0.35f, vars->angle_4BC, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, vars->shield_flare_texture, 0x0fc8c8c8, 1, 0.495f, 0.35f, vars->shield_flare_angle, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, vars->shield_flare_texture, 0x0fc8c8c8, 1, 0.495f, 0.35f, vars->shield_flare_angle_2, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, 54, 0x28969600, 1, 0.385f, 0.35f, vars->shield_glow_angle, moby->rot[1]);
     } else {
         if (alpha < 0) {
             alpha = 0;
         }
         alpha_bits = (unsigned int)alpha << 24;
         flare_color = alpha_bits | 0xc8c8c8;
-        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, flare_color, 1, 0.495f, 0.35f, vars->angle_4B4, moby->rot[1]);
-        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, flare_color, 1, 0.495f, 0.35f, vars->angle_4B8, moby->rot[1]);
-        gfx_draw_billboard_sprite_l04(moby->position, 54, alpha_bits | 0x969600, 1, 0.385f, 0.35f, vars->angle_4BC, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, vars->shield_flare_texture, flare_color, 1, 0.495f, 0.35f, vars->shield_flare_angle, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, vars->shield_flare_texture, flare_color, 1, 0.495f, 0.35f, vars->shield_flare_angle_2, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, 54, alpha_bits | 0x969600, 1, 0.385f, 0.35f, vars->shield_glow_angle, moby->rot[1]);
     }
-    gfx_draw_flash_quad(moby->position, vars->size, 0, 0.32f, 0.5f, vars->jitter, 0.0f, 0.0f);
+    gfx_draw_flash_quad(moby->position, vars->shield_flash_texture, 0, 0.32f, 0.5f, vars->shield_flash_angle, 0.0f, 0.0f);
 }

@@ -3,23 +3,16 @@
 #include "structs/moby.h"
 #include "game/math.h"
 
-/* Moves the robot's arm history forward one step and stores its current arm position and target. */
+/* Moves the robot's arm history forward one step and stores its current rotation and arm position. */
 void smasher_robot_advance_arm_history(Moby *object)
 {
     SmasherRobotVars *state = object->pvars;
-    char *target_record;
-    char *target_slot;
-    char *target_pos;
 
     state->unk_4B8 = 0;
     state->trail_index = (state->trail_index + 1) % 4;
     if (state->trail_count < 4)
-        state->trail_count = state->trail_count + 1;
-    mat_build_rotation_from_angles(((state->trail_index << 4) + 0x370) + (char *)state, object->rot);
-    target_record = state->target_record;
-    if (target_record != 0) {
-        target_pos = target_record + 0x10;
-        target_slot = (char *)((state->trail_index << 4) + (u32)state + 0x270);
-        qcopy(target_slot, target_pos);
-    }
+        state->trail_count++;
+    mat_build_rotation_from_angles(state->trail_rotations[state->trail_index], object->rot);
+    if (state->parts[1] != 0)
+        qcopy(state->trail_points[state->trail_index], state->parts[1]->position);
 }

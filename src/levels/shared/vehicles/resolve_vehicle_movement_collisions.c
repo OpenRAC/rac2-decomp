@@ -6,6 +6,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "pvars/hoverbike_racer.h"
+#include "pvars/enemy_hoverbike.h"
 #include "game/math.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -14,8 +15,8 @@
 #include "game/particles.h"
 
 
-extern int g_race_mode_active_flag SDATA(D_L04_001B092C);
-extern u8 *g_race_controller SDATA(D_L04_001B0914);
+extern int g_race_crash_request SDATA(D_L04_001B092C);
+extern Moby *g_race_controller SDATA(D_L04_001B0914);
 extern Moby *g_moby_pool_start_l04;
 extern CollisionHit g_collision_hit_l04;
 
@@ -34,7 +35,7 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
     int result = 0, ground, savedHit, type;
     float remaining, segment, dot, vertical, oldVertical, angle;
     int animation;
-    HoverbikeRacerVars *a;
+    EnemyHoverbikeVars *a;
     HoverbikeRacerVars *b;
     Moby *anim;
     Moby *other;
@@ -42,8 +43,8 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
     cur.q = oldpos.q = (VecQuad)pos->q;
     ground = 1;
     savedHit = 0;
-    if (mode && g_race_mode_active_flag) {
-        g_race_mode_active_flag = 0;
+    if (mode && g_race_crash_request) {
+        g_race_crash_request = 0;
         return 2;
     }
     cur.f[2] += height;
@@ -83,11 +84,11 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
                     result = 2;
                 } else if (!mode && g_collision_hit_l04.moby->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
                     a = g_collision_hit_l04.moby->pvars;
-                    *(int *)((u8 *)a + 0x178) = 40;
-                    FastVecScale(&a->move.weave_timer, &horizontal, -0.05f);
+                    a->knock_frames = 40;
+                    FastVecScale(a->knock_direction, &horizontal, -0.05f);
                     a = object->pvars;
-                    *(int *)((u8 *)a + 0x178) = 40;
-                    FastVecScale(&a->move.weave_timer, &horizontal, 0.05f);
+                    a->knock_frames = 40;
+                    FastVecScale(a->knock_direction, &horizontal, 0.05f);
                 } else if ((mode && g_collision_hit_l04.moby->oclass == MOBY_CLASS_ENEMY_HOVERBIKE)
                            || (!mode && g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE)) {
                     part_spawn_burst_l04(&g_collision_hit_l04.point, vel, 2, 0);
@@ -96,19 +97,19 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
                         other = g_collision_hit_l04.moby;
                         a = other->pvars;
                         FastVecScale(b->push_velocity, &horizontal, 0.04f);
-                        FastVecScale(&a->move.weave_timer, &horizontal, -0.04f);
+                        FastVecScale(a->knock_direction, &horizontal, -0.04f);
                     } else {
                         a = object->pvars;
                         other = object;
-                        b = *(u8 **)((u8 *)*(u8 **)((u8 *)a + 0x164) + 0x68);
-                        PlayMobySound(2, 0, *(u8 **)((u8 *)a + 0x164));
+                        b = a->target->pvars;
+                        PlayMobySound(2, 0, a->target);
                         FastVecScale(b->push_velocity, &horizontal, -0.04f);
-                        FastVecScale(&a->move.weave_timer, &horizontal, 0.04f);
-                        if (b->linked_moby != -1) {
-                            anim = &g_moby_pool_start_l04[b->linked_moby];
+                        FastVecScale(a->knock_direction, &horizontal, 0.04f);
+                        if (b->rider != -1) {
+                            anim = &g_moby_pool_start_l04[b->rider];
                             angle = fast_arc_tan(g_collision_hit_l04.point.f[0] - object->position[0],
                                                   g_collision_hit_l04.point.f[1] - object->position[1]);
-                            angle = fast_subtract_rotations(*(float *)((u8 *)*(u8 **)((u8 *)a + 0x164) + 0xF8), angle);
+                            angle = fast_subtract_rotations(a->target->rot[2], angle);
                             if (angle > DEG(30) && angle < DEG(150)) {
                                 animation = 3;
                             } else {
@@ -124,47 +125,47 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
                             }
                         }
                     }
-                    dot = FastVecDot(other->rot_rows[1], &a->move.weave_timer);
+                    dot = FastVecDot(other->rot_rows[1], a->knock_direction);
                     if (dot < 0) {
-                        *(float *)(&a->slots_1E4[4]) = 0.17453295f;
+                        a->target_roll = DEG(10);
                         b->bump_roll = -DEG_PER_SEC(900);
-                        *(float *)(&a->slots_1E4[5]) = 5;
+                        a->rate_scale = 5;
                     } else {
-                        *(float *)(&a->slots_1E4[4]) = -0.17453295f;
+                        a->target_roll = -DEG(10);
                         b->bump_roll = DEG_PER_SEC(900);
-                        *(float *)(&a->slots_1E4[5]) = 5;
+                        a->rate_scale = 5;
                     }
-                    if (a->links[1] > 0) {
-                        a->links[0]++;
-                        if (a->links[0] >= 4) FastVecScale(&step, other->rot_rows, 0.02f);
+                    if (a->fight_frames > 0) {
+                        a->ram_count++;
+                        if (a->ram_count >= 4) FastVecScale(&step, other->rot_rows, 0.02f);
                         else FastVecScale(&step, other->rot_rows, 0.005f);
-                        if (dot < 0) FastVecScale(&a->move.weave_timer, other->rot_rows[1], -0.035f);
-                        else FastVecScale(&a->move.weave_timer, other->rot_rows[1], 0.035f);
-                        FastVecAdd(&a->move.weave_timer, &a->move.weave_timer, &step);
-                        FastVecScale(&a->move.weave_timer, &a->move.weave_timer, (float)a->links[0] * 0.05f + 1.0f);
+                        if (dot < 0) FastVecScale(a->knock_direction, other->rot_rows[1], -0.035f);
+                        else FastVecScale(a->knock_direction, other->rot_rows[1], 0.035f);
+                        FastVecAdd(a->knock_direction, a->knock_direction, &step);
+                        FastVecScale(a->knock_direction, a->knock_direction, (float)a->ram_count * 0.05f + 1.0f);
                         FastVecScale(b->push_velocity, b->push_velocity, 1.15f);
                     } else {
                         dot = 1.0f;
                         if (b->has_shield) dot = 1.5f;
-                        FastVecScale(&a->move.weave_timer, &a->move.weave_timer, dot);
+                        FastVecScale(a->knock_direction, a->knock_direction, dot);
                     }
-                    if ((b->is_airborne || (*((u8 *)a + 0xA5))) && FastVecDot(&up, &normal) > 0.707f) {
-                        *(float *)((u8 *)a + 0x138) *= 0.65f;
-                        *(float *)((u8 *)a + 0x13C) *= 0.65f;
+                    if ((b->is_airborne || a->in_air) && FastVecDot(&up, &normal) > 0.707f) {
+                        a->speed *= 0.65f;
+                        a->boost_speed *= 0.65f;
                     }
                     b->push_is_added = 0;
                     b->push_frames = 40;
-                    if (*(int *)((u8 *)a + 0x178) <= 0) *(int *)((u8 *)a + 0x178) = 40;
-                    if (a->links[1] > 0 && a->slots_1E4[3] == 1) {
+                    if (a->knock_frames <= 0) a->knock_frames = 40;
+                    if (a->fight_frames > 0 && a->fight_state == 1) {
                         b->push_frames = 58;
-                        *(float *)(&a->slots_1E4[1]) = 1;
+                        a->side_distance_goal = 1;
                     }
                     *flag = 2;
                 } else if (g_collision_hit_l04.moby->oclass == MOBY_CLASS_BARLOW_CREATURE || g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
                     *flag = 3;
                     make_hit_descriptor(&damage, object, 0x30000, &step, 1.0f);
-                    (*&damage.kind) = 0;
-                    (*&damage.strength) = 1;
+                    damage.kind = 0;
+                    damage.strength = 1;
                     damage.source_class = object->oclass;
                     QueueMobyImpact(g_collision_hit_l04.moby, &damage);
                     if (friction > 0.25f || g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_BOMB) result = 2;
@@ -210,11 +211,11 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
                 FastVecScale(&step, &normal, -dot);
                 FastVecAdd(vel, vel, &step);
                 if (mode) {
-                    a = object->pvars;
+                    HoverbikeRacerVars *racer = object->pvars;
                     dot = FastVecLength(vel);
-                    if (dot < (a->speed + a->boost_speed) * PER_SEC(1)) {
-                        a->boost_speed = 0;
-                        if (dot < a->speed) a->speed = dot;
+                    if (dot < (racer->speed + racer->boost_speed) * PER_SEC(1)) {
+                        racer->boost_speed = 0;
+                        if (dot < racer->speed) racer->speed = dot;
                     }
                 }
             }
@@ -251,6 +252,6 @@ int ResolveVehicleMovementCollisions(Moby *object, Vec4 *pos, Vec4 *vel, Vec4 *p
         result = 2;
         pos->q = (VecQuad)oldpos.q;
     }
-    if ((*((u8 *)g_race_controller + 0xBC)) == 1 || (*((u8 *)g_race_controller + 0xBC)) == 3 || (*((u8 *)g_race_controller + 0xBC)) == 4) result = 0;
+    if (g_race_controller->command == 1 || g_race_controller->command == 3 || g_race_controller->command == 4) result = 0;
     return result;
 }

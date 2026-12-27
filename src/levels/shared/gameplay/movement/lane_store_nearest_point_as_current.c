@@ -24,7 +24,7 @@ void lane_store_nearest_point_as_current(Moby *moby, s32 enabled_only) {
     vars = moby->pvars;
     probe.a = *(VecQuad *)src;
     FastVecSub(probe.b, (float *)src, g_hero.motion.pos);
-    lane_ids = vars->lane_ids;
+    lane_ids = vars->lanes;
     best_distance = 30000.0f;
     vec_scale_to_length(probe.b, probe.b, 4.0f);
     FastVecAdd((char *)&probe.a, (char *)&probe.a, probe.b);
@@ -41,7 +41,7 @@ void lane_store_nearest_point_as_current(Moby *moby, s32 enabled_only) {
             if (distance < best_distance) {
                 best_distance = distance;
                 lane_remember_chosen(moby, i);
-                vars->entry_end = point;
+                vars->lane_point = point;
             }
         }
     }

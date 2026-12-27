@@ -1,35 +1,35 @@
 #include "common.h"
 #include "vector_math.h"
 #include "game/moby.h"
+#include "structs/particle.h"
 
 extern void euler_to_matrix(void *, void *);
 
 extern char *part_spawn_orbit_spark(int,void *,float,float,int,int,int,void *);
 void part_kill(void *);
-int FastDecTimer(short *);
 
 /* Updates an attached spark and emits children; mode 1 orbits its owner.
  * The interleaved prototype preserves each EE argument register bank. */
-void part_update_attached_spark_emitter_pal(char *p) {
- char *q=p+32; float v[4], w[4], rot[4], mat[16]; char *child;
+void part_update_attached_spark_emitter_pal(Particle *p) {
+ char *q=p->data; float v[4], w[4], rot[4], mat[16]; char *child;
  if(*(short *)(q+0x1C)==0) {
-  if(color_decrease_alpha(p+4,*(short *)(q+0x1A))) {part_kill(p);return;}
+  if(color_decrease_alpha(&p->color,*(short *)(q+0x1A))) {part_kill(p);return;}
   if(*(char **)(q+0xC)) {
-   v[0]=*(float *)(p+0x20);v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
+   v[0]=*(float *)(p->data);v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
    FastVecScale(v,v,IntToFloat(*(short *)(q+0x18)));
-   FastVecAdd(p+16,*(char **)(q+0xC)+16,v);
+   FastVecAdd(p->position,*(char **)(q+0xC)+16,v);
   }
   return;
  }
- if(FastDecTimer((short *)(p+10)) || (*(short *)(p+0xA)<8 && color_decrease_alpha(p+4,16))) {part_kill(p);return;}
- if(*(short *)(q+0x1C)==1)part_spawn_orbit_spark(0,p+16,0,0,8,0,*(signed char *)(p+7),0);
+ if(FastDecTimer(&p->timer) || (p->timer<8 && color_decrease_alpha(&p->color,16))) {part_kill(p);return;}
+ if(*(short *)(q+0x1C)==1)part_spawn_orbit_spark(0,p->position,0,0,8,0,*(signed char *)((u8 *)p+7),0);
  else {
   v[0]=*(float *)q;v[1]=*(float *)(q+4);v[2]=*(float *)(q+8);
-  child=part_spawn_orbit_spark(*(int *)(q+0xC),p+16,0,0,8,0,*(signed char *)(p+7),v);
+  child=part_spawn_orbit_spark(*(int *)(q+0xC),p->position,0,0,8,0,*(signed char *)((u8 *)p+7),v);
   if(child) *(short *)(child+0x38)=*(short *)(q+0x18);
  }
  if(*(short *)(q+0x1C)==1) {
-  qcopy(p+16,*(char **)(q+0xC)+16);
+  qcopy(p->position,*(char **)(q+0xC)+16);
   v[0]=FastCos(*(float *)(q+0x10))*2.25f;
   v[1]=FastSin(*(float *)(q+0x10))*2.25f;
   v[2]=v[0]; v[0]=0;
@@ -40,7 +40,7 @@ void part_update_attached_spark_emitter_pal(char *p) {
   euler_to_matrix(mat,rot);transform_vector(w,w,mat);
   FastVecAdd(v,v,w);
   matrix_mul_vec3(v,v,*(char **)(q+0xC)+192);
-  FastVecAdd(p+16,p+16,v);
+  FastVecAdd(p->position,p->position,v);
   *(float *)(q+0x10)=FastAddRotations(*(float *)(q+0x10),0.019198624f);
   *(float *)(q+0x14)=FastAddRotations(*(float *)(q+0x14),0.08726648f);
  }

@@ -156,7 +156,7 @@ Most are in `src/levels/shared/`. Found by the class of the moby, or by the `ITE
 
 | Weapon | Files |
 |---|---|
-| Bomb Glove | [projectile_bounce_update.c](../../src/levels/shared/weapons/shots/projectile_bounce_update.c), [bouncing_shot_update_2.c](../../src/levels/shared/weapons/shots/bouncing_shot_update_2.c): the bomb in flight |
+| Bomb Glove | [bomb_glove_shot_update_l15.c](../../src/levels/shared/weapons/shots/bomb_glove_shot_update_l15.c), [bomb_glove_shot_update_l04.c](../../src/levels/shared/weapons/shots/bomb_glove_shot_update_l04.c): the bomb in flight |
 | Visibomb Gun | [visibomb_gun_update.c](../../src/levels/shared/weapons/visibomb_gun_update.c), [visibomb_create_missile.c](../../src/levels/shared/weapons/visibomb_create_missile.c), [visibomb_missile_update.c](../../src/levels/shared/weapons/visibomb_missile_update.c) |
 | Tesla Claw | [tesla_claw_update.c](../../src/levels/shared/gameplay/objects/tesla_claw_update.c): the claw. `lock_on_tether_update.c` of each level: a chain of 20 points from the hand to one target, two with the Mega one |
 | Decoy Glove | [decoy_update.c](../../src/levels/shared/gameplay/objects/decoy_update.c), [decoy_create_projectile.c](../../src/levels/shared/weapons/shots/decoy_create_projectile.c) |

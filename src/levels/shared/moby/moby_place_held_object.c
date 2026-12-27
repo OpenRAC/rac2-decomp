@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/infiltrator_lock.h"
 #include "pvars/timed_path_puzzle.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -41,29 +42,6 @@ typedef struct RouteInitVars {
     /* 0x00 */ u8 pad_00[0x480];
     /* 0x480 */ u32 unk_480;
 } RouteInitVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct InfiltratorBallVars {
-    /* 0x00 */ u8 pad_00[0x58];
-    /* 0x58 */ u32 child;
-} InfiltratorBallVars;
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct InfiltratorLockVars {
-    /* 0x00 */ u8 pad_00[0x58];
-    /* 0x58 */ void *unk_58;
-    /* 0x5C */ u8 pad_5C[0x8];
-    /* 0x64 */ s32 active_gadget_item;
-    /* 0x68 */ u8 pad_68[0x4];
-    /* 0x6C */ f32 unk_6C;
-} InfiltratorLockVars;
-
-typedef struct {
-    u8 pad[0x48];
-    u32 field48, field4C;
-    s16 previous, current, field54, field56, field58, field5A;
-    s16 last, length, field60, cursor, depth;
-} L03ChoicePath;
 
 extern u32 g_emitter_pair_table;
 extern void choice_list_build(u8 *);
@@ -246,41 +224,40 @@ s32 SelectUnusedTableEntry(Moby *moby, u32 row, s32 usedCount, u32 *extraUsed, s
 
 /* Adds the current choice to the path, or takes back the last one if it was just chosen. Then it rebuilds the list of choices. */
 void UpdateChoicePath(Moby *moby) {
-    L03ChoicePath *path = moby->pvars;
-    u8 *data = (u8 *)path;
-    if (path->current == path->last) {
-        *(u8 *)(data + path->previous + 0x10) = 0;
-        data[path->length] = 0xFF;
-        path->previous = path->last;
+    TimedPathPuzzleVars *path = moby->pvars;
+    if (path->next_node == path->last_node) {
+        path->visited[path->node] = 0;
+        path->order[path->length] = 0xFF;
+        path->node = path->last_node;
         if (path->length >= 2)
-            path->last = data[path->length - 2];
+            path->last_node = path->order[path->length - 2];
         else
-            path->last = 0;
-        *(u8 *)(data + path->length + 0x30) = 0xFF;
+            path->last_node = 0;
+        path->facing[path->length] = 0xFF;
         path->length--;
         if (path->depth != 0)
             path->depth--;
         else
             path->cursor--;
     } else {
-        *(u8 *)(data + path->current + 0x10) = 1;
+        path->visited[path->next_node] = 1;
         {
             s16 depth = path->depth;
             u16 value = path->depth;
-            if (depth == 0 && path->current == data[path->cursor + 0x21])
+            if (depth == 0 && path->next_node == path->path[path->cursor + 1])
                 path->cursor++;
             else
                 path->depth = value + 1;
         }
-        path->last = path->previous;
-        path->previous = path->current;
+        path->last_node = path->node;
+        path->node = path->next_node;
         path->length++;
-        data[path->length] = (u8)path->current;
+        path->order[path->length] = (u8)path->next_node;
     }
     choice_list_build(moby);
-    path->field48 = 0;
-    path->field4C = 0;
-    path->field56 = 0;
+    path->blend_accel = 0;
+    path->blend_speed = 0;
+    path->has_turned = 0;
     ComputePathPuzzleTurn(moby);
 }
 
@@ -328,7 +305,7 @@ extern void moby_init_child_from_parent(u8 *, u8 *);
 
 /* Creates an Infiltrator Ball, links it to this object and remembers it in this object's data. */
 void infiltrator_ball_spawn_for_moby(Moby *moby) {
-    InfiltratorBallVars *vars = moby->pvars;
+    InfiltratorLockVars *vars = moby->pvars;
     Moby *child = CreateMoby(MOBY_CLASS_INFILTRATOR_BALL);
 
     if (child == 0)
@@ -363,12 +340,12 @@ void gadget_reset_state(Moby *moby) {
     cam_set_mode_state(3);
     g_gadget_scale = scale;
     cam_set_fov(1, CAM_FOV_SET, scale, 0.005f, 0.2f, zero);
-    vars->unk_6C = zero;
+    vars->fade = zero;
     g_activeGadgetItem = vars->active_gadget_item;
     g_white_fade_alt = zero;
     if (*(u8 **)((u8 *)vars + 0x58) != 0) {
-        DeleteMoby(vars->unk_58);
-        vars->unk_58 = 0;
+        DeleteMoby(vars->child);
+        vars->child = 0;
     }
 }
 

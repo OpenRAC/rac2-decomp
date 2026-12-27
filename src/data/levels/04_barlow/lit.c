@@ -581,9 +581,9 @@ void *g_race_bike_child_moby DATA_SECTION(D_L04_001B08F4) = 0;
 
 s32 g_race_extra_ticks DATA_SECTION(D_L04_001B08F8) = 0;
 
-s32 g_race_voice_busy_flag DATA_SECTION(D_L04_001B08FC) = 0;
+s32 D_L04_001B08FC DATA_SECTION(D_L04_001B08FC) = 0;
 
-s32 g_race_voice_state DATA_SECTION(D_L04_001B0900) = 0;
+s32 D_L04_001B0900 DATA_SECTION(D_L04_001B0900) = 0;
 
 s32 g_selected_race_index DATA_SECTION(D_L04_001B0904) = 0;
 
@@ -599,17 +599,17 @@ s32 g_race_banner_timer DATA_SECTION(D_L04_001B091C) = 0;
 
 s32 g_race_saved_progress_counter DATA_SECTION(D_L04_001B0920) = 0;
 
-s32 g_race_voice_pending DATA_SECTION(D_L04_001B0924) = 0;
+s32 D_L04_001B0924 DATA_SECTION(D_L04_001B0924) = 0;
 
 f32 g_race_checkpoint_duration DATA_SECTION(D_L04_001B0928) = 0;
 
-s32 g_race_mode_active_flag DATA_SECTION(D_L04_001B092C) = 0;
+s32 D_L04_001B092C DATA_SECTION(D_L04_001B092C) = 0;
 
-s32 g_race_state_flag_c_2_l04 DATA_SECTION(D_L04_001B0930) = 0;
+s32 D_L04_001B0930 DATA_SECTION(D_L04_001B0930) = 0;
 
 s32 g_race_state_flag_d DATA_SECTION(D_L04_001B0934) = 0;
 
-s32 g_race_trick_state DATA_SECTION(D_L04_001B0938) = 0;
+s32 D_L04_001B0938 DATA_SECTION(D_L04_001B0938) = 0;
 
 s32 g_race_hud_message_timer DATA_SECTION(D_L04_001B093C) = 0;
 
@@ -745,7 +745,7 @@ InitValues g_hoverbike_course_init_values DATA_SECTION(D_L04_001B0B98) = {
 
 s32 g_level_event_flag_l04 DATA_SECTION(D_L04_001B0BBC) = 0;
 
-s32 g_race_mode_started_flag DATA_SECTION(D_L04_001B0BC0) = 0;
+s32 D_L04_001B0BC0 DATA_SECTION(D_L04_001B0BC0) = 0;
 
 s32 g_debris_initialized DATA_SECTION(D_L04_001B0BD8) = 0;
 

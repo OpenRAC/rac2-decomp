@@ -9,7 +9,7 @@
  * Its update: megarocket_cannon_update.
  */
 typedef struct MegarocketCannonVars {
-    /* 0x00 */ s32 slot;
+    /* 0x00 */ Moby *slot;
     /* 0x04 */ s32 lock_timer;
     /* 0x08 */ f32 turn_rate;
     /* 0x0C */ s16 light;

@@ -431,8 +431,8 @@
 #define gfx_draw_water_wave_strips              func_L12_00389988
 #define water_wave_update                       func_L12_00389BC0
 #define homing_follower_update                  func_L12_00389F80
-#define falling_spark_update                    func_L12_00393458
-#define thrown_shard_update                     func_L12_00393870
+#define bomb_glove_shot_update_l12              func_L12_00393458
+#define bomb_glove_shot_update_plain_l12        func_L12_00393870
 #define lock_on_tether_update_todano            func_L12_00398E50
 #define mirrored_fragment_update                func_L12_003A0F00
 #define glow_resize_matching_mobys              func_L12_003A6E18

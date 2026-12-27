@@ -39,7 +39,7 @@ u8 *snivelak_spawn_shot_from_matrix(u8 *owner, SnivelakMatrix *matrix)
         src = matrix->row;
         n = 3;
         do { qcopy(dst, src); src++; dst++; } while (--n >= 0);
-        math_approach_target_with_braking(&state->speed, 1.0f, 1.0f,
+        math_approach_target_with_braking(&state->timing.rate[0], 1.0f, 1.0f,
                       g_snivelak_shot_angles * PER_SEC_SQ(1),
                       g_snivelak_shot_times * PER_SEC(1));
         if (obj->next_seq != 1) anim_start_blended(obj, 1, 0, 1);

@@ -8,17 +8,8 @@
 #include "vector_math.h"
 #include "game/audio.h"
 #include "game/math.h"
+#include "pvars/mothership.h"
 
-typedef struct {
-    char pad0[0x408];
-    int handle;
-    char pad40C[0x588 - 0x40C];
-    float limit;
-    char pad58C[0x5B8 - 0x58C];
-    float dist;
-    float range;
-    float level;
-} C0E8State;
 
 extern Moby *g_mothership_boss_moby __attribute__((sda));
 extern char *SpawnExplosion(char *, int, int, int, int, int, int, int, float, float, int, int, int, int);
@@ -58,13 +49,13 @@ extern void *slot_effect_create_pal(void *, void *, int, int, int, int, int, int
    The two wait extensions scale their sum, and g_charged_blast_timer_l23 is stored before g_charged_blast_armed_flag is cleared. */
 /* Charges, fires and cools down the boss blast, and pushes the hero when it lands. (PAL: 50 Hz timings) */
 void mothership_update_charged_blast_pal(Moby *boss) {
-    C0E8State *state = g_mothership_boss_moby->pvars;
+    MothershipVars *state = g_mothership_boss_moby->pvars;
     float impulse[4] __attribute__((aligned(16)));
     VecQuad spawnPos;
 
     fast_dec_word_timer(&g_charged_blast_timer_2_l23);
-    if (boss->state == 0x10 && state->dist < g_boss_blast_range && state->level > state->limit &&
-        math_fabs(state->level - state->limit) < g_boss_blast_level_tolerance) {
+    if (boss->state == 0x10 && state->target_distance < g_boss_blast_range && state->target_height > state->height_offset &&
+        math_fabs(state->target_height - state->height_offset) < g_boss_blast_level_tolerance) {
 
         if (g_hero.grounded_frames >= 11 && g_charged_blast_timer_l23 == 0) {
             g_charged_blast_fired_flag = 1;
@@ -107,12 +98,12 @@ void mothership_update_charged_blast_pal(Moby *boss) {
         g_charged_blast_timer_l23++;
         if (g_charged_blast_timer_2_l23 == 0) {
 
-            if (g_hero.grounded_frames != 0 && state->range < 10.0f && state->level > state->limit) {
+            if (g_hero.grounded_frames != 0 && state->arena_distance < 10.0f && state->target_height > state->height_offset) {
                 FastVecSub(impulse, (&g_hero.motion), (float *)boss->position);
                 vec_scale_to_length(impulse, impulse, 3.0f);
                 spawnPos = *(VecQuad *)boss->position;
                 impulse[3] = HIT_PUSH_MARK;
-                cam_play_effect_on_target_pal(state->handle, 0x10007, 0x46, &spawnPos, impulse, 0);
+                cam_play_effect_on_target_pal(state->held_moby, 0x10007, 0x46, &spawnPos, impulse, 0);
                 g_charged_blast_timer_2_l23 = PAL_FRAMES(g_charged_blast_saved_value);
                 SpawnExplosion_pal(g_boss_hit_point, 1, 5, 0x46, 3, 15, 20, 1, 3.0f, 20.0f, 0, 1, 0, 0);
             }
@@ -120,11 +111,11 @@ void mothership_update_charged_blast_pal(Moby *boss) {
     } else if (g_charged_blast_timer_l23 > 0) {
         fast_dec_word_timer(&g_charged_blast_timer_l23);
         if (g_charged_blast_timer_l23 == 0) {
-            state->handle = slot_effect_create_pal(boss->position, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
+            state->held_moby = slot_effect_create_pal(boss->position, boss, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1.0f, 1, 1, 0, 0, 0x40);
             g_charged_blast_timer_l23 = -PAL_FRAMES(g_charged_blast_cooldown_frames);
             PlayMobySound(7, 0, boss);
             PlayMobySound(12, 0, boss);
-            if (state->range < 15.0f && state->level > state->limit) {
+            if (state->arena_distance < 15.0f && state->target_height > state->height_offset) {
 
                 if (g_hero.invulnerable_frames == 0) {
                     FastVecSub(impulse, (&g_hero.motion), (float *)boss->position);

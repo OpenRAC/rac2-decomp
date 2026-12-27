@@ -18,6 +18,7 @@
 #include "game/render.h"
 #include "game/collision.h"
 #include "game/particles.h"
+#include "pvars/hoverbomb_gun.h"
 
 extern u8 g_hoverbomb_weapon_index[];
 extern int g_current_game_mode_l00;
@@ -39,12 +40,11 @@ struct RumbleWave;
  * become 8, 33 and 19, and the two int timers are scaled to 50 Hz as they are stored.
  * Coordinate the multi-object interaction and its repeat/cooldown timers. */
 
-typedef struct { char *target; int pad04; float timer; s16 delay; s16 repeat; } BeamState;
 
 void hoverbomb_gun_update_l00_pal(Moby *object) {
     float origin[4];
     WeaponRow *entry;
-    BeamState *state = object->pvars;
+    HoverbombGunVars *state = object->pvars;
     Moby *member;
     u32 color;
     int allowed;
@@ -93,10 +93,10 @@ void hoverbomb_gun_update_l00_pal(Moby *object) {
         moby_fire_shot_pal(object, origin);
         object->state = 3;
     } else {
-        member = state->target;
+        member = state->shot;
         if ((member == 0 || member->oclass != MOBY_CLASS_HOVERBOMB_PROJECTILE || (u8)member->state == MOBY_FREE ||
              (u8)member->state == MOBY_DELETED) && !(g_pad_state.held & g_hero.items[0].button_mask)) {
-            state->target = 0;
+            state->shot = 0;
             object->state = 1;
         }
     }

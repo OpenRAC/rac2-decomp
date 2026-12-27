@@ -6,6 +6,7 @@
 #include "structs/weapon_row.h"
 #include "structs/hero.h"
 #include "vector_math.h"
+#include "structs/particle.h"
 
 extern char *part_spawn_spinning_spark_pal(void *, int, void *, float, float, unsigned int, float, float, int);
 extern Vec4 g_zero_vector_l00 __attribute__((section(".sdata")));
@@ -14,15 +15,16 @@ extern Vec4 g_zero_vector_l00 __attribute__((section(".sdata")));
 void seeker_spawn_impact_sparks_pal(void *unused, void *position)
 {
     int i, sign;
-    char *particle, *payload;
+    Particle *particle;
+    char *payload;
     for (i=1; i>=0; i--) {
         int n=math_random_int_below(16);
         sign=math_random_int_below(2);
         particle=part_spawn_spinning_spark_pal(position, sign ? -n : n, &g_zero_vector_l00, 0.04f, 1.0f, 0x7f204080, 0.9f, 50000.0f, 1);
-        payload=particle+32;
+        payload=particle->data;
         if(particle) {
-            *(short *)(particle+0xA)=8;
-            particle[9]=FloatToInt(4.0f)+64;
+            particle->timer=8;
+            particle->draw_range=FloatToInt(4.0f)+64;
             *(int *)(payload+4)=2;
             payload[10]=127;
             payload[11]=*(unsigned char *)(((char *)particle)+0xA);
@@ -33,11 +35,11 @@ void seeker_spawn_impact_sparks_pal(void *unused, void *position)
     for(j=0;j<2;j++) {
         particle=part_spawn_spinning_spark_pal(position,n,&g_zero_vector_l00,0.02f,1.0f,0x7fffffff,0.97f,15000.0f,1);
         n=-n;
-        payload=particle+32;
+        payload=particle->data;
         if(particle) {
-            particle[9]=FloatToInt(4.0f)+64;
-            *(short *)(particle+0xA)=2;
-            particle[8]=math_random_int_below(255);
+            particle->draw_range=FloatToInt(4.0f)+64;
+            particle->timer=2;
+            particle->spin=math_random_int_below(255);
             *(int *)(payload+4)=2;
             payload[10]=127;
             payload[11]=*(unsigned char *)(((char *)particle)+0xA);

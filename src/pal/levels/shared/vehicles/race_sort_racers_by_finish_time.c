@@ -30,7 +30,7 @@ void race_sort_racers_by_finish_time_pal(Moby *player) {
     Moby *racer;
     EnemyHoverbikeVars *racer_vars;
     LevelPath *route;
-    int *racer_slot = vars->slots_1E4;
+    int *racer_slot = vars->racers;
     int i, j, racer_count = 1, finish_a, finish_b, slots_left;
     float length, distance;
 
@@ -47,7 +47,7 @@ void race_sort_racers_by_finish_time_pal(Moby *player) {
                 route = g_paths_l04[vars->primary];
                 length = (float)route->count * route->points[0].w;
                 distance = length - racer_vars->race_distance +
-                           length * (float)(g_current_lap[0] - racer_vars->mode);
+                           length * (float)(g_current_lap[0] - racer_vars->lap);
                 if (distance <= 0.0f) {
                     distance = math_random_float_range(10.0f, 20.0f);
                 }

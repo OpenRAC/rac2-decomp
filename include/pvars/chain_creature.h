@@ -30,7 +30,7 @@ typedef struct ChainCreatureVars {
     /* 0x324 */ s32 path;
     /* 0x328 */ s32 sees_target;
     /* 0x32C */ f32 speed;
-    /* 0x330 */ u8 pad_330[0x28];
+    /* 0x330 */ s32 children[10];
     /* 0x358 */ s32 linked_moby;
     /* 0x35C */ f32 texture_shift;
     /* 0x360 */ f32 damage_taken;

@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/gameplay.h"
 #include "game/math.h"
+#include "structs/moby_blocks.h"
 
 /* gfx_start_color_fade_pal and gfx_update_color_fade_pal, the PAL copies of gfx_start_color_fade and gfx_update_color_fade:
  * the same C, where the frame counts at +0xC and +0xE are rescaled to 50 Hz. */
@@ -12,29 +13,29 @@
 /* Starts a color fade on a moby: sets the timer from the fade length, keeping the progress of a fade already running (PAL: 50 Hz frame counts). */
 void gfx_start_color_fade_pal(int owner, char *fade)
 {
-    char *state = fade;
+    ColorFade *state = fade;
     short old_timer = *(short *)state;
     int total;
     float limit;
     int new_timer;
 
-    if (old_timer != 0 && *(short *)(state + 2) == 0)
+    if (old_timer != 0 && state->goes_back == 0)
         return;
-    total = PAL_FRAMES(*(short *)(state + 0xC));
-    *(short *)(state + 2) = 0;
+    total = PAL_FRAMES(state->in_frames);
+    state->goes_back = 0;
     *(short *)state = total;
     if (old_timer != 0) {
-        limit = IntToFloat(PAL_FRAMES(*(short *)(state + 0xE)));
-        new_timer = FloatToInt((float)(PAL_FRAMES(*(short *)(state + 0xC))) * ((float)old_timer / limit));
+        limit = IntToFloat(PAL_FRAMES(state->out_frames));
+        new_timer = FloatToInt((float)(PAL_FRAMES(state->in_frames)) * ((float)old_timer / limit));
         *(short *)state = (short)new_timer;
         if ((short)new_timer <= 0)
             *(short *)state = 1;
     } else {
         int red, green, blue;
         get_moby_color(owner, (char *)&red, (char *)&green, (char *)&blue);
-        *(char *)(state + 4) = (unsigned char)red;
-        *(char *)(state + 5) = (unsigned char)green;
-        *(char *)(state + 6) = (unsigned char)blue;
+        state->normal[0] = (unsigned char)red;
+        state->normal[1] = (unsigned char)green;
+        state->normal[2] = (unsigned char)blue;
     }
 }
 

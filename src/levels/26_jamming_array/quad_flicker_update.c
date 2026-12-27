@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/quad_flicker.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -13,13 +14,11 @@ extern void DrawDoubleLayerQuadMesh(void);
 extern int g_spherical_world_l26;
 extern float g_flicker_rate __attribute__((sda));
 
-typedef struct { float f[2]; float g[2]; } Counters;
-
 /* Per-frame update for the moby of class 3217: it advances two pairs of cycling values that drive
    the flicker of the double-layer quad mesh, then asks for that mesh to be drawn. */
 void quad_flicker_update(char *moby) {
     Moby *obj = moby;
-    Counters *vars = obj->pvars;
+    QuadFlickerVars *vars = obj->pvars;
     int i;
     int next;
 
@@ -28,7 +27,7 @@ void quad_flicker_update(char *moby) {
         obj->update_dist = 0xFF;
         moby_set_state((unsigned char *)obj, 1, -1);
         *(int *)vars = 0;
-        *(float *)((u8 *)vars + 4) = 0.5f;
+        vars->unk_00[1] = 0.5f;
         break;
     case 1:
         if (g_spherical_world_l26 != 0) {
@@ -36,11 +35,11 @@ void quad_flicker_update(char *moby) {
                 float value;
 
                 next = i + 1;
-                value = vars->f[i] + g_flicker_rate * PER_SEC(1);
-                vars->f[i] = value;
+                value = vars->unk_00[i] + g_flicker_rate * PER_SEC(1);
+                vars->unk_00[i] = value;
                 if (1.0f < value) {
                     value = value - 1.0f;
-                    vars->f[i] = value;
+                    vars->unk_00[i] = value;
                     value = vars->g[next & 1] + math_random_float_range(0.333f, 0.666f);
                     vars->g[i] = value;
                     if (1.0f < value) {

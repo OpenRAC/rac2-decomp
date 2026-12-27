@@ -27,12 +27,12 @@ extern char g_linked_level_number_d[];     /* an absolute symbol: 4 in level 04 
     { \
         LevelPath *route_ = D_L04_001FE340[vars->last_route]; \
  \
-        vars->old_index = 0; \
+        vars->route_key = 0; \
         vars->route = route_; \
-        vars->route_distance = 0.0f; \
-        vars->target_distance = speed; \
-        anim_sample_key_track(speed, route_->points[0].w, route_, &vars->old_index, &vars->route_node, vars->route_target); \
-        vars->boost_delay = -1000; \
+        vars->side_offset = 0.0f; \
+        vars->route_distance = speed; \
+        anim_sample_key_track(speed, route_->points[0].w, route_, &vars->route_key, &vars->route_fraction, vars->route_point); \
+        vars->side_offset_time = -1000; \
     }
 
 /* Joins the current route at the point nearest the object, a little ahead of it. */
@@ -46,23 +46,23 @@ extern char g_linked_level_number_d[];     /* an absolute symbol: 4 in level 04 
         } else { \
             ahead_ = base_ + 5.0f; \
         } \
-        vars->target_distance = ahead_; \
-        anim_sample_key_track(ahead_, vars->route->points[0].w, vars->route, &vars->old_index, &vars->route_node, \
-                      vars->route_target); \
+        vars->route_distance = ahead_; \
+        anim_sample_key_track(ahead_, vars->route->points[0].w, vars->route, &vars->route_key, &vars->route_fraction, \
+                      vars->route_point); \
     }
 
 /* Picks a new sideways wobble and the time until the next one. */
 #define SWAY() \
     { \
-        vars->route_distance += math_random_float_range(-0.25f, 0.25f); \
-        if (vars->route_distance > 1.5f) { \
-            vars->route_distance = 1.5f; \
+        vars->side_offset += math_random_float_range(-0.25f, 0.25f); \
+        if (vars->side_offset > 1.5f) { \
+            vars->side_offset = 1.5f; \
         } \
-        if (vars->route_distance < -1.5f) { \
-            vars->route_distance = -1.5f; \
+        if (vars->side_offset < -1.5f) { \
+            vars->side_offset = -1.5f; \
         } \
     }
-#define NEXT_SWAY() (vars->boost_delay = FloatToInt((math_random_float_range(3.0f, 6.0f) * 300.0f + 2.0f) * 0.16666667f))
+#define NEXT_SWAY() (vars->side_offset_time = FloatToInt((math_random_float_range(3.0f, 6.0f) * 300.0f + 2.0f) * 0.16666667f))
 #define WOBBLE() { SWAY(); NEXT_SWAY(); }
 
 /* A racer's route choice in Barlow and Joba: takes the shortcuts at the scripted points,
@@ -83,15 +83,15 @@ void UpdateRacerRouteChoice_pal(Moby *self)
         return;
     }
     if (g_current_map_index == LEVEL_JOBA) {
-        if (vars->route == g_paths_l04[vars->path] && vars->anim_frame >= 0xBA && vars->anim_frame < 0xCD
+        if (vars->route == g_paths_l04[vars->path] && vars->course_point >= 0xBA && vars->course_point < 0xCD
             && vars->crash_count >= 5) {
             START_LAST_ROUTE(4.0f);
         }
-        if (vars->has_chosen_route == 0 && vars->anim_id == -1 && vars->anim_frame >= 0x2C && vars->anim_frame < 0x33) {
+        if (vars->has_chosen_route == 0 && vars->course_path == -1 && vars->course_point >= 0x2C && vars->course_point < 0x33) {
             s32 *shortcut_vars = ((Moby *)((u8 *)g_moby_pool_start_l04 + (leader_vars->shortcut_moby << 8)))->pvars;
 
             if (shortcut_vars[5] == 0) {
-                if (math_random_float_range(0.0f, 1.0f) < 0.9f - (float)(10 - vars->difficulty) * 0.03f) {
+                if (math_random_float_range(0.0f, 1.0f) < 0.9f - (float)(10 - vars->skill) * 0.03f) {
                     LevelPath *route = g_paths_l04[vars->branches[1]];
 
                     vars->route = route;
@@ -114,11 +114,11 @@ void UpdateRacerRouteChoice_pal(Moby *self)
         }
     }
     if ((int)g_linked_level_number_d == 40 || g_current_map_index == LEVEL_BARLOW) {
-        if (vars->route == g_paths_l04[vars->path] && vars->anim_frame >= 0x1AA && vars->anim_frame < 0x1B3
+        if (vars->route == g_paths_l04[vars->path] && vars->course_point >= 0x1AA && vars->course_point < 0x1B3
             && vars->crash_count >= 2 && IsPointInCuboid(self->position, leader_vars->last_route_cuboid) != 0) {
             START_LAST_ROUTE(2.0f);
         }
-        if (vars->route == g_paths_l04[vars->extra_branches[0]] && vars->anim_frame >= 0xAB && vars->anim_frame < 0xAF
+        if (vars->route == g_paths_l04[vars->extra_branches[0]] && vars->course_point >= 0xAB && vars->course_point < 0xAF
             && vars->crash_count >= 4) {
             LevelPath *route = g_paths_l04[vars->path];
 
@@ -134,7 +134,7 @@ void UpdateRacerRouteChoice_pal(Moby *self)
             if (id != -1) {
                 LevelPath *branch = g_paths_l04[id];
 
-                FastVecSub(delta, &branch->points[0], vars->route_target);
+                FastVecSub(delta, &branch->points[0], vars->route_point);
                 if (vector_length_sq(delta) < 25.0f) {
                     if (math_random_int_below(2) == 0) {
                         vars->route = branch;
@@ -144,14 +144,14 @@ void UpdateRacerRouteChoice_pal(Moby *self)
                 }
             }
         }
-        if (g_race_challenge_table[g_current_race_index].flags & 4) {
+        if (g_race_challenge_table[g_current_race_index].flags & RACE_LONG_COURSE) {
             for (i = 0; i < 4; i++) {
                 int id = vars->extra_branches[i];
 
                 if (id != -1) {
                     LevelPath *branch = g_paths_l04[id];
 
-                    FastVecSub(delta, &branch->points[0], vars->route_target);
+                    FastVecSub(delta, &branch->points[0], vars->route_point);
                     if (vector_length_sq(delta) < 25.0f) {
                         if (math_random_int_below(2) == 0) {
                             vars->route = branch;
@@ -166,7 +166,7 @@ void UpdateRacerRouteChoice_pal(Moby *self)
             JOIN_ROUTE(vars->route);
             WOBBLE();
         }
-    } else if (vars->route != g_paths_l04[vars->path] && vars->old_index == vars->route->count - 1) {
+    } else if (vars->route != g_paths_l04[vars->path] && vars->route_key == vars->route->count - 1) {
         LevelPath *route = g_paths_l04[vars->path];
 
         vars->route = route;

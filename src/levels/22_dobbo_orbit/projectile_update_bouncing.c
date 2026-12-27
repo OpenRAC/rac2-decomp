@@ -20,16 +20,7 @@
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "game/collision.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DobboProjectileVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x8];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 timer;
-    /* 0x1C */ s32 unk_1C;
-} DobboProjectileVars;
+#include "pvars/bomb_glove_shot.h"
 
 extern Impact *moby_get_hit(void *a0, s32 a1, s32 a2);
 extern void part_spawn_masked_debris(char *a0, s32 a1, f32 *a2, f32 f12, f32 f13, f32 f14, f32 f15, u8 a3);
@@ -52,14 +43,14 @@ extern void AttachManipulator(s32, s32, s32);
 extern void text_show_message_at_moby(s32, s32, s32);
 extern void text_show_message_with_sound(s32, s32, s32);
 
-/* Moves a thrown projectile one step. It bounces off what it hits and sprays sparks when it lands in the water or hits the ground. */
-void projectile_update_bouncing_l22(Moby *moby) {
+/* A Bomb Glove bomb in the air: it falls, leaves a trail and goes off when it hits something or its time is up. In water it makes a splash and sinks. */
+void bomb_glove_shot_update_l22(Moby *moby) {
     struct {
         Vec4 old, velocity, normal;
         HitInfo packet;
         Vec4 position, spread;
     } work;
-    DobboProjectileVars *vars = moby->pvars;
+    BombGloveShotVars *vars = moby->pvars;
     char *position = moby->position;
     int spark_count, spark_life;
     float angle, speed;
@@ -69,20 +60,20 @@ void projectile_update_bouncing_l22(Moby *moby) {
     work.normal.q = 0;
     work.normal.f[2] = 1.0f;
     qcopy(&work.old, position);
-    FastVecAdd(position, vars, position);
-    part_steer_effect_direction(vars->unk_1C, vars, 0);
+    FastVecAdd(position, vars->velocity, position);
+    part_steer_effect_direction(vars->effect_slot, vars->velocity, 0);
     vec_transform_or_copy(position, position);
-    shop_trigger_current_state_effect(vars, vars);
-    vec_add_object_direction_scaled(position, vars, PER_SEC_SQ(11));
+    shop_trigger_current_state_effect(vars->velocity, vars->velocity);
+    vec_add_object_direction_scaled(position, vars->velocity, PER_SEC_SQ(11));
     part_emit_sparkle(moby);
     work.packet.source = moby;
     work.packet.flags = 0x830000;
-    if (vars->timer < 0x122)
+    if (vars->time_left < 0x122)
         work.packet.flags = 0x830001;
     work.packet.has_push = 1;
     work.packet.damage =
         (&g_weapon_table_l22[g_item_slot_to_record[ITEM_BOMB_GLOVE]])->damage;
-    qcopy(&work.packet.push, vars);
+    qcopy(&work.packet.push, vars->velocity);
     vec_set_length_xy(&work.packet.push, &work.packet.push, 1.0f);
     work.packet.push.f[2] = 1.0f;
     work.packet.push.f[3] = HIT_PUSH_MARK;
@@ -90,14 +81,14 @@ void projectile_update_bouncing_l22(Moby *moby) {
     work.packet.source_class = (u16)moby->oclass;
     work.packet.strength = 1;
     if (CollLine(&work.old, position, 0x10, moby, &work.packet)) {
-        if (!GetCollHitMaterial() && vars->unk_08 < 0.0f) {
+        if (!GetCollHitMaterial() && vars->velocity[2] < 0.0f) {
             char *splash;
             Vec4 *spread;
             RippleDisturb(g_water_surface, g_water_ripple_state_l22, 1,
                 moby->position[0], moby->position[1], 0.5f, -0.35f);
-            vars->unk_14 = 1;
-            vec_clear_128(vars);
-            vars->unk_08 = -PER_SEC(1.5f);
+            vars->flight = 1;
+            vec_clear_128(vars->velocity);
+            vars->velocity[2] = -PER_SEC(1.5f);
             work.position.f[0] = moby->position[0];
             work.position.f[1] = moby->position[1];
             work.position.f[2] = ((CollisionHit *)&g_collision_result_l22)->point.f[2];
@@ -126,13 +117,13 @@ void projectile_update_bouncing_l22(Moby *moby) {
             hit = collision->moby;
             if (hit) {
                 CollisionHit *reread;
-                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer <= 0x121) {
+                if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left <= 0x121) {
                     reread = ((CollisionHit *)&g_collision_result_l22);
                     model = reread->moby;
                     if (((int)model->update) != g_bouncing_projectile_model || model->oclass == 0x336) {
                         moby->command = 1;
                         qcopy(moby->position, &reread->point);
-                        reflect_vector(&work.velocity, vars, &reread->normal);
+                        reflect_vector(&work.velocity, vars->velocity, &reread->normal);
                         vec_scale_to_length(&work.velocity, &work.velocity, PER_SEC(2));
                         vec_scale_to_length(&work.normal, &reread->normal, 1.0f);
                     }
@@ -141,29 +132,29 @@ void projectile_update_bouncing_l22(Moby *moby) {
                 if (collision->surface >= 1) {
                     moby->command = 1;
                     qcopy(moby->position, &collision->point);
-                    reflect_vector(&work.velocity, vars, &collision->normal);
+                    reflect_vector(&work.velocity, vars->velocity, &collision->normal);
                     vec_scale_to_length(&work.velocity, &work.velocity, PER_SEC(2));
                     vec_scale_to_length(&work.normal, &collision->normal, 1.0f);
                 }
             }
         }
-    } else if (fast_dec_word_timer(&vars->timer)) {
+    } else if (fast_dec_word_timer(&vars->time_left)) {
         moby->command = 1;
-        FastVecAdd(&work.velocity, &work.velocity, vars);
+        FastVecAdd(&work.velocity, &work.velocity, vars->velocity);
     }
     if (moby->command) {
-        effect_slot_free(vars->unk_1C);
+        effect_slot_free(vars->effect_slot);
         part_spawn_big_explosion(moby, &work.velocity, &work.normal);
     }
 }
 
-/* Moves a projectile one step along its velocity and bounces it off walls and objects it hits. */
-void projectile_update_motion(Moby *moby) {
+/* A Bomb Glove bomb in the air, the plain kind: it falls and goes off when it hits something or its time is up. The explosion depends on how long it flew. */
+void bomb_glove_shot_update_plain_l22(Moby *moby) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
     } work;
-    DobboProjectileVars *vars = moby->pvars;
+    BombGloveShotVars *vars = moby->pvars;
     char *position = moby->position;
     Moby *hit;
     CollisionHit *collision;
@@ -173,31 +164,31 @@ void projectile_update_motion(Moby *moby) {
     work.normal.q = 0;
     work.normal.f[2] = 1.0f;
     qcopy(&work.old, position);
-    FastVecAdd(position, position, vars);
+    FastVecAdd(position, position, vars->velocity);
     gravity_get_up_direction(position, &work.surface, 0);
     FastVecScale(&work.surface, &work.surface, 0.0003055556f);
     part_spawn_random_bubble(moby);
     work.packet.source = moby;
     work.packet.flags = 0x830000;
-    if (vars->timer < 0x122)
+    if (vars->time_left < 0x122)
         work.packet.flags = 0x830001;
     work.packet.has_push = 1;
     work.packet.damage = (&g_weapon_table_l22[g_bouncing_weapon_index])->damage;
-    qcopy(&work.packet.push, vars);
+    qcopy(&work.packet.push, vars->velocity);
     vec_set_length_xy(&work.packet.push, &work.packet.push, 1.0f);
     work.packet.kind = 2;
     work.packet.push.f[3] = HIT_PUSH_MARK;
     work.packet.source_class = (u16)moby->oclass;
     work.packet.push.f[2] = 1.0f;
     work.packet.strength = 1;
-    vars->unk_14++;
+    vars->flight++;
     if (CollLine(&work.old, position, 0x10, moby, &work.packet)) {
         collision = ((CollisionHit *)&g_collision_result_l22);
         hit = collision->moby;
         if (hit) {
             CollisionHit *reread;
             Moby *model;
-            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->timer < 0x122) {
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || vars->time_left < 0x122) {
                 reread = ((CollisionHit *)&g_collision_result_l22);
                 model = reread->moby;
                 if (((int)model->update) != g_bouncing_projectile_model || model->oclass == 0x336) {
@@ -207,7 +198,7 @@ void projectile_update_motion(Moby *moby) {
                         void *dest = moby->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&work.velocity, vars, &reread->normal);
+                    reflect_vector(&work.velocity, vars->velocity, &reread->normal);
                     vec_scale_to_length(&work.velocity, &work.velocity, PER_SEC(2));
                     vec_scale_to_length(&work.normal, &reread->normal, 1.0f);
                 }
@@ -217,18 +208,18 @@ void projectile_update_motion(Moby *moby) {
             if (collision->surface > 0) {
                 moby->command = 1;
                 qcopy(position, &collision->point);
-                reflect_vector(&work.velocity, vars, &collision->normal);
+                reflect_vector(&work.velocity, vars->velocity, &collision->normal);
                 vec_scale_to_length(&work.velocity, &work.velocity, PER_SEC(2));
                 vec_scale_to_length(&work.normal, &collision->normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(&vars->timer)) {
+    } else if (fast_dec_word_timer(&vars->time_left)) {
         moby->command = 1;
-        FastVecAdd(&work.velocity, &work.velocity, vars);
+        FastVecAdd(&work.velocity, &work.velocity, vars->velocity);
     }
     if (moby->command) {
-        effect_slot_free(vars->unk_1C);
-        if (vars->unk_14 < 20)
+        effect_slot_free(vars->effect_slot);
+        if (vars->flight < 20)
             part_spawn_big_explosion(moby, &work.velocity, &work.normal);
         else
             part_spawn_impact_burst_l00(moby, &work.velocity, &work.normal);

@@ -41,11 +41,11 @@ int space_ship_trace_safe_point_ahead(Moby *obj) {
         }
         FastVecSub(&v.offset, &v.direction, &v.projection);
         vec_scale_to_length(&v.offset, &v.offset, -30.0f);
-        FastVecAdd(st->aim_offset, obj->position, &v.offset);
-        FastVecSub(&v.blended, st->aim_offset, g_hero.motion.gravity_point);
+        FastVecAdd(st->avoid_point, obj->position, &v.offset);
+        FastVecSub(&v.blended, st->avoid_point, g_hero.motion.gravity_point);
         vec_scale_to_length(&v.blended, &v.blended, g_planet_radius);
         FastVecAdd(&v.blended, &v.blended, g_hero.motion.gravity_point);
-        qcopy(st->aim_offset, &v.blended);
+        qcopy(st->avoid_point, &v.blended);
         st->avoiding = 1;
         vec_scale_to_length(&v.axis, &v.axis, 10.0f);
         FastVecAdd(&v.axis, &v.axis, (char *)&g_trace_axis - 0x20);

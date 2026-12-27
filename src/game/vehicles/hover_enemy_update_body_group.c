@@ -13,7 +13,6 @@
 #include "vector_math.h"
 extern void hover_enemy_init(void *), hover_enemy_alert_group(void *), group_pick_nearest_target(void *);
 extern int weapon_select_aim_target(void *, int, float, float, int, int);
-extern intCollLine(void *,void *,int,void *,int);
 extern CameraSystem g_camera;
 extern Vec4 g_zero_vector MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/museum_gauge.h"
 #include "enums/text_id.h"
 #include "units.h"
 #include "game/render.h"
@@ -7,17 +8,6 @@
 
 #include "structs/moby.h"
 #include "structs/hero.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct DrawMuseumStatusGaugeVars {
-    /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ u8 pad_60[0x4];
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ u8 pad_68[0x2C];
-    /* 0x94 */ f32 unk_94;
-    /* 0x98 */ s32 unk_98;
-} DrawMuseumStatusGaugeVars;
 
 extern unsigned char g_gauge_mode_base __attribute__((sda));
 extern unsigned char g_gauge_mode_flag_a __attribute__((sda));
@@ -57,7 +47,7 @@ static __inline__ unsigned long PackGaugeFlag(unsigned long flags,
 
 /* Draws the museum status gauge and updates its swizzled palette. */
 void DrawMuseumStatusGauge_us2(Moby *vehicle) {
-    DrawMuseumStatusGaugeVars *vars = vehicle->pvars;
+    MuseumGaugeVars *vars = vehicle->pvars;
     unsigned long tex;
     float deg_to_rad = DEG(1), health_step, magnitude, angle;
     int fill, first_changed, last_changed, i, palette_slot;
@@ -76,38 +66,38 @@ void DrawMuseumStatusGauge_us2(Moby *vehicle) {
     alpha_reg = PackGaugeFlag(alpha_reg, g_gauge_mode_flag_c, 6);
     gfx_append_vectors_to_packet(2, 0x47, test_reg | ((unsigned long)g_gauge_flags_high_bits << 17),
             0x42, alpha_reg | ((unsigned long)g_gauge_mode_high_byte << 32));
-    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_a + vars->unk_64);
+    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_a + vars->frame);
     DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l30), g_screen_height - 80,
            64, 64, 0, 0, 64, 64, g_effect_texture_size_arg, tex);
-    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_b + vars->unk_64);
+    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_b + vars->frame);
     DrawTexturedQuad(FloatToInt(g_gauge_screen_x_l30) + 64, g_screen_height - 80,
            64, 64, 0, 0, 64, 64, g_effect_texture_size_arg, tex);
-    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_c + vars->unk_64);
+    tex = tex_get_effect_descriptor_us2(g_effect_texture_base_c + vars->frame);
     angle = g_gauge_angle_scale * (FastVecLength(vars) * deg_to_rad);
     angle /= g_vehicle_turn_speed * PER_SEC(1);
     angle = FastAddRotations(angle, g_gauge_angle_rate * deg_to_rad);
     AppendRotatedSpriteQuad(g_gauge_screen_x_l30 + 32.0f, (float)(g_screen_height - 48),
            32.0f, 32.0f, angle, 32, 32, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
-    magnitude = g_gauge_delta_scale * (math_fabs(vars->unk_5C) * deg_to_rad);
+    magnitude = g_gauge_delta_scale * (math_fabs(vars->turn) * deg_to_rad);
     angle = FastAddRotations(g_gauge_angle_offset_scale * deg_to_rad, magnitude);
     AppendRotatedSpriteQuad(g_gauge_screen_x_l30 + 64.0f + 32.0f, (float)(g_screen_height - 48),
            32.0f, 32.0f, angle, 32, 32, tex, 0xFFFFF3, 0x60808080, 0, 0, 0.5f, 0.35f);
-    health_step = g_hero.ship_hp - vars->unk_94;
+    health_step = g_hero.ship_hp - vars->last_hp;
     health_step *= 0.2f;
     magnitude = math_fabs(health_step);
     if (magnitude > 1.0f) {
         health_step /= magnitude;
     }
-    vars->unk_94 += health_step;
-    fill = FloatToInt(vars->unk_94 * 251.0f / g_hero.ship_hp_max) + 2;
+    vars->last_hp += health_step;
+    fill = FloatToInt(vars->last_hp * 251.0f / g_hero.ship_hp_max) + 2;
     if (fill > 253) {
         fill = 253;
     }
     if (fill < 2) {
         fill = 2;
     }
-    first_changed = vars->unk_98 <= fill ? vars->unk_98 : fill;
-    last_changed = vars->unk_98 < fill ? fill : vars->unk_98;
+    first_changed = vars->last_fill <= fill ? vars->last_fill : fill;
+    last_changed = vars->last_fill < fill ? fill : vars->last_fill;
     for (i = first_changed; i <= last_changed; i++) {
         /* Swaps bits 3 and 4 of the index to match the order the palette is stored in. */
         palette_slot = (i & 0xE7) | ((i & 16) >> 1) | ((i & 8) << 1);
@@ -117,11 +107,11 @@ void DrawMuseumStatusGauge_us2(Moby *vehicle) {
             (*(unsigned **)&g_gauge_palette_ptr)[palette_slot] = 0x80000000;
         }
     }
-    tex = tex_get_effect_descriptor_us2(vars->unk_64 + g_effect_texture_offset);
+    tex = tex_get_effect_descriptor_us2(vars->frame + g_effect_texture_offset);
     DrawTexturedQuad(368, g_screen_height - 144, 128, 128, 0, 0, 128, 128, 0x70808080, tex);
-    tex = tex_get_effect_descriptor_us2(vars->unk_64 + g_effect_texture_offset_alt);
+    tex = tex_get_effect_descriptor_us2(vars->frame + g_effect_texture_offset_alt);
     DrawTexturedQuad(368, g_screen_height - 144, 128, 128, 0, 0, 128, 128, 0x70808080, tex);
-    vars->unk_98 = fill;
+    vars->last_fill = fill;
     if (g_hero.ship_hp < g_hero.ship_hp_max * 0.1f && ((g_level_frame_count_l30 / 90) & 1)) {
         text_draw_centered_medium(256, 370, 0x80000080, GetLocalizedString(TEXT_HIVES), 100);
     }

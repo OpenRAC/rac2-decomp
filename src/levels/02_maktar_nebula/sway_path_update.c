@@ -65,7 +65,7 @@ void sway_path_update(Moby *moby) {
             char *path=vars->path;
             char *low_point=path+lowIndex*16;
             path+=highIndex*16;
-            z=*(float *)(path+0x10)-*(float *)(low_point+0x10);
+            z=*(float *)((u8 *)path+0x10)-*(float *)(low_point+0x10);
         }
         {
             int highIndex=FloatToInt(y);

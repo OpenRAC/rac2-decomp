@@ -103,7 +103,7 @@ void slot_timers_update(Moby *object) {
     age = object->state_time;
     if (age <= 0xFFFE)
         object->state_time = age + 1;
-    ((void (*)(void *arg0, void *arg1, s32 arg2, f32 x, s32 arg3))joint_turn_set_cheat_scale)(state->torso, (u8 *)state + 0x420, 3, g_slot_timer_effect_param, 1);
+    ((void (*)(void *arg0, void *arg1, s32 arg2, f32 x, s32 arg3))joint_turn_set_cheat_scale)(state->torso, &state->squad, 3, g_slot_timer_effect_param, 1);
 }
 
 extern u8 *g_hud_timer_a_state_l12 __attribute__((sda));

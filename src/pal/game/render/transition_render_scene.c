@@ -32,7 +32,7 @@ extern void ship_spawn_thruster_particles_pal(void *);
 /* Renders the transition scene, its loading indicator and the final fade. */
 void transition_render_scene_pal(void) {
     float saved;
-    char *object;
+    Moby *object;
     int alpha;
     clear_large_picture(0);
     update_camera_view_matrices();
@@ -62,12 +62,12 @@ void transition_render_scene_pal(void) {
     }
     if (!g_transition_effect_list || ((Moby *)g_transition_effect_list)->oclass==0xD54) {
         object = g_scene_playback_state.objects[0];
-        if (*(unsigned char *)(object + 0x95)>16) {
+        if (object->behavior>16) {
             ship_draw_engine_flames(object);
             render_environment_mapped_object_pal(object);
             part_draw_effect_records();
         }
-        else STUB_printf(g_str_transition_debug, *(unsigned char *)(object + 0x95), g_play_frame_count);
+        else STUB_printf(g_str_transition_debug, object->behavior, g_play_frame_count);
 
     } else if (*(unsigned char *)((g_scene_playback_state.objects[0]) + 0x95)>16) part_draw_effect_records();
     if (g_transition_effect_list && ((unsigned short)(((Moby *)g_transition_effect_list)->oclass-0x128C)<2 || ((Moby *)g_transition_effect_list)->oclass==0x1342)) ship_spawn_thruster_particles_pal(g_transition_effect_list);

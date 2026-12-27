@@ -48,7 +48,7 @@ void UpdateWaterSheet(Moby *moby)
         moby->state=1; moby->update_dist=255;
         state->color_a=0x80103030; state->color_b=0x800c1006;
         state->color_c=0x50106060; state->color_d=0x106060;
-        state->unk_28=224.0f;
+        state->depth=224.0f;
         for(i=0;i<2;i++) { g_water_uv_offsets[i].u=0.0f; g_water_uv_offsets[i].v=0.0f; }
         qcopy(&g_ocean_origin_quad, g_camera_l01.pos);
         g_water_base_height_l01=state->base_height;

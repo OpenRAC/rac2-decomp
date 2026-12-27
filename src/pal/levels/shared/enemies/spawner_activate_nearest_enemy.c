@@ -35,7 +35,7 @@ void spawner_activate_nearest_enemy_pal(Moby *obj)
     ReceiverBotVars *candidateState;
     float distance;
 
-    if (*(s32 *)vars->path_index == -1) {
+    if (vars->wake_path == -1) {
         if (vars->jump_points == -1) {
             STUB_printf(g_str_spawner_debug, obj->uid, g_level_frame_count_l18);
         } else {
@@ -43,7 +43,7 @@ void spawner_activate_nearest_enemy_pal(Moby *obj)
             foundPoint = 1;
         }
     } else {
-        vec_copy(targetPoint, g_paths_alt3[*(s32 *)vars->path_index] + 0x10);
+        vec_copy(targetPoint, g_paths_alt3[vars->wake_path] + 0x10);
     }
 
     listEntry = (u16 *)g_moby_group_lists_l18[obj->group];
@@ -71,17 +71,17 @@ void spawner_activate_nearest_enemy_pal(Moby *obj)
         bestState->start_path = vars->start_path;
         bestState->entry_path = vars->entry_path;
         bestState->fight_path = vars->fight_path;
-        *(int *)((char *)bestState + 0x378) = *(s32 *)vars->path_index;
+        bestState->wake_path = vars->wake_path;
         bestState->sight_area = vars->sight_area;
         bestState->alert_sight_area = vars->alert_sight_area;
         bestState->alert_timer = PAL_FRAMES(timer_max);
-        bestState->path = *(s32 *)vars->path_index;
+        bestState->path = vars->wake_path;
         bestState->was_hit = 1;
         bestState->wake_flags = 2;
         bestState->state_timer = vars->notice_delay;
         if (foundPoint) {
             moby_set_state(bestObject, 0, 4);
-        } else if ((bestState->unk_3EA[0]) != 0 && bestState->carrier_slot != -1 &&
+        } else if (bestState->is_carried != 0 && bestState->carrier_slot != -1 &&
                    MOBY_AT(D_L18_001B281C_sda, bestState->carrier_slot)->state != 0xFE &&
                    MOBY_AT(D_L18_001B281C_sda, bestState->carrier_slot)->state != 0xFD) {
             moby_wake_linked_enemy_pal(bestObject);

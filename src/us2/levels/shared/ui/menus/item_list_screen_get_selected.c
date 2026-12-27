@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/hero.h"
+#include "structs/ui.h"
 /* item_list_screen_get_selected_l00_us2, the USA v2.00 copy of item_list_screen_get_selected_l00: the same C. */
 
 void* list_page_construct_l00(void* param_1);
@@ -22,9 +23,9 @@ void* list_page_construct_l00(void* param_1);
 /* Store the two scalar floating arguments through the supplied pointer cell; original game role is unknown. */
 /* Return the measured signed-word getter result for the owner subview at 0x 298. */
 /* Returns the selected id of the list sub-object embedded in the owner. */
-int item_list_screen_get_selected_l00_us2(unsigned char *owner)
+int item_list_screen_get_selected_l00_us2(UiItemListScreen *owner)
 {
-    return item_list_get_selected(owner + 0x2c8);
+    return item_list_get_selected(&owner->list.ids[2]);
 }
 
 /* Invoke the measured cleanup helper on the owner subview at 0x 298. */

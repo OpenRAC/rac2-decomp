@@ -11,8 +11,8 @@ void door_spawn_debris_piece(u8 *owner,void *unused,Vec4 *velocity,s32 index)
     char *work;
     if(!object)return;
     moby_init_child_from_parent(object,owner);
-    object->in_view=0;FIELD(u16,object,0x34)|=1;
-    FIELD(u32,object,0x98)=FIELD(u32,FIELD(char *,object,0x24),0x10);
-    work=FIELD(char *,object,0x68);FIELD(VecQuad,work,0)=velocity->q;FIELD(s32,work,0x10)=index;
+    object->in_view=0;object->flags|=1;
+    object->collision=FIELD(u32,object->pclass,0x10);
+    work=object->pvars;FIELD(VecQuad,work,0)=velocity->q;FIELD(s32,work,0x10)=index;
     moby_set_state(object,5,-1);
 }

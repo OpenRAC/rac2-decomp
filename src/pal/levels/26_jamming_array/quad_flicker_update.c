@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/quad_flicker.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -8,12 +9,10 @@
 extern void DrawDoubleLayerQuadMesh(void);
 extern int g_spherical_world_l26;
 extern float g_flicker_rate __attribute__((sda));
-typedef struct { float f[2]; float g[2]; } Counters;
-
 /* Flickers a pair of quads: in state 1 it advances two counters at the flicker rate and draws the double layer quad mesh (PAL: 50 Hz timing). */
 void quad_flicker_update_pal(char *moby) {
     Moby *obj = moby;
-    Counters *vars = obj->pvars;
+    QuadFlickerVars *vars = obj->pvars;
     int i;
     int next;
 
@@ -22,7 +21,7 @@ void quad_flicker_update_pal(char *moby) {
         obj->update_dist = 0xFF;
         moby_set_state((unsigned char *)obj, 1, -1);
         *(int *)vars = 0;
-        *(float *)((u8 *)vars + 4) = 0.5f;
+        vars->unk_00[1] = 0.5f;
         break;
     case 1:
         if (g_spherical_world_l26 != 0) {
@@ -30,11 +29,11 @@ void quad_flicker_update_pal(char *moby) {
                 float value;
 
                 next = i + 1;
-                value = vars->f[i] + g_flicker_rate * PAL_SPEED(PER_SEC(1));
-                vars->f[i] = value;
+                value = vars->unk_00[i] + g_flicker_rate * PAL_SPEED(PER_SEC(1));
+                vars->unk_00[i] = value;
                 if (1.0f < value) {
                     value = value - 1.0f;
-                    vars->f[i] = value;
+                    vars->unk_00[i] = value;
                     value = vars->g[next & 1] + math_random_float_range(0.333f, 0.666f);
                     vars->g[i] = value;
                     if (1.0f < value) {

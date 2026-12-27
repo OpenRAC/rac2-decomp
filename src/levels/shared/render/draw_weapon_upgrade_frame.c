@@ -11,15 +11,6 @@
 #include "game/math.h"
 #include "game/text.h"
 
-/* The private data of the object, as far as this file uses it. */
-typedef struct DrawThreeObjectCountersVars {
-    /* 0x00 */ u8 pad_00[0x60];
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ u8 pad_68[0x8];
-    /* 0x70 */ s32 unk_70;
-} DrawThreeObjectCountersVars;
-
 extern unsigned int g_draw_enable_mask_l00;
 
 extern short g_screen_overlay_active;
@@ -98,11 +89,11 @@ extern int g_burst_text_params_b_gp SDATA(D_L00_001AEEB0);
 void DrawThreeObjectCounters(Moby *object)
 {
     char buffer[0x100];
-    DrawThreeObjectCountersVars *state = object->pvars;
+    GoalControllerVars *state = object->pvars;
 
     sprintf(buffer, g_str_burst_value_format, state->unk_60);
     text_draw_coloured(g_burst_text_params_a_gp, g_burst_text_params_a[1], g_burst_text_params_b[2], buffer, -1);
-    sprintf(buffer, g_str_burst_index_format, state->unk_70 + 1);
+    sprintf(buffer, g_str_burst_index_format, state->rounds + 1);
     text_draw_coloured(g_burst_text_params_a[2], g_burst_text_params_a[3], g_burst_text_params_b[1], buffer, -1);
     sprintf(buffer, g_str_burst_value_format, state->unk_64);
     text_draw_coloured(g_burst_text_params_a[4], g_burst_text_params_a[5], g_burst_text_params_b_gp, buffer, -1);

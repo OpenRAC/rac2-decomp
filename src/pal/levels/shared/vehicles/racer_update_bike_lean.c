@@ -23,7 +23,7 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
 {
     float offset[4];
     float end[4];
-    float speed = vars->speed_138 + vars->effect_speed;
+    float speed = vars->speed + vars->boost_speed;
     float steer_term, speed_factor, steer_blend, angle, factor;
     if (speed < PAL_SPEED(PER_SEC(5))) speed = PAL_SPEED(PER_SEC(5));
     steer_term = vars->turn_speed * 11.459153f;
@@ -44,18 +44,18 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
         angle *= -DEG(30);
     }
     math_approach_with_velocity(moby->rot, &vars->roll_velocity, angle, factor * PAL_ACCEL(0.035f), 0.648f, factor * 0.03316126f, 0);
-    if ((unsigned char *)vars->child) {
-        Moby *child = (unsigned char *)vars->child;
+    if ((unsigned char *)vars->rider) {
+        Moby *child = (unsigned char *)vars->rider;
         if ((child->anim_flags & MOBY_ANIM_ENDED) && child->seq) anim_start_blended_pal(child, 0, 0, 2);
-        vars->child->draw_dist = 30;
-        ((unsigned char *)vars->child)[0x31] = 1;
-        vec_copy(vars->child->position, moby->position);
-        vec_copy(vars->child->rot, moby->rot);
-        ((unsigned char *)vars->child)[0x30] = 0;
-        func_PAL_002A0F68(vars->child);
-        refresh_moby_spatial_bounds(vars->child);
-        vars->child->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
-    } else vars->child = moby_spawn_at_parent_pose(moby, MOBY_CLASS_ENEMY_HOVERBIKE_RACER, 0.25f);
+        vars->rider->draw_dist = 30;
+        ((unsigned char *)vars->rider)[0x31] = 1;
+        vec_copy(vars->rider->position, moby->position);
+        vec_copy(vars->rider->rot, moby->rot);
+        ((unsigned char *)vars->rider)[0x30] = 0;
+        func_PAL_002A0F68(vars->rider);
+        refresh_moby_spatial_bounds(vars->rider);
+        vars->rider->flags |= MOBY_NO_UPDATE | MOBY_NO_BOUNDS;
+    } else vars->rider = moby_spawn_at_parent_pose(moby, MOBY_CLASS_ENEMY_HOVERBIKE_RACER, 0.25f);
     if (((unsigned char *)vars->target)[0xbc] == 5) {
         if (vec_apply_scaled_value(moby, 20.0f) != -1) {
             gfx_add_draw_callback_third(bike_animate_boost_flame_streak, moby);
@@ -70,7 +70,7 @@ void racer_update_bike_lean_pal(Moby *moby, EnemyHoverbikeVars *vars)
             vec_copy((offset), moby->position);
             offset[2] -= 0.25f;
             vec_copy((end), moby->position);
-            emit_trail_effects_pal(moby, end, vars->velocity, vars->speed_138 + vars->effect_speed);
+            emit_trail_effects_pal(moby, end, vars->velocity, vars->speed + vars->boost_speed);
         }
     }
 }

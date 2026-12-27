@@ -16,7 +16,8 @@ typedef struct HrugisBeamVars {
     /* 0x264 */ u8 pad_264[0x4];
     /* 0x268 */ s32 is_leaving;
     /* 0x26C */ s32 joint_index;
-    /* 0x270 */ u8 pad_270[0xC];
+    /* 0x270 */ f32 scroll[2];
+    /* 0x278 */ u8 pad_278[0x4];
     /* 0x27C */ f32 angle;
 } HrugisBeamVars;
 

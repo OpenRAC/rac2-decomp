@@ -45,14 +45,7 @@ extern float square_root(float);
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/camera.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct FallingDebris2Vars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 timer;
-    /* 0x1C */ s32 unk_1C;
-} FallingDebris2Vars;
+#include "pvars/bomb_glove_shot.h"
 
 typedef struct { float v[4]; } RibbonPoint;
 
@@ -1142,13 +1135,13 @@ extern int g_debris_model_id_l04 __attribute__((sda));
 extern CollisionHit g_collision_hit_l04;
 extern WeaponRow g_weapon_table_l04[];
 
-/* Moves a falling object, bounces it off what it hits and spawns the hit effect. */
-void falling_debris_update_l04(Moby *obj) {
+/* A Bomb Glove bomb in the air, the plain kind: it falls and goes off when it hits something or its time is up. The explosion depends on how long it flew. */
+void bomb_glove_shot_update_plain_l04(Moby *obj) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
     } frame;
-    FallingDebris2Vars *ctx = obj->pvars;
+    BombGloveShotVars *ctx = obj->pvars;
     char *position = obj->position;
     Moby *hit;
 
@@ -1157,29 +1150,29 @@ void falling_debris_update_l04(Moby *obj) {
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
-    FastVecAdd(position, position, ctx);
+    FastVecAdd(position, position, ctx->velocity);
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
     part_spawn_random_bubble(obj);
     frame.packet.source = obj;
     frame.packet.flags = 0x830000;
-    if (ctx->timer < 0x122)
+    if (ctx->time_left < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage = (&g_weapon_table_l04[g_bouncing_weapon_index])->damage;
-    qcopy(&frame.packet.push, ctx);
+    qcopy(&frame.packet.push, ctx->velocity);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
     frame.packet.push.f[3] = HIT_PUSH_MARK;
     frame.packet.source_class = (u16)obj->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    ctx->unk_14++;
+    ctx->flight++;
     if (CollLine(&frame.old, position, 0x10, obj, &frame.packet)) {
         hit = g_collision_hit_l04.moby;
         if (hit) {
             Moby *model;
-            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->timer < 0x122) {
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || ctx->time_left < 0x122) {
                 model = g_collision_hit_l04.moby;
                 if (((int)model->update) != g_debris_model_id_l04 || model->oclass == 0x336) {
                     obj->command = 1;
@@ -1188,7 +1181,7 @@ void falling_debris_update_l04(Moby *obj) {
                         void *dest = obj->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, ctx, &g_collision_hit_l04.normal);
+                    reflect_vector(&frame.velocity, ctx->velocity, &g_collision_hit_l04.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_collision_hit_l04.normal, 1.0f);
                 }
@@ -1197,18 +1190,18 @@ void falling_debris_update_l04(Moby *obj) {
             if (g_collision_hit_l04.surface > 0) {
                 obj->command = 1;
                 qcopy(position, &g_collision_hit_l04.point);
-                reflect_vector(&frame.velocity, ctx, &g_collision_hit_l04.normal);
+                reflect_vector(&frame.velocity, ctx->velocity, &g_collision_hit_l04.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_collision_hit_l04.normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(&ctx->timer)) {
+    } else if (fast_dec_word_timer(&ctx->time_left)) {
         obj->command = 1;
-        FastVecAdd(&frame.velocity, &frame.velocity, ctx);
+        FastVecAdd(&frame.velocity, &frame.velocity, ctx->velocity);
     }
     if (obj->command) {
-        effect_slot_free(ctx->unk_1C);
-        if (ctx->unk_14 < 20)
+        effect_slot_free(ctx->effect_slot);
+        if (ctx->flight < 20)
             part_spawn_big_explosion(obj, &frame.velocity, &frame.normal);
         else
             part_spawn_impact_burst_l00(obj, &frame.velocity, &frame.normal);

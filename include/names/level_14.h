@@ -212,8 +212,8 @@
 #define gfx_build_transformed_rows         func_L14_00390EC0
 #define part_setup_effect_entry_pairs      func_L14_00390FE8
 #define moby_add_scaled_vec_to_offset      func_L14_00391B58
-#define debris_update_l14                  func_L14_00399E28
-#define projectile_update_l14              func_L14_0039A240
+#define bomb_glove_shot_update_l14         func_L14_00399E28
+#define bomb_glove_shot_update_plain_l14   func_L14_0039A240
 #define hero_tether_beam_update_l14        func_L14_0039F820
 #define entity_is_flag_set                 func_L14_003C9548
 #define entity_apply_corrected_pos         func_L14_003C9658

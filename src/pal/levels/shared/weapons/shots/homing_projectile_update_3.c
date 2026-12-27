@@ -128,10 +128,10 @@ void homing_projectile_update_pal(HomingFallbackTarget *obj)
         ((f32 *)&local.position)[3] = HIT_PUSH_MARK;
         local.collision.hit.kind = 3;
         local.collision.hit.mode = 3;
-        local.collision.hit.objectClass = *(u16 *)((u8 *)obj + 0xaa);
+        local.collision.hit.objectClass = *(u16 *)(&obj->unk_6_C[62]);
         if (!obj->unk_BC && CollLine(&local.previous, &obj->position, 0, data->owner, &local.position)) {
             if (g_homing_projectile_coll_result.object) {
-                if (g_homing_projectile_coll_result.object != *(void **)((u8 *)obj + 0xb8)) {
+                if (g_homing_projectile_coll_result.object != *(void **)(&obj->unk_6_C[76])) {
                     obj->unk_BC = 2;
                     qcopy(&obj->position, &g_homing_projectile_coll_result.position);
                 }

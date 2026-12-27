@@ -13,18 +13,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/world_quad.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct RenderRadialRingAndQuadVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ u8 pad_20[0x8];
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 pad_30[0x14];
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ f32 unk_48;
-} RenderRadialRingAndQuadVars;
+#include "pvars/blitz_cannon.h"
 
 extern short g_lightning_arc_alphas[] MACRO_ADDR;
 extern char g_lightning_arc_points[], g_scrolling_ribbon_points[];
@@ -49,21 +38,21 @@ void RenderRadialRingAndQuad_pal(Moby *object)
     int point_index, remaining;
     short *indices = g_lightning_arc_alphas;
     char *records = g_lightning_arc_points;
-    RenderRadialRingAndQuadVars *context = object->pvars;
+    BlitzCannonVars *context = object->pvars;
     float fade;
     float radius, spread;
     for (remaining = 3; remaining >= 0; indices++, records += 0x50, remaining--)
         DrawScrollingRibbonWithFadedEnds(records, *indices, *indices, 5, g_scrolling_ribbon_param_a, g_scrolling_ribbon_param_b, 0.2f);
     DrawScrollingRibbonWithFadedEnds(g_scrolling_ribbon_points, g_ribbon_param_a_l00, g_ribbon_param_a_l00, 5, g_scrolling_ribbon_param_c, g_scrolling_ribbon_param_d, 0.2f);
     DrawScrollingRibbonWithFadedEnds(g_scrolling_ribbon_points + 0x50, g_ribbon_param_b_l00, g_ribbon_param_b_l00, 5, g_scrolling_ribbon_param_c, g_scrolling_ribbon_param_d, 0.2f);
-    qcopy(&position, context->unk_10);
+    qcopy(&position, context->muzzle_position);
     gravity_get_up_direction(&position, &axis, 1);
     FastVecSub(&direction, g_camera_l00.pos, &position);
     fade = 1.0f;
     vec_scale_to_length(&direction, &direction, fade);
-    if (context->unk_44) {
-        if (context->unk_44 < PAL_FRAMES(g_effect_timer_limit_b))
-            fade = IntToFloat(context->unk_44) * context->unk_48;
+    if (context->ring_frames) {
+        if (context->ring_frames < PAL_FRAMES(g_effect_timer_limit_b))
+            fade = IntToFloat(context->ring_frames) * context->ring_step;
         effect.color = FloatToInt(fade * 64.0f);
         radius = (1.0f - fade) * 10.0f + 0.05f;
         spread = (1.0f - fade) * 0.5f;
@@ -78,9 +67,9 @@ void RenderRadialRingAndQuad_pal(Moby *object)
         }
         DrawScrollingRibbonWithFadedEnds(effect.points, effect.color, effect.color, 20, 0.3f, 1.2f, 0.2f);
     }
-    if (context->unk_28) {
-        if (context->unk_28 < PAL_FRAMES(g_effect_timer_limit_a))
-            fade = IntToFloat(context->unk_28) * context->unk_2C;
+    if (context->flash_frames) {
+        if (context->flash_frames < PAL_FRAMES(g_effect_timer_limit_a))
+            fade = IntToFloat(context->flash_frames) * context->flash_step;
         else fade = 1.0f;
         gfx_init_quad_packet_state(&render, 11, 1, 128);
         color = (FloatToInt(fade * 255.0f) << 24) | 0x808080;

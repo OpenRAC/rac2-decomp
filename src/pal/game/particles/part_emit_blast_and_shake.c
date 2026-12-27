@@ -87,9 +87,9 @@ void part_emit_blast_and_shake_pal(Moby *moby)
         vec_build_spherical_offset(velocity, speed, FastAddRotations(angle, yaw), a);
         particle = part_spawn_spinning_spark_pal(position, 0, 1, 1.01f, g_blast_spark_size * 210000, spin_speed, velocity, g_blast_spark_param, 1);
         if (particle) {
-            *(short *)(particle + 0xA) = ((s32)math_random_int_range(40, 70) * 5 + 2) / 6;
-            particle[9] = FloatToInt(4) + 64;
-            puff = particle + 0x20;
+            *(short *)((u8 *)particle + 0xA) = ((s32)math_random_int_range(40, 70) * 5 + 2) / 6;
+            ((u8 *)particle)[9] = FloatToInt(4) + 64;
+            puff = (u8 *)particle + 0x20;
             *(int *)(puff + 4) = 3;
             *(float *)(puff + 0x1C) = IntToFloat(((s32)math_random_int_range(1, 10) * 5 + 2) / 6);
             puff[0xA] = 64;
@@ -145,10 +145,10 @@ void part_emit_blast_and_shake_pal(Moby *moby)
             other[2] = center[2] + math_random_signed_float_range(0, g_blast_other_spread);
             particle = func_PAL_002BE9A8_smoke(other, 0, 1, 1.01f, spin, energy, velocity, 0x7F202020, 1);
             if (particle) {
-                *(short *)(particle + 0xA) = life;
-                particle[3] = PARTICLE_BLENDS;
-                particle[9] = FloatToInt(4) + 64;
-                puff = particle + 0x20;
+                *(short *)((u8 *)particle + 0xA) = life;
+                ((u8 *)particle)[3] = PARTICLE_BLENDS;
+                ((u8 *)particle)[9] = FloatToInt(4) + 64;
+                puff = (u8 *)particle + 0x20;
                 *(float *)(puff + 0x1C) = IntToFloat(((s32)math_random_int_range(7, 15) * 5 + 2) / 6);
                 *(int *)(puff + 4) = PUFF_FADES_IN_TO_MAX;
                 puff[0xA] = g_blast_sub_byte;

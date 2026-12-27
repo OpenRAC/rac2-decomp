@@ -31,13 +31,13 @@ void moby_start_or_forward_anim_pal(Moby *moby, BatchA_A18_s32 anim_id, BatchA_A
 void moby_apply_pending_speed_limits_pal(Moby *moby) {
     ReceiverBotVars *vars = moby->pvars;
     if (moby->group != 0xFF) {
-        if (vars->unk_39D[2] != 0) {
+        if (vars->has_new_limits) {
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(1)) * vars->accel,
                           PAL_SPEED(PER_SEC(1)) * vars->speed,
                           PAL_ACCEL(DEG_PER_SEC_SQ(1)) * vars->turn_accel,
                           PAL_SPEED(DEG_PER_SEC(1)) * vars->turn_speed);
-            fast_dec_word_timer(*(void **)vars->unk_388);
+            fast_dec_word_timer(vars->unk_388);
         }
     }
-    vars->unk_39D[2] = 0;
+    vars->has_new_limits = 0;
 }

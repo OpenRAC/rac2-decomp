@@ -16,26 +16,9 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
+#include "pvars/spawner1885.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct SpawnerMobyUpdate2Vars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ f32 radius;
-    /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ s16 unk_7C;
-    /* 0x7E */ s16 timer;
-    /* 0x80 */ u8 unk_80;
-    /* 0x81 */ u8 unk_81;
-    /* 0x82 */ u8 unk_82;
-    /* 0x83 */ u8 unk_83;
-    /* 0x84 */ s32 group;
-    /* 0x88 */ u8 pad_88[0x68];
-    /* 0xF0 */ f32 unk_F0[4];
-    /* 0x100 */ u8 pad_100[0x30];
-    /* 0x130 */ void *target;
-    /* 0x134 */ s32 unk_134;
-} SpawnerMobyUpdate2Vars;
 
 typedef float Vector[4] __attribute__((aligned(16)));
 extern void spawner_update_damage_timer_pal(char *, char *);
@@ -68,7 +51,7 @@ void spawner_moby_update_pal(Moby *moby)
     LevelPath *path;
     Moby *target;
     int first;
-    SpawnerMobyUpdate2Vars *state = moby->pvars;
+    Spawner1885Vars *state = moby->pvars;
 
     spawner_update_damage_timer_pal(moby, state);
     switch (moby->state) {
@@ -91,36 +74,36 @@ void spawner_moby_update_pal(Moby *moby)
             has_anchor = 0;
             path_points = 0;
             path_count = 0;
-            if (state->unk_74 != -1) {
-                anchor = &state->unk_74;
+            if (state->anchor != -1) {
+                anchor = &state->anchor;
                 has_anchor = 1;
             }
-            if (state->unk_78 != -1) {
-                path = g_paths_l06[state->unk_78];
+            if (state->path != -1) {
+                path = g_paths_l06[state->path];
                 path_points = path->points;
                 path_count = path->count;
             }
-            FindHeroOrMobyTarget(moby, state->unk_F0, anchor, has_anchor,
+            FindHeroOrMobyTarget(moby, state->target_position, anchor, has_anchor,
                              path_points, path_count,
                              state->radius);
         } else {
             target = state->target;
             if (target && target->state != MOBY_FREE &&
                 target->state != MOBY_DELETED) {
-                qcopy(state->unk_F0, target->position);
+                qcopy(state->target_position, target->position);
             } else {
                 state->target = 0;
-                state->unk_134 = 2;
+                state->target_kind = 2;
             }
         }
-        if (state->unk_134 == 2)
+        if (state->target_kind == 2)
             break;
         {
             int slot = flock_count_members_find_free(moby, state);
-            if (state->unk_81 >= state->unk_80 || slot == -1)
+            if (state->alive_count >= state->max_alive || slot == -1)
                 break;
             region = 0;
-            if (state->unk_82) {
+            if (state->opens_first) {
                 int i;
                 float nearest = 100000.0f;
                 for (i = 0; i < 4; i++) {
@@ -135,7 +118,7 @@ void spawner_moby_update_pal(Moby *moby)
                     }
                 }
                 if (!region) {
-                    FastVecSub(point, state->unk_F0, moby->position);
+                    FastVecSub(point, state->target_position, moby->position);
                     FastVecScale(point, point, 0.5f);
                     if (state->radius > 3.0f)
                         clamp_vector_length(point, point, 3.0f);
@@ -190,10 +173,10 @@ void spawner_moby_update_pal(Moby *moby)
                 delta[2] = weapon_compute_shot_launch_speed(origin, point, 0, distance, -0.00392f);
             }
             ((SpawnerSlots *)state)->children[slot] = flock_create_member_pal(moby, origin, delta,
-                                               state->unk_83, (unsigned char)slot);
+                                               state->child_state, (unsigned char)slot);
             PlayMobySound(0, 0, moby);
-            state->timer = PAL_FRAMES(state->unk_7C);
-            state->unk_81++;
+            state->timer = PAL_FRAMES(state->start_delay);
+            state->alive_count++;
         }
         break;
     }

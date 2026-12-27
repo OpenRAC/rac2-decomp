@@ -24,7 +24,7 @@ void path_puzzle_animate_turn_pal(Moby *object)
                  vars->blend_speed);
     quaternion_to_rotation_basis(quaternion, object->rot_rows);
     if (1.0f <= vars->blend_speed) {
-        vars->unk_56 = 1;
+        vars->has_turned = 1;
         qcopy(g_puzzle_rotation_quat, g_puzzle_target_quat);
     }
 }

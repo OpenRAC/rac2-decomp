@@ -27,9 +27,9 @@ void flying_vehicle_update_pal(Moby *moby)
  FlyingVehicleVars *vars = moby->pvars;
  float oldpos[4], delta[4], oldrot[4], temp[4], temp2[4], velocity[4], pos[4];
  Moby *entry;
- char *particle;
+ Particle *particle;
  char *middle;
- char *second;
+ Particle *second;
  int angle;
  qcopy(oldpos, moby->position);
  qcopy(oldrot, moby->rot);
@@ -118,33 +118,33 @@ void flying_vehicle_update_pal(Moby *moby)
  pos[2] -= 0.2f;
  particle = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, angle, velocity, 630000.0f, 0xDF204080, 0);
  if (particle) {
-  char *p = particle + 0x20;
-  *(short *)(particle + 0xA) = 12;
-  *(unsigned char *)(particle + 9) = FloatToInt(4.0f) + 112;
+  char *p = particle->data;
+  particle->timer = 12;
+  particle->draw_range = FloatToInt(4.0f) + 112;
   *(int *)(p + 4) = 2;
   *(unsigned char *)(p + 0xA) = 0xDF;
-  *(unsigned char *)(p + 0xB) = *(unsigned char *)(particle + 0xA);
+  *(unsigned char *)(p + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
  }
  /* Retail really does write the first particle's header here: only the
   * subrecord belongs to the new particle. */
  middle = part_spawn_spinning_spark_pal(pos, 0.1f, 1.0f, 0.9f, angle, velocity, 630000.0f, 0xDF204080, 0);
  if (middle) {
   char *p = middle + 0x20;
-  *(short *)(particle + 0xA) = 12;
-  *(unsigned char *)(particle + 9) = FloatToInt(4.0f) + 112;
+  particle->timer = 12;
+  particle->draw_range = FloatToInt(4.0f) + 112;
   *(int *)(p + 4) = 2;
   *(unsigned char *)(p + 0xA) = 0xDF;
-  *(unsigned char *)(p + 0xB) = *(unsigned char *)(particle + 0xA);
+  *(unsigned char *)(p + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
  }
  second = part_spawn_spinning_spark_pal(pos, 0.05f, 1.0f, 0.97f, 16, velocity, 315000.0f, 0xDFFFFFFF, 0);
  if (second) {
-  char *p = second + 0x20;
+  char *p = second->data;
   int size = FloatToInt(4.0f) + 112;
-  *(short *)(second + 0xA) = 21;
-  *(unsigned char *)(second + 9) = size;
-  *(unsigned char *)(second + 8) = math_random_int_below(255);
+  second->timer = 21;
+  second->draw_range = size;
+  second->spin = math_random_int_below(255);
   *(int *)(p + 4) = 2;
   *(unsigned char *)(p + 0xA) = 0xDF;
-  *(unsigned char *)(p + 0xB) = *(unsigned char *)(particle + 0xA);
+  *(unsigned char *)(p + 0xB) = *(unsigned char *)((u8 *)particle + 0xA);
  }
 }

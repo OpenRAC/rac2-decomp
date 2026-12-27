@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/sheepinator_gun.h"
 #include "enums/text_id.h"
 #include "units.h"
 #include "enums/level.h"
@@ -24,16 +25,6 @@
 #include "game/particles.h"
 #include "enums/skill_point.h"
 
-typedef struct {
-    Vec4 position;
-    Moby *target;
-    float health, remaining;
-    short timer, active;
-    char pad20[0x24];
-    int cooldown;
-    float yaw, pitch;
-    char beam[0x10];
-} BeamContext;
 extern UsageStat g_statistics_table[];
 extern unsigned int g_frame_counter MACRO_ADDR;
 extern int g_current_map_index MACRO_ADDR;
@@ -66,7 +57,7 @@ void sheepinator_update(Moby *owner)
         struct { Vec4 matrix[3], inverse[4]; } aim;
         struct { Vec4 offset, point; } light;
     } work;
-    BeamContext *context = owner->pvars;
+    SheepinatorGunVars *context = owner->pvars;
     int special;
     int allowed;
     Moby *target;
@@ -116,17 +107,17 @@ void sheepinator_update(Moby *owner)
             direction.f[0] = 1.0f;
             matrix_mul_vec3(&direction, &direction, g_hero.basis);
         }
-        context->yaw = fast_arc_tan(direction.f[0], direction.f[1]);
-        context->pitch = fast_arc_tan(vec_length_xy(&direction), direction.f[2]);
+        context->aim_x = fast_arc_tan(direction.f[0], direction.f[1]);
+        context->aim_y = fast_arc_tan(vec_length_xy(&direction), direction.f[2]);
         work.aim.matrix[0].q = context->position.q;
-        target = hero_find_aim_target_any(owner, work.aim.matrix, &context->yaw, &context->pitch);
+        target = hero_find_aim_target_any(owner, work.aim.matrix, &context->aim_x, &context->aim_y);
         fast_dec_word_timer(&context->cooldown);
-        if (context->target) {
-            unsigned char state = (((Moby *)(context->target))->state);
+        if (context->owner) {
+            unsigned char state = (((Moby *)(context->owner))->state);
             if (state == 254) goto clear_target;
             if (state == 253) {
 clear_target:
-                context->target = 0;
+                context->owner = 0;
                 context->cooldown = 0;
             }
         }
@@ -134,8 +125,8 @@ clear_target:
             if (!context->cooldown) goto no_target;
         } else {
             definition = moby_get_target_info(target);
-            if (target != context->target && !context->cooldown) {
-                context->target = target;
+            if (target != context->owner && !context->cooldown) {
+                context->owner = target;
                 context->health = IntToFloat(definition->max_health);
                 context->remaining = definition->health;
                 context->cooldown = 30;
@@ -160,8 +151,8 @@ no_target:
 have_target:
         rate = math_lerp_float(g_sheepinator_beam_rates[0], g_sheepinator_beam_rates[1], g_sheepinator_charge_ratio);
         gauge_popup_show(1, color_pulse(context->beam, D_L00_001AFFB0_sda, g_sheepinator_beam_angles[1], rate * DEG_PER_SEC(1)), 0, g_sheepinator_charge_ratio);
-        if (context->target && context->remaining <= 0.0f) {
-            int target_class = (((Moby *)(context->target))->oclass);
+        if (context->owner && context->remaining <= 0.0f) {
+            int target_class = (((Moby *)(context->owner))->oclass);
             if (g_current_map_index == LEVEL_TODANO && target_class == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 g_sheepinator_shot_counter[0] = g_sheepinator_shot_counter[0] + 1;
                 if (g_sheepinator_shot_counter[0] >= 16 && !g_skill_points[SKILL_POINT_TRY_TO_SLEEP]) {
@@ -172,9 +163,9 @@ have_target:
                 }
             }
             PlayMobySound(3, 0, owner);
-            sheep_spawn_from_object(context->target);
+            sheep_spawn_from_object(context->owner);
             g_sheepinator_frame_counter++;
-            context->target = 0;
+            context->owner = 0;
         }
         lightning_beam_update_l00(owner);
         if (g_sheepinator_light_l00 == -1)
@@ -197,7 +188,7 @@ have_target:
         if (!snd_is_voice_playing_for_owner(owner, g_sheepinator_sound_l00))
             D_L00_001B2A0C_sda = PlayMobySound(1, 4, owner);
     } else {
-        context->target = 0;
+        context->owner = 0;
         context->active = 0;
         context->cooldown = 0;
         g_sheepinator_beam_reset_l00 = 1;

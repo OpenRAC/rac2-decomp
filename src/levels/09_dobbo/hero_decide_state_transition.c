@@ -531,7 +531,7 @@ void hero_decide_state_transition_l09(void) {
         break;
     case HERO_STATE_LOOK:
     {
-        u8 *p;
+        Moby *p;
         s32 ok;
         s32 timed_out;
         s32 anim;
@@ -548,7 +548,7 @@ void hero_decide_state_transition_l09(void) {
         p = g_hero.items[0].moby;
         ok = 1;
         if ((p != NULL) && (moby_is_wrench(p) != 0)) {
-            if (FLD(p, u8, 0x20) != 0) {
+            if (p->state != 0) {
                 ok = 0;
             }
         }

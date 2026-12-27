@@ -455,8 +455,8 @@
 #define museum_schedule_next_exhibit_entry   func_L30_003848B8
 #define museum_start_exhibit_entry_timer     func_L30_00384980
 #define museum_random_look_update            func_L30_00386300
-#define projectile_step_thrown_sparks        func_L30_0038E7E0
-#define projectile_step_thrown               func_L30_0038EBF8
+#define bomb_glove_shot_update_l30           func_L30_0038E7E0
+#define bomb_glove_shot_update_plain_l30     func_L30_0038EBF8
 #define hero_update_lock_on_tether_l30       func_L30_003941D8
 #define hud_draw_vehicle_gauges              func_L30_003B3C18
 #define hover_read_inputs_basic              func_L30_003B3E60

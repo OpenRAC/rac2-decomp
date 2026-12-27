@@ -16,11 +16,7 @@
 #include "game/animation.h"
 #include "game/gameplay.h"
 #include "globals/camera_position_data.h"
-typedef struct { float progress[3]; u8 gap4C[4]; float rate[3]; } MissileTiming;
-/* Measured interpolation/sound prefix; the complete allocation extent is unknown. */
-typedef struct {
-    Vec4 point[4]; MissileTiming timing; u8 gap5C[12]; int sound;
-} MissileState;
+#include "pvars/snivelak_missile.h"
 extern CameraSystem g_camera_l16 NOT_SDA;
 extern int g_current_game_mode_l16;
 extern CollisionHit g_collision_hit_l16 NOT_SDA;
@@ -37,12 +33,12 @@ extern int coll_sweep_from_object(void *, void *, float, int, float, float, int,
 /* Updates the boss's homing missile: it flies along a curved path, then explodes when it hits something or is shot. */
 void snivelak_missile_update(Moby *moby)
 {
-    MissileState *state = moby->pvars;
+    SnivelakMissileVars *state = moby->pvars;
     float oldPosition[4] __attribute__((aligned(16)));
     float delta[4] __attribute__((aligned(16)));
     float velocity[4] __attribute__((aligned(16)));
     int handle, i;
-    MissileTiming *timing;
+    SnivelakMissileTiming *timing;
     float *rate;
     Vec4 *segmentEnd;
     switch (moby->state) {

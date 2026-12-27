@@ -14,16 +14,6 @@ extern void arena_push_point_out(void *point, float extra);
 extern void *memset(void *, int, int);
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct WalkPathPickNextVars {
-    /* 0x00 */ u8 pad_00[0x352];
-    /* 0x352 */ s16 unk_352;
-    /* 0x354 */ u16 previous_lane;
-    /* 0x356 */ s16 entry_end;
-    /* 0x358 */ u8 pad_358[0x6];
-    /* 0x35E */ s16 unk_35E;
-    /* 0x360 */ u8 pad_360[0x4C];
-    /* 0x3AC */ void *unk_3AC;
-} WalkPathPickNextVars;
 
 extern void level_run_update(void);
 extern int math_get_float_bit(int, float);
@@ -37,21 +27,6 @@ extern ShipPathEntry *g_ship_path_table[];
 
 typedef union Path_2160 { VecQuad q; float f[4]; int count; } Path_2160;
 typedef struct PathData_2160 { int count; char pad04[12]; Path_2160 points[1]; } PathData_2160;
-typedef struct WalkPathState {
-    char pad000[0x190]; int f190;
-    char pad194[0x10C]; int paths[44];
-    short state, direction, path, point;
-    char pad358[8]; char waypoint[16];
-    char pad370[8]; short avoiding;
-    char pad37A[10]; unsigned short timer;
-    char pad386[10]; char avoidance[16];
-    char pad3A0[12]; char *target;
-    char pad3B0[16]; char previous[16];
-    char pad3D0[8]; int target_hit;
-    char pad3DC[36]; char flat[16];
-    char pad410[8]; int f418;
-    char pad41C[32]; float angle;
-} WalkPathState;
 extern int WalkPathIsClear(Moby *, VecQuad *, VecQuad *);
 extern int space_ship_trace_safe_point_ahead(void *);
 extern void lane_store_nearest_point_as_current(void *, int);
@@ -60,98 +35,98 @@ extern void WalkPathPickNext(Moby *, int, int, float);
 void WalkPathUpdate(Moby *moby) {
     char target[16], flat[16], point[16];
     float neighbor_distances[2];
-    WalkPathState *ship = moby->pvars;
+    SpaceShipVars *ship = moby->pvars;
     int path_clear, avoid_active, path_mode, next_point;
     float target_distance;
-    qcopy_nc(target, ship->target);
-    qcopy_nc(flat, ship->target);
+    qcopy_nc(target, ship->goal);
+    qcopy_nc(flat, ship->goal);
     arena_push_point_out(flat, 0.0f);
-    if (ship->target == g_hero.motion.pos) path_clear = ship->target_hit;
-    else path_clear = WalkPathIsClear(moby, (VecQuad *)moby->position, (VecQuad *)ship->target);
-    if (!path_clear && ship->state == 0) ship->state = 1;
+    if (ship->goal == g_hero.motion.pos) path_clear = ship->path_is_clear;
+    else path_clear = WalkPathIsClear(moby, (VecQuad *)moby->position, (VecQuad *)ship->goal);
+    if (!path_clear && ship->lane_state == 0) ship->lane_state = 1;
     avoid_active = 1;
-    if (ship->state == 2) {
+    if (ship->lane_state == 2) {
         if (WalkPathIsClear(moby, (VecQuad *)moby->position, (VecQuad *)ship->waypoint)) {
             ship->avoiding = 0; avoid_active = 0;
         }
-    } else if (ship->state == 4) {
+    } else if (ship->lane_state == 4) {
         if (path_clear) { ship->avoiding = 0; avoid_active = 0; }
-    } else if (ship->target == g_hero.motion.pos && ship->target_hit) {
+    } else if (ship->goal == g_hero.motion.pos && ship->path_is_clear) {
         ship->avoiding = 0; avoid_active = 0;
-    } else if (!ship->state && path_clear) {
+    } else if (!ship->lane_state && path_clear) {
         ship->avoiding = 0; avoid_active = 0;
-    } else if (ship->state == 3) {
+    } else if (ship->lane_state == 3) {
         ship->avoiding = 0; avoid_active = 0;
     }
     if (avoid_active) {
-        if (ship->avoiding && ship->f190 < 5) {
-            if (fast_vec_dist(moby->position, ship->avoidance) < 10.0f) ship->avoiding = 0;
-            qcopy(target, ship->avoidance);
+        if (ship->avoiding && ship->move.blocked_frames < 5) {
+            if (fast_vec_dist(moby->position, ship->avoid_point) < 10.0f) ship->avoiding = 0;
+            qcopy(target, ship->avoid_point);
         } else {
             if (space_ship_trace_safe_point_ahead(moby)) {
-                qcopy(target, ship->avoidance);
-                qcopy(ship->previous, moby->position);
+                qcopy(target, ship->avoid_point);
+                qcopy(ship->avoid_start, moby->position);
             }
-            ship->timer += 1;
+            ship->attack_delay += 1;
         }
     }
-    path_mode = ship->state;
+    path_mode = ship->lane_state;
     if (path_mode != 0) {
     switch (path_mode) {
     case 1: {
         Path_2160 *lane_path;
         lane_store_nearest_point_as_current(moby, 1);
-        lane_path = (Path_2160 *)g_ship_path_table[ship->paths[ship->path]];
-        qcopy_nc(point, lane_path + (ship->point + 1));
-        ship->state = 2;
-        target_distance = fast_vec_dist(lane_path + (ship->point + 1), ship->target);
-        if (ship->point == 0) {
-            if (fast_vec_dist(lane_path + 2, ship->target) < target_distance) {
-                ship->direction = 1;
-                coll_project_point_on_segment(ship->waypoint, point, lane_path + (ship->point + 2), moby->position);
+        lane_path = (Path_2160 *)g_ship_path_table[ship->lanes[ship->lane]];
+        qcopy_nc(point, lane_path + (ship->lane_point + 1));
+        ship->lane_state = 2;
+        target_distance = fast_vec_dist(lane_path + (ship->lane_point + 1), ship->goal);
+        if (ship->lane_point == 0) {
+            if (fast_vec_dist(lane_path + 2, ship->goal) < target_distance) {
+                ship->lane_step = 1;
+                coll_project_point_on_segment(ship->waypoint, point, lane_path + (ship->lane_point + 2), moby->position);
             } else {
                 vec_copy(ship->waypoint, point);
-                ship->direction = -1;
+                ship->lane_step = -1;
             }
-        } else if (ship->point == lane_path->count - 1) {
-            if (fast_vec_dist(lane_path + (lane_path->count - 1), ship->target) < target_distance) {
-                ship->direction = -1;
-                coll_project_point_on_segment(ship->waypoint, point, lane_path + ship->point, moby->position);
+        } else if (ship->lane_point == lane_path->count - 1) {
+            if (fast_vec_dist(lane_path + (lane_path->count - 1), ship->goal) < target_distance) {
+                ship->lane_step = -1;
+                coll_project_point_on_segment(ship->waypoint, point, lane_path + ship->lane_point, moby->position);
             } else {
                 vec_copy(ship->waypoint, point);
-                ship->direction = 1;
+                ship->lane_step = 1;
             }
         } else {
-            neighbor_distances[0] = fast_vec_dist(lane_path + ship->point, ship->target);
-            neighbor_distances[1] = fast_vec_dist(lane_path + (ship->point + 2), ship->target);
-            if (neighbor_distances[0] < neighbor_distances[1]) ship->direction = -1;
-            else ship->direction = 1;
-            coll_project_point_on_segment(ship->waypoint, point, lane_path + (ship->direction + 1), moby->position);
+            neighbor_distances[0] = fast_vec_dist(lane_path + ship->lane_point, ship->goal);
+            neighbor_distances[1] = fast_vec_dist(lane_path + (ship->lane_point + 2), ship->goal);
+            if (neighbor_distances[0] < neighbor_distances[1]) ship->lane_step = -1;
+            else ship->lane_step = 1;
+            coll_project_point_on_segment(ship->waypoint, point, lane_path + (ship->lane_step + 1), moby->position);
         }
         arena_push_point_out(ship->waypoint, 0.0f);
         break;
     }
     case 2:
         if (fast_vec_dist(moby->position, ship->waypoint) < 2.0f) {
-            ship->state = 3;
+            ship->lane_state = 3;
             break;
         }
         qcopy(target, ship->waypoint);
         break;
     case 3: {
-        if (fast_vec_dist(ship->flat, flat) < 20.0f && (ship->f418 || path_clear)) {
-            ship->state = 4;
+        if (fast_vec_dist(ship->current_position, flat) < 20.0f && (ship->is_leaving || path_clear)) {
+            ship->lane_state = 4;
         } else {
             if (fast_vec_dist(moby->position, ship->waypoint) < 2.0f) {
-                next_point = ship->point + ship->direction;
+                next_point = ship->lane_point + ship->lane_step;
                 if (next_point < 0) {
-                    WalkPathPickNext(moby, 1, 0, ((PathData_2160 *)g_ship_path_table[ship->paths[ship->path]])->points[0].f[3]);
+                    WalkPathPickNext(moby, 1, 0, ((PathData_2160 *)g_ship_path_table[ship->lanes[ship->lane]])->points[0].f[3]);
                 } else {
-                    PathData_2160 *end = (PathData_2160 *)g_ship_path_table[ship->paths[ship->path]];
+                    PathData_2160 *end = (PathData_2160 *)g_ship_path_table[ship->lanes[ship->lane]];
                     if (next_point >= end->count) WalkPathPickNext(moby, 1, 0, end->points[end->count - 1].f[3]);
-                    else ship->point = next_point;
+                    else ship->lane_point = next_point;
                 }
-                qcopy(ship->waypoint, (Path_2160 *)g_ship_path_table[ship->paths[ship->path]] + (ship->point + 1));
+                qcopy(ship->waypoint, (Path_2160 *)g_ship_path_table[ship->lanes[ship->lane]] + (ship->lane_point + 1));
                 arena_push_point_out(ship->waypoint, 0.0f);
             }
             qcopy(target, ship->waypoint);
@@ -159,13 +134,13 @@ void WalkPathUpdate(Moby *moby) {
         break;
     }
     case 4:
-        ship->state = 0;
+        ship->lane_state = 0;
         break;
     }
     }
     moby_aim_at_target_offset(moby, target);
     FastVecSub(point, target, moby->position);
-    ship->angle = moby_measure_step_angle(moby, point, 0);
+    ship->goal_angle = moby_measure_step_angle(moby, point, 0);
 }
 
 /* Walks from FROM to TO in steps of 8 units, each point dropped by the placement helper, and
@@ -233,8 +208,8 @@ int lane_list_enabled_from_mask(float mask_value, int unused, int *lanes_out, in
 
 /* Tells which end of a lane is the entry end for the given mask bit. Returns 0 for the start or the last point number. */
 int lane_get_entry_end(Moby *obj, int lane_slot, int bit) {
-    char *lane_ids = obj->pvars + 0x2A0;
-    int *slot = (int *)(lane_ids + lane_slot * 4);
+    char *lanes = (char *)((SpaceShipVars *)obj->pvars)->lanes;
+    int *slot = (int *)(lanes + lane_slot * 4);
     ShipPathEntry *rec;
     int last_point;
     rec = g_ship_path_table[*slot];
@@ -257,14 +232,12 @@ int math_get_float_bit(int bit, float value) {
 /* Remembers the lane the ship just chose and keeps a short history of the last three lanes. */
 void lane_remember_chosen(Moby *obj, int lane_id) {
     SpaceShipVars *vars = obj->pvars;
-    unsigned short previous_lane = vars->previous_lane;
-    int i = (short)vars->unk_35E;
-    char *history_slot;
+    unsigned short previous_lane = vars->lane;
+    int i = (short)vars->last_lanes_index;
     i = (i + 1) % 3;
-    vars->unk_35E = (short)i;
-    history_slot = (char *)vars + i * 2;
-    *(unsigned short *)(history_slot + 0x358) = previous_lane;
-    vars->previous_lane = lane_id;
+    vars->last_lanes_index = (short)i;
+    vars->last_lanes[i] = previous_lane;
+    vars->lane = lane_id;
 }
 
 extern int mask_is_single_bit_set_and_valid(float);
@@ -274,28 +247,28 @@ void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
     char *entry_points[4];
     union Endpoint { int value; unsigned short half[2]; } entry_ends[4];
     char to_first[16], to_second[16], first_direction[16], second_direction[16], first_basis[48], second_basis[48];
-    WalkPathPickNextVars *vars = moby->pvars;
+    SpaceShipVars *vars = moby->pvars;
     int count, i, chosen_index, blocked, entry_end, lane_slot;
     char *lane_path;
     float best, score;
     count = lane_list_enabled_from_mask(lane_mask, (int)moby, lane_slots, skip_flagged);
     if (!count) {
-        int direction = vars->unk_352;
-        vars->unk_352 = -direction;
+        int direction = vars->lane_step;
+        vars->lane_step = -direction;
         return;
     }
     if (!mode) {
         lane_slot = lane_slots[math_random_int_below(count)];
-        entry_end = lane_get_entry_end(moby, lane_slot, (short)vars->previous_lane);
-        vars->unk_352 = entry_end == 0 ? 1 : -1;
-        vars->entry_end = entry_end;
+        entry_end = lane_get_entry_end(moby, lane_slot, vars->lane);
+        vars->lane_step = entry_end == 0 ? 1 : -1;
+        vars->lane_point = entry_end;
         lane_remember_chosen(moby, lane_slot);
         return;
     }
     for (i = 0; i < count; i++) {
         lane_slot = lane_slots[i];
-        entry_ends[i].value = lane_get_entry_end(moby, lane_slot, (short)vars->previous_lane);
-        lane_path = (char *)g_ship_path_table[((SpaceShipVars *)vars)->lane_ids[lane_slot]];
+        entry_ends[i].value = lane_get_entry_end(moby, lane_slot, vars->lane);
+        lane_path = (char *)g_ship_path_table[vars->lanes[lane_slot]];
         if (!entry_ends[i].value) entry_points[i] = lane_path + *(int *)lane_path * 16;
         else entry_points[i] = lane_path + 16;
     }
@@ -307,7 +280,7 @@ void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
         for (j = 0; j < count; j++) {
             rejected = 0;
             if (skip_flagged) rejected = mask_is_single_bit_set_and_valid(*(float *)(entry_points[j] + 12));
-            score = fast_vec_dist(entry_points[j], vars->unk_3AC);
+            score = fast_vec_dist(entry_points[j], vars->goal);
             if ((score < best && !rejected) || count == 1) {
                 chosen_index = j;
                 best = score;
@@ -339,8 +312,8 @@ void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
         for (n = 0; n < count; n++) {
             blocked = 0;
             if (skip_flagged) blocked = mask_is_single_bit_set_and_valid(*(float *)(entry_points[n] + 12));
-            FastVecSub(to_first, (char *)vars + 0x3F0, (char *)vars + 0x400);
-            FastVecSub(to_second, entry_points[n], (char *)vars + 0x400);
+            FastVecSub(to_first, vars->last_position, vars->current_position);
+            FastVecSub(to_second, entry_points[n], vars->current_position);
             vec_scale_to_length(first_direction, to_first, 1.0f);
             vec_scale_to_length(second_direction, to_second, 1.0f);
             qcopy(first_basis, first_direction);
@@ -349,8 +322,8 @@ void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
             qcopy_nc(second_basis + 32, moby->rot_rows[2]);
             FastVecCross(first_basis + 16, first_basis + 32, first_basis);
             FastVecCross(second_basis + 16, second_basis + 32, second_basis);
-            vec_negate_and_forward(first_basis, (char *)vars + 0x200, 0);
-            vec_negate_and_forward(second_basis, (char *)vars + 0x200, 0);
+            vec_negate_and_forward(first_basis, vars->ship_up, 0);
+            vec_negate_and_forward(second_basis, vars->ship_up, 0);
             score = math_fabs(FastVecDot(first_basis, second_basis) - bias);
             if ((score < closest && !blocked) || count == 1) {
                 chosen_index = n;
@@ -362,12 +335,12 @@ void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
     }
     if (entry_ends[chosen_index].value == 0) {
         lane_slot = lane_slots[chosen_index];
-        vars->unk_352 = 1;
+        vars->lane_step = 1;
     } else {
         lane_slot = lane_slots[chosen_index];
-        vars->unk_352 = -1;
+        vars->lane_step = -1;
     }
-    vars->entry_end = entry_ends[chosen_index].half[0];
+    vars->lane_point = entry_ends[chosen_index].half[0];
     lane_remember_chosen(moby, lane_slot);
 }
 
@@ -401,7 +374,7 @@ void pickup_spawn_initial(Moby *moby) {
     memset(work.selected, -1, 28);
     for (i = 0; i < 32; i++) {
         work.cumulative[i] = segment_total;
-        segment_total += g_ship_path_table[vars->lane_ids[i]]->count - 1;
+        segment_total += g_ship_path_table[vars->lanes[i]]->count - 1;
     }
     for (i = 0; i < 7; i++) {
         duplicate = 1;
@@ -418,12 +391,12 @@ void pickup_spawn_initial(Moby *moby) {
         work.selected[i] = segment;
         for (j = 0; j < 32; j = next) {
             if (j == 31) {
-                qcopy_nc(&work.point, (char *)((segment - work.cumulative[31]) * 16 + (int)g_ship_path_table[vars->lane_ids[31]]) + 16);
+                qcopy_nc(&work.point, (char *)((segment - work.cumulative[31]) * 16 + (int)g_ship_path_table[vars->lanes[31]]) + 16);
                 break;
             }
             next = j + 1;
             if (segment >= work.cumulative[j] && segment < work.cumulative[next]) {
-                qcopy_nc(&work.point, (char *)((segment - work.cumulative[j]) * 16 + (int)g_ship_path_table[vars->lane_ids[j]]) + 16);
+                qcopy_nc(&work.point, (char *)((segment - work.cumulative[j]) * 16 + (int)g_ship_path_table[vars->lanes[j]]) + 16);
                 break;
             }
         }
@@ -488,9 +461,9 @@ void lane_find_point_ahead_of_ship(Moby *moby) {
     FastVecAdd(aim, ahead, back);
     FastVecScale(aim, aim, 0.5f);
     FastVecAdd(aim, aim, vars->last_position);
-    lane_find_nearest_point(moby, vars->lane_position, aim, 1);
-    arena_push_point_out(vars->lane_position, 0.0f);
-    vars->lane_target = vars->lane_position;
+    lane_find_nearest_point(moby, vars->own_goal, aim, 1);
+    arena_push_point_out(vars->own_goal, 0.0f);
+    vars->goal = vars->own_goal;
 }
 
 /* Calls a level helper and always says it worked. */

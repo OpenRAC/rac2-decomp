@@ -25,12 +25,6 @@ typedef struct MobyPickRandomBuffer {
     int z;
 } MobyPickRandomBuffer;
 
-typedef struct OwnedData {
-    char pad0[0x250];
-    void *f250;
-    int f254;
-} OwnedData;
-
 
 
 extern void moby_choose_wander_destination(void *);
@@ -107,11 +101,11 @@ void moby_trigger_linked_groups(Moby *moby)
 /* Gives back the attack slot the moby was using, so another enemy can attack. */
 void moby_release_attack_slot(Moby *moby)
 {
-    OwnedData *vars = moby->pvars;
+    MutantFireflyVars *vars = moby->pvars;
 
-    if (vars->f254 != 0) {
-        fast_dec_word_timer(vars->f250);
-        vars->f254 = 0;
+    if (vars->unk_254 != 0) {
+        fast_dec_word_timer(vars->group_count);
+        vars->unk_254 = 0;
     }
 }
 

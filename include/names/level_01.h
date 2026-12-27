@@ -707,8 +707,8 @@
 #define level_set_bit_in_flag_table                 func_L01_00371228
 #define oozla_intro_sequence_trigger                func_L01_00378A80
 #define megacorp_vendor_update                      func_L01_003808C0
-#define tossed_debris_update                        func_L01_003835D8
-#define bouncing_debris_update_l01                  func_L01_003839F0
+#define bomb_glove_shot_update_l01                  func_L01_003835D8
+#define bomb_glove_shot_update_plain_l01            func_L01_003839F0
 #define hero_lock_on_tether_update_l01              func_L01_00388FD0
 #define DrawWavyLinkStrip                           func_L01_0038EF40
 #define ApplySpatialTriggerObjectSettings           func_L01_003907B8

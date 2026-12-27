@@ -13,22 +13,9 @@
 #include "game/animation.h"
 #include "game/ui.h"
 #include "game/save.h"
+#include "pvars/barlow_conversation_npc.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct BarlowConversationNpcUpdateVars {
-    /* 0x00 */ u8 pad_00[0x68];
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ u8 pad_6C[0x4];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad_74[0x74];
-    /* 0xE8 */ f32 unk_E8;
-    /* 0xEC */ u8 pad_EC[0x14];
-    /* 0x100 */ f32 unk_100[4];
-    /* 0x110 */ u8 pad_110[0x4];
-    /* 0x114 */ s32 timer_114;
-    /* 0x118 */ s32 timer_118;
-    /* 0x11C */ s32 timer_11C;
-} BarlowConversationNpcUpdateVars;
 
 /* barlow_conversation_npc_update_pal, the PAL copy of UpdateBarlowConversationNpc: the same C with 50 Hz timers,
  * and the rate and blend scaled by 1.44 (1.2 squared) at each call. */
@@ -54,7 +41,7 @@ extern void snd_play_indexed_pal(int);
  * hero or a periodically chosen idle target. */
 void barlow_conversation_npc_update_pal(Moby *moby) {
     Vec4 target, origin, delta;
-    BarlowConversationNpcUpdateVars *vars = moby->pvars;
+    BarlowConversationNpcVars *vars = moby->pvars;
     unsigned int state;
     f32 rate, heading, yaw, pitch;
     f32 blend;
@@ -151,21 +138,21 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
                 fast_dec_word_timer((int *)&vars->timer_114);
         } else if (vars->timer_114) {
             vars->timer_114 = 0;
-            qcopy(vars->unk_100, g_hero.motion.body_center);
+            qcopy(vars->look_target, g_hero.motion.body_center);
         }
         if (fast_dec_word_timer((int *)&vars->timer_118)) {
             vars->timer_118 = FloatToInt(((math_random_float_range(180.0f, 300.0f)) * 5.0f + 2.0f) * 0.16666667f);
             heading = FastAddRotations(moby->rot[2], math_random_float_range(-90.0f, 90.0f) * 0.017453294f);
             pitch = math_random_float_range(0.0f, 30.0f) * 0.017453294f;
-            vec_build_spherical_offset(vars->unk_100, 6.0f, heading, pitch);
-            FastVecAdd(vars->unk_100, vars->unk_100, moby->position);
+            vec_build_spherical_offset(vars->look_target, 6.0f, heading, pitch);
+            FastVecAdd(vars->look_target, vars->look_target, moby->position);
         }
         if (vars->timer_114) {
             qcopy(&target, g_hero.motion.body_center);
             rate = 0.04f;
             blend = 0.3f;
         } else {
-            qcopy(&target, vars->unk_100);
+            qcopy(&target, vars->look_target);
         }
     }
     if (look) {
@@ -183,11 +170,11 @@ void barlow_conversation_npc_update_pal(Moby *moby) {
             pitch = 0.52359885f;
         else if (pitch < -0.52359885f)
             pitch = -0.52359885f;
-        vars->unk_68 = yaw * 0.6f;
-        vars->unk_E8 = yaw * 0.4f;
+        vars->head_yaw = yaw * 0.6f;
+        vars->head_turn.goal[2] = yaw * 0.4f;
     }
     if (g_cheats)
-        vars->unk_70 = 2.75f;
+        vars->unk_070 = 2.75f;
     joint_turn_update(moby, vars, 0, rate * 1.44f, blend * 1.44f);
     joint_turn_update(moby, (u8 *)vars + 0x80, 1, rate * 1.44f, blend * 1.44f);
 }

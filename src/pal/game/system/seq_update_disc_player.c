@@ -169,7 +169,7 @@ void seq_update_disc_player_pal(void)
         break;
     }
     case 4: {
-        ApproachValue(&g_black_fade, PAL_SPEED(0.0f), PAL_SPEED(PER_SEC(4)));
+        ApproachValue(&g_black_fade, 0.0f, PAL_SPEED(PER_SEC(4)));
         if (data_query_shared_block()) {
             g_fading_text_style.state = 2;
             g_fading_text_style.frame = g_fading_text_layouts.rows[g_fading_text_style.row].frame;

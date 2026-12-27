@@ -27,7 +27,6 @@ extern void chain_creature_fire_projectile(char *);
 extern void LayOutVerletChain(char *);
 extern void chain_creature_update_body(char *);
 extern void part_spawn_masked_debris(char *, int, float *, float, float, float, float, unsigned char);
-typedef struct { char pad[0x330]; int children[10]; char gap[0x28]; unsigned char flags[10]; } ChildSlots;
 
 void chain_creature_update_damage(char *);
 
@@ -114,19 +113,19 @@ void UpdateRotorGroupState(Moby *obj)
                 count=0;
             part_spawn_masked_debris(obj,1,velocity,3,6,3,6,255);
             for (i=0;i<10;i++) {
-                if (!((ChildSlots *)vars)->flags[i]) {
+                if (!((ChainCreatureVars *)vars)->joints_on[i]) {
                     if (count>=4) {
                         qcopy(pos,((char *)vars->points)+i*16);
                         vec_random_direction(random,PER_SEC(10),PER_SEC(20));
                         FastVecAdd(velocity,direction,random);
-                        part_spawn_masked_debris(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[i]],3,velocity,3,6,3,6,255);
+                        part_spawn_masked_debris(&g_moby_pool_start_l11[((ChainCreatureVars *)obj->pvars)->children[i]],3,velocity,3,6,3,6,255);
                         part_spawn_blast_burst(obj,(char *)pos);
-                        drone_kill_with_effects(&g_moby_pool_start_l11[((ChildSlots *)obj->pvars)->children[i]]);
+                        drone_kill_with_effects(&g_moby_pool_start_l11[((ChainCreatureVars *)obj->pvars)->children[i]]);
                     } else {
                         char *records=(char *)g_moby_pool_start_l11;
                         vars->links_hit--;
                         count++;
-                        part_spawn_blast_burst(obj,records+(((ChildSlots *)(obj->pvars))->children[i]<<8)+0x10);
+                        part_spawn_blast_burst(obj,records+(((ChainCreatureVars *)(obj->pvars))->children[i]<<8)+0x10);
                         rotor_aim_at_entry(obj,i,0);
                     }
                 }

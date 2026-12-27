@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/megarocket_cannon.h"
 #include "structs/usage_stat.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -22,24 +23,8 @@
 #include "enums/item_id.h"
 #include "structs/moby_blocks.h"
 #include "game/render.h"
-typedef struct {
-    Moby *target;
-    int lockTimer;
-    float lockHeight;
-    s16 light;
-    s16 flash;
-    Moby *candidate;
-    int candidateTimer;
-    s16 aiming;
-    s16 charge;
-    float cooldown;
-    int unknown20;
-    int sound;
-    int beam;
-    int beamTimer;
-    int chargeSound;
-    int unknown34;
-} BlasterVars;
+#include "pal_frames.h"
+
 extern int g_item_ammo_counts[];
 extern UsageStat g_subtitle_history[];
 extern int g_current_game_mode_l00 MACRO_ADDR;
@@ -65,7 +50,7 @@ extern void light_flash_update_pal(Moby *, Vec4 *);
 /* Charges and fires the blaster: target acquisition, charge sparks and release. */
 void megarocket_cannon_update_pal(Moby *moby)
 {
-    BlasterVars *vars = moby->pvars;
+    MegarocketCannonVars *vars = moby->pvars;
     Vec4 nozzle, direction, origin, aim, work, spark;
     int ready, released, charged;
     float spread;
@@ -74,17 +59,17 @@ void megarocket_cannon_update_pal(Moby *moby)
     if (moby->state == 0) {
         moby->state = 1;
         vars->light = -1;
-        vars->candidateTimer = 4;
+        vars->candidate_timer = 4;
         vars->flash = 0;
-        vars->target = 0;
+        vars->slot = 0;
         vars->candidate = 0;
         vars->aiming = 0;
         vars->charge = 0;
-        vars->unknown20 = 0;
+        vars->unk_20 = 0;
         vars->sound = -1;
-        vars->unknown34 = -1;
-        vars->beam = -1;
-        vars->chargeSound = -1;
+        vars->mode = -1;
+        vars->count_minus_one_28 = -1;
+        vars->charge_sound = -1;
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
         hero_set_move_state_l00_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
@@ -96,8 +81,8 @@ void megarocket_cannon_update_pal(Moby *moby)
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags & MOBY_HIDDEN)) {
         unsigned int color;
         if (vars->aiming == 0) {
-            vars->target = 0;
-            vars->candidateTimer = 4;
+            vars->slot = 0;
+            vars->candidate_timer = 4;
         }
         vars->aiming = 1;
         spread = DEG(4);
@@ -125,42 +110,42 @@ void megarocket_cannon_update_pal(Moby *moby)
         anim_start_blended_with_flags(moby, 1, 0, 2, 0);
     candidate = moby_get_or_find_target(&origin, &direction, spread, spread, 75.0f, spread, spread, 1);
 
-    if (vars->target != 0) {
-        TargetInfo *hp = moby_get_target_info(vars->target);
-        if (vars->target == 0 || vars->target->state == MOBY_FREE || vars->target->state == MOBY_DELETED ||
-            ((float *)hp != 0 && hp->health <= 0.0f) || vars->target->in_view == 0 || g_hero.item_near_wall != 0) {
-            vars->target = 0;
-            vars->candidateTimer = 4;
-        } else if (candidate != vars->target) {
-            if (fast_dec_word_timer(&vars->lockTimer)) {
-                vars->target = 0;
-                vars->candidateTimer = 4;
+    if (vars->slot != 0) {
+        TargetInfo *hp = moby_get_target_info(vars->slot);
+        if (vars->slot == 0 || vars->slot->state == MOBY_FREE || vars->slot->state == MOBY_DELETED ||
+            ((float *)hp != 0 && hp->health <= 0.0f) || vars->slot->in_view == 0 || g_hero.item_near_wall != 0) {
+            vars->slot = 0;
+            vars->candidate_timer = 4;
+        } else if (candidate != vars->slot) {
+            if (fast_dec_word_timer(&vars->lock_timer)) {
+                vars->slot = 0;
+                vars->candidate_timer = 4;
             }
         } else {
             float distance;
-            vars->lockTimer = 4;
+            vars->lock_timer = 4;
             distance = fast_vec_dist(g_camera_l00.pos, candidate->position) * 0.006666667f;
-            FastVecScale(&aim, &candidate->rot_rows[2], vars->lockHeight);
+            FastVecScale(&aim, &candidate->rot_rows[2], vars->turn_rate);
             FastVecAdd(&aim, candidate->position, &aim);
             hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.65f), 0xFF0FFF0F, &aim, 0x26, 0.0f, -1, 90.0f, 4);
             g_hero.aim_target = candidate;
         }
     } else if (candidate == vars->candidate) {
-        if (fast_dec_word_timer(&vars->candidateTimer)) {
+        if (fast_dec_word_timer(&vars->candidate_timer)) {
             TargetInfo *health;
-            vars->target = candidate;
-            vars->lockTimer = 4;
+            vars->slot = candidate;
+            vars->lock_timer = 4;
             health = moby_get_target_info(candidate);
             if (health == 0)
-                vars->lockHeight = 0.1f;
+                vars->turn_rate = 0.1f;
             else
-                vars->lockHeight = health->aim_height;
+                vars->turn_rate = health->aim_height;
         }
     } else {
-        vars->candidateTimer = 4;
+        vars->candidate_timer = 4;
     }
     vars->candidate = candidate;
-    candidate = vars->target;
+    candidate = vars->slot;
 
     ready = 1;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
@@ -173,16 +158,16 @@ void megarocket_cannon_update_pal(Moby *moby)
     released = 0;
     charged = 0;
     if ((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1)) {
-        VoicePoolRow *slot = VOICE_ROW(vars->chargeSound);
+        VoicePoolRow *slot = VOICE_ROW(vars->charge_sound);
         int level;
         vars->charge++;
         if (slot->voice.moby != moby || !slot->voice.state)
-            vars->chargeSound = PlayMobySound(6, 4, moby);
+            vars->charge_sound = PlayMobySound(6, 4, moby);
         gfx_register_overlay_draw_callback(charge_draw_glow_sprites_pal, moby);
         level = g_item_ammo_counts[g_hero.items[0].item_id];
         if (level >= 5)
             level = 4;
-        if (level * 18 < vars->charge) {
+        if (level * PAL_FRAMES(22) < vars->charge) {
             float size;
             int life;
             math_apply_axis_rotation_to_quat(&work, &moby->rot_rows[2], &moby->rot_rows[1], math_random_angle());
@@ -195,12 +180,12 @@ void megarocket_cannon_update_pal(Moby *moby)
             part_spawn_cloud_pal(&spark, &work, 12, 0x7F, 0x7F7F7F, life, size, 500.0f, 1.0f, 0.0f, 0.0f);
         }
     } else {
-        if (vars->chargeSound != -1) {
-            VoicePoolRow *slot = VOICE_ROW(vars->chargeSound);
+        if (vars->charge_sound != -1) {
+            VoicePoolRow *slot = VOICE_ROW(vars->charge_sound);
             if (slot->voice.moby == moby && slot->voice.state)
-                snd_stop_voice(vars->chargeSound);
+                snd_stop_voice(vars->charge_sound);
         }
-        vars->chargeSound = -1;
+        vars->charge_sound = -1;
         if ((g_pad_state.pressed & g_hero.items[0].button_mask) && !get_ammo(-1))
             PlayMobySound(1, 0, moby);
         if (vars->charge != 0) {
@@ -208,11 +193,11 @@ void megarocket_cannon_update_pal(Moby *moby)
             charged = object_value_to_grade_pal(moby);
         }
         vars->charge = 0;
-        vars->unknown20 = 0;
+        vars->unk_20 = 0;
     }
 
     if (g_current_game_mode_l00 == GAME_MODE_PLAY && vars->cooldown == 0.0f && g_hero.item_use_locked == 0 && ready && released &&
-        g_hero.items[0].ready_frames >= 19) {
+        g_hero.items[0].ready_frames >= PAL_FRAMES(23)) {
         if (get_ammo(-1)) {
             if (candidate == 0) {
                 int count, i;
@@ -237,7 +222,7 @@ void megarocket_cannon_update_pal(Moby *moby)
                             continue;
                         if (hit->oclass == MOBY_CLASS_DECAYING_ENEMY)
                             continue;
-                        if (hit->oclass == 0xECC)
+                        if (hit->oclass == 0xECC /* moby class 3788 */)
                             continue;
                         if (hp == 0)
                             continue;
@@ -245,7 +230,7 @@ void megarocket_cannon_update_pal(Moby *moby)
                             continue;
                         if (hit->pclass == 0 || hit->pclass->type != 5) {
                             candidate = g_collision_hit_l00.moby;
-                            vars->target = candidate;
+                            vars->slot = candidate;
                             break;
                         }
                     }
@@ -273,7 +258,7 @@ void megarocket_cannon_update_pal(Moby *moby)
         }
     }
 
-    if (vars->beam >= 0 && fast_dec_word_timer(&vars->beamTimer))
+    if (vars->count_minus_one_28 >= 0 && fast_dec_word_timer(&vars->count_minus_one_2C))
         sequenced_child_spawn_pal(moby, &nozzle);
     light_flash_update_pal(moby, &nozzle);
 }

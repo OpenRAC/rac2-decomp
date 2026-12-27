@@ -16,14 +16,7 @@
 #include "game/moby.h"
 #include "game/audio.h"
 #include "game/animation.h"
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct ShellVars {
-    /* 0x00 */ u8 pad_00[0x14];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 timer;
-    /* 0x1C */ s32 unk_1C;
-} ShellVars;
+#include "pvars/bomb_glove_shot.h"
 
 extern int mothership_is_not_scanned(int);
 
@@ -51,13 +44,13 @@ extern CollisionHit g_last_ray_hit;
 extern WeaponRow g_weapon_table_l23[];
 
 
-/* Moves a thrown shell one step, checks what it hits, and on impact makes it bounce or burst. */
-void shell_update_thrown(Moby *shell) {
+/* A Bomb Glove bomb in the air, the plain kind: it falls and goes off when it hits something or its time is up. The explosion depends on how long it flew. */
+void bomb_glove_shot_update_plain_l23(Moby *shell) {
     struct {
         Vec4 velocity, normal, old, surface;
         HitInfo packet;
     } frame;
-    ShellVars *pvars = shell->pvars;
+    BombGloveShotVars *pvars = shell->pvars;
     char *position = shell->position;
     Moby *hit;
 
@@ -66,7 +59,7 @@ void shell_update_thrown(Moby *shell) {
     frame.normal.q = 0;
     frame.normal.f[2] = 1.0f;
     qcopy(&frame.old, position);
-    FastVecAdd(position, position, pvars);
+    FastVecAdd(position, position, pvars->velocity);
     gravity_get_up_direction(position, &frame.surface, 0);
     FastVecScale(&frame.surface, &frame.surface, 0.0003055556f);
     part_spawn_random_bubble(shell);
@@ -74,23 +67,23 @@ void shell_update_thrown(Moby *shell) {
     frame.packet.flags = 0x830000;
     /* +0x18 is probably a lifetime countdown: below 290 the shot can also strike the hero and
        the Bomb Glove. */
-    if (pvars->timer < 0x122)
+    if (pvars->time_left < 0x122)
         frame.packet.flags = 0x830001;
     frame.packet.has_push = 1;
     frame.packet.damage = (&g_weapon_table_l23[g_bouncing_weapon_index])->damage;
-    qcopy(&frame.packet.push, pvars);
+    qcopy(&frame.packet.push, pvars->velocity);
     vec_set_length_xy(&frame.packet.push, &frame.packet.push, 1.0f);
     frame.packet.kind = 2;
     frame.packet.push.f[3] = HIT_PUSH_MARK;
     frame.packet.source_class = (u16)shell->oclass;
     frame.packet.push.f[2] = 1.0f;
     frame.packet.strength = 1;
-    pvars->unk_14++;
+    pvars->flight++;
     if (CollLine(&frame.old, position, 0x10, shell, &frame.packet)) {
         hit = g_last_ray_hit.moby;
         if (hit) {
             Moby *model;
-            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || pvars->timer < 0x122) {
+            if ((hit != g_hero.moby && hit->oclass != MOBY_CLASS_BOMB_GLOVE) || pvars->time_left < 0x122) {
                 model = g_last_ray_hit.moby;
                 if (((int)model->update) != g_shell_model_pointer || model->oclass == 0x336) {
                     shell->command = 1;
@@ -99,7 +92,7 @@ void shell_update_thrown(Moby *shell) {
                         void *dest = shell->position;
                         qcopy(dest, source);
                     }
-                    reflect_vector(&frame.velocity, pvars, &g_last_ray_hit.normal);
+                    reflect_vector(&frame.velocity, pvars->velocity, &g_last_ray_hit.normal);
                     vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                     vec_scale_to_length(&frame.normal, &g_last_ray_hit.normal, 1.0f);
                 }
@@ -108,18 +101,18 @@ void shell_update_thrown(Moby *shell) {
             if (g_last_ray_hit.surface > 0) {
                 shell->command = 1;
                 qcopy(position, &g_last_ray_hit.point);
-                reflect_vector(&frame.velocity, pvars, &g_last_ray_hit.normal);
+                reflect_vector(&frame.velocity, pvars->velocity, &g_last_ray_hit.normal);
                 vec_scale_to_length(&frame.velocity, &frame.velocity, PER_SEC(2));
                 vec_scale_to_length(&frame.normal, &g_last_ray_hit.normal, 1.0f);
             }
         }
-    } else if (fast_dec_word_timer(&pvars->timer)) {
+    } else if (fast_dec_word_timer(&pvars->time_left)) {
         shell->command = 1;
-        FastVecAdd((char *)&frame.velocity, &frame.velocity, pvars);
+        FastVecAdd((char *)&frame.velocity, &frame.velocity, pvars->velocity);
     }
     if (shell->command) {
-        effect_slot_free(pvars->unk_1C);
-        if (pvars->unk_14 < 20)
+        effect_slot_free(pvars->effect_slot);
+        if (pvars->flight < 20)
             part_spawn_big_explosion(shell, &frame.velocity, &frame.normal);
         else
             part_spawn_impact_burst_l00(shell, &frame.velocity, &frame.normal);

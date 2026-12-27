@@ -16,6 +16,7 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "structs/particle.h"
 
 extern unsigned char g_hit_scale_weapon_index __attribute__((nosda));
 extern CollisionHit g_collision_hit_l00;
@@ -41,7 +42,7 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
     char *lifetime;
     CollidingTrailProjectileVars *vars;
     int i;
-    u8 *particle;
+    Particle *particle;
 
     vars = self->pvars;
     if (self->state != 0) {
@@ -213,36 +214,36 @@ void UpdateCollidingTrailProjectile_pal(Moby *self)
             int n = math_random_int_below(5);
             particle = part_spawn_spinning_spark_pal(self->position, 0.2f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 210000.0f, 0x7F204080, 1);
             if (particle) {
-                u8 *particle_data = particle + 0x20;
-                *(unsigned short *)(particle + 0xA) = 4;
-                particle[9] = FloatToInt(4.0f) + 0x40;
+                u8 *particle_data = particle->data;
+                particle->timer = 4;
+                particle->draw_range = FloatToInt(4.0f) + 0x40;
                 *(int *)(particle_data + 4) = 2;
                 particle_data[0xA] = 0x30;
-                particle_data[0xB] = particle[0xA];
+                particle_data[0xB] = ((u8 *)particle)[0xA];
             }
         }
         for (i = 0; i < 3; i++) {
             int n = math_random_int_below(3);
             particle = part_spawn_spinning_spark_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 157500.0f, 0x7F4080FF, 1);
             if (particle) {
-                u8 *particle_data = particle + 0x20;
-                *(unsigned short *)(particle + 0xA) = 2;
-                particle[9] = FloatToInt(4.0f) + 0x40;
+                u8 *particle_data = particle->data;
+                particle->timer = 2;
+                particle->draw_range = FloatToInt(4.0f) + 0x40;
                 *(int *)(particle_data + 4) = 2;
                 particle_data[0xA] = 0x40;
-                particle_data[0xB] = particle[0xA];
+                particle_data[0xB] = ((u8 *)particle)[0xA];
             }
         }
         for (i = 0; i < 2; i++) {
             int n = math_random_int_below(3);
             particle = part_spawn_spinning_spark_pal(self->position, 0.05f, 1.0f, 0.9f, math_random_int_below(2) ? -n : n, &g_zero_vector_l00, 105000.0f, 0x7FFFFFFF, 1);
             if (particle) {
-                u8 *particle_data = particle + 0x20;
-                *(unsigned short *)(particle + 0xA) = 2;
-                particle[9] = FloatToInt(4.0f) + 0x40;
+                u8 *particle_data = particle->data;
+                particle->timer = 2;
+                particle->draw_range = FloatToInt(4.0f) + 0x40;
                 *(int *)(particle_data + 4) = 2;
                 particle_data[0xA] = 0x60;
-                particle_data[0xB] = particle[0xA];
+                particle_data[0xB] = ((u8 *)particle)[0xA];
             }
         }
     }

@@ -274,14 +274,14 @@ float UpdateNearestRoutePoint(Moby *object, L04_RouteState *state, s32 *link, s3
 
 /* Scans the 0x20 slots at +0x110 of the state block for the first whose stored id the
    matcher accepts, and records its index in +0x270. */
-void racer_find_zone_slot(Moby *moby) {
+void racer_find_respawn_area(Moby *moby) {
     HoverbikeRacerVars *vars = moby->pvars;
-    s32 *slot = vars->pad_110;
+    s32 *slot = vars->respawn_areas;
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
         if (IsPointInCuboid(moby->position, *slot) != 0) {
-            vars->node = i;
+            vars->respawn_area = i;
             return;
         }
         slot++;
@@ -323,7 +323,7 @@ void UpdateRacerRanks(Moby *object) {
     T0_MODE = 0x81;
     T0_COUNT = 0;
     state = object->pvars;
-    slot = state->slots_1E4;
+    slot = state->racers;
     for (k = 0; k < 21; k++, slot++) {
         if (*slot != -1) {
             obj = &g_moby_pool_start_l04[*slot];

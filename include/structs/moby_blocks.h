@@ -43,7 +43,8 @@ typedef struct TargetInfo {
     /* 0x18 */ Moby *attacker; /* who hit it last */
     /* 0x1C */ s16 attack_time; /* frames since then, 0: none */
     /* 0x1E */ s16 flags; /* 1: the hero can hold on to its edge; 0x80: a shot flies at it (assumed) */
-    /* 0x20 */ u8 unk_20[8];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
     /* 0x28 */ u8 look_range; /* the hero looks at it from this close (rac1-decomp's meaning, assumed) */
     /* 0x29 */ u8 look_priority; /* the hero looks at the one with the highest first */
     /* 0x2A */ u8 look_height; /* how far above Moby.position, in eighths (rac1-decomp's meaning, assumed) */

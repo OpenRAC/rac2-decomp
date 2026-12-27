@@ -568,8 +568,8 @@
 #define rope_update_strand_points           func_L03_0038B5D8
 #define miniturret_update                   func_L03_0038BCC0
 #define moby_trigger_when_hero_near         func_L03_00393228
-#define flying_object_update_splash         func_L03_00393838
-#define flying_object_update_bounce         func_L03_00393C50
+#define bomb_glove_shot_update_l03          func_L03_00393838
+#define bomb_glove_shot_update_plain_l03    func_L03_00393C50
 #define lock_on_tether_update_l03           func_L03_00399230
 #define swingshot_node_update               func_L03_003A40A0
 #define moby_is_state_one_l03               func_L03_003A4978

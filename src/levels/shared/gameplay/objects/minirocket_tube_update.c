@@ -23,20 +23,8 @@
 #include "game/particles.h"
 #include "game/render.h"
 #include "structs/point_light.h"
+#include "pvars/minirocket_tube.h"
 
-typedef struct {
-    float cooldown;
-    u8 pad04[0xC];
-    Moby *target;
-    int lockTimer;
-    float lockHeight;
-    s16 light;
-    s16 flash;
-    Moby *candidate;
-    int candidateTimer;
-    int aiming;
-    int sound;
-} TurretVars;
 
 extern int g_current_game_mode_l00 MACRO_ADDR;
 extern int g_minirocket_fire_held MACRO_ADDR;
@@ -54,7 +42,7 @@ extern int coll_process_hit(void *, float, int, void *, void *);
 /* Per-frame update for the Minirocket Tube moby: locks onto an enemy, fires a rocket and flashes the muzzle light. */
 void minirocket_tube_update(Moby *moby)
 {
-    TurretVars *vars = moby->pvars;
+    MinirocketTubeVars *vars = moby->pvars;
     Vec4 direction, origin, aim, muzzle, offset, lift;
     float horizontal, vertical;
     Moby *candidate;
@@ -63,12 +51,12 @@ void minirocket_tube_update(Moby *moby)
     if (moby->state == 0) {
         moby->state = 1;
         vars->light = -1;
-        vars->candidateTimer = 5;
-        vars->sound = -1;
+        vars->candidate_timer = 5;
+        vars->rumble_handle = -1;
         vars->flash = 0;
         vars->target = 0;
         vars->candidate = 0;
-        vars->aiming = 0;
+        vars->is_aiming = 0;
     }
     EmitLayeredSparks(moby);
     fast_dec_float_timer(vars);
@@ -81,11 +69,11 @@ void minirocket_tube_update(Moby *moby)
 
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON && (g_hero.moby->flags & MOBY_HIDDEN)) {
         unsigned int color;
-        if (vars->aiming == 0) {
+        if (vars->is_aiming == 0) {
             vars->target = 0;
-            vars->candidateTimer = 5;
+            vars->candidate_timer = 5;
         }
-        vars->aiming = 1;
+        vars->is_aiming = 1;
         horizontal = vertical = DEG(4);
         if (vars->cooldown > 0.0f && get_ammo(-1))
             color = 0x600000FF;
@@ -96,7 +84,7 @@ void minirocket_tube_update(Moby *moby)
         FastVecScale(&origin, &g_hero.moby->rot_rows[2], 0.75f);
         FastVecAdd(&origin, g_hero.motion.pos, &origin);
     } else {
-        vars->aiming = 0;
+        vars->is_aiming = 0;
         horizontal = DEG(18);
         vertical = DEG(17);
         if (g_hero.item_near_wall != 0)
@@ -113,37 +101,37 @@ void minirocket_tube_update(Moby *moby)
         if (vars->target == 0 || vars->target->state == MOBY_FREE || vars->target->state == MOBY_DELETED ||
             ((float *)hp != 0 && hp->health <= 0.0f) || vars->target->in_view == 0 || g_hero.item_near_wall != 0) {
             vars->target = 0;
-            vars->candidateTimer = 5;
+            vars->candidate_timer = 5;
         } else if (candidate != vars->target) {
-            if (fast_dec_word_timer(&vars->lockTimer)) {
+            if (fast_dec_word_timer(&vars->lock_timer)) {
                 vars->target = 0;
-                vars->candidateTimer = 5;
+                vars->candidate_timer = 5;
             }
         } else {
             float distance;
             TargetInfo *health;
-            vars->lockTimer = 5;
+            vars->lock_timer = 5;
             distance = fast_vec_dist(g_camera_l00.pos, candidate->position) * 0.006666667f;
             health = ((float *)moby_get_target_info(candidate));
-            vars->lockHeight = health ? health->aim_height : 0.1f;
-            FastVecScale(&aim, &candidate->rot_rows[2], vars->lockHeight);
+            vars->lock_height = health ? health->aim_height : 0.1f;
+            FastVecScale(&aim, &candidate->rot_rows[2], vars->lock_height);
             FastVecAdd(&aim, candidate->position, &aim);
             hud_add_moby_marker(moby, math_fabs(0.9f - distance * 0.65f), 0xFF0FFF0F, &aim, 0x26, 0.0f, -1, 90.0f, 4);
             g_hero.aim_target = candidate;
         }
     } else if (candidate == vars->candidate) {
-        if (fast_dec_word_timer(&vars->candidateTimer)) {
+        if (fast_dec_word_timer(&vars->candidate_timer)) {
             TargetInfo *health;
             vars->target = candidate;
-            vars->lockTimer = 5;
+            vars->lock_timer = 5;
             health = ((float *)moby_get_target_info(candidate));
             if (health == 0)
-                vars->lockHeight = 0.1f;
+                vars->lock_height = 0.1f;
             else
-                vars->lockHeight = health->aim_height;
+                vars->lock_height = health->aim_height;
         }
     } else {
-        vars->candidateTimer = 5;
+        vars->candidate_timer = 5;
     }
     vars->candidate = candidate;
     candidate = vars->target;
@@ -208,7 +196,7 @@ void minirocket_tube_update(Moby *moby)
             else
                 start_equipped_item_animation();
             anim_start_blended(moby, 2, 0, 0);
-            vars->sound = actuator_play_waves(g_minirocket_rumble_waves);
+            vars->rumble_handle = actuator_play_waves(g_minirocket_rumble_waves);
             {
                 WeaponRow *weapon = &g_weapon_table_alt[g_item_slot_to_record[ITEM_MINIROCKET_TUBE]];
                 vars->cooldown = 1.0f / weapon->shots_per_second;
@@ -218,9 +206,9 @@ void minirocket_tube_update(Moby *moby)
             g_minirocket_fire_held = 0;
         }
         if (!((g_pad_state.held & g_hero.items[0].button_mask) && get_ammo(-1) && g_hero.item_anim_active) &&
-            vars->sound >= 0) {
-            actuator_end_looping_waves(vars->sound);
-            vars->sound = -1;
+            vars->rumble_handle >= 0) {
+            actuator_end_looping_waves(vars->rumble_handle);
+            vars->rumble_handle = -1;
         }
     }
 

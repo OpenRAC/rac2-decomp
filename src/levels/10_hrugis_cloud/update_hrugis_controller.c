@@ -100,7 +100,7 @@ void UpdateHrugisController(Moby *moby)
         vars->unk_34 = 0;
         g_state_frame_count = 0;
         vars->timer_40 = 162000;
-        vars->unk_50 = 240;
+        vars->timer = 240;
         vars->unk_44 = 120;
         vars->unk_54 = 480;
         vars->timer_58 = 120;

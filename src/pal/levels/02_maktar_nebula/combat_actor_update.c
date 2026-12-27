@@ -55,7 +55,7 @@ void combat_actor_update_pal(Moby *object) {
     swaying_actor_update_pal(object);
     phase = object->state;
     if (phase == 1 || phase == MOBY_FREE || phase == MOBY_DELETED) return;
-    if (state->unk_4EA == 0) {
+    if (state->is_counted == 0) {
         state->aim_moby = 0;
         if (object->behavior == COMBAT_ACTOR_FIGHTS) {
             moby_set_state(object, 4, COMBAT_ACTOR_WANDERS);
@@ -95,7 +95,7 @@ void combat_actor_update_pal(Moby *object) {
             }
             object->state_time = math_random_int_below(83);
         }
-        if (state->unk_4EA != 0) {
+        if (state->is_counted != 0) {
             moby_set_state(object, COMBAT_ACTOR_PAUSES, COMBAT_ACTOR_FIGHTS);
             if (math_random_int_below(2)) {
                 if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 8);
@@ -149,7 +149,7 @@ void combat_actor_update_pal(Moby *object) {
         }
         moby_step_at_own_position_factor_pal(object, heading);
         if (object->anim_flags & MOBY_ANIM_ENDED)
-            moby_set_state(object, state->next_state, state->sub_state);
+            moby_set_state(object, state->last_state, state->sub_state);
         break;
     case COMBAT_ACTOR_CHASES:
         if (moby_enters_state(object) && object->next_seq != 11)
@@ -169,7 +169,7 @@ void combat_actor_update_pal(Moby *object) {
                                         target[1] - object->position[1])) < DEG(22)) {
             moby_set_state(object, COMBAT_ACTOR_HITS, -1);
             if (object->next_seq != 12) anim_start_blended_pal(object, 12, 4, 2);
-            state->burst_shots = 0;
+            state->trail_count = 0;
         } else if (distance > 2.8f) {
             if (!moby_turn_toward_nearby_enemy_pal(object))
                 moby_turn_toward_target_and_step_pal(object, target, state->turn_direction);
@@ -182,7 +182,7 @@ void combat_actor_update_pal(Moby *object) {
         break;
     case COMBAT_ACTOR_HITS:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
-            state->range = 8.0f;
+            state->turn_degrees = 8.0f;
             if (g_hero.damage_source_moby == object) {
                 moby_set_state(object, COMBAT_ACTOR_CELEBRATES, -1);
                 if (object->next_seq != 13) anim_start_blended_pal(object, 13, 0, 6);
@@ -198,7 +198,7 @@ void combat_actor_update_pal(Moby *object) {
             if (object->seq == 12 && animation_frame >= 17.0f && animation_frame <= 25.0f) {
                 gfx_add_draw_callback_first((void (*)(void *))widget_submit_effects, object);
                 actor_record_position_history(object);
-                state->range = 25.0f;
+                state->turn_degrees = 25.0f;
             }
         }
         moby_step_controller_pal(object, object->position, heading);

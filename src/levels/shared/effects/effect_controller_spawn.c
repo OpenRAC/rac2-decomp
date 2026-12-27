@@ -32,17 +32,17 @@ void effect_controller_spawn(void) {
     for (i = 127; i >= 0; i--)
         g_trail_nodes_l00[i].owner = 0;
     state->light = part_alloc_effect_slot_2_l00(g_hero.moby->position, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-    state->child_08 = CreateMoby(MOBY_CLASS_SHAPE_A);
-    state->child_0C = CreateMoby(MOBY_CLASS_SHAPE_B);
-    if ((unsigned char *)state->child_08) {
-        *((int *)((Moby *)state->child_08)->pvars) = 0;
-        ((unsigned char *)state->child_08)[0x30] = 0xFF;
-        state->child_08->draw_dist = 0xFF;
+    state->outer_glow = CreateMoby(MOBY_CLASS_SHAPE_A);
+    state->inner_glow = CreateMoby(MOBY_CLASS_SHAPE_B);
+    if (state->outer_glow) {
+        *((int *)state->outer_glow->pvars) = 0;
+        state->outer_glow->update_dist = 0xFF;
+        state->outer_glow->draw_dist = 0xFF;
     }
-    if ((unsigned char *)state->child_0C) {
-        *((int *)((Moby *)state->child_0C)->pvars) = 0;
-        ((unsigned char *)state->child_0C)[0x30] = 0xFF;
-        state->child_0C->draw_dist = 0xFF;
+    if (state->inner_glow) {
+        *((int *)state->inner_glow->pvars) = 0;
+        state->inner_glow->update_dist = 0xFF;
+        state->inner_glow->draw_dist = 0xFF;
     }
     g_lightning_burst_object = object;
 }

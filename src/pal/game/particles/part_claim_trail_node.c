@@ -1,45 +1,46 @@
 /* SPDX-License-Identifier: MIT */
+#include "names.h"
 #include "common.h"
+#include "pal_units.h"
 #include "pvars/hero_lightning_burst.h"
-#include "structs/moby.h"
+#include "structs/trail_node.h"
 #include "structs/vector.h"
 #include "vector_math.h"
 
-extern unsigned char g_trail_nodes[];
-
-/* part_claim_trail_node_pal, the PAL copy of part_claim_trail_node: the same C, where the lifetime is scaled to 50 Hz
- * and the angle factor 0.00029088824f becomes 0.0003490659f. */
-void part_claim_trail_node_pal(Moby *owner, void *position, int value)
+/* Takes the first free trail node for an owner, starts it at a place (from the hero) and counts it in the owner's own
+   data. */
+void part_claim_trail_node_pal(Moby *owner, void *position, int max_alpha)
 {
-    unsigned char *base = g_trail_nodes;
-    int scale = 6;
-    int flag = 0x800000;
+    TrailNode *nodes = g_trail_nodes;
+    int divisor = 6; /* KEPT: its own variable, for the order of the loads */
+    int second_color = 0x800000; /* blue */
     HeroLightningBurstVars *node_count = owner->pvars;
-    unsigned char *position_field = base + 0x10;
-    unsigned char *slot = base;
-    unsigned char *end = slot + 0x2800;
+    f32 *velocity = nodes->velocity;
+    TrailNode *node = nodes;
+    TrailNode *end = node + TRAIL_NODE_COUNT;
     float turn;
-    int lifetime;
+    int life;
 
     do {
-        if (*(int *)(slot + 0x44) == 0) {
-            *(char **)(slot + 0x44) = owner;
-            *(int *)(slot + 0x30) = value;
-            vec_copy(slot, position);
-            vec_clear_128(position_field);
-            *(int *)(slot + 0x38) = flag;
-            *(float *)(slot + 0x20) = math_random_float_range(0.1f, 0.3f);
-            *(float *)(slot + 0x24) = math_random_float_range(0.4f, 0.5f);
-            lifetime = ((s32)math_random_int_range(0x19, 0x28) * 5 + 2) / scale;
-            *(int *)(slot + 0x3C) = lifetime;
-            *(int *)(slot + 0x40) = lifetime;
-            *(float *)(slot + 0x2C) = math_random_angle();
+        if (node->owner == 0) {
+            node->owner = owner;
+            node->max_alpha = max_alpha;
+            vec_copy(node->position, position);
+            vec_clear_128(velocity);
+            node->second_color = second_color;
+            node->size = math_random_float_range(0.1f, 0.3f);
+            node->second_size = math_random_float_range(0.4f, 0.5f);
+            life = ((s32)math_random_int_range(25, 40) * 5 + 2) / divisor;
+            node->timer = life;
+            node->life = life;
+            node->angle = math_random_angle();
             turn = math_random_signed_float_range(180.0f, 360.0f);
-            *(float *)(slot + 0x28) = turn * 0.0003490659f;
-            node_count->frames += 1;
+            node->turn_speed = turn * PAL_SPEED(DEG_PER_SEC(1));
+            node_count->node_count += 1;
             break;
         }
-        slot += 0x50;
-        position_field += 0x50;
-    } while ((long)slot < (long)end);
+        node++;
+        velocity = (f32 *)((TrailNode *)velocity + 1);
+        /* KEPT: the addresses are compared as signed numbers. */
+    } while ((long)node < (long)end);
 }

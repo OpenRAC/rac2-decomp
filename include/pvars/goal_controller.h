@@ -18,7 +18,8 @@ typedef struct GoalControllerVars {
     /* 0x54 */ f32 unk_54;
     /* 0x58 */ f32 unk_58;
     /* 0x5C */ f32 sway;
-    /* 0x60 */ u8 pad_60[0x8];
+    /* 0x60 */ s32 unk_60;
+    /* 0x64 */ s32 unk_64;
     /* 0x68 */ s32 random_seed;
     /* 0x6C */ s32 lift_timer;
     /* 0x70 */ s32 rounds;

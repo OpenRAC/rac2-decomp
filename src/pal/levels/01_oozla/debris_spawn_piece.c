@@ -6,6 +6,7 @@
 #include "game/moby.h"
 /* debris_spawn_piece_l01_pal, the PAL copy of debris_spawn_piece_l01: the same C, where wrap math_random_float_range(180.0f,240.0f) (({e}) * 5.0f + 2.0f) * 0.. */
 #include "structs/moby.h"
+#include "pvars/debris_piece.h"
 
 typedef struct L01DebrisHeader {
     char pad[0x20];
@@ -24,7 +25,7 @@ char *debris_spawn_piece_l01_pal(Moby *parent,int kind,void *position,void *rota
     float direction[4] __attribute__((aligned(16)));
     float matrix[12] __attribute__((aligned(16)));
     Moby *piece=CreateMoby(kind);
-    char *vars;
+    DebrisPieceVars *vars;
     float angle, magnitude;
     if(piece) {
         float scale=parent->scale / parent->pclass->scale;
@@ -38,22 +39,22 @@ char *debris_spawn_piece_l01_pal(Moby *parent,int kind,void *position,void *rota
         euler_rotation_basis(piece->rot_rows,rotation);
         piece->update_dist=255;
         piece->draw_dist=128;
-        *(float *)(vars+0x40)=math_random_angle();
-        *(float *)(vars+0x38)=speed;
+        vars->sway_phase=math_random_angle();
+        vars->fall_speed=speed;
         if(kind==MOBY_CLASS_DEBRIS_PIECE_2) {
-            *(float *)(vars+0x44)=0.3490659f;
-            if(speed==0.0f) *(float *)(vars+0x38)=math_random_float_range(9.0f,15.0f)*PAL_ACCEL(PER_SEC_SQ(1));
-            *(float *)(vars+0x3C)=math_random_float_range(-3.0f,-1.5f)*0.020000001f;
+            vars->target_pitch=0.3490659f;
+            if(speed==0.0f) vars->fall_speed=math_random_float_range(9.0f,15.0f)*PAL_ACCEL(PER_SEC_SQ(1));
+            vars->floor_height=math_random_float_range(-3.0f,-1.5f)*0.020000001f;
         } else {
-            *(float *)(vars+0x44)=1.5707965f;
-            if(!math_random_int_below(1)) *(float *)(vars+0x44)=-*(float *)(vars+0x44);
-            if(*(float *)(vars+0x38)==0.0f) *(float *)(vars+0x38)=math_random_float_range(9.0f,12.0f)*PAL_ACCEL(PER_SEC_SQ(1));
-            *(float *)(vars+0x3C)=math_random_float_range(-100.0f,-200.0f)*0.020000001f;
+            vars->target_pitch=1.5707965f;
+            if(!math_random_int_below(1)) vars->target_pitch=-vars->target_pitch;
+            if(vars->fall_speed==0.0f) vars->fall_speed=math_random_float_range(9.0f,12.0f)*PAL_ACCEL(PER_SEC_SQ(1));
+            vars->floor_height=math_random_float_range(-100.0f,-200.0f)*0.020000001f;
         }
         piece->collision=0;
-        if(!life) *(int *)(vars+0x30)=FloatToInt(((math_random_float_range(180.0f,240.0f)) * 5.0f + 2.0f) * 0.16666667f);
-        else *(int *)(vars+0x30)=life;
-        *(int *)(vars+0x34)=mode;
+        if(!life) vars->timer=FloatToInt(((math_random_float_range(180.0f,240.0f)) * 5.0f + 2.0f) * 0.16666667f);
+        else vars->timer=life;
+        *(int *)((u8 *)vars+0x34)=mode;
         if(FastVecLength(velocity)==0.0f) {
             if(FastVecLength(dimensions)==0.0f && *(float *)((char *)dimensions+0xC)==0.0f) angle=math_random_angle();
             else {
@@ -70,8 +71,8 @@ char *debris_spawn_piece_l01_pal(Moby *parent,int kind,void *position,void *rota
         } else qcopy(vars,velocity);
         if(FastVecLength(spin)==0.0f) {
             temp[2]=math_random_float_range(PAL_SPEED(PER_SEC(DEG(45))),PAL_SPEED(DEG_PER_SEC(110)));
-            qcopy(vars+0x10,temp);
-        } else qcopy(vars+0x10,spin);
+            qcopy(vars->velocity_10,temp);
+        } else qcopy(vars->velocity_10,spin);
         if(FastVecLength(dimensions)==0.0f && *(float *)((char *)dimensions+0xC)==0.0f) {
             qcopy(temp,piece->pclass->bsphere);
             magnitude=piece->scale;

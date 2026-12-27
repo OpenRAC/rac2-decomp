@@ -13,6 +13,8 @@
 #include "pvars/hrugis_finish_mission_reward.h"
 #include "game/save.h"
 #include "structs/space_mission.h"
+#include "structs/ship_item.h"
+#include "pal_frames.h"
 
 /* A moby: one 0x100-byte entry of the moby table. */
 
@@ -89,6 +91,7 @@ void UpdateHrugisController_pal(Moby *moby)
         g_selected_mission_kind = -2;
         g_space_mission_state_l10.enabled = 1;
         g_hud_blink_moby = moby;
+        g_feltzin_needs_reset_l10 = 1;
         g_mission_record_index = 1;
         g_mission_initialized = 0;
         g_gate_pending_moby = 0;
@@ -103,15 +106,15 @@ void UpdateHrugisController_pal(Moby *moby)
         moby->state = 1;
         vars->unk_34 = 0;
         g_state_frame_count = 0;
-        vars->timer_40 = 135000;
-        vars->unk_50 = 200;
-        vars->unk_44 = 100;
-        vars->unk_54 = 400;
-        vars->timer_58 = 100;
-        vars->unk_48 = 9000;
-        vars->unk_5C = 125;
-        g_mission_timer_a = 450;
-        g_mission_timer_b = 300;
+        vars->timer_40 = PAL_FRAMES(162000);
+        vars->timer = PAL_FRAMES(240);
+        vars->unk_44 = PAL_FRAMES(120);
+        vars->unk_54 = PAL_FRAMES(480);
+        vars->timer_58 = PAL_FRAMES(120);
+        vars->unk_48 = PAL_FRAMES(10800);
+        vars->unk_5C = PAL_FRAMES(150);
+        g_mission_timer_a = PAL_FRAMES(540);
+        g_mission_timer_b = PAL_FRAMES(360);
         g_subtitle_second_queued = 0;
         g_space_mission_state_l10.reset = mission_reset_counters_pal;
         g_space_mission_state_l10.reset_all = mission_reset_counters_alt_pal;

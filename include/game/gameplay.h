@@ -557,7 +557,7 @@ extern void projectile_cleanup_table_2(void);
 extern void projectile_draw_effects(struct Moby *owner);
 extern void projectile_move_owner_entries(void *owner);
 extern void protopet_run_state_machine(struct Moby *moby);
-extern void racer_find_zone_slot(struct Moby *moby);
+extern void func_L04_00410F10(struct Moby *moby);
 extern void racer_start_trail(struct Moby *owner, f32 *pos, f32 *to, f32 *from);
 extern int record_is_current_byte_one(void);
 extern int func_L00_0038B848(void);

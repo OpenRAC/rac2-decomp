@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/projectile4850.h"
 #include "structs/camera.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -25,13 +26,6 @@ typedef union {
 #define UV(p) ((p).fields.uv)
 extern CameraSystem g_camera_l20;
 
-typedef struct {
-    u8 pad[0x10];
-    Vec4 axis;
-    u8 pad20[8];
-    float scroll;
-} RibbonState;
-
 /* Draws the glowing trail behind a shot as a scrolling ribbon with a brighter core. */
 void gfx_draw_projectile_trail(Moby *object) {
     EffectPacket packet;
@@ -39,7 +33,7 @@ void gfx_draw_projectile_trail(Moby *object) {
     Vec4 segment;
     Vec4 midpoint;
     Vec4 normal;
-    RibbonState *state = object->pvars;
+    Projectile4850Vars *state = object->pvars;
     char *position;
     int i;
 
@@ -56,7 +50,7 @@ void gfx_draw_projectile_trail(Moby *object) {
     if (state->scroll >= 4.0f) state->scroll -= 4.0f;
     position = object->position;
     FastVecSub(&camera_delta, position, g_camera_l20.pos);
-    vec_scale_to_length(&segment, &state->axis, -2.0f);
+    vec_scale_to_length(&segment, &state->velocity, -2.0f);
     FastVecAdd(&midpoint, position, &segment);
     FastVecCross(&normal, &camera_delta, &segment);
     vec_scale_to_length(&normal, &normal, 0.1f);

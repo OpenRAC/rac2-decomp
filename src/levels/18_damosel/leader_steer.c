@@ -76,7 +76,7 @@ void leader_steer(Moby *moby, int turn, int tilt)
         math_approach_target_with_direction_mode(heading, angle, &vars->turn_velocity, g_leader_roll_limit * DEG_PER_SEC_SQ(1), g_leader_roll_rate * DEG_PER_SEC_SQ(1), g_leader_sway_limit * DEG_PER_SEC(1), 0);
     }
     {
-        int *ids = (int *)vars->ids;
+        int *ids = (int *)vars->piece_ids;
         u8 *offset = g_leader_steer_offsets;
 
         for (i = 0; i < 6; i++, offset += 16, ids++) {

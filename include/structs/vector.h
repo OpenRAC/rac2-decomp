@@ -51,6 +51,12 @@ typedef u32 VecQuad __attribute__((mode(TI), aligned(16)));
 /* Copies a vector as one quadword. The compiler may move it like any other store; qcopy() stays where it is. */
 #define vec_copy(to, from) (*(VecQuad *)(to) = *(VecQuad *)(from))
 
+/* The vector at p as one quadword inside a struct: the compiler may move loads of plain globals past a store to it. */
+typedef struct {
+    VecQuad q;
+} VecBox;
+#define VEC_QUAD(p) (((VecBox *)(p))->q)
+
 /* Four floats aligned to 16 bytes, the layout moved by one lq/sq. */
 typedef struct {
     f32 x;

@@ -10,19 +10,6 @@
 #include "pvars/smasher_robot.h"
 #include "structs/moby_blocks.h"
 
-typedef struct JobaSmasherRobotVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ TargetInfo info;
-    /* 0x50 */ HitReaction reaction;
-    /* 0x100 */ u8 pad_100[0xF0];
-    /* 0x1F0 */ AimTarget aim;
-    /* 0x210 */ u8 pad_210[0x2BA];
-    /* 0x4CA */ s16 unk_4CA;
-    /* 0x4CC */ u8 pad_4CC[0x4];
-    /* 0x4D0 */ s16 mode;
-    /* 0x4D2 */ s16 active;
-} JobaSmasherRobotVars;
-
 /* The private data of the object, as far as this file uses it. */
 
 extern void anim_start_blended_pal(char *, int, int, int);
@@ -33,23 +20,24 @@ extern int part_spawn_damage_debris_pal(char *, char *, char *);
 
 /* Resets the smasher robot to a fresh active state: health, speed limits, animation and
    child parts. */
-void smasher_robot_init_pal(Moby *object, int mode, int active) {
-    JobaSmasherRobotVars *state = object->pvars;
-    char **slot;
-    char *collision, *health;
+void smasher_robot_init_pal(Moby *object, int wait_frames, int can_turn) {
+    SmasherRobotVars *state = object->pvars;
+    Moby **slot;
+    BreakableParts *breakable;
+    f32 *health;
     int i;
 
-    state->unk_4CA = 0;
+    state->alert_kind = 0;
     state->reaction.flags = 0;
     state->info.morph = 1;
     state->info.health = state->info.max_health;
-    state->active = active;
+    state->can_turn = can_turn;
     moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
                   PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
     object->death_count = 0;
     object->flags = (object->flags | 0x1000) & 0xFFB9;
     object->collision = object->pclass->collision;
-    if (state->active != 0) {
+    if (state->can_turn != 0) {
         moby_set_state(object, 4, 2);
         object->flags |= MOBY_OWN_MATRIX;
         anim_start_blended_pal(object, 2, 0, 0);
@@ -61,19 +49,19 @@ void smasher_robot_init_pal(Moby *object, int mode, int active) {
         object->flags &= ~(MOBY_HIDDEN | MOBY_OWN_MATRIX);
     }
     state->reaction.phase = 0;
-    collision = (char *)state + 0x1F0;
+    breakable = &state->breakable;
     health = &state->info.health;
     for (i = 0; i < 2; i++) {
-        slot = (char **)((char *)state + 0x4A0 + i * 4);
+        slot = &state->parts[i];
         if (*slot != 0) {
-            *(u16 *)(*slot + 0x34) &= 0xFFFE;
-            *(u8 *)(*slot + 0x31) = 1;
-            *(int *)(*slot + 0x98) = ((Moby *)*slot)->pclass->collision;
+            (*slot)->flags &= 0xFFFE;
+            (*slot)->in_view = 1;
+            (*slot)->collision = (*slot)->pclass->collision;
         }
     }
-    state->mode = mode;
-    state->aim.moby = 0;
-    part_spawn_damage_debris_pal(object, collision, health);
+    state->wait_frames = wait_frames;
+    state->breakable.last_health = 0;
+    part_spawn_damage_debris_pal(object, breakable, health);
     if (state->reaction.fade.timer != 0) {
         state->reaction.fade.timer = 0;
         set_moby_color(object, state->reaction.fade.normal[0], state->reaction.fade.normal[1],
@@ -94,7 +82,7 @@ extern void part_spawn_masked_debris_pal(char *, int, void *, float, float, floa
 void smasher_robot_deactivate_pal(Moby *object) {
     SmasherRobotVars *state = object->pvars;
     float direction[4];
-    char **slot;
+    Moby **slot;
     int i;
 
     if (state->alert_kind == 1)
@@ -109,12 +97,12 @@ void smasher_robot_deactivate_pal(Moby *object) {
         FastVecAdd(direction, direction, state->reaction.velocity);
         part_spawn_masked_debris_pal(object, 0x7F0, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF);
     }
-    slot = (char **)state->child_parts;
+    slot = state->parts;
     for (i = 1; i >= 0; i--) {
         if (*slot != 0) {
-            *(u16 *)(*slot + 0x34) |= 1;
-            *(u8 *)(*slot + 0x31) = 0;
-            *(int *)(*slot + 0x98) = 0;
+            (*slot)->flags |= 1;
+            (*slot)->in_view = 0;
+            (*slot)->collision = 0;
         }
         slot++;
     }

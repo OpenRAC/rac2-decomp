@@ -90,7 +90,7 @@ int space_debris_emit_on_hit(Moby *moby)
                     particle = space_debris_spawn_piece(moby, spawn_position, piece_class);
                     big_class = 0x956;
                     if (particle) {
-                        particle_data = *(char **)(particle + 0x68);
+                        particle_data = *(char **)((u8 *)particle + 0x68);
                         if (moby->oclass == big_class) {
                             FastVecSub(offset_vector, spawn_position, moby->position);
                             vec_scale_to_length(offset_vector, offset_vector, scatter_speed);
@@ -100,7 +100,7 @@ int space_debris_emit_on_hit(Moby *moby)
                             vec_build_spherical_offset(offset_vector, scatter_speed, angle_a, angle_b);
                         }
                         FastVecAdd(particle_data + 0x10, base_velocity, offset_vector);
-                        particle[0x20] = 3;
+                        ((u8 *)particle)[0x20] = 3;
                     }
                 }
             }

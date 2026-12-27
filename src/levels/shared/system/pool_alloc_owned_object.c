@@ -92,8 +92,8 @@ u8 *pool_alloc_owned_object(Moby *owner, VecQuad *position, float *direction)
         result = child;
         part = (u8 *)moby_get_target_info(result);
         if ((unsigned char *)part != 0) {
-            *(int *)&part->unk_20[4] = 0;
-            *(int *)part->unk_20 = 0;
+            part->unk_24 = 0;
+            part->unk_20 = 0;
             part->health = part->max_health;
         }
         return result;

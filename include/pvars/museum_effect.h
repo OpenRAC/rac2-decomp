@@ -22,7 +22,7 @@ typedef struct MuseumEffectVars {
     /* 0x58 */ s32 completed;
     /* 0x5C */ s32 saved;
     /* 0x60 */ s32 unk_60;
-    /* 0x64 */ f32 unk_64;
+    /* 0x64 */ f32 fade;
     /* 0x68 */ u8 pad_68[0x8];
 } MuseumEffectVars;
 

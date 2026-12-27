@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/joba_fighter.h"
 #include "structs/impact.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -12,45 +13,6 @@
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "pvars/joba_drone.h"
-
-typedef struct {
-    u8 pad00[0x28];
-    u8 f28;
-    u8 f29;
-    u8 pad2A[4];
-    u8 f2E;
-    u8 pad2F;
-    float f30;
-    u8 pad34[0x48 - 0x34];
-    u8 f48;
-    u8 pad49;
-    u8 f4A;
-    u8 pad4B[5];
-    char contact[0x10];
-    u8 f60;
-    u8 pad61[0x80 - 0x61];
-    float f80;
-    float f84;
-    u8 pad88[4];
-    float f8C;
-    u8 pad90[8];
-    s32 f98;
-    u8 pad9C[0xE0 - 0x9C];
-    s32 fE0;
-    float fE4;
-    u8 padE8[0x100 - 0xE8];
-    float f100;
-    float f104;
-    float f108;
-    float f10C;
-    float f110;
-    u8 pad114[0x12C - 0x114];
-    float f12C;
-    float f130;
-    float f134;
-    u8 pad138[0x256 - 0x138];
-    s16 f256;
-} JobaActorState;
 
 /* Aims the object's stage, re-arms its effect and stores the new heading. */
 void drone_init_state_pal(Moby *moby, int delay, int is_arena_mode)
@@ -138,30 +100,30 @@ extern void fighter_update_lock_on(char *);
    attack-state update. */
 void fighter_update_contacts_pal(Moby *obj)
 {
-    JobaActorState *state = obj->pvars;
+    JobaFighterVars *state = obj->pvars;
     Impact *hit;
     Moby *other;
 
     if (obj->state == 0) {
-        state->f48 = FloatToInt(15.0f);
-        state->f4A = FloatToInt(12.0f);
-        state->f80 = 0.5f;
-        state->f84 = 0.5f;
-        state->f108 = 0.5f;
-        state->f256 = 0;
-        state->f60 = 13;
-        state->f98 = 4;
-        state->f8C = 0.4f;
-        state->f100 = 1.0f;
-        state->f104 = 0.25f;
-        state->f10C = 0.5f;
-        state->f110 = DEG(90);
-        state->f130 = DEG(30);
-        state->f134 = 0.01f;
-        state->f12C = PAL_ACCEL(PER_SEC_SQ(20));
-        state->f28 = 3;
-        state->f30 = 0.75f;
-        state->f29 = 1;
+        state->info.look_range = FloatToInt(15.0f);
+        state->info.look_height = FloatToInt(12.0f);
+        state->reaction.radius = 0.5f;
+        state->reaction.height = 0.5f;
+        state->move.max_step_up = 0.5f;
+        state->is_awake = 0;
+        state->reaction.state = 13;
+        state->reaction.behavior = 4;
+        state->reaction.bounce = 0.4f;
+        state->move.radius = 1.0f;
+        state->move.clearance = 0.25f;
+        state->move.max_step_down = 0.5f;
+        state->move.max_slope = DEG(90);
+        state->move.walk_angle = DEG(30);
+        state->move.arrive_distance = 0.01f;
+        state->move.gravity = PAL_ACCEL(PER_SEC_SQ(20));
+        state->info.weight = 3;
+        state->info.aim_height = 0.75f;
+        state->info.is_living = 1;
         fighter_reset_to_idle(obj);
     }
 
@@ -172,9 +134,9 @@ void fighter_update_contacts_pal(Moby *obj)
                 if (other->oclass == MOBY_CLASS_JOBA_COMBAT_ACTOR || other->oclass == MOBY_CLASS_BEAM_HAZARD)
                     hit->damage = 0;
             }
-            if (moby_apply_damage_to_object_pal(obj, state->contact, 0) == 5) {
-                state->fE0 = 0;
-                state->fE4 = PAL_SPEED(PER_SEC(DEG(2880)));
+            if (moby_apply_damage_to_object_pal(obj, &state->reaction, 0) == 5) {
+                state->reaction.spin[0] = 0;
+                state->reaction.spin[1] = PAL_SPEED(PER_SEC(DEG(2880)));
             }
         }
         if (obj->in_view && fast_vec_dist(obj->position, g_camera_l11.pos) < 24.0f) {
@@ -183,7 +145,7 @@ void fighter_update_contacts_pal(Moby *obj)
         }
     }
 
-    if (obj->state >= 2 && state->f2E == 2)
+    if (obj->state >= 2 && state->info.morph == 2)
         fighter_reset_to_idle(obj);
     fighter_update_lock_on(obj);
 }

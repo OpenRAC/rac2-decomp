@@ -1020,8 +1020,8 @@
 #define giant_clank_pad_update_us2                  func_US2_L09_004116E0
 #define hrugis_update_scene_effects_us2             func_US2_L10_00318158
 #define menu_fill_entry_table_us2                   func_US2_L10_0036A298
-#define bouncing_l04_shot_update_us2                func_US2_L10_003A78A0
-#define falling_l04_debris_update_us2               func_US2_L10_003A7CB8
+#define bomb_glove_shot_update_l10_us2              func_US2_L10_003A78A0
+#define bomb_glove_shot_update_plain_l10_us2        func_US2_L10_003A7CB8
 #define weapon_select_aim_assist_target_us2         func_US2_L10_003DA8A8
 #define trigger_zone_update_l10_us2                 func_US2_L10_00416FF0
 #define hrugis_controller_update_us2                func_US2_L10_00422824
@@ -1115,8 +1115,8 @@
 #define hero_decide_state_snivelak_us2              func_US2_L16_002C6628
 #define snivelak_room_scene_update_us2              func_US2_L16_002F6CE0
 #define menu_fill_entries_from_item_list_l16_us2    func_US2_L16_0034DE08
-#define thrown_l08_projectile_update_us2            func_US2_L16_00389470
-#define bouncing_l08_projectile_update_us2          func_US2_L16_00389888
+#define bomb_glove_shot_update_l16_us2              func_US2_L16_00389470
+#define bomb_glove_shot_update_plain_l16_us2        func_US2_L16_00389888
 #define tether_rope_update_us2                      func_US2_L16_0038EE98
 #define aim_find_target_us2                         func_US2_L16_003C0260
 #define rotating_group_update_us2                   func_US2_L16_003C404C

@@ -22,8 +22,8 @@ extern void bike_compute_target_height(void *object, struct HoverbikeRacerVars *
 extern void hoverbike_init_race_course(struct Moby *obj);
 extern void hoverbike_select_route_point(struct Moby *racer, struct EnemyHoverbikeVars *bike, s32 snap_to_point);
 extern void hoverbike_update_racing_movement(struct Moby *object, struct EnemyHoverbikeVars *bike);
-extern void hoverbike_update_rail_grind_trick(struct Moby *self, struct HoverbikeRacerVars *s);
-extern void hoverbike_update_rider_entry_state(struct Moby *obj, struct HoverbikeRacerVars *aux);
+extern void func_L04_00418BF0(struct Moby *self, struct HoverbikeRacerVars *s);
+extern void func_L04_00418A58(struct Moby *obj, struct HoverbikeRacerVars *aux);
 extern int lane_pick_random_point_away_from_ship(char *outPoint, int requireAllowed, float extra);
 extern int race_draw_results_panel(void);
 extern void race_recompute_branch_route_links(struct Moby *moby);

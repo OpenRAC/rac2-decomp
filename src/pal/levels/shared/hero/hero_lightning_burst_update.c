@@ -10,12 +10,15 @@
 #include "game/render.h"
 
 extern void DeleteMoby(void *object);
-extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
 /* hero_lightning_burst_update_pal, the PAL copy of hero_lightning_burst_update: the same C, where rename part_claim_lightning_bolt becomes part_claim_lightning_bolt_pal; rename part_claim_debris_piece becomes part_claim_debris_piece_pal; rename part_init_trail_sparkle_pairs becomes part_init_trail_sparkle_pairs_pal. */
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/hit_info.h"
+#include "pvars/hero_lightning_burst.h"
+#include "game/moby.h"
+
+typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
 
 /* A body whose retail bytes address its global through $gp in ordinary flow: the assembler
    only selects that form when the back end emits the .extern size directive, which the
@@ -36,14 +39,6 @@ extern void QueueMobyImpact(struct Moby *moby, struct HitInfo *request);
    reloaded chain pointer at every store, as retail's addu order shows. */
 /* BEGIN v2340 hero_lightning_burst_update_pal */
 
-typedef struct { int a, b, c, d; } __attribute__((aligned(16))) Quad16;
-
-typedef struct {
-    int pending, timer;
-    char *first, *second;
-    int light;
-    float radius;
-} EffectState;
 extern CameraSystem g_camera_l00;
 extern CollisionHit g_collision_hit_l00;
 extern float g_blast_uv_angles_l00[137][2];
@@ -53,7 +48,6 @@ extern int g_lightning_burst_object __attribute__((sda));
 extern void part_claim_lightning_bolt_pal(char *, Vec4 *, int);
 extern void part_claim_debris_piece_pal(char *);
 extern int coll_process_hit(Vec4 *, int, char *, HitInfo *, float);
-extern void make_hit_descriptor(char *, Moby *, int, float, Quad16 *);
 /* Retail passes the object in $a0 although the matched definition in src/game/hero/hero_check_hit_by_object.c
    takes no parameters, so this caller declares it without a prototype. */
 extern void math_init_random_direction_table();
@@ -70,9 +64,9 @@ void hero_lightning_burst_update_pal(Moby *object)
     Vec4 point;
     HitInfo request;
     HitInfo *req;
-    EffectState *state = object->pvars;
+    HeroLightningBurstVars *state = object->pvars;
     char **hit;
-    char *satellite;
+    Moby *satellite;
     PointLight *light;
     int count, remaining, i;
     float progress, first_angle, second_angle;
@@ -120,7 +114,7 @@ void hero_lightning_burst_update_pal(Moby *object)
                         vec_scale_to_length(&point, &point, 1.0f);
                         /* The incoming request impulse is not initialized in retail. */
                         vec_scale_to_length(&req->push, &req->push, 1.0f);
-                        make_hit_descriptor((char *)req, object, 0x830000, 30.0f, (Quad16 *)&point);
+                        make_hit_descriptor((char *)req, object, 0x830000, (Quad16 *)&point, 30.0f);
                         request.push.q = point.q;
                         request.has_push = 1;
                         request.push.f[3] = HIT_PUSH_MARK;
@@ -142,9 +136,9 @@ void hero_lightning_burst_update_pal(Moby *object)
         if (state->timer == 33) object->state = 4;
         break;
     case 4:
-        if (fast_dec_word_timer(&state->timer) != 0 && state->pending == 0) {
-            if (state->first != 0) DeleteMoby(state->first);
-            if (state->second != 0) DeleteMoby(state->second);
+        if (fast_dec_word_timer(&state->timer) != 0 && state->node_count == 0) {
+            if (state->outer_glow != 0) DeleteMoby(state->outer_glow);
+            if (state->inner_glow != 0) DeleteMoby(state->inner_glow);
             if (state->light != -1) gfx_free_point_light(state->light);
             g_lightning_burst_object = 0;
             DeleteMoby(object);
@@ -154,27 +148,27 @@ void hero_lightning_burst_update_pal(Moby *object)
     }
     progress = IntToFloat(state->timer) / IntToFloat(100);
     progress = 1.0f - progress;
-    progress *= (2 * PI);
+    progress *= 2 * PI;
     progress -= PI;
     progress = FastCos(progress);
     progress = (progress + 1.0f) * 0.5f;
-    if (state->first != 0) {
-        *((int *)((Moby *)state->first)->pvars) = FloatToInt(progress * 32.0f);
-        ((Moby *)state->first)->rot[2] = FastAddRotations(((Moby *)state->first)->rot[2], 0.062831864f);
-        satellite = state->first;
-        euler_rotation_basis((Vec4 *)(satellite + 0xc0), (Vec4 *)(satellite + 0xf0));
-        ((Moby *)state->first)->rot_rows[0][0] *= 0.5f;
-        ((Moby *)state->first)->rot_rows[1][1] *= 0.5f;
-        ((Moby *)state->first)->rot_rows[2][2] = progress * 1.5f;
-        qcopy(state->first + 0x10, g_hero.moby->position);
+    if (state->outer_glow != 0) {
+        *((int *)state->outer_glow->pvars) = FloatToInt(progress * 32.0f);
+        state->outer_glow->rot[2] = FastAddRotations(state->outer_glow->rot[2], 0.062831864f);
+        satellite = state->outer_glow;
+        euler_rotation_basis(satellite->rot_rows, satellite->rot);
+        state->outer_glow->rot_rows[0][0] *= 0.5f;
+        state->outer_glow->rot_rows[1][1] *= 0.5f;
+        state->outer_glow->rot_rows[2][2] = progress * 1.5f;
+        qcopy(state->outer_glow->position, g_hero.moby->position);
     }
-    if (state->second != 0) {
-        *((int *)((Moby *)state->second)->pvars) = FloatToInt(progress * 32.0f);
-        ((Moby *)state->second)->rot[2] = fast_subtract_rotations(((Moby *)state->second)->rot[2], 0.062831864f);
-        satellite = state->second;
-        euler_rotation_basis((Vec4 *)(satellite + 0xc0), (Vec4 *)(satellite + 0xf0));
-        ((Moby *)state->second)->rot_rows[2][2] = progress;
-        qcopy(state->second + 0x10, g_hero.moby->position);
+    if (state->inner_glow != 0) {
+        *((int *)state->inner_glow->pvars) = FloatToInt(progress * 32.0f);
+        state->inner_glow->rot[2] = fast_subtract_rotations(state->inner_glow->rot[2], 0.062831864f);
+        satellite = state->inner_glow;
+        euler_rotation_basis(satellite->rot_rows, satellite->rot);
+        state->inner_glow->rot_rows[2][2] = progress;
+        qcopy(state->inner_glow->position, g_hero.moby->position);
     }
     if (state->light != -1) {
         light = &g_point_lights_l00[state->light];

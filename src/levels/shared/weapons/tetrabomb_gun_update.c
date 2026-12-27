@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/tetrabomb_gun.h"
 #include "moby_classes.h"
 #include "enums/game_mode.h"
 #include "structs/weapon_row.h"
@@ -36,14 +37,12 @@ struct RumbleWave;
 
 /* Coordinate the multi-object interaction and its repeat/cooldown timers. */
 
-typedef struct { float timer; s16 delay; s16 repeat; int index; int pad0C; char *list[0]; } BeamState;
-
 /* Per-frame update of the Tetrabomb Gun weapon: aims, fires and runs the reload timer. */
 void tetrabomb_gun_update(Moby *object) {
     float origin[4];
     float destination[4];
     WeaponRow *entry;
-    BeamState *state = object->pvars;
+    TetrabombGunVars *state = object->pvars;
     char **list;
     Moby *member;
     u32 color;

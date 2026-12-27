@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -20,20 +21,12 @@ extern float g_channel_beam_quad_color __attribute__((sda));
 
 /* The part of the state at +0x68 that this function reads: two four-float tables and the
    index of a 256-byte record of the entity pool. */
-typedef struct {
-    u8 pad00[0x90];
-    float scale[4];     /* +0x90 */
-    float level[4];     /* +0xA0 */
-    u8 padB0[0x1D0 - 0xB0];
-    s32 entity;         /* +0x1D0 */
-} FourChannelState;
-
 /* For each of the four channels: a vector (0, 0, level * scale) turned by the matrix at +0xC0 of
    the entity record and moved to its position (+0x10), then handed to gfx_draw_billboard_quad_with_uv with a count
    that ramps up over the first tenth of the level and down after it. */
 void part_spawn_channel_beam_effects(Moby *moby)
 {
-    FourChannelState *state = moby->pvars;
+    JobaArenaVars *state = moby->pvars;
     float point[4];
     float offset[4];
     float angle;
@@ -44,12 +37,12 @@ void part_spawn_channel_beam_effects(Moby *moby)
     gfx_set_gs_register_constant(moby);
     for (i = 0; i < 4; i++) {
         *(VecQuad *)offset = 0;
-        offset[2] = state->level[i] * state->scale[i];
+        offset[2] = state->beam_levels[i] * state->beam_sizes[i];
         vec_copy(point, offset);
-        matrix_mul_vec3(point, point, g_moby_pool_start_l11[0][state->entity].rot_rows[0]);
-        FastVecAdd(point, point, g_moby_pool_start_l11[0][state->entity].position);
-        angle = math_lerp_float(g_channel_beam_angle_min, g_channel_beam_angle_max[0], state->level[i]);
-        level_value = state->level[i];
+        matrix_mul_vec3(point, point, g_moby_pool_start_l11[0][state->linked_moby].rot_rows[0]);
+        FastVecAdd(point, point, g_moby_pool_start_l11[0][state->linked_moby].position);
+        angle = math_lerp_float(g_channel_beam_angle_min, g_channel_beam_angle_max[0], state->beam_levels[i]);
+        level_value = state->beam_levels[i];
         if (level_value < 0.1f)
             count = FloatToInt((float)g_channel_beam_count_scale * level_value * 10.0f);
         else

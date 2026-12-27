@@ -1,4 +1,7 @@
 #include "common.h"
+#include "pvars/hoverbike_racer.h"
+#include "pvars/enemy_hoverbike.h"
+#include "pvars/race_item_box.h"
 #include "units.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -59,26 +62,6 @@ void race_set_state_flags_c(void)
     g_race_state_request = 2;
 }
 
-/* The record racer_update_checkpoint_progress walks: the fields it uses, at the retail's offsets. */
-typedef struct {
-    unsigned char pad0[0x84];
-    int f84;
-    int f88;
-    char *f8c;
-    unsigned char pad1[0x15C - 0x90];
-    int f15c;
-    int f160;
-    unsigned char *f164;
-    unsigned char pad2[0x1A0 - 0x168];
-    int f1a0;
-    unsigned char pad3[0x1B0 - 0x1A4];
-    float f1b0;
-    unsigned char pad3b[4];
-    int f1b8;
-    unsigned char pad4[0x2D0 - 0x1BC];
-    float f2d0;
-} RacerCheckpointProgressRecord;
-
 /* 0x001A7B90 is the boot's resident data, reached off $gp in the delay slot. */
 extern int g_is_pal_video __attribute__((sda));
 
@@ -86,27 +69,27 @@ extern int g_race_time_ticks;
 
 /* Updates the record's flag from the two point tests, prints the message when the
    record has one and its counter runs, then advances the counter and the value. */
-void racer_update_checkpoint_progress(Moby *racer, RacerCheckpointProgressRecord *record)
+void racer_update_checkpoint_progress(Moby *racer, EnemyHoverbikeVars *vars)
 {
     char *racerPos = (char *)racer->position;
     int counter;
 
-    if (IsPointInCuboid(racerPos, record->f88)) {
-        record->f15c = 1;
+    if (IsPointInCuboid(racerPos, vars->checkpoint_area)) {
+        vars->passed_checkpoint = 1;
     }
-    if (!IsPointInCuboid(racerPos, record->f84)) {
+    if (!IsPointInCuboid(racerPos, vars->finish_area)) {
         return;
     }
-    if (record->f15c == 0) {
+    if (vars->passed_checkpoint == 0) {
         return;
     }
-    counter = record->f160;
-    if (record->f8c && counter > 0) {
-        anim_start_blended(record->f8c, 9, 0, 0xC);
-        counter = record->f160;
+    counter = vars->lap;
+    if (vars->rider && counter > 0) {
+        anim_start_blended(vars->rider, 9, 0, 0xC);
+        counter = vars->lap;
     }
     if (counter < 4) {
-        float frames = (float)record->f1b8;
+        float frames = (float)vars->place_penalty;
         float seconds;
         float newValue;
 
@@ -115,35 +98,24 @@ void racer_update_checkpoint_progress(Moby *racer, RacerCheckpointProgressRecord
         } else {
             seconds = frames * PER_SEC(1);
         }
-        newValue = record->f2d0 + record->f1b0 - seconds;
-        record->f2d0 = newValue;
+        newValue = vars->extra_speed + vars->lap_time - seconds;
+        vars->extra_speed = newValue;
         if (newValue < 0.0f) {
-            record->f2d0 = 0.0f;
+            vars->extra_speed = 0.0f;
         }
-        record->f1b8 = 0;
-        record->f15c = 0;
-        record->f160 = record->f160 + 1;
-        if (record->f160 != 3) {
+        vars->place_penalty = 0;
+        vars->passed_checkpoint = 0;
+        vars->lap = vars->lap + 1;
+        if (vars->lap != 3) {
             return;
         }
-        if (*(unsigned char *)(record->f164 + 0x20) == 2) {
-            record->f1a0 = g_race_time_ticks;
+        if (vars->target->state == 2) {
+            vars->finish_time = g_race_time_ticks;
         }
     }
 }
 
 extern AttackChoices g_attack_choices;
-typedef struct {
- unsigned char pad0[0x260]; int triggerList;
- unsigned char pad264[0x10]; short elevated;
- unsigned char pad276[6]; float height;
- unsigned char pad280[4]; float tilt;
- unsigned char pad288[8]; float offset[4];
- unsigned char pad2a0[0x6c]; float length;
- unsigned char pad310[0x50]; int state, duration, timer;
- unsigned char pad36c[0x16c]; int alternate, alternateTimer;
- unsigned char pad4e0[0x284]; int cooldown, ready;
-} AttackState;
 extern RaceChallengeEntry g_race_challenge_table[];
 
 extern unsigned char *g_nearby_mobys_l04[];
@@ -156,56 +128,56 @@ void racer_update_item_use(Moby *racer)
 {
  AttackChoices choices;
  float origin[4],dir[4],delta[4],probe[4],temp[4];
- Moby *target; float pitch,yaw,aimPitch,aimYaw,extra; AttackState *racerState=racer->pvars; unsigned char *boxVars; int count,i,state,choice;
+ Moby *target; float pitch,yaw,aimPitch,aimYaw,extra; HoverbikeRacerVars *vars=racer->pvars; RaceItemBoxVars *box; int count,i,state,choice;
  choices=g_attack_choices;
- FastVecScale(probe,racerState->offset,3);
+ FastVecScale(probe,vars->velocity,3);
  FastVecAdd(probe,probe,g_hero.motion.body_center);
  count=coll_process_hit(probe,0.7f,0,g_hero.moby,0);
  if(count) {
-  FastVecScale(delta,racerState->offset,7);
+  FastVecScale(delta,vars->velocity,7);
   for(i=0;i<count;i++) if(moby_is_in_special_class_range(g_nearby_mobys_l04[i]) || *(short *)((g_nearby_mobys_l04[i]) + 0xaa)==0x85 /* moby class 133 */)
    moby_queue_hit(g_nearby_mobys_l04[i],g_hero.moby,0x10000,g_hero.motion.pos,delta,1);
  }
  racer_update_boost(racer);
- if((g_race_challenge_table[g_current_race_index].flags&1) && racerState->triggerList!=-1) {
-  GetFirstMobyInGroup(&target,racerState->triggerList,0,0);
+ if((g_race_challenge_table[g_current_race_index].flags&RACE_HAS_WEAPONS) && vars->item_box_group!=-1) {
+  GetFirstMobyInGroup(&target,vars->item_box_group,0,0);
   while(target) {
    if(target->oclass==MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX) {
-    boxVars=target->pvars;FastVecSub(delta,target->position,racer->position);
-    if(!*(int *)boxVars && vector_length_sq(delta)<1) {
-     choice=racerState->state;state=choice;
-     if(*(int *)(boxVars + 4)==-1) do {choice=math_random_int_range(1,4);} while(state==choice && *(int *)(boxVars + 4)==-1);
-     if(choice==4) {racerState->alternate=1;racerState->alternateTimer=choices.durations[4];}
-     else {int duration; racerState->state=choice;duration=choices.durations[choice];racerState->timer=0;racerState->duration=duration;}
+    box=target->pvars;FastVecSub(delta,target->position,racer->position);
+    if(!box->hidden_time && vector_length_sq(delta)<1) {
+     choice=vars->weapon;state=choice;
+     if(box->weapon==-1) do {choice=math_random_int_range(RACE_WEAPON_SHOTS,RACE_WEAPON_SHIELD);} while(state==choice && box->weapon==-1);
+     if(choice==RACE_WEAPON_SHIELD) {vars->has_shield=1;vars->shield_time=choices.durations[RACE_WEAPON_SHIELD];}
+     else {int duration; vars->weapon=choice;duration=choices.durations[choice];vars->shot_delay=0;vars->shots_left=duration;}
      if(racer->state!=3)snd_play_from_class_bank(0,0,racer,MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX);
-     part_spawn_burst_l04(target->position,racerState->offset,8,0);*(int *)boxVars=300;
+     part_spawn_burst_l04(target->position,vars->velocity,8,0);box->hidden_time=300;
     }
    }
    GetNextMobyInGroup(&target,target,0,0);
   }
  }
- if(racerState->alternate) {
-  racerState->ready=0;
-  if(fast_dec_word_timer(&racerState->alternateTimer)) {racerState->alternate=0;racerState->ready=1;}
+ if(vars->has_shield) {
+  vars->has_glow=0;
+  if(fast_dec_word_timer(&vars->shield_time)) {vars->has_shield=0;vars->has_glow=1;}
  }
- if(racerState->ready && fast_dec_word_timer(&racerState->cooldown)) {racerState->ready=0;racerState->cooldown=40;}
+ if(vars->has_glow && fast_dec_word_timer(&vars->glow_time)) {vars->has_glow=0;vars->glow_time=40;}
  if(racer->state==3)return;
- switch(racerState->state) {
- case 0: break;
- case 1:
-  if(fast_dec_word_timer(&racerState->timer) && (g_pad_state.held&(PAD_L2 | PAD_L1))) {
-   racerState->timer=3;moby_transform_joint_to_world(racer,((racerState->duration^1)&1),origin);
-   if(racerState->elevated)vec_build_spherical_offset(dir,racerState->length+0.5f,racer->rot[2],-racerState->tilt);
-   else vec_build_spherical_offset(dir,racerState->length+0.5f,racer->rot[2],-racer->rot[1]);
+ switch(vars->weapon) {
+ case RACE_WEAPON_NONE: break;
+ case RACE_WEAPON_SHOTS:
+  if(fast_dec_word_timer(&vars->shot_delay) && (g_pad_state.held&(PAD_L2 | PAD_L1))) {
+   vars->shot_delay=3;moby_transform_joint_to_world(racer,((vars->shots_left^1)&1),origin);
+   if(vars->is_airborne)vec_build_spherical_offset(dir,vars->speed+0.5f,racer->rot[2],-vars->tilt);
+   else vec_build_spherical_offset(dir,vars->speed+0.5f,racer->rot[2],-racer->rot[1]);
    add_vectors(temp,origin,dir);SpawnHomingShot(racer,origin,dir,120);PlayMobySound(7,0,racer);
-   if(fast_dec_word_timer(&racerState->duration))racerState->state=0;
+   if(fast_dec_word_timer(&vars->shots_left))vars->weapon=RACE_WEAPON_NONE;
   }return;
- case 2: {
+ case RACE_WEAPON_ROCKETS: {
   Moby *target; float tilt;
-  if(fast_dec_word_timer(&racerState->timer) && (g_pad_state.pressed&(PAD_L2 | PAD_L1))) {
-   yaw=0;extra=0;racerState->timer=30;moby_transform_joint_to_world(racer,((racerState->duration^1)&1),origin);tilt=racer->rot[2];
-   if(racerState->elevated)vec_build_spherical_offset(dir,racerState->length+0.5f+racerState->height,tilt,yaw);
-   else {vec_build_spherical_offset(dir,racerState->length+0.5f+racerState->height,tilt,-racer->rot[1]);yaw=racer->rot[1];}
+  if(fast_dec_word_timer(&vars->shot_delay) && (g_pad_state.pressed&(PAD_L2 | PAD_L1))) {
+   yaw=0;extra=0;vars->shot_delay=30;moby_transform_joint_to_world(racer,((vars->shots_left^1)&1),origin);tilt=racer->rot[2];
+   if(vars->is_airborne)vec_build_spherical_offset(dir,vars->speed+0.5f+vars->boost_speed,tilt,yaw);
+   else {vec_build_spherical_offset(dir,vars->speed+0.5f+vars->boost_speed,tilt,-racer->rot[1]);yaw=racer->rot[1];}
    pitch=tilt;yaw-=DEG(20);
    target=bike_find_aim_target(racer,origin,dir,&aimPitch,&aimYaw,&extra,DEG(45),30);
    if(target) {
@@ -214,12 +186,12 @@ void racer_update_item_use(Moby *racer)
    } else {aimPitch=pitch;aimYaw=yaw;extra=0.2f;}
    actuator_play_pattern(47);add_vectors(temp,origin,dir);
    homing_rocket_spawn(racer,origin,target,aimPitch,aimYaw,extra,pitch,yaw);PlayMobySound(8,0,racer);
-   if(fast_dec_word_timer(&racerState->duration))racerState->state=0;
+   if(fast_dec_word_timer(&vars->shots_left))vars->weapon=RACE_WEAPON_NONE;
   }return; }
- case 3:
-  if(fast_dec_word_timer(&racerState->timer) && (g_pad_state.pressed&(PAD_L2 | PAD_L1))) {
-   racerState->timer=30;FastVecAdd(temp,racer->position,racerState->offset);vec_copy(origin, temp);shield_dome_spawn(racer,origin);
-   if(fast_dec_word_timer(&racerState->duration))racerState->state=0;
+ case RACE_WEAPON_BLAST:
+  if(fast_dec_word_timer(&vars->shot_delay) && (g_pad_state.pressed&(PAD_L2 | PAD_L1))) {
+   vars->shot_delay=30;FastVecAdd(temp,racer->position,vars->velocity);vec_copy(origin, temp);shield_dome_spawn(racer,origin);
+   if(fast_dec_word_timer(&vars->shots_left))vars->weapon=RACE_WEAPON_NONE;
   }
   break;
  }

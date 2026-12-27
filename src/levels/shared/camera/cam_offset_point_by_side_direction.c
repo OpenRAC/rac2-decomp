@@ -53,16 +53,16 @@ extern int g_current_game_mode_l00 __attribute__((sda));
 /* Moves a point sideways, by the distance given, relative to the current camera or view mode. */
 void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
 {
-    char *hero_base = g_hero_state_object_view;
+    Hero *hero_base = g_hero_state_object_view;
     unsigned char view_mode;
 
-    view_mode = *(unsigned char *)(hero_base + 0x22C3);
+    view_mode = hero_base->gravity_mode;
 
     switch (view_mode) {
     case 0:
         *out = *in;
-        *(float *)out += FastCos(*(float *)(*(int *)(hero_base + 0x2290) + 248)) * scale;
-        *(float *)((char *)out + 4) += FastSin(*(float *)(*(int *)(hero_base + 0x2290) + 248)) * scale;
+        *(float *)out += FastCos(*(float *)(*(int *)&hero_base->moby + 248)) * scale;
+        *(float *)((char *)out + 4) += FastSin(*(float *)(*(int *)&hero_base->moby + 248)) * scale;
         break;
     case 1:
     case 2: {
@@ -72,7 +72,7 @@ void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
         v[0] = FastCos(0.0f) * scale;
         v[1] = FastSin(0.0f) * scale;
         v[2] = 0.0f;
-        euler_to_matrix(m, (char *)*(int *)(hero_base + 0x2290) + 240);
+        euler_to_matrix(m, (char *)*(int *)&hero_base->moby + 240);
         transform_vector(v, v, m);
         FastVecAdd(out, in, v);
         break;
@@ -84,8 +84,8 @@ void cam_offset_point_by_side_direction(VecQuad *out, VecQuad *in, float scale)
 /* Offsets a point by the given amount along the view height direction, turned by the current view mode. */
 void cam_offset_point_in_view_space(VecQuad *out, VecQuad *in, float amount)
 {
-    char *hero_base = g_hero_state_height_offset_view;
-    unsigned char mode_byte = hero_base[8899];
+    Hero *hero_base = g_hero_state_height_offset_view;
+    unsigned char mode_byte = hero_base->gravity_mode;
     int view_mode = mode_byte;
     float matrix[4][4];
     float offset[4];
@@ -101,7 +101,7 @@ void cam_offset_point_in_view_space(VecQuad *out, VecQuad *in, float amount)
         return;
     vec_clear_128(offset);
     offset[2] = amount;
-    euler_to_matrix(matrix, *(int *)(hero_base + 0x2290) + 240);
+    euler_to_matrix(matrix, *(int *)&hero_base->moby + 240);
     transform_vector(offset, offset, matrix);
     FastVecAdd(out, in, offset);
 }
@@ -111,24 +111,24 @@ void cam_offset_point_in_view_space(VecQuad *out, VecQuad *in, float amount)
 void cam_project_vector_onto_view_plane(char *dst, char *src)
 {
     char projected[16];
-    char *hero_base;
+    Hero *hero_base;
     float dot;
 
     hero_base = g_hero_state_vector_view;
-    switch (*(unsigned char *)(hero_base + 0x22C3)) {
+    switch (hero_base->gravity_mode) {
     case 0:
         vec_copy(dst, src);
         *(int *)(dst + 8) = 0;
         break;
     case 1:
-        vec_scale_to_length(projected, hero_base + 672, 1.0f);
+        vec_scale_to_length(projected, hero_base->ground_normal, 1.0f);
         dot = FastVecDot(projected, src);
         FastVecScale(projected, projected, dot);
         FastVecSub(dst, src, projected);
         break;
     case 2:
-        dot = FastVecDot(hero_base + 704, src);
-        FastVecScale(projected, hero_base + 704, dot);
+        dot = FastVecDot(hero_base->gravity_dir, src);
+        FastVecScale(projected, hero_base->gravity_dir, dot);
         FastVecSub(dst, src, projected);
         break;
     }
@@ -141,8 +141,8 @@ float cam_get_view_space_vector_length(char *vec)
     char matrix[64];
     char inverse[64];
     char result[16];
-    unsigned char *hero_base = g_hero_state_transition_view;
-    int view_mode = hero_base[8899];
+    Hero *hero_base = g_hero_state_transition_view;
+    int view_mode = hero_base->gravity_mode;
 
     if (view_mode == 0)
         return vec_length_xy(vec);
@@ -150,7 +150,7 @@ float cam_get_view_space_vector_length(char *vec)
         return 0.0f;
     if (view_mode >= 3)
         return 0.0f;
-    euler_to_matrix(matrix, (char *)(*(int *)(hero_base + 0x2290) + 240));
+    euler_to_matrix(matrix, (char *)(*(int *)&hero_base->moby + 240));
     matrix_from_basis_rows(inverse, matrix);
     transform_vector(result, vec, inverse);
     return vec_length_xy(result);
@@ -197,12 +197,12 @@ void cam_set_view_space_height(VecQuad *dst, VecQuad *src, float k)
 /* Sets a vector to a given length in view space, then turns it back to world space. */
 void cam_set_view_space_vector_length(char *vec, void *source, float length)
 {
-    unsigned char *hero_base = g_hero_state_basis_view;
+    Hero *hero_base = g_hero_state_basis_view;
     float saved_length;
     int view_mode;
 
     saved_length = length;
-    view_mode = hero_base[8899];
+    view_mode = hero_base->gravity_mode;
     if (view_mode == 0) {
         vec_set_length_xy(vec, source, length);
         return;
@@ -211,7 +211,7 @@ void cam_set_view_space_vector_length(char *vec, void *source, float length)
         return;
     if (view_mode >= 3)
         return;
-    transform_vector(vec, source, (char *)hero_base + 0x40);
+    transform_vector(vec, source, hero_base->inv_rot_matrix);
     vec_set_length_xy(vec, vec, saved_length);
     transform_vector(vec, vec, hero_base);
 }
@@ -220,8 +220,8 @@ void cam_set_view_space_vector_length(char *vec, void *source, float length)
 /* Scales the height part of a vector in view space, then turns it back to world space. */
 void cam_scale_view_space_height(float *dst, char *src, float k)
 {
-    char *hero_base = g_hero_state_height_scale_view;
-    int view_mode = *(unsigned char *)(hero_base + 0x22C3);
+    Hero *hero_base = g_hero_state_height_scale_view;
+    int view_mode = hero_base->gravity_mode;
 
     if (view_mode == 0) {
         vec_copy(dst, src);
@@ -232,7 +232,7 @@ void cam_scale_view_space_height(float *dst, char *src, float k)
         return;
     if (view_mode >= 3)
         return;
-    transform_vector(dst, src, hero_base + 64);
+    transform_vector(dst, src, hero_base->inv_rot_matrix);
     dst[2] = dst[2] * k;
     transform_vector(dst, dst, hero_base);
 }
@@ -241,8 +241,8 @@ void cam_scale_view_space_height(float *dst, char *src, float k)
 /* Scales the sideways parts of a vector in view space, then turns it back to world space. */
 void cam_scale_view_space_sideways(float *dst, void *src, float scale)
 {
-    char *hero_base = g_hero_state_sideways_scale_view;
-    int view_mode = *(unsigned char *)(hero_base + 0x22C3);
+    Hero *hero_base = g_hero_state_sideways_scale_view;
+    int view_mode = hero_base->gravity_mode;
 
     switch (view_mode) {
     case 0:
@@ -251,7 +251,7 @@ void cam_scale_view_space_sideways(float *dst, void *src, float scale)
         break;
     case 1:
     case 2:
-        transform_vector(dst, src, hero_base + 64);
+        transform_vector(dst, src, hero_base->inv_rot_matrix);
         dst[0] = dst[0] * scale;
         dst[1] = dst[1] * scale;
         transform_vector(dst, dst, hero_base);
@@ -612,11 +612,11 @@ extern void update_hero_item_mobys(char *);
    the two level entry points on the argument. */
 /* Creates the glow object for the level effect if it does not exist yet, then runs the two level update steps. */
 void level_spawn_glow_object(char *object) {
-    char *hero_base = D_00189E20_4D98;
+    Hero *hero_base = D_00189E20_4D98;
     Moby *glow_object;
 
-    *(int *)(hero_base + 0x12E8) = 0x2F;
-    if (*(int *)(hero_base + 0x12C0) == 0) {
+    hero_base->items[2].item_id = 0x2F;
+    if (*(int *)&hero_base->items[2].moby == 0) {
         glow_object = CreateMoby(MOBY_CLASS_PILOTS_HELMET);
         if (glow_object != 0) {
             glow_object->draw_dist = 0x20;
@@ -629,8 +629,8 @@ void level_spawn_glow_object(char *object) {
                 glow_object->metal_dist = 0x10;
             glow_object->flags =
                 glow_object->flags | 0x800;
-            *(int *)(hero_base + 0x12C0) = glow_object;
-            *(int *)(hero_base + 0x12E4) = 2;
+            *(int *)&hero_base->items[2].moby = glow_object;
+            hero_base->items[2].state = 2;
         }
     }
     part_spawn_effect_from_record(object);

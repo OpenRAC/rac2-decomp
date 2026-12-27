@@ -365,8 +365,8 @@
 #define part_spawn_homing_trail                      func_L22_003398B8
 #define menu_init_level_select_rows_l22              func_L22_00358778
 #define moby_wait_no_active_trigger_event            func_L22_00385F40
-#define projectile_update_bouncing_l22               func_L22_0038FBE0
-#define projectile_update_motion                     func_L22_0038FFF8
+#define bomb_glove_shot_update_l22                   func_L22_0038FBE0
+#define bomb_glove_shot_update_plain_l22             func_L22_0038FFF8
 #define gadget_update_lock_on_tether_l22             func_L22_003955D8
 #define homing_projectile_spawn                      func_L22_0039CDC0
 #define homing_projectile_update_l22                 func_L22_0039D198

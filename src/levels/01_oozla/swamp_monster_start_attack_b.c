@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/swamp_monster.h"
 #include "structs/collision.h"
 #include "units.h"
 #include "pvars/debris_piece.h"
@@ -19,74 +20,54 @@ extern unsigned short g_swamp_monster_grab_value __attribute__((sda));
 
 extern float g_swamp_monster_smooth_target __attribute__((sda));
 
-typedef struct SwampMonsterAttackBVars {
-    char pad0[0x2DC];
-    unsigned short f2DC;
-} SwampMonsterAttackBVars;
-
 /* Starts one of the Swamp Monster II attacks with a random blend time, then sets its state and timing value. */
 void swamp_monster_start_attack_b(Moby *moby)
 {
     Moby *obj = moby;
-    SwampMonsterAttackBVars *vars = obj->pvars;
+    SwampMonsterVars *vars = obj->pvars;
     int blend_frames = math_random_int_range(7, 12);
 
     moby_set_animation_and_speed(obj, 8, 0, blend_frames);
     moby_set_state(obj, 3, 3);
-    vars->f2DC = g_swamp_monster_attack_b_value;
+    vars->near_attack_delay = g_swamp_monster_attack_b_value;
 }
-
-typedef struct SwampMonsterAttackCVars {
-    char pad0[0x2DA];
-    unsigned short f2DA;
-} SwampMonsterAttackCVars;
 
 /* Starts another Swamp Monster II attack with a random blend time, then sets its state and timing value. */
 void swamp_monster_start_attack_c(Moby *moby)
 {
     Moby *obj = moby;
-    SwampMonsterAttackCVars *vars = obj->pvars;
+    SwampMonsterVars *vars = obj->pvars;
     int blend_frames = math_random_int_range(9, 11);
 
     moby_set_animation_and_speed(obj, 13, 0, blend_frames);
     moby_set_state(obj, 2, 3);
-    vars->f2DA = g_swamp_monster_attack_c_value;
+    vars->grab_delay = g_swamp_monster_attack_c_value;
 }
-
-typedef struct SwampMonsterGrabVars {
-    char pad0[0x2DE];
-    unsigned short f2DE;
-} SwampMonsterGrabVars;
 
 /* Starts the Swamp Monster II grab attack: picks a random blend time, sets the attack flags and the timing value. */
 void swamp_monster_start_grab_attack(Moby *moby)
 {
     Moby *obj = moby;
-    SwampMonsterGrabVars *vars = obj->pvars;
+    SwampMonsterVars *vars = obj->pvars;
     int blend_frames = math_random_int_range(7, 11);
 
     moby_set_animation_and_speed(obj, 14, 0, blend_frames);
     moby_set_state(obj, 4, 3);
     obj->ray_collision = obj->ray_collision | 0x30;
-    vars->f2DE = g_swamp_monster_grab_value;
+    vars->attack_delay = g_swamp_monster_grab_value;
 }
-
-typedef struct SwampMonsterClawVars {
-    char pad0[0x2DC];
-    unsigned short f2DC;
-} SwampMonsterClawVars;
 
 /* Starts a Swamp Monster II claw attack, choosing one of two animations at random. */
 void swamp_monster_start_claw_attack(Moby *moby)
 {
     Moby *obj = moby;
-    SwampMonsterClawVars *vars = obj->pvars;
+    SwampMonsterVars *vars = obj->pvars;
     int anim_index = (rand() & 1) + 6;
     int blend_frames = math_random_int_range(10, 15);
 
     moby_set_animation_and_speed(obj, anim_index, 0, blend_frames);
     moby_set_state(obj, 1, 3);
-    vars->f2DC = g_swamp_monster_attack_b_value;
+    vars->near_attack_delay = g_swamp_monster_attack_b_value;
 }
 
 /* Runs the Swamp Monster II's per-frame timers and counts up how long it has been alive. */

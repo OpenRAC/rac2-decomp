@@ -4,35 +4,36 @@
 #include "game/audio.h"
 #include "game/gameplay.h"
 #include "game/camera.h"
+#include "structs/ui.h"
 
 extern unsigned char g_option_flag_a __attribute__((sda));
 extern unsigned char g_option_flag_b __attribute__((sda));
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *progressive_scan_screen_construct_l00_us2(char *object)
+char *progressive_scan_screen_construct_l00_us2(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *widescreen_screen_construct_l00_us2(char *object)
+char *widescreen_screen_construct_l00_us2(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *camera_screen_construct_l00_us2(char *object)
+char *camera_screen_construct_l00_us2(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *helpdesk_screen_construct_l00_us2(char *object)
+char *helpdesk_screen_construct_l00_us2(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
@@ -74,9 +75,9 @@ int helpdesk_screen_update_l00_us2(UiToggleScreen *page, int buttons)
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *subtitles_screen_construct_l00_us2(char *object)
+char *subtitles_screen_construct_l00_us2(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
@@ -102,9 +103,9 @@ int subtitles_screen_update_l00_us2 (char *page, int buttons)
 }
 
 /* Calls a helper with a pointer to the second 16-byte field of the record and returns the record pointer. */
-char *controls_screen_construct_l00_us2(char *object)
+char *controls_screen_construct_l00_us2(UiToggleScreen *object)
 {
-    prompt_bar_construct(object + 8);
+    prompt_bar_construct(&object->prompts.position);
     return object;
 }
 
@@ -232,9 +233,9 @@ extern void *prompt_bar_construct_us2(void *);
 extern unsigned long long option_list_construct(void *);
 
 /* Destroys the page record and then its second sub-object; returns the object pointer. */
-void *list_page_construct_l00_us2(char *object) {
-    prompt_bar_construct_us2(object + 0x8);
-    option_list_construct(object + 0x2E0);
+void *list_page_construct_l00_us2(UiListPage *object) {
+    prompt_bar_construct_us2(&object->prompts.position);
+    option_list_construct((u8 *)object + 0x2E0);
     return object;
 }
 

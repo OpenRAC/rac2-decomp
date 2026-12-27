@@ -19,11 +19,12 @@ typedef struct LightningBeamVars {
     /* 0x010 */ u16 timer;
     /* 0x012 */ s16 fade_frames;
     /* 0x014 */ u8 pad_014[0x4];
-    /* 0x018 */ u8 cnt[8];
-    /* 0x020 */ Vec4 pts[32];
-    /* 0x220 */ Vec4 unk_220[32];
-    /* 0x420 */ u8 pad_420[0x200];
-    /* 0x620 */ s32 unk_620;
+    /* 0x018 */ u8 branch_starts[8];
+    /* 0x020 */ Vec4 points[32];
+    /* 0x220 */ Vec4 point_steps[32];
+    /* 0x420 */ Vec4 branch_points[4][4];
+    /* 0x520 */ Vec4 branch_steps[4][4];
+    /* 0x620 */ s32 fade_length;
     /* 0x624 */ f32 radius;
     /* 0x628 */ s32 is_silent;
     /* 0x62C */ u8 pad_62C[0x24];

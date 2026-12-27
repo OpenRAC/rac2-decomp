@@ -31,9 +31,9 @@ void grulch_turn_and_fall_pal(Moby *obj) {
         MobySpringTurn(obj,&state->turn_velocity,angle,0.05f,0.3f,PAL_SPEED(PER_SEC(DEG(360))));
         frames=FloatToInt(g_grulch_frame_scalar*1024.0f);
         frame=g_grulch_frame_scalar;
-        state->frames=frames;
-        state->frame=frame;
-        coll_probe_ahead_of_moby_pal(obj,&state->frames);
+        state->step.steps=frames;
+        state->step.radius=frame;
+        coll_probe_ahead_of_moby_pal(obj,&state->step.steps);
         if(state->push_path!=-1) path_push_point_away(state->push_path,obj->position,obj->position,g_grulch_frame_scalar);
     } else if(obj->state==5) {
         target=(void *)state->target_408;

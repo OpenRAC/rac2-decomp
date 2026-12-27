@@ -148,13 +148,13 @@ void hero_clear_objects_flag_bit(void)
     obj->flags &= ~MOBY_HIDDEN;
 
     for (i = 0; i < 7; i++) {
-        obj = *(char **)((char *)(u8 *)hero + 4640 + i * 80);
+        obj = *(char **)((char *)&hero->items[0].moby + i * 80);
         if (obj != 0)
             obj->flags &= ~MOBY_HIDDEN;
-        obj = *(char **)((char *)(u8 *)hero + 4644 + i * 80);
+        obj = *(char **)((char *)&hero->items[0].moby2 + i * 80);
         if (obj != 0)
             obj->flags &= ~MOBY_HIDDEN;
-        obj = *(char **)((char *)(u8 *)hero + 4648 + i * 80);
+        obj = *(char **)((char *)&hero->items[0].moby3 + i * 80);
         if (obj != 0)
             obj->flags &= ~MOBY_HIDDEN;
     }

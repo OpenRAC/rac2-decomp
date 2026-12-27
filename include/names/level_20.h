@@ -387,8 +387,8 @@
 #define electric_orb_draw_ball             func_L20_0039F560
 #define electric_orb_update_trails         func_L20_0039F968
 #define triggered_burst_update_l20         func_L20_003A0320
-#define bouncing_projectile_update_l20     func_L20_003AB090
-#define counted_bounce_projectile_update   func_L20_003AB4A8
+#define bomb_glove_shot_update_l20         func_L20_003AB090
+#define bomb_glove_shot_update_plain_l20   func_L20_003AB4A8
 #define lock_on_tether_update_l20          func_L20_003B0A88
 #define collectable_update                 func_L20_003BFEB8
 #define scripted_pickup_update             func_L20_003C0048

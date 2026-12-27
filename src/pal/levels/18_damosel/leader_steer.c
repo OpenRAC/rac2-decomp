@@ -7,6 +7,7 @@
 
 #include "pvars/leader.h"
 #include "structs/moby.h"
+
 extern float math_approach_target_with_direction_mode(void *, void *, float, float, float, float, int);
 extern void part_spawn_exhaust_l18_pal(void *, void *);
 extern void gfx_draw_beams_both_tables(void *);
@@ -69,7 +70,7 @@ void leader_steer_pal(Moby *moby, int turn, int tilt)
                   g_leader_spin_rate_y * PAL_ACCEL(PER_SEC_SQ(1)),
                   g_leader_exhaust_speed * PAL_SPEED(PER_SEC(1)));
     if (vec_distance_xy(moby->position, vars->target) > 1.0f) {
-        u8 *heading = (u8 *)&moby->rot[2];
+        u8 *heading = &moby->rot[2];
         float angle = fast_arc_tan(vars->target[0] - moby->position[0],
                                     vars->target[1] - moby->position[1]);
         math_approach_target_with_direction_mode(heading, &vars->turn_velocity, angle,
@@ -78,7 +79,7 @@ void leader_steer_pal(Moby *moby, int turn, int tilt)
                       g_leader_sway_limit * PAL_SPEED(DEG_PER_SEC(1)), 0);
     }
     {
-        int *ids = (int *)vars->ids;
+        int *ids = (int *)vars->piece_ids;
         u8 *offset = g_leader_steer_offsets;
 
         for (i = 0; i < 6; i++, offset += 16, ids++) {

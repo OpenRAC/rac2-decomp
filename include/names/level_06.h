@@ -275,7 +275,7 @@
 #define menu_build_level_rows_l06               func_L06_00396268
 #define save_moby_bytes                         func_L06_0039A2F0
 #define particle_burst_update                   func_L06_003C5ED8
-#define thrown_object_update_l06                func_L06_003D0AC8
+#define bomb_glove_shot_update_l06              func_L06_003D0AC8
 #define falling_object_update_l06               func_L06_003D0EE0
 #define lock_on_tether_update_l06               func_L06_003D64C0
 #define collectable_pickup_update               func_L06_003E0D88

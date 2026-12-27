@@ -7,13 +7,10 @@
 #include "game/render.h"
 #include "game/math.h"
 #include "structs/world_quad.h"
+#include "pvars/joba_beam_shot.h"
 
 /* The WorldQuad of structs/world_quad.h, with corners that can be copied whole. */
 /* The moby's own data, as far as this function reads it. */
-typedef struct {
-    u8 unk_00[0x60];
-    /* 0x60 */ f32 spark_scale;
-} SparkVars;
 
 #define SPARK_TEXTURE 23
 #define SMOOTH GS_TEX1_SMOOTH /* TEX1: bilinear filtering (documented, GS User's Manual) */
@@ -32,7 +29,7 @@ void part_spawn_random_spark_beam(Moby *moby, Vec4 *start)
 {
     WorldQuad inner, outer;
     Vec4 basis[4], end, inner_edge, outer_edge;
-    SparkVars *vars = moby->pvars;
+    JobaBeamShotVars *vars = moby->pvars;
     float width;
     unsigned long alpha;
 
@@ -62,8 +59,8 @@ void part_spawn_random_spark_beam(Moby *moby, Vec4 *start)
     width = math_random_float_range(0.1f, 0.2f);
     inner_edge.f[2] = width;
     outer_edge.f[2] = width + width;
-    inner_edge.f[2] *= vars->spark_scale;
-    outer_edge.f[2] *= vars->spark_scale;
+    inner_edge.f[2] *= vars->progress;
+    outer_edge.f[2] *= vars->progress;
     gfx_init_square_packet(&inner);
     gfx_init_square_packet(&outer);
 

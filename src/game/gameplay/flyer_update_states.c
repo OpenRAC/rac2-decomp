@@ -6,7 +6,7 @@
 #include "moby_classes.h"
 #include "pvars/path_walker.h"
 #include "pvars/hover_enemy.h"
-#include "pvars/three_part_turret.h"
+#include "structs/three_part_turret.h"
 #include "pvars/thrown_shot.h"
 #include "structs/voice.h"
 #include "structs/weapon_row.h"
@@ -547,19 +547,19 @@ unsigned int moby_get_motion_params(struct Moby *moby)
 /* Draws the glow effects of the hovering enemy and its three parts. */
 void three_part_turret_draw_effects(Moby *self)
 {
-    ThreePartTurretVars *data = self->pvars;
+    TurretVars *data = self->pvars;
     unsigned char mode = (s8)self->state;
 
     if (mode == 4 || mode == 5 || (unsigned char)(s8)self->behavior == 2 || mode == 10)
         gfx_draw_beam_quad_between_points(self);
 
-    gfx_draw_facing_glow_flare(self, data->glow_position_a, 0x41DE, 0x10000000, 0x20000000, 0.125f);
-    gfx_draw_facing_glow_flare(self, data->glow_position_b, 0x00800000, 0x10000000, 0x30000000, 0.125f);
-    gfx_draw_facing_glow_flare(self, &data->unk_390, 0x00800000, 0x10000000, 0x30000000, 0.125f);
+    gfx_draw_facing_glow_flare(self, data->joint_4, 0x41DE, 0x10000000, 0x20000000, 0.125f);
+    gfx_draw_facing_glow_flare(self, data->joint_5, 0x00800000, 0x10000000, 0x30000000, 0.125f);
+    gfx_draw_facing_glow_flare(self, data->joint_6_tip, 0x00800000, 0x10000000, 0x30000000, 0.125f);
 
-    gfx_draw_facing_glow_two_textures(self, data->target_270->position, 0.075f, 0x204080, 0x204080);
-    gfx_draw_facing_glow_two_textures(self, data->target_274->position, 0.075f, 0x204080, 0x204080);
-    gfx_draw_facing_glow_two_textures(self, data->target_278->position, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, data->rotors[0]->position, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, data->rotors[1]->position, 0.075f, 0x204080, 0x204080);
+    gfx_draw_facing_glow_two_textures(self, data->rotors[2]->position, 0.075f, 0x204080, 0x204080);
 }
 
 /* Resets a draw packet to a large square (size 2) with white colour. */
@@ -595,15 +595,14 @@ void gfx_init_large_quad_packet(WorldQuad *packet)
 
 /* Saves the current position as the newest point of the trail behind the object. */
 void gfx_record_trail_point(Moby *moby) {
-    ThreePartTurretVars *state = moby->pvars;
+    TurretVars *state = moby->pvars;
 
     state->unk_288 = 0;
     state->trail_index = (state->trail_index + 1) % 4;
     if (state->trail_count < 4)
         state->trail_count++;
-    mat_build_rotation_from_angles((char *)state + (state->trail_index * 16 + 0x4A0), moby->rot);
-    qcopy((char *)state + state->trail_index * 16 + 0x3A0,
-          (char *)(state->target_278->position));
+    mat_build_rotation_from_angles(state->trail_rotations[state->trail_index], moby->rot);
+    qcopy(state->trail_points[state->trail_index], state->rotors[2]->position);
 }
 
 /* Starts a new spark on a free slot, flying toward the target with random spin and speed. */

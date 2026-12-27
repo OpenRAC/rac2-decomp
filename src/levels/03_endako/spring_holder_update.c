@@ -72,10 +72,10 @@ void spring_holder_update(Moby *moby)
                     switch (vars->contact->oclass) {
                     case MOBY_CLASS_EXPLOSIVE_CRATE_3:
                     case MOBY_CLASS_EXPLOSIVE_CRATE_4:
-                        moby_start_fall_state(vars->contact, (char *)vars + 0xE0);
+                        moby_start_fall_state(vars->contact, vars->velocity);
                         break;
                     case MOBY_CLASS_MEGACORP_LASER_BOT:
-                        laser_bot_set_state_copy_vector(vars->contact, (char *)vars + 0xE0);
+                        laser_bot_set_state_copy_vector(vars->contact, vars->velocity);
                         break;
                     }
                     vars->contact->collision =

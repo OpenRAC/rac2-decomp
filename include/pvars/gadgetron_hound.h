@@ -24,7 +24,8 @@ typedef struct GadgetronHoundVars {
     /* 0x050 */ ColorFade fade;
     /* 0x060 */ HitReaction reaction;
     /* 0x110 */ WanderState wander;
-    /* 0x140 */ u8 pad_140[0xC0];
+    /* 0x140 */ TargetMove step;
+    /* 0x190 */ u8 pad_190[0x70];
     /* 0x200 */ void *unk_200;
     /* 0x204 */ u8 pad_204[0x1C];
     /* 0x220 */ f32 fall_speed;

@@ -57,10 +57,10 @@ char *explosion_spawn_pal(float scale, char *position, int shake_camera, int moo
             state->flash_frames = 8;
             state->flash_step = 0.125f;
             if (fast_vec_dist(position, camera) < 48.0f && shake_camera != 0) {
-                char *manager = camera - 0x140;
-                *(int *)(manager + 0x16c) = 0;
-                *(volatile float *)(manager + 0x160) = 0.075f;
-                *(volatile int *)(manager + 0x168) = 33;
+                CameraSystem *manager = camera - 0x140;
+                manager->shake[0].frames_max = 0;
+                *(volatile float *)((u8 *)manager + 0x160) = 0.075f;
+                *(volatile int *)((u8 *)manager + 0x168) = 33;
             }
             if (state->has_distortion != 0) {
                 FastVecSub(difference, object->position, g_camera_l00.pos);

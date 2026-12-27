@@ -1,15 +1,10 @@
 #include "common.h"
+#include "pvars/joba_arena.h"
 #include "structs/gs.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
 #include "game/render.h"
 
-
-/* The private data of the object, as far as this file uses it. */
-typedef struct JobaHudDrawVars {
-    /* 0x00 */ u8 pad_00[0x1F4];
-    /* 0x1F4 */ u16 bar_y;
-} JobaHudDrawVars;
 
 extern u16 g_fade_bar_height_step __attribute__((sda));
 extern s32 g_fade_bar_color_a __attribute__((sda));
@@ -24,7 +19,7 @@ extern float IntToFloat(short);
 /* Same body as gfx_draw_screen_wipe, with this function's own callees. */
 /* Draws a full-screen fade and a sweeping bar that follow a countdown timer. */
 void hud_draw_fade_bar(Moby *moby) {
-    JobaHudDrawVars *state = moby->pvars;
+    JobaArenaVars *state = moby->pvars;
     s32 color;
     float fadeAmount;
     float screenHeight;

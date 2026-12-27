@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/race_item_box.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -6,12 +7,11 @@
 #include "game/particles.h"
 
 extern unsigned char g_glow_ring_pulse_away_point[];
-typedef struct { char pad[0x10]; float phase[4]; float rate[4]; int alpha[4]; float size[4]; } GlowState;
 
 /* Draws the glow ring: moves four pulsing sprites around the ring, fading their colour, and spawns one particle for each. */
 void glow_ring_update_variant_pal(Moby *moby)
 {
-    GlowState *glow = moby->pvars;
+    RaceItemBoxVars *glow = moby->pvars;
     float sprite_pos[4];
     float sprite_step[4];
     float origin[4];
@@ -25,7 +25,7 @@ void glow_ring_update_variant_pal(Moby *moby)
     FastVecAdd(sprite_pos, sprite_pos, origin);
 
     for (i = 0; i < 4; i++) {
-        float value = glow->phase[i] + glow->rate[i];
+        float value = glow->phase[i] + glow->phase_step[i];
         void *color;
         glow->phase[i] = value;
         if (value >= 255.0f)

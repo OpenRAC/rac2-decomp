@@ -1632,7 +1632,7 @@ src/pal/levels/shared/weapons/shots/projectile_steer_around_walls.c	-O2 -G0 -ffu
 src/pal/levels/shared/particles/spawn/part_spawn_spark_and_smoke_burst.c	-fno-builtin -O2 -G0 -ffunction-sections
 src/pal/levels/shared/vehicles/bike_compute_target_height.c	-O2 -G0 -g -ffunction-sections
 src/pal/levels/shared/effects/emit_trail_effects.c	-O2 -G8 -ffunction-sections -g
-src/pal/levels/shared/vehicles/hoverbike_update_rider_entry_state.c	-O2 -G8 -ffunction-sections
+src/pal/levels/shared/vehicles/hoverbike_update_ride.c	-O2 -G8 -ffunction-sections
 src/pal/levels/shared/gameplay/objects/thrown_burst_update.c	-O2 -G8 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
 src/pal/levels/shared/effects/light/light_controller_update.c	-O2 -G0 -ffunction-sections -g
 src/pal/levels/shared/hero/update_player_relative_camera_position.c	-O2 -G8 -ffunction-sections -g
@@ -1849,7 +1849,7 @@ src/us2/levels/07_siberius/hero_decide_state_transition.c	-O2 -G16 -Wa,-G16 -ffu
 src/us2/levels/07_siberius/siberius_trigger_update.c	-O2 -G16 -Wa,-G16 -ffunction-sections -mno-split-addresses
 src/us2/levels/08_tabora/hero_update_state_transitions.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g -frac2-zero-ti-por -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
 src/us2/levels/09_dobbo/hero_decide_state_transition.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g -frac2-zero-ti-por -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
-src/us2/levels/10_hrugis_cloud/falling_debris_update.c	-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
+src/us2/levels/10_hrugis_cloud/bomb_glove_shot_update_plain.c	-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier
 src/us2/levels/10_hrugis_cloud/weapon_select_aim_assist_target.c	-O2 -G8 -ffunction-sections -g -frac2-hazard-labels
 src/us2/levels/11_joba/hero_handle_contact_hit.c	-O2 -G0 -ffunction-sections -frac2-qcopy -frac2-qcopy-barrier -frac2-zero-ti-barrier
 src/us2/levels/11_joba/hero_decide_next_state.c	-O2 -G16 -Wa,-G16 -ffunction-sections -g -frac2-zero-ti-por -frac2-qcopy -frac2-qcopy-barrier -frac2-hazard-labels
@@ -4208,7 +4208,7 @@ src/pal/levels/shared/moby/groups/moby_spawn_shot_effect.c	-O2 -G8 -ffunction-se
 src/pal/levels/shared/ui/menus/ripple_grid_update.c	-O2 -G8 -ffunction-sections
 src/pal/levels/06_notak/notak_enemy_update.c	-O2 -G8 -ffunction-sections
 src/pal/levels/06_notak/actor_init_and_check_hits.c	-O2 -G0 -ffunction-sections
-src/pal/levels/shared/vehicles/hoverbike_update_rail_grind_trick.c	-O2 -G8 -ffunction-sections
+src/pal/levels/shared/vehicles/race_update_rival_aim.c	-O2 -G8 -ffunction-sections
 src/pal/levels/shared/vehicles/update_hoverbike_race.c	-O2 -G8 -ffunction-sections -g
 src/us2/levels/02_maktar_nebula/trigger_zone_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
 src/us2/levels/00_aranos_tutorial/trigger_zone_update.c	-O2 -G8 -ffunction-sections -malign-loops=2
@@ -5245,8 +5245,8 @@ src/levels/shared/vehicles/hover_tank_update.c	-O2 -G8 -ffunction-sections
 src/levels/shared/vehicles/hoverbike_init_race_course.c	-O2 -G8 -ffunction-sections
 src/levels/shared/vehicles/hoverbike_race_item_box_update.c	-O2 -G8 -ffunction-sections
 src/levels/shared/vehicles/hoverbike_select_route_point.c	-O2 -G8 -ffunction-sections
-src/levels/shared/vehicles/hoverbike_update_rail_grind_trick.c	-O2 -G8 -ffunction-sections
-src/levels/shared/vehicles/hoverbike_update_rider_entry_state.c	-O2 -G8 -ffunction-sections
+src/levels/shared/vehicles/race_update_rival_aim.c	-O2 -G8 -ffunction-sections
+src/levels/shared/vehicles/hoverbike_update_ride.c	-O2 -G8 -ffunction-sections
 src/levels/shared/vehicles/race_reset_controller.c	-O2 -G8 -ffunction-sections
 src/levels/shared/vehicles/race_set_state_flags_a.c	-O2 -G8 -ffunction-sections
 src/levels/shared/vehicles/race_sort_racers_by_finish_time.c	-O2 -G8 -ffunction-sections

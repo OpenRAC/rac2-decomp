@@ -19,7 +19,7 @@ void bike_compute_target_height_pal(void *object, HoverbikeRacerVars *state, flo
 
     if (margin + base < height) {
         if (g_current_map_index[0] == LEVEL_BARLOW && state->is_airborne != 0 &&
-            state->anim_id == -1 && state->anim_frame >= 476) {
+            state->course_path == -1 && state->course_point >= 476) {
             t = state->boost_speed * 8.333333f;
             if (t > 1.0f)
                 t = 1.0f;

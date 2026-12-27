@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_path_puzzle.h"
 #include "hud_scale.h"
 #include "structs/ui.h"
 #include "units.h"
@@ -20,24 +21,6 @@
 
 typedef struct { int x[4]; } Vec;
 typedef struct { f32 m[12]; } Matrix;
-
-typedef struct {
-    u8 route[16];
-    u8 pad10[0x10];
-    u8 path[16];
-    u8 pad30[0x10];
-    u8 visited[6];
-    u8 pad46[0xA];
-    s16 node;
-    u8 pad52[6];
-    float phase;
-    s16 previous;
-    s16 count;
-    u8 pad60[2];
-    s16 mode;
-    u8 pad64[4];
-    s16 amount;
-} PuzzleState;
 
 extern int g_path_puzzle_step_count __attribute__((sda));
 extern int g_path_puzzle_timer_max __attribute__((sda));
@@ -106,7 +89,7 @@ HUD_SCALE_Y(g_hud_scale_l03[0], g_hud_mode_l03)
    cells and four lines of text. */
 void DrawPathPuzzleHud(Moby *moby)
 {
-    PuzzleState *vars = moby->pvars;
+    TimedPathPuzzleVars *vars = moby->pvars;
     int color, i;
     float value, limit, half, screen_scale;
 
@@ -115,33 +98,33 @@ void DrawPathPuzzleHud(Moby *moby)
         Vec4f tip, axis;
         Matrix rotation;
 
-        if (vars->mode == g_path_puzzle_step_count)
+        if (vars->cursor == g_path_puzzle_step_count)
             color = g_path_puzzle_color_b;
         else
             color = g_path_puzzle_color_a;
         i = 0;
-        if (vars->route[1] != 255)
+        if (vars->order[1] != 255)
             do {
                 j = i + 1;
-                path_puzzle_draw_link_strip(moby, color, color, &g_puzzle_node_directions[vars->route[i]],
-                                  &g_puzzle_node_directions[vars->route[j]], vars->phase, g_path_puzzle_link_end_color);
+                path_puzzle_draw_link_strip(moby, color, color, &g_puzzle_node_directions[vars->order[i]],
+                                  &g_puzzle_node_directions[vars->order[j]], vars->scroll, g_path_puzzle_link_end_color);
                 i = j;
                 if (i >= 15)
                     break;
-            } while (vars->route[i + 1] != 255);
+            } while (vars->order[i + 1] != 255);
 
         {
             int i, j, k, found;
 
             for (i = 0; i < 6; i++) {
                 k = g_path_puzzle_adjacency[vars->node][i];
-                if (k == vars->previous || k == -1)
+                if (k == vars->last_node || k == -1)
                     continue;
-                if (vars->mode == g_path_puzzle_step_count && k == vars->path[1])
+                if (vars->cursor == g_path_puzzle_step_count && k == vars->path[1])
                     continue;
                 found = 0;
-                for (j = 0; j < 6 && vars->visited[j] != 255; j++)
-                    if (vars->visited[j] == k) {
+                for (j = 0; j < 6 && vars->choices[j] != 255; j++)
+                    if (vars->choices[j] == k) {
                         found = 1;
                         break;
                     }
@@ -152,7 +135,7 @@ void DrawPathPuzzleHud(Moby *moby)
                 vec_scale_to_length(&tip, &tip, 1.0f);
                 if (found)
                     path_puzzle_draw_link_strip(moby, g_path_puzzle_link_color & 0xFFFFFF, g_path_puzzle_link_color, &tip,
-                                      &g_puzzle_node_directions[vars->node], -vars->phase, 0);
+                                      &g_puzzle_node_directions[vars->node], -vars->scroll, 0);
             }
         }
     }
@@ -177,7 +160,7 @@ void DrawPathPuzzleHud(Moby *moby)
         pulse = FastTweenColor(0x80F0C070, 0x40F0C070,
                           FastSin(IntToFloat(g_level_frame_count_l03 % 60) * DEG(6)
                                         - PI) * half + half);
-        value = IntToFloat(vars->amount);
+        value = IntToFloat(vars->time_left);
         limit = IntToFloat(g_path_puzzle_timer_max);
         left = g_path_puzzle_label_left + 2;
         x = FloatToInt((float)(D_L03_001B0BA8_1[1] - D_L03_001B0BA8_1[3] - 4) * value / limit
@@ -202,7 +185,7 @@ void DrawPathPuzzleHud(Moby *moby)
             fx = (float)x;
             end = FloatToInt(fx + step + 3.0f);
             scale = D_L03_001B3284_1;
-            if (i >= vars->count) {
+            if (i >= vars->length) {
                 bottom = scaled_coord(end, scale, half, 1);
                 top = hud_size(g_hud_mode_l03, fx, scale, half);
                 AppendScreenRectPacket(g_path_puzzle_label_rect_x, bottom, D_L03_001B0BB8_1[2], top, D_L03_001B0B98_1[2], 0);

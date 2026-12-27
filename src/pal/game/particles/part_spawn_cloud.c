@@ -3,6 +3,7 @@
 #include "structs/vector.h"
 #include "vector_math.h"
 #include "game/particles.h"
+#include "structs/particles/cloud.h"
 
 extern u8 *g_part_tex_burst;
 
@@ -14,7 +15,7 @@ Particle *part_spawn_cloud_pal(VecQuad *position, float *vector, int size, int a
     Particle *particle = part_alloc(PARTICLE_CLOUD);
 
     if (particle) {
-        unsigned char *cloud;
+        DriftingCloud *cloud;
         (*(VecQuad *)particle->position) = *position;
         cloud = (unsigned char *)particle->data;
         particle->color = (alpha << 24) | rgb;
@@ -29,14 +30,14 @@ Particle *part_spawn_cloud_pal(VecQuad *position, float *vector, int size, int a
         ((float *)cloud)[0] = vector[0];
         ((float *)cloud)[1] = vector[1];
         ((float *)cloud)[2] = vector[2];
-        cloud[0x10] = FloatToInt((float)count * 1.2f);
+        cloud->spin_speed = FloatToInt((float)count * 1.2f);
         ((float *)cloud)[5] = second * 1.2f;
-        cloud[0x12] = rgb >> 8;
+        cloud->green = rgb >> 8;
         ((float *)cloud)[6] = (third - 1.0f) * 1.2f + 1.0f;
-        cloud[0x11] = rgb;
-        cloud[0x13] = rgb >> 16;
-        *(short *)(cloud + 0x1C) = size;
-        *(short *)(cloud + 0x1E) = alpha;
+        cloud->red = rgb;
+        cloud->blue = rgb >> 16;
+        cloud->life = size;
+        cloud->max_alpha = alpha;
         ((float *)cloud)[3] = fourth;
     }
     return particle;

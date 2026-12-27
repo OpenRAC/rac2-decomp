@@ -69,15 +69,15 @@ void update_hero_item_mobys(void *value)
         }
         joint_mtx = g_hero.joint_matrices;
         for (j = 0; j < 3; j++) {
-            u8 *slot_mobys;
+            Hero *slot_mobys;
             if (j > 0 && i != 1 && i != 3 && i != 4)
                 break;
             slot_mobys = (char *)&g_hero + i * 80;
-            moby = *(u8 **)(slot_mobys + 0x1220);
+            moby = slot_mobys->items[0].moby;
             if (j == 1)
-                moby = *(u8 **)(slot_mobys + 0x1224);
+                moby = slot_mobys->items[0].moby2;
             else if (j == 2)
-                moby = *(u8 **)(slot_mobys + 0x1228);
+                moby = slot_mobys->items[0].moby3;
             if (moby) {
                 u8 *slot = (char *)&g_hero + i * 80;
                 moby->light = g_hero.moby->light;

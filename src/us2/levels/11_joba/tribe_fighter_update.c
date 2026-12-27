@@ -84,8 +84,8 @@ void tribe_fighter_update_us2(Moby *moby) {
     u8 group_id;
     u16 *group_cursor;
     u8 *moby_table;
-    u8 *group_member;
-    u8 *member_vars;
+    Moby *group_member;
+    TribeFighterVars *member_vars;
     f32 member_distance;
     Moby *linked;
     u8 *linked_vars;
@@ -615,11 +615,11 @@ void tribe_fighter_update_us2(Moby *moby) {
                     group_cursor = g_moby_group_lists_l11[moby->group];
                     do {
                         group_member = moby_table + ((*group_cursor & 0x7FFF) << 8);
-                        member_vars = *(u8 **)(group_member + 0x68);
-                        if (*(s32 *)(member_vars + 0x294) == 0) {
-                            member_distance = vec_distance_xy(group_member + 0x10, g_hero.motion.pos);
-                            if (member_distance < vec_distance_xy(moby->position, g_hero.motion.pos) && *(f32 *)(member_vars + 0x20) > 0.0f) {
-                                *(s32 *)(member_vars + 0x294) = 1;
+                        member_vars = group_member->pvars;
+                        if (member_vars->mood == 0) {
+                            member_distance = vec_distance_xy(group_member->position, g_hero.motion.pos);
+                            if (member_distance < vec_distance_xy(moby->position, g_hero.motion.pos) && member_vars->info.health > 0.0f) {
+                                member_vars->mood = 1;
                                 vars->mood = 0;
                                 if (moby->next_seq != 2)
                                     anim_start_blended(moby, 2, 0, 0xA);

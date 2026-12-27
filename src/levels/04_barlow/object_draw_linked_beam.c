@@ -25,14 +25,6 @@ typedef struct ObjectLinkedBeamBuffer {
 } ObjectLinkedBeamBuffer;
 
 typedef struct {
-    char pad[0x280];
-    VecQuad position;
-    char pad290[0x60];
-    int slots[4];
-    char pad300[6];
-    unsigned char current;
-} Private2338;
-typedef struct {
     char pad[0x30];
     VecQuad position;
     char pad40[0x40];
@@ -147,11 +139,11 @@ void barlow_creature_start_paired_anims(Moby *moby, int stateA, int stateB, int 
 /* Picks a random other slot that is in use and moves the object to that slot's position. */
 void SelectRandomOtherLiveSlot(Moby *moby)
 {
-    Private2338 *vars = moby->pvars;
+    BarlowCreatureVars *vars = moby->pvars;
     int values[3];
     int slotIndex;
     int count = 0;
-    int *slotPtr = vars->slots;
+    int *slotPtr = vars->home_slots;
 
     memset(values, 0, 12);
     slotIndex = 0;
@@ -173,6 +165,6 @@ void SelectRandomOtherLiveSlot(Moby *moby)
     if (count != 0) {
         int pick = math_random_int_range(0, count - 1);
         vars->current = (unsigned char)values[pick];
-        vars->position = ((RandomOtherLiveRecord *)g_cuboids_l04)[vars->slots[vars->current]].position;
+        *(VecQuad *)vars->aim_direction = ((RandomOtherLiveRecord *)g_cuboids_l04)[vars->home_slots[vars->current]].position;
     }
 }

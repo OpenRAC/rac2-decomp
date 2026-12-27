@@ -31,11 +31,11 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
     u8 *route;
 
     if ((s32)g_linked_level_number_b == 0x28 || g_current_map_index == LEVEL_BARLOW) {
-        if (rider_vars->anim_id == -1) {
+        if (rider_vars->course_path == -1) {
             bike->route = g_paths_l04[bike->path];
-        } else if (g_race_challenge_table[g_hoverbike_race_index].flags & 4) {
+        } else if (g_race_challenge_table[g_hoverbike_race_index].flags & RACE_LONG_COURSE) {
             bike->route = g_paths_l04[bike->extra_branches[0]];
-            if (bike->anim_id == 1 && bike->anim_frame >= 3) {
+            if (bike->course_path == 1 && bike->course_point >= 3) {
                 point_index = 0x82;
             }
         }
@@ -53,13 +53,13 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
     } else {
         target_dist = point_dist + 5.0f;
     }
-    bike->target_distance = target_dist;
+    bike->route_distance = target_dist;
     route = bike->route;
     route_length = *(f32 *)(route + 0x1C);
-    anim_sample_key_track(target_dist, route_length, route, &bike->old_index, &bike->route_node, bike->route_target);
-    bike->route_frames = 0;
+    anim_sample_key_track(target_dist, route_length, route, &bike->route_key, &bike->route_fraction, bike->route_point);
+    bike->fight_frames = 0;
     rider_vars->turn_scale = 1.0f;
-    rider_vars->bomb = 0;
+    rider_vars->rival = 0;
 }
 
 /* A route of g_paths_l04: a point count, then the points. */
@@ -69,20 +69,6 @@ typedef struct {
     float points[1][4];         /* 0x10: count points */
 } Route;
 
-/* The moby, as far as FindNearestRoutePointIndex reads it. */
-
-/* A racer's instance data: route indices in g_paths_l04, -1 when unused (a group of
-   six, then one of four). */
-typedef struct {
-    u8 pad00[0x54];
-    int routes[10];             /* 0x54 */
-} RacerVars;
-
-/* The same indices in the instance data of class 0xBBC. */
-typedef struct {
-    u8 pad000[0x6E0];
-    int routes[10];             /* 0x6E0 */
-} RacerVarsBBC;
 
 extern char g_linked_level_number_a[];     /* an absolute symbol: 4 in level 04 */
 
@@ -130,11 +116,11 @@ int FindNearestRoutePointIndex(Moby *moby, Route *path, int clamp)
             LevelPath *route6;
 
             if (moby->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
-                RacerVarsBBC *vars = moby->pvars;
-                route6 = g_paths_l04[vars->routes[6]];
+                HoverbikeRacerVars *vars = moby->pvars;
+                route6 = g_paths_l04[vars->extra_routes[0]];
             } else {
-                RacerVars *vars = moby->pvars;
-                route6 = g_paths_l04[vars->routes[6]];
+                EnemyHoverbikeVars *vars = moby->pvars;
+                route6 = g_paths_l04[vars->extra_branches[0]];
             }
             if (path == route6 && best >= 105 && best < 124)
                 best = 124;
@@ -144,15 +130,15 @@ int FindNearestRoutePointIndex(Moby *moby, Route *path, int clamp)
             LevelPath *route2;
 
             if (moby->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
-                RacerVarsBBC *vars = moby->pvars;
-                route7 = g_paths_l04[vars->routes[7]];
+                HoverbikeRacerVars *vars = moby->pvars;
+                route7 = g_paths_l04[vars->extra_routes[1]];
                 route0 = g_paths_l04[vars->routes[0]];
                 route2 = g_paths_l04[vars->routes[2]];
             } else {
-                RacerVars *vars = moby->pvars;
-                route7 = g_paths_l04[vars->routes[7]];
-                route0 = g_paths_l04[vars->routes[0]];
-                route2 = g_paths_l04[vars->routes[2]];
+                EnemyHoverbikeVars *vars = moby->pvars;
+                route7 = g_paths_l04[vars->extra_branches[1]];
+                route0 = g_paths_l04[vars->path];
+                route2 = g_paths_l04[vars->branches[1]];
             }
             if (path == route7) {
                 if (best >= 12 && best < 22)

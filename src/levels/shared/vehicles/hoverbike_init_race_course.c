@@ -1,4 +1,5 @@
 #include "common.h"
+#include "globals/race_challenge_entry.h"
 #include "moby_classes.h"
 #include "pvars/hoverbike_racer.h"
 #include "structs/moby.h"
@@ -18,7 +19,7 @@ extern char g_route_frame_origin[] __attribute__((sda));
 extern char g_route_frame_delta[] __attribute__((sda));
 extern char g_route_frame_forward[] __attribute__((sda));
 extern char g_race_ruler_slots[];
-extern char g_race_course_records[];
+extern RaceChallengeEntry g_race_challenge_table[];
 extern int g_race_ruler_scroll_offset;
 extern int g_current_race_index __attribute__((sda));
 extern Moby *g_moby_pool_start_l04[] __attribute__((sda));
@@ -40,7 +41,7 @@ void hoverbike_init_race_course(Moby *obj)
     racer_reset_state(obj, 0);
     data->marker_path = -1;
     data->marker_segment = 0;
-    data->steer = -1;
+    data->marker_angle = -1;
     data->marker_x = -1;
     data->marker_y = -1;
     data->marker_turn_speed = 0;
@@ -57,13 +58,13 @@ void hoverbike_init_race_course(Moby *obj)
         *(int *)(g_race_ruler_slots + j * 8) = 0;
         *(float *)(g_race_ruler_slots + j * 8 + 4) = vals.v[j];
     }
-    indices = data->effects;
+    indices = data->course_mobys;
 
-    if (data->group_260 != -1) {
-        GetFirstMobyInGroup(&moby, data->group_260, 0, 0);
+    if (data->item_box_group != -1) {
+        GetFirstMobyInGroup(&moby, data->item_box_group, 0, 0);
         if (moby) do {
             if (moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_ITEM_BOX) {
-                if (*(int *)(g_race_course_records + (g_current_race_index << 6)) & 1) {
+                if (g_race_challenge_table[g_current_race_index].flags & RACE_HAS_WEAPONS) {
                     *((int *)moby->pvars) = 0;
                     moby->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
                     moby->collision = moby->pclass->collision;
@@ -78,8 +79,8 @@ void hoverbike_init_race_course(Moby *obj)
         } while (moby);
     }
 
-    if (data->group_25C != -1) {
-        GetFirstMobyInGroup(&other, data->group_25C, 0, 0);
+    if (data->boost_item_group != -1) {
+        GetFirstMobyInGroup(&other, data->boost_item_group, 0, 0);
         if (other) do {
             if (other->oclass == MOBY_CLASS_ROTATING_EFFECT) {
                 *((int *)other->pvars) = 0;
@@ -98,7 +99,7 @@ void hoverbike_init_race_course(Moby *obj)
             if (indices[i] != -1) {
                 Moby *target = (char *)&mobys->bsphere[(indices[i]) * 64];
                 if (target) {
-                    if (*(int *)(g_race_course_records + (record << 6)) & 4) {
+                    if (g_race_challenge_table[record].flags & RACE_LONG_COURSE) {
                         target->collision = 0;
                         target->flags |= MOBY_HIDDEN | MOBY_NO_ANIM;
                     } else {

@@ -7,6 +7,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
+#include "structs/particles/spark_trail.h"
 
 extern void *part_spawn_spark_pal(void *,void *,int,int,int,int,int,int,float,int);
 extern int g_level_frame_count_l00 MACRO_ADDR;
@@ -14,7 +15,7 @@ extern int g_level_frame_count_l00 MACRO_ADDR;
 void part_update_spark_shedder_pal(Particle *particle)
 {
     float old_position[4], trail_velocity[4], direction[4];
-    char *spark=particle->data;
+    SparkMotion *spark=particle->data;
     char *pos;
     char *place;
     float life_ratio, speed;
@@ -25,7 +26,7 @@ void part_update_spark_shedder_pal(Particle *particle)
     life_ratio=life_ratio/IntToFloat(*(short *)((u8 *)spark + 0x18));
     particle->color=math_lerp_int_fraction(*(int *)((u8 *)spark + 0x14),*(int *)((u8 *)spark + 0x10),life_ratio);
     FastVecAdd(place,place,spark);
-    *(float *)((u8 *)spark + 8)-=*(float *)((u8 *)spark + 0xC);
+    spark->velocity[2]-=spark->gravity;
     qcopy(old_position,place);
     pos=place;
     if (particle->position[3]!=0.0f) {

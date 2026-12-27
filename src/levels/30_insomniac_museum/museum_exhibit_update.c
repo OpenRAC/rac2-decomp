@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/museum_effect.h"
 #include "enums/text_id.h"
 #include "kill_counts.h"
 #include "structs/camera.h"
@@ -65,25 +66,11 @@ static __inline__ unsigned int AdvanceMuseumTimer(Moby *moby) {
     return old_ticks;
 }
 typedef struct MuseumDisplayVars { char pad[0x6C]; unsigned short settings; } MuseumDisplayVars;
-typedef struct MuseumDisplay { char pad[0x68]; MuseumDisplayVars *vars; } MuseumDisplay;
-typedef struct MuseumExhibit {
-    int childIds[2];
-    int cleanupId;
-    int trackIds[14];
-    unsigned short settings;
-    char pad46[2];
-    int duration, limit;
-    MuseumDisplay *display;
-    char *menu;
-    int completed, saved;
-    int pad60;
-    float fade;
-} MuseumExhibit;
 /* Update for a museum exhibit: waits for the player to use it, walks the hero into place, plays
    the camera move and fade, runs the exhibit's effect tracks, then records it as completed. A
    button combination opens a tweak menu for its settings. */
 void museum_exhibit_update(Moby *moby) {
-    MuseumExhibit *exhibit = (MuseumExhibit *)moby->pvars;
+    MuseumEffectVars *exhibit = (MuseumEffectVars *)moby->pvars;
     float point[4] __attribute__((aligned(16)));
     float camera_pos[4] __attribute__((aligned(16)));
     float camera_rot[4] __attribute__((aligned(16)));
@@ -99,15 +86,15 @@ void museum_exhibit_update(Moby *moby) {
             || (save_bits = KILL_COUNT_BYTE(uid), (uid & 1) ? (save_bits>>4)&7 : save_bits&7)) {
             moby_set_state(moby,INFILTRATOR_LOCK_IS_OPEN,-1);
             moby_switch(moby,1);
-            for (j=0;j<2;j++) if (exhibit->childIds[j]!=-1) moby_switch(&g_moby_pool_start_l30[exhibit->childIds[j]],1);
+            for (j=0;j<2;j++) if (exhibit->child_ids[j]!=-1) moby_switch(&g_moby_pool_start_l30[exhibit->child_ids[j]],1);
         } else {
             moby_set_state(moby,INFILTRATOR_LOCK_WAITS,-1);
             museum_effect_object_spawn(moby);
-            display_moby=(char *)exhibit->display;
+            display_moby=exhibit->holder;
             qcopy(display_moby->position,moby->position);
             display_moby->position[2]+=1.0f;
-            ((Moby *)exhibit->display)->flags|=1;
-            ((Moby *)exhibit->display)->in_view=0;
+            exhibit->holder->flags|=1;
+            exhibit->holder->in_view=0;
         }
         break;
     }
@@ -188,28 +175,28 @@ void museum_exhibit_update(Moby *moby) {
             g_path_puzzle_step_count_l30=0;
             /* Pointer arithmetic, not trackIds[i]: an array field of a BLKmode struct would form st+0xC in its own
              * register ahead of the loop's duplicated exit test. The scalar globals leave the loop through load_mems. */
-            for (i=0;i<14&&*(exhibit->trackIds+i)>=0;i++) {
-                g_path_entries_l30[i][0]=*(exhibit->trackIds+i);
+            for (i=0;i<14&&*(exhibit->track_ids+i)>=0;i++) {
+                g_path_entries_l30[i][0]=*(exhibit->track_ids+i);
                 g_path_puzzle_step_count_l30++;
                 g_path_puzzle_duration_l30=exhibit->duration;
                 g_path_puzzle_timer_max_l30=exhibit->duration+120;
                 g_path_puzzle_limit_l30=exhibit->limit;
-                exhibit->display->vars->settings=exhibit->settings;
+                ((MuseumDisplayVars *)exhibit->holder->pvars)->settings=exhibit->settings;
             }
-            ((Moby *)exhibit->display)->flags&=~1;
-            ((Moby *)exhibit->display)->in_view=1;
-            ((Moby *)exhibit->display)->flags&=~0x80;
+            exhibit->holder->flags&=~1;
+            exhibit->holder->in_view=1;
+            exhibit->holder->flags&=~0x80;
             set_identity_rotation_rows((char *)g_camera_l30.matrix[0]);
-            vec_clear_128((char *)exhibit->display+0xF0);
-            ((Moby *)exhibit->display)->rot[1]=-1.5707964f;
-            euler_rotation_basis((char *)exhibit->display+0xC0,(char *)exhibit->display+0xF0);
+            vec_clear_128(exhibit->holder->rot);
+            exhibit->holder->rot[1]=-1.5707964f;
+            euler_rotation_basis(exhibit->holder->rot_rows,exhibit->holder->rot);
             moby_set_state(moby,INFILTRATOR_LOCK_PUZZLE_RUNS,-1);
         } else if ((AdvanceMuseumTimer(moby)>=6)) moby_set_state(moby,INFILTRATOR_LOCK_WAITS,-1);
         break;
     case INFILTRATOR_LOCK_PUZZLE_RUNS:
         if (g_current_game_mode_l30==7) {set_identity_rotation_rows((char *)g_camera_l30.matrix[0]);museum_effect_holder_update(moby);break;}
         museum_effect_object_release(moby);
-        if (exhibit->cleanupId!=-1) cam_reset_entry(exhibit->cleanupId);
+        if (exhibit->cleanup_id!=-1) cam_reset_entry(exhibit->cleanup_id);
         if (exhibit->completed) {
             unsigned short uid;
             unsigned char *save_byte;
@@ -223,7 +210,7 @@ void museum_exhibit_update(Moby *moby) {
     case INFILTRATOR_LOCK_IS_SOLVED: {
         int j;
         moby_switch(moby,1);
-        for (j=0;j<2;j++) if (exhibit->childIds[j]!=-1) moby_switch(&g_moby_pool_start_l30[exhibit->childIds[j]],1);
+        for (j=0;j<2;j++) if (exhibit->child_ids[j]!=-1) moby_switch(&g_moby_pool_start_l30[exhibit->child_ids[j]],1);
         hero_start_loader_state(0);moby_set_state(moby,INFILTRATOR_LOCK_IS_OPEN,-1);
         break;
     }
@@ -236,20 +223,20 @@ void museum_exhibit_update(Moby *moby) {
             MuseumTweakMenuAddItem(exhibit->menu,&exhibit->settings,g_str_effect_settings,0,0,10000);
             MuseumTweakMenuAddItem(exhibit->menu,&exhibit->duration,g_str_effect_duration,0,30,1000);
             MuseumTweakMenuAddItem(exhibit->menu,&exhibit->limit,g_str_effect_limit,0,15,1000);
-            MuseumTweakMenuAddItem(exhibit->menu,exhibit->trackIds,g_str_track_id_a,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[1],g_str_track_id_b,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[2],g_str_track_id_c,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[3],g_str_track_id_d,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[4],g_str_track_id_e,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[5],g_str_track_id_f,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[6],g_str_track_id_g,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[7],g_str_track_id_h,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[8],g_str_track_id_i,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[9],g_str_track_id_j,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[10],g_str_track_id_k,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[11],g_str_track_id_l,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[12],g_str_track_id_m,0,-1,3);
-            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[13],g_str_track_id_n,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,exhibit->track_ids,g_str_track_id_a,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[1],g_str_track_id_b,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[2],g_str_track_id_c,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[3],g_str_track_id_d,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[4],g_str_track_id_e,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[5],g_str_track_id_f,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[6],g_str_track_id_g,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[7],g_str_track_id_h,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[8],g_str_track_id_i,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[9],g_str_track_id_j,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[10],g_str_track_id_k,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[11],g_str_track_id_l,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[12],g_str_track_id_m,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->track_ids[13],g_str_track_id_n,0,-1,3);
             exhibit->completed=0;
         }
         ForceClaimNotice(1,0,1);

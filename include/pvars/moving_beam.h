@@ -11,7 +11,8 @@ typedef struct MovingBeamVars {
     /* 0x00 */ f32 beam_start[4];
     /* 0x10 */ s16 timer;
     /* 0x12 */ s16 owner_is_hero;
-    /* 0x14 */ u8 pad_14[0x6];
+    /* 0x14 */ u8 pad_14[0x4];
+    /* 0x18 */ s16 index;
     /* 0x1A */ s16 weapon_slot;
     /* 0x1C */ u8 pad_1C[0x4];
     /* 0x20 */ f32 velocity[4];

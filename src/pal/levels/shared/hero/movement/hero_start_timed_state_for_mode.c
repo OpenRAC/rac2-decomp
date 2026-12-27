@@ -46,30 +46,30 @@ void UpdateHeroSlotCallbacks_pal(void)
 
     for (i = 0; i < 7; i++) {
         u8 *base = g_hero_state_byte_view;
-        u8 *slot = base + i * 80;
-        Moby *entry = *(u8 **)(slot + 0x1220);
+        Hero *slot = base + i * 80;
+        Moby *entry = slot->items[0].moby;
         void (*callback)(char *);
 
         if (entry != 0) {
-            switch (*(int *)(slot + 0x1244)) {
+            switch (slot->items[0].state) {
             case 2:
-                ++*(int *)(slot + 0x1240);
+                ++slot->items[0].ready_frames;
                 ApplyHeroEquipmentRequest_pal(i);
                 if ((entry->anim_flags & MOBY_ANIM_ENDED) && entry->next_seq == 0
                     && ((u8 *)entry->pclass)[0xC] >= 2)
                     anim_start_blended_pal(entry, 1, 0, 2);
                 break;
             case 3:
-                ++slot[0x123B];
+                ++slot->items[0].released_frames;
                 if ((entry->anim_flags & MOBY_ANIM_ENDED) || i == 1 || i == 0)
                     hero_release_item_slot(i, g_play_frame_count_l00[0] + 2);
                 break;
             }
             {
-                u8 *block = g_hero_state_byte_view;
+                Hero *block = g_hero_state_byte_view;
 
-                if (*(int *)(block + 0x1500) != 0 && i == 0
-                    && *(int *)(block + 0x1248) != 10)
+                if (block->item_mode != 0 && i == 0
+                    && block->items[0].item_id != 10)
                     continue;
             }
             if (entry != 0 && entry->state != MOBY_FREE && entry->state != MOBY_DELETED && i != 6) {
@@ -123,22 +123,22 @@ void SetHeroMode_pal(int mode, int value, char *object)
             hud_init_element(3);
         }
         {
-            char *heroBlock = g_hero_state_byte_view;
+            Hero *heroBlock = g_hero_state_byte_view;
 
             hero_update_collision_capsule_pal();
-            *(float *)(heroBlock + 0x250) = *(float *)(heroBlock + 0x258);
-            *(float *)(heroBlock + 0x254) = *(float *)(heroBlock + 0x25C);
-            *(unsigned short *)(*(char **)(heroBlock + 0x2290) + 0x34) |= 6;
-            *(float *)(heroBlock + 0xC24) = *(float *)(heroBlock + 0xC20) = 1.0f;
+            heroBlock->capsule_top = heroBlock->capsule_top_target;
+            heroBlock->capsule_bottom = heroBlock->capsule_bottom_target;
+            heroBlock->moby->flags |= 6;
+            heroBlock->anim_frame_rate = heroBlock->anim_speed = 1.0f;
             hero_clear_queued_anim();
-            light_moby_from_zones(*(char **)(heroBlock + 0x2290));
-            *(short *)(heroBlock + 0x24F2) = (short)value;
+            light_moby_from_zones(heroBlock->moby);
+            heroBlock->condition_anim = (short)value;
             if (mode == 1) {
-                *(short *)(heroBlock + 0x24D4) = *(short *)(heroBlock + 0x24CC);
-                newHealth = *(int *)(heroBlock + 0x24D0);
-                *(int *)(heroBlock + 0x24CC) = newHealth;
+                heroBlock->health.saved_hp = *(short *)(&heroBlock->health.hp);
+                newHealth = heroBlock->health.vehicle_mode_hp;
+                heroBlock->health.hp = newHealth;
                 if (newHealth >= 5)
-                    *(int *)(heroBlock + 0x24CC) = 4;
+                    heroBlock->health.hp = 4;
             }
             hero_set_move_state_l00_pal(value, 2);
         }

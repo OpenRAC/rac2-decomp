@@ -42,6 +42,7 @@ Every doc of this repository, by folder. New here? Read [building.md](build/buil
 | [moby-classes.md](game/moby-classes.md) | Every kind of object: its name, update function, levels, count, and struct |
 | [effects.md](game/effects.md) | Particles, explosions, trails, lights |
 | [water.md](game/water.md) | Water: tiles, ripples, and how the Thermanator freezes it |
+| [races.md](game/races.md) | The hoverbike races: laps, prizes, weapons, and how the other racers think |
 | [movie.md](game/movie.md) | Films and cutscenes |
 | [audio.md](game/audio.md) | Sounds, music and speech: voices, volumes, the three streams |
 | [disc.md](game/disc.md) | How the game starts, the table of contents of the disc, and how files are read |

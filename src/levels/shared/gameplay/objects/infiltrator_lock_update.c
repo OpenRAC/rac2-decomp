@@ -48,25 +48,9 @@ static __inline__ unsigned int AdvanceMuseumTimer(Moby *moby) {
     return previous_ticks;
 }
 typedef struct MuseumDisplayVars { char pad[0x6C]; unsigned short settings; } MuseumDisplayVars;
-typedef struct MuseumDisplay { char pad[0x68]; MuseumDisplayVars *vars; } MuseumDisplay;
-typedef struct MuseumExhibit {
-    int childIds[2];
-    int cleanupId;
-    int trackIds[14];
-    unsigned short settings;
-    char pad46[2];
-    int duration, limit;
-    int music, volume;
-    MuseumDisplay *display;
-    char *pad5C;
-    int completed, saved;
-    int pad68;
-    float fade;
-    int resume;
-} MuseumExhibit;
 /* Runs the Infiltrator lock (moby class 2857): waits for the player to press the button, plays the camera move, starts the puzzle and marks the lock as opened when it is solved. */
 void infiltrator_lock_update(Moby *obj) {
-    MuseumExhibit *lock_vars = (MuseumExhibit *)obj->pvars;
+    InfiltratorLockVars *lock_vars = (InfiltratorLockVars *)obj->pvars;
     float vec[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
@@ -80,15 +64,15 @@ void infiltrator_lock_update(Moby *obj) {
             || (state = KILL_COUNT_BYTE(id), (id & 1) ? (state>>4)&7 : state&7)) {
             moby_set_state(obj,INFILTRATOR_LOCK_IS_OPEN,-1);
             moby_switch(obj,1);
-            for (j=0;j<2;j++) if (lock_vars->childIds[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->childIds[j]],1);
+            for (j=0;j<2;j++) if (lock_vars->child_ids[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->child_ids[j]],1);
         } else {
             moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);
             infiltrator_ball_spawn_for_moby(obj);
-            display_moby=(char *)lock_vars->display;
+            display_moby=lock_vars->child;
             qcopy(display_moby->position,obj->position);
             display_moby->position[2]+=1.0f;
-            ((Moby *)lock_vars->display)->flags|=1;
-            ((Moby *)lock_vars->display)->in_view=0;
+            lock_vars->child->flags|=1;
+            lock_vars->child->in_view=0;
         }
         break;
     }
@@ -100,7 +84,7 @@ void infiltrator_lock_update(Moby *obj) {
             break;
         }
         if ((unsigned int)g_pad_state.pressed&PAD_TRIANGLE) {
-            lock_vars->saved=g_hero.items[0].item_id;
+            lock_vars->active_gadget_item=g_hero.items[0].item_id;
             g_hero.pending_item[0]=ITEM_INFILTRATOR;
             moby_set_state(obj,INFILTRATOR_LOCK_TAKES_HERO,-1);
         }
@@ -177,21 +161,21 @@ void infiltrator_lock_update(Moby *obj) {
             g_path_puzzle_step_count=0;
             /* Pointer arithmetic, not trackIds[i]: an array field of a BLKmode struct would form lockVars+0xC in its own
              * register ahead of the loop's duplicated exit test. The scalar globals leave the loop through load_mems. */
-            for (i=0;i<14&&*(lock_vars->trackIds+i)>=0;i++) {
-                g_path_entries[i][0]=*(lock_vars->trackIds+i);
+            for (i=0;i<14&&*(lock_vars->track_ids+i)>=0;i++) {
+                g_path_entries[i][0]=*(lock_vars->track_ids+i);
                 g_path_puzzle_step_count++;
                 g_path_puzzle_duration=lock_vars->duration;
                 g_path_puzzle_timer_max=lock_vars->duration+120;
                 g_path_puzzle_limit=lock_vars->limit;
-                lock_vars->display->vars->settings=lock_vars->settings;
+                ((MuseumDisplayVars *)lock_vars->child->pvars)->settings=lock_vars->settings;
             }
-            ((Moby *)lock_vars->display)->flags&=~1;
-            ((Moby *)lock_vars->display)->in_view=1;
-            ((Moby *)lock_vars->display)->flags&=~0x80;
+            lock_vars->child->flags&=~1;
+            lock_vars->child->in_view=1;
+            lock_vars->child->flags&=~0x80;
             set_identity_rotation_rows((char *)g_camera_l03.matrix[0]);
-            vec_clear_128((char *)lock_vars->display+0xF0);
-            ((Moby *)lock_vars->display)->rot[1]=-1.5707964f;
-            euler_rotation_basis((char *)lock_vars->display+0xC0,(char *)lock_vars->display+0xF0);
+            vec_clear_128(lock_vars->child->rot);
+            lock_vars->child->rot[1]=-1.5707964f;
+            euler_rotation_basis(lock_vars->child->rot_rows,lock_vars->child->rot);
             moby_set_state(obj,INFILTRATOR_LOCK_PUZZLE_RUNS,-1);
         } else if ((AdvanceMuseumTimer(obj)>=6)) {
             gadget_reset_state(obj);
@@ -203,7 +187,7 @@ void infiltrator_lock_update(Moby *obj) {
         if (g_current_game_mode_l03==GAME_MODE_PUZZLE) {set_identity_rotation_rows((char *)g_camera_l03.matrix[0]);moby_update_attached_child(obj);break;}
         gadget_reset_state(obj);
         script_queue_keyed_request(lock_vars->resume,lock_vars->volume);
-        if (lock_vars->cleanupId!=-1) cam_reset_entry(lock_vars->cleanupId);
+        if (lock_vars->cleanup_id!=-1) cam_reset_entry(lock_vars->cleanup_id);
         if (lock_vars->completed) {
             moby_set_state(obj,INFILTRATOR_LOCK_IS_SOLVED,-1);
             if (obj->mission!=MISSION_NONE) {
@@ -215,14 +199,14 @@ void infiltrator_lock_update(Moby *obj) {
             }
             if (g_current_map_index==LEVEL_GRELBIN) {
                 int j;
-                for (j=0;j<2;j++) if (lock_vars->childIds[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->childIds[j]],1);
+                for (j=0;j<2;j++) if (lock_vars->child_ids[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->child_ids[j]],1);
             }
         } else {hero_start_loader_state(0);moby_set_state(obj,INFILTRATOR_LOCK_WAITS,-1);}
         break;
     case INFILTRATOR_LOCK_IS_SOLVED: {
         int j;
         moby_switch(obj,1);
-        for (j=0;j<2;j++) if (lock_vars->childIds[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->childIds[j]],1);
+        for (j=0;j<2;j++) if (lock_vars->child_ids[j]!=-1) moby_switch(&g_moby_pool_start_l03[lock_vars->child_ids[j]],1);
         hero_start_loader_state(0);moby_set_state(obj,INFILTRATOR_LOCK_IS_OPEN,-1);
         break;
     }

@@ -83,13 +83,13 @@ extern unsigned char *g_fading_texture_indices;
 
 /* part_update_fading_texture_pal, the PAL copy of part_update_fading_texture: the same C, with a lifetime of 22 frames for
  * 27, and the table index scaled to span the same ten entries: (22 - t) * 9 / 22 for (27 - t) / 3. */
-void part_update_fading_texture_pal(char *particle)
+void part_update_fading_texture_pal(Particle *particle)
 {
-    int alpha = *(short *)(particle + 0xA) * *(int *)(particle + 0x20) / 22;
-    *(unsigned int *)(particle + 4) = (*(unsigned int *)(particle + 4) & 0xFFFFFF) | (alpha << 24);
-    if (FastDecTimer(particle + 0xA)) {
+    int alpha = particle->timer * *(int *)(particle->data) / 22;
+    particle->color = (particle->color & 0xFFFFFF) | (alpha << 24);
+    if (FastDecTimer((u8 *)particle + 0xA)) {
         part_kill(particle);
     } else {
-        particle[2] = g_fading_texture_indices[(22 - *(short *)(particle + 0xA)) * 9 / 22];
+        particle->texture = g_fading_texture_indices[(22 - particle->timer) * 9 / 22];
     }
 }
