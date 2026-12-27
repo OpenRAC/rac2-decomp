@@ -63003,7 +63003,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/camera/cam_set_value_target.c",
+    "source_path": "src/game/camera/cam_set_fov.c",
     "progress_categories": [
      "executable",
      "game"
@@ -69211,7 +69211,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/system/load_register_class_cache_object.c",
+    "source_path": "src/game/system/register_moby_class.c",
     "progress_categories": [
      "executable",
      "game"
@@ -69535,7 +69535,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/render/tex_relocate_block.c",
+    "source_path": "src/game/render/moby_class_relocate.c",
     "progress_categories": [
      "executable",
      "game"

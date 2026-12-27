@@ -64,13 +64,13 @@
    "name": "Shared level code",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "total_code": "1795344",
-    "matched_code": "1795344",
+    "total_code": "1795168",
+    "matched_code": "1795168",
     "matched_code_percent": 100.0,
-    "total_functions": 3025,
-    "matched_functions": 3025,
+    "total_functions": 3024,
+    "matched_functions": 3024,
     "matched_functions_percent": 100.0,
-    "complete_code": "1795344",
+    "complete_code": "1795168",
     "complete_code_percent": 100.0
    }
   },
@@ -79,13 +79,13 @@
    "name": "Level-specific code",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "total_code": "2687172",
-    "matched_code": "2687172",
+    "total_code": "2687348",
+    "matched_code": "2687348",
     "matched_code_percent": 100.0,
-    "total_functions": 2424,
-    "matched_functions": 2424,
+    "total_functions": 2425,
+    "matched_functions": 2425,
     "matched_functions_percent": 100.0,
-    "complete_code": "2687172",
+    "complete_code": "2687348",
     "complete_code_percent": 100.0
    }
   },
@@ -364,13 +364,13 @@
    "name": "Level 18: Damosel",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "total_code": "140988",
-    "matched_code": "140988",
+    "total_code": "141164",
+    "matched_code": "141164",
     "matched_code_percent": 100.0,
-    "total_functions": 93,
-    "matched_functions": 93,
+    "total_functions": 94,
+    "matched_functions": 94,
     "matched_functions_percent": 100.0,
-    "complete_code": "140988",
+    "complete_code": "141164",
     "complete_code_percent": 100.0
    }
   },
@@ -13228,6 +13228,41 @@
    }
   },
   {
+   "name": "game/0026FF08-rc2",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "268",
+    "matched_code": "268",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "268",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_0026FF08",
+     "size": "268",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2555656"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/camera/cam_set_fov.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "game/002E6A60",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -13326,41 +13361,6 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/camera/cam_set_transition_frames.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "game/0026FF08-rc2",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "268",
-    "matched_code": "268",
-    "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
-    "matched_functions_percent": 100.0,
-    "complete_code": "268",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_0026FF08",
-     "size": "268",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2555656"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/camera/cam_set_value_target.c",
     "progress_categories": [
      "executable",
      "game"
@@ -38549,6 +38549,41 @@
    }
   },
   {
+   "name": "game/002934F8",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "916",
+    "matched_code": "916",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "916",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_002934F8",
+     "size": "916",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2700536"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/render/moby_class_relocate.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
    "name": "game/002CDD88-g8",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -39186,41 +39221,6 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/render/tex_draw_batches.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
-   "name": "game/002934F8",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "916",
-    "matched_code": "916",
-    "matched_code_percent": 100.0,
-    "total_functions": 1,
-    "matched_functions": 1,
-    "matched_functions_percent": 100.0,
-    "complete_code": "916",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_002934F8",
-     "size": "916",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2700536"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/render/tex_relocate_block.c",
     "progress_categories": [
      "executable",
      "game"
@@ -41093,59 +41093,6 @@
    }
   },
   {
-   "name": "game/00291758-g8",
-   "measures": {
-    "fuzzy_match_percent": 100.0,
-    "total_code": "980",
-    "matched_code": "980",
-    "matched_code_percent": 100.0,
-    "total_functions": 3,
-    "matched_functions": 3,
-    "matched_functions_percent": 100.0,
-    "complete_code": "980",
-    "complete_code_percent": 100.0,
-    "total_units": 1,
-    "complete_units": 1
-   },
-   "functions": [
-    {
-     "name": "func_00293890",
-     "size": "292",
-     "fuzzy_match_percent": 100.0,
-     "address": "0",
-     "metadata": {
-      "virtual_address": "2701456"
-     }
-    },
-    {
-     "name": "func_00293D30",
-     "size": "612",
-     "fuzzy_match_percent": 100.0,
-     "address": "1184",
-     "metadata": {
-      "virtual_address": "2702640"
-     }
-    },
-    {
-     "name": "func_00294130",
-     "size": "76",
-     "fuzzy_match_percent": 100.0,
-     "address": "2208",
-     "metadata": {
-      "virtual_address": "2703664"
-     }
-    }
-   ],
-   "metadata": {
-    "complete": true,
-    "source_path": "src/game/system/load_register_class_cache_object.c",
-    "progress_categories": [
-     "executable",
-     "game"
-    ]
-   }
-  },
-  {
    "name": "game/00279828-g8",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -41767,6 +41714,59 @@
    "metadata": {
     "complete": true,
     "source_path": "src/game/system/quick_select_screen_init.c",
+    "progress_categories": [
+     "executable",
+     "game"
+    ]
+   }
+  },
+  {
+   "name": "game/00291758-g8",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "980",
+    "matched_code": "980",
+    "matched_code_percent": 100.0,
+    "total_functions": 3,
+    "matched_functions": 3,
+    "matched_functions_percent": 100.0,
+    "complete_code": "980",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_00293890",
+     "size": "292",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "2701456"
+     }
+    },
+    {
+     "name": "func_00293D30",
+     "size": "612",
+     "fuzzy_match_percent": 100.0,
+     "address": "1184",
+     "metadata": {
+      "virtual_address": "2702640"
+     }
+    },
+    {
+     "name": "func_00294130",
+     "size": "76",
+     "fuzzy_match_percent": 100.0,
+     "address": "2208",
+     "metadata": {
+      "virtual_address": "2703664"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/system/register_moby_class.c",
     "progress_categories": [
      "executable",
      "game"
@@ -74074,13 +74074,13 @@
    "name": "Level 18: Damosel",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "total_code": "140988",
-    "matched_code": "140988",
+    "total_code": "141164",
+    "matched_code": "141164",
     "matched_code_percent": 100.0,
-    "total_functions": 93,
-    "matched_functions": 93,
+    "total_functions": 94,
+    "matched_functions": 94,
     "matched_functions_percent": 100.0,
-    "complete_code": "140988",
+    "complete_code": "141164",
     "complete_code_percent": 100.0,
     "total_units": 1,
     "complete_units": 1
@@ -74282,6 +74282,15 @@
      "address": "1270616",
      "metadata": {
       "virtual_address": "4165792"
+     }
+    },
+    {
+     "name": "func_L18_003F9DA0",
+     "size": "176",
+     "fuzzy_match_percent": 100.0,
+     "address": "1273944",
+     "metadata": {
+      "virtual_address": "4169120"
      }
     },
     {
@@ -79321,13 +79330,13 @@
    "name": "Shared level code",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "total_code": "1795344",
-    "matched_code": "1795344",
+    "total_code": "1795168",
+    "matched_code": "1795168",
     "matched_code_percent": 100.0,
-    "total_functions": 3025,
-    "matched_functions": 3025,
+    "total_functions": 3024,
+    "matched_functions": 3024,
     "matched_functions_percent": 100.0,
-    "complete_code": "1795344",
+    "complete_code": "1795168",
     "complete_code_percent": 100.0,
     "total_units": 1,
     "complete_units": 1
@@ -98375,15 +98384,6 @@
      "address": "1401224",
      "metadata": {
       "virtual_address": "4168968"
-     }
-    },
-    {
-     "name": "func_L18_003F9DA0",
-     "size": "176",
-     "fuzzy_match_percent": 100.0,
-     "address": "1401376",
-     "metadata": {
-      "virtual_address": "4169120"
      }
     },
     {
