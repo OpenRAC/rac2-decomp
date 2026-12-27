@@ -106,7 +106,7 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         data->shot_damage = data->info.damage;
         data->info.morph = 1;
         if (data->is_startled) {
-            moby_set_state(object, 1, 5);
+            moby_set_state(object, TRIBE_FIGHTER_SITS, TRIBE_FIGHTER_RIDES);
             if (data->linked_moby != -1) {
                 data->mount = &g_moby_pool_start_l11[data->linked_moby];
                 qcopy_nc(object->position, data->mount->position);
@@ -133,26 +133,26 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
             } else {
                 STUB_printf(g_str_debug_lieutenant);
                 data->is_startled = 0;
-                moby_set_state(object, 4, 0);
+                moby_set_state(object, 4, TRIBE_FIGHTER_IS_CALM);
                 return 1;
             }
         } else {
-            moby_set_state(object, 4, 0);
+            moby_set_state(object, 4, TRIBE_FIGHTER_IS_CALM);
             if (object->next_seq) anim_start_blended(object, 0, 0, 0);
             if (data->partner_kind == 1) {
                 data->partner = &g_moby_pool_start_l11[data->linked_moby_2];
-                moby_set_state(object, 5, 0);
+                moby_set_state(object, TRIBE_FIGHTER_TALKS, TRIBE_FIGHTER_IS_CALM);
                 if (object->next_seq != 13) anim_start_blended(object, 13, 0, 0);
             } else if (data->partner_kind == 2) {
                 data->partner = &g_moby_pool_start_l11[data->linked_moby_2];
-                moby_set_state(object, 5, 0);
+                moby_set_state(object, TRIBE_FIGHTER_TALKS, TRIBE_FIGHTER_IS_CALM);
                 if (object->next_seq != 15) anim_start_blended(object, 15, 5, 0);
             } else if (data->partner_kind == 3) {
                 data->partner = &g_moby_pool_start_l11[data->linked_moby_2];
-                moby_set_state(object, 5, 0);
+                moby_set_state(object, TRIBE_FIGHTER_TALKS, TRIBE_FIGHTER_IS_CALM);
                 if (object->next_seq != 15) anim_start_blended(object, 15, 0, 0);
             } else if (data->enter_path != -1) {
-                moby_set_state(object, 11, 0);
+                moby_set_state(object, TRIBE_FIGHTER_FOLLOWS_ENTER_PATH, TRIBE_FIGHTER_IS_CALM);
                 if (object->next_seq != 4) anim_start_blended(object, 4, 0, 0);
             }
             data->child_29C = CreateMoby(0x9AC);
@@ -245,7 +245,7 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         data->has_shot = 0;
         data->fade.color[0] = 0xD2;
         gfx_start_color_fade(object, &data->fade);
-        if (object->behavior != 2) MarkGroupClassCF5CF6Members(object);
+        if (object->behavior != TRIBE_FIGHTER_FIGHTS) MarkGroupClassCF5CF6Members(object);
         if ((u32)(damage - 4) < 2 && g_moby_group_count_l11 >= object->group && moby_count_group_not_in_state(object->group, -1) >= 2) {
             u16 *ids = g_moby_group_lists_l11[object->group];
             do {
@@ -258,7 +258,7 @@ s32 jobian_lieutenant_update_us2(Moby *object) {
         }
     }
     data->zone = hero_check_distance_zones(object, &data->zone_target, data->far_zone, data->near_zone, data->pos_override, data->near_distance, 0);
-    if (object->behavior != 4) {
+    if (object->behavior != TRIBE_FIGHTER_WAS_HIT) {
         f32 floor = coll_probe_ground_height_below(object->position, 0, 0.5f);
         object->position[2] -= 0.31333333f;
         if (object->position[2] < floor) object->position[2] = floor;

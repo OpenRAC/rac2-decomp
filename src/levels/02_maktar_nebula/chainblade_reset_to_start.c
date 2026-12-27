@@ -34,7 +34,7 @@ void chainblade_reset_to_start(Moby *self, int hitCooldown) {
     state->throw_frames = 0;
     state->reaction.flags = 0;
     state->random_angle = randomAngle;
-    moby_set_state(self, 2, 1);
+    moby_set_state(self, CHAINBLADE_FLIES_TO_ARENA, CHAINBLADE_ON_GROUND);
     chainblade_pick_idle_anim(self, 1);
     state->reaction.phase = 0;
     state->info.morph = 1;

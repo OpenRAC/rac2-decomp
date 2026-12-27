@@ -1,4 +1,6 @@
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/particles/fading_puff.h"
 #include "structs/camera.h"
 #include "pal_frames.h"
 #include "vector_math.h"
@@ -40,19 +42,19 @@ void part_spawn_spark_burst_away_from_camera_pal(char *object)
     if (particle) {
         char *puff = particle + 0x20;
         *(short *)(particle + 0xA) = angle;
-        *(int *)(puff + 4) = 3;
+        *(int *)(puff + 4) = PUFF_FADES_IN_TO_MAX;
         puff[0xA] = 0x7F;
         puff[0xB] = *(unsigned char *)(particle + 0xA);
     }
     if (math_random_int_below(3) == 0) {
         vec_scale_to_length(to_camera, to_camera, -0.5f);
         FastVecAdd(spawn_pos, object + 0x10, to_camera);
-        particle = part_spawn_spinning_spark_pal((char *)spawn_pos, 0.1f, 1.0f, 0.8f, g_spark_burst_cloud_size * 210000.0f, spin_speed, &g_zero_vector_l00, (g_spark_second_color & 0xFFFFFF) | (g_spark_second_alpha << 24), 0);
+        particle = part_spawn_spinning_spark_pal((char *)spawn_pos, 0.1f, 1.0f, 0.8f, g_spark_burst_cloud_size * 210000.0f, spin_speed, &g_zero_vector_l00, (g_spark_second_color & PARTICLE_RGB) | (g_spark_second_alpha << 24), 0);
         if (particle) {
             char *puff = particle + 0x20;
             *(short *)(particle + 0xA) = 0x32;
             particle[3] = 0x44;
-            *(int *)(puff + 4) = 3;
+            *(int *)(puff + 4) = PUFF_FADES_IN_TO_MAX;
             puff[0xA] = g_spark_second_alpha;
             puff[0xB] = *(unsigned char *)(particle + 0xA);
         }

@@ -12,7 +12,7 @@
 
 
 extern u16 *g_moby_group_lists_l02[];
-extern u8 *D_L02_001B359C_1[] __attribute__((sda));
+extern Moby *D_L02_001B359C_1[] __attribute__((sda));
 extern int g_moby_group_count_l02 __attribute__((sda));
 
 
@@ -42,7 +42,7 @@ int swing_platform_is_leading(Moby *actor) {
          actor->group != MOBY_NO_GROUP && actor->group <= g_moby_group_count_l02 && listEntry != 0 &&
          ((listEntry != 0 && (s16)listEntry[-1] >= 0) || listEntry == g_moby_group_lists_l02[actor->group]);
          listEntry++) {
-        entity = D_L02_001B359C_1[0] + ((*listEntry & 0x7FFF) << 8);
+        entity = &D_L02_001B359C_1[0][*listEntry & 0x7FFF];
         if (entity == 0)
             break;
         if (entity != (u8 *)actor && entity->oclass == MOBY_CLASS_SWING_PLATFORM && entity->state == 3) {

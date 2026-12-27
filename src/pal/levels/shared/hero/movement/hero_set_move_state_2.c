@@ -60,7 +60,6 @@ extern CameraSystem g_camera_l13;
 s32 hero_set_move_state_l13_pal(s32 action, s32 animate) {
     f32 dir[4];
     Moby *hero_moby;
-    u8 *hit_52;
     SwingshotNodeVars *target_pvars;
     Impact *damage_effect_8c;
     Impact *damage_effect_16;

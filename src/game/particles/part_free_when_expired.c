@@ -137,7 +137,6 @@ void part_update_bubble(Particle *particle)
 {
     Bubble *bubble = (Bubble *)particle->data;
     float step[3];
-    float value;
     float sway;
     float side;
     unsigned int color;
@@ -1024,7 +1023,6 @@ void part_update_size_fade(Particle *particle)
     float left;
 
     if (glow->follows_hero == 1) {
-
         particle->position[0] = g_hero.motion.pos[0] + glow->hero_offset[0];
         particle->position[1] = g_hero.motion.pos[1] + glow->hero_offset[1];
         particle->position[2] = g_hero.motion.pos[2] + glow->hero_offset[2];
@@ -1478,7 +1476,6 @@ void part_update_scaled_color(Particle *particle)
    for a light trail and 0 for a fiery one. */
 void part_update_shrinking_fade(Particle *particle)
 {
-
     if (IS_OUTSIDE_WORLD(particle->position) || FastDecTimer(&particle->timer)) {
         part_kill(particle);
         return;

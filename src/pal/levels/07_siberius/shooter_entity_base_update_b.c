@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "structs/level_chunks.h"
 #include "units.h"
@@ -35,7 +36,7 @@ void shooter_entity_base_update_b_pal(Moby *moby)
         vars->info.look_range=FloatToInt(15.0f);
         vars->info.look_height=FloatToInt(9.6f);
 
-        if (math_random_int_below(2)) moby->flags|=0x8000;
+        if (math_random_int_below(2)) moby->flags|=MOBY_MIRRORED;
         else moby->flags&=0x7FFF;
         vars->reaction.state=6;
         vars->reaction.behavior=3;
@@ -90,13 +91,13 @@ void shooter_entity_base_update_b_pal(Moby *moby)
     }
     hit_record=moby_get_hit(moby,0x10000,0);
     if (hit_record && *(char **)(&hit_record->source)) {
-        if (hit_record->source->oclass==0xB7F) moby->hit_slot=255;
+        if (hit_record->source->oclass==MOBY_CLASS_SMALL_PROJECTILE) moby->hit_slot=MOBY_NO_HIT;
         else if (fast_vec_dist(*(char **)(&hit_record->source)+0x10,moby->position)<32.0f) {
             qcopy(from,*(char **)(&hit_record->source)+0x10);
             from[2]+=0.5f;
             qcopy(to,moby->position);
             to[2]+=0.5f;
-            if (CollLine(from,to,2,moby,0)) moby->hit_slot=255;
+            if (CollLine(from,to,2,moby,0)) moby->hit_slot=MOBY_NO_HIT;
         }
     }
     if (moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0)) {

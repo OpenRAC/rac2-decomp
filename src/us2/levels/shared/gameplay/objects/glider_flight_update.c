@@ -310,7 +310,7 @@ void glider_flight_update_us2(Moby *obj)
                 moby_set_state(obj, 6, -1);
             }
         }
-        if ((obj->anim_flags & 2) && obj->next_seq != 2)
+        if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->next_seq != 2)
             anim_start_blended(obj, 2, 0, 0xA);
         hero_move_with_mount_to_transform(obj, d);
         break;
@@ -498,7 +498,7 @@ void glider_flight_update_us2(Moby *obj)
             StepAngleTowardTarget(&d->turn_speed[1], 0, 0.0f, g_vehicle_angle_step_zero * DEG_PER_SEC(1));
             StepAngleTowardTarget(d->turn_speed, 0, 0.0f, g_vehicle_angle_step_zero * DEG_PER_SEC(1));
         }
-        if ((obj->anim_flags & 2) && obj->seq == 3) {
+        if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->seq == 3) {
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 0xA);
             obj->in_view = 0;

@@ -12,7 +12,7 @@
 
 extern int g_moby_group_count_l26 __attribute__((sda));
 
-extern u8 *D_L26_001B1C1C_1[3] __attribute__((sda));
+extern Moby *D_L26_001B1C1C_1[3] __attribute__((sda));
 
 extern u16 *g_moby_group_lists_l26[];
 
@@ -37,7 +37,7 @@ void trail_advance_samples(Moby *moby) {
              moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l26 && member_id != 0 &&
              ((member_id != 0 && (short)member_id[-1] >= 0) || member_id == g_moby_group_lists_l26[moby->group]);
              member_id++) {
-            member = D_L26_001B1C1C_1[0] + ((*member_id & 0x7FFF) << 8);
+            member = &D_L26_001B1C1C_1[0][*member_id & 0x7FFF];
             if (member == 0)
                 break;
             *(int *)(member->pvars + 0x19C) = g_level_frame_count_l26;

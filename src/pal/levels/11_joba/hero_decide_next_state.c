@@ -127,14 +127,6 @@ void hero_decide_next_state_pal(void) {
     f32 particle_velocity[4] __attribute__((aligned(16)));
     s32 selected_index;
     s32 combo_press_age;
-    s32 sp48;
-    f32 sp4C;
-    void *sp50;
-    void *sp54;
-    void *sp58;
-    s32 sp5C;
-    s32 sp60;
-    s32 sp64;
     s32 arc_frames_a;
     s32 jump_press_age;
     s32 arc_frames_b;
@@ -1251,7 +1243,6 @@ void hero_decide_next_state_pal(void) {
         s32 state_frames;
         u32 move_state;
         u32 early_state;
-        u32 sb;
         u32 limit_state;
         s32 lim;
         s32 frames;

@@ -12,7 +12,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 
-extern void cloud_puff_init_pal(u8 *arg0);
+extern void cloud_puff_init_pal(u8 *moby);
 
 #define NOT_SDA __attribute__((section(".data")))
 

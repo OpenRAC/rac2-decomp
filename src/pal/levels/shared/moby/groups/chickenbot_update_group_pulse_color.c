@@ -44,7 +44,7 @@ void chickenbot_update_group_pulse_color_pal(Moby *owner) {
     owner->glow_color = FastTweenColor(color_pair.a, color_pair.b, vars->unk_32C);
     if (vars->unk_330 != g_level_frame_count_l02) {
         for (cursor = (unsigned short *)g_moby_group_lists_l02[owner->group];
-             owner->group != 0xFF && owner->group <= g_moby_group_count_l02 && cursor != 0 &&
+             owner->group != MOBY_NO_GROUP && owner->group <= g_moby_group_count_l02 && cursor != 0 &&
              ((cursor != 0 && (short)cursor[-1] >= 0) || cursor == (unsigned short *)g_moby_group_lists_l02[owner->group]);
              cursor++) {
             entity = &g_moby_pool_start_l02[*cursor & 0x7FFF];

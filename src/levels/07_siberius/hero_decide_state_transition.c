@@ -150,22 +150,12 @@ void hero_decide_state_transition_l07(void) {
     f32 particle_velocity[4] __attribute__((aligned(16)));
     s32 selected_move;
     s32 press_age;
-    s32 sp48;
-    f32 sp4C;
-    void *sp50;
-    void *sp54;
-    void *sp58;
-    s32 sp5C;
-    s32 sp60;
-    s32 sp64;
     s32 anim_frames;
     s32 special_cost_limit;
-    s32 sp70;
     Moby *hero_object;
     s32 phase_before;
     s32 movement_before;
     s32 animation_before;
-    s32 temp_a0_11;
     s32 prev_state;
     s32 pad_buttons;
 

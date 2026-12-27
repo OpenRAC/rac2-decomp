@@ -3,6 +3,28 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum WanderingBehavior {
+    WANDERING_IS_CALM = 0,
+    WANDERING_IS_ALERT = 1, /* until call_delay has run out */
+    WANDERING_FIGHTS = 2,
+    WANDERING_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum WanderingState {
+    WANDERING_STANDS = 1,
+    WANDERING_WANDERS = 2,
+    WANDERING_PICKS_NEXT = 3,
+    WANDERING_BACKS_AWAY = 4,
+    WANDERING_WANDERS_ALERT = 5,
+    WANDERING_LOOKS_AROUND = 6,
+    WANDERING_TURNS_AROUND = 7,
+    WANDERING_NOTICES = 8,
+    WANDERING_CHASES = 9,
+    WANDERING_HITS = 10
+};
+
 /*
  * Class 3472.
  * Its update: dobbo_wandering_update.
@@ -31,7 +53,7 @@ typedef struct WanderingVars {
     /* 0x338 */ u8 pad_338[0x4];
     /* 0x33C */ f32 turn_speed;
     /* 0x340 */ f32 hit_angle;
-    /* 0x344 */ u8 pad_344[0x4];
+    /* 0x344 */ f32 unk_344;
     /* 0x348 */ f32 angle;
     /* 0x34C */ f32 wave;
     /* 0x350 */ s32 last_frame;

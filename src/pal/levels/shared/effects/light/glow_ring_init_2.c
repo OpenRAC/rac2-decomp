@@ -13,7 +13,6 @@ void glow_ring_init_l05_pal(Moby *object) {
     int *alpha;
     int i;
     int j;
-    int value;
 
     phase = (float *)rings;
     for (i = 3; i >= 0; i--) {

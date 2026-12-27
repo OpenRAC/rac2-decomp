@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_frames.h"
 /* arena_start_enemy_tally_pal, the PAL copy of arena_start_enemy_tally: the same C, where the timer reload is
    scaled for 50 Hz and its source is read as a word. */
@@ -42,7 +43,7 @@ void arena_start_enemy_tally_pal(Moby *object)
         if ((u8)(s8)record->state == 1)
             continue;
         type = record->oclass;
-        if (type == 0x9CA || type == 0xB22 || type == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || type == MOBY_CLASS_PX6_BLADEBALL || type == MOBY_CLASS_CHAINBLADE || type == MOBY_CLASS_B2_BRAWLER_LEGS) {
+        if (type == MOBY_CLASS_MEGACORP_GLADIATOR || type == MOBY_CLASS_MSR_CHAINSAW_MODEL || type == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || type == MOBY_CLASS_PX6_BLADEBALL || type == MOBY_CLASS_CHAINBLADE || type == MOBY_CLASS_B2_BRAWLER_LEGS) {
             state->alive_count += 1;
             state->health_sum += ((EnemyVars *)record->pvars)->info.health;
         }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "pal_frames.h"
@@ -73,7 +74,7 @@ void charging_weapon_update_pal(Moby *moby)
     int i;
 
     moby_init_first_frame_pal(moby);
-    if (g_hero.state == 1) {
+    if (g_hero.state == HERO_STATE_LOOK) {
         hero_set_move_state_l00_pal(29, 1);
     }
     if (moby->in_view) {

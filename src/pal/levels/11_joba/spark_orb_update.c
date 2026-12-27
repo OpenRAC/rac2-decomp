@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "game/moby.h"
@@ -31,7 +32,7 @@ void spark_orb_update_pal(Moby *moby) {
  int none=-1;
  bounds[0].quad=g_spark_orb_bounds[0].quad; bounds[1].quad=g_spark_orb_bounds[1].quad;
  small.quad=0;small.v.z=PAL_SPEED(PER_SEC(7));
- if(moby->oclass==0x118c) {height=21;child_class=0x118d;}
+ if(moby->oclass==MOBY_CLASS_SPARK_ORB_2) {height=21;child_class=0x118d;}
  offset.quad=0;offset.v.z=height;
  switch(moby->state) {
  case 0: {
@@ -88,7 +89,7 @@ void spark_orb_update_pal(Moby *moby) {
  if(fast_dec_word_timer(&data->timer_0C) || data->timer_0C>=76) {
  temp.quad=0;temp.v.x=PAL_SPEED(PER_SEC(2));temp.v.z=PAL_SPEED(PER_SEC(2));
  matrix_mul_vec3(&temp,&temp,moby->rot_rows);
- a=19; if(moby->oclass==0x10ea) a=17; offset.v.z=a;
+ a=19; if(moby->oclass==MOBY_CLASS_SPARK_ORB) a=17; offset.v.z=a;
  part_spawn_spark_burst_l00_pal(moby,&offset,0,&temp,PAL_SPEED(PER_SEC(2)),math_random_int_range(3,6),0,0.5f,15,1);
  temp.v.x=-PAL_SPEED(PER_SEC(2));temp.v.z=PAL_SPEED(PER_SEC(2.4f));
  matrix_mul_vec3(&temp,&temp,moby->rot_rows);

@@ -19,10 +19,10 @@ extern u8 g_str_debug_stub[];
 
 /* Resets the enemy timer for its kind: the first kind gets the timer reset value, the others do nothing (PAL: 50 Hz scale). */
 void enemy_reset_timer_by_kind_pal(Moby *moby) {
-    EnemyResetTimerByKindVars *vars = moby->pvars;
+    EnemyResetTimerByKindVars *state = moby->pvars;
     switch (moby->oclass) {
         case MOBY_CLASS_RECEIVER_BOT_2: /* moby class 3776 */
-            vars->unk_392 = PAL_FRAMES(g_enemy_timer_reset_value);
+            state->unk_392 = PAL_FRAMES(g_enemy_timer_reset_value);
             break;
         case 0xED4 /* moby class 3796 */:
             break;

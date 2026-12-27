@@ -23,7 +23,7 @@ extern void *moby_spawn_bolt_pickup_pal(void *, void *, void *, int, int, int);
 void moby_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int surface, int maximum, float height)
 {
     float offset[4], position[4], velocity[4], half[4], end[4], hit[4], correction[4];
-    float t0, t1;
+    float root_high, root_low;
     int ones, fives, twenties, fifties, hundreds, fivehundreds, thousands;
     int value, remaining, enabled, q;
     float angle, x, y, duration;
@@ -121,7 +121,7 @@ void moby_spawn_bolt_pickups_pal(Moby *object, int low, int high, int flags, int
         position[2]+=height;
         if(surface>=0){
             duration=120;
-            if((float)math_solve_quadratic(&t0,&t1,-PAL_ACCEL(0.0015f),velocity[2]-(-PAL_ACCEL(0.0015f)),position[2]-g_paths[surface]->points[0].z)>=1 && t0>0 && t0<duration)duration=t0;
+            if((float)math_solve_quadratic(&root_high,&root_low,-PAL_ACCEL(0.0015f),velocity[2]-(-PAL_ACCEL(0.0015f)),position[2]-g_paths[surface]->points[0].z)>=1 && root_high>0 && root_high<duration)duration=root_high;
             FastVecScale(end,velocity,duration);
             FastVecAdd(end,end,object->position);
             SegmentCrossPolyline(surface,object->position,end,hit);

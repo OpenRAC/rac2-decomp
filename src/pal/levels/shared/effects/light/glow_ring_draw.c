@@ -29,7 +29,7 @@ void glow_ring_draw_l05_pal(Moby *moby)
     vec_scale_to_length(step, pos, 0.1f);
     FastVecAdd(pos, pos, start);
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < GLOW_RING_COUNT; i++) {
         float value = rings->spin[i] + rings->spin_speed[i];
         void *color;
         Particle *glow;
@@ -42,7 +42,7 @@ void glow_ring_draw_l05_pal(Moby *moby)
             rings->timer[i] = 0xD4;
         value = math_fabs(0.5f - IntToFloat(0xD4 - rings->timer[i]) * 0.004716981f);
         color = FastTweenColor(0x50207FFF, 0x10207FFF, value);
-        glow = part_spawn_fading(pos, color, FloatToInt(rings->spin[i]) & 0xFF, 0x35, 1, 2, 0, rings->size[i]);
+        glow = part_spawn_fading(pos, color, FloatToInt(rings->spin[i]) & 0xFF, PARTICLE_SIZE_ALPHA_TWEEN, 1, 2, 0, rings->size[i]);
         if (glow)
             glow->draw_range = FloatToInt(1.0f) + 0x60;
         FastVecAdd(pos, pos, step);

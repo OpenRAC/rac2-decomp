@@ -13,7 +13,7 @@ struct SpaceShotVars;
 struct VehicleHandleVars;
 
 extern void UpdateRaceSelectionMenu(struct Moby *controller, struct HoverbikeRacerVars *vars);
-extern void UpdateRacerRouteChoice(u8 *self);
+extern void UpdateRacerRouteChoice(struct Moby *self);
 extern void func_L05_00443D08(struct Moby *moby, char *driver);
 extern void UpdateSpaceProjectilePool(void *unused);
 extern void bike_animate_boost_flame_streak(struct Moby *moby);

@@ -13,7 +13,7 @@
  * body, with a visibility test in front, is AimAtGroupEntityInCone. */
 
 extern u16 *g_moby_group_lists_l02[];
-extern u8 *D_L02_001B359C_1[] __attribute__((sda));
+extern Moby *D_L02_001B359C_1[] __attribute__((sda));
 extern int g_moby_group_count_l02 __attribute__((sda));
 extern float g_enemy_aim_range __attribute__((sda));
 extern float g_enemy_aim_cone_degrees_l02 __attribute__((sda));
@@ -36,7 +36,7 @@ int AimAtGroupEntityInConeL02(Moby *self) {
          (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l02 && id_ptr != 0 &&
          ((id_ptr != 0 && (s16)id_ptr[-1] >= 0) || id_ptr == g_moby_group_lists_l02[state->group]);
          id_ptr++) {
-        entity = (char *)D_L02_001B359C_1[0] + ((*id_ptr & 0x7FFF) << 8);
+        entity = (char *)&D_L02_001B359C_1[0][*id_ptr & 0x7FFF];
         if (entity == 0)
             return 0;
         if (moby_get_busy_flag(entity) == 0)

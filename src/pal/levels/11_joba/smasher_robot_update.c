@@ -47,7 +47,7 @@ void smasher_robot_update_pal(Moby *object)
     float *rotation;
     if (object->state == 1) return;
     if (state->can_turn && !g_hollow_world_alt &&
-        object->state != 11 && object->state != 10) return;
+        object->state != SMASHER_IS_THROWN_OUT && object->state != SMASHER_IS_HIT) return;
     smasher_robot_update_aim_and_init_pal(object);
     if (object->state == 1) return;
     if (state->can_turn && !g_hollow_world_alt) return;
@@ -92,7 +92,7 @@ void smasher_robot_update_pal(Moby *object)
             object->state_time = math_random_int_below(83);
         }
         if (state->alert_kind) {
-            moby_set_state(object,5,4);
+            moby_set_state(object,SMASHER_PAUSES,4);
             if (math_random_int_below(2)) {
                 if (object->next_seq != 1) anim_start_blended_pal(object,1,0,8);
             } else if (object->next_seq != 5) anim_start_blended_pal(object,5,0,8);
@@ -104,7 +104,7 @@ void smasher_robot_update_pal(Moby *object)
         else moby_turn_toward_target_l01_pal(object,waypoint);
     }
     switch (object->state) {
-    case 3:
+    case SMASHER_STANDS:
         if (flag_set_first_pending(object)) {
             object->command = 0;
             if (object->next_seq != 2) anim_start_blended_pal(object,2,0,0);
@@ -118,10 +118,10 @@ void smasher_robot_update_pal(Moby *object)
             moby_turn_toward_target_l01_pal(object,arena_get_center_point(object->parent));
         }
         break;
-    case 5:
-        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object,7,-1);
+    case SMASHER_PAUSES:
+        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object,SMASHER_CHASES,-1);
         break;
-    case 6:
+    case SMASHER_IS_PUSHED:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != 9) anim_start_blended_pal(object,9,0,8);
             moby_set_controller_speed_limits(object,PAL_ACCEL(PER_SEC_SQ(16)),PAL_SPEED(PER_SEC(8)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
@@ -129,7 +129,7 @@ void smasher_robot_update_pal(Moby *object)
         moby_step_at_own_position_factor_pal(object,angle);
         if (object->anim_flags&MOBY_ANIM_ENDED) moby_set_state(object,state->last_state,state->sub_state);
         break;
-    case 7:
+    case SMASHER_CHASES:
         if (flag_set_first_pending(object)) {
             if (object->next_seq!=10) anim_start_blended_pal(object,10,0,12);
         }
@@ -141,7 +141,7 @@ void smasher_robot_update_pal(Moby *object)
             moby_set_controller_speed_limits(object,PAL_ACCEL(PER_SEC_SQ(16)),PAL_SPEED(PER_SEC(2)),PAL_ACCEL(DEG_PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(360))));
         }
         if (distance<2.8f && difference<DEG(22)) {
-            moby_set_state(object,8,-1);
+            moby_set_state(object,SMASHER_HITS,-1);
             if (object->next_seq!=11) anim_start_blended_pal(object,11,4,2);
             state->trail_count=0;
         } else if (distance>2.8f) {
@@ -155,13 +155,13 @@ void smasher_robot_update_pal(Moby *object)
         }
         if (difference>DEG(160)) smasher_robot_start_turn_around(object);
         break;
-    case 8:
+    case SMASHER_HITS:
         if (object->anim_flags&MOBY_ANIM_ENDED) {
             state->turn_degrees=8.0f;
             if (g_hero.damage_source_moby==object) {
-                moby_set_state(object,9,-1);
+                moby_set_state(object,SMASHER_CELEBRATES,-1);
                 if (object->next_seq!=12) anim_start_blended_pal(object,12,0,6);
-            } else moby_set_state(object,7,-1);
+            } else moby_set_state(object,SMASHER_CHASES,-1);
         }
         frame=moby_get_anim_value(object);
         if (object->seq==11) {
@@ -179,19 +179,19 @@ void smasher_robot_update_pal(Moby *object)
         if (state->can_turn) coll_check_move_to_point_pal(object,target);
         else moby_step_controller_pal(object,position,angle);
         break;
-    case 9:
-        if (object->anim_flags&MOBY_ANIM_ENDED) moby_set_state(object,7,-1);
+    case SMASHER_CELEBRATES:
+        if (object->anim_flags&MOBY_ANIM_ENDED) moby_set_state(object,SMASHER_CHASES,-1);
         break;
-    case 10:
+    case SMASHER_IS_HIT:
         result=moby_dispatch_action_by_kind(object,&state->reaction.fade.timer);
         if (object->seq==15) {
             if (!math_random_int_below(30) || (result&1)) {
-                if (moby_get_anim_value(object)<15.0f && state->can_turn && !math_random_int_below(2)) moby_set_state(object,11,-1);
+                if (moby_get_anim_value(object)<15.0f && state->can_turn && !math_random_int_below(2)) moby_set_state(object,SMASHER_IS_THROWN_OUT,-1);
                 else {moby_set_anim_type_three_pal(object,0,-1); smasher_robot_deactivate_pal(object);}
             }
-        } else if (result&2) moby_set_state(object,7,4);
+        } else if (result&2) moby_set_state(object,SMASHER_CHASES,4);
         break;
-    case 11:
+    case SMASHER_IS_THROWN_OUT:
         if (flag_set_first_pending(object)) {
             FastVecSub(state->move.velocity,arena_get_center_point(object->parent),position);
             state->move.velocity[2]=0;

@@ -56,7 +56,7 @@ int weapon_start_health_drain_pal(Moby *target,int weapon_id,int owner)
     mode=IsEffect1271(mapped) || IsEffect3_1271(mapped);
     {
         if(target->pclass->type!=5) return 1;
-        if(!(target->flags&0x1000)) return 1;
+        if(!(target->flags&MOBY_IS_TARGET)) return 1;
         if((signed char)target->state<0) return 1;
         if(!target->collision) return 1;
         {

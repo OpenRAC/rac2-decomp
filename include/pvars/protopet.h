@@ -5,6 +5,25 @@
 
 struct Moby;
 
+/* Moby.state */
+enum ProtopetState {
+    PROTOPET_WAITS_FOR_LAUNCH = 2,
+    PROTOPET_IS_LAUNCHED = 3,
+    PROTOPET_STANDS = 6,
+    PROTOPET_LANDS = 7,
+    PROTOPET_GESTURES = 8,
+    PROTOPET_MULTIPLIES = 9,
+    PROTOPET_BITES = 10,
+    PROTOPET_CHASES_PET = 11,
+    PROTOPET_CHASES = 12,
+    PROTOPET_FOLLOWS_ROUTE = 13,
+    PROTOPET_FOLLOWS_PATH = 14,
+    PROTOPET_IS_THROWN = 15,
+    PROTOPET_TURNS = 16,
+    PROTOPET_IS_HIT = 17,
+    PROTOPET_IS_CAUGHT = 18
+};
+
 /*
  * Class 2921 (MOBY_CLASS_PROTOPET).
  * Its update: protopet_update.
@@ -47,7 +66,8 @@ typedef struct ProtopetVars {
     /* 0x2A0 */ f32 lowest_z;
     /* 0x2A4 */ s16 hops_left;
     /* 0x2A6 */ s16 can_hop;
-    /* 0x2A8 */ u8 pad_2A8[0x88];
+    /* 0x2A8 */ u8 pad_2A8[0x8];
+    /* 0x2B0 */ JointTurn turn;
 } ProtopetVars;
 
 typedef char ProtopetVarsSizeCheck[(sizeof(ProtopetVars) == 0x330) ? 1 : -1];

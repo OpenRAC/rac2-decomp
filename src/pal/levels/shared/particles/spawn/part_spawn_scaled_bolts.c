@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
 
@@ -47,7 +48,7 @@ void part_spawn_glow_fade_effects_pal(char *owner, void *origin, int count, int 
     Moby *effect;
     char *payload;
     int kind, variant;
-    int r, g, b, t;
+    int red, green, blue, alpha_or_tinted;
     u32 packed;
     int i;
     float life;
@@ -65,27 +66,27 @@ void part_spawn_glow_fade_effects_pal(char *owner, void *origin, int count, int 
         kind = mode ? 2 : 1;
         variant = math_random_int_below(4);
         life = math_random_float_range(10.0f, 20.0f);
-        effect = cam_moby_create_pal(owner, kind, 0x43e, variant, &position, &rotation, &velocity,
+        effect = cam_moby_create_pal(owner, kind, MOBY_CLASS_FALLING_DEBRIS, variant, &position, &rotation, &velocity,
                                0xff, 180.0f, life);
         if (effect != 0) {
             *(void (**)(char *))&effect->update = glow_fade_update_pal;
-            r = color & 0xff;
-            t = (unsigned int)color >> 24;
+            red = color & 0xff;
+            alpha_or_tinted = (unsigned int)color >> 24;
             effect->scale = effect->pclass->scale
                                         * math_random_float_range(low_scale, high_scale);
-            b = (color >> 16) & 0xff;
-            g = (color >> 8) & 0xff;
+            blue = (color >> 16) & 0xff;
+            green = (color >> 8) & 0xff;
             payload = effect->pvars;
-            set_moby_color(effect, r, g, b);
-            ((unsigned char *)effect)[0x23] = t;
-            if (r != g || r != b)
-                t = 1;
+            set_moby_color(effect, red, green, blue);
+            ((unsigned char *)effect)[0x23] = alpha_or_tinted;
+            if (red != green || red != blue)
+                alpha_or_tinted = 1;
             else
-                t = 0;
-            packed = t << 24;
-            packed |= b << 16;
-            packed |= g << 8;
-            packed |= r;
+                alpha_or_tinted = 0;
+            packed = alpha_or_tinted << 24;
+            packed |= blue << 16;
+            packed |= green << 8;
+            packed |= red;
             *(u32 *)(payload + 0x50) = packed;
         }
     }

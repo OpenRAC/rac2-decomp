@@ -6,6 +6,8 @@
 #include "vector_math.h"
 
 #include "structs/moby.h"
+#include "pvars/swamp_monster_arm.h"
+#include "pvars/swamp_monster.h"
 typedef struct {
     u8 pad_0[0x28], field_28, field_29, field_2a, pad_2b[3], field_2e, pad_2f;
     float field_30;
@@ -63,7 +65,7 @@ void swamp_monster_arm_init_pal(Moby *moby)
                 anim_start_immediate(moby, 8, 0);
             else
                 anim_start_immediate(moby, 5, 0);
-            moby_set_state(moby, 0, 1);
+            moby_set_state(moby, 0, SWAMP_ARM_SLEEPS);
         } else {
             vars->field_b4 = -1;
         }
@@ -75,6 +77,6 @@ void swamp_monster_arm_init_pal(Moby *moby)
         anim_start_immediate(moby, 0, 0);
         moby->anim_speed = 0.0f;
         moby->flags &= ~MOBY_IS_TARGET;
-        moby_set_state(moby, 0, 4);
+        moby_set_state(moby, 0, SWAMP_ARM_IS_UNDER_WATER);
     }
 }

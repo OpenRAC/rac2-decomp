@@ -70,14 +70,14 @@ void saur_beast_update(Moby *saur) {
     saur_beast_update_base(saur);
 
     switch (saur->behavior) {
-    case 0:
+    case SAUR_BEAST_IS_CALM:
         if (flag_set_second_pending(saur) != 0) {
             moby_set_controller_speed_limits(saur, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             if (pvars->start_glow_size < 0.2f)
                 anim_play_on_self_and_owner(saur, 0, 0, 0, 0xC);
             if (pvars->start_path != -1) {
                 anim_play_on_self_and_owner(saur, 5, 4, 0, 0xC);
-                moby_set_state(saur, 5, -1);
+                moby_set_state(saur, SAUR_BEAST_FOLLOWS_START_PATH, -1);
             }
         }
         if (pvars->attack_kind == 2 && g_hero.state.current != HERO_STATE_STAND_STILL && pvars->has_attacked == 0) {
@@ -85,20 +85,20 @@ void saur_beast_update(Moby *saur) {
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
                 moby_set_controller_speed_limits(saur, PER_SEC(1), 0.5f, DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 pvars->move.braking = PER_SEC_SQ(20);
-                moby_set_state(saur, 0x11, 2);
+                moby_set_state(saur, SAUR_BEAST_FOLLOWS_ENTER_PATH, SAUR_BEAST_FIGHTS);
             } else if (pvars->target != 0) {
-                moby_set_state(saur, 0xE, 2);
+                moby_set_state(saur, SAUR_BEAST_NOTICES, SAUR_BEAST_FIGHTS);
             } else {
                 anim_play_on_self_and_owner(saur, 2, 2, 0, 0xA);
-                moby_set_state(saur, 0xE, 2);
+                moby_set_state(saur, SAUR_BEAST_NOTICES, SAUR_BEAST_FIGHTS);
             }
         } else if (pvars->was_hit != 0) {
-            moby_set_state(saur, 0xB, 1);
+            moby_set_state(saur, SAUR_BEAST_ROAMS, SAUR_BEAST_IS_ALERT);
             pvars->was_hit = 0;
             if (pvars->call_delay < 0x12C)
                 pvars->call_delay = math_random_int_range(0x1E0, 0x258);
             if (pvars->start_path != -1) {
-                moby_set_state(saur, 0xB, 0xC);
+                moby_set_state(saur, SAUR_BEAST_ROAMS, 0xC);
                 anim_play_on_self_and_owner(saur, 4, 3, 0, 0xC);
             }
         } else if (pvars->area_path != -1 &&
@@ -107,47 +107,47 @@ void saur_beast_update(Moby *saur) {
             anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
             moby_set_controller_speed_limits(saur, PER_SEC(1), 0.5f, DEG_PER_SEC(4), PER_SEC(DEG(360)));
             pvars->move.braking = PER_SEC_SQ(20);
-            moby_set_state(saur, 0x11, 2);
+            moby_set_state(saur, SAUR_BEAST_FOLLOWS_ENTER_PATH, SAUR_BEAST_FIGHTS);
         }
         break;
-    case 1:
+    case SAUR_BEAST_IS_ALERT:
         if (flag_set_second_pending(saur) != 0)
             moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if ((u16)(pvars->attack_kind - 1) < 2) {
             if (pvars->target != 0) {
-                moby_set_state(saur, 0xE, 2);
+                moby_set_state(saur, SAUR_BEAST_NOTICES, SAUR_BEAST_FIGHTS);
             } else if (pvars->enter_path != -1) {
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
                 moby_set_controller_speed_limits(saur, PER_SEC(1), 0.5f, DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 pvars->move.braking = PER_SEC_SQ(20);
-                moby_set_state(saur, 0x11, 2);
+                moby_set_state(saur, SAUR_BEAST_FOLLOWS_ENTER_PATH, SAUR_BEAST_FIGHTS);
             } else {
                 anim_play_on_self_and_owner(saur, 2, 2, 0, 0xA);
-                moby_set_state(saur, 0xE, 2);
+                moby_set_state(saur, SAUR_BEAST_NOTICES, SAUR_BEAST_FIGHTS);
             }
         } else if (pvars->call_delay == 0) {
-            moby_set_state(saur, 1, 0);
+            moby_set_state(saur, SAUR_BEAST_STANDS, SAUR_BEAST_IS_CALM);
             anim_play_on_self_and_owner(saur, 5, 4, 0, 0xC);
         }
         break;
-    case 2:
+    case SAUR_BEAST_FIGHTS:
         if (flag_set_second_pending(saur) != 0)
             moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (pvars->area_path == -1 ||
             point_in_path_xy(g_hero.motion.pos, g_paths_l11[pvars->area_path]->points,
                           g_paths_l11[pvars->area_path]->count) == 0) {
             if ((u16)(pvars->attack_kind - 1) >= 2) {
-                if (saur->state == 0x11 || saur->state == 0x14 || saur->state == 0x10) {
-                } else if (saur->state == 0x13) {
+                if (saur->state == SAUR_BEAST_FOLLOWS_ENTER_PATH || saur->state == SAUR_BEAST_POUNCES || saur->state == SAUR_BEAST_RECOVERS) {
+                } else if (saur->state == SAUR_BEAST_RUSHES) {
                     anim_play_on_self_and_owner(saur, 8, 0, 1, 3);
-                    moby_set_state(saur, 0x14, -1);
+                    moby_set_state(saur, SAUR_BEAST_POUNCES, -1);
                 } else if (pvars->start_path != -1 && pvars->enter_path == -1) {
                     anim_play_on_self_and_owner(saur, 5, 4, 0, 0xC);
-                    moby_set_state(saur, 5, 1);
+                    moby_set_state(saur, SAUR_BEAST_FOLLOWS_START_PATH, SAUR_BEAST_IS_ALERT);
                 } else {
                     pvars->roar_count = 0;
                     anim_play_on_self_and_owner(saur, 3, 1, 0, 0xC);
-                    moby_set_state(saur, 0xB, 1);
+                    moby_set_state(saur, SAUR_BEAST_ROAMS, SAUR_BEAST_IS_ALERT);
                     if (pvars->home_cuboid != -1) {
                         qcopy(pvars->home, g_cuboids_l11[0] + (pvars->home_cuboid << 7) + 0x30);
                         if (pvars->glow_size == 0.0f)
@@ -159,25 +159,25 @@ void saur_beast_update(Moby *saur) {
             if (g_hero.state.current == HERO_STATE_RIDE && pvars->ride_path != -1) {
                 if (saur->next_seq != 6)
                     anim_start_blended(saur, 6, 0, math_random_int_range(5, 0xF));
-                moby_set_state(saur, 0xD, 4);
+                moby_set_state(saur, SAUR_BEAST_FOLLOWS_RIDE_PATH, SAUR_BEAST_SEES_GRIND);
                 moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC_SQ(700), DEG_PER_SEC(900));
             }
             if (pvars->linked_moby != -1 && pvars->attack_kind != 2 && pvars->target != 0 &&
                 (g_moby_pool_start_l11[0] + (pvars->linked_moby << 8))[0x20] != 2) {
-                moby_set_state(saur, 2, 0);
+                moby_set_state(saur, SAUR_BEAST_STARTS_FIGHT, SAUR_BEAST_IS_CALM);
                 anim_play_on_self_and_owner(saur, 4, 1, 0, 0xF);
                 saur->anim_speed = math_random_float_range(0.5f, 1.25f);
             }
         }
         break;
-    case 4:
+    case SAUR_BEAST_SEES_GRIND:
         if (g_hero.state.current != HERO_STATE_RIDE) {
             if (saur->next_seq != 6)
                 anim_start_blended(saur, 6, 0, 0xA);
-            moby_set_state(saur, 0xF, 2);
+            moby_set_state(saur, SAUR_BEAST_CHASES, SAUR_BEAST_FIGHTS);
         }
         break;
-    case 3: {
+    case SAUR_BEAST_WAS_HIT: {
         s32 action_flags;
 
         action_flags = moby_dispatch_action_by_kind(saur, &pvars->reaction.fade.timer);
@@ -190,17 +190,17 @@ void saur_beast_update(Moby *saur) {
         if (action_flags & 2) {
             if ((u16)(pvars->attack_kind - 1) < 2) {
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
-                moby_set_state(saur, 0xF, 2);
+                moby_set_state(saur, SAUR_BEAST_CHASES, SAUR_BEAST_FIGHTS);
                 if (pvars->linked_moby != -1) {
-                    moby_set_state(saur, 0x18, -1);
+                    moby_set_state(saur, SAUR_BEAST_TURNS, -1);
                     anim_play_on_self_and_owner(saur, 0xF, 4, 0, 0xA);
                 }
             } else {
-                moby_set_state(saur, 0xB, 1);
+                moby_set_state(saur, SAUR_BEAST_ROAMS, SAUR_BEAST_IS_ALERT);
                 anim_play_on_self_and_owner(saur, 1, 1, 0, 0xA);
                 pvars->call_delay = math_random_int_range(0x244, 0x258);
                 if (pvars->start_path != -1) {
-                    moby_set_state(saur, 0xB, 0xC);
+                    moby_set_state(saur, SAUR_BEAST_ROAMS, 0xC);
                     anim_play_on_self_and_owner(saur, 4, 3, 0, 0xC);
                 }
             }
@@ -210,7 +210,7 @@ void saur_beast_update(Moby *saur) {
     }
 
     switch (saur->state) {
-    case 1:
+    case SAUR_BEAST_STANDS:
         if (pvars->start_glow_size > 0.2f) {
             fast_dec_word_timer(&pvars->timer);
             if (pvars->timer >= 0x15)
@@ -232,46 +232,46 @@ void saur_beast_update(Moby *saur) {
             anim_play_on_self_and_owner(saur, 0, 0, 0, 0xC);
         }
         break;
-    case 2:
+    case SAUR_BEAST_STARTS_FIGHT:
         if ((g_moby_pool_start_l11[0] + (pvars->linked_moby << 8))[0x20] == 2 && pvars->target != 0) {
-            moby_set_state(saur, 3, -1);
+            moby_set_state(saur, SAUR_BEAST_ENDS_START, -1);
             anim_start_blended(pvars->target, 0xB, 0, 0xF);
         }
         break;
-    case 3: {
+    case SAUR_BEAST_ENDS_START: {
         Moby *p;
 
         p = pvars->target;
         if ((p->anim_flags & 2) || p == 0)
-            moby_set_state(saur, 0xE, 2);
+            moby_set_state(saur, SAUR_BEAST_NOTICES, SAUR_BEAST_FIGHTS);
         break;
     }
-    case 5:
+    case SAUR_BEAST_FOLLOWS_START_PATH:
         if (pvars->start_path != -1 && path_follow_nodes(saur, g_paths_l11[pvars->start_path]) != 0) {
-            moby_set_state(saur, 7, -1);
+            moby_set_state(saur, SAUR_BEAST_ENDS_PATH, -1);
             anim_play_on_self_and_owner(saur, 4, 3, 0, 0xA);
             path_set_follower_nodes(saur, g_paths_l11[pvars->start_path], 0, 1);
             pvars->is_beam_on = 1;
         }
         break;
-    case 6:
+    case SAUR_BEAST_FOLLOWS_START_PATH_WITH_BEAM:
         if (pvars->start_path != -1 && path_follow_nodes(saur, g_paths_l11[pvars->start_path]) != 0) {
-            moby_set_state(saur, 7, -1);
+            moby_set_state(saur, SAUR_BEAST_ENDS_PATH, -1);
             anim_play_on_self_and_owner(saur, 4, 3, 0, 0xA);
             path_set_follower_nodes(saur, g_paths_l11[pvars->start_path], 1, 0);
             pvars->is_beam_on = 0;
         }
         break;
-    case 7:
+    case SAUR_BEAST_ENDS_PATH:
         if (saur->anim_flags & MOBY_ANIM_ENDED) {
             anim_play_on_self_and_owner(saur, 0xE, 0xA, 0, 7);
-            moby_set_state(saur, 0x19, -1);
+            moby_set_state(saur, SAUR_BEAST_JUMPS_DOWN, -1);
         }
         break;
-    case 13:
+    case SAUR_BEAST_FOLLOWS_RIDE_PATH:
         path_follow_nodes(saur, g_paths_l11[pvars->ride_path]);
         break;
-    case 11:
+    case SAUR_BEAST_ROAMS:
         fast_dec_word_timer(&pvars->timer);
         if (pvars->timer >= 0x15)
             ApproachValue(&pvars->beam_growth, PER_SEC(4), PER_SEC_SQ(7));
@@ -289,26 +289,26 @@ void saur_beast_update(Moby *saur) {
             anim_play_on_self_and_owner(saur, 6, 5, 0, 0xC);
         }
         break;
-    case 12:
+    case SAUR_BEAST_STARTS_PATH:
         if (saur->anim_flags & MOBY_ANIM_ENDED) {
             anim_play_on_self_and_owner(saur, 5, 4, 0, 0xC);
-            moby_set_state(saur, 5, -1);
+            moby_set_state(saur, SAUR_BEAST_FOLLOWS_START_PATH, -1);
         }
         break;
-    case 14:
+    case SAUR_BEAST_NOTICES:
         moby_turn_toward_position(saur, g_hero.moby, &pvars->turn_velocity, 0.001f, 0.01f, 0.1f);
         if (pvars->target != 0) {
-            moby_set_state(saur, 0x18, -1);
+            moby_set_state(saur, SAUR_BEAST_TURNS, -1);
             anim_play_on_self_and_owner(saur, 0xF, 4, 0, 0xA);
         } else if (pvars->is_guard != 0) {
-            moby_set_state(saur, 0x13, -1);
+            moby_set_state(saur, SAUR_BEAST_RUSHES, -1);
             anim_play_on_self_and_owner(saur, 7, 5, 0, 0xA);
         } else {
-            moby_set_state(saur, 0xF, -1);
+            moby_set_state(saur, SAUR_BEAST_CHASES, -1);
             anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
         }
         break;
-    case 15:
+    case SAUR_BEAST_CHASES:
         joba_walk_and_scatter_dust(saur, g_hero.motion.pos);
         pvars->frames_near = pvars->frames_near + 1;
         if (pvars->target != 0) {
@@ -316,14 +316,14 @@ void saur_beast_update(Moby *saur) {
                 FastDiffRots(saur->rot[2], fast_arc_tan(g_hero.motion.pos[0] - saur->position[0],
                                                                  g_hero.motion.pos[1] - saur->position[1])) < DEG(10)) {
                 anim_play_on_self_and_owner(saur, 9, 6, 0, 0xA);
-                moby_set_state(saur, 0x12, -1);
+                moby_set_state(saur, SAUR_BEAST_CHARGES_SHOT, -1);
             }
         } else {
             if (vec_distance_xy(saur->position, g_hero.motion.pos) < 2.7f &&
                 FastDiffRots(saur->rot[2], fast_arc_tan(g_hero.motion.pos[0] - saur->position[0],
                                                                  g_hero.motion.pos[1] - saur->position[1])) < DEG(20)) {
                 anim_play_on_self_and_owner(saur, 0xC, 0, 0, 5);
-                moby_set_state(saur, 0x15, -1);
+                moby_set_state(saur, SAUR_BEAST_CLAWS, -1);
             }
             if (vec_distance_xy(saur->position, g_hero.motion.pos) > 2.7f && (saur->seq == 5 || saur->seq == 0xF)) {
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 4);
@@ -331,7 +331,7 @@ void saur_beast_update(Moby *saur) {
             }
         }
         break;
-    case 19: {
+    case SAUR_BEAST_RUSHES: {
         pvars->move.braking = PER_SEC_SQ(25);
         moby_set_controller_speed_limits(saur, 0.006666667f, PER_SEC(12), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         moby_turn_toward_target_l01(saur, g_hero.motion.pos);
@@ -340,7 +340,7 @@ void saur_beast_update(Moby *saur) {
         if (vec_distance_xy(saur->position, g_hero.motion.pos) < 2.1f) {
             anim_play_on_self_and_owner(saur, 8, 0, 1, 3);
             saur->anim_speed = 1.0f;
-            moby_set_state(saur, 0x14, -1);
+            moby_set_state(saur, SAUR_BEAST_POUNCES, -1);
         }
         {
         f32 pos[4] __attribute__((aligned(16)));
@@ -363,7 +363,7 @@ void saur_beast_update(Moby *saur) {
         }
         break;
     }
-    case 20: {
+    case SAUR_BEAST_POUNCES: {
         u8 *p;
 
         p = saur->position;
@@ -378,12 +378,12 @@ void saur_beast_update(Moby *saur) {
         pvars->frames_near = pvars->frames_near + 1;
         if (saur->anim_flags & MOBY_ANIM_ENDED) {
             anim_play_on_self_and_owner(saur, 2, 2, 0, 0xA);
-            moby_set_state(saur, 0x10, -1);
+            moby_set_state(saur, SAUR_BEAST_RECOVERS, -1);
             if (vec_distance_xy(p, g_hero.motion.pos) < 3.0f) {
                 moby_set_controller_speed_limits(saur, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 if (saur->next_seq != 0x10)
                     anim_start_blended(saur, 0x10, 0, 0xA);
-                moby_set_state(saur, 0x1B, -1);
+                moby_set_state(saur, SAUR_BEAST_BACKS_OFF, -1);
             }
         }
         }
@@ -408,7 +408,7 @@ void saur_beast_update(Moby *saur) {
         }
         break;
     }
-    case 27: {
+    case SAUR_BEAST_BACKS_OFF: {
         moby_set_controller_speed_limits(saur, PER_SEC_SQ(4), PER_SEC(2), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         {
         f32 v[4] __attribute__((aligned(16)));
@@ -422,43 +422,43 @@ void saur_beast_update(Moby *saur) {
             if (pvars->target != 0) {
                 moby_set_controller_speed_limits(saur, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 anim_play_on_self_and_owner(saur, 9, 6, 0, 0xA);
-                moby_set_state(saur, 0x12, -1);
+                moby_set_state(saur, SAUR_BEAST_CHARGES_SHOT, -1);
             } else {
                 moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
-                moby_set_state(saur, 0xF, -1);
+                moby_set_state(saur, SAUR_BEAST_CHASES, -1);
             }
         }
         break;
     }
-    case 16:
+    case SAUR_BEAST_RECOVERS:
         if (saur->anim_flags & MOBY_ANIM_ENDED) {
             pvars->move.braking = PER_SEC_SQ(3);
             if (pvars->target != 0) {
                 moby_set_controller_speed_limits(saur, PER_SEC_SQ(8), PER_SEC(4), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 anim_play_on_self_and_owner(saur, 9, 6, 0, 0xA);
-                moby_set_state(saur, 0x12, -1);
+                moby_set_state(saur, SAUR_BEAST_CHARGES_SHOT, -1);
             } else {
                 moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
-                moby_set_state(saur, 0xF, -1);
+                moby_set_state(saur, SAUR_BEAST_CHASES, -1);
             }
         }
         break;
-    case 17:
+    case SAUR_BEAST_FOLLOWS_ENTER_PATH:
         moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
         if (path_follow_nodes(saur, g_paths_l11[pvars->enter_path]) != 0) {
-            moby_set_state(saur, 0x18, -1);
+            moby_set_state(saur, SAUR_BEAST_TURNS, -1);
             anim_play_on_self_and_owner(saur, 0xF, 4, 0, 0xA);
             moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             pvars->move.braking = PER_SEC_SQ(3);
             pvars->enter_path = -1;
             pvars->area_path = -1;
             if (pvars->target == 0)
-                moby_set_state(saur, 0xE, 2);
+                moby_set_state(saur, SAUR_BEAST_NOTICES, SAUR_BEAST_FIGHTS);
         }
         break;
-    case 18: {
+    case SAUR_BEAST_CHARGES_SHOT: {
         f32 spark_pos[4] __attribute__((aligned(16)));
         f32 spark_offset[4] __attribute__((aligned(16)));
         f32 f, g;
@@ -482,11 +482,11 @@ void saur_beast_update(Moby *saur) {
         }
         if (saur->anim_flags & MOBY_ANIM_ENDED) {
             anim_play_on_self_and_owner(saur, 0xA, 7, 0, 0xA);
-            moby_set_state(saur, 0x16, -1);
+            moby_set_state(saur, SAUR_BEAST_SHOOTS, -1);
         }
         break;
     }
-    case 21: {
+    case SAUR_BEAST_CLAWS: {
         f32 f;
 
         f = moby_get_anim_value(saur);
@@ -497,9 +497,9 @@ void saur_beast_update(Moby *saur) {
                 FastDiffRots(saur->rot[2], fast_arc_tan(g_hero.motion.pos[0] - saur->position[0],
                                                                  g_hero.motion.pos[1] - saur->position[1])) < DEG(20)) {
                 anim_play_on_self_and_owner(saur, 0xC, 0, 0, 0xA);
-                moby_set_state(saur, 0x15, -1);
+                moby_set_state(saur, SAUR_BEAST_CLAWS, -1);
             } else {
-                moby_set_state(saur, 0xF, -1);
+                moby_set_state(saur, SAUR_BEAST_CHASES, -1);
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
                 moby_set_controller_speed_limits(saur, 0.0033333334f, PER_SEC(6), DEG_PER_SEC(4), PER_SEC(DEG(360)));
             }
@@ -508,12 +508,12 @@ void saur_beast_update(Moby *saur) {
     }
     /* Fires the beam from the rider's gun: aims on frame 3, extends it until frame 9, then pulls
        in its tail. */
-    case 22: {
+    case SAUR_BEAST_SHOOTS: {
         f32 anim_time;
         f32 beam_damage;
 
         if (pvars->target == 0) {
-            moby_set_state(saur, 0xF, -1);
+            moby_set_state(saur, SAUR_BEAST_CHASES, -1);
             anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
         }
         if (saur->anim_flags & MOBY_ANIM_ENDED) {
@@ -521,25 +521,25 @@ void saur_beast_update(Moby *saur) {
                 pvars->roar_count < 3) {
                 if (FastDiffRots(saur->rot[2], fast_arc_tan(g_hero.motion.pos[0] - saur->position[0],
                                                                      g_hero.motion.pos[1] - saur->position[1])) > DEG(5)) {
-                    moby_set_state(saur, 0x18, -1);
+                    moby_set_state(saur, SAUR_BEAST_TURNS, -1);
                     anim_play_on_self_and_owner(saur, 0xF, 4, 0, 0xA);
                 } else {
                     anim_play_on_self_and_owner(saur, 9, 6, 0, 0xA);
-                    moby_set_state(saur, 0x12, -1);
+                    moby_set_state(saur, SAUR_BEAST_CHARGES_SHOT, -1);
                 }
             } else if (vec_distance_xy(saur->position, g_hero.motion.pos) > 10.0f && pvars->target != 0 &&
                        pvars->roar_count >= 3 && pvars->linked_moby == -1) {
                 anim_play_on_self_and_owner(saur, 3, 2, 0, 0xA);
-                moby_set_state(saur, 0x17, -1);
+                moby_set_state(saur, SAUR_BEAST_PAUSES, -1);
                 pvars->roar_count = 0;
             } else {
-                moby_set_state(saur, 0x18, -1);
+                moby_set_state(saur, SAUR_BEAST_TURNS, -1);
                 anim_play_on_self_and_owner(saur, 0xF, 4, 0, 0xA);
             }
             if (pvars->target != 0) {
                 pvars->roar_count = pvars->roar_count + 1;
             } else {
-                moby_set_state(saur, 0xF, -1);
+                moby_set_state(saur, SAUR_BEAST_CHASES, -1);
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
                 break;
             }
@@ -738,41 +738,41 @@ void saur_beast_update(Moby *saur) {
         }
         break;
     }
-    case 23: {
+    case SAUR_BEAST_PAUSES: {
         u8 *p = saur->position;
 
         if (saur->anim_flags & MOBY_ANIM_ENDED) {
             if (vec_distance_xy(p, g_hero.motion.pos) < 25.0f && pvars->target != 0) {
-                moby_set_state(saur, 0x18, -1);
+                moby_set_state(saur, SAUR_BEAST_TURNS, -1);
                 anim_play_on_self_and_owner(saur, 5, 4, 0, 0xA);
             } else {
-                moby_set_state(saur, 0xF, -1);
+                moby_set_state(saur, SAUR_BEAST_CHASES, -1);
                 anim_play_on_self_and_owner(saur, 6, 5, 0, 0xA);
             }
         } else if (vec_distance_xy(p, g_hero.motion.pos) < 6.0f) {
             anim_play_on_self_and_owner(saur, 9, 6, 0, 0xA);
-            moby_set_state(saur, 0x12, -1);
+            moby_set_state(saur, SAUR_BEAST_CHARGES_SHOT, -1);
         }
         break;
     }
-    case 24:
+    case SAUR_BEAST_TURNS:
         if (FastDiffRots(saur->rot[2], fast_arc_tan(g_hero.motion.pos[0] - saur->position[0],
                                                              g_hero.motion.pos[1] - saur->position[1])) <= DEG(5)) {
             anim_play_on_self_and_owner(saur, 9, 6, 0, 0xA);
-            moby_set_state(saur, 0x12, -1);
+            moby_set_state(saur, SAUR_BEAST_CHARGES_SHOT, -1);
         } else {
             moby_step_controller(saur, saur->position, fast_arc_tan(g_hero.motion.pos[0] - saur->position[0],
                                                            g_hero.motion.pos[1] - saur->position[1]));
         }
         break;
-    case 25:
+    case SAUR_BEAST_JUMPS_DOWN:
         if (saur->anim_flags & MOBY_ANIM_ENDED) {
             if (pvars->is_beam_on == 0) {
                 anim_play_on_self_and_owner(saur, 5, 4, 0, 0);
-                moby_set_state(saur, 5, -1);
+                moby_set_state(saur, SAUR_BEAST_FOLLOWS_START_PATH, -1);
             } else {
                 anim_play_on_self_and_owner(saur, 5, 4, 0, 0);
-                moby_set_state(saur, 6, -1);
+                moby_set_state(saur, SAUR_BEAST_FOLLOWS_START_PATH_WITH_BEAM, -1);
             }
         } else if (saur->next_seq == 0xE) {
             moby_set_controller_speed_limits(saur, PER_SEC(8), PER_SEC(4), DEG_PER_SEC_SQ(2000), DEG(40));

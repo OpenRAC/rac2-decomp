@@ -8,6 +8,7 @@
 
 #include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
+#include "pvars/swamp_monster.h"
 extern void swamp_monster_apply_damage_pal(u8 *);
 extern void swamp_monster_release_timers(u8 *);
 extern void anim_start_blended_pal(void *,int,int,int);
@@ -28,10 +29,10 @@ void swamp_monster_eye_update_pal(Moby *moby)
     float value;
     swamp_monster_apply_damage_pal(moby);
     switch (moby->behavior) {
-    case 0:
+    case SWAMP_EYE_STARTS:
         swamp_monster_init_linked_body_part(moby);
         break;
-    case 1:
+    case SWAMP_EYE_WAITS:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->seq != 2 && !math_random_int_below(15)) {
                 if (moby->next_seq != 2) anim_start_blended_pal(moby,2,0,10);
@@ -40,34 +41,34 @@ void swamp_monster_eye_update_pal(Moby *moby)
         if (state->has_goal) {
             script_queue_keyed_request(state->request_key_D0,state->request_D8);
             if (moby->next_seq!=1) anim_start_blended_pal(moby,1,0,10);
-            moby_set_state(moby,0,5);
+            moby_set_state(moby,0,SWAMP_EYE_WATCHES);
         }
         break;
-    case 2:
+    case SWAMP_EYE_GOES_DOWN:
         if (!math_random_int_below(5)) swamp_monster_spawn_splash_pal(moby,3,10,1);
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             moby->flags &= ~MOBY_IS_TARGET;
             if (moby->next_seq) anim_start_blended_pal(moby,0,0,10);
             moby->anim_speed=0.0f;
-            moby_set_state(moby,0,4);
+            moby_set_state(moby,0,SWAMP_EYE_IS_UNDER_WATER);
         }
         break;
-    case 3:
+    case SWAMP_EYE_COMES_UP:
         if (!math_random_int_below(5)) swamp_monster_spawn_splash_pal(moby,3,10,1);
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             moby->flags |= MOBY_IS_TARGET;
             if (moby->next_seq!=1) anim_start_blended_pal(moby,1,0,10);
-            moby_set_state(moby,0,5);
+            moby_set_state(moby,0,SWAMP_EYE_WATCHES);
         }
         break;
-    case 4:
+    case SWAMP_EYE_IS_UNDER_WATER:
         if (state->has_goal>0) {
             moby->anim_speed=1.0f;
             if (moby->next_seq) anim_start_blended_pal(moby,0,0,10);
-            moby_set_state(moby,0,3);
+            moby_set_state(moby,0,SWAMP_EYE_COMES_UP);
         }
         break;
-    case 5:
+    case SWAMP_EYE_WATCHES:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->seq != 2 && !math_random_int_below(15)) {
                 if (moby->next_seq != 2) anim_start_blended_pal(moby,2,0,10);
@@ -84,11 +85,11 @@ void swamp_monster_eye_update_pal(Moby *moby)
                 script_queue_keyed_request(state->request_key_D4,state->request_DC);
                 moby->flags &= ~MOBY_IS_TARGET;
                 if (moby->next_seq != 3) anim_start_blended_pal(moby,3,0,20);
-                moby_set_state(moby,0,2);
+                moby_set_state(moby,0,SWAMP_EYE_GOES_DOWN);
             }
         }
         break;
-    case 6:
+    case SWAMP_EYE_IS_HIT:
         FastVecAdd(offset,moby->position,state->push);
         if (point_in_path_xy(offset,(unsigned char *)g_paths_l01[state->area_path]->points,g_paths_l01[state->area_path]->count))
             qcopy(moby->position,offset);
@@ -105,15 +106,15 @@ void swamp_monster_eye_update_pal(Moby *moby)
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
             if (state->info.health<=0.0f) {
                 moby->flags &= ~MOBY_IS_TARGET;
-                moby_set_state(moby,0,7);
+                moby_set_state(moby,0,SWAMP_EYE_DIES);
             } else {
                 moby->flags |= MOBY_IS_TARGET;
                 if (moby->next_seq!=1) anim_start_blended_pal(moby,1,0,10);
-                moby_set_state(moby,0,5);
+                moby_set_state(moby,0,SWAMP_EYE_WATCHES);
             }
         }
         break;
-    case 7:
+    case SWAMP_EYE_DIES:
         script_queue_keyed_request(state->request_key_D4,state->request_DC);
         if (state->group!=-1) moby_set_byte_on_group(state->group,1);
         SetDeathBits_pal(moby,0x200,3);

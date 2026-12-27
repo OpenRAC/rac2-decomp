@@ -25,10 +25,10 @@ extern int sprintf(char *, char *, ...);
 extern void hud_update_help_box_l00(char *);
 extern void hud_draw_help_box_pal(char *);
 
-static __inline__ int label_y(void *handle, float value, float scale, float half, int active)
+static __inline__ int label_y(void *handle, float base_y, float scale, float half, int active)
 {
     int mode = g_hud_mode_l03;
-    float scaled = value * scale + half;
+    float scaled = base_y * scale + half;
     int result = scaled;
     void *copy;
 
@@ -41,10 +41,10 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
         scaled = half;
     return result;
 }
-static __inline__ int label_y2(void *handle, float value, float scale, float half, int active)
+static __inline__ int label_y2(void *handle, float base_y, float scale, float half, int active)
 {
     int mode = g_hud_mode_l03;
-    float scaled = value * scale + half;
+    float scaled = base_y * scale + half;
     int result = scaled;
 
     if (mode == active)
@@ -54,9 +54,9 @@ static __inline__ int label_y2(void *handle, float value, float scale, float hal
     return result;
 }
 
-static __inline__ int screen_coord(int mode, float value, float offset, int one)
+static __inline__ int screen_coord(int mode, float coord, float offset, int one)
 {
-    float scaled = value * g_hud_scale_l03 + 0.5f;
+    float scaled = coord * g_hud_scale_l03 + 0.5f;
 
     if (mode == one)
         return (int)(scaled + offset);

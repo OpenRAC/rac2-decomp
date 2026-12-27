@@ -58,7 +58,7 @@ int UpdateAimTurn_pal(Moby *object, char *target) {
     aim_direction = (char *)&local.aim_direction;
     speed = g_boss_turn_speed_default * PAL_SPEED(DEG_PER_SEC(1));
     if (state->path_is_clear && state->target_is_visible) {
-        mode = ((unsigned char *)object)[0x20];
+        mode = object->state;
         if ((unsigned char)mode != 7 || g_boss_half_time_frames / 2 < g_enemy_relocate_count) {
             if ((unsigned char)mode == 16) speed = g_boss_turn_speed_mode_sixteen * PAL_SPEED(DEG_PER_SEC(1));
             else if ((unsigned)(mode - 13) < 3) speed = g_boss_turn_speed_mode_thirteen * PAL_SPEED(DEG_PER_SEC(1));

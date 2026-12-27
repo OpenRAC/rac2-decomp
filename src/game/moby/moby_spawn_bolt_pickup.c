@@ -34,31 +34,11 @@ typedef struct BoltVars {
     u8 pad5c[0xC];
     float startZ;
 } BoltVars;
-typedef struct BoltSpawnObject {
-    u8 pad00[0x10];
-    Vec4 position;
-    u8 state, pad21[3];
-    MobyClass *objectClass;
-    u8 pad28[4];
-    float scale;
-    u8 updateDistance, visible;
-    short drawDistance;
-    unsigned short flags;
-    u8 pad36[0x2d];
-    u8 life;
-    u8 pad64[4];
-    BoltVars *vars;
-    u8 pad6c[0x4c];
-    struct BoltSpawnObject *parent;
-    u8 padbc[4];
-    Vec4 orientation[3];
-    Vec4 rotation;
-} BoltSpawnObject;
 /* Allocate the denomination near the camera and initialize its pickup motion. */
-BoltSpawnObject *moby_spawn_bolt_pickup(BoltSpawnObject *source, void *position, void *velocity, u32 flags, int value, int kind)
+Moby *moby_spawn_bolt_pickup(Moby *source, void *position, void *velocity, u32 flags, int value, int kind)
 {
     Moby *object;
-    BoltSpawnObject *parent;
+    Moby *parent;
     BoltVars *state;
     Vec4 *orientation;
     Vec4 crossed, difference;
@@ -70,13 +50,13 @@ BoltSpawnObject *moby_spawn_bolt_pickup(BoltSpawnObject *source, void *position,
     }
     switch (value) {
     default:
-    case 1: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT); scale=g_bolt_pickup_scale_1; break;
-    case 5: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_2); scale=g_bolt_pickup_scale_5; break;
-    case 20: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_3); scale=g_bolt_pickup_scale_20; break;
-    case 50: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_4); scale=g_bolt_pickup_scale_50; break;
-    case 100: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_5); scale=g_bolt_pickup_scale_100; break;
-    case 500: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_6); scale=g_bolt_pickup_scale_500; break;
-    case 1000: object=(BoltSpawnObject *)CreateMoby(MOBY_CLASS_BOLT_7); scale=g_bolt_pickup_scale_1000; break;
+    case 1: object=(Moby *)CreateMoby(MOBY_CLASS_BOLT); scale=g_bolt_pickup_scale_1; break;
+    case 5: object=(Moby *)CreateMoby(MOBY_CLASS_BOLT_2); scale=g_bolt_pickup_scale_5; break;
+    case 20: object=(Moby *)CreateMoby(MOBY_CLASS_BOLT_3); scale=g_bolt_pickup_scale_20; break;
+    case 50: object=(Moby *)CreateMoby(MOBY_CLASS_BOLT_4); scale=g_bolt_pickup_scale_50; break;
+    case 100: object=(Moby *)CreateMoby(MOBY_CLASS_BOLT_5); scale=g_bolt_pickup_scale_100; break;
+    case 500: object=(Moby *)CreateMoby(MOBY_CLASS_BOLT_6); scale=g_bolt_pickup_scale_500; break;
+    case 1000: object=(Moby *)CreateMoby(MOBY_CLASS_BOLT_7); scale=g_bolt_pickup_scale_1000; break;
     }
     if (object) {
     state=(BoltVars *)object->pvars;
@@ -104,7 +84,7 @@ BoltSpawnObject *moby_spawn_bolt_pickup(BoltSpawnObject *source, void *position,
     state->phase=math_random_angle();
     state->startZ=object->position[2];
     spin=math_random_float_range(0.0f,720.0f)*DEG_PER_SEC(1);
-    FastVecSub(&difference,&source->position,object->position);
+    FastVecSub(&difference,source->position,object->position);
     FastVecCross(&crossed,&state->velocity,&difference);
     vec_scale_to_length(&state->spin,&crossed,1.0f);
     math_build_axis_angle_quat(&state->spin,&state->spin,spin);

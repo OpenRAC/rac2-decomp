@@ -3,6 +3,16 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum NotakPathGunnerState {
+    PATH_GUNNER_MOVES_TO_PATH = 2,
+    PATH_GUNNER_FOLLOWS_PATH = 3,
+    PATH_GUNNER_FOLLOWS_PATH_IN_AREA = 4,
+    PATH_GUNNER_LEAVES_PATH = 5,
+    PATH_GUNNER_HOVERS_IN_AREA = 6,
+    PATH_GUNNER_EXPLODES = 8
+};
+
 /*
  * Class 3015.
  * Its update: path_gunner_update.

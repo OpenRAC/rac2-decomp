@@ -44,7 +44,7 @@ extern void joba_enemy_reset(u8 *);
 /* The class table base read through an incomplete `sda` array: cc1 emits the one-instruction
    load, which the assembler expands absolute (`lui $r` / `lw $r,%lo($r)`) and which is not
    hoisted out of the loop, as retail has it (docs/build/compiler-notes.md). */
-extern u8 *D_L11_001B359C_base[] __asm__("D_L11_001B359C") __attribute__((sda));
+extern Moby *D_L11_001B359C_base[] __asm__("D_L11_001B359C") __attribute__((sda));
 
 /* Calls the matching handler for every fighter in the arena group. */
 void arena_run_member_handlers_pal(Moby *obj)
@@ -61,7 +61,7 @@ void arena_run_member_handlers_pal(Moby *obj)
         return;
     cursor = (u16 *)list;
     do {
-        entry = D_L11_001B359C_base[0] + ((*cursor & 0x7FFF) << 8);
+        entry = &D_L11_001B359C_base[0][*cursor & 0x7FFF];
         switch (entry->oclass) {
         case 0xD98 /* Joba security robot */:
             security_robot_deactivate(entry);
@@ -107,11 +107,10 @@ void arena_run_member_handlers_pal(Moby *obj)
    walk stops when the group word (re-read after every callback) is 0xFF or above the limit
    kept at g_moby_group_count_l11. */
 
-#define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)D_L11_001FC420[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
+    for (p = (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]; \
+         (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L11_001B35B8[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]); \
          p++)
 
 

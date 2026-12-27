@@ -70,7 +70,7 @@ void grulch_update(Moby *object)
         if (other->oclass==MOBY_CLASS_FALLING_OBJECT) platform_set_path_index(other,object);
     }
     switch(object->behavior) {
-    case 0:
+    case GRULCH_IS_CALM:
         if (vars->linked_moby==-1 || vars->linked_moby_2==-1 ||
             &g_moby_pool_start_l17[0][vars->linked_moby_2]==object ||
             !&g_moby_pool_start_l17[0][vars->linked_moby_2] ||
@@ -87,52 +87,52 @@ void grulch_update(Moby *object)
                     object->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
                     object->collision=object->pclass->collision;
                     if(*(short *)((u8 *)entityBase + 0xAA + (vars->linked_moby) * 256)==0x929) {
-                        moby_set_state(object,8,3);
+                        moby_set_state(object,GRULCH_RIDES,GRULCH_WAS_HIT);
                         anim_start_immediate(object,9,0);
                         object->rot[2]=g_moby_pool_start_l17[0][vars->linked_moby].rot[2];
                         vars->linked_moby=-1;
                     } else {
                         vars->linked_moby=-1;
-                        moby_set_state(object,10,2);
+                        moby_set_state(object,GRULCH_NOTICES,GRULCH_FIGHTS);
                         if(object->next_seq!=2) anim_start_blended(object,2,0,14);
                         goto restoreCollision;
                     }
                     }
                 } else {
-                    moby_set_state(object,10,2);
+                    moby_set_state(object,GRULCH_NOTICES,GRULCH_FIGHTS);
                     if(object->next_seq!=2) anim_start_blended(object,2,0,14);
 restoreCollision:
                     object->flags&=~(MOBY_HIDDEN | MOBY_NO_ANIM);
                     object->collision=object->pclass->collision;
                 }
             } else if(vars->was_hit) {
-                moby_set_state(object,2,1);
+                moby_set_state(object,GRULCH_ROAMS,GRULCH_IS_ALERT);
                 vars->was_hit=0;
                 vars->bark_delay=FloatToInt(math_random_float_range(vars->bark_period*0.8f,vars->bark_period*1.2f)*60.0f);
                 vars->timer_400=0;
             }
         }
         break;
-    case 1:
+    case GRULCH_IS_ALERT:
         if(vars->idle_count==1 && vars->timer_440==0) {
             grulch_activate_group_members(object);
-            moby_set_state(object,10,2);
+            moby_set_state(object,GRULCH_NOTICES,GRULCH_FIGHTS);
             if(object->next_seq!=2) anim_start_blended(object,2,0,14);
         } else if(vars->bark_delay==0) {
-            moby_set_state(object,1,0);
+            moby_set_state(object,GRULCH_STANDS,GRULCH_IS_CALM);
             if(object->next_seq!=0) anim_start_blended(object,0,0,12);
         }
         break;
-    case 2:
+    case GRULCH_FIGHTS:
         if(vars->idle_count!=1 && math_random_int_below(19)==0) {
-            moby_set_state(object,2,1);
+            moby_set_state(object,GRULCH_ROAMS,GRULCH_IS_ALERT);
             vars->bark_delay=FloatToInt(math_random_float_range(vars->bark_period*0.8f,vars->bark_period*1.2f)*60.0f);
             vars->timer_400=0;
         }
         break;
-    case 3:
+    case GRULCH_WAS_HIT:
         if(flag_set_second_pending(object) && object->anim_speed<0.0f) object->anim_speed=1.0f;
-        if(object->state!=8) {
+        if(object->state!=GRULCH_RIDES) {
             flags=moby_dispatch_action_by_kind(object,&vars->reaction.fade.timer);
             if(flags&1) {
                 vars->reaction.flags=0;
@@ -143,10 +143,10 @@ restoreCollision:
             if(flags&2) {
                 if(vars->idle_count==1 && vars->timer_440==0) {
                     grulch_activate_group_members(object);
-                    moby_set_state(object,4,2);
+                    moby_set_state(object,GRULCH_WATCHES,GRULCH_FIGHTS);
                     if(object->next_seq!=9) anim_start_blended(object,9,0,14);
                 } else {
-                    moby_set_state(object,2,1);
+                    moby_set_state(object,GRULCH_ROAMS,GRULCH_IS_ALERT);
                     vars->bark_delay=FloatToInt(math_random_float_range(vars->bark_period*0.8f,vars->bark_period*1.2f)*60.0f);
                     vars->timer_400=math_random_int_range(120,700);
                 }
@@ -169,7 +169,7 @@ restoreCollision:
         return;
     }
     switch(object->state) {
-    case 1:
+    case GRULCH_STANDS:
         FastDecTimer((short *)&vars->timer_400);
         if(object->next_seq==0 && vars->timer_400!=0) {
             if(object->next_seq!=9) anim_start_blended(object,9,0,14);
@@ -187,7 +187,7 @@ restoreCollision:
             if(object->next_seq!=9) anim_start_blended(object,9,0,12);
         }
         break;
-    case 2:
+    case GRULCH_ROAMS:
         FastDecTimer((short *)&vars->timer_400);
         if(object->next_seq!=9 && object->next_seq!=5 && object->next_seq!=4) {
             if(object->next_seq!=9) anim_start_blended(object,9,0,14);
@@ -205,18 +205,18 @@ restoreCollision:
             if(object->next_seq!=9) anim_start_blended(object,9,0,12);
         }
         goto restoreAnimationSpeed;
-    case 10:
+    case GRULCH_NOTICES:
         if(object->anim_flags&MOBY_ANIM_ENDED) {
-            moby_set_state(object,4,-1);
+            moby_set_state(object,GRULCH_WATCHES,-1);
             if(object->next_seq!=9) anim_start_blended(object,9,0,14);
         }
         StepAngleTowardTarget(&object->rot[2],0,fast_arc_tan(g_hero.motion.pos[0]-object->position[0],g_hero.motion.pos[1]-object->position[1]),PER_SEC(DEG(360)));
         break;
-    case 4:
+    case GRULCH_WATCHES:
         if(flag_set_first_pending(object)) vars->timer_418=math_random_int_range(80,100);
         object->anim_speed=1.0f;
         if(vec_distance_xy(object->position,vars->target_408->position)<=g_grulch_near_distance) {
-            moby_set_state(object,5,2);
+            moby_set_state(object,GRULCH_RUSHES,GRULCH_FIGHTS);
             if(object->next_seq!=6) anim_start_blended(object,6,2,6);
             vars->angle=0;
         } else if(fast_dec_word_timer((int *)&vars->timer_418)) {
@@ -230,11 +230,11 @@ restoreCollision:
                 vars->angle=angle;
             }
             vars->timer_418=math_random_int_range(150,200);
-            moby_set_state(object,5,2);
+            moby_set_state(object,GRULCH_RUSHES,GRULCH_FIGHTS);
             if(object->next_seq!=6) anim_start_blended(object,6,2,6);
         }
         break;
-    case 5:
+    case GRULCH_RUSHES:
         if(object->seq==6) {
             if(math_is_value_within_step(object,8.0f)) PlayMobySound(3,0,object);
             if(object->seq==6) {
@@ -245,11 +245,11 @@ restoreCollision:
                     if(vec_distance_xy(object->position,vars->target_408->position)>g_grulch_near_distance) {
                         if((vec_distance_xy(object->position,vars->target_408->position)==0.0f ? 1.0f : 0.0f)>g_grulch_near_distance) {
                             if(math_random_int_range(0,7)>0) {
-                                moby_set_state(object,11,2);
+                                moby_set_state(object,GRULCH_CELEBRATES,GRULCH_FIGHTS);
                                 if(object->next_seq!=7) anim_start_blended(object,7,0,14);
                             }
                         } else {
-                            moby_set_state(object,6,2);
+                            moby_set_state(object,GRULCH_BACKS_AWAY,GRULCH_FIGHTS);
                             if(object->next_seq!=9) anim_start_blended(object,9,0,14);
                         }
                     }
@@ -257,13 +257,13 @@ restoreCollision:
             }
         }
         break;
-    case 11:
+    case GRULCH_CELEBRATES:
         if(object->anim_flags&MOBY_ANIM_ENDED) {
-            moby_set_state(object,4,2);
+            moby_set_state(object,GRULCH_WATCHES,GRULCH_FIGHTS);
             if(object->next_seq!=9) anim_start_blended(object,9,0,0);
         }
         break;
-    case 6:
+    case GRULCH_BACKS_AWAY:
         moby_set_controller_speed_limits(object,0.005f,PER_SEC(6),DEG(1),DEG(60));
         if(flag_set_first_pending(object)) {
             FastVecSub(vars->target_3E0,object->position,vars->target_408->position);
@@ -279,10 +279,10 @@ restoreCollision:
         }
         if(object->seq==9 && (object->anim_flags&MOBY_ANIM_ENDED)) {
             if(vars->has_hit==0) {
-                moby_set_state(object,4,2);
+                moby_set_state(object,GRULCH_WATCHES,GRULCH_FIGHTS);
                 if(object->next_seq!=9) anim_start_blended(object,9,0,6);
             } else {
-                moby_set_state(object,11,2);
+                moby_set_state(object,GRULCH_CELEBRATES,GRULCH_FIGHTS);
                 if(object->next_seq!=7) anim_start_blended(object,7,0,14);
                 vars->has_hit=0;
             }
@@ -290,22 +290,22 @@ restoreAnimationSpeed:
             object->anim_speed=1.0f;
         }
         break;
-    case 8:
+    case GRULCH_RIDES:
         movement[0]=FastCos(object->rot[2])*(1.0f/60.0f)*(vars->speed_bonus+vars->speed_bonus);
         movement[1]=FastSin(object->rot[2])*(1.0f/60.0f)*(vars->speed_bonus+vars->speed_bonus);
         movement[2]=0;
         add_vectors(position,object->position,movement);
-        if(vec_distance_xy(object->position,vars->hero_position)>6.0f) moby_set_state(object,4,2);
+        if(vec_distance_xy(object->position,vars->hero_position)>6.0f) moby_set_state(object,GRULCH_WATCHES,GRULCH_FIGHTS);
         break;
-    case 3:
+    case GRULCH_IS_THROWN:
         angle=FastAddRotations(fast_arc_tan(vars->target_408->position[0]-object->position[0],vars->target_408->position[1]-object->position[1]),vars->angle);
         MobySpringTurn(object,angle,(float *)(&vars->turn_velocity),0.05f,0.3f,PER_SEC(DEG(360)));
         if(object->anim_flags&MOBY_ANIM_ENDED) {
-            moby_set_state(object,4,-1);
+            moby_set_state(object,GRULCH_WATCHES,-1);
             if(object->next_seq!=9) anim_start_blended(object,9,0,15);
         }
         break;
-    case 9:
+    case GRULCH_IS_PULLED_IN:
         if(grulch_update_pulled_in(object)) {
             SetDeathBits(object,0,3);
             DeleteMoby(object);
@@ -313,6 +313,6 @@ restoreAnimationSpeed:
         }
         break;
     }
-    if(object->state!=8 && object->state!=9 && object->state!=6) grulch_turn_and_fall(object);
+    if(object->state!=GRULCH_RIDES && object->state!=GRULCH_IS_PULLED_IN && object->state!=GRULCH_BACKS_AWAY) grulch_turn_and_fall(object);
     grulch_update_animation(object);
 }

@@ -107,7 +107,6 @@ void train_update_l19(Moby *moby)
     MobyClass *link_rec;
     Moby *records;
     Moby *records2;
-    char *src;
     char *sound;
     char *target;
     int hit_count;

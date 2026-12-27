@@ -68,7 +68,6 @@ s32 hero_set_move_state_l00(s32 action, s32 animate) {
     f32 dir[4];
     f32 pos[4];
     Moby *hero_moby;
-    u8 *hit_52;
     Impact *damage_effect_8c;
     Impact *damage_effect_16;
     Impact *damage_effect_72;

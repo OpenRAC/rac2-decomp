@@ -127,7 +127,7 @@ void prison_actor_state_update_pal(Moby *moby)
                 if (math_random_int_below(5) != 0 && moby->next_seq != 5)
                     anim_start_blended(moby, 5, 0, 8);
             }
-            if (moby->command == 1 && (moby->anim_flags & 2))
+            if (moby->command == 1 && (moby->anim_flags & MOBY_ANIM_ENDED))
                 moby_set_state(moby, 2, -1);
         }
         break;
@@ -146,7 +146,7 @@ void prison_actor_state_update_pal(Moby *moby)
         }
         if (vars->unk_764 != -1)
             actor_aim_at_target(moby, g_cuboids_l14[vars->unk_764].position);
-        if (moby->anim_flags & 2)
+        if (moby->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(moby, 5, 2);
         break;
     case 5:
@@ -155,7 +155,7 @@ void prison_actor_state_update_pal(Moby *moby)
             if (moby->next_seq != math_random_int_below(2) + 10)
                 anim_start_blended(moby, math_random_int_below(2) + 10, 0, 8);
         } else {
-            if (moby->command == 0 && (moby->anim_flags & 2)) {
+            if (moby->command == 0 && (moby->anim_flags & MOBY_ANIM_ENDED)) {
                 if (vars->route_734 != -1) {
                     float turn_rate, aim_rate;
                     moby->command = 1;
@@ -177,7 +177,7 @@ void prison_actor_state_update_pal(Moby *moby)
                     if (moby->next_seq != math_random_int_below(2) + 12)
                         anim_start_blended(moby, math_random_int_below(2) + 12, 0, 8);
                 }
-            } else if (moby->command == 2 && (moby->anim_flags & 2)) {
+            } else if (moby->command == 2 && (moby->anim_flags & MOBY_ANIM_ENDED)) {
                 if (actor_group_has_active_non_tourist(moby))
                     moby_set_state(moby, 5, -1);
                 else
@@ -191,7 +191,7 @@ void prison_actor_state_update_pal(Moby *moby)
             if (moby->next_seq != math_random_int_below(2) + 10)
                 anim_start_blended(moby, math_random_int_below(2) + 10, 0, 8);
         } else {
-            if (moby->command == 0 && (moby->anim_flags & 2)) {
+            if (moby->command == 0 && (moby->anim_flags & MOBY_ANIM_ENDED)) {
                 float turn_rate, aim_rate;
                 moby->command = 1;
                 turn_rate = vars->unk_728;
@@ -208,7 +208,7 @@ void prison_actor_state_update_pal(Moby *moby)
                     if (moby->next_seq != math_random_int_below(2) + 12)
                         anim_start_blended(moby, math_random_int_below(2) + 12, 0, 8);
                 }
-            } else if (moby->command == 2 && (moby->anim_flags & 2)) {
+            } else if (moby->command == 2 && (moby->anim_flags & MOBY_ANIM_ENDED)) {
                 moby_set_state(moby, 6, -1);
             }
         }

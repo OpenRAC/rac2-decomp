@@ -115,7 +115,6 @@ void hero_update_move_physics_us2(void) {
     f32 temp_f0_71;
     f32 speed62;
     s32 lim67;
-    s32 *cnt32;
     f32 v0[4] __attribute__((aligned(16)));
     f32 v10[4] __attribute__((aligned(16)));
     f32 v20[4] __attribute__((aligned(16)));
@@ -137,13 +136,6 @@ void hero_update_move_physics_us2(void) {
     void* var_s1_5_u2;
     f32 var_f12_16_u2;
     void* var_a1_5_u2;
-    s32 var_a0_2_u2;
-    void* var_s0_3_u2;
-    s32 var_v0_8_u2;
-    s32 var_v1_4_u2;
-    void* var_a0_13_u2;
-    s32 var_a0_2_u3;
-    void* var_s0_3_u3;
     s32 lim;
     s32 lim2;
     s32 lim3;
@@ -175,9 +167,7 @@ void hero_update_move_physics_us2(void) {
     f32 temp_f0_13;
     f32 temp_f0_14;
     f32 temp_f0_15;
-    f32 temp_f0_16;
     f32 temp_f0_17;
-    f32 temp_f0_18;
     f32 temp_f0_19;
     f32 temp_f0_20;
     f32 temp_f0_21;
@@ -204,8 +194,6 @@ void hero_update_move_physics_us2(void) {
     f32 temp_f12_4;
     f32 temp_f12_5;
     f32 temp_f12_6;
-    f32 temp_f12_7;
-    f32 temp_f1;
     f32 temp_f1_10;
     f32 temp_f1_11;
     f32 temp_f1_12;
@@ -230,9 +218,7 @@ void hero_update_move_physics_us2(void) {
     f32 temp_f20_14;
     f32 temp_f20_15;
     f32 temp_f20_16;
-    f32 temp_f20_17;
     f32 temp_f20_18;
-    f32 temp_f20_19;
     f32 temp_f20_2;
     f32 temp_f20_3;
     f32 temp_f20_4;
@@ -256,47 +242,34 @@ void hero_update_move_physics_us2(void) {
     f32 temp_f2_6;
     f32 temp_f2_7;
     f32 temp_f3;
-    f32 var_f0;
     f32 var_f0_10;
     f32 var_f0_11;
     f32 var_f0_12;
-    f32 var_f0_13;
-    f32 var_f0_14;
-    f32 var_f0_15;
     f32 var_f0_2;
     f32 var_f0_3;
     f32 var_f0_4;
     f32 var_f0_5;
     f32 var_f0_6;
-    f32 var_f0_7;
     f32 var_f0_8;
     f32 var_f0_9;
     f32 var_f12;
-    f32 var_f12_10;
-    f32 var_f12_11;
     f32 var_f12_13;
-    f32 var_f12_14;
     f32 var_f12_15;
     f32 var_f12_16;
     f32 var_f12_17;
     f32 var_f12_18;
     f32 var_f12_19;
-    f32 var_f12_20;
     f32 var_f12_21;
-    f32 var_f12_22;
     f32 var_f12_4;
     f32 var_f12_5;
     f32 var_f12_6;
     f32 var_f12_7;
     f32 var_f12_8;
-    f32 var_f12_9;
     f32 var_f14;
-    f32 var_f14_2;
     f32 var_f1;
     f32 var_f1_2;
     f32 var_f1_3;
     f32 var_f1_4;
-    f32 var_f1_5;
     f32 var_f20;
     f32 var_f20_10;
     f32 var_f20_11;
@@ -324,9 +297,7 @@ void hero_update_move_physics_us2(void) {
     f32 var_f2_2;
     f32 var_f2_3;
     f32 var_f2_4;
-    f32 var_f2_5;
     s16 temp_a2_5;
-    s32 temp_v0_4;
     s16 temp_v0_8;
     s32 temp_v1_10;
     s32 temp_v1_9;
@@ -351,7 +322,6 @@ void hero_update_move_physics_us2(void) {
     Moby *temp_v0;
     s32 temp_v0_12;
     s32 temp_v0_13;
-    s32 temp_v0_14;
     s32 temp_v0_15;
     s32 temp_v0_16;
     s32 temp_v0_17;
@@ -369,17 +339,13 @@ void hero_update_move_physics_us2(void) {
     s32 temp_v1_34;
     s32 temp_v1_35;
     Moby *temp_v1_4;
-    s32 temp_v1_5;
     Moby *temp_v1_6;
     s32 temp_v1_7;
     s32 temp_v1_8;
-    s32 var_a0;
-    s32 var_a0_10;
     s32 var_a0_11;
     s32 var_a0_12;
     s32 var_a0_2;
     s32 var_a0_4;
-    s32 var_a0_5;
     s32 var_a0_8;
     s32 var_a0_9;
     s32 var_a1_2;
@@ -390,23 +356,14 @@ void hero_update_move_physics_us2(void) {
     s32 var_s1_2;
     s32 var_s1_3;
     s32 var_s7;
-    s32 var_v0;
     s32 var_v0_2;
     s32 var_v0_4;
-    s32 var_v0_5;
     s32 var_v0_6;
-    s32 var_v0_7;
     s32 var_v0_8;
-    s32 var_v1;
     s32 var_v1_2;
     s32 var_v1_3;
     s32 var_v1_4;
-    s32* var_s1_4;
-    s32* var_s1_6;
-    u16 temp_v0_3;
     u16 temp_v1_11;
-    u16 temp_v1_2;
-    u32 temp_a0;
     u32 temp_v1;
     u32 temp_v1_13;
     u32 temp_v1_27;
@@ -417,11 +374,9 @@ void hero_update_move_physics_us2(void) {
     u32 temp_v1_33;
     u32 temp_v1_36;
     u32 temp_v1_3;
-    u32 var_a1_3;
     u8 temp_a0_14;
     u8 temp_a0_2;
     u8 temp_v1_25;
-    u8 var_a0_6;
     void* temp_a0_10;
     void* temp_a0_11;
     void* temp_a0_12;
@@ -453,7 +408,6 @@ void hero_update_move_physics_us2(void) {
     HeroMotion *temp_s1_5;
     HeroMotion *temp_s1_6;
     HeroMotion *temp_s1_7;
-    void* temp_s1_8;
     Hero *temp_s2;
     HeroMotion *temp_s2_2;
     HeroAttack *temp_s2_3;
@@ -472,10 +426,6 @@ void hero_update_move_physics_us2(void) {
     Hero *temp_v1_32;
     HeroAttack *temp_v1_37;
     Hero *temp_v1_38;
-    void* temp_v1_39;
-    void* var_a0_13;
-    void* var_a0_7;
-    void* var_a1_5;
     void* var_s0_3;
     void* var_s1_5;
     Moby *var_v0_3;
@@ -2817,13 +2767,13 @@ block_807:
                 m = ((s32 *)g_nearby_mobys_l20)[k];
                 if (m != 0) {
                     switch (((Moby *)m)->oclass) {
-                    case 0xCB:
+                    case MOBY_CLASS_DECOY:
                         moby_queue_hit(m, g_hero.moby, 0x10000, g_hero.motion.body_center, g_impact_effect_data, 100.0f);
                         break;
-                    case 0x1366:
+                    case MOBY_CLASS_MINITURRET:
                         moby_raise_state_to_eight();
                         break;
-                    case 0x1367:
+                    case MOBY_CLASS_MEGATURRET:
                         moby_raise_state_to_eight_copy();
                         break;
                     }

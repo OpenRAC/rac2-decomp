@@ -1,4 +1,5 @@
 #include "names.h"
+#include "moby_classes.h"
 /* joba_rider_update_pal, the PAL copy of joba_rider_update: the same C, where rename anim_start_blended becomes anim_start_blended_pal; rename part_spawn_explosion_with_sparks becomes part_spawn_explosion_with_sparks_pal; rename moby_apply_damage_to_object becomes moby_apply_damage_to_object_pal; rename part_spawn_spinning_pairs_l04 becomes part_spawn_spinning_pairs_l04_pal; rename gfx_start_color_fade becomes gfx_start_color_fade_pal; rename SetDeathBits becomes SetDeathBits_pal. */
 #include "common.h"
 #include "structs/camera.h"
@@ -135,7 +136,7 @@ int joba_rider_update_pal(Moby *moby)
         state->info.morph = 1;
         if (state->can_attack != 0) {
             Moby *mount;
-            moby_set_state(moby, 1, 5);
+            moby_set_state(moby, JOBA_TRIBESMAN_SITS, JOBA_TRIBESMAN_RIDES);
             if (state->linked_moby != -1) {
                 mount = &g_moby_pool_start_l11[state->linked_moby];
                 state->mount = mount;
@@ -167,20 +168,20 @@ int joba_rider_update_pal(Moby *moby)
                 STUB_printf(g_str_debug_rider);
                 --g_active_rider_count;
                 state->can_attack = 0;
-                moby_set_state(moby, 4, 0);
+                moby_set_state(moby, 4, JOBA_TRIBESMAN_IS_CALM);
                 return 1;
             }
         } else {
-            moby_set_state(moby, 4, 0);
+            moby_set_state(moby, 4, JOBA_TRIBESMAN_IS_CALM);
             if (moby->next_seq != 0x24) anim_start_blended_pal(moby, 0x24, 0, 0);
             kind = state->seat;
             if (kind == 1) {
                 state->target = &g_moby_pool_start_l11[state->linked_moby_2];
-                moby_set_state(moby, 5, 0);
+                moby_set_state(moby, JOBA_TRIBESMAN_TALKS, JOBA_TRIBESMAN_IS_CALM);
                 if (moby->next_seq != 0x1c) anim_start_blended_pal(moby, 0x1c, 0, 0);
             } else if (kind == 2) {
                 state->target = &g_moby_pool_start_l11[state->linked_moby_2];
-                moby_set_state(moby, 5, 0);
+                moby_set_state(moby, JOBA_TRIBESMAN_TALKS, JOBA_TRIBESMAN_IS_CALM);
                 if (moby->next_seq != 0x1e) anim_start_blended_pal(moby, 0x1e, 5, 0);
             } else if (kind == 3) {
                 unsigned short *ids;
@@ -196,12 +197,12 @@ int joba_rider_update_pal(Moby *moby)
                     if (*(short *)ids < 0) break;
                     ++ids;
                 }
-                moby_set_state(moby, 5, 0);
+                moby_set_state(moby, JOBA_TRIBESMAN_TALKS, JOBA_TRIBESMAN_IS_CALM);
                 if (moby->next_seq != 0x1e) anim_start_blended_pal(moby, 0x1e, 0, 0);
             } else if (state->enter_path != -1) {
-                moby_set_state(moby, 0xe, 0);
+                moby_set_state(moby, JOBA_TRIBESMAN_FOLLOWS_ENTER_PATH, JOBA_TRIBESMAN_IS_CALM);
                 if (moby->next_seq != 0x10) anim_start_blended_pal(moby, 0x10, 0, 0);
-                if (state->is_jumping != 0) moby_set_state(moby, 0xf, 0);
+                if (state->is_jumping != 0) moby_set_state(moby, JOBA_TRIBESMAN_FOLLOWS_ENTER_PATH_ALERT, JOBA_TRIBESMAN_IS_CALM);
             }
             state->child_29C = CreateMoby(0x9ac);
             if ((void *)state->child_29C == 0) return 1;
@@ -272,7 +273,7 @@ int joba_rider_update_pal(Moby *moby)
         Moby *attacker = state->info.attacker;
         if (attacker != 0) {
             kind = attacker->oclass;
-            if (kind != 0x47 && kind != 0xdd9 && kind != 0xd1b && kind != 0xce7 && kind != MOBY_CLASS_JOBIAN_SAUR_BEAST && kind != 0)
+            if (kind != MOBY_CLASS_WRENCH && kind != MOBY_CLASS_SHOT_2 && kind != MOBY_CLASS_THROWN_PROJECTILE && kind != MOBY_CLASS_HERO_LIGHTNING_BURST && kind != MOBY_CLASS_JOBIAN_SAUR_BEAST && kind != 0)
                 g_enemy_spawn_enabled = 0;
         }
         if (moby->command == 1 && hit_result != 1) {
@@ -302,7 +303,7 @@ int joba_rider_update_pal(Moby *moby)
         state->damage_taken = 0;
         state->fade.color[0] = 0xd2;
         gfx_start_color_fade_pal(moby, &state->fade);
-        if (moby->behavior != 2) tribesman_alert_group(moby);
+        if (moby->behavior != JOBA_TRIBESMAN_FIGHTS) tribesman_alert_group(moby);
         if ((unsigned int)(hit_result - 4) < 2 && g_moby_group_count_l11 >= moby->group &&
             moby_count_group_not_in_state(moby->group, -1) >= 2) {
             unsigned short *ids;
@@ -324,7 +325,7 @@ int joba_rider_update_pal(Moby *moby)
         moby_copy_joint_transform_to_object(moby, state->child_278, 1, 0);
     state->zone = hero_check_distance_zones(moby, (int *)(&state->zone_target), state->zone_distance,
                                     state->zone_distance_2, 0, state->near_distance, state->far_distance);
-    if (moby->behavior != 4 && moby->state != 0x25) {
+    if (moby->behavior != JOBA_TRIBESMAN_WAS_HIT && moby->state != 0x25) {
         float ground = coll_probe_ground_height_below(moby->position, 0, 0.5f);
         float drop = PAL_SPEED(0.31333333f);
         float height = moby->position[2] - drop;
@@ -332,7 +333,7 @@ int joba_rider_update_pal(Moby *moby)
         if (height < ground) moby->position[2] = ground;
     }
     ground_height = coll_probe_ground_height_below(moby->position, 0, 0.5f);
-    if (moby->position[2] - ground_height > 20.0f && ground_height < moby->position[2] && moby->behavior != 5) {
+    if (moby->position[2] - ground_height > 20.0f && ground_height < moby->position[2] && moby->behavior != JOBA_TRIBESMAN_RIDES) {
         moby_set_state(moby, 0x25, 9);
         if (moby->next_seq != 0x23) anim_start_blended_pal(moby, 0x23, 0, 8);
     }

@@ -429,7 +429,7 @@ void trooper_copy_owner_value_self_torso(Moby *moby)
 }
 
 /* Copies the color of one object onto another. */
-void moby_copy_color(char *object, char *target)
+void moby_copy_color(char *object, Moby *target)
 {
     int out0, out1, out2;
 

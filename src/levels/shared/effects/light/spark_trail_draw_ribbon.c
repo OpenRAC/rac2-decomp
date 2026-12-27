@@ -52,7 +52,6 @@ void spark_trail_draw_ribbon(Moby *object) {
     float life;
     float alpha;
     int i;
-    float *uv;
     u32 color;
 
     /* Frames left times pvars +0x3C, probably the fraction of life remaining; it fades the

@@ -122,10 +122,10 @@ void spinning_effect_update_alt_pal(Moby *moby) {
         {
             float *random = scratch.late.random;
             char *dir = (char *)moby + 0xc0 + math_random_int_below(2) * 16;
-            float f;
-            if (math_random_int_below(2)) f = g_enemy_random_scale_gp;
-            else f = -g_enemy_random_scale;
-            FastVecScale(random, dir, f);
+            float side_distance;
+            if (math_random_int_below(2)) side_distance = g_enemy_random_scale_gp;
+            else side_distance = -g_enemy_random_scale;
+            FastVecScale(random, dir, side_distance);
             FastVecAdd(moby->position, moby->position, scratch.late.random);
         }
         arena_push_point_out(moby->position, 0.0f);

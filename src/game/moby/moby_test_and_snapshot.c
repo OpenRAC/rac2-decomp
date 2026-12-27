@@ -120,7 +120,6 @@ void cam_update_state(void) {
     Camera *target;
     char *vectors;
     char *tail;
-    char *unused;
 
     camera->water_frames = camera->water_frames + 1;
     cam_update_black_fade();

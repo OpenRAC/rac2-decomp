@@ -10,12 +10,12 @@ extern u8 *g_part_tex_floating_dust;
 /* Spawns a spinning spark particle at position with velocity that lasts lifetime frames
    (PAL: scaled to 50 Hz). */
 unsigned char *part_spawn_floating_dust_pal(VecQuad *position, VecQuad *velocity, int lifetime) {
-    Particle *particle = part_alloc(0x63);
+    Particle *particle = part_alloc(PARTICLE_FLOATING_DUST);
     unsigned char *motion;
     if (particle) {
         motion = particle->data;
         particle->draw_range = FloatToInt(2.0f) + 0x40;
-        particle->blend = 0x44;
+        particle->blend = PARTICLE_BLENDS;
         particle->shape = 0;
         particle->texture = g_part_tex_floating_dust[0];
         particle->size = math_random_float_range(0.05f, 0.2f) * PARTICLE_SIZE_ONE;

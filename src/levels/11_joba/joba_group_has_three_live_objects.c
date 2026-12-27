@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/security_robot.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -92,62 +93,6 @@ void joba_submit_scene_effect_params(Moby *moby)
 }
 
 /* The record behind an object's +0x68 pointer for the kind handled by the two functions below. */
-typedef struct {
-    u8 pad00[0x18];
-    float *params;          /* +0x18, points at paramBlock */
-    u8 pad1C[4];
-    float health;           /* +0x20 */
-    u8 pad24[4];
-    u8 f28;
-    u8 f29;
-    u8 pad2A[4];
-    u8 f2E;
-    u8 pad2F;
-    float f30;
-    u8 f34;
-    u8 pad35[0x48 - 0x35];
-    u8 f48;
-    u8 pad49;
-    u8 f4A;
-    u8 pad4B[5];
-    u8 hitInfo[0x10];       /* +0x50 */
-    u8 f60;
-    u8 pad61[8];
-    u8 f69;
-    u8 pad6A[0x80 - 0x6A];
-    float f80;
-    float f84;
-    u8 pad88[4];
-    float f8C;
-    u8 pad90[8];
-    s32 f98;
-    u8 pad9C[0xFC - 0x9C];
-    float fFC;
-    float paramBlock[5];    /* +0x100 */
-    u8 pad114[0x12C - 0x114];
-    float f12C;
-    float f130;
-    float f134;
-    u8 pad138[0x1D4 - 0x138];
-    float f1D4;
-    u8 pad1D8[0x1E6 - 0x1D8];
-    u8 f1E6;
-    u8 pad1E7;
-    u8 f1E8;
-    u8 f1E9;
-    u8 pad1EA[0x1FC - 0x1EA];
-    u16 spawnTimer;         /* +0x1FC */
-    u8 pad1FE[0x2F0 - 0x1FE];
-    float basis[12];        /* +0x2F0 */
-    float anchor[4];        /* +0x320 */
-    u8 pad330[0x354 - 0x330];
-    Moby *turret;      /* +0x354 */
-    float turnRate;         /* +0x358 */
-    u8 pad35C[0x364 - 0x35C];
-    s16 fireTimer;          /* +0x364 */
-    u8 pad366[0x36E - 0x366];
-    s16 f36E;
-} JobState;
 
 /* Spawns the effect at a random point around the object's anchor when its timer runs out. */
 void part_spawn_timed_effect_near_anchor(Moby *object)
@@ -202,44 +147,44 @@ extern void security_robot_kill(void *, s32, s32);
    stored value does not cross the coin-flip call. */
 void turret_enemy_update(Moby *object)
 {
-    JobState *state = object->pvars;
+    SecurityRobotVars *state = object->pvars;
     Impact *hit;
     float speed;
 
     if (object->state == 0) {
-        state->params = state->paramBlock;
-        state->f48 = FloatToInt(15.0f);
-        state->f4A = FloatToInt(16.0f);
+        state->blocks.move = &state->move;
+        state->info.look_range = FloatToInt(15.0f);
+        state->info.look_height = FloatToInt(16.0f);
         speed = math_random_float_range(10.0f, 30.0f) * DEG(1);
-        state->turnRate = math_random_int_below(2) ? -speed : speed;
-        state->f80 = 1.3f;
-        state->f84 = 1.3f;
-        state->f69 = 2;
-        state->f1E9 = 3;
-        state->f1D4 = 0.5f;
-        state->paramBlock[1] = 0.5f;
-        state->paramBlock[2] = 0.5f;
-        state->f60 = 16;
-        state->f98 = 7;
-        state->f8C = 0.4f;
-        state->f1E6 = 5;
-        state->f1E8 = 2;
-        state->paramBlock[0] = 1.3f;
-        state->paramBlock[3] = 0.5f;
-        state->paramBlock[4] = DEG(90);
-        state->f130 = DEG(30);
-        state->f134 = 0.01f;
-        state->f12C = PER_SEC_SQ(20);
-        state->f28 = 3;
-        state->f29 = 1;
-        state->f30 = 0.75f;
-        state->fireTimer = 0;
+        state->turn_speed = math_random_int_below(2) ? -speed : speed;
+        state->reaction.radius = 1.3f;
+        state->reaction.height = 1.3f;
+        state->reaction.burn_particles = 2;
+        state->move.run_anim = 3;
+        state->move.max_anim_speed = 0.5f;
+        state->move.clearance = 0.5f;
+        state->move.max_step_up = 0.5f;
+        state->reaction.state = 16;
+        state->reaction.behavior = 7;
+        state->reaction.bounce = 0.4f;
+        state->move.turn_left_anim = 5;
+        state->move.walk_anim = 2;
+        state->move.radius = 1.3f;
+        state->move.max_step_down = 0.5f;
+        state->move.max_slope = DEG(90);
+        state->move.walk_angle = DEG(30);
+        state->move.arrive_distance = 0.01f;
+        state->move.gravity = PER_SEC_SQ(20);
+        state->info.weight = 3;
+        state->info.unk_09 = 1;
+        state->info.aim_height = 0.75f;
+        state->fire_timer = 0;
         if (!math_random_int_below(2))
             object->flags |= 0x8000;
-        state->turret = 0;
+        state->child = 0;
         security_robot_deactivate(object);
     }
-    if (state->f36E == 0 && object->state != 18 && !g_hollow_world_alt) {
+    if (state->active == 0 && object->state != 18 && !g_hollow_world_alt) {
         object->flags |= 0x400;
         if (object->in_view && fast_vec_dist(object->position, g_camera_l11.pos) < 24.0f) {
             moby_update_ground_check(object);
@@ -249,35 +194,35 @@ void turret_enemy_update(Moby *object)
         object->flags &= 0xFBFF;
     }
     if (object->state >= 3) {
-        state->fFC = 1.0f;
+        state->reaction.special_damage = 1.0f;
         hit = moby_get_hit(object, 0x10000, 1);
         if (hit) {
-            state->fFC = 1.0f;
+            state->reaction.special_damage = 1.0f;
             if (security_robot_is_holding_item_attacking(object, hit)) {
-                state->f60 = 15;
-                moby_apply_damage_to_object(object, state->hitInfo, 1);
-                state->f60 = 16;
-                if (state->turret && state->fireTimer == 0 && object->in_view) {
-                    part_spawn_dust_pairs(state->turret->position, 2);
-                    state->fireTimer = 60;
+                state->reaction.state = 15;
+                moby_apply_damage_to_object(object, &state->reaction.fade, 1);
+                state->reaction.state = 16;
+                if (state->child && state->fire_timer == 0 && object->in_view) {
+                    part_spawn_dust_pairs(state->child->position, 2);
+                    state->fire_timer = 60;
                 }
             } else {
-                moby_apply_damage_to_object(object, state->hitInfo, 0);
+                moby_apply_damage_to_object(object, &state->reaction.fade, 0);
             }
         } else {
-            moby_apply_damage_to_object(object, state->hitInfo, 0);
+            moby_apply_damage_to_object(object, &state->reaction.fade, 0);
         }
-        if (state->health <= 0.0f && object->behavior != 7 && object->behavior != 8)
+        if (state->info.health <= 0.0f && object->behavior != 7 && object->behavior != 8)
             security_robot_kill(object, 1, 0);
-        if (state->f36E) {
-            matrix_from_basis_rows(state->basis, ((float *)object->rot_rows[0]));
+        if (state->active) {
+            matrix_from_basis_rows(state->last_target, ((float *)object->rot_rows[0]));
             gravity_get_up_direction(object->position, state->anchor, 0);
             if (!arena_is_point_in_inner_zone(object->parent, object->position) && object->behavior != 8) {
-                state->health = 0;
+                state->info.health = 0;
                 moby_set_state(object, 18, 8);
             }
         }
-        if (object->state >= 2 && state->f2E == 2)
+        if (object->state >= 2 && state->info.morph == 2)
             security_robot_kill(object, 1, 1);
         security_robot_update_pairing(object);
     }

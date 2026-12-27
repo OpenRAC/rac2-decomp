@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/pulsing_light4362.h"
 #include "structs/flight_motion.h"
 #include "structs/cuboid.h"
 #include "structs/camera.h"
@@ -23,10 +24,6 @@
 #include "structs/space_mission.h"
 
 /* The instance data of the moby that carries the class 0xF86 mobies. */
-typedef struct {
-    u8 pad000[0x2F0];
-    Manipulator manips[4];      /* 0x2F0: two per side, side 1 first */
-} CarrierVars;
 
 /* The instance data of a class 0xF86 moby. */
 typedef struct {
@@ -40,11 +37,11 @@ extern CameraSystem g_camera_l10;
 
 extern void SpawnSpaceProjectile(u8 *arg0, u32 flags, s32 a, f32 f0, s32 b, f32 f1, f32 f2, f32 f3, s32 c, s32 d, s32 e);
 extern void UpdateAttachedObjectTransform(u8 *arg0);
-extern void hanging_object_aim_joints(u8 *arg0);
-extern void cloud_puff_init(u8 *arg0);
+extern void hanging_object_aim_joints(u8 *moby);
+extern void cloud_puff_init(u8 *moby);
 extern void part_spawn_large_tail_trail(u8 *arg0);
-extern void hrugis_init_flying_piece(Moby *arg0);
-extern void hrugis_start_timed_effect(u8 *arg0);
+extern void hrugis_init_flying_piece(Moby *moby);
+extern void hrugis_start_timed_effect(u8 *moby);
 
 extern SpaceMissionState g_space_mission_state_l10;
 
@@ -153,7 +150,7 @@ void hanging_object_update(Moby *moby) {
    units, and are attached to those joints. Returns the new moby, or 0. */
 Moby *SpawnAttachedObject(Moby *parent, s32 side)
 {
-    CarrierVars *parentVars = parent->pvars;
+    HrugisCloudBossVars *parentVars = parent->pvars;
     Moby *moby = CreateMoby(MOBY_CLASS_HANGING_OBJECT);
     AttachedVars *vars;
     Manipulator *first;
@@ -174,11 +171,11 @@ Moby *SpawnAttachedObject(Moby *parent, s32 side)
         set_identity_rotation_rows(moby->rot_rows);
 
         if (side) {
-            first = parentVars->manips;
-            second = &parentVars->manips[1];
+            first = &parentVars->part_2F0;
+            second = &parentVars->part_330;
         } else {
-            first = &parentVars->manips[2];
-            second = &parentVars->manips[3];
+            first = &parentVars->part_370;
+            second = &parentVars->part_3B0;
         }
         moby_transform_joint_to_world(moby, 0, first->offset.f);
         moby_transform_joint_to_world(moby, 1, second->offset.f);
@@ -436,21 +433,21 @@ void hrugis_empty_func(void)
 {
 }
 
-extern void pulsing_light_init(u8 *arg0);
-extern void pulsing_light_draw_group_glows(u8 *arg0);
+extern void pulsing_light_init(u8 *moby);
+extern void pulsing_light_draw_group_glows(u8 *moby);
 
 /* State 0 waits for state_get_stored_pointer_value, then sets the object up (with an optional
    callback pair); state 1 sets flag 0x1000 only in level 10 while
    level_get_pending_value is 2, advances the phase at +0x268 by pi/30 and pulses the
    colour at +0x78 with it.  g_current_map_index is the current level number. */
-extern void pulsing_light_init(u8 *arg0);
-extern void pulsing_light_draw_group_glows(u8 *arg0);
+extern void pulsing_light_init(u8 *moby);
+extern void pulsing_light_draw_group_glows(u8 *moby);
 extern s32 g_current_map_index[] __attribute__((sda));
 
 /* Update of the pulsing light: sets it up once loading is ready, then pulses its color between
    dim grey and white. Probably hidden on level 10 while level_get_pending_value returns 2. */
 void pulsing_light_update_l10(Moby *moby) {
-    u8 *pvars = moby->pvars;
+    PulsingLight4362Vars *pvars = moby->pvars;
     f32 phase;
     FlightMotion *moby_data;
     s32 level;
@@ -460,10 +457,10 @@ void pulsing_light_update_l10(Moby *moby) {
         moby->update_dist = 0xFF;
         if (state_get_stored_pointer_value() != 0) {
             pulsing_light_init(moby);
-            if (*(s32 *)(pvars + 0x264) != 0) {
+            if (pvars->unk_264 != 0) {
                 space_add_enemy_kind(moby, (s32)moby_noop_callback, (s32)pulsing_light_draw_group_glows, 0);
             }
-            *(f32 *)(pvars + 0x268) = math_random_angle();
+            pvars->phase = math_random_angle();
         }
         break;
     case 1:
@@ -476,8 +473,8 @@ void pulsing_light_update_l10(Moby *moby) {
             moby->flags &= 0xEFFF;
         }
         moby_process_collision_hit(moby, 0, 0, 0);
-        phase = FastAddRotations(*(f32 *)(pvars + 0x268), PER_SEC(DEG(360)));
-        *(f32 *)(pvars + 0x268) = phase;
+        phase = FastAddRotations(pvars->phase, PER_SEC(DEG(360)));
+        pvars->phase = phase;
         moby->glow_color = FastTweenColor(0x20202020, -1, (FastCos(phase) + 1.0f) * 0.5f);
         break;
     }

@@ -22,19 +22,6 @@ typedef struct {
     void *f28;
 } Tail;
 
-typedef struct {
-    char pad0[1];
-    char f01;
-    char f02;
-    char f03;
-    int f04;
-    char f08;
-    char f09;
-    char pad2[2];
-    float f0C;
-    VecQuad f10;
-    Tail tail;
-} ObjectView;
 
 extern int g_level_group_index __attribute__((sda));
 

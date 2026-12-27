@@ -31,7 +31,7 @@ char *hero_l07_find_aim_target_in_cone_pal(Moby *obj,Vec4 *origin,float *yaw,flo
     Moby *candidate;
     TargetInfo *definition;
     Moby *hit;
-    Vec4 *pos; int n,index,accepted,visible,tries,i;
+    Vec4 *pos; int disabled_count,index,accepted,visible,tries,i;
     float best=g_aim_target_max_distance_l07,heading,elevation,delta,distance,dot,length,angle,radius;
     start->q=origin->q;
     FastVecScale(&frame.offset,g_hero.moby->rot_rows[2],0.5f);
@@ -41,7 +41,7 @@ char *hero_l07_find_aim_target_in_cone_pal(Moby *obj,Vec4 *origin,float *yaw,flo
         qcopy(start,g_collision_hit_l07.point.i);
         return 0;
     }
-    n=0; index=0;
+    disabled_count=0; index=0;
     for (; (candidate=g_target_list_l07[index])!=0; ++index) {
         if(candidate->state==MOBY_FREE) continue;
         if (candidate->state==MOBY_DELETED || candidate->oclass==MOBY_CLASS_SHEEP || candidate->oclass==MOBY_CLASS_DARK_SHEEP) continue;
@@ -94,8 +94,8 @@ char *hero_l07_find_aim_target_in_cone_pal(Moby *obj,Vec4 *origin,float *yaw,flo
                 hit=g_collision_hit_l07.moby;
                 if(hit) {
                     if(hit->oclass==MOBY_CLASS_SHEEP || hit->oclass==MOBY_CLASS_DARK_SHEEP) {
-                        frame.disabled[n++]=hit; hit->collision=0;
-                        if(n>127) break;
+                        frame.disabled[disabled_count++]=hit; hit->collision=0;
+                        if(disabled_count>127) break;
                         qcopy(&frame.ray,g_collision_hit_l07.point.i);
                         continue;
                     }
@@ -106,6 +106,6 @@ char *hero_l07_find_aim_target_in_cone_pal(Moby *obj,Vec4 *origin,float *yaw,flo
             if(visible) { *pitch=-elevation; best=distance; if(delta<DEG(10)) *yaw=heading; selected=candidate; if(candidate==ctx->unk_10) return (char *)selected; }
         }
     }
-    for(i=0;i<n;++i) { Moby *m=frame.disabled[i]; m->collision=m->pclass->collision; }
+    for(i=0;i<disabled_count;++i) { Moby *disabled_obj=frame.disabled[i]; disabled_obj->collision=disabled_obj->pclass->collision; }
     return (char *)selected;
 }

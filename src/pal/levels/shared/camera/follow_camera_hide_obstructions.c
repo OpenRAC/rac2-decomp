@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/camera.h"
@@ -43,7 +44,7 @@ void follow_camera_hide_obstructions_pal(char *obj)
     char *axis;
     int count,n,blocked=0,numhidden=0,type,camera_type,i;
     float distance=move->distance-state->offset+1.5f;
-    float dot,t;
+    float dot,angle;
     unsigned short timer;
     Moby243 *entry;
     char *goal;
@@ -56,9 +57,9 @@ void follow_camera_hide_obstructions_pal(char *obj)
         for(i=0;i<count;i++) {
             goal=base->target.origin;
             candidate=(Moby243 *)*scan;
-            if(candidate->visible && (!level_has_pending_inner_flag(candidate)||candidate->type==2923)) {
+            if(candidate->visible && (!level_has_pending_inner_flag(candidate)||candidate->type==MOBY_CLASS_PULSING_PLATFORM_TRIGGER)) {
                 type=candidate->type;
-                if(type!=2234 && type!=3335 && type!=4304 && type!=1143 && type!=11) {
+                if(type!=MOBY_CLASS_BARLOW_CREATURE && type!=MOBY_CLASS_JOBIAN_SAUR_BEAST && type!=MOBY_CLASS_YETI && type!=MOBY_CLASS_MEGACORP_VENDOR_LOGO && type!=MOBY_CLASS_MEGACORP_VENDOR) {
                     *hidden++=(char *)candidate;
                     numhidden++;
                     candidate->visible=0;
@@ -73,10 +74,10 @@ void follow_camera_hide_obstructions_pal(char *obj)
                     {
                     float span=move->distance-state->offset;
                     span=dot/span;
-                    t=FastArcSin(span);
+                    angle=FastArcSin(span);
                     }
-                    t=math_fabs(1.5707964f-t);
-                    if(t<0.43633235f) {
+                    angle=math_fabs(1.5707964f-angle);
+                    if(angle<0.43633235f) {
                         FastVecCross(turn_axis,move,axis);
                         vec_scale_to_length(turn_axis,turn_axis,1.0f);
                         if(FastVecDot(turn_axis,to_moby)>0.0f)math_apply_axis_rotation_to_quat(move,move,camera->up,-0.017453294f);
@@ -113,9 +114,9 @@ void follow_camera_hide_obstructions_pal(char *obj)
     if(state->flag) {
         if(FastDecTimer(&state->timer))state->flag=0;
     }
-    t=IntToFloat(state->timer);
-    t=t/IntToFloat(1667);
-    state->offset=math_cosine_blend(0.0f,state->offset,t);
+    angle=IntToFloat(state->timer);
+    angle=angle/IntToFloat(1667);
+    state->offset=math_cosine_blend(0.0f,state->offset,angle);
     goto scaled;
 hold:
     if((short)timer>1667)FastDecTimer(&state->timer);

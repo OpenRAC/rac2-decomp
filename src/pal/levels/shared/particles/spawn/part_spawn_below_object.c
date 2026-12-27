@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particles/fading_puff.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -24,7 +25,7 @@ void part_spawn_below_object_pal(Moby *moby)
         u8 *puff = first + 0x20;
         *(s16 *)(first + 0xa) = 8;
         first[9] = FloatToInt(4.0f) + 112;
-        *(s32 *)(puff + 4) = 2;
+        *(s32 *)(puff + 4) = PUFF_FADES_OUT_FROM_MAX;
         puff[0xa] = 0xdf;
         puff[0xb] = first[0xa];
     }
@@ -35,7 +36,7 @@ void part_spawn_below_object_pal(Moby *moby)
             /* Retail updates the first particle here as well. */
             *(s16 *)(first + 0xa) = 8;
             first[9] = FloatToInt(4.0f) + 112;
-            *(s32 *)(puff + 4) = 2;
+            *(s32 *)(puff + 4) = PUFF_FADES_OUT_FROM_MAX;
             puff[0xa] = 0xdf;
             puff[0xb] = first[0xa];
         }
@@ -47,7 +48,7 @@ void part_spawn_below_object_pal(Moby *moby)
             particle[9] = FloatToInt(4.0f) + 112;
             *(s16 *)(particle + 0xa) = 4;
             particle[8] = math_random_int_below(255);
-            *(s32 *)(puff + 4) = 2;
+            *(s32 *)(puff + 4) = PUFF_FADES_OUT_FROM_MAX;
             puff[0xa] = 0xdf;
             puff[0xb] = first[0xa];
         }

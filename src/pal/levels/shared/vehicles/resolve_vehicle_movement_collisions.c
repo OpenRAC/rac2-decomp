@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -73,7 +74,7 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                     hitpos->q = (VecQuad)((Vec4 *)(&g_collision_hit_l04.point))->q;
                     saved_hit = 1;
                 }
-                type = 0xA1F;
+                type = MOBY_CLASS_PATH_FOLLOWER;
                 result = 1;
                 if (g_collision_hit_l04.moby->oclass == type) {
                     result = 2;
@@ -85,7 +86,7 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                     a->knock_frames = 33;
                     FastVecScale(a->knock_direction, &horizontal, 0.05f);
                 } else if ((mode && g_collision_hit_l04.moby->oclass == MOBY_CLASS_ENEMY_HOVERBIKE)
-                           || (!mode && g_collision_hit_l04.moby->oclass == 0xBBC)) {
+                           || (!mode && g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE)) {
                     part_spawn_burst_l04_pal(&g_collision_hit_l04.point, vel, 2, 0);
                     if (mode) {
                         b = object->pvars;
@@ -156,7 +157,7 @@ int resolve_vehicle_movement_collisions_pal(Moby *object, Vec4 *pos, Vec4 *vel, 
                         a->boost_target = 1;
                     }
                     *flag = 2;
-                } else if (g_collision_hit_l04.moby->oclass == 0x8BA || g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
+                } else if (g_collision_hit_l04.moby->oclass == MOBY_CLASS_BARLOW_CREATURE || g_collision_hit_l04.moby->oclass == MOBY_CLASS_HOVERBIKE_RACE_BOMB) {
                     *flag = 3;
                     make_hit_descriptor(damage, object, 0x30000, &step, 1.0f);
                     (*((u8 *)damage + 0x18)) = 0;

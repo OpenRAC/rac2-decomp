@@ -89,9 +89,9 @@ void trooper_legs_init_pal(Moby *moby) {
         for(i=0;i<2;i++) {
             Moby *child;
             moby_transform_joint_to_world(vars->torso,i,pos);FastVecSub(pos,pos,vars->torso->position);
-            child=part_spawn_flying_fragment_pal(vars->torso,0xD66,pos,&g_zero_vector_l09,0,0,&g_zero_vector_l09,&g_zero_vector_l09,&g_zero_vector_l09,0);
+            child=part_spawn_flying_fragment_pal(vars->torso,MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2,pos,&g_zero_vector_l09,0,0,&g_zero_vector_l09,&g_zero_vector_l09,&g_zero_vector_l09,0);
             if(child && child->oclass==MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && child->state!=MOBY_FREE && child->state!=MOBY_DELETED) {
-                child->draw_dist=(u16)moby->draw_dist;*(u8 **)((u8 *)vars+0x2F0+i*4)=child;child->flags|=2;
+                child->draw_dist=(u16)moby->draw_dist;*(u8 **)((u8 *)vars+0x2F0+i*4)=child;child->flags|=MOBY_NO_UPDATE;
             }
         }
         parameters=&torso_vars->parts;
@@ -107,32 +107,32 @@ void trooper_legs_init_pal(Moby *moby) {
         vars->wake_flags=(vars->wake_flags|1)&0xFD;
         if(vars->starts_unseen) {
             Moby *partner; u8 **slots; int k;
-            moby->in_view=0;moby->collision=0;moby->flags=(moby->flags|1)&0xEFFF;
+            moby->in_view=0;moby->collision=0;moby->flags=(moby->flags|MOBY_HIDDEN)&0xEFFF;
             partner=vars->torso;
             if(partner && partner->oclass==MOBY_CLASS_MEGACORP_TROOPER_TORSO && partner->state!=MOBY_FREE && partner->state!=MOBY_DELETED) {
-                partner->flags|=1;vars->torso->in_view=0;vars->torso->collision=0;vars->torso->flags&=0xEFFF;
+                partner->flags|=MOBY_HIDDEN;vars->torso->in_view=0;vars->torso->collision=0;vars->torso->flags&=0xEFFF;
             }
             slots=(u8 **)vars->arms;
             for(k=0;k<2;k++) {
                 Moby *child=slots[k];
                 if(child && child->oclass==MOBY_CLASS_ROTATING_BOUNCING_EFFECT_2 && child->state!=MOBY_FREE && child->state!=MOBY_DELETED) {
-                    child->flags|=1;slots[k][0x31]=0;
+                    child->flags|=MOBY_HIDDEN;slots[k][0x31]=0;
                 }
             }
-            vars->command=0;vars->hidden=1;moby->flags|=2;
+            vars->command=0;vars->hidden=1;moby->flags|=MOBY_NO_UPDATE;
         }
     }
     if(vars->shoot_range<10.0f)vars->shoot_range=g_trooper_default_param;
     enemy_select_path(moby,vars->start_path,-1);shared_counter_release(moby);*vars->shooters=0;
     if(vars->entry_path!=-1) {
-        vars->path=vars->entry_path;vars->move.flags|=4;moby_set_state(moby,1,1);
+        vars->path=vars->entry_path;vars->move.flags|=4;moby_set_state(moby,1,TROOPER_SLEEPS);
         if(coll_probe_ground_height_below(moby->position,0,0.5f)<moby->position[2]-vars->move.max_step_down-0.1f)
             enemy_set_animation_state_pal(moby,2,0,math_random_int_range(5,10));
         else
             enemy_set_animation_state_pal(moby,13,0,math_random_int_range(10,20));
         vars->area=vars->sleep_area;
     } else {
-        int state;moby_set_state(moby,5,1);state=rand()&1;
+        int state;moby_set_state(moby,TROOPER_STANDS,TROOPER_SLEEPS);state=rand()&1;
         enemy_set_animation_state_pal(moby,state,0,math_random_int_range(10,20));
         vars->area=vars->sleep_area;
     }

@@ -61,7 +61,6 @@ extern CameraSystem g_camera_l09;
 /* Switches the player into a new action, such as jumping or gliding, and starts the matching animation. */
 s32 hero_set_move_state_l09(s32 action, s32 animate) {
     Moby *hero_moby;
-    u8 *hit_e;
     Impact *damage_effect_8c;
     Impact *damage_effect_16;
     Impact *damage_effect_72;

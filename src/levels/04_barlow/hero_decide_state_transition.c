@@ -150,23 +150,12 @@ void hero_decide_state_transition_l04(void) {
     f32 second_point[4] __attribute__((aligned(16)));
     f32 particle_velocity[4] __attribute__((aligned(16)));
     s32 idle_index;
-    s32 sp44;
-    s32 sp48;
-    f32 sp4C;
-    void *sp50;
-    void *sp54;
-    void *sp58;
-    s32 sp5C;
-    s32 sp60;
-    s32 sp64;
     s32 landing_frames;
     s32 press_age;
-    s32 sp70;
     Moby *hero_moby;
     s32 entry_state_group;
     s32 entry_substate;
     s32 entry_anim;
-    s32 temp_a0_11;
     s32 prev_move_state;
     s32 idle_buttons;
 

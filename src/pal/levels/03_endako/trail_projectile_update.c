@@ -26,20 +26,20 @@ extern CollisionHit g_collision_hit_l03;
 extern void part_spawn_spark_burst_3_l00_pal(void *, int, int);
 
 /* Advances the trail, resolves a collision, then settles and fades the object. */
-void trail_l03_projectile_update_l03_pal(Moby *obj)
+void trail_l03_projectile_update_l03_pal(Moby *moby)
 {
     float next_position[4], trace_end[4], matrix[12], particle_position[4], trail_position[4], trail_step[4];
     int i, color;
 
-    TrailL03L03ProjectileUpdateVars *state = obj->pvars;
-    switch (obj->state) {
+    TrailL03L03ProjectileUpdateVars *state = moby->pvars;
+    switch (moby->state) {
     case 0: {
         float size;
-        FastVecAdd(next_position, obj->position, state);
-        vec_scale_to_length(trace_end, obj->rot_rows, g_trail_projectile_trace_length);
+        FastVecAdd(next_position, moby->position, state);
+        vec_scale_to_length(trace_end, moby->rot_rows, g_trail_projectile_trace_length);
         FastVecAdd(trace_end, trace_end, next_position);
-        make_hit_descriptor(matrix, obj, 1, &g_zero_vector_l03, (float)state->unk_38);
-        vec_copy((trail_position), obj->position);
+        make_hit_descriptor(matrix, moby, 1, &g_zero_vector_l03, (float)state->unk_38);
+        vec_copy((trail_position), moby->position);
         FastVecScale(trail_step, state, -0.2f);
         i = 4;
         do {
@@ -51,31 +51,31 @@ void trail_l03_projectile_update_l03_pal(Moby *obj)
             part_spawn_gravity_fade(particle_position, &g_zero_vector_l03, 12, 0x808080, color, 32, 0, size*210000.0f, size*42000.0f, 0.0f, 0);
             FastVecAdd(trail_position, trail_position, trail_step);
         } while (i >= 0);
-        if (CollLine(next_position, trace_end, 0, obj, matrix) && g_collision_hit_l03.surface > 0) {
+        if (CollLine(next_position, trace_end, 0, moby, matrix) && g_collision_hit_l03.surface > 0) {
             vec_copy((char *)state + 0x20, g_collision_hit_l03.point.f);
             vec_copy(state->unk_10, g_collision_hit_l03.normal.f);
             state->unk_34 = g_trail_projectile_trace_length;
             part_spawn_spark_burst_3_l00_pal(g_collision_hit_l03.point.f, 10, 1);
-            moby_set_state(obj, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
-        vec_copy(obj->position, (next_position));
-        if (fast_dec_word_timer(&state->timer)) DeleteMoby(obj);
+        vec_copy(moby->position, (next_position));
+        if (fast_dec_word_timer(&state->timer)) DeleteMoby(moby);
         break;
     }
     case 1: {
-        void *rotation = &obj->rot[1];
+        void *rotation = &moby->rot[1];
         float step;
         step = fast_arc_tan(vec_length_xy(state->unk_10), state->unk_10[2]);
         StepAngleTowardTarget(rotation, 0, step, 0.12566373f);
-        vec_copy(obj->position, (char *)state + 0x20);
-        vec_scale_to_length(next_position, obj->rot_rows, -state->unk_34);
-        FastVecAdd(obj->position, obj->position, next_position);
+        vec_copy(moby->position, (char *)state + 0x20);
+        vec_scale_to_length(next_position, moby->rot_rows, -state->unk_34);
+        FastVecAdd(moby->position, moby->position, next_position);
         ApproachValue(&state->unk_34, 0.0f, 0.0060000005f);
         { float amount = state->unk_34;
           step = amount*1.2566373f;
-          obj->rot[0] = FastAddRotations(obj->rot[0], step); }
+          moby->rot[0] = FastAddRotations(moby->rot[0], step); }
         if (state->unk_34 <= 0.0f) {
-            moby_set_state(obj, 2, -1);
+            moby_set_state(moby, 2, -1);
             state->timer = 50;
         }
         break;
@@ -86,6 +86,6 @@ void trail_l03_projectile_update_l03_pal(Moby *obj)
     }
     return;
 finish:
-    if (obj->alpha < 4) DeleteMoby(obj);
-    else obj->alpha-=4;
+    if (moby->alpha < 4) DeleteMoby(moby);
+    else moby->alpha-=4;
 }

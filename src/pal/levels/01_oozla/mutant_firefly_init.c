@@ -84,7 +84,7 @@ void mutant_firefly_init_pal(Moby *moby)
         qzero_nc(&vars->movement);
         moby->flags &= ~MOBY_IS_TARGET;
         if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 3);
-        moby_set_state(moby, 1, -1);
+        moby_set_state(moby, FIREFLY_WAITS, -1);
         break;
     case 1:
         moby->position[2] = vars->lowest_z;
@@ -93,7 +93,7 @@ void mutant_firefly_init_pal(Moby *moby)
         qzero_nc(&vars->movement);
         moby->flags |= MOBY_IS_TARGET;
         if (moby->next_seq != 1) anim_start_blended_pal(moby, 1, 0, 3);
-        moby_set_state(moby, 6, 0);
+        moby_set_state(moby, FIREFLY_WANDERS, 0);
         break;
     case 2:
         qcopy(&vars->movement, vars->reaction.velocity);
@@ -101,7 +101,7 @@ void mutant_firefly_init_pal(Moby *moby)
         qcopy(vars->ground_point, moby->position);
         if (moby->next_seq != 5) anim_start_blended_pal(moby, 5, 0, 3);
         moby->flags |= MOBY_IS_TARGET;
-        moby_set_state(moby, 4, -1);
+        moby_set_state(moby, FIREFLY_LEAPS, -1);
         break;
     }
 }

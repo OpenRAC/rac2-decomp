@@ -1,6 +1,7 @@
 /* A unit of its own for -G64 -Wa,-G64 (config/cflags.txt): retail reads the twelve-float
    default table through $gp, which its 48-byte extent puts above the -G8 threshold. */
 #include "common.h"
+#include "structs/moby.h"
 #include "game/gameplay.h"
 #include "game/moby.h"
 #include "game/animation.h"
@@ -63,7 +64,7 @@ extern void rotor_reaim_random_spin(void *);
 #define LISTED_RECORD(obj, i) \
     ((struct RotorObject *)(D_L11_001B359C + ((obj)->state->records[i] << 8)))
 #define LINKED_RECORD(obj) \
-    ((struct RotorObject *)(((obj)->state->linked << 8) + (int)D_L11_001B359C))
+    ((struct RotorObject *)MOBY_AT(D_L11_001B359C, (obj)->state->linked))
 
 /* Resets the ten rotors: re-arms the object and the ten records its state lists (each re-aimed
    and given the object's colour), reloads the twelve default weights, refreshes the linked

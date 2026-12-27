@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "pal_units.h"
 #include "vector_math.h"
@@ -92,7 +93,7 @@ void miniturret_glove_update_pal(Moby *object) {
         vec_add_object_direction_scaled(g_miniturret_move_speed * PAL_ACCEL(PER_SEC_SQ(1)), object->position, state);
         vec_transform_or_copy(object->position, object->position);
         excluded[0] = 0;
-        excluded[1] = 0xC5A;
+        excluded[1] = MOBY_CLASS_MINITURRET_GLOVE;
         qcopy(&query.previous, &oldPosition);
         qcopy(&query.position, object->position);
         qcopy(&query.velocity, state);
@@ -238,7 +239,7 @@ check_attached:
     if ((unsigned int)(object->state - 3) < 2)
         part_advance_grow_effect(object);
     fast_dec_float_timer(&state->timer_5C);
-    if ((fast_dec_word_timer(&state->timer_40) || g_hero.state.current == 0x6F) && object->state != 9)
+    if ((fast_dec_word_timer(&state->timer_40) || g_hero.state.current == HERO_STATE_STAND_STILL) && object->state != 9)
         object->state = 8;
     UpdateOwnedParticleTrails(object);
     if ((unsigned int)(object->state - 3) < 2) {

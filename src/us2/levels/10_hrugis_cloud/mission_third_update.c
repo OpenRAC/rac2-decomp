@@ -31,7 +31,7 @@ void mission_third_update_us2(void *object)
         entries = space_get_enemy_kinds();
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
-            if (((Moby *)entries[i])->oclass == 0xF8E)
+            if (((Moby *)entries[i])->oclass == MOBY_CLASS_MISSION_TARGET_SHIP)
                 space_spawn_enemy_group(entries[i], 1);
         }
         cloud_destroy_leftover_objects();

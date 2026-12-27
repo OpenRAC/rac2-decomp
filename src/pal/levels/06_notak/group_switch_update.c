@@ -19,7 +19,7 @@ extern void update_path_moby_spacing_pal(char *);
 extern char *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float, int, int, int, int);
 extern void part_spawn_spark_burst_l01_pal(float *, float *, int, int, int, float, float, float);
 extern int g_moby_group_count_l06 __attribute__((sda));
-extern char *D_L06_001B281C_abs[3] __attribute__((sda));
+extern Moby *D_L06_001B281C_abs[3] __attribute__((sda));
 extern unsigned short *g_moby_group_lists_l06[];
 extern CameraSystem g_camera_l06;
 extern int g_switch_explode_param_a __attribute__((sda));
@@ -40,7 +40,7 @@ void group_switch_update_pal(char *moby_in)
     unsigned short *member_id;
     Moby *member;
     VoicePoolRow *sound_slot;
-    char *member2;
+    Moby *member2;
     unsigned short *member_id2;
     int variant;
     unsigned int state;
@@ -57,7 +57,7 @@ void group_switch_update_pal(char *moby_in)
     case 1:
         if (vars->stop_region != -1 && coll_point_inside_region((char *)g_camera_l06.pos, vars->stop_region) != 0) {
             FOR_EACH_ID(member_id) {
-                member = D_L06_001B281C_abs[0] + ((*member_id & 0x7FFF) << 8);
+                member = &D_L06_001B281C_abs[0][*member_id & 0x7FFF];
                 if (member == 0)
                     break;
                 member->in_view = 0;
@@ -72,11 +72,11 @@ void group_switch_update_pal(char *moby_in)
         if (((Moby *)s1)->in_view == 0)
             break;
         if (fast_dec_word_timer(&vars->delay)) {
-            if (((Moby *)s1)->flags & 0x10) {
+            if (((Moby *)s1)->flags & MOBY_GLOWS) {
                 ((Moby *)s1)->flags &= 0xFFEF;
                 vars->delay = vars->delay_length;
             } else {
-                ((Moby *)s1)->flags |= 0x10;
+                ((Moby *)s1)->flags |= MOBY_GLOWS;
                 vars->delay = 4;
             }
         }
@@ -92,18 +92,18 @@ void group_switch_update_pal(char *moby_in)
             vars->restart_delay = 0x96;
             ((Moby *)s1)->collision = 0;
         }
-        ((Moby *)s1)->hit_slot = 0xFF;
+        ((Moby *)s1)->hit_slot = MOBY_NO_HIT;
         ((Moby *)s1)->rot[2] = FastAddRotations(((Moby *)s1)->rot[2], DEG(180));
         euler_rotation_basis(((Moby *)s1)->rot_rows, ((Moby *)s1)->rot);
         break;
     case 4:
         if (coll_point_inside_region((char *)g_camera_l06.pos, vars->stop_region) == 0) {
             FOR_EACH_ID(member_id2) {
-                member2 = D_L06_001B281C_abs[0] + ((*member_id2 & 0x7FFF) << 8);
+                member2 = &D_L06_001B281C_abs[0][*member_id2 & 0x7FFF];
                 if (member2 == 0)
                     break;
-                *(unsigned char *)(member2 + 0x31) = 1;
-                *(unsigned short *)(member2 + 0x34) &= 0xFFFE;
+                member2->in_view = 1;
+                member2->flags &= 0xFFFE;
             }
             moby_set_state(s1, 1, -1);
         }
@@ -120,7 +120,7 @@ void group_switch_update_pal(char *moby_in)
         }
         if (fast_dec_word_timer(&vars->restart_delay)) {
             ((Moby *)s1)->in_view = 0;
-            ((Moby *)s1)->flags |= 1;
+            ((Moby *)s1)->flags |= MOBY_HIDDEN;
             moby_set_state(s1, 3, -1);
         }
     case 3:

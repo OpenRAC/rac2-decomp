@@ -149,7 +149,7 @@ void plasma_coil_update_pal(Moby *moby) {
                 for(i=0;i<count;i++) {
                     Moby *candidate=g_nearby_mobys_l00[i];
                     TargetInfo *details=moby_get_target_info(candidate);
-                    if (candidate==g_hero.moby || !(candidate->flags&0x1000) || candidate->oclass==MOBY_CLASS_DECAYING_ENEMY || candidate->oclass==0xECC) continue;
+                    if (candidate==g_hero.moby || !(candidate->flags&MOBY_IS_TARGET) || candidate->oclass==MOBY_CLASS_DECAYING_ENEMY || candidate->oclass==0xECC) continue;
                     qcopy(&point,candidate->position);
                     if (details) {
                         moby_forward_position_call(candidate,&delta,1);

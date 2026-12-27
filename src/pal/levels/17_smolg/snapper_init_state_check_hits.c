@@ -92,7 +92,7 @@ void snapper_init_state_check_hits_pal(Moby *moby)
         vars->move.max_step_up=max_step;
         vars->reaction.flags=0;
         if(vars->area==-1 || vars->path==-1) {DeleteMoby(moby);return;}
-        if((unsigned)(vars->platform_index+1)<2) moby_set_state(moby,3,0);else moby_set_state(moby,1,5);
+        if((unsigned)(vars->platform_index+1)<2) moby_set_state(moby,SNAPPER_STANDS,0);else moby_set_state(moby,1,5);
         vars->is_awake=1;vars->group_leader=vars->group_slot;
         if(vars->group_slot) *vars->group_slot=-1;
         vars->route_start=path_build_route_nodes(moby,vars->path,vars->route_nodes,32);

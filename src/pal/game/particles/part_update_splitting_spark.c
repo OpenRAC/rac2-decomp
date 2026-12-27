@@ -38,39 +38,39 @@ int FastDecTimer(short *);
 /* Adapted from RAC1 effect_particle_updates.c; measured against RAC2 retail. */
 /* Updates a spark that splits into smoke puffs when its timer ends, bounces off surfaces and fades (PAL: 50 Hz timings). */
 void part_update_splitting_spark_pal(SplitParticle *particle) {
-    Vec4 v0u;
-    Vec4 v1u;
-    SplitCollision c;
-    f32 v2[4];
+    Vec4 next;
+    Vec4 from;
+    SplitCollision info;
+    f32 off[4];
     SplitMotion *spark;
     SplitParticle *child;
     u8 *pictures;
-    u8 fl;
-    s32 fm;
+    u8 flags;
+    s32 turn_flags;
     s64 hit;
     s32 k, t;
     f32 f, direction, s;
 
     spark = &particle->pv;
     if (particle->h0A != 0 && FastDecTimer(&particle->h0A) != 0) {
-        f32 sp, lo, hi, sc, zero, nsp;
+        f32 spread, lo, hi, sc, zero, nsp;
         spark->f18 |= 0x88;
         lo = 0.5f;
-        sp = particle->f0C / (IntToFloat((u8)spark->pad19[0]) * 28125.0f);
+        spread = particle->f0C / (IntToFloat((u8)spark->pad19[0]) * 28125.0f);
         hi = 0.7f;
         sc = 0.2f;
         particle->f0C = particle->f0C * 0.8f;
         zero = 0.0f;
         f = math_random_float_range(lo, hi);
-        nsp = -sp;
-        FastVecScale(v0u.f, spark, f);
-        v1u.f[0] = particle->posv.f[0] + math_random_float_range(nsp, sp);
-        v1u.f[1] = particle->posv.f[1] + math_random_float_range(nsp, sp);
-        v1u.f[2] = particle->posv.f[2] + math_random_float_range(nsp, sp);
-        v0u.f[0] = v0u.f[0] + math_random_float_range(-particle->pv.x * sc, particle->pv.x * sc);
-        v0u.f[1] = v0u.f[1] + math_random_float_range(-spark->y * sc, spark->y * sc);
-        v0u.f[2] = v0u.f[2] + math_random_float_range(-spark->z * sc, zero);
-        child = (SplitParticle *)part_spawn_scaled_smoke_pal(v1u.f, v0u.f, (spark->f18 & 0x10) | 0x88, spark->f1C, (u8)spark->pad19[0], 128);
+        nsp = -spread;
+        FastVecScale(next.f, spark, f);
+        from.f[0] = particle->posv.f[0] + math_random_float_range(nsp, spread);
+        from.f[1] = particle->posv.f[1] + math_random_float_range(nsp, spread);
+        from.f[2] = particle->posv.f[2] + math_random_float_range(nsp, spread);
+        next.f[0] = next.f[0] + math_random_float_range(-particle->pv.x * sc, particle->pv.x * sc);
+        next.f[1] = next.f[1] + math_random_float_range(-spark->y * sc, spark->y * sc);
+        next.f[2] = next.f[2] + math_random_float_range(-spark->z * sc, zero);
+        child = (SplitParticle *)part_spawn_scaled_smoke_pal(from.f, next.f, (spark->f18 & 0x10) | 0x88, spark->f1C, (u8)spark->pad19[0], 128);
         if (child != 0) {
             child->h0A = 2;
             child->f0C = particle->f0C;
@@ -79,48 +79,48 @@ void part_update_splitting_spark_pal(SplitParticle *particle) {
         particle->pv.x = particle->pv.x + math_random_float_range(-particle->pv.x * sc, particle->pv.x * sc);
         spark->y = spark->y + math_random_float_range(-spark->y * sc, spark->y * sc);
         spark->z = spark->z + math_random_float_range(-spark->z * sc, zero);
-        particle->posv.f[0] = particle->posv.f[0] + math_random_float_range(nsp, sp);
-        particle->posv.f[1] = particle->posv.f[1] + math_random_float_range(nsp, sp);
-        particle->posv.f[2] = particle->posv.f[2] + math_random_float_range(nsp, sp);
+        particle->posv.f[0] = particle->posv.f[0] + math_random_float_range(nsp, spread);
+        particle->posv.f[1] = particle->posv.f[1] + math_random_float_range(nsp, spread);
+        particle->posv.f[2] = particle->posv.f[2] + math_random_float_range(nsp, spread);
     }
     pictures = g_part_tex_smoke_table;
     { int index = particle->b02 - pictures[0];
     particle->b02 = pictures[(particle->h0A + spark->f16 + index) & 7]; }
-    FastVecAdd(v0u.f, particle->posv.f, spark);
+    FastVecAdd(next.f, particle->posv.f, spark);
     hit = 0;
     k = spark->f14;
     if (2 < k) {
-        FastVecSub(v1u.f, particle->posv.f, spark);
+        FastVecSub(from.f, particle->posv.f, spark);
     } else {
-        v1u.q = particle->posv.q;
+        from.q = particle->posv.q;
     }
-    FastVecScale((char *)&c, (char *)&c, 0.01f);
-    fl = spark->f18;
-    if (fl & 8) {
+    FastVecScale((char *)&info, (char *)&info, 0.01f);
+    flags = spark->f18;
+    if (flags & 8) {
         if ((particle->f04 & 0xFF000000) == 0) goto kill;
-        spark->f18 = fl | 8;
-        if (!(spark->f18 & 0x10)) hit = CollLine(v1u.f, v0u.f, 4, spark->f1C, 0) != 0;
+        spark->f18 = flags | 8;
+        if (!(spark->f18 & 0x10)) hit = CollLine(from.f, next.f, 4, spark->f1C, 0) != 0;
     } else {
-        c.f10 = spark->f1C;
-        c.f14 = 0x10001;
-        c.f1C = 1.0f;
-        c.v.q = *(VecQuad *)spark;
-        if (fl & 0x40) vec_clear_128(&c);
-        c.f20 = 1;
-        if (!(spark->f18 & 0x10)) hit = CollLine(v1u.f, v0u.f, 0, spark->f1C, &c) != 0;
+        info.f10 = spark->f1C;
+        info.f14 = 0x10001;
+        info.f1C = 1.0f;
+        info.v.q = *(VecQuad *)spark;
+        if (flags & 0x40) vec_clear_128(&info);
+        info.f20 = 1;
+        if (!(spark->f18 & 0x10)) hit = CollLine(from.f, next.f, 0, spark->f1C, &info) != 0;
     }
     if (hit) {
-        vec_scale_to_length(v2, g_collision_hit.normal.f, 1.0f);
+        vec_scale_to_length(off, g_collision_hit.normal.f, 1.0f);
         reflect_vector(spark, spark, g_collision_hit.normal.f);
         FastVecScale(spark, spark, 0.02f);
-        vec_scale_to_length(v2, g_collision_hit.normal.f, 0.055f);
-        FastVecAdd(particle->posv.f, g_collision_hit.point.i, v2);
+        vec_scale_to_length(off, g_collision_hit.normal.f, 0.055f);
+        FastVecAdd(particle->posv.f, g_collision_hit.point.i, off);
         if (particle->f0C < 200000.0f && (spark->f18 & 8) == 0) {
             particle->f0C = particle->f0C + particle->f0C;
         }
         spark->f18 |= 8;
     } else {
-        qcopy(particle->posv.f, v0u.f);
+        qcopy(particle->posv.f, next.f);
     }
     if (spark->f18 & 8) {
         f32 n;
@@ -149,10 +149,10 @@ void part_update_splitting_spark_pal(SplitParticle *particle) {
         spark->x = spark->x * 0.95f;
         spark->y = spark->y * 0.95f;
     }
-    fm = spark->f18;
+    turn_flags = spark->f18;
     direction = -1.0f;
-    if (fm & 1) direction = 1.0f;
-    if (fm & 8) {
+    if (turn_flags & 1) direction = 1.0f;
+    if (turn_flags & 8) {
         spark->z = spark->z + PAL_ACCEL(0.008f);
         f = IntToFloat(spark->f16);
         spark->t = spark->t + direction * (-0.012f) / f;

@@ -3,6 +3,7 @@
 #include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
+#include "pvars/enemy_hoverbike.h"
 #include "pvars/hoverbike_racer.h"
 
 /* The private data of the object, as far as this file uses it. */
@@ -24,37 +25,37 @@ extern int g_race_time_ticks[] __attribute__((sda));
 /* Collects the racers, sorts their recorded times, and records each rank and
    the next racer in the ordered list. */
 void race_sort_racers_by_finish_time_pal(Moby *player) {
-    u8 *racers[24], **next_racer;
+    Moby *racers[24], **next_racer;
     HoverbikeRacerVars *vars = player->pvars;
     Moby *racer;
-    HoverbikeRacerVars *racer_vars;
+    EnemyHoverbikeVars *racer_vars;
     LevelPath *route;
     int *racer_slot = vars->slots_1E4;
     int i, j, racer_count = 1, finish_a, finish_b, slots_left;
     float length, distance;
 
     next_racer = racers + 1;
-    *(u8 **)(vars->pad_39C) = player;
+    vars->first_racer = player;
     racers[0] = player;
     for (slots_left = 19; slots_left >= 0; slots_left--, racer_slot++) {
         if (*racer_slot != -1) {
             racer = &g_moby_pool_start_l04[*racer_slot];
-            racer_vars = (HoverbikeRacerVars *)racer->pvars;
+            racer_vars = racer->pvars;
             *next_racer++ = racer;
             racer_count++;
-            if (racer_vars->unk_1A0 == 0) {
+            if (racer_vars->finish_time == 0) {
                 route = g_paths_l04[vars->primary];
                 length = (float)route->count * route->points[0].w;
-                distance = length - racer_vars->unk_11C +
-                           length * (float)(g_current_lap[0] - racer_vars->unk_160);
+                distance = length - racer_vars->race_distance +
+                           length * (float)(g_current_lap[0] - racer_vars->mode);
                 if (distance <= 0.0f) {
                     distance = math_random_float_range(10.0f, 20.0f);
                 }
-                racer_vars->unk_1A0 = FloatToInt(distance * 2.4999998f);
-                if (racer_vars->unk_1A0 < 5) {
-                    racer_vars->unk_1A0 = 5;
+                racer_vars->finish_time = FloatToInt(distance * 2.4999998f);
+                if (racer_vars->finish_time < 5) {
+                    racer_vars->finish_time = 5;
                 }
-                racer_vars->unk_1A0 += g_race_time_ticks[0];
+                racer_vars->finish_time += g_race_time_ticks[0];
             }
         }
     }
@@ -69,7 +70,7 @@ void race_sort_racers_by_finish_time_pal(Moby *player) {
                     if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
                         finish_a = g_race_time_ticks[0];
                     } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
-                        finish_a = *(int *)((racer->pvars) + 0x1A0);
+                        finish_a = ((EnemyHoverbikeVars *)racer->pvars)->finish_time;
                     }
                 }
                 {
@@ -77,7 +78,7 @@ void race_sort_racers_by_finish_time_pal(Moby *player) {
                     if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
                         finish_b = g_race_time_ticks[0];
                     } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
-                        finish_b = *(int *)((racer->pvars) + 0x1A0);
+                        finish_b = ((EnemyHoverbikeVars *)racer->pvars)->finish_time;
                     }
                 }
                 if (finish_b < finish_a) {
@@ -88,25 +89,25 @@ void race_sort_racers_by_finish_time_pal(Moby *player) {
             }
         }
     }
-    *(u8 **)(vars->pad_39C) = racers[0];
+    vars->first_racer = racers[0];
     for (i = 0; i < racer_count; i++) {
         Moby *racer;
-        HoverbikeRacerVars *racer_vars;
+        EnemyHoverbikeVars *racer_vars;
         racer = racers[i];
         if (racer->oclass == MOBY_CLASS_HOVERBIKE_RACE) {
             vars->unk_320 = i + 1;
             if (i == racer_count - 1) {
-                *(u8 **)(&vars->pad_39C[4]) = 0;
+                vars->next_racer = 0;
             } else {
-                *(u8 **)(&vars->pad_39C[4]) = racers[i + 1];
+                vars->next_racer = racers[i + 1];
             }
         } else if (racer->oclass == MOBY_CLASS_ENEMY_HOVERBIKE) {
-            racer_vars = (HoverbikeRacerVars *)racer->pvars;
-            *(u8 *)((char *)racer_vars + 0xA2) = i + 1;
+            racer_vars = racer->pvars;
+            racer_vars->place = i + 1;
             if (i == racer_count - 1) {
-                racer_vars->unk_1A4 = 0;
+                racer_vars->next_racer = 0;
             } else {
-                racer_vars->unk_1A4 = racers[i + 1];
+                racer_vars->next_racer = racers[i + 1];
             }
         }
     }

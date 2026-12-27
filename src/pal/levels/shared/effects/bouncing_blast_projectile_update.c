@@ -110,7 +110,7 @@ void bouncing_blast_projectile_update_pal(Moby *object)
                     description = moby_get_target_info(target);
                     if (description != 0 && !(description->health <= 0.0f) && target != 0 &&
                         (char *)target->pclass != 0 &&
-                        target->pclass->type == 5) {
+                        target->pclass->type == MOBY_TYPE_CREATURE) {
                         float distance = fast_vec_dist(target->position, object->position);
                         if (distance < closest) {
                             closest = distance;

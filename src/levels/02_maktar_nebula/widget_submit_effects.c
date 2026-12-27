@@ -60,7 +60,7 @@ void boss_rebuild_joint_widgets(char *moby) {
 
 /* The entity array's base: `sda` with a size over 8 bytes gives the bare-symbol load, which the
    assembler expands to retail's one-register `lui`/`lw` pair instead of a $gp access. */
-extern unsigned char *g_moby_pool_start_l02[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[3] __attribute__((sda));
 
 extern int g_moby_group_count_l02 __attribute__((sda));
 
@@ -77,7 +77,7 @@ void group_set_moby_states_from_mode(Moby *moby) {
     groupEntry = g_moby_group_lists_l02[moby->group];
     while (moby->group != 0xFF && moby->group <= g_moby_group_count_l02 && groupEntry != 0 &&
            ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_group_lists_l02[moby->group])) {
-        entity = g_moby_pool_start_l02[0] + ((*groupEntry & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[0][*groupEntry & 0x7FFF];
         if (entity == 0)
             break;
         if (entity->oclass == MOBY_CLASS_SWING_PLATFORM) {
@@ -100,7 +100,7 @@ int group_are_mobys_settled(Moby *moby) {
     groupEntry = g_moby_group_lists_l02[moby->group];
     while (moby->group != 0xFF && moby->group <= g_moby_group_count_l02 && groupEntry != 0 &&
            ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_group_lists_l02[moby->group])) {
-        entity = g_moby_pool_start_l02[0] + ((*groupEntry & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l02[0][*groupEntry & 0x7FFF];
         if (entity == 0)
             break;
         groupEntry++;
@@ -113,7 +113,7 @@ int group_are_mobys_settled(Moby *moby) {
 extern int g_moby_group_count_l02 __attribute__((sda));
 
 /* The word g_moby_pool_start_l02, read here through $gp; the walks above reach it as a bare symbol. */
-extern char *D_L02_001B359C_gp;
+extern Moby *D_L02_001B359C_gp;
 
 extern unsigned short *g_moby_group_lists_l02[];
 
@@ -128,7 +128,7 @@ void group_reset_moby_hit_points(Moby *moby) {
          moby->group != 0xFF && moby->group <= g_moby_group_count_l02 && groupEntry != 0 &&
          ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_group_lists_l02[moby->group]);
          groupEntry++) {
-        entity = D_L02_001B359C_gp + ((*groupEntry & 0x7FFF) << 8);
+        entity = &D_L02_001B359C_gp[*groupEntry & 0x7FFF];
         if (entity == 0)
             break;
         entity->collision = entity->pclass->collision;
@@ -157,7 +157,7 @@ int group_update_effect_mobys(Moby *moby, void *effectArg) {
          moby->group != 0xFF && moby->group <= g_moby_group_count_l02 && groupEntry != 0 &&
          ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_group_lists_l02[moby->group]);
          groupEntry++) {
-        entity = D_L02_001B359C_gp + ((*groupEntry & 0x7FFF) << 8);
+        entity = &D_L02_001B359C_gp[*groupEntry & 0x7FFF];
         if (entity == 0)
             break;
         if (entity->oclass == MOBY_CLASS_ACTOR_PREPARED) {

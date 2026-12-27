@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "pal_units.h"
 #include "enums/hero_state.h"
@@ -40,15 +41,15 @@ void part_spawn_random_burst_l18_pal(Moby *self) {
     f32 radius;
     f32 angle;
     f32 z;
-    f32 w;
+    f32 size;
 
     for (i = 0; i < g_random_burst_count; i++) {
         look = math_random_int_below(2);
         radius = g_random_burst_x_base + math_random_float_range(-g_random_burst_x_spread, g_random_burst_x_spread);
         angle = g_random_burst_y_base + math_random_float_range(-g_random_burst_y_spread, g_random_burst_y_spread);
         z = -((g_random_burst_pitch_deg + math_random_float_range(-g_random_burst_pitch_spread, g_random_burst_pitch_spread)) * PAL_SPEED(0.00029088825f));
-        w = g_random_burst_size_table[look] + math_random_float_range(-g_random_burst_size_spread_table[look], g_random_burst_size_spread_table[look]);
-        part_create_orbiting_effect(g_burst_origin_position, radius, angle, z, w, g_orbit_effect_radius_table[look], g_orbit_effect_life_min + math_random_int_below(g_orbit_effect_life_max - g_orbit_effect_life_min), vars->kinds[look], look, g_orbit_effect_name_table[look]);
+        size = g_random_burst_size_table[look] + math_random_float_range(-g_random_burst_size_spread_table[look], g_random_burst_size_spread_table[look]);
+        part_create_orbiting_effect(g_burst_origin_position, radius, angle, z, size, g_orbit_effect_radius_table[look], g_orbit_effect_life_min + math_random_int_below(g_orbit_effect_life_max - g_orbit_effect_life_min), vars->kinds[look], look, g_orbit_effect_name_table[look]);
     }
 }
 
@@ -66,7 +67,7 @@ void effect_ring_update_pal(Moby *moby) {
     DamoselEffectRingVars *vars;
     Moby *hero = g_hero.ship_moby;
     int effect_args[13], count;
-    if (hero && hero->oclass == 0x45 && hero->state != 0xFE && hero->state != 0xFD && g_hero.state.current == HERO_STATE_RIDE) return;
+    if (hero && hero->oclass == MOBY_CLASS_FIGHTER_JET && hero->state != MOBY_FREE && hero->state != MOBY_DELETED && g_hero.state.current == HERO_STATE_RIDE) return;
     vars = moby->pvars;
     if (!vars) return;
     if (vars->first_tile && moby->state && vars->region != -1 && !coll_point_inside_region(g_camera_l18.pos, vars->region)) return;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/hero.h"
 #include "structs/pad.h"
 #include "units.h"
@@ -26,26 +27,26 @@ extern char g_str_tweak_flag_label_c[];
 char *museum_explosion_spawn_pal(void *, float, int, int, int, int, int, int, int, int, int, int);
 
 /* Updates a museum explosion test spot: with both buttons pressed in its zone it opens a tweak menu, and every 45 frames it spawns an explosion with the tweaked values (PAL version). */
-void museum_explosion_tweak_update_pal(char *obj) {
-    char *state = *(char **)(obj + 0x68);
+void museum_explosion_tweak_update_pal(char *moby) {
+    char *state = *(char **)(moby + 0x68);
     Moby *menu;
     long buttons;
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (*(unsigned char *)(moby + 0x20)) {
     case 0:
-        *(int *)(obj + 0x1C) = 0;
-        moby_set_state(obj, 1, -1);
+        *(int *)(moby + 0x1C) = 0;
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (*(int *)(state + 0x3C) != -1 && IsPointInCuboid((char *)g_hero.motion.pos, *(int *)(state + 0x3C))) {
             ForceClaimNotice(1, 0x1338, 1);
             buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
             buttons &= 3;
-            if (buttons == 3) moby_set_state(obj, 2, -1);
+            if (buttons == 3) moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
-        if (flag_set_first_pending(obj)) {
-            *(char **)(state + 0x2C) = museum_tweak_menu_spawn(obj);
+        if (flag_set_first_pending(moby)) {
+            *(char **)(state + 0x2C) = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 4, g_str_tweak_toggle_label, 1, 0, 1);
             MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 12, g_str_tweak_value_label_a, 0, 0, 50);
             MuseumTweakMenuAddItem(*(void **)(state + 0x2C), state + 16, g_str_tweak_value_label_b, 0, 0, 50);
@@ -62,18 +63,18 @@ void museum_explosion_tweak_update_pal(char *obj) {
         }
         ForceClaimNotice(1, 0, 1);
         menu = *(char **)(state + 0x2C);
-        if (!menu || menu->oclass != 0x118A || menu->state == 0xFE || menu->state == 0xFD) {
-            moby_set_state(obj, 1, -1);
+        if (!menu || menu->oclass != MOBY_CLASS_MUSEUM_TWEAK_MENU || menu->state == MOBY_FREE || menu->state == MOBY_DELETED) {
+            moby_set_state(moby, 1, -1);
         }
         break;
     }
-    if (*(float *)(obj + 0x1C) >= 45.0f) {
+    if (*(float *)(moby + 0x1C) >= 45.0f) {
         int color;
-        *(int *)(obj + 0x1C) = 0;
+        *(int *)(moby + 0x1C) = 0;
         color = (*(int *)(state + 0x28) << 16) | (*(int *)(state + 0x24) << 8) | *(int *)(state + 0x20);
-        *(char **)state = museum_explosion_spawn_pal(obj + 0x10, *(float *)(state + 4), *(int *)(state + 8), *(int *)(state + 0xC), *(int *)(state + 0x10), *(int *)(state + 0x14), *(int *)(state + 0x18), *(int *)(state + 0x1C), *(int *)(state + 0x30), *(int *)(state + 0x34), *(int *)(state + 0x38), color);
+        *(char **)state = museum_explosion_spawn_pal(moby + 0x10, *(float *)(state + 4), *(int *)(state + 8), *(int *)(state + 0xC), *(int *)(state + 0x10), *(int *)(state + 0x14), *(int *)(state + 0x18), *(int *)(state + 0x1C), *(int *)(state + 0x30), *(int *)(state + 0x34), *(int *)(state + 0x38), color);
     }
-    *(float *)(obj + 0x1C) += 1.0f;
+    *(float *)(moby + 0x1C) += 1.0f;
 }
 
 #include "structs/moby.h"

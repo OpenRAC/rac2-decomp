@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "pvars/joba_arena.h"
@@ -39,11 +40,11 @@ void arena_update_camera_guide_pal(Moby *obj) {
                 (s->camera_guide->dist = g_joba_arena_cam_a_dist, s->camera_guide->height = g_joba_arena_cam_a_height, s->camera_guide->z_ofs = g_joba_arena_cam_a_z_ofs);
                 return;
             }
-            if (((Moby *)(s->watched_enemy))->oclass == 0xD4A)
+            if (((Moby *)(s->watched_enemy))->oclass == MOBY_CLASS_ROTOR_GROUP_STATE)
                 (s->camera_guide->dist = g_joba_arena_cam_c_dist, s->camera_guide->height = g_joba_arena_cam_c_height, s->camera_guide->z_ofs = g_joba_arena_cam_c_z_ofs);
-            if (((Moby *)(s->watched_enemy))->oclass == 0xD4B)
+            if (((Moby *)(s->watched_enemy))->oclass == MOBY_CLASS_TUMBLE_AND_FIRE_STATES)
                 (s->camera_guide->dist = g_joba_arena_cam_e_dist, s->camera_guide->height = g_joba_arena_cam_e_height, s->camera_guide->z_ofs = g_joba_arena_cam_e_z_ofs);
-            else if (((Moby *)(s->watched_enemy))->oclass == 0xB3A)
+            else if (((Moby *)(s->watched_enemy))->oclass == MOBY_CLASS_ARACHNOID)
                 (s->camera_guide->dist = g_joba_arena_cam_d_dist, s->camera_guide->height = g_joba_arena_cam_d_height, s->camera_guide->z_ofs = g_joba_arena_cam_d_z_ofs);
         } else if (obj->state == 9) {
             (s->camera_guide->dist = g_joba_arena_cam_b_dist, s->camera_guide->height = g_joba_arena_cam_b_height, s->camera_guide->z_ofs = g_joba_arena_cam_b_z_ofs);

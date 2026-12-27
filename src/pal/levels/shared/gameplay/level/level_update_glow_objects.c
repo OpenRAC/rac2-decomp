@@ -90,7 +90,7 @@ void level_spawn_glow_object_pal(char *object) {
         if (glow_object != 0) {
             glow_object->draw_dist = 0x20;
             glow_object->flags =
-                glow_object->flags | 2;
+                glow_object->flags | MOBY_NO_UPDATE;
             glow_object->in_view = 1;
             glow_object->light = 0x20202000000000UL;
             glow_object->update = 0;

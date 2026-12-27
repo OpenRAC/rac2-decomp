@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "game/gameplay.h"
 #include "game/hero.h"
@@ -40,7 +41,7 @@ void race_reset_controller_us2(Moby *controller,int hidden)
     F(vars,int,0x31c)=0;
     for(;obj;obj=F(obj,char *,0x28)) {
         unsigned short type=F(obj,unsigned short,0xaa);
-        if ((unsigned int)(type-0xabd)<2 || (short)type==0xb3d || (short)type==0xb3e || (short)type==0xb3f || (short)type==0xb40 || (short)type==0x27f || (short)type==0x70 || (short)type==0x7a) DeleteMoby(obj);
+        if ((unsigned int)(type-MOBY_CLASS_HOMING_ROCKET)<2 || (short)type==MOBY_CLASS_DEBRIS_PIECE_3 || (short)type==MOBY_CLASS_DEBRIS_PIECE_4 || (short)type==MOBY_CLASS_DEBRIS_PIECE_5 || (short)type==MOBY_CLASS_DEBRIS_PIECE_6 || (short)type==MOBY_CLASS_FLASH_LIGHT || (short)type==MOBY_CLASS_GLOW_PARTICLE || (short)type==MOBY_CLASS_FALLING_SPARK) DeleteMoby(obj);
     }
     part_refresh_active_records(controller);racer_activate_linked(controller);
     F(&g_hero,int,0x24a0)=26;

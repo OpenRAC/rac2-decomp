@@ -78,7 +78,7 @@ void gorn_cutscene_update_pal(Moby *self)
         list = space_get_enemy_kinds();
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
-            if (((Moby *)list[i])->oclass == 0x1211)
+            if (((Moby *)list[i])->oclass == MOBY_CLASS_GORN_SHIP)
                 space_spawn_enemy_group_pal(list[i], 1);
         }
         if (g_gate_first_l15 != 0) {
@@ -111,7 +111,7 @@ void gorn_cutscene_update_pal(Moby *self)
         FastVecAdd(ahead, target_pos, step);
         if (CollLine(target_pos, ahead, 0, target_moby, 0) != 0) {
 
-            if ((u8 *)g_collision_hit_l15.moby != 0 && g_collision_hit_l15.moby->oclass == 0x1211)
+            if ((u8 *)g_collision_hit_l15.moby != 0 && g_collision_hit_l15.moby->oclass == MOBY_CLASS_GORN_SHIP)
                 distance = fast_vec_dist(g_collision_hit_l15.point.f, target_pos);
         }
         if (distance < 16.0f)

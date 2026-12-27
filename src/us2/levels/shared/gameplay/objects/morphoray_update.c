@@ -107,8 +107,8 @@ void MorphorayUpdate_us2(Moby *object)
         target=sheepinator_find_target(object,matrix,&beam->aim_x,&beam->aim_y);
         fast_dec_word_timer(&beam->delay);
         if (beam->owner) {
-            if (beam->owner->state==254) goto clear_target;
-            if (beam->owner->state==253) {
+            if (beam->owner->state==MOBY_FREE) goto clear_target;
+            if (beam->owner->state==MOBY_DELETED) {
 clear_target:
                 beam->owner=0; beam->delay=0;
             }

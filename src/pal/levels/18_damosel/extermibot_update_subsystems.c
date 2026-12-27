@@ -1,6 +1,7 @@
 #include "common.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
+#include "pvars/extermibot.h"
 
 extern Moby *g_moby_pool_start_l18[] __attribute__((sda));
 extern void extermibot_init_parts(u8 *moby);

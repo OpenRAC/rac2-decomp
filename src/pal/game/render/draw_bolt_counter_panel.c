@@ -83,7 +83,7 @@ void draw_bolt_counter_panel_pal(void *owner)
     float x, y, step;
     unsigned int color;
     int foreground, shadow;
-    int i, j, digits, n, apostrophe, yoffset, xoffset;
+    int i, j, digits, remaining_bolts, apostrophe, yoffset, xoffset;
 
     sprite_draw(object->top);
     sprite_draw(&object->top[1]);
@@ -102,12 +102,12 @@ void draw_bolt_counter_panel_pal(void *owner)
         { float *value = widget_get_scale(left); *value = -*value; }
         { float *value = widget_get_scale(right); *value = -*value; }
         for (i = 0; i < 8; i++) {
-            HudVEntry *vt = *(HudVEntry **)((char *)&object->a[i] + 0x30);
-            vt[1].fn((char *)&object->a[i] + vt[1].delta);
+            HudVEntry *vtable = *(HudVEntry **)((char *)&object->a[i] + 0x30);
+            vtable[1].fn((char *)&object->a[i] + vtable[1].delta);
         }
         for (j = 0; j < 8; j++) {
-            HudVEntry *vt = *(HudVEntry **)((char *)&object->c[j] + 0x30);
-            vt[1].fn((char *)&object->c[j] + vt[1].delta);
+            HudVEntry *vtable = *(HudVEntry **)((char *)&object->c[j] + 0x30);
+            vtable[1].fn((char *)&object->c[j] + vtable[1].delta);
         }
         sprite_draw(&object->b);
         *widget_get_colors(&object->b) = 0x70FFFEED;
@@ -122,8 +122,8 @@ void draw_bolt_counter_panel_pal(void *owner)
     y += -10.0f;
     color = *widget_get_colors(&object->text);
     digits = 1;
-    n = g_player_bolts.bolts;
-    while (n >= 10) { n /= 10; digits++; }
+    remaining_bolts = g_player_bolts.bolts;
+    while (remaining_bolts >= 10) { remaining_bolts /= 10; digits++; }
     apostrophe = g_language_settings[4] != 3 && g_language_settings[4] != 5 && g_language_settings[4] != 4;
     sprintf(separator, apostrophe ? g_str_apostrophe : g_str_period);
     yoffset = apostrophe ? 21 : 11;

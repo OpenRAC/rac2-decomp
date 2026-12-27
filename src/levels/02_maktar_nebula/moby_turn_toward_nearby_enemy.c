@@ -7,7 +7,7 @@
 #include "game/math.h"
 
 extern u16 *g_moby_group_lists_l02[];
-extern u8 *D_L02_001B359C_1[] __attribute__((sda));
+extern Moby *D_L02_001B359C_1[] __attribute__((sda));
 extern int g_moby_group_count_l02 __attribute__((sda));
 extern float g_moby_turn_max_distance __attribute__((sda));
 extern float g_moby_turn_max_angle_deg __attribute__((sda));
@@ -30,7 +30,7 @@ int moby_turn_toward_nearby_enemy(Moby *moby) {
          (vars->group & 0xFF) != 0xFF && vars->group <= g_moby_group_count_l02 && group_entry != 0 &&
          ((group_entry != 0 && (s16)group_entry[-1] >= 0) || group_entry == g_moby_group_lists_l02[vars->group]);
          group_entry++) {
-        target_moby = (char *)D_L02_001B359C_1[0] + ((*group_entry & 0x7FFF) << 8);
+        target_moby = (char *)&D_L02_001B359C_1[0][*group_entry & 0x7FFF];
         if (target_moby == 0)
             return 0;
         if (moby_get_busy_flag(target_moby) == 0)

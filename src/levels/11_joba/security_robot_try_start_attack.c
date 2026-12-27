@@ -40,15 +40,15 @@ int security_robot_try_start_attack(Moby *object)
     if (fast_vec_dist(object->position, targetPos) < 4.0f) {
         if (angleToTarget < DEG_PER_SEC(900)) {
             if (math_random_int_below(4) == 0) {
-                moby_set_state(object, 0xC, 5);
+                moby_set_state(object, SECURITY_ROBOT_LAUGHS, SECURITY_ROBOT_GESTURES);
                 if (object->next_seq != 7)
                     anim_start_blended(object, 7, 0, 0xA);
             } else if (state->child != 0) {
-                moby_set_state(object, 0xE, 6);
+                moby_set_state(object, 0xE, SECURITY_ROBOT_IS_PUSHED);
                 if (object->next_seq != 9)
                     anim_start_blended(object, 9, 8, 0xF);
             } else {
-                moby_set_state(object, 0xD, 6);
+                moby_set_state(object, 0xD, SECURITY_ROBOT_IS_PUSHED);
                 if (object->next_seq != 8)
                     anim_start_blended(object, 8, 8, 0xF);
             }

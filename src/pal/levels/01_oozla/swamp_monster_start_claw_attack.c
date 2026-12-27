@@ -4,6 +4,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 #include "structs/moby.h"
+#include "pvars/swamp_monster.h"
 
 /* Small data reached through $gp: this is only one instruction at -G8. */
 extern int g_swamp_monster_attack_b_value __attribute__((sda));

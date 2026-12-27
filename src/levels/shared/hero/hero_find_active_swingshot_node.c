@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/swingshot_node.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -26,15 +27,15 @@ int hero_find_active_swingshot_node(void)
         closest = 100000000.0f;
         g_hero.grapple_target_in_sight = 0;
         for (node = g_moby_list_head_l00; node; node = node->next) {
-            char *data;
+            SwingshotNodeVars *data;
             float horizontal, vertical, heading, range, score;
             if (node->oclass != MOBY_CLASS_SWINGSHOT_NODE) continue;
             if (node->flags & MOBY_HIDDEN) continue;
             if ((node->flags & MOBY_IS_TARGET) == 0) continue;
             data = node->pvars;
             if (*(int *)data != 0) continue;
-            if (*(float *)(data + 0x20) != 0.0f &&
-                *(float *)(data + 0x20) < fast_vec_dist(g_hero.motion.pos, node->position)) continue;
+            if (data->max_range != 0.0f &&
+                data->max_range < fast_vec_dist(g_hero.motion.pos, node->position)) continue;
             horizontal = DEG(30);
             vertical = -1.0f;
             if (g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON)
@@ -42,24 +43,24 @@ int hero_find_active_swingshot_node(void)
             heading = g_hero.motion.rot[2];
             if (g_hero.state.control_mode == HERO_MODE_GRIND) heading = g_hero.rail_dir_yaw;
             range = 30.0f;
-            if (*(float *)(data + 0x20) != 0.0f) range = *(float *)(data + 0x20);
+            if (data->max_range != 0.0f) range = data->max_range;
             score = hero_score_target_by_heading(node, blocked, heading, range, horizontal, vertical);
             if (blocked[0] != 0) continue;
             if (vec_distance_xy(g_hero.motion.pos, node->position) < 4.0f) continue;
             if ((unsigned char)node->in_view == 0) score += 10.0f;
-            if (*(int *)(data + 0x1C) >= 0 && IsPointInCuboid(g_hero.motion.pos, *(int *)(data + 0x1C))) continue;
+            if (data->clip_volume >= 0 && IsPointInCuboid(g_hero.motion.pos, data->clip_volume)) continue;
             if (score < closest) { closest = score; best = node; }
         }
         if (best) {
-            unsigned char *data;
+            SwingshotNodeVars *data;
             float value;
             g_hero.grapple_target = best;
             vec_copy(first, &g_hero.motion);
             first[2] += 0.5f;
             vec_copy(second, best->position);
             data = best->pvars;
-            g_hero.grapple_hangs = *(int *)(data + 8);
-            value = *(float *)(data + 4);
+            g_hero.grapple_hangs = data->hangs_after;
+            value = data->length;
             g_hero.grapple_target_dist = closest;
             g_hero.grapple_target_radius = value;
             if (!CollLine(first, second, 2, 0, 0)) g_hero.grapple_target_in_sight = 1;

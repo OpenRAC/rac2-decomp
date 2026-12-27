@@ -537,7 +537,7 @@ unsigned int moby_get_motion_params(struct Moby *moby)
     HoverEnemyVars *vars;
     unsigned int result;
 
-    vars = (unsigned int)((Moby *)moby)->pvars;
+    vars = (unsigned int)moby->pvars;
     result = (unsigned int)vars->blocks.move;
     return result;
 }

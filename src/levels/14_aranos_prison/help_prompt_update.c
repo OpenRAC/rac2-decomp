@@ -68,7 +68,7 @@ extern CameraSystem g_camera_l14;
 extern Vec4 g_zero_vector_l14 __attribute__((sda));
 /* The same entity-base pointer is read both absolutely and through $gp. */
 extern Moby *g_moby_l14_pool_gp SDATA(D_L14_001B259C);
-extern char *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
+extern Moby *D_L14_001B259C_direct __asm__("D_L14_001B259C") __attribute__((sda));
 
 extern BillboardMatrix g_billboard_matrix;
 
@@ -139,7 +139,7 @@ void help_prompt_update(Moby *obj)
         obj->state_time = 0;
         obj->update_dist = 0xFF;
         if (st->target >= 0)
-            st->moby = D_L14_001B259C_direct + (st->target << 8);
+            st->moby = &D_L14_001B259C_direct[st->target];
         else
             st->moby = 0;
         if (!prisonGadgetUpgraded()) {
@@ -362,14 +362,6 @@ void actor_aim_at_target(Moby *self, int target_pos)
 
 /* The 0x100-byte entity record (PrisonEntity, declared further down), with only the
    fields this function uses. */
-typedef struct {
-    char pad00[0x24];
-    char *info;                 /* 0x24 */
-    char pad28[0xC];
-    unsigned short flags;       /* 0x34 */
-    char pad36[0x62];
-    int target;                 /* 0x98 */
-} PrisonLiftEntity;
 
 extern Cuboid *g_cuboids_l14 __attribute__((sda));
 extern int g_lift_scene_flag_l14;

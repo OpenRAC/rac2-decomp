@@ -13,26 +13,26 @@ extern int hero_set_move_state_l13_us2(int, int);
 
 /* State 0 opens the trigger; state 1 reacts to the hero being on the object, or being in state
  * 0x82 inside its cuboid. Then pulses the object's colour, in the channel the flag selects. */
-void l13_pulse_trigger_update_us2(Moby *obj)
+void l13_pulse_trigger_update_us2(Moby *moby)
 {
-    char *rig = obj->pvars;
+    char *rig = moby->pvars;
     int word, level, glow;
     float turn, pulse;
 
-    switch (obj->state) {
+    switch (moby->state) {
     case 0:
-        obj->flags |= MOBY_GLOWS;
-        moby_set_state(obj, 1, -1);
+        moby->flags |= MOBY_GLOWS;
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (flag_set_first_pending(obj) != 0) {
+        if (flag_set_first_pending(moby) != 0) {
             word = *(int *)rig;
             if (word != -1) {
                 cam_lock_entry(word);
                 *(int *)rig = -1;
             }
         }
-        if (g_hero.ground_moby == obj && g_hero.grounded_frames != 0) {
+        if (g_hero.ground_moby == moby && g_hero.grounded_frames != 0) {
             if (g_cheats[0xC0] != 0) {
                 ForceClaimNotice(0xC, 0x1349, 1);
                 g_hero.levitator_timer = 0xA;
@@ -49,7 +49,7 @@ void l13_pulse_trigger_update_us2(Moby *obj)
         }
         break;
     }
-    if (obj->in_view != 0) {
+    if (moby->in_view != 0) {
         pulse = FastAddRotations(*(float *)(rig + 4), PER_SEC(DEG(360)));
         *(float *)(rig + 4) = pulse;
         glow = FloatToInt(FastSin(pulse) * 128.0f);
@@ -58,8 +58,8 @@ void l13_pulse_trigger_update_us2(Moby *obj)
         else if (glow < 0x20)
             glow = 0x20;
         if (g_cheats[0xC0] != 0)
-            obj->glow_color = (glow << 8) | 0x80000000;
+            moby->glow_color = (glow << 8) | 0x80000000;
         else
-            obj->glow_color = glow | 0x80000000;
+            moby->glow_color = glow | 0x80000000;
     }
 }

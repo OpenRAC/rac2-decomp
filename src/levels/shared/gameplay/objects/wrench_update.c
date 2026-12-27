@@ -54,13 +54,11 @@ void wrench_update(Moby *moby)
     Moby *hero_moby;
     Moby *hero_moby_check;
     MobyClass *hit_class;
-    char *mode;
     char *pos;
     VoicePoolRow *sound;
     TargetInfo *link;
     float yaw;
     float yaw_diff;
-    float lim;
     float range;
     float pull;
     float reach_scale;

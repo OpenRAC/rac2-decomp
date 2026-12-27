@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "enums/progress_flag.h"
 #include "structs/cuboid.h"
 #include "structs/level_chunks.h"
@@ -252,7 +253,6 @@ void arena_controller_update_pal(u8 *obj) {
     Moby *lamp_bytes;
     s32 moby_slot;
     s32 clear_idx;
-    s32 j;
     s32 mark_idx;
     s32 reset_idx;
     s32 sum_idx5;
@@ -267,7 +267,6 @@ void arena_controller_update_pal(u8 *obj) {
     s32 sum_idx12;
     s32 reset_idx3;
     s32 selection;
-    s32 code;
     JobaClass *class_info;
     s32 wave_index;
     JobaRecord *next_record;
@@ -619,13 +618,13 @@ void arena_controller_update_pal(u8 *obj) {
             slot_entity = st->slots[st->slot];
             if (slot_entity != 0 && moby_has_free_child_slot_state2(slot_entity) != 0) {
                 for (spawn_idx = st->counts[3]; spawn_idx < current_record->h[3]; spawn_idx++) {
-                    spawned_any |= arena_activate_fighter_of_class(obj, 0xDF7, 0);
+                    spawned_any |= arena_activate_fighter_of_class(obj, MOBY_CLASS_DRONE, 0);
                 }
                 for (spawn_idx = st->counts[1]; spawn_idx < current_record->h[1]; spawn_idx++) {
                     spawned_any |= arena_activate_fighter_of_class(obj, 0xDCF, 0);
                 }
                 for (spawn_idx = st->counts[2]; spawn_idx < current_record->h[2]; spawn_idx++) {
-                    spawned_any |= arena_activate_fighter_of_class(obj, 0xDF4, 0);
+                    spawned_any |= arena_activate_fighter_of_class(obj, MOBY_CLASS_FLAMETHROWER_ROBOT, 0);
                 }
                 for (spawn_idx = st->counts[0]; spawn_idx < current_record->h[0]; spawn_idx++) {
                     spawned_any |= arena_activate_fighter_of_class(obj, 0xD98, 0);
@@ -634,11 +633,11 @@ void arena_controller_update_pal(u8 *obj) {
                     spawned_any |= arena_activate_fighter_of_class(obj, 0xDF9, 0);
                 }
                 for (spawn_idx = st->counts[5]; spawn_idx < current_record->h[5]; spawn_idx++) {
-                    spawned_any |= arena_activate_fighter_of_class(obj, 0xD37, 0);
+                    spawned_any |= arena_activate_fighter_of_class(obj, MOBY_CLASS_FLYING_ENEMY_2, 0);
                 }
             }
             if (st->counts[6] == 0 && current_record->b[0] != 0) {
-                boss_a = arena_activate_boss_of_class(obj, 0xD4A, 0);
+                boss_a = arena_activate_boss_of_class(obj, MOBY_CLASS_ROTOR_GROUP_STATE, 0);
                 st->sound = boss_a;
                 st->owner = boss_a;
                 if (g_camera_l11.follow.look_moby == 0) {
@@ -746,7 +745,7 @@ void arena_controller_update_pal(u8 *obj) {
                     spawned_any_boss |= arena_activate_fighter_of_class(obj, 0xDCF, 0);
                 }
                 for (spawn_idx_boss = st->counts[2]; spawn_idx_boss < 4; spawn_idx_boss++) {
-                    spawned_any_boss |= arena_activate_fighter_of_class(obj, 0xDF4, 0);
+                    spawned_any_boss |= arena_activate_fighter_of_class(obj, MOBY_CLASS_FLAMETHROWER_ROBOT, 0);
                 }
                 for (spawn_idx_boss = st->counts[0]; spawn_idx_boss < 4; spawn_idx_boss++) {
                     spawned_any_boss |= arena_activate_fighter_of_class(obj, 0xD98, 0);
@@ -785,16 +784,16 @@ void arena_controller_update_pal(u8 *obj) {
                                            g_hero.motion.pos[1] - ((f32 *)arena_get_center_point(obj))[1]);
                 st->heading = FastAddRotations(st->heading, -DEG(90));
                 for (hover_idx = st->counts[3]; hover_idx < boss_spawn_record->h[3]; hover_idx++) {
-                    arena_activate_fighter_of_class(obj, 0xDF7, 1);
+                    arena_activate_fighter_of_class(obj, MOBY_CLASS_DRONE, 1);
                 }
                 for (hover_idx = st->counts[5]; hover_idx < boss_spawn_record->h[5]; hover_idx++) {
-                    arena_activate_fighter_of_class(obj, 0xD37, 1);
+                    arena_activate_fighter_of_class(obj, MOBY_CLASS_FLYING_ENEMY_2, 1);
                 }
                 for (hover_idx = st->counts[1]; hover_idx < boss_spawn_record->h[1]; hover_idx++) {
                     arena_activate_fighter_of_class(obj, 0xDCF, 1);
                 }
                 for (hover_idx = st->counts[2]; hover_idx < boss_spawn_record->h[2]; hover_idx++) {
-                    arena_activate_fighter_of_class(obj, 0xDF4, 1);
+                    arena_activate_fighter_of_class(obj, MOBY_CLASS_FLAMETHROWER_ROBOT, 1);
                 }
                 for (hover_idx = st->counts[0]; hover_idx < boss_spawn_record->h[0]; hover_idx++) {
                     arena_activate_fighter_of_class(obj, 0xD98, 1);
@@ -822,16 +821,16 @@ void arena_controller_update_pal(u8 *obj) {
                     st->wave++;
                     follow_record = &g_arena_challenge_table_2_l11[st->cls]->records[st->wave];
                     for (follow_idx = st->counts[3]; follow_idx < follow_record->h[3]; follow_idx++) {
-                        arena_activate_fighter_of_class(obj, 0xDF7, 1);
+                        arena_activate_fighter_of_class(obj, MOBY_CLASS_DRONE, 1);
                     }
                     for (follow_idx = st->counts[5]; follow_idx < follow_record->h[5]; follow_idx++) {
-                        arena_activate_fighter_of_class(obj, 0xD37, 1);
+                        arena_activate_fighter_of_class(obj, MOBY_CLASS_FLYING_ENEMY_2, 1);
                     }
                     for (follow_idx = st->counts[1]; follow_idx < follow_record->h[1]; follow_idx++) {
                         arena_activate_fighter_of_class(obj, 0xDCF, 1);
                     }
                     for (follow_idx = st->counts[2]; follow_idx < follow_record->h[2]; follow_idx++) {
-                        arena_activate_fighter_of_class(obj, 0xDF4, 1);
+                        arena_activate_fighter_of_class(obj, MOBY_CLASS_FLAMETHROWER_ROBOT, 1);
                     }
                     for (follow_idx = st->counts[0]; follow_idx < follow_record->h[0]; follow_idx++) {
                         arena_activate_fighter_of_class(obj, 0xD98, 1);

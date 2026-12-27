@@ -87,9 +87,9 @@ static inline void hud_clear_0C_34B2C8(char *o)
     *(s32 *)(o + 0xC) = 0;
 }
 
-static inline void hud_fade_hi_34B2C8(char *o, f32 hi)
+static inline void hud_fade_hi_34B2C8(char *effect, f32 end_value)
 {
-    *(f32 *)(o + 0x4) = hi;
+    *(f32 *)(effect + 0x4) = end_value;
 }
 
 /* helper takes &o so the 0x1288 block uses a fresh base pseudo, as retail's PRE slot order shows; allowed by owner ruling (2026-11-09) */

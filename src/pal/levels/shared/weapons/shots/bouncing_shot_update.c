@@ -79,7 +79,6 @@ void bouncing_shot_update_l00_pal(Moby *self)
                 int id;
                 Particle *particle;
                 float x;
-                float unused_f;
                 float third = 0.3333f;
                 vec_copy(work.tmp.f, self->position);
                 LerpVector4(work.params.point.f, work.old.f, work.tmp.f, IntToFloat(i) * third);

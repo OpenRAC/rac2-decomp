@@ -1,6 +1,7 @@
 /* blast_update_pal, the PAL copy of blast_update: the same C, where the 60, 120, 10 and 40 frame
  * counts become 50, 100, 8 and 33 and the 0.0523599 spin step becomes 0.0628319 (x6/5). */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -104,7 +105,7 @@ void blast_update_pal(Blast *blast)
                 for (; i < count; i++) {
                     if ((*(unsigned long long *)((char *)list[i] + 0x30) & 0x500000000000ULL) &&
                         (char *)list[i] != g_hero.moby &&
-                        ((Moby *)list[i])->oclass != 3303 && ((Moby *)list[i])->oclass != 3000) {
+                        ((Moby *)list[i])->oclass != MOBY_CLASS_HERO_LIGHTNING_BURST && ((Moby *)list[i])->oclass != MOBY_CLASS_SPACE_TOURIST) {
                         FastVecSub(scratch, (char *)list[i] + 0x10, g_hero.motion.body_center);
                         vec_scale_to_length(scratch, scratch, 1.0f);
                         vec_scale_to_length(hit_info, hit_info, 1.0f);

@@ -21,7 +21,7 @@
    retail; the split edge block would take it instead and leave the byte in $v0. */
 
 extern unsigned short *g_moby_group_lists_l09[];
-extern unsigned char *D_L09_001B285C_1[3] __attribute__((sda));
+extern Moby *D_L09_001B285C_1[3] __attribute__((sda));
 extern int g_track_entry_ids[];
 extern CameraSystem g_camera_l09;
 
@@ -64,7 +64,7 @@ void *track_find_farthest_entry(int index, int *table)
         return 0;
     do {
         excluded = 0;
-        moby = (char *)D_L09_001B285C_1[0] + ((entry[0] & 0x7FFF) << 8);
+        moby = (char *)&D_L09_001B285C_1[0][(entry[0] & 0x7FFF)];
         for (i = 0; i < 20; i++) {
             if (moby->uid == g_track_entry_ids[i]) {
                 excluded = 1;

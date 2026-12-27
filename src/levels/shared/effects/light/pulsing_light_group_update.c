@@ -10,7 +10,7 @@
    puts retail's two-nop floor in front of each div.s (docs/build/compiler-notes.md, "Division/root
    scheduling and padding"), and -G8 reads the frame counter through $gp. */
 
-extern u8 *g_moby_pool_start_l12[3] __attribute__((sda)); /* entity base, read bare (lui/lw) */
+extern Moby *g_moby_pool_start_l12[3] __attribute__((sda)); /* entity base, read bare (lui/lw) */
 extern s16 *g_moby_group_lists_l12[];
 extern int g_level_frame_count_l12 __attribute__((sda));
 extern char g_str_pulsing_light_debug_a[], g_str_pulsing_light_debug_b[];
@@ -62,7 +62,7 @@ void pulsing_light_group_update(Moby *obj) {
         if (moby_count_group_not_in_state(obj->group, -1) >= 2) {
             ids = g_moby_group_lists_l12[obj->group];
             do {
-                member = g_moby_pool_start_l12[0] + ((*(u16 *)ids & 0x7FFF) << 8);
+                member = &g_moby_pool_start_l12[0][(*(u16 *)ids & 0x7FFF)];
                 if (member[0x31]) {
                     period = vars->period;
                     phase = IntToFloat(g_level_frame_count_l12 % period) * (2 * PI) / IntToFloat(period) - PI;
@@ -72,7 +72,7 @@ void pulsing_light_group_update(Moby *obj) {
         }
     case 2:
         for (i = 0; i < vars->has_started; i++) {
-            Moby *target = g_moby_pool_start_l12[0] + (((int *)vars)[12 + i] << 8);
+            Moby *target = &g_moby_pool_start_l12[0][((int *)vars)[12 + i]];
             if (target->in_view) {
                 period = vars->period;
                 phase = IntToFloat(g_level_frame_count_l12 % period) * (2 * PI) / IntToFloat(period) - PI;

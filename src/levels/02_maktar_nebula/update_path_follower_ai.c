@@ -39,16 +39,16 @@ void UpdatePathFollowerAI(Moby *self) {
     Vec4 point;
     int step, pathCount;
     float slope, length;
-    if (((u8 *)self)[0x31] && fast_vec_dist(self->position, g_camera_l02.pos) < 24.0f) {
-        moby_update_ground_check(self); ((u8 *)self)[0x6F] = 22;
+    if (self->in_view && fast_vec_dist(self->position, g_camera_l02.pos) < 24.0f) {
+        moby_update_ground_check(self); self->shadow_range = 22;
     }
-    if (!((u8 *)self)[0x95]) {
+    if (!self->behavior) {
         if (self == g_hero.lock_moby) {
             moby_set_state(self, 5, 1); qcopy(state->home,self->position);
         } else if (vec_distance_xy(self->position, g_hero.motion.pos) < state->max_distance) self->flags |= MOBY_IS_TARGET;
         else self->flags &= ~MOBY_IS_TARGET;
     }
-    switch (((u8 *)self)[0x20]) {
+    switch (self->state) {
     case 0:
         self->scale = self->pclass->scale * g_controller_scale;
         state->info.max_health = 1;
@@ -58,15 +58,15 @@ void UpdatePathFollowerAI(Moby *self) {
         state->move.flags |= 1; state->move.area_path = state->extent; state->move.body_turns[1] = &state->joint_turn;
         state->min_distance = 4; state->max_distance = 12;
         state->route_length = path_build_route_nodes(self, state->goal_node, state->route_nodes, 8);
-        ((u8 *)self)[0x20] = 1; ((u8 *)self)[0x30] = 0x80; self->flags |= MOBY_IS_TARGET;
+        self->state = 1; self->update_dist = 0x80; self->flags |= MOBY_IS_TARGET;
         break;
     case 1:
-        if (flag_set_first_pending(self) && ((u8 *)self)[0x43] != math_random_int_below(2)) anim_start_blended(self, math_random_int_below(2), 0, 10);
+        if (flag_set_first_pending(self) && self->next_seq != math_random_int_below(2)) anim_start_blended(self, math_random_int_below(2), 0, 10);
         if (state->wait_frames < (int)self->state_time) moby_set_state(self, 2, -1);
         break;
     case 4:
         if (flag_set_first_pending(self)) {
-            if (((u8 *)self)[0x43] != 5) anim_start_blended(self, 5, 0, 20);
+            if (self->next_seq != 5) anim_start_blended(self, 5, 0, 20);
             moby_set_controller_speed_limits(self, PER_SEC_SQ(8), g_controller_speed_limit_b * PER_SEC(1), DEG(0.2f), PER_SEC(DEG(720)));
         }
         enemy_follow_path_toward_point(self, g_hero.motion.pos);
@@ -74,7 +74,7 @@ void UpdatePathFollowerAI(Moby *self) {
         break;
     case 2:
         if (flag_set_first_pending(self)) {
-            if (((u8 *)self)[0x43] != 4) anim_start_blended(self, 4, 0, 20);
+            if (self->next_seq != 4) anim_start_blended(self, 4, 0, 20);
             moby_set_controller_speed_limits(self, PER_SEC_SQ(4), g_controller_speed_limit_a * PER_SEC(1), DEG_PER_SEC(3), PER_SEC(DEG(360)));
             path_enemy_pick_patrol_point(self, &state->side_x);
         }
@@ -83,7 +83,7 @@ void UpdatePathFollowerAI(Moby *self) {
         break;
     case 3:
         if (flag_set_first_pending(self)) {
-            if (((u8 *)self)[0x43] != 5) anim_start_blended(self, 5, 0, 20);
+            if (self->next_seq != 5) anim_start_blended(self, 5, 0, 20);
             moby_set_controller_speed_limits(self, PER_SEC_SQ(14), g_controller_speed_limit_b * PER_SEC(1), DEG(0.2f), PER_SEC(DEG(1440)));
             path_enemy_pick_patrol_point(self, &state->side_x);
         }
@@ -92,13 +92,13 @@ void UpdatePathFollowerAI(Moby *self) {
         break;
     case 5:
         if (flag_set_first_pending(self)) {
-            if (((u8 *)self)[0x43] != 7) anim_start_blended(self, 7, 0, 10);
+            if (self->next_seq != 7) anim_start_blended(self, 7, 0, 10);
             state->refresh_delay = 0;
         }
         slope = FastVecDot(self->rot_rows, state->push_velocity);
-        if (slope < -PER_SEC(2)) { if (((u8 *)self)[0x43] != 10) anim_start_blended(self, 10, 0, 10); }
-        else if (slope > PER_SEC(2)) { if (((u8 *)self)[0x43] != 9) anim_start_blended(self, 9, 0, 10); }
-        else if (((u8 *)self)[0x43] != 7) anim_start_blended(self, 7, 0, 10);
+        if (slope < -PER_SEC(2)) { if (self->next_seq != 10) anim_start_blended(self, 10, 0, 10); }
+        else if (slope > PER_SEC(2)) { if (self->next_seq != 9) anim_start_blended(self, 9, 0, 10); }
+        else if (self->next_seq != 7) anim_start_blended(self, 7, 0, 10);
         moby_start_effect_from_entry(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
         pushable_moby_update(self, state->push_velocity, 0.7f, 0.5f, 0.1f, state->extent);
         path_enemy_refresh_timer(self);
@@ -109,7 +109,7 @@ void UpdatePathFollowerAI(Moby *self) {
         if (self != g_hero.lock_moby) moby_set_state(self, 3, 0);
         break;
     case 6:
-        if (flag_set_first_pending(self) && ((u8 *)self)[0x43] != 13) anim_start_blended(self, 13, 0, 10);
+        if (flag_set_first_pending(self) && self->next_seq != 13) anim_start_blended(self, 13, 0, 10);
         moby_start_effect_from_entry(self, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
         path_enemy_refresh_timer(self);
         break;
@@ -137,7 +137,7 @@ void UpdatePathFollowerAI(Moby *self) {
         }
         break;
     }
-    if (((u8 *)self)[0x31]) {
+    if (self->in_view) {
         state->phase = FastAddRotations(state->phase, g_controller_spin_rate * DEG_PER_SEC(1));
         self->glow_color = PulseColor(g_pulse_color_pair[0], g_pulse_color_pair[1], state->phase);
     }

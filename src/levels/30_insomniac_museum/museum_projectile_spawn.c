@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/museum_projectile4586.h"
 #include "structs/vector.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -12,7 +13,7 @@ extern Vec4 g_zero_vector_l30 __attribute__((sda)) NOT_SDA;
 /* Spawns a museum projectile with a given velocity, points it along its flight direction and adds a trail of particles. */
 char *museum_projectile_spawn(Moby *owner, float *velocity, void *position, int type, float scale) {
     Moby *moby = CreateMoby(MOBY_CLASS_MUSEUM_PROJECTILE);
-    char *vars;
+    MuseumProjectile4586Vars *vars;
     float angle, size;
     if (moby) {
         moby->update_dist = 0xFF;
@@ -24,9 +25,9 @@ char *museum_projectile_spawn(Moby *owner, float *velocity, void *position, int 
         qcopy(moby->position, position);
         vars = moby->pvars;
         qcopy(vars, velocity);
-        *(char **)(vars + 0x10) = owner;
-        *(float *)(vars + 0x14) = scale;
-        *(float *)(vars + 0x20) = 0.15f;
+        vars->owner = owner;
+        vars->damage = scale;
+        vars->unk_20 = 0.15f;
         moby->flags |= 0x208;
         moby->rot[2] = FastAddRotations(fast_arc_tan(velocity[0], velocity[1]), DEG(90));
         moby->rot[0] = -fast_arc_tan(vec_length_xy(velocity), velocity[2]);
@@ -37,7 +38,7 @@ char *museum_projectile_spawn(Moby *owner, float *velocity, void *position, int 
         moby->alpha = 0x80;
         moby->scale = g_projectile_spawn_scale;
         moby->flags |= MOBY_OWN_MATRIX;
-        *(int *)(vars + 0x24) = 0;
+        vars->frames = 0;
         size = math_random_float_range(8.0f, 10.0f);
         part_spawn_ground_effect(moby->position, 15, size * 0.3f, size, g_sign_sparkle_color_a_l30, 0, 10, &g_zero_vector_l30, 0.0f, 0);
         part_spawn_ground_effect(moby->position, 15, size * 0.04f, size * 0.4f, g_sign_sparkle_color_b_l30, 1, -10, &g_zero_vector_l30, 0.0f, 0);

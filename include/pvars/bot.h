@@ -3,6 +3,25 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum BotState {
+    BOT_WAITS_TO_BE_FOUND = 1,
+    BOT_STANDS = 2,
+    BOT_FOLLOWS = 3,
+    BOT_WAITS = 4,
+    BOT_WALKS_BACK = 5,
+    BOT_WALKS_TO_GOAL = 7,
+    BOT_IS_HIT = 8,
+    BOT_CHASES_ENEMY = 9,
+    BOT_HITS_ENEMY = 10,
+    BOT_LOOKS_FOR_ENEMY = 11,
+    BOT_WALKS_TO_WORK = 12,
+    BOT_STARTS_WORK = 13,
+    BOT_WALKS_TO_BRIDGE_PLACE = 14,
+    BOT_BECOMES_BRIDGE = 15,
+    BOT_IS_BRIDGE = 16
+};
+
 /* The walking bots of Endako and Aranos (MOBY_CLASS_BRIDGEBOT and its relatives): bot_update, bot_update_timers_and_path. */
 
 typedef struct BotVars {

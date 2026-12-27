@@ -42,12 +42,12 @@ extern int g_current_game_mode_l09 MACRO_ADDR, g_level_frame_count_l09 MACRO_ADD
 extern int g_weapon_wheel_slot_six_l09[] MACRO_ADDR;
 extern int g_talking_npc_greeted __attribute__((sda)), g_current_map_index __attribute__((sda));
 
-static inline float yawToHero(Moby *obj) {
-    return fast_arc_tan(g_hero.motion.body_center[0] - obj->position[0], g_hero.motion.body_center[1] - obj->position[1]);
+static inline float yawToHero(Moby *moby) {
+    return fast_arc_tan(g_hero.motion.body_center[0] - moby->position[0], g_hero.motion.body_center[1] - moby->position[1]);
 }
 
-static inline void updateJoint(char *obj, char *joint, int index, float speed, float rate) {
-    joint_turn_update(obj, joint, index, speed * 1.44f, rate * 1.44f);
+static inline void updateJoint(char *moby, char *joint, int index, float speed, float rate) {
+    joint_turn_update(moby, joint, index, speed * 1.44f, rate * 1.44f);
 }
 
 /* Per-frame update of the talking character (moby class 3678): it offers dialogue and rewards, then watches the hero with its head and eyes (PAL: 50 Hz timings). */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/swingshot_hook.h"
 #include "structs/hero.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
@@ -12,7 +13,7 @@
 void swingshot_hook_update_pal(Moby *hook)
 {
     Moby *swingshot;
-    unsigned char *hook_vars;
+    SwingshotHookVars *hook_vars;
     int state;
 
     if (hook == 0)
@@ -24,14 +25,14 @@ void swingshot_hook_update_pal(Moby *hook)
     if (swingshot == 0 || swingshot->oclass != MOBY_CLASS_SWINGSHOT || swingshot->state == MOBY_FREE ||
         swingshot->state == MOBY_DELETED || *(unsigned char **)(swingshot->pvars + 0x14) != hook)
         goto destroy;
-    if ((swingshot->flags & 1) || g_hero.hide_item != 0)
+    if ((swingshot->flags & MOBY_HIDDEN) || g_hero.hide_item != 0)
         hook->flags |= 0x41;
     else
         hook->flags &= 0xFFBE;
     state = hook->state;
     switch (state) {
     case 0:
-            if (hook->anim_flags & 2) {
+            if (hook->anim_flags & MOBY_ANIM_ENDED) {
                 if (hook->next_seq != 1)
                     anim_start_blended(hook, 1, 0, 8);
                 hook->state = 1;
@@ -52,13 +53,13 @@ void swingshot_hook_update_pal(Moby *hook)
             }
             goto finish;
     case 2:
-            if (!(hook->anim_flags & 2))
+            if (!(hook->anim_flags & MOBY_ANIM_ENDED))
                 goto finish;
         destroy:
             DeleteMoby(hook);
             return;
     case 3:
-            if (hook->anim_flags & 2) {
+            if (hook->anim_flags & MOBY_ANIM_ENDED) {
                 if (hook->next_seq != 4)
                     anim_start_blended(hook, 4, 0, 8);
                 hook->state = 4;
@@ -72,7 +73,7 @@ void swingshot_hook_update_pal(Moby *hook)
             }
             goto finish;
     case 5:
-            if (hook->anim_flags & 2)
+            if (hook->anim_flags & MOBY_ANIM_ENDED)
                 hook->anim_speed = 0.0f;
             if ((unsigned int)((*(unsigned char **)hook_vars)[0x20] - 6) < 2) {
                 hook->anim_speed = 1.0f;
@@ -82,7 +83,7 @@ void swingshot_hook_update_pal(Moby *hook)
             }
             goto finish;
     case 7:
-            if (!(hook->anim_flags & 2))
+            if (!(hook->anim_flags & MOBY_ANIM_ENDED))
                 goto finish;
     default:
             if (hook->next_seq != 1)

@@ -9,7 +9,7 @@
 /* Restores the saved spawn transform and starts the object in its idle state. */
 void protopet_reset_to_spawn(Moby *self) {
     ProtopetSpawnVars *state = self->pvars;
-    ((u8 *)state)[0x2E] = 1;
+    state->pad_26[8] = 1;
     state->frames_left = state->start_frames;
     self->unk_7F = 0;
     vec_copy(self->position, (u8 *)state + 0x210);

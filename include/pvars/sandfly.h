@@ -3,6 +3,21 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum SandflyState {
+    SANDFLY_STARTS = 0,
+    SANDFLY_WAITS = 1,
+    SANDFLY_DIGS = 2, /* behavior 0: up, 1: down */
+    SANDFLY_WAITS_TO_RISE = 3,
+    SANDFLY_LEAPS = 4,
+    SANDFLY_TAKES_OFF = 5,
+    SANDFLY_WANDERS = 6,
+    SANDFLY_HUNTS = 7,
+    SANDFLY_ATTACKS = 8,
+    SANDFLY_IS_HIT = 9,
+    SANDFLY_DIES = 10
+};
+
 /*
  * Class 4095 (MOBY_CLASS_MUTANT_SANDFLY).
  * Its update: sandfly_update.

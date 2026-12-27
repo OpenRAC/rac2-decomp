@@ -20,7 +20,7 @@ char *part_spawn_flying_fragment_pal(Moby *source, int kind, VecQuad *position, 
     scale = source->scale / source->pclass->scale;
     moby->scale = moby->pclass->scale * scale;
     moby->in_view = 1;
-    moby->flags |= 0x100;
+    moby->flags |= MOBY_OWN_MATRIX;
     vars = moby->pvars;
     moby->light = (long long)source->light;
     moby->state = 1;

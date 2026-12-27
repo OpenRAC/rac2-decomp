@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/path.h"
 #include "pal_units.h"
 #include "game/moby.h"
@@ -127,7 +128,7 @@ void endako_boss_update_damage_pal(Moby *entity) {
     entity->scale = entity->pclass->scale * g_endako_boss_damage_scale;
 
     hit = moby_get_hit(entity, 0x10000, 0);
-    if (hit && *(u8 **)(&hit->source) && hit->source->oclass == 0x9DF) {
+    if (hit && *(u8 **)(&hit->source) && hit->source->oclass == MOBY_CLASS_INTERPOLATED_PARTICLE_EMITTER) {
         hit = 0;
     }
     amount = moby_update_aim_target_strength_pal(entity, hit);

@@ -38,46 +38,46 @@ void UpdateEndakoPathActor(Moby *entity)
     rivet_bot_init_check_hit(entity);
 
     switch (entity->behavior) {
-    case 0:
+    case ENDAKO_ACTOR_IS_CALM:
         if (flag_set_second_pending(entity))
             state->timer = math_random_int_range(20, 60);
         if ((state->aim.found == 1 || state->was_hit != 0) && FastDecTimer(&state->timer)) {
-            moby_set_state(entity, 3, 2);
+            moby_set_state(entity, ENDAKO_ACTOR_STARTS_WALK, ENDAKO_ACTOR_FIGHTS);
             if (entity->next_seq != 1)
                 anim_start_blended(entity, 1, 0, 20);
             state->was_hit = 0;
         }
         break;
-    case 1:
+    case ENDAKO_ACTOR_IS_ALERT:
         if (flag_set_second_pending(entity))
             state->look_delay = math_random_int_range(120, 150);
         if (state->aim.found == 1 || state->was_hit) {
-            moby_set_state(entity, 5, 2);
+            moby_set_state(entity, ENDAKO_ACTOR_AIMS, ENDAKO_ACTOR_FIGHTS);
             if (entity->next_seq != 4)
                 anim_start_blended(entity, 4, 0, 20);
             state->was_hit = 0;
         } else if (!state->look_delay) {
             if (vec_distance_xy(entity->position, g_hero.motion.pos) > 24.0f) {
-                moby_set_state(entity, 1, 0);
+                moby_set_state(entity, ENDAKO_ACTOR_STANDS, ENDAKO_ACTOR_IS_CALM);
                 if (entity->next_seq != 0)
                     anim_start_blended(entity, 0, 0, 20);
             } else {
-                moby_set_state(entity, 4, 2);
+                moby_set_state(entity, ENDAKO_ACTOR_WALKS, ENDAKO_ACTOR_FIGHTS);
                 if (entity->next_seq != 3)
                     anim_start_blended(entity, 3, 0, 20);
             }
         }
         break;
-    case 2:
+    case ENDAKO_ACTOR_FIGHTS:
         if (flag_set_second_pending(entity))
             state->attack_delay = math_random_int_range(400, 500);
-        if (state->aim.found != 1 && entity->state == 5 && !state->attack_delay) {
-            moby_set_state(entity, 2, 1);
+        if (state->aim.found != 1 && entity->state == ENDAKO_ACTOR_AIMS && !state->attack_delay) {
+            moby_set_state(entity, ENDAKO_ACTOR_LOOKS_AROUND, ENDAKO_ACTOR_IS_ALERT);
             if (entity->next_seq != 2)
                 anim_start_blended(entity, 2, 0, 20);
         }
         break;
-    case 3:
+    case ENDAKO_ACTOR_WAS_HIT:
         flags = moby_dispatch_action_by_kind(entity, &state->reaction.fade.timer);
         if ((flags & 1) || (entity->next_seq == 8 && math_is_value_within_step(entity, 8.0f))) {
             matrix_mul_vec3(spawnPosition, g_rivet_bot_spawn_offset, entity->rot_rows);
@@ -98,7 +98,7 @@ void UpdateEndakoPathActor(Moby *entity)
             return;
         }
         if (flags & 2) {
-            moby_set_state(entity, 5, 2);
+            moby_set_state(entity, ENDAKO_ACTOR_AIMS, ENDAKO_ACTOR_FIGHTS);
             if (entity->next_seq != 4)
                 anim_start_blended(entity, 4, 0, 20);
         }
@@ -106,10 +106,10 @@ void UpdateEndakoPathActor(Moby *entity)
     }
 
     switch (entity->state) {
-    case 1:
-    case 2:
+    case ENDAKO_ACTOR_STANDS:
+    case ENDAKO_ACTOR_LOOKS_AROUND:
         break;
-    case 3:
+    case ENDAKO_ACTOR_STARTS_WALK:
         {
             u8 *rotation = &entity->rot[2];
             float angle = fast_arc_tan(state->aim.position[0] - entity->position[0],
@@ -118,11 +118,11 @@ void UpdateEndakoPathActor(Moby *entity)
             math_approach_target_with_direction_mode(rotation, angle, &state->move.turn_velocity,
                           DEG(0.2f), DEG(0.2f), PER_SEC(DEG(720)), 0);
         }
-        moby_set_state(entity, 4, -1);
+        moby_set_state(entity, ENDAKO_ACTOR_WALKS, -1);
         if (entity->next_seq != 3)
             anim_start_blended(entity, 3, 0, 20);
         break;
-    case 4:
+    case ENDAKO_ACTOR_WALKS:
         {
             u8 *rotation = &entity->rot[2];
             float angle = fast_arc_tan(state->aim.position[0] - entity->position[0],
@@ -133,12 +133,12 @@ void UpdateEndakoPathActor(Moby *entity)
         }
         rivet_bot_move_along_path(entity);
         if (entity->state_time > 60) {
-            moby_set_state(entity, 5, -1);
+            moby_set_state(entity, ENDAKO_ACTOR_AIMS, -1);
             if (entity->next_seq != 4)
                 anim_start_blended(entity, 4, 0, 20);
         }
         break;
-    case 5:
+    case ENDAKO_ACTOR_AIMS:
         if (flag_set_first_pending(entity)) {
             state->throw_distance = 4.0f;
             state->throw_speed = math_random_float_range(3.5f, 4.5f) * PER_SEC(1);
@@ -189,12 +189,12 @@ void UpdateEndakoPathActor(Moby *entity)
             coll_sweep_from_object(entity, effectPosition, 1.5f, 1, (float)state->info.damage, 3.0f, 0, 1, 0);
         }
         if (state->throw_distance >= 12.0f) {
-            moby_set_state(entity, 6, -1);
+            moby_set_state(entity, ENDAKO_ACTOR_SHOOTS, -1);
             if (entity->next_seq != 5)
                 anim_start_blended(entity, 5, 0, 20);
         }
         break;
-    case 6:
+    case ENDAKO_ACTOR_SHOOTS:
         {
             u8 *rotation = &entity->rot[2];
             float angle = fast_arc_tan(state->aim.position[0] - entity->position[0],
@@ -205,7 +205,7 @@ void UpdateEndakoPathActor(Moby *entity)
         }
         rivet_bot_move_along_path(entity);
         if (entity->anim_flags & MOBY_ANIM_ENDED) {
-            moby_set_state(entity, 5, -1);
+            moby_set_state(entity, ENDAKO_ACTOR_AIMS, -1);
             if (entity->next_seq != 4)
                 anim_start_blended(entity, 4, 0, 20);
         }

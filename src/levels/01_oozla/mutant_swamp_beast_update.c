@@ -121,7 +121,7 @@ void mutant_swamp_beast_update(Moby *object)
                     PlayMobySound(5,0,object);
                     if (object->next_seq!=3) anim_start_blended(object,3,0,10);
                     if (duration>0.0f) object->anim_speed=38.0f/duration;
-                    moby_set_state(object,1,2);
+                    moby_set_state(object,1,SWAMP_BEAST_JUMPS_OUT);
                 }
                 break;
             }
@@ -205,7 +205,7 @@ void mutant_swamp_beast_update(Moby *object)
                             qzero(state->move.velocity);
                             state->touches_hero=0;
                             if (object->next_seq!=10) anim_start_blended(object,10,g_swamp_beast_anim_blend_frames,math_random_int_range(16,22));
-                            moby_set_state(object,1,4);
+                            moby_set_state(object,1,SWAMP_BEAST_HITS);
                         }
                     }
                 }
@@ -246,7 +246,7 @@ void mutant_swamp_beast_update(Moby *object)
                     return;
                 }
             }
-            if (object->behavior!=3) goto mirror_hero;
+            if (object->behavior!=SWAMP_BEAST_IS_ON_LAND) goto mirror_hero;
             if (object->state==4) goto mirror_hero;
             if (object->state==7) goto mirror_hero;
             if (object->state==6) goto mirror_hero;
@@ -299,7 +299,7 @@ void mutant_swamp_beast_update(Moby *object)
                         qzero(state->move.velocity);
                         state->touches_hero=0;
                         if (object->next_seq!=10) anim_start_blended(object,10,g_swamp_beast_anim_blend_frames,math_random_int_range(8,12));
-                        moby_set_state(object,1,4);
+                        moby_set_state(object,1,SWAMP_BEAST_HITS);
                     } else {
                         float *heading=&object->rot[2];
                         angle=fast_arc_tan(*(float *)(STATE_POINTER(0x240)+0x10)-object->position[0],*(float *)(STATE_POINTER(0x240)+0x14)-object->position[1]);
@@ -340,19 +340,19 @@ void mutant_swamp_beast_update(Moby *object)
         finish_attack:
             STATE_UINT(0x398)=STATE_UINT(0x394);
             STATE_FLOAT(0x39C)=STATE_FLOAT(0x388);
-            moby_set_state(object,1,3);
+            moby_set_state(object,1,SWAMP_BEAST_IS_ON_LAND);
             goto phase_done;
 
     case 5:
             flags=moby_dispatch_action_by_kind(object,(DispatchContext *)&state->reaction.fade.timer);
-            if ((flags&1UL)==1UL) moby_set_state(object,0,7);
+            if ((flags&1UL)==1UL) moby_set_state(object,0,SWAMP_BEAST_DIES);
             else if ((flags&2UL)==2UL) {
                 object->collision=object->pclass->collision;
                 swamp_beast_spawn_bubbles(object);
                 swamp_beast_release_group_slot(object);
                 if (GetCollHitMaterial()==3) {
                     if (object->next_seq!=4) anim_start_blended(object,4,0,110);
-                    moby_set_state(object,0,6);
+                    moby_set_state(object,0,SWAMP_BEAST_SINKS);
                 } else {
                     STATE_INT(0x384)=-1;
                     STATE_UINT(0x398)=STATE_UINT(0x394);
@@ -360,8 +360,8 @@ void mutant_swamp_beast_update(Moby *object)
                     animation=19;
                     if ((u16)object->uid&1) animation=8;
                     anim_start_blended(object,animation,0,math_random_int_range(18,24));
-                    if (!coll_check_object_inside_polygon(object)) moby_set_state(object,4,3);
-                    else moby_set_state(object,1,3);
+                    if (!coll_check_object_inside_polygon(object)) moby_set_state(object,4,SWAMP_BEAST_IS_ON_LAND);
+                    else moby_set_state(object,1,SWAMP_BEAST_IS_ON_LAND);
                 }
             }
             goto phase_done;

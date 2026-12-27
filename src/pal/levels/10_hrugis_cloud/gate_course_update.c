@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "game/text.h"
@@ -48,7 +49,7 @@ extern int g_gate_search_flag __attribute__((sda));
 extern int g_mission_time_value MACRO_ADDR;
 extern SpaceMissionState g_space_mission_state_l10;
 extern LevelPath *g_paths_l10[];
-extern char *g_moby_pool_start_l10[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l10[] __attribute__((sda));
 extern CameraSystem g_camera_l10;
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
@@ -61,15 +62,15 @@ extern char *pickup_spawn_if_not_taken_pal(void *, int, int, int);
 /* Updates the gate course mission (PAL): on the first call it resets the state and spawns the first
    two gate mobys along the path; then it checks the hero and the camera against the first gate,
    scoring a pass or a miss, advances the gates and colors them. Ends the mission when none are left. */
-void gate_course_update_pal(GateObject *p)
+void gate_course_update_pal(GateObject *controller)
 {
-    GateVec up, pos, v1, v2;
-    char *st = p->state, *other;
+    GateVec up, pos, to_player, to_view;
+    char *st = controller->state, *other;
     GatePath *path;
-    GateObject *obj;
+    GateObject *gate;
     GateObject **list;
     int count, i;
-    float d1, d2;
+    float player_dot, view_dot;
 
     up.q = 0;
     up.v.z = 1;
@@ -97,43 +98,43 @@ void gate_course_update_pal(GateObject *p)
         list = space_get_enemy_kinds();
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
-            if (list[i]->classId == 0xf82)
+            if (list[i]->classId == MOBY_CLASS_FOLLOW_POINT_ROUTE)
                 space_spawn_enemy_group_pal(list[i], 1);
         }
         path = (GatePath *)g_paths_l10[*(int *)(st + 0x20)];
         while ((!g_gate_first || !g_gate_second) && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].v.w != -1) {
-                obj = CreateMoby(0x114a);
-                obj->opacity = 255;
-                obj->drawFlags = 0x1ff;
-                obj->flags |= 0x100;
+                gate = CreateMoby(0x114a);
+                gate->opacity = 255;
+                gate->drawFlags = 0x1ff;
+                gate->flags |= 0x100;
                 if (!g_gate_first)
-                    g_gate_first = obj;
+                    g_gate_first = gate;
                 else
-                    g_gate_second = obj;
+                    g_gate_second = gate;
                 if (g_gate_path_index_l10 == path->count - 1) {
-                    FastVecSub(&obj->forward, (char *)path + g_gate_path_index_l10 * 16,
+                    FastVecSub(&gate->forward, (char *)path + g_gate_path_index_l10 * 16,
                                   (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
-                    obj->forward.v.w = 0;
-                    vec_scale_to_length(&obj->forward, &obj->forward, -1);
+                    gate->forward.v.w = 0;
+                    vec_scale_to_length(&gate->forward, &gate->forward, -1);
                 } else {
-                    FastVecSub(&obj->forward, (char *)path + (g_gate_path_index_l10 * 16 + 0x20),
+                    FastVecSub(&gate->forward, (char *)path + (g_gate_path_index_l10 * 16 + 0x20),
                                   (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
-                    obj->forward.v.w = 0;
-                    vec_scale_to_length(&obj->forward, &obj->forward, 1);
+                    gate->forward.v.w = 0;
+                    vec_scale_to_length(&gate->forward, &gate->forward, 1);
                 }
-                FastVecCross(&obj->right, &obj->forward, &up);
-                vec_scale_to_length(&obj->right, &obj->right, 1);
-                FastVecCross(&obj->up, &obj->right, &obj->forward);
-                qcopy(&obj->position, (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
-                obj->position.v.w = 0;
+                FastVecCross(&gate->right, &gate->forward, &up);
+                vec_scale_to_length(&gate->right, &gate->right, 1);
+                FastVecCross(&gate->up, &gate->right, &gate->forward);
+                qcopy(&gate->position, (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
+                gate->position.v.w = 0;
             }
             g_gate_path_index_l10++;
         }
     }
 
     if (!g_gate_first && !g_gate_second && !g_gate_search_flag) {
-        hrugis_finish_mission_reward_pal(p, 3);
+        hrugis_finish_mission_reward_pal(controller, 3);
         return;
     }
 
@@ -142,7 +143,7 @@ void gate_course_update_pal(GateObject *p)
         if (fast_dec_word_timer((int *)(st + 0x50))) {
             g_gate_search_flag = 0;
             *(int *)(st + 0x50) = 200;
-            hrugis_reset_mission_state(p);
+            hrugis_reset_mission_state(controller);
             space_reset_enemy_kinds();
         } else
             goto warning;
@@ -153,7 +154,7 @@ void gate_course_update_pal(GateObject *p)
             ui_show_help_short_l00_pal(GetLocalizedString(0x10F6), -1);
         } else {
             g_gate_search_flag = 0;
-            hrugis_reset_mission_state(p);
+            hrugis_reset_mission_state(controller);
             space_reset_enemy_kinds();
             *(int *)(st + 0x50) = 200;
         }
@@ -165,20 +166,20 @@ void gate_course_update_pal(GateObject *p)
     if (g_mission_time_value < 2)
         return;
 
-    other = g_moby_pool_start_l10[0] + (*(int *)(st + 0x24) << 8);
+    other = &g_moby_pool_start_l10[0][*(int *)(st + 0x24)];
     qcopy(&pos, g_camera_l10.pos);
-    FastVecSub(&v2, &pos, &g_gate_first->position);
-    vec_scale_to_length(&v2, &v2, 1);
-    FastVecSub(&v1, other + 0x10, &g_gate_first->position);
-    vec_scale_to_length(&v1, &v1, 1);
-    d1 = FastVecDot(&g_gate_first->forward, &v1);
-    d2 = FastVecDot(&g_gate_first->forward, &v2);
+    FastVecSub(&to_view, &pos, &g_gate_first->position);
+    vec_scale_to_length(&to_view, &to_view, 1);
+    FastVecSub(&to_player, other + 0x10, &g_gate_first->position);
+    vec_scale_to_length(&to_player, &to_player, 1);
+    player_dot = FastVecDot(&g_gate_first->forward, &to_player);
+    view_dot = FastVecDot(&g_gate_first->forward, &to_view);
 
-    if ((d1 != g_gate_best_player_dot && d1 > 0) || (d2 != g_gate_best_view_dot && d2 > 0)) {
+    if ((player_dot != g_gate_best_player_dot && player_dot > 0) || (view_dot != g_gate_best_view_dot && view_dot > 0)) {
         path = (GatePath *)g_paths_l10[*(int *)(st + 0x20)];
         if (fast_vec_dist(&pos, &g_gate_first->position) <= 1.25f
             || fast_vec_dist(other + 0x10, &g_gate_first->position) <= 1.25f) {
-            snd_play_from_class_bank(15, 0, p, 0xfbf);
+            snd_play_from_class_bank(15, 0, controller, 0xfbf);
             space_add_ship_speed(0.5f);
         } else {
             space_add_ship_speed(-0.75f);
@@ -189,34 +190,34 @@ void gate_course_update_pal(GateObject *p)
         g_gate_second = 0;
         while (!g_gate_second && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].v.w != -1) {
-                obj = CreateMoby(0x114a);
-                obj->opacity = 255;
-                obj->drawFlags = 0x1ff;
-                obj->flags |= 0x100;
-                g_gate_second = obj;
+                gate = CreateMoby(0x114a);
+                gate->opacity = 255;
+                gate->drawFlags = 0x1ff;
+                gate->flags |= 0x100;
+                g_gate_second = gate;
                 if (g_gate_path_index_l10 == path->count - 1) {
-                    FastVecSub(&obj->forward, (char *)path + g_gate_path_index_l10 * 16,
+                    FastVecSub(&gate->forward, (char *)path + g_gate_path_index_l10 * 16,
                                   (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
-                    obj->forward.v.w = 0;
-                    vec_scale_to_length(&obj->forward, &obj->forward, -1);
+                    gate->forward.v.w = 0;
+                    vec_scale_to_length(&gate->forward, &gate->forward, -1);
                 } else {
-                    FastVecSub(&obj->forward, (char *)path + (g_gate_path_index_l10 * 16 + 0x20),
+                    FastVecSub(&gate->forward, (char *)path + (g_gate_path_index_l10 * 16 + 0x20),
                                   (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
-                    obj->forward.v.w = 0;
-                    vec_scale_to_length(&obj->forward, &obj->forward, 1);
+                    gate->forward.v.w = 0;
+                    vec_scale_to_length(&gate->forward, &gate->forward, 1);
                 }
-                FastVecCross(&obj->right, &obj->forward, &up);
-                vec_scale_to_length(&obj->right, &obj->right, 1);
-                FastVecCross(&obj->up, &obj->right, &obj->forward);
-                qcopy(&obj->position, (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
-                obj->position.v.w = 0;
+                FastVecCross(&gate->right, &gate->forward, &up);
+                vec_scale_to_length(&gate->right, &gate->right, 1);
+                FastVecCross(&gate->up, &gate->right, &gate->forward);
+                qcopy(&gate->position, (char *)path + (g_gate_path_index_l10 * 16 + 0x10));
+                gate->position.v.w = 0;
             }
             g_gate_path_index_l10++;
         }
     }
 
-    g_gate_best_player_dot = d1;
-    g_gate_best_view_dot = d2;
+    g_gate_best_player_dot = player_dot;
+    g_gate_best_view_dot = view_dot;
 
     if (g_gate_first) {
         effect_set_enabled(g_gate_first, 1);

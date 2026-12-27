@@ -136,10 +136,10 @@ void update_hero_item_slot_animation_blends_pal(void)
      slot->progress=((PlayerAED68 *)state->moby)->progress;
     }
    }
-   { int l;
-   for(l=0;l<2;l++) {
-    if(slot->modes[l]<23) { slot->flags[l]=1; slot->buffers[l]=&g_item_small_anim_buffers[i*2+l]; }
-    else { slot->flags[l]=0; slot->buffers[l]=&g_item_large_anim_buffers[i*2+l]; }
+   { int buffer_index;
+   for(buffer_index=0;buffer_index<2;buffer_index++) {
+    if(slot->modes[buffer_index]<23) { slot->flags[buffer_index]=1; slot->buffers[buffer_index]=&g_item_small_anim_buffers[i*2+buffer_index]; }
+    else { slot->flags[buffer_index]=0; slot->buffers[buffer_index]=&g_item_large_anim_buffers[i*2+buffer_index]; }
    }
    }
    AdvanceAndDecodeAnimationFrames(state->moby,slot);

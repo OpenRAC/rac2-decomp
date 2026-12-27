@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby_blocks.h"
 #include "vector_math.h"
 #include "game/gameplay.h"
@@ -90,7 +91,7 @@ void blast_update_l00_pal(Moby *object)
         scale*=6.0f;
         count=coll_process_hit(object->position,0,object,0,scale+0.001f);
         for(i=0;i<count;i++) {
-            if((moby_get_target_info(g_nearby_mobys_l00[i]) || (((Moby *)g_nearby_mobys_l00[i])->flags&0x4000)) && g_nearby_mobys_l00[i]!=g_hero.moby && ((Moby *)g_nearby_mobys_l00[i])->oclass!=0xA5A) {
+            if((moby_get_target_info(g_nearby_mobys_l00[i]) || (((Moby *)g_nearby_mobys_l00[i])->flags&0x4000)) && g_nearby_mobys_l00[i]!=g_hero.moby && ((Moby *)g_nearby_mobys_l00[i])->oclass!=MOBY_CLASS_MINI_NUKE) {
                 FastVecSub(direction,g_nearby_mobys_l00[i]+0x10,object->position);
                 vec_scale_to_length(direction,direction,1.0f);
                 vec_scale_to_length(&hit,&hit,1.0f);

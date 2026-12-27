@@ -3,6 +3,44 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum GuardAltBehavior {
+    GUARD_ALT_IS_CALM = 0,
+    GUARD_ALT_IS_ALERT = 1, /* until alert_timer has run out */
+    GUARD_ALT_FIGHTS = 2,
+    GUARD_ALT_WAS_HIT = 3,
+    GUARD_ALT_STANDS_GUARD = 4,
+    GUARD_ALT_GUARDS_AND_FIGHTS = 5,
+    GUARD_ALT_WAITS_FOR_OTHER = 6, /* until other_moby is gone */
+    GUARD_ALT_LEAVES = 7,
+    GUARD_ALT_HIDES = 8
+};
+
+/* Moby.state */
+enum GuardAltState {
+    GUARD_ALT_STANDS = 1,
+    GUARD_ALT_FOLLOWS_WALK_PATH = 7,
+    GUARD_ALT_PAUSES_ON_PATH = 8,
+    GUARD_ALT_STARTS_RPS = 9, /* rock paper scissors with another guard */
+    GUARD_ALT_PLAYS_RPS = 10,
+    GUARD_ALT_ENDS_RPS = 11,
+    GUARD_ALT_WAITS_FOR_RPS = 12,
+    GUARD_ALT_LOOKS_AROUND = 13,
+    GUARD_ALT_STARTS_PATROL = 14,
+    GUARD_ALT_FOLLOWS_ATTACK_PATH = 15,
+    GUARD_ALT_PATROLS = 16,
+    GUARD_ALT_ENDS_PATROL = 17,
+    GUARD_ALT_RUNS_TO_ATTACK_POINT = 18,
+    GUARD_ALT_NOTICES = 19,
+    GUARD_ALT_SHOOTS = 21,
+    GUARD_ALT_SHOOTS_AND_SIDESTEPS = 22,
+    GUARD_ALT_PAUSES = 23,
+    GUARD_ALT_SHOOTS_FROM_VEHICLE = 24,
+    GUARD_ALT_AIMS = 25,
+    GUARD_ALT_FOLLOWS_LEAVE_PATH = 27,
+    GUARD_ALT_RUNS_BACK = 29
+};
+
 /* The hand of a guard that plays rock, paper, scissors: each one beats the one before it (rps_judge_round). */
 enum RpsHand { RPS_HAND_0 = 0, RPS_HAND_1 = 1, RPS_HAND_2 = 2 };
 

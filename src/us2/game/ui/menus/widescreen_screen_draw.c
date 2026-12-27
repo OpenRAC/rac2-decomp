@@ -77,9 +77,9 @@ extern MapSpotEntry g_map_spot_table[];
 extern unsigned char g_map_visited_flags[] MACRO_ADDR;
 extern unsigned char g_map_unlocked_flags[] MACRO_ADDR;
 extern MapOverlay g_map_overlay_state;
-static __inline__ void SetColor_0033B910(UiIcon *w, int c)
+static __inline__ void SetColor_0033B910(UiIcon *widget, int color)
 {
-    *widget_get_colors(w) = c;
+    *widget_get_colors(widget) = color;
 }
 
 /* Draws the map screen: its sprites, the level spots and the cursor lines. */

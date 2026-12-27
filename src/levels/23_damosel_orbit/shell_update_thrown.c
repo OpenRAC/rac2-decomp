@@ -34,10 +34,10 @@ extern int *g_path_piece_table __attribute__((sda));
 extern int *g_path_lists[];
 
 
-extern void path_push_piece_history(Moby *arg0, int arg1);
+extern void path_push_piece_history(Moby *moby, int arg1);
 
 
-extern void moby_stop_effects(Moby *arg0);
+extern void moby_stop_effects(Moby *moby);
 
 extern int g_selected_moby __attribute__((sda));
 
@@ -157,9 +157,9 @@ void moby_reset_idle_clear_links(Moby *moby) {
 
     moby_stop_effects(moby);
     pvars->reaction.flags = 0;
-    *(unsigned short *)((pvars->target_moby) + 0x34) |= 0x41;
-    *(unsigned short *)((pvars->target_moby) + 0x34) &= 0xEFFF;
-    *(int *)((pvars->target_moby) + 0x98) = 0;
+    pvars->target_moby->flags |= 0x41;
+    pvars->target_moby->flags &= 0xEFFF;
+    pvars->target_moby->collision = 0;
     moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     moby_set_state(moby, 0xD, 4);
@@ -282,7 +282,7 @@ extern int math_list_set_bit_indices(int arg0, unsigned long long v, int *arg2, 
 
 extern int path_get_piece_end(int arg0, int index, char *arg);
 
-extern void path_push_piece_history(Moby *arg0, int arg1);
+extern void path_push_piece_history(Moby *moby, int arg1);
 
 
 extern int mothership_is_single_rejected_bit(long long);

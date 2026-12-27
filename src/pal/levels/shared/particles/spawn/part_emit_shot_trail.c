@@ -52,7 +52,7 @@ void part_emit_shot_trail_pal(Moby *moby,void *previous_position)
  cursor=position;
  particle=part_spawn_cloud_pal(cursor,velocity_in,PAL_FRAMES(life),flags,color,spin_speed,21000.0f,size_step,1.0f,0,0);
  FastVecAdd(cursor,cursor,step);
- if(particle) {particle->texture=g_particle_texture_table_l00.texture[0];particle->blend=flags==64?0x48:0x44;}
+ if(particle) {particle->texture=g_particle_texture_table_l00.texture[0];particle->blend=flags==64?PARTICLE_ADDS:PARTICLE_BLENDS;}
  clouds_left--;
  } while(clouds_left);
 }

@@ -25,7 +25,6 @@ void extermibot_fire_shot_at_target_pal(Moby *moby)
     ExtermibotVars *vars = moby->pvars;
     u8 *fireball;
     Particle *particle;
-    Moby *shot;
     int colorSeed;
     float launchHeight;
 

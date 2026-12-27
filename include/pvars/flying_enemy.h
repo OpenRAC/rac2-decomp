@@ -3,6 +3,14 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum FlyingEnemyBehavior {
+    FLYING_ENEMY_IS_CALM = 0,
+    FLYING_ENEMY_IS_ALERT = 1, /* until attack_delay has run out */
+    FLYING_ENEMY_FIGHTS = 2,
+    FLYING_ENEMY_WAS_HIT = 3
+};
+
 /*
  * Class 3805.
  * Its update: flying_enemy_update_l22.

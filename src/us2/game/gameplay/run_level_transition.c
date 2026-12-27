@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/save_screen.h"
 #include "enums/level.h"
 #include "structs/draw.h"
 #include "enums/game_mode.h"
@@ -101,7 +102,7 @@ void RunLevelTransition_us2(void)
         }
         if(((TransitionAudio *)g_memcard_state)->playing)((TransitionAudio *)g_memcard_state)->playing=0;
         if(((TransitionAudio *)g_memcard_state)->requested>=0)((TransitionAudio *)g_memcard_state)->requested=-1;
-        g_save_menu_flags[0]=g_save_menu_flags[0]&~0x200;
+        g_save_menu_flags[0]=g_save_menu_flags[0]&~SAVE_FLAG_SAVED;
         snd_StreamSafeCdCallback(0);
         g_scene_music_state[7]=0;
         snd_pump_music_and_disc_read(1);

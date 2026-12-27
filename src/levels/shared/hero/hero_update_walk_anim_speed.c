@@ -17,7 +17,6 @@ extern int g_hero_anim_offset_table[2][2] SDATA(D_L00_001A7DC8);
  * offset per old and new frame), and clamps a scale chosen by frame. */
 void hero_update_walk_anim_speed(void)
 {
-    float limit;
     int old;
     if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         g_hero.anim_speed = g_hero.motion.full_speed * 90.0f;

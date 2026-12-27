@@ -3,6 +3,27 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum EndakoRespawningEnemyBehavior {
+    ENDAKO_BOT_IS_CALM = 0,
+    ENDAKO_BOT_IS_ALERT = 1,
+    ENDAKO_BOT_FIGHTS = 2,
+    ENDAKO_BOT_WAS_HIT = 3,
+    ENDAKO_BOT_IS_BROKEN = 4
+};
+
+/* Moby.state */
+enum EndakoRespawningEnemyState {
+    ENDAKO_BOT_WALKS = 1,
+    ENDAKO_BOT_WALKS_BACK = 2,
+    ENDAKO_BOT_TURNS = 3,
+    ENDAKO_BOT_LOOKS_AROUND = 4,
+    ENDAKO_BOT_AIMS = 5,
+    ENDAKO_BOT_CHARGES = 6,
+    ENDAKO_BOT_LANDS = 8,
+    ENDAKO_BOT_LEAVES_START = 9
+};
+
 /*
  * Class 4083 (MOBY_CLASS_MEGACORP_SWEEPER_BOT).
  * Its update: UpdateEndakoRespawningEnemy.

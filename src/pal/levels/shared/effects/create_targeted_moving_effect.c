@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 
 #include "pvars/lancer.h"
@@ -23,7 +24,7 @@ extern void glowing_trail_update(void);
 char *CreateTargetedMovingEffect_pal(char *pos, Moby *parent, Moby *target, float scale)
 {
     float point[4], offset[4];
-    Moby *object = CreateMoby(0xbfe);
+    Moby *object = CreateMoby(MOBY_CLASS_HOMING_MISSILE);
     HomingMissileVars *vars;
     char *data;
     float speed, lifetime;

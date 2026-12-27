@@ -3,6 +3,20 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum SnapperState {
+    SNAPPER_STANDS = 3,
+    SNAPPER_PAUSES = 4,
+    SNAPPER_RIDES = 5,
+    SNAPPER_WAITS_FOR_SLOT = 6,
+    SNAPPER_SWIMS = 8,
+    SNAPPER_FALLS = 9,
+    SNAPPER_CHASES = 11,
+    SNAPPER_BITES = 12,
+    SNAPPER_BACKS_AWAY = 13,
+    SNAPPER_NOTICES = 15
+};
+
 /*
  * Class 3019 (MOBY_CLASS_TWO_HEADED_SMOLGIAN_SNAPPER).
  * Its update: snapper_update.

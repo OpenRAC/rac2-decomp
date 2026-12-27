@@ -150,22 +150,12 @@ void hero_update_state_transitions_l08(void) {
     f32 velocity_vec[4] __attribute__((aligned(16)));
     s32 idle_choice;
     s32 press_age;
-    s32 sp48;
-    f32 sp4C;
-    void *sp50;
-    void *sp54;
-    void *sp58;
-    s32 sp5C;
-    s32 sp60;
-    s32 sp64;
     s32 apex_frames;
     s32 jump_press_age;
-    s32 sp70;
     Moby *hero_moby;
     s32 prior_group;
     s32 prior_step;
     s32 prior_anim;
-    s32 temp_a0_11;
     s32 previous_state;
     s32 held_buttons;
 

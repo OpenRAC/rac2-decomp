@@ -15,22 +15,6 @@ typedef struct {
     float f20;                     
     int f24, f28;                  
 } Bolt;
-typedef struct {
-    char pad0[0x10];
-    float pos[4];                  
-    char pad20[0x23 - 0x20];
-    u8 b23;                        
-    char pad24[0x2C - 0x24];
-    float scale;                   
-    u8 b30, b31;                   
-    short h32;                     
-    u16 h34;                       
-    char pad36[0x68 - 0x36];
-    Bolt *state;      
-    char pad6C[0xF0 - 0x6C];
-    int fF0;                       
-    float fF4, fF8;                
-} MobyView;
 extern void *SpawnJointFollowParticle(void *, float, int, int, int);
 extern void refresh_moby_spatial_bounds(void *);
 extern Moby *g_moby_pool_start_l08 __attribute__((sda));
@@ -38,7 +22,7 @@ extern Moby *g_moby_pool_start_l08 __attribute__((sda));
 extern void refresh_moby_spatial_bounds();
 
 /* Spawns a bolt effect moby at a position flying in a direction for a number of frames, with two glowing particles following it. */
-MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int lifetime)
+Moby *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int lifetime)
 {
     float pos_copy[4] __attribute__((aligned(16)));
     float dir_copy[4] __attribute__((aligned(16)));
@@ -77,5 +61,5 @@ MobyView *SpawnDirectedEffectObject_pal(int owner, float *pos, float *dir, int l
         SpawnJointFollowParticle(moby, 160000.0f, 0x4F7F7F7F, trail_lifetime, -1);
         refresh_moby_spatial_bounds(moby);
     }
-    return (MobyView *)moby;
+    return (Moby *)moby;
 }

@@ -51,7 +51,7 @@ void boss_update(Moby *moby)
     switch (moby->behavior) {
     case 0:
     case 1:
-        if (moby->state != 3 && moby->state != 11) boss_setup_camera(moby);
+        if (moby->state != SIBERIUS_BOSS_COMES_IN && moby->state != SIBERIUS_BOSS_LEAVES) boss_setup_camera(moby);
         if (moby->behavior == 0) g_boss_turn_rate_2_l07 = DEG(40);
         break;
     case 2:
@@ -62,13 +62,13 @@ void boss_update(Moby *moby)
         break;
     }
     switch (moby->state) {
-    case 1:
+    case SIBERIUS_BOSS_WAITS:
         if (IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index)) {
             g_boss_active_flag=1;
             if (!g_boss_started_flag) {
                 if (req_push_queue(&g_request_queue_l07,0x4f)) {
                     req_launch_queued(&g_request_queue_l07);
-                    moby_set_state(moby,2,-1);
+                    moby_set_state(moby,SIBERIUS_BOSS_STARTS_FIGHT,-1);
                     goto start_path;
                 }
             }
@@ -79,7 +79,7 @@ start_path:
             script_queue_keyed_request(vars->request_key,-1);
         }
         break;
-    case 2:
+    case SIBERIUS_BOSS_STARTS_FIGHT:
         if (!game_is_either_mode_two()) {
             g_boss_started_flag=1;
             vec_scale_to_length(pos,(u8 *)&g_cuboids_l07[0][vars->mount_index]+0x10,8.0f);
@@ -92,11 +92,11 @@ start_path:
             vars->move_goal[2]+=1.5f;
         }
         break;
-    case 3:
+    case SIBERIUS_BOSS_COMES_IN:
         boss_move_toward_target(moby,-1.0f);
-        if (moby->state_time>=121) moby_set_state(moby,4,-1);
+        if (moby->state_time>=121) moby_set_state(moby,SIBERIUS_BOSS_STANDS,-1);
         break;
-    case 4:
+    case SIBERIUS_BOSS_STANDS:
         if (flag_set_first_pending(moby)) {
             boss_select_idle_anim(moby);
             vars->hit_delay=60;
@@ -104,10 +104,10 @@ start_path:
         boss_move_toward_target(moby,-1.0f);
         if (!vars->hit_delay) {
             vars->next_action=enemy_choose_action(moby);
-            moby_set_state(moby,5,-1);
+            moby_set_state(moby,SIBERIUS_BOSS_PREPARES_ATTACK,-1);
         }
         break;
-    case 5:
+    case SIBERIUS_BOSS_PREPARES_ATTACK:
         if (flag_set_first_pending(moby)) boss_select_idle_anim(moby);
         boss_move_toward_target(moby,-1.0f);
         if (moby->state_time==vars->handler_a-vars->length)
@@ -121,31 +121,31 @@ start_path:
             if (moby->state_time==vars->handler_a-n) PlayMobySound(8,0,moby);
         }
         break;
-    case 6: case 7: case 8: case 9:
+    case SIBERIUS_BOSS_ATTACKS_WITH_POSE: case SIBERIUS_BOSS_FIRES_BEAM: case SIBERIUS_BOSS_LAUNCHES_GROUP: case SIBERIUS_BOSS_SPAWNS_GROUP_MEMBER:
         if (flag_set_first_pending(moby)) boss_select_attack_anim(moby);
         boss_move_toward_target(moby,-1.0f);
         if (moby->seq==moby->next_seq) {
             if (math_is_value_within_step(moby,1.0f)) {
                 switch (moby->state) {
-                case 7: boss_fire_beam_attack(moby); break;
-                case 6: joint_query_pose_effect(moby); break;
-                case 9: group_spawn_member_effect(moby); break;
-                case 8: group_launch_members(moby); break;
+                case SIBERIUS_BOSS_FIRES_BEAM: boss_fire_beam_attack(moby); break;
+                case SIBERIUS_BOSS_ATTACKS_WITH_POSE: joint_query_pose_effect(moby); break;
+                case SIBERIUS_BOSS_SPAWNS_GROUP_MEMBER: group_spawn_member_effect(moby); break;
+                case SIBERIUS_BOSS_LAUNCHES_GROUP: group_launch_members(moby); break;
                 }
             } else if (moby->anim_flags&MOBY_ANIM_ENDED) {
-                if (fast_dec_word_timer(&vars->wait_frames)) moby_set_state(moby,4,-1);
-                else moby_set_state(moby,5,-1);
+                if (fast_dec_word_timer(&vars->wait_frames)) moby_set_state(moby,SIBERIUS_BOSS_STANDS,-1);
+                else moby_set_state(moby,SIBERIUS_BOSS_PREPARES_ATTACK,-1);
             }
         }
         break;
-    case 10:
+    case SIBERIUS_BOSS_LAUGHS:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq!=7) anim_start_blended(moby,7,0,20);
         }
         boss_move_toward_target(moby,-1.0f);
-        if (moby->anim_flags&MOBY_ANIM_ENDED) moby_set_state(moby,11,-1);
+        if (moby->anim_flags&MOBY_ANIM_ENDED) moby_set_state(moby,SIBERIUS_BOSS_LEAVES,-1);
         break;
-    case 11:
+    case SIBERIUS_BOSS_LEAVES:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq!=4) anim_start_blended(moby,4,0,20);
             vars->move_speed=PER_SEC(65);
@@ -154,11 +154,11 @@ start_path:
         ApproachValue(&vars->move_speed,0.0f,PER_SEC_SQ(20));
         ApproachValue(&vars->move_goal[2],18.0f,PER_SEC(2));
         if (!moby->in_view) {
-            moby_set_state(moby,1,2);
+            moby_set_state(moby,SIBERIUS_BOSS_WAITS,2);
             boss_reset_with_children(moby);
         }
         break;
-    case 12:
+    case SIBERIUS_BOSS_IS_HIT:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq!=7) anim_start_blended(moby,7,0,20);
             vars->move_goal[2]+=1.0f;
@@ -171,28 +171,28 @@ start_path:
             coll_sweep_from_object(moby, g_cuboids_l07[0][vars->mount_index].position, 50.0f, 0x10000, 100.0f, 0.0f, 0, 1, 0);
         }
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
-            if (vars->info.health<=0.0f) moby_set_state(moby,13,2);
+            if (vars->info.health<=0.0f) moby_set_state(moby,SIBERIUS_BOSS_ENDS_FIGHT,2);
             else {
                 switch(vars->tier) {
                 case 3: break;
                 case 4: path_reset_follower_to_point(&g_moby_pool_start_l07[0][vars->linked_moby]); break;
                 case 5: path_reset_follower_to_point(&g_moby_pool_start_l07[0][vars->linked_moby_2]); break;
                 }
-                moby_set_state(moby,4,-1);
+                moby_set_state(moby,SIBERIUS_BOSS_STANDS,-1);
                 vars->turn_side=0;
             }
         }
         break;
-    case 13:
+    case SIBERIUS_BOSS_ENDS_FIGHT:
         if (req_push_queue(&g_request_queue_l07,0x50)) {
             req_push_queue(&g_request_queue_l07,0x51);
             req_push_queue(&g_request_queue_l07,8);
             req_push_queue(&g_request_queue_l07,0x52);
             req_launch_queued(&g_request_queue_l07);
-            moby_set_state(moby,14,-1);
+            moby_set_state(moby,SIBERIUS_BOSS_WAITS_FOR_SCENE,-1);
         }
         break;
-    case 14:
+    case SIBERIUS_BOSS_WAITS_FOR_SCENE:
         if (((moby->flags^1)&1) && g_current_game_mode_l07==GAME_MODE_CUTSCENE) boss_reset_with_children(moby);
         coll_sweep_from_object(moby, g_cuboids_l07[0][vars->mount_index].position, 50.0f, 0x10000, 100.0f, 0.0f, 0, 1, 0);
         if (!game_is_either_mode_two() && g_current_game_mode_l07!=GAME_MODE_CUTSCENE && g_current_game_mode_l07!=GAME_MODE_MOVIE && g_hero.state.control_mode!=HERO_MODE_DYING) {

@@ -18,7 +18,7 @@ void part_spawn_line_at_moby_pal(Moby *moby) {
     float up_step[3];
     float point[3];
     char *definitions;
-    int n;
+    int spin_speed;
     Particle *particle;
     LancerVars *vars;
     float big;
@@ -43,11 +43,11 @@ void part_spawn_line_at_moby_pal(Moby *moby) {
         point[0] = origin[0] + math_random_signed_float_range(0.0f, 0.1f);
         point[1] = origin[1] + math_random_signed_float_range(0.0f, 0.1f);
         point[2] = origin[2] + math_random_signed_float_range(0.0f, 0.1f);
-        n = math_random_int_below(0xFF);
+        spin_speed = math_random_int_below(0xFF);
         big = 42000.0f;
-        part_spawn_gravity_fade(point, &g_zero_vector_l00, 3, 0x808080, n, 0x7F, 0x7F, big, big, 0.0f, 1);
+        part_spawn_gravity_fade(point, &g_zero_vector_l00, 3, 0x808080, spin_speed, 0x7F, 0x7F, big, big, 0.0f, 1);
         big = 273000.0f;
-        particle = part_spawn_gravity_fade(origin, &g_zero_vector_l00, 3, 0x406080, n, 0x10, 0x10, big, big, 0.0f, 1);
+        particle = part_spawn_gravity_fade(origin, &g_zero_vector_l00, 3, 0x406080, spin_speed, 0x10, 0x10, big, big, 0.0f, 1);
         if (particle != 0)
             particle->texture = *(unsigned char *)(*(unsigned *)(definitions + 0xD4));
         FastVecAdd(origin, origin, up_step);

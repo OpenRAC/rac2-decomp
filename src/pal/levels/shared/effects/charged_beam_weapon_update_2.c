@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/hero_state.h"
+#include "pvars/charged_beam_weapon.h"
 #include "game/math.h"
 #include "game/gameplay.h"
 #include "vector_math.h"
@@ -38,7 +40,7 @@ extern void weapon_draw_beam_network_pal(void *);
 void charged_beam_weapon_update_l01_pal(Moby *moby)
 {
     float velocity[4], origin[4], query[4];
-    char *state = moby->pvars;
+    ChargedBeamWeaponVars *state = moby->pvars;
     int ready = 1;
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         if (fast_dec_word_timer((int *)&g_hero.weapon_cooldown) == 0)
@@ -58,12 +60,12 @@ void charged_beam_weapon_update_l01_pal(Moby *moby)
         g_charged_beam_init_flag = 0;
         if (moby->next_seq || (moby->anim_flags & MOBY_ANIM_ENDED))
             anim_start_blended_pal(moby, 1, 0, 0);
-        *(int *)(state + 0xC) = 0;
-        *(int *)(state + 0x10) = 0;
-        AttachManipulator(moby, 0, (u8 *)state + 0x20);
+        state->charge = 0;
+        state->glow_phase = 0;
+        AttachManipulator(moby, 0, &state->pad_14[12]);
         handle = AcquireEntitySlot(moby, 0, query);
-        *(int *)(state + 4) = handle;
-        *(char **)(state + 8) = level_get_slot_body(moby->oclass, handle);
+        state->handle = handle;
+        state->ammo_moby = level_get_slot_body(moby->oclass, handle);
         for (i = 0; i < 4; i++) {
             BeamOscillatorEntry *entry = &g_beam_oscillator_table[i];
             entry->angle0[0] = 0.0f; entry->angle0[1] = 0.0f; entry->angle0[2] = 0.0f;
@@ -88,11 +90,11 @@ void charged_beam_weapon_update_l01_pal(Moby *moby)
     case 1: {
     g_charged_beam_state.time = -1.0f;
     if (g_charged_beam_init_flag == 0) {
-        *(int *)(state + 0xC) = 0;
+        state->charge = 0;
         g_charged_beam_init_flag = 1;
     }
     if (g_hero.state.current == HERO_STATE_LOOK)
-        SetHeroMoveState_pal(29, 1);
+        SetHeroMoveState_pal(HERO_STATE_LOOK_WITH_WEAPON, 1);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         unsigned int color;
         if (*(float *)state != 0.0f && get_ammo(-1))
@@ -113,7 +115,7 @@ void charged_beam_weapon_update_l01_pal(Moby *moby)
                     WeaponRow *weapon;
                     int index;
                     g_charged_beam_phase = 1;
-                    *(float *)(state + 0xC) = g_charge_minimum;
+                    state->charge = g_charge_minimum;
                     weapon = (WeaponRow *)&g_weapon_table_l00[g_charged_beam_weapon_index[0]].is_weapon;
                     cooldown = 1.0f / weapon->shots_per_second;
                     break;
@@ -139,20 +141,20 @@ void charged_beam_weapon_update_l01_pal(Moby *moby)
 update_charge:
     switch (g_charged_beam_phase) {
     case 0: {
-        float charge = *(float *)(state + 0xC);
+        float charge = state->charge;
         float minimum = g_charge_minimum;
         if (charge < minimum) {
             float next = charge + g_charge_next_step;
-            *(float *)(state + 0xC) = next;
+            state->charge = next;
             if (next > minimum)
-                *(float *)(state + 0xC) = minimum;
+                state->charge = minimum;
         }
         break;
     }
     case 1: {
-        float charge = *(float *)(state + 0xC) + g_charge_increment;
+        float charge = state->charge + g_charge_increment;
         float limit = g_charge_limit;
-        *(float *)(state + 0xC) = charge;
+        state->charge = charge;
         if (charge > limit) {
             float speed;
             moby_transform_joint_to_world(moby, 0, origin);
@@ -164,7 +166,7 @@ update_charge:
                 vec_scale_to_length(velocity, g_hero.facing, speed);
             if (g_hero.aim_target)
                 vec_compute_object_to_target(g_hero.aim_target, origin, velocity, 0.40000004f);
-            g_charged_beam_effect_moby = effect_spawn_moby_pal(moby, (char *)*(int *)(state + 4), origin, (char *)velocity);
+            g_charged_beam_effect_moby = effect_spawn_moby_pal(moby, (char *)state->handle, origin, (char *)velocity);
             if (g_charged_beam_effect_moby)
                 *(char **)(g_charged_beam_effect_moby + 0xB8) = moby;
             g_charged_beam_timer = 42;
@@ -173,20 +175,20 @@ update_charge:
         break;
     }
     case 2: {
-        float charge = *(float *)(state + 0xC) - g_charge_decrement;
+        float charge = state->charge - g_charge_decrement;
         float minimum = g_charge_minimum;
-        *(float *)(state + 0xC) = charge;
+        state->charge = charge;
         if (charge <= minimum) {
-            *(float *)(state + 0xC) = minimum;
+            state->charge = minimum;
             g_charged_beam_phase = 0;
         }
     }
     }
     if (moby->in_view)
         gfx_register_overlay_draw_callback(weapon_draw_beam_network_pal, moby);
-    *(float *)(state + 0x10) = FastAddRotations(*(float *)(state + 0x10), *(float *)(state + 0xC) * 0.37699118f);
-    *(float *)(state + 0x30) = FastSin(*(float *)(state + 0x10) * 0.5f);
-    *(float *)(state + 0x3C) = FastCos(*(float *)(state + 0x10) * 0.5f);
+    state->glow_phase = FastAddRotations(state->glow_phase, state->charge * 0.37699118f);
+    state->glow_sin = FastSin(state->glow_phase * 0.5f);
+    state->glow_cos = FastCos(state->glow_phase * 0.5f);
     }
     }
 }

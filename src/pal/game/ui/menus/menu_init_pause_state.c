@@ -31,7 +31,7 @@ void menu_init_pause_state_pal(int mode)
     g_menu_system.map_is_read = 0;
     if (!g_menu_system.unk_1F4[0])
         snd_Pump();
-    g_menu_system.state = 1;
+    g_menu_system.state = MENU_SETS_UP;
     if (!g_current_game_mode) ConfigureMenuChoiceList_pal();
     g_menu_system.head_is_locked = 0;
     g_menu_system.clank_is_away = 0;

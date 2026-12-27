@@ -3,6 +3,17 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum OozlaSwampBeastBehavior {
+    SWAMP_BEAST_IS_UNDER_WATER = 0,
+    SWAMP_BEAST_JUMPS_OUT = 2,
+    SWAMP_BEAST_IS_ON_LAND = 3,
+    SWAMP_BEAST_HITS = 4,
+    SWAMP_BEAST_IS_HIT = 5,
+    SWAMP_BEAST_SINKS = 6,
+    SWAMP_BEAST_DIES = 7
+};
+
 /*
  * Class 2466 (MOBY_CLASS_MUTANT_SWAMP_BEAST).
  * Its update: mutant_swamp_beast_update.

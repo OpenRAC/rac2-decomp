@@ -40,12 +40,12 @@ void saur_beast_update_base(Moby *obj) {
   d->beam_width=1.25f; d->glow_size=d->start_glow_size; d->glow_frames=10;
   d->timer=math_random_int_range(120,700);
   d->info.weight=3; d->info.unk_09=1; d->hit_damage=d->info.damage; d->beam_damage=d->info.attack_damage[1]; d->info.aim_height=0.75f;
-  moby_set_state(obj,1,0); anim_play_on_self_and_owner(obj,4,1,0,0);
+  moby_set_state(obj,SAUR_BEAST_STANDS,SAUR_BEAST_IS_CALM); anim_play_on_self_and_owner(obj,4,1,0,0);
   obj->anim_speed=math_random_float_range(0.5f,1.25f);
-  if (d->linked_moby!=-1) moby_set_state(obj,2,-1);
+  if (d->linked_moby!=-1) moby_set_state(obj,SAUR_BEAST_STARTS_FIGHT,-1);
  }
  if(obj->in_view && fast_vec_dist(obj->position,g_camera_l11.pos)<24.0f) {moby_update_ground_check(obj);obj->shadow_range=22;}
- if(obj->behavior!=3) {
+ if(obj->behavior!=SAUR_BEAST_WAS_HIT) {
   float height=coll_probe_ground_height_below(obj->position,0,0.5f);
   obj->position[2]-=1.1466668f;
   if(obj->position[2]<height) obj->position[2]=height;
@@ -66,8 +66,8 @@ void saur_beast_update_base(Moby *obj) {
   }
   saur_beast_flag_id_list(obj);
   if(!obj->behavior) {
-   if(d->start_path!=-1) {moby_set_state(obj,12,1);anim_play_on_self_and_owner(obj,4,3,0,12);}
-   else {moby_set_state(obj,11,1);d->call_delay=math_random_int_range(580,600);anim_play_on_self_and_owner(obj,6,5,0,10);}
+   if(d->start_path!=-1) {moby_set_state(obj,SAUR_BEAST_STARTS_PATH,SAUR_BEAST_IS_ALERT);anim_play_on_self_and_owner(obj,4,3,0,12);}
+   else {moby_set_state(obj,SAUR_BEAST_ROAMS,SAUR_BEAST_IS_ALERT);d->call_delay=math_random_int_range(580,600);anim_play_on_self_and_owner(obj,6,5,0,10);}
   }
  }
  d->attack_kind=hero_check_distance_zones(obj, &d->zone_target, d->far_zone, d->near_zone, 0, d->pos_override, d->near_distance);

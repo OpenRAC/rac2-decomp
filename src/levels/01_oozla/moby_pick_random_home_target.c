@@ -15,10 +15,6 @@
 #include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct OozlaPartSpawn2Vars {
-    /* 0x00 */ u8 pad_00[0x224];
-    /* 0x224 */ f32 unk_224;
-} OozlaPartSpawn2Vars;
 
 extern LevelPath *g_paths_l01[];
 extern CollisionHit g_collision_hit_l01;
@@ -35,16 +31,7 @@ typedef struct OwnedData {
     int f254;
 } OwnedData;
 
-typedef struct FireflyAttackSlotMoby {
-    char pad0[0x68];
-    OwnedData *f68;
-} FireflyAttackSlotMoby;
 
-typedef struct FireflyGlowLightVars {
-    char pad0[0x202];
-    short f202;
-    int f204;
-} FireflyGlowLightVars;
 
 extern void moby_choose_wander_destination(void *);
 
@@ -78,7 +65,7 @@ void part_spawn_water_splash_particles(Moby *moby)
 {
     float position[4];
     float angle, radius, first, second;
-    OozlaPartSpawn2Vars *state;
+    MutantFireflyVars *state;
     int life, i;
 
     state = moby->pvars;
@@ -92,7 +79,7 @@ void part_spawn_water_splash_particles(Moby *moby)
         position[1] = FastSin(angle) * radius;
         position[2] = 0.0f;
         FastVecAdd(position, position, moby->position);
-        position[2] = state->unk_224 + 0.025f;
+        position[2] = state->lowest_z + 0.025f;
         part_spawn_glow_l01(position, 0x38002028, 0x2020, first, second, life);
     }
 }
@@ -118,9 +105,9 @@ void moby_trigger_linked_groups(Moby *moby)
 /* moby_release_attack_slot */
 
 /* Gives back the attack slot the moby was using, so another enemy can attack. */
-void moby_release_attack_slot(FireflyAttackSlotMoby *moby)
+void moby_release_attack_slot(Moby *moby)
 {
-    OwnedData *vars = moby->f68;
+    OwnedData *vars = moby->pvars;
 
     if (vars->f254 != 0) {
         fast_dec_word_timer(vars->f250);
@@ -136,7 +123,7 @@ void moby_choose_wander_destination(void *object)
     int index = -1;
     float offset, coordinate;
 
-    if (moby->state < 7) {
+    if (moby->state < FIREFLY_HUNTS) {
         index = (vars->chase_path != -1) ? vars->chase_path : vars->shape_index;
     } else {
         index = vars->shape_index;
@@ -178,12 +165,12 @@ void moby_choose_wander_destination(void *object)
 /* Turns off the moby's glow light and clears its light slot. */
 void moby_free_glow_light(Moby *moby)
 {
-    FireflyGlowLightVars *vars = moby->pvars;
+    MutantFireflyVars *vars = moby->pvars;
 
-    if (vars->f202 != -1) {
-        vars->f204 = 0;
-        gfx_free_point_light(vars->f202);
-        vars->f202 = -1;
+    if (vars->glow_slot != -1) {
+        vars->glow_level = 0;
+        gfx_free_point_light(vars->glow_slot);
+        vars->glow_slot = -1;
     }
 }
 
@@ -216,7 +203,7 @@ void firefly_update_timers_and_color(Moby *moby)
         unsigned int alpha_blue_green = (blue << 16) | alpha_green;
         color = alpha_blue_green | red;
     }
-    if (vars->spark_effect != 0 && moby->state < 9) {
+    if (vars->spark_effect != 0 && moby->state < FIREFLY_IS_HIT) {
         target = 0x8040E0F0;
         color = FastTweenColor(color, target, 0.05f);
     } else {

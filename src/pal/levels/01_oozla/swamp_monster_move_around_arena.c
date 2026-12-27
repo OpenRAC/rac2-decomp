@@ -46,7 +46,7 @@ float swamp_monster_move_around_arena_pal(Moby *moby)
             moby_turn_toward_target_l01_pal(moby, vars->target);
             moby->position[2] = vars->base_z;
         } else {
-            if (moby->next_seq != *(u8 *)&vars->anim_index && moby->behavior != 3)
+            if (moby->next_seq != *(u8 *)&vars->anim_index && moby->behavior != SWAMP_MONSTER_ATTACKS)
                 moby_set_animation_and_speed(moby, *(u8 *)&vars->anim_index, 0, 20);
             moby_step_at_own_position_factor_pal(moby, fast_arc_tan(vars->aim.moby->position[0] - moby->position[0],
                                              vars->aim.moby->position[1] - moby->position[1]));
@@ -54,7 +54,7 @@ float swamp_monster_move_around_arena_pal(Moby *moby)
         }
         return distance;
     }
-    if (moby->next_seq != *(u8 *)&vars->anim_index && moby->behavior != 3)
+    if (moby->next_seq != *(u8 *)&vars->anim_index && moby->behavior != SWAMP_MONSTER_ATTACKS)
         moby_set_animation_and_speed(moby, *(u8 *)&vars->anim_index, 0, 20);
     moby_step_at_own_position_factor_pal(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                      g_hero.motion.pos[1] - moby->position[1]));

@@ -35,48 +35,48 @@ extern unsigned char *g_part_tex_burst_ember_table;
 /* Spawns a debris particle at position: modes 0 and 1 sit still for life frames,
    mode 2 flies off at a random speed and direction for life1 frames. */
 Particle *part_spawn_debris_pal(VecQuad *position, unsigned char mode, unsigned char life,
-                                 unsigned char arg3, unsigned char arg4, unsigned char life1, int arg6,
-                                 float arg7, float speed)
+                                 unsigned char arg3, unsigned char arg4, unsigned char life1, int hit_kind,
+                                 float hit_strength, float speed)
 {
-    Particle *p = part_alloc(0x3A);
-    typeof(p->motion) *m;
+    Particle *particle = part_alloc(0x3A);
+    typeof(particle->motion) *burst;
     float v;
     float yaw;
 
-    if (p != 0) {
-        p->position = *position;
-        m = &p->motion;
-        p->unk09 = FloatToInt(0.0f) + 0x70;
-        p->unk01 = 0;
-        p->unk03 = 0x44;
-        p->unk02 = g_part_tex_burst_ember_table[rand() & 7];
-        p->size = 21000.0f;
-        p->unk08 = rand();
-        m->mode = mode;
-        m->unk12 = arg3;
-        m->unk13 = arg4;
-        m->unk18 = arg6;
-        m->unk1C = arg7;
-        m->life0 = life;
-        m->unk15 = life1;
-        switch (m->mode) {
+    if (particle != 0) {
+        particle->position = *position;
+        burst = &particle->motion;
+        particle->unk09 = FloatToInt(0.0f) + 0x70;
+        particle->unk01 = 0;
+        particle->unk03 = 0x44;
+        particle->unk02 = g_part_tex_burst_ember_table[rand() & 7];
+        particle->size = 21000.0f;
+        particle->unk08 = rand();
+        burst->mode = mode;
+        burst->unk12 = arg3;
+        burst->unk13 = arg4;
+        burst->unk18 = hit_kind;
+        burst->unk1C = hit_strength;
+        burst->life0 = life;
+        burst->unk15 = life1;
+        switch (burst->mode) {
         case 0:
         case 1:
-            p->life = life;
-            p->colour = 0xFF808080;
-            m->unk14 = 0;
+            particle->life = life;
+            particle->colour = 0xFF808080;
+            burst->unk14 = 0;
             break;
         case 2:
             v = math_random_float_range(3.0f, 9.0f) * speed * PAL_SPEED(PER_SEC(1));
             yaw = math_random_angle();
-            vec_build_spherical_offset(m, v, yaw, math_random_float_range(DEG(77), 1.7976893f));
-            p->size = 42000.0f;
-            m->alpha = (rand() & 0x1F) + 0x10;
-            p->colour = (m->alpha << 24) | 0x808080;
-            p->life = life1;
-            m->unk14 = 2;
+            vec_build_spherical_offset(burst, v, yaw, math_random_float_range(DEG(77), 1.7976893f));
+            particle->size = 42000.0f;
+            burst->alpha = (rand() & 0x1F) + 0x10;
+            particle->colour = (burst->alpha << 24) | 0x808080;
+            particle->life = life1;
+            burst->unk14 = 2;
             break;
         }
     }
-    return p;
+    return particle;
 }

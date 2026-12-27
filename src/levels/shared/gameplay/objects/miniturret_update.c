@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "units.h"
 #include "structs/moby.h"
@@ -220,7 +221,7 @@ checkAttached:
     if ((unsigned int)(object->state - 3) < 2)
         moby_advance_child_blend_l00(object);
     fast_dec_float_timer(&state->timer_5C);
-    if ((fast_dec_word_timer(&state->timer_40) || g_hero.state.current == 0x6F) && object->state != 9)
+    if ((fast_dec_word_timer(&state->timer_40) || g_hero.state.current == HERO_STATE_STAND_STILL) && object->state != 9)
         object->state = 8;
     UpdateOwnedParticleTrails(object);
     if ((unsigned int)(object->state - 3) < 2) {

@@ -12,20 +12,16 @@
 
 extern u8 *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, void *, float);
 
-typedef struct DebrisBurstPair {
-    float a;
-    float b;
-} DebrisBurstPair;
 
-extern const DebrisBurstPair g_debris_burst_params_a;
-extern const DebrisBurstPair g_debris_burst_params_b;
+extern const DebrisBurstVars g_debris_burst_params_a;
+extern const DebrisBurstVars g_debris_burst_params_b;
 extern const VecQuad g_debris_burst_colors[2];
 /* Runs a short timed effect: it starts with a big burst, then a smaller one, then keeps throwing out debris at random times. */
 void debris_burst_update(Moby *moby) {
     DebrisBurstVars *state = moby->pvars;
     int state_id = moby->state;
-    DebrisBurstPair params_a = g_debris_burst_params_a;
-    DebrisBurstPair params_b = g_debris_burst_params_b;
+    DebrisBurstVars params_a = g_debris_burst_params_a;
+    DebrisBurstVars params_b = g_debris_burst_params_b;
     VecQuad table_copy[2];
     float zero_vec[4] __attribute__((aligned(16)));
     float effect_pos[4] __attribute__((aligned(16)));

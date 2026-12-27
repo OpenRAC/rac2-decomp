@@ -23,7 +23,7 @@ extern f32 g_timer_tick_step_l04 __attribute__((sda));
 
 extern int g_moby_group_count_l03 __attribute__((sda));
 
-extern u8 *D_L03_001B2A1C_1[3] __attribute__((sda));
+extern Moby *D_L03_001B2A1C_1[3] __attribute__((sda));
 
 extern unsigned short *g_moby_group_lists_l03[];
 
@@ -42,7 +42,7 @@ void entity_stun_in_front(Moby *obj, float value) {
          obj->group != 0xFF && obj->group <= g_moby_group_count_l03 && idPtr != 0 &&
          ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_moby_group_lists_l03[obj->group]);
          idPtr++) {
-        entity = D_L03_001B2A1C_1[0] + ((*idPtr & 0x7FFF) << 8);
+        entity = &D_L03_001B2A1C_1[0][*idPtr & 0x7FFF];
         if (entity == 0)
             break;
         if (entity->state == 1)
@@ -76,7 +76,7 @@ int group_is_state_word_matching(Moby *obj) {
          obj->group != 0xFF && obj->group <= g_moby_group_count_l03 && idPtr != 0 &&
          ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_moby_group_lists_l03[obj->group]);
          idPtr++) {
-        entity = D_L03_001B2A1C_1[0] + ((*idPtr & 0x7FFF) << 8);
+        entity = &D_L03_001B2A1C_1[0][*idPtr & 0x7FFF];
         if (entity == 0)
             break;
         if (*(int *)(entity->pvars + 0x198) == (s32)vars->work_place)
@@ -98,7 +98,7 @@ int group_is_nearest_to_target(Moby *obj, u8 *target) {
          obj->group != 0xFF && obj->group <= g_moby_group_count_l03 && idPtr != 0 &&
          ((idPtr != 0 && (short)idPtr[-1] >= 0) || idPtr == g_moby_group_lists_l03[obj->group]);
          idPtr++) {
-        entity = D_L03_001B2A1C_1[0] + ((*idPtr & 0x7FFF) << 8);
+        entity = &D_L03_001B2A1C_1[0][*idPtr & 0x7FFF];
         if (entity == 0)
             break;
         if (entity == obj)

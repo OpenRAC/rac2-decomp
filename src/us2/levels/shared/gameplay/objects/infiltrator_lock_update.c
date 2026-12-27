@@ -61,9 +61,9 @@ extern void infiltrator_ball_spawn_for_moby(char *),moby_update_attached_child(c
 extern int hero_set_move_state_l03_us2(int,int);
 extern voidSetCamera5Pose(void *,void *,int,int,int);
 static __inline__ unsigned int AdvanceMuseumTimer(Moby *moby) {
-    unsigned int value = moby->state_time;
-    unsigned int old = value++;
-    moby->state_time = value;
+    unsigned int ticks = moby->state_time;
+    unsigned int old = ticks++;
+    moby->state_time = ticks;
     return old;
 }
 /* Runs the Infiltrator lock: waits for the player to press the button, plays the camera move, starts the puzzle and marks the lock as opened when it is solved (USA v2.00). */

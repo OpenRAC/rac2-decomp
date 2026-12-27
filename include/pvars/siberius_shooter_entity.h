@@ -3,6 +3,27 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum SiberiusShooterEntityBehavior {
+    SIBERIUS_SHOOTER_IS_CALM = 0,
+    SIBERIUS_SHOOTER_IS_ALERT = 1, /* until call_delay has run out */
+    SIBERIUS_SHOOTER_FIGHTS = 2,
+    SIBERIUS_SHOOTER_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum SiberiusShooterEntityState {
+    SIBERIUS_SHOOTER_STANDS = 1,
+    SIBERIUS_SHOOTER_STANDS_ALERT = 2,
+    SIBERIUS_SHOOTER_SHOOTS = 3,
+    SIBERIUS_SHOOTER_PAUSES = 4,
+    SIBERIUS_SHOOTER_SIDESTEPS = 5,
+    SIBERIUS_SHOOTER_WAITS_FOR_GROUP = 7,
+    SIBERIUS_SHOOTER_GETS_UP = 8,
+    SIBERIUS_SHOOTER_RUNS_TO_MOUNT = 9,
+    SIBERIUS_SHOOTER_JUMPS = 10
+};
+
 /*
  * Class 3370.
  * Its update: shooter_entity_update.

@@ -5,6 +5,23 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum SnivelakAimingAndDebrisBehavior {
+    SNIVELAK_CRAFT_IS_CALM = 0,
+    SNIVELAK_CRAFT_IS_ALERT = 1, /* until call_delay has run out */
+    SNIVELAK_CRAFT_FIGHTS = 2,
+    SNIVELAK_CRAFT_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum SnivelakAimingAndDebrisState {
+    SNIVELAK_CRAFT_FOLLOWS_PATH = 3,
+    SNIVELAK_CRAFT_RISES = 4,
+    SNIVELAK_CRAFT_HOVERS_AND_AIMS = 5,
+    SNIVELAK_CRAFT_FLIES_TO_FIRST_ZONE = 6,
+    SNIVELAK_CRAFT_FLIES_TO_SECOND_ZONE = 7
+};
+
 /*
  * Class 3771.
  * Its update: UpdateSnivelakAimingAndDebris.

@@ -106,11 +106,11 @@ void enemy_hoverbike_update(Moby *bike)
     case 3:
         if (bike->state_time == 0) {
             nearest_point = FindNearestRoutePointIndex(bike, vars->route, 1);
-            vec_copy(bike->position, ((vars->route) + nearest_point * 16 + 0x10));
-            target_distance = IntToFloat(nearest_point) * *(f32 *)((vars->route) + 0x1C) +
+            vec_copy(bike->position, &vars->route->points[nearest_point]);
+            target_distance = IntToFloat(nearest_point) * vars->route->points[0].w +
                 (vars->near_hero != 0 ? 15.0f : 5.0f);
             vars->target_distance = target_distance;
-            anim_sample_key_track(target_distance, *(f32 *)((vars->route) + 0x1C), vars->route,
+            anim_sample_key_track(target_distance, vars->route->points[0].w, vars->route,
                           &vars->old_index, &vars->route_node, vars->route_target);
         }
         if (bike->state_time >= 300 && (leader = vars->target) != 0) {

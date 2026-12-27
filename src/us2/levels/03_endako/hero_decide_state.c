@@ -130,7 +130,6 @@ void hero_decide_state_l03_us2(void) {
     f32 velocity[4] __attribute__((aligned(16)));
     f32 matrix_1[12] __attribute__((aligned(16)));
     s32 selected_index;
-    s32 unused_slot44;
     s32 path_index;
     f32 path_offset;
     void *new_path;
@@ -146,7 +145,6 @@ void hero_decide_state_l03_us2(void) {
     s32 prev_state_229c;
     s32 prev_substate;
     s32 prev_anim_id;
-    s32 value_1;
     s32 previous_state;
     s32 pad_buttons;
 

@@ -23,7 +23,7 @@ void part_spawn_sparks_between_mobys_pal(char *from, char *to)
  unsigned char color;
  float distance;
  if(!to || ((Moby *)to)->oclass!=((Moby *)from)->oclass) return;
- if((unsigned char)to[0x20]!=0xFE) { if((unsigned char)to[0x20]!=0xFD) {
+ if((unsigned char)to[0x20]!=MOBY_FREE) { if((unsigned char)to[0x20]!=MOBY_DELETED) {
  for(i=0;i<g_moby_link_spark_count;) {
    if(rand()&1)
      swap16(&from, &to);

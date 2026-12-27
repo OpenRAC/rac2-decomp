@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/nanotech_upgrade.h"
 #include "pal_frames.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -10,10 +11,6 @@
 #include "game/ui.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct NanotechL06UpgradeUpdateVars {
-    /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ f32 unk_50[4];
-} NanotechL06UpgradeUpdateVars;
 
 /* The current level: read through $gp only from a branch delay slot, absolute elsewhere. */
 extern s32 g_current_map_index __attribute__((section(".sdata")));
@@ -59,7 +56,7 @@ extern void gfx_draw_glow_ring_sprites_pal(u8 *);
    state 1 spins its four angles and throws four particles each frame until the player (or that
    entity on level 5) comes near, state 2 marks its slot done and removes it. */
 void nanotech_upgrade_update_l06_pal(Moby *moby) {
-    NanotechL06UpgradeUpdateVars *vars = moby->pvars;
+    NanotechUpgradeVars *vars = moby->pvars;
     f32 rot_matrix[12];
     f32 drift_dir[4];
     f32 pos[4];
@@ -108,11 +105,11 @@ void nanotech_upgrade_update_l06_pal(Moby *moby) {
                 moby->state = 2;
         }
         center = moby_pos_copy;
-        vars->unk_50[0] = FastAddRotations(vars->unk_50[0], g_nanotech_spin_rate * 0.0003490659f);
-        vars->unk_50[1] = FastAddRotations(vars->unk_50[1], g_nanotech_spin_rates[0] * 0.0003490659f);
-        vars->unk_50[2] = FastAddRotations(vars->unk_50[2], g_nanotech_spin_rates[1] * 0.0003490659f);
-        vars->unk_50[3] = FastAddRotations(vars->unk_50[3], g_nanotech_spin_rates[2] * 0.0003490659f);
-        euler_rotation_basis(rot_matrix, vars->unk_50);
+        vars->spin[0] = FastAddRotations(vars->spin[0], g_nanotech_spin_rate * 0.0003490659f);
+        vars->spin[1] = FastAddRotations(vars->spin[1], g_nanotech_spin_rates[0] * 0.0003490659f);
+        vars->spin[2] = FastAddRotations(vars->spin[2], g_nanotech_spin_rates[1] * 0.0003490659f);
+        vars->spin[3] = FastAddRotations(vars->spin[3], g_nanotech_spin_rates[2] * 0.0003490659f);
+        euler_rotation_basis(rot_matrix, vars->spin);
         offset_rows = (f32 (*)[4])&g_nanotech_offset_matrix;
         for (i = 0; i < 4; i++) {
             lifetime = FloatToInt(math_random_signed_float_range(2.0f, 5.0f));
@@ -124,8 +121,8 @@ void nanotech_upgrade_update_l06_pal(Moby *moby) {
             part_spawn_fading_drift(pos, drift_dir, PAL_FRAMES(g_nanotech_particle_size), 0x804020, lifetime, 0, 0x6F,
                           math_random_float_range(0.07f, 0.12f) * 210000.0f, 42000.0f, 0.0f, 6);
         }
-        moby->rot[0] = FastCos(vars->unk_50[3]) * g_nanotech_bob_scale;
-        moby->rot[1] = FastSin(vars->unk_50[3]) * g_nanotech_bob_scale;
+        moby->rot[0] = FastCos(vars->spin[3]) * g_nanotech_bob_scale;
+        moby->rot[1] = FastSin(vars->spin[3]) * g_nanotech_bob_scale;
         gfx_draw_glow_ring_sprites_pal(moby);
         return;
     case 2:

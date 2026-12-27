@@ -27,11 +27,10 @@ extern void enemy_reset_to_idle(u8 *);
 extern void drone_kill_with_effects(u8 *);
 extern Cuboid *g_cuboids_l11 __attribute__((sda));
 extern s32 g_moby_group_count_l11[] __attribute__((sda));
-#define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)D_L11_001FC420[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
+    for (p = (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]; \
+         (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L11_001B35B8[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]); \
          p++)
 extern s32 arena_is_target_outside(u8 *, u8 *, s32);
 extern void security_robot_kill(u8 *, s32, s32);

@@ -122,15 +122,6 @@ void hero_decide_state_transition_l19_us2(void) {
     f32 joint_pos_b[4] __attribute__((aligned(16)));
     f32 particle_velocity[4] __attribute__((aligned(16)));
     s32 idle_anim_slot;
-    s32 unused_44;
-    s32 spline_index;
-    f32 spline_offset;
-    void *rail_path;
-    void *rail_aux_a;
-    void *rail_aux_b;
-    s32 rail_index;
-    s32 quantized_height;
-    s32 quantized_height_2;
     s32 arc_frames_a;
     s32 jump_press_age;
     s32 arc_frames_b;
@@ -138,7 +129,6 @@ void hero_decide_state_transition_l19_us2(void) {
     s32 previous_state_group;
     s32 previous_substate;
     s32 previous_anim;
-    s32 unused_a0;
     s32 previous_state;
     s32 pad_buttons;
 

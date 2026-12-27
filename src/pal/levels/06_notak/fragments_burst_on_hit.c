@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "pal_units.h"
 #include "structs/moby.h"
@@ -18,7 +19,7 @@ void fragments_burst_on_hit_pal(Moby *obj)
 {
     float fragmentVel[4];
     Impact *hit = moby_get_hit(obj, 0x4010000, 0);
-    if (hit && hit->source->oclass != 0xFE5) {
+    if (hit && hit->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         PlayMobySound(0, 0, obj);
         SpawnExplosionEffects_pal(obj, obj->position, 0, 0.0f, 0.0f, 10, 3, 9,
                       4.0f, 2.0f, 9.0f, 0.0f, -1, 15.0f, 1, 1, -1, 0, 0x810001);

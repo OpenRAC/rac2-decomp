@@ -53,7 +53,7 @@ void crawler_update_hits_aim_pal(Moby *object)
     if (object->position[2] < state->ground_z + 0.12f) {
         if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 11) {
             state->info.health = 0;
-            object->state = 11;
+            object->state = CRAWLER_DIES;
             return;
         }
     }
@@ -65,7 +65,7 @@ void crawler_update_hits_aim_pal(Moby *object)
         state->alert_frames = 200;
         crawler_release_sounds((Moby *)object);
     }
-    if (object->state < 9 && object->state != 4) {
+    if (object->state < CRAWLER_IS_HIT && object->state != CRAWLER_LEAPS) {
         pitch_angle = &object->rot[1];
         rollAngle = object->rot;
         *(VecQuad *)angles = 0;
@@ -84,7 +84,7 @@ void crawler_update_hits_aim_pal(Moby *object)
         math_approach_target_with_direction_mode(rollAngle, (char *)state + 0x464, target, PAL_ACCEL(DEG_PER_SEC(6)),
                       PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))), 0);
     }
-    if (object->state == 8 && !object->behavior) {
+    if (object->state == CRAWLER_ATTACKS && !object->behavior) {
         moby_transform_joint_to_world(object, 1, point);
         if (state->hit == (int)g_hero.moby) {
             qcopy(state->search_center, g_hero.motion.pos);

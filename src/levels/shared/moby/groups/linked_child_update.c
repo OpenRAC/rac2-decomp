@@ -52,13 +52,13 @@ int linked_child_update(Moby *obj) {
             data->info.morph=1;
             if (math_random_int_below(2)) obj->flags|=0x8000; else obj->flags&=0x7fff;
             if (data->unk_312) {
-                moby_set_state(obj,23,4);
+                moby_set_state(obj,23,BRUTE_ARRIVES);
                 obj->collision=0; obj->flags=(obj->flags|0x41)&0xefff;
                 ((Moby *)data->attached_moby)->flags|=0x41;
                 ((Moby *)data->attached_moby)->flags&=0xefff; ((Moby *)data->attached_moby)->collision=0;
-            } else if (data->path_2!=-1 && data->cuboid_index_324!=-1) moby_set_state(obj,17,4);
-            else if (data->group!=-1) moby_set_state(obj,19,4);
-            else moby_set_state(obj,1,0);
+            } else if (data->path_2!=-1 && data->cuboid_index_324!=-1) moby_set_state(obj,BRUTE_WAITS_FOR_PATH,BRUTE_ARRIVES);
+            else if (data->group!=-1) moby_set_state(obj,BRUTE_GROUP_WAITS,BRUTE_ARRIVES);
+            else moby_set_state(obj,BRUTE_STANDS,BRUTE_IS_CALM);
         }
     }
     if (obj->in_view && fast_vec_dist(obj->position,g_camera_l02.pos)<24.0f) {
@@ -76,7 +76,7 @@ int linked_child_update(Moby *obj) {
         if (value<data->unk_37A) data->timer_386=300;
         data->unk_37A=value;
     }
-    if (((unsigned char)obj->behavior!=3 && (unsigned char)obj->state!=23) || !(g_level_frame_count_l02&15))
+    if (((unsigned char)obj->behavior!=BRUTE_WAS_HIT && (unsigned char)obj->state!=23) || !(g_level_frame_count_l02&15))
         weapon_select_aim_target(obj,data->unk_31C,0,0,16.0f,0.0f);
     if (data->aim.found==1) {
         if (data->was_called) {

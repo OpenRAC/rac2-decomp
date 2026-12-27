@@ -27,21 +27,21 @@ extern CameraSystem g_camera_l05;
 extern char g_emitter_group_positions[];
 extern float g_effect_scale_base __attribute__((sda));
 /* Updates the glow burst: on its first frame it starts the emitters and picks a strength from the distance to the hero, then throws sparks and streaks and queues the draw callback (PAL: 50 Hz timings). */
-void glow_burst_update_pal(Moby *obj)
+void glow_burst_update_pal(Moby *moby)
 {
  Vec4 base,step,offset,pos,velocity;
- GlowBurstUpdateVars *state=obj->pvars;
+ GlowBurstUpdateVars *state=moby->pvars;
  int *timers=g_effect_timers;
  int color1,color2,duration;
  float scale,angle_a,angle_b;
- if (obj->state==0) {
-  part_reset_emitter_slot_effect_pal(obj);obj->state=1;
+ if (moby->state==0) {
+  part_reset_emitter_slot_effect_pal(moby);moby->state=1;
   timers[*(int *)state]=4;
-  if(fast_vec_dist(obj->position,g_camera_l05.pos)>200.0f) state->unk_04=4;
-  else if(fast_vec_dist(obj->position,g_camera_l05.pos)>100.0f) state->unk_04=2;
-  else if(fast_vec_dist(obj->position,g_camera_l05.pos)>25.0f) state->unk_04=1;
-  else if(fast_vec_dist(obj->position,g_camera_l05.pos)>0.0f) state->unk_04=0.5f;
-  snd_play_from_class_bank(10,0,obj,0xFBF);
+  if(fast_vec_dist(moby->position,g_camera_l05.pos)>200.0f) state->unk_04=4;
+  else if(fast_vec_dist(moby->position,g_camera_l05.pos)>100.0f) state->unk_04=2;
+  else if(fast_vec_dist(moby->position,g_camera_l05.pos)>25.0f) state->unk_04=1;
+  else if(fast_vec_dist(moby->position,g_camera_l05.pos)>0.0f) state->unk_04=0.5f;
+  snd_play_from_class_bank(10,0,moby,0xFBF);
  }
  if(!fast_dec_word_timer(&g_effect_timers[*(int *)state]) && !state->unk_08) {
   int i;
@@ -85,11 +85,11 @@ void glow_burst_update_pal(Moby *obj)
     base.f[0]=math_random_float_range(-0.3f,0.3f)*state->unk_04;
     base.f[1]=math_random_float_range(-0.3f,0.3f)*state->unk_04;
     base.f[2]=math_random_float_range(-0.3f,0.3f)*state->unk_04;base.f[3]=0;
-    effect=part_spawn_streak_effect(obj->position,&base);
+    effect=part_spawn_streak_effect(moby->position,&base);
     if(effect) {
      record=(char *)&effect->data[16];
-     vec_scale_to_length(&base,&base,1.0f);FastVecAdd(effect->position,obj->position,&base);
-     qcopy(effect->data,obj->position);
+     vec_scale_to_length(&base,&base,1.0f);FastVecAdd(effect->position,moby->position,&base);
+     qcopy(effect->data,moby->position);
      *(float *)(record+0xC)=1;effect->position[3]=0.05f;*(float *)&effect->data[12]=0.25f;
     }
    }
@@ -100,10 +100,10 @@ void glow_burst_update_pal(Moby *obj)
     base.f[2]+=0.060000002f;
     color1=gfx_swap_packed_color_channels(0x4F007FFF,0);color2=gfx_swap_packed_color_channels(0x1F00007F,0);
     duration=math_random_int_range(50,100);
-    effect=part_spawn_spark_pal(obj->position,&base,color1,color2,duration,1,-1,-1,0,40000.0f);
+    effect=part_spawn_spark_pal(moby->position,&base,color1,color2,duration,1,-1,-1,0,40000.0f);
     if(effect) *(int *)&effect->data[12]=0;
    }
   }
  }
- gfx_add_draw_callback_third(DrawAnimatedMeshAndGlowEffect,obj);
+ gfx_add_draw_callback_third(DrawAnimatedMeshAndGlowEffect,moby);
 }

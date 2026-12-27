@@ -17,7 +17,6 @@ void moby_update_ground_contact(Moby *self, MoveController *ctl, void *target, v
     int changed;
     float *position;
     float angle, dist, div, ratio;
-    unsigned char b;
 
     coll_find_ground_below_object(self, ctl, 0.0f);
     changed = 0;

@@ -49,7 +49,7 @@ void extermibot_update_states_pal(Moby *self)
         if (flag_set_first_pending(self) != 0)
             extermibot_set_anim_on_parts(self, 1, 0, 8);
         break;
-    case 3:
+    case EXTERMIBOT_WAITS:
         if (flag_set_first_pending(self) != 0) {
             self->command = 0;
             vars->idle_frames = math_random_int_below(30);
@@ -77,7 +77,7 @@ void extermibot_update_states_pal(Moby *self)
                         self->command = 2;
                         qcopy(vars->target_750, g_cuboids_l18[vars->cuboid].position);
                     } else {
-                        moby_set_state(self, 4, 1);
+                        moby_set_state(self, EXTERMIBOT_STANDS, 1);
                     }
                 }
                 vars->move.flags &= ~2;
@@ -85,43 +85,43 @@ void extermibot_update_states_pal(Moby *self)
                     *(int *)((vars->body) + 0x98) = *(int *)(*(u8 **)((vars->body) + 0x24) + 0x10);
             } else if (self->command == 2) {
                 if (vec_distance_xy(self->position, g_cuboids_l18[vars->cuboid].position) < 0.5f)
-                    moby_set_state(self, 4, 1);
+                    moby_set_state(self, EXTERMIBOT_STANDS, 1);
             }
         }
         break;
-    case 4:
+    case EXTERMIBOT_STANDS:
         if (flag_set_first_pending(self) != 0) {
             extermibot_set_anim_on_parts(self, math_random_int_below(2) + 3, 0, 8);
             if (self->prev_state != 4)
                 vars->timer_7AC = PAL_FRAMES(math_random_int_range(0, 30));
         } else if (self->anim_flags & MOBY_ANIM_ENDED) {
-            moby_set_state(self, 4, -1);
+            moby_set_state(self, EXTERMIBOT_STANDS, -1);
         } else if ((s16)vars->has_fired == 0 && vars->patrol_kind == 1 && fast_dec_word_timer(&vars->timer_7AC) != 0) {
-            moby_set_state(self, 6, -1);
-            moby_set_state(self, 5, -1);
+            moby_set_state(self, EXTERMIBOT_LOOKS_FOR_TARGET, -1);
+            moby_set_state(self, EXTERMIBOT_GESTURES, -1);
         }
         break;
-    case 5:
+    case EXTERMIBOT_GESTURES:
         if (flag_set_first_pending(self) != 0)
             extermibot_set_anim_on_parts(self, 5, 0, 8);
         else if (self->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(self, self->prev_state, -1);
         break;
-    case 6:
+    case EXTERMIBOT_LOOKS_FOR_TARGET:
         if (flag_set_first_pending(self) != 0) {
             extermibot_set_anim_on_parts(self, math_random_int_below(2) + 6, 0, 8);
             vars->timer_7A8 = PAL_FRAMES(math_random_int_range(480, 600));
         } else if (vars->patrol_kind == 1) {
             if (vars->burst_limit == -1 || (s16)vars->burst_count < vars->burst_limit)
-                moby_set_state(self, 8, -1);
+                moby_set_state(self, EXTERMIBOT_PICKS_ACTION_AT_HOME, -1);
             else if (extermibot_find_nearest_protopet(self) != 0)
-                moby_set_state(self, 7, 1);
+                moby_set_state(self, EXTERMIBOT_PICKS_ACTION, 1);
         } else if (vars->timer_7A8 <= 0) {
-            moby_set_state(self, 4, -1);
+            moby_set_state(self, EXTERMIBOT_STANDS, -1);
         }
         fast_dec_word_timer(&vars->timer_7A8);
         break;
-    case 9: {
+    case EXTERMIBOT_MOVES: {
         float frame;
         if (flag_set_first_pending(self) != 0) {
             vars->move.arrive_distance = 2.0f;
@@ -191,53 +191,53 @@ void extermibot_update_states_pal(Moby *self)
         if (self->prev_state == 7 && vars->patrol_kind == 1
             && (vars->burst_limit == -1 || (s16)vars->burst_count < vars->burst_limit)) {
             vars->target_7BC = 0;
-            moby_set_state(self, 8, -1);
+            moby_set_state(self, EXTERMIBOT_PICKS_ACTION_AT_HOME, -1);
         }
         break;
     }
-    case 7:
+    case EXTERMIBOT_PICKS_ACTION:
         if (flag_set_first_pending(self) != 0 && extermibot_find_nearest_protopet(self) == 0) {
-            moby_set_state(self, 6, -1);
+            moby_set_state(self, EXTERMIBOT_LOOKS_FOR_TARGET, -1);
         } else if (extermibot_get_position_length_offset(self, vars->nearest->position) >= 0.0f
                    || extermibot_get_turn_angle_to_point(self, vars->nearest->position) >= 0.0f
                    || extermibot_is_path_to_point_clear(self, vars->nearest->position) == 0) {
             vars->target_7BC = vars->nearest;
-            moby_set_state(self, 9, -1);
+            moby_set_state(self, EXTERMIBOT_MOVES, -1);
         } else if (vars->patrol_kind == 1
                    && (vars->burst_limit == -1 || (s16)vars->burst_count < vars->burst_limit)) {
             vars->target_7BC = 0;
-            moby_set_state(self, 6, -1);
+            moby_set_state(self, EXTERMIBOT_LOOKS_FOR_TARGET, -1);
         } else if (extermibot_is_position_short(self, vars->nearest->position) != 0) {
             vars->target_7BC = vars->nearest;
-            moby_set_state(self, 0xB, -1);
+            moby_set_state(self, EXTERMIBOT_HITS, -1);
         } else if (extermibot_is_cooldown_finished_pal(self) != 0) {
             vars->target_7BC = vars->nearest;
-            moby_set_state(self, 0xA, -1);
+            moby_set_state(self, EXTERMIBOT_SHOOTS, -1);
         }
         break;
-    case 8: {
+    case EXTERMIBOT_PICKS_ACTION_AT_HOME: {
         u8 *home_point;
         if (flag_set_first_pending(self) != 0)
             extermibot_set_anim_on_parts(self, math_random_int_below(2) + 6, 0, 8);
         if (vars->patrol_kind != 1) {
-            moby_set_state(self, 6, -1);
+            moby_set_state(self, EXTERMIBOT_LOOKS_FOR_TARGET, -1);
             break;
         }
         home_point = vars->aim.position;
         if (extermibot_is_position_short(self, home_point) != 0) {
             vars->target_7BC = 0;
-            moby_set_state(self, 0xB, -1);
+            moby_set_state(self, EXTERMIBOT_HITS, -1);
         } else if (extermibot_get_position_length_offset(self, home_point) >= 0.0f || extermibot_get_turn_angle_to_point(self, home_point) >= 0.0f
                    || extermibot_is_path_to_point_clear(self, home_point) == 0) {
             vars->target_7BC = 0;
-            moby_set_state(self, 9, -1);
+            moby_set_state(self, EXTERMIBOT_MOVES, -1);
         } else if (extermibot_is_cooldown_finished_pal(self) != 0) {
             vars->target_7BC = 0;
-            moby_set_state(self, 0xA, -1);
+            moby_set_state(self, EXTERMIBOT_SHOOTS, -1);
         }
         break;
     }
-    case 10:
+    case EXTERMIBOT_SHOOTS:
         if (flag_set_first_pending(self) != 0) {
             extermibot_set_anim_on_parts(self, 0xA, 0, 8);
             self->command = 0;
@@ -254,7 +254,7 @@ void extermibot_update_states_pal(Moby *self)
         if (self->command == 0) {
             if (extermibot_is_position_short(self, vec) != 0) {
                 u8 saved_anim = self->prev_state;
-                moby_set_state(self, 0xB, -1);
+                moby_set_state(self, EXTERMIBOT_HITS, -1);
                 self->prev_state = saved_anim;
                 break;
             }
@@ -278,7 +278,7 @@ void extermibot_update_states_pal(Moby *self)
         if (self->command == 1) {
             if (extermibot_is_position_short(self, vec) != 0) {
                 u8 saved_anim = self->prev_state;
-                moby_set_state(self, 0xB, -1);
+                moby_set_state(self, EXTERMIBOT_HITS, -1);
                 self->prev_state = saved_anim;
                 break;
             }
@@ -305,7 +305,7 @@ void extermibot_update_states_pal(Moby *self)
                 if ((void *)vars->target_7BC == 0) {
                     if (extermibot_is_position_short(self, vec) != 0) {
                         u8 saved_anim = self->prev_state;
-                        moby_set_state(self, 0xB, -1);
+                        moby_set_state(self, EXTERMIBOT_HITS, -1);
                         self->prev_state = saved_anim;
                         break;
                     }
@@ -333,7 +333,7 @@ void extermibot_update_states_pal(Moby *self)
             }
         }
         break;
-    case 11: {
+    case EXTERMIBOT_HITS: {
         float frame;
         if (flag_set_first_pending(self) != 0) {
             extermibot_set_anim_on_parts(self, 0xF, 0, 8);
@@ -350,7 +350,7 @@ void extermibot_update_states_pal(Moby *self)
             moby_set_state(self, self->prev_state, -1);
         break;
     }
-    case 12: {
+    case EXTERMIBOT_HITS_ALT: {
         float frame;
         if (flag_set_first_pending(self) != 0) {
             extermibot_set_anim_on_parts(self, 0xF, 2, 8);
@@ -367,7 +367,7 @@ void extermibot_update_states_pal(Moby *self)
             moby_set_state(self, self->prev_state, -1);
         break;
     }
-    case 13: {
+    case EXTERMIBOT_IS_HIT: {
         int flags;
         float frame;
         if (flag_set_first_pending(self) != 0) {
@@ -385,27 +385,27 @@ void extermibot_update_states_pal(Moby *self)
                 if (extermibot_is_position_short(self, vars->aim.position) != 0) {
                     self->anim_speed = 0.0f;
                     vars->target_7BC = 0;
-                    moby_set_state(self, 8, 1);
-                    moby_set_state(self, 0xB, -1);
+                    moby_set_state(self, EXTERMIBOT_PICKS_ACTION_AT_HOME, 1);
+                    moby_set_state(self, EXTERMIBOT_HITS, -1);
                 } else {
                     extermibot_set_anim_on_parts(self, math_random_int_below(2) + 6, 0, 8);
-                    moby_set_state(self, 8, 1);
+                    moby_set_state(self, EXTERMIBOT_PICKS_ACTION_AT_HOME, 1);
                 }
                 break;
             }
-            moby_set_state(self, 0xE, 1);
+            moby_set_state(self, EXTERMIBOT_LOSES_BODY, 1);
         }
         if (vars->was_attacked != 0 && (void *)vars->info.attacker != 0
             && vars->info.attacker->oclass == MOBY_CLASS_WRENCH && (void *)vars->target_7C0 != 0
             && self->seq == 0x10 && frame > 13.0f) {
             self->anim_speed = 0.0f;
             vars->target_7BC = 0;
-            moby_set_state(self, 8, 1);
-            moby_set_state(self, 0xC, -1);
+            moby_set_state(self, EXTERMIBOT_PICKS_ACTION_AT_HOME, 1);
+            moby_set_state(self, EXTERMIBOT_HITS_ALT, -1);
         }
         break;
     }
-    case 14:
+    case EXTERMIBOT_LOSES_BODY:
         if (flag_set_first_pending(self) != 0) {
             if (vars->timer_80A == 0)
                 vars->timer_80A = PAL_FRAMES(600);
@@ -428,7 +428,7 @@ void extermibot_update_states_pal(Moby *self)
         } else {
             qcopy(vars->target_750, vars->aim.position);
             if (extermibot_is_position_short(self, vars->aim.position) != 0) {
-                moby_set_state(self, 0xB, -1);
+                moby_set_state(self, EXTERMIBOT_HITS, -1);
             } else if (FastDecTimer(&vars->timer_80A) != 0) {
                 SetDeathBits_pal(self, 0, 3);
                 extermibot_destroy_piece_and_parts_pal(self);

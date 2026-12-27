@@ -24,7 +24,7 @@ void moby_init_state_byte(Moby *moby) {
    block (`ldl`/`ldr`/`sdl`/`sdr`). */
 extern unsigned short *g_moby_group_lists_l12[];
 extern int g_moby_group_count_l12 __attribute__((sda));
-extern u8 *g_moby_pool_start_l12[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l12[3] __attribute__((sda));
 extern int g_level_frame_count_l12[3] __attribute__((sda));
 extern int D_L12_001B29C8_s __asm__("D_L12_001B29C8") __attribute__((sda));
 
@@ -64,7 +64,7 @@ void pulsing_group_update(Moby *moby) {
              moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l12 && groupEntry != 0 &&
              ((groupEntry != 0 && (short)groupEntry[-1] >= 0) || groupEntry == g_moby_group_lists_l12[moby->group]);
              groupEntry++) {
-            entity = (Moby *)(g_moby_pool_start_l12[0] + ((*groupEntry & 0x7FFF) << 8));
+            entity = &g_moby_pool_start_l12[0][*groupEntry & 0x7FFF];
             if (entity == 0)
                 break;
             if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_HOPPING_ENEMY && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {
@@ -110,7 +110,7 @@ void group_draw_entity_glows(Moby *moby) {
     for (entry = list_start; moby->group != MOBY_NO_GROUP && moby->group <= D_L12_001B2EB8_a[0] && entry != 0 &&
            ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l12[moby->group]);
          entry++) {
-        entity = g_moby_pool_start_l12[0] + ((*entry & 0x7FFF) << 8);
+        entity = &g_moby_pool_start_l12[0][*entry & 0x7FFF];
         if (entity == 0)
             break;
         if (entity->in_view != 0 && entity->oclass == MOBY_CLASS_HOPPING_ENEMY && entity->state != MOBY_FREE && entity->state != MOBY_DELETED) {

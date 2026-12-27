@@ -8,7 +8,7 @@
 void circle_menu_set_radius_us2(UiCircleMenu *menu, f32 radius) { menu->radius = radius; }
 
 /* lot6 -- measured bodies with sizes recorded in the catalogue. */
-void circle_menu_set_entry_mode_us2(u8 *menu, s32 a1, s32 a2) { menu += a1 * 4; *(s32 *)(menu + 0x1C8) = a2; }
+void circle_menu_set_entry_mode_us2(u8 *menu, s32 a1, s32 mode) { menu += a1 * 4; *(s32 *)(menu + 0x1C8) = mode; }
 
 /* writes the value if it is below the maximum; byte-identical across all 27 levels. */
 /* Selects an entry in the circle menu if the number is within the entry count. */
@@ -35,24 +35,24 @@ void *prompt_bar_construct_us2(UiPromptBar *object)
 }
 
 /* Measured target: byte-identical across all 27 levels. */
-void prompt_bar_set_texts_enabled_us2(UiPromptBar *a0, s32 a1) { a0->texts_enabled = a1; }
+void prompt_bar_set_texts_enabled_us2(UiPromptBar *bar, s32 enabled) { bar->texts_enabled = enabled; }
 
 /* Measured target: byte-identical across all 27 levels. */
-void prompt_bar_set_extras_enabled_us2(UiPromptBar *a0, s32 a1) { a0->extras_enabled = a1; }
+void prompt_bar_set_extras_enabled_us2(UiPromptBar *bar, s32 enabled) { bar->extras_enabled = enabled; }
 
 /* Updates the prompt bar each frame: moves its widgets to the anchor position. */
 void prompt_bar_update_us2(UiPromptBar *object) {
-    char *r = (char *)object->buttons;
-    char *q = (char *)object->button_images;
+    char *slotRecord = (char *)object->buttons;
+    char *slotFlag = (char *)object->button_images;
     int i;
     for (i = 4; i >= 0; i--) {
-        if (*(short *)q != 0) {
+        if (*(short *)slotFlag != 0) {
             float *position = object->position;
-            widget_set_position(r, position[0], position[1], 0.0f, 0.0f);
-            sprite_set_frame(r, object->spacing);
+            widget_set_position(slotRecord, position[0], position[1], 0.0f, 0.0f);
+            sprite_set_frame(slotRecord, object->spacing);
         }
-        r += 76;
-        q += 2;
+        slotRecord += 76;
+        slotFlag += 2;
     }
     if (object->texts_enabled != 0) {
         widget_set_position(&object->first_text, object->position[0] + object->first_text_offset[0], object->position[1] + object->first_text_offset[1], 0.0f, 0.0f);

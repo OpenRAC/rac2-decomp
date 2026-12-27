@@ -36,12 +36,12 @@ extern CamOverride *cam_alloc_override_slot_pal(int);
 
 static __inline__ void CopyTarget(LockOnTargets *dst, LockOnTargets *src)
 {
-    VecQuad *d = (VecQuad *)dst;
-    VecQuad *s = (VecQuad *)src;
+    VecQuad *dst_quads = (VecQuad *)dst;
+    VecQuad *src_quads = (VecQuad *)src;
 
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
+    dst_quads[0] = src_quads[0];
+    dst_quads[1] = src_quads[1];
+    dst_quads[2] = src_quads[2];
 }
 
 /* Per-frame target tracker: a vehicle mode places a marker ahead of the vehicle; on foot

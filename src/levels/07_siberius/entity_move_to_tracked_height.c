@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/siberius_group_entity.h"
 #include "units.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -8,15 +9,6 @@
 #include "game/moby.h"
 
 
-typedef struct {
-    u8 pad000[0x1C8];
-    f32 cam[9];
-    f32 f1EC;
-    u8 pad1F0[0x220 - 0x1F0];
-    f32 home[4];
-    u8 pad230[0x260 - 0x230];
-    u8 *target;
-} EntityMoveTrackedVars;
 
 
 extern f32 g_group_entity_accel_step __attribute__((sda));
@@ -27,14 +19,14 @@ extern f32 g_tracked_height_offset __attribute__((sda));
 float entity_move_to_tracked_height(Moby *moby, float *goal_pos, float turn_rate)
 {
     f32 home_pos[4] __attribute__((aligned(16)));
-    EntityMoveTrackedVars *vars = moby->pvars;
+    SiberiusGroupEntityVars *vars = moby->pvars;
     f32 lo, hi, h, floor;
 
-    if (vars->target != 0) {
-        matrix_mul_vec3(home_pos, vars->home, moby->rot_rows[0]);
-        FastVecAdd(home_pos, home_pos, vars->target + 0x10);
+    if (vars->platform != 0) {
+        matrix_mul_vec3(home_pos, vars->goal_offset, moby->rot_rows[0]);
+        FastVecAdd(home_pos, home_pos, vars->platform + 0x10);
     } else {
-        qcopy(home_pos, vars->home);
+        qcopy(home_pos, vars->goal_offset);
     }
     lo = home_pos[2] - 2.0f;
     hi = lo + 5.0f;
@@ -43,8 +35,8 @@ float entity_move_to_tracked_height(Moby *moby, float *goal_pos, float turn_rate
     else if (h < lo) h = lo;
     floor = coll_probe_ground_height_below(moby->position, 0, 0.5f) + g_tracked_height_offset;
     if (h < floor) h = floor;
-    math_approach_target_with_braking(vars->cam, h - moby->position[2], g_group_entity_accel_step * PER_SEC_SQ(1), g_group_entity_accel_step * PER_SEC_SQ(1),
+    math_approach_target_with_braking(&vars->move.velocity[2], h - moby->position[2], g_group_entity_accel_step * PER_SEC_SQ(1), g_group_entity_accel_step * PER_SEC_SQ(1),
                   g_group_entity_speed_limit * PER_SEC(1));
     moby_turn_toward_target_and_step(moby, goal_pos, turn_rate);
-    return vars->f1EC;
+    return vars->move.target_distance;
 }

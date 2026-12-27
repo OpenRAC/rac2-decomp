@@ -98,16 +98,15 @@ BatchA_A09_s32 protopet_is_in_state_substate(BatchA_A09_u8 *s);
    handler of its kind (0xD5C, 0x11CC, 0xD9B, 0x11CF or 0xB69), clears the entity's word at +0x98
    and sets bits 0 and 1 of its flags at +0x34; then stores -1 at +0x88 of the object. */
 /* Slot i of the state block's eight group ids (the words at +0x60). */
-#define L18_GROUP_ID(i) (*(int *)(state + 0x60 + (i) * 4))
 
 /* The engine's walk over a group's terminated stream of 15-bit actor indices, written as in
    the other matched walks (FOR_EACH_ID in spark_burst_on_hit_update.c). Its repeated `entry != 0` adds a
    label to the exit test that jump.c cannot thread before cse, so the rolled test is not copied
    in front of the loop; the PRE copies then land behind NOTE_INSN_LOOP_BEG, last in the init. */
 #define L18_FOR_EACH_ID(entry, i) \
-    for (entry = D_L18_001FB320[L18_GROUP_ID(i)]; \
-         (L18_GROUP_ID(i) & 0xFF) != 0xFF && L18_GROUP_ID(i) <= D_L18_001B2838[0] && entry != 0 && \
-         ((entry != 0 && (short)entry[-1] >= 0) || entry == D_L18_001FB320[L18_GROUP_ID(i)]); \
+    for (entry = D_L18_001FB320[*(int *)(state + 0x60 + (i) * 4)]; \
+         (*(int *)(state + 0x60 + (i) * 4) & 0xFF) != 0xFF && *(int *)(state + 0x60 + (i) * 4) <= D_L18_001B2838[0] && entry != 0 && \
+         ((entry != 0 && (short)entry[-1] >= 0) || entry == D_L18_001FB320[*(int *)(state + 0x60 + (i) * 4)]); \
          entry++)
 
 /* Disables every actor of group i: clears flag bits 0, 1 and 6 and sets bit 12 at +0x34,

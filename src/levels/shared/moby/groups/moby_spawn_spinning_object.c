@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/thrown_object.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -16,7 +17,7 @@ s32 moby_spawn_spinning_object(void *owner, void *start_pos, void *start_vel, f3
 {
     Moby *moby;
     u8 *position;
-    u8 *vars;
+    ThrownObjectVars *vars;
     f32 spin;
     s32 result;
 
@@ -28,11 +29,11 @@ s32 moby_spawn_spinning_object(void *owner, void *start_pos, void *start_vel, f3
         moby->command = 0;
         moby->behavior = 0;
         moby->state = 0;
-        *(u32 *)(vars + 0x18) = (u32)owner;
+        vars->owner = (u32)owner;
         vec_copy(position, start_pos);
         vec_copy(vars, start_vel);
-        *(f32 *)(vars + 0x14) = turn_speed * 0.00029088825f;
-        *(f32 *)(vars + 0x10) = move_speed * 0.00027777778f;
+        vars->spin = turn_speed * 0.00029088825f;
+        vars->gravity = move_speed * 0.00027777778f;
         spin = math_random_angle();
         moby->rot[0] = spin;
         spin = math_random_angle();
@@ -40,7 +41,7 @@ s32 moby_spawn_spinning_object(void *owner, void *start_pos, void *start_vel, f3
         spin = math_random_angle();
         moby->rot[2] = spin;
         result = moby_create_effect_at_position(position, 0);
-        *(u32 *)(vars + 0x1C) = result;
+        vars->mount = result;
         if (result == 0) {
             STUB_printf(g_spinning_object_data);
             DeleteMoby(moby);

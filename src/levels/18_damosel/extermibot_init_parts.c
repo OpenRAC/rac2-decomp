@@ -126,7 +126,7 @@ spawned:
         }
         s->barrel_scale = 1;
     } else {
-        moby_set_state(moby, 4, 1);
+        moby_set_state(moby, EXTERMIBOT_STANDS, 1);
         s->barrel_scale = 1.5f;
     }
     moby->scale = moby->pclass->scale * s->barrel_scale;

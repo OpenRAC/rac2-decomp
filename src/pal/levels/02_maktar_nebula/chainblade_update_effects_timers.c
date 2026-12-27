@@ -17,8 +17,8 @@ extern void chainblade_draw_glows(char *);
 void chainblade_update_effects_timers_pal(Moby *self) {
     ChainbladeVars *state = self->pvars;
 
-    if (self->behavior == 2 ||
-        self->state == 0x12) {
+    if (self->behavior == CHAINBLADE_IN_AIR ||
+        self->state == CHAINBLADE_IS_HIT_IN_AIR) {
         SpawnJointParticleBursts(self, 2, 0);
         SpawnJointParticleBursts(self, 3, 1);
     }

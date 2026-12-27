@@ -14,7 +14,7 @@
    puts retail's two-nop floor in front of each div.s (docs/build/compiler-notes.md, "Division/root
    scheduling and padding"), and -G8 is the template's flag. */
 
-extern u8 *g_moby_pool_start_l12[3] __attribute__((sda)); /* entity base, read bare (lui/lw) */
+extern Moby *g_moby_pool_start_l12[3] __attribute__((sda)); /* entity base, read bare (lui/lw) */
 extern s16 *g_moby_group_lists_l12[];
 extern int g_level_frame_count_l12;
 extern char g_str_pulsing_light_debug_a[], g_str_pulsing_light_debug_b[];
@@ -70,7 +70,7 @@ void pulsing_light_group_update_l12_pal(Moby *moby) {
         if (moby_count_group_not_in_state(moby->group, -1) >= 2) {
             ids = g_moby_group_lists_l12[moby->group];
             do {
-                member = g_moby_pool_start_l12[0] + ((*(u16 *)ids & 0x7FFF) << 8);
+                member = &g_moby_pool_start_l12[0][(*(u16 *)ids & 0x7FFF)];
                 if (member[0x31]) {
                     *(int *)(member + 0x78) = pulse_colour(vars);
                 }
@@ -78,7 +78,7 @@ void pulsing_light_group_update_l12_pal(Moby *moby) {
         }
     case 2:
         for (i = 0; i < vars[9]; i++) {
-            u8 *target = g_moby_pool_start_l12[0] + (vars[12 + i] << 8);
+            u8 *target = &g_moby_pool_start_l12[0][vars[12 + i]];
             if (target[0x31]) {
                 *(int *)(target + 0x78) = pulse_colour(vars);
             }

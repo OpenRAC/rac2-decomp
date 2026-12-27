@@ -33,12 +33,12 @@ static __inline__ u64 GsField(int value,int shift)
     return (u64)(long long)value<<shift;
 }
 
-static __inline__ u64 GsAlpha(int a,int b,int c,int d,int fix)
+static __inline__ u64 GsAlpha(int input_a,int input_b,int input_c,int input_d,int fix)
 {
     u64 fixed=GsField(fix,32);
-    u64 value=GsField(a,0)|GsField(b,2);
-    value |= GsField(c,4);
-    value |= GsField(d,6);
+    u64 value=GsField(input_a,0)|GsField(input_b,2);
+    value |= GsField(input_c,4);
+    value |= GsField(input_d,6);
     value |= fixed;
     return value;
 }

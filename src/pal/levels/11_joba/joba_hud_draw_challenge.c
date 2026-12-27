@@ -178,7 +178,7 @@ void joba_hud_draw_challenge_pal(Moby *moby)
 {
     char buf[0x40];
     FontWindow count_window;
-    FontWindow r70;
+    FontWindow count_label_window;
     FontWindow time_window;
     FontWindow time_label_window;
     FontWindow wave_label_window;
@@ -215,9 +215,9 @@ void joba_hud_draw_challenge_pal(Moby *moby)
     FontSetWindow(&count_window, x, y, g_challenge_hud_f_window_left[0], g_challenge_hud_f_window_right[0], g_challenge_hud_f_window_flags, height, 0, three);
     {
     s32 x, y;
-    x = label_y(&r70, (f32)g_challenge_hud_e_x[pal_language_at_least_two()][0], g_hud_scale_l11, half, 1);
+    x = label_y(&count_label_window, (f32)g_challenge_hud_e_x[pal_language_at_least_two()][0], g_hud_scale_l11, half, 1);
     y = label_y(data, (f32)g_challenge_hud_e_y[pal_language_at_least_two()][0], g_hud_scale_l11, half, 1);
-    FontSetWindow(&r70, x, y, g_challenge_hud_e_window_left[pal_language_at_least_two()][0], g_challenge_hud_e_window_right[pal_language_at_least_two()][0], g_challenge_hud_e_window_flags, hud_coord((f32)g_challenge_hud_e_height, g_hud_scale_l11, half, 1), 0, three);
+    FontSetWindow(&count_label_window, x, y, g_challenge_hud_e_window_left[pal_language_at_least_two()][0], g_challenge_hud_e_window_right[pal_language_at_least_two()][0], g_challenge_hud_e_window_flags, hud_coord((f32)g_challenge_hud_e_height, g_hud_scale_l11, half, 1), 0, three);
     }
     x = hud_coord((f32)g_challenge_hud_b_x, g_hud_scale_l11, half, 1);
     do { scaled = (f32)g_challenge_hud_b_y[0] * g_hud_scale_l11 + half; y = scaled; } while (0);
@@ -258,9 +258,9 @@ void joba_hud_draw_challenge_pal(Moby *moby)
         DRAWBUF(text_draw_window_large, &count_window);
         str = (char *)GetLocalizedString(0xE86);
         if (pal_language_at_least_two()) {
-            text_draw_window_medium(&r70, g_challenge_hud_text_color, str, strlen(str));
+            text_draw_window_medium(&count_label_window, g_challenge_hud_text_color, str, strlen(str));
         } else {
-            text_draw_window_small(&r70, g_challenge_hud_text_color, str, strlen(str));
+            text_draw_window_small(&count_label_window, g_challenge_hud_text_color, str, strlen(str));
         }
     } else if (*(s16 *)(data + 0x1F0) == 9) {
         s32 ofs = 0x8710;
@@ -286,9 +286,9 @@ void joba_hud_draw_challenge_pal(Moby *moby)
         DRAWBUF(text_draw_window_large, &count_window);
         str = (char *)GetLocalizedString(0xE86);
         if (pal_language_at_least_two()) {
-            text_draw_window_medium(&r70, g_challenge_hud_text_color, str, strlen(str));
+            text_draw_window_medium(&count_label_window, g_challenge_hud_text_color, str, strlen(str));
         } else {
-            text_draw_window_small(&r70, g_challenge_hud_text_color, str, strlen(str));
+            text_draw_window_small(&count_label_window, g_challenge_hud_text_color, str, strlen(str));
         }
     } else if (*(s16 *)(data + 0x1F0) == 0xC) {
         s32 ofs = 0x8710;
@@ -314,9 +314,9 @@ void joba_hud_draw_challenge_pal(Moby *moby)
             }
             str = (char *)GetLocalizedString(0xE86);
         if (pal_language_at_least_two()) {
-            text_draw_window_medium(&r70, g_challenge_hud_text_color, str, strlen(str));
+            text_draw_window_medium(&count_label_window, g_challenge_hud_text_color, str, strlen(str));
         } else {
-            text_draw_window_small(&r70, g_challenge_hud_text_color, str, strlen(str));
+            text_draw_window_small(&count_label_window, g_challenge_hud_text_color, str, strlen(str));
         }
         }
     } else {

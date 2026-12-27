@@ -30,7 +30,7 @@ extern int ref_US2_L00_002D6258_00 __attribute__((sda));
 
 static inline int special(int i)
 {
-    int r = 0;
+    int is_special = 0;
 
     switch (i) {
     case 12:
@@ -38,15 +38,15 @@ static inline int special(int i)
     case 17:
     case 18:
     case 53:
-        r = 1;
+        is_special = 1;
         break;
     }
-    return r;
+    return is_special;
 }
 
-static inline int unlocked(WeaponRow *e, int i)
+static inline int unlocked(WeaponRow *entry, int i)
 {
-    if (e->level >= 2 || (e->level == 1 && special(i)))
+    if (entry->level >= 2 || (entry->level == 1 && special(i)))
         return 1;
     return 0;
 }
@@ -54,8 +54,8 @@ static inline int unlocked(WeaponRow *e, int i)
 static inline int owned(int i)
 {
     if ((&g_weapon_table_l00[g_item_slot_to_record[i]])->is_weapon) {
-        int n = menu_count_chain_entries_after_head(i);
-        if (n >= 2 || (n == 1 && special(i)))
+        int chain_count = menu_count_chain_entries_after_head(i);
+        if (chain_count >= 2 || (chain_count == 1 && special(i)))
             return 1;
     }
     return 0;

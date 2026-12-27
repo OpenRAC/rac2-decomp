@@ -40,7 +40,7 @@ void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
     PartL16SpawnExplosionBurstVars *vars = moby->pvars;
     float inner, outer, angle, speed;
     Particle *effect;
-    int na, nb, nc, ne, puff_index_3, trail_index, nk, spin_side;
+    int na, nb, puff_index, puff_index_2, puff_index_3, trail_index, glow_index, spin_side;
 
     inner = g_explosion_inner_scale_l16 * vars->spread * 210000.0f;
     outer = g_explosion_outer_scale_l16 * vars->spread * 210000.0f;
@@ -60,7 +60,7 @@ void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
         if (effect)
             effect->texture = g_particle_texture_table_l16.fire_colors[6];
     }
-    for (nc = 0; nc < vars->ring_count; nc++) {
+    for (puff_index = 0; puff_index < vars->ring_count; puff_index++) {
         float heading, angle, size, speed;
         int life, spin_speed;
 
@@ -86,7 +86,7 @@ void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
                 effect->texture = g_particle_texture_table_l16.spark_colors[0];
         }
     }
-    for (ne = 0; ne < vars->ring_size; ne++) {
+    for (puff_index_2 = 0; puff_index_2 < vars->ring_size; puff_index_2++) {
         float heading, angle, size, speed;
         int life, spin_speed;
 
@@ -149,7 +149,7 @@ void part_spawn_explosion_burst_l16_pal(Moby *moby, void *unused)
     SpawnExplosionEffects_pal(moby, g_zero_vector_l16, moby->position, 0.0f, 0.0f, 0, 0, 0, 0.0f, 0.0f, 9.0f, 0.0f, -1, 0, 0, -1, 0, 0x810001, vars->spread * 20.0f);
     spin_side = 1;
     angle = fast_arc_tan(g_camera_l16.pos[0] - moby->position[0], g_camera_l16.pos[1] - moby->position[1]);
-    for (nk = 0; nk < vars->c2c; nk++) {
+    for (glow_index = 0; glow_index < vars->c2c; glow_index++) {
         float radius, roll, turn;
         position[0] = moby->position[0] + math_random_signed_float_range(0.0f, 1.0f) * vars->spread;
         spin_side = -spin_side;

@@ -52,7 +52,7 @@ void arena_draw_info_panel_us2(Moby *actor) {
     char *text;
     char *msg;
     float x, scale, half;
-    int r0, boxX, boxY, boxHeight, one;
+    int titleY, boxX, boxY, boxHeight, one;
 
     arena_draw_menu_help_prompts(actor, 0);
     half = 0.5f;
@@ -61,8 +61,8 @@ void arena_draw_info_panel_us2(Moby *actor) {
     one = 1;
     scale = g_text_layout_scale_2_l02;
     x = (float)g_text_x_by_mode_2_l02[g_display_mode_index];
-    r0 = scaled_coord(g_text_window_coord_a_2_l02, scale, half, one);
-    FontPrintScaled(x, (float)r0, g_text_print_color_2_l02, text, g_text_print_scale_2_l02, -1,
+    titleY = scaled_coord(g_text_window_coord_a_2_l02, scale, half, one);
+    FontPrintScaled(x, (float)titleY, g_text_print_color_2_l02, text, g_text_print_scale_2_l02, -1,
                   GetEffectTextureDescriptor(1), g_str_effect_texture_2_l02);
     scale = g_text_layout_scale_2_l02;
     boxX = scaled_coord(g_text_window_coord_d_2_l02, scale, half, one);

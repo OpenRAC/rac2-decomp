@@ -38,9 +38,9 @@ void enemy_choose_next_state_pal(Moby *moby) {
                 result = yeedil_boss_find_group_target(moby);
                 *(s32 *)&state->prey = result;
                 if (result == 0) {
-                    moby_set_state(moby, 0xC, 4);
+                    moby_set_state(moby, YEEDIL_BOSS_SENDS_MINIONS, 4);
                 } else {
-                    moby_set_state(moby, 4, 2);
+                    moby_set_state(moby, YEEDIL_BOSS_CHASES, 2);
                 }
                 goto done;
             }
@@ -49,7 +49,7 @@ void enemy_choose_next_state_pal(Moby *moby) {
     result = math_random_int_below(2) + 2;
     state->choice = result;
     state->timer_1810 = PAL_FRAMES(math_random_int_range(0xB4, 0x168));
-    moby_set_state(moby, 3, 1);
+    moby_set_state(moby, YEEDIL_BOSS_JUMPS, 1);
 done:
     state->previous_mode = moby->behavior;
 }

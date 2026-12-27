@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/bouncer.h"
 #include "structs/moby_blocks.h"
 #include "enums/game_mode.h"
 #include "game/math.h"
@@ -16,14 +17,6 @@
 #include "game/render.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct BouncerL06UpdateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10[4];
-    /* 0x20 */ f32 was_running;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 handle;
-    /* 0x2C */ s32 timer;
-} BouncerL06UpdateVars;
 
 extern u8 g_bouncer_weapon_index[];
 extern int g_current_game_mode_l00;
@@ -45,7 +38,7 @@ void bouncer_update_l06_pal(Moby *object) {
     float origin[4];
     float aim[4];
     WeaponRow *entry;
-    BouncerL06UpdateVars *vars = object->pvars;
+    BouncerVars *vars = object->pvars;
     Moby *target;
     TargetInfo *target_data;
     int allowed;
@@ -73,7 +66,7 @@ void bouncer_update_l06_pal(Moby *object) {
     }
     else g_hero.weapon_cooldown = 33;
     CalculateAimedLaunchVelocity(1.6f, 10.0f, 0.3f, 0.00584f, aim, origin, target, 0);
-    vars->unk_24 = coll_trace_projectile_to_impact_pal(0.00584f, origin, aim, vars, vars->unk_10, object, 0, 0);
+    vars->will_hit = coll_trace_projectile_to_impact_pal(0.00584f, origin, aim, vars, vars->owner, object, 0, 0);
     was_running = vars->was_running > 0.0f;
     fast_dec_float_timer(&vars->was_running);
     if (was_running && vars->was_running <= 0.0f && get_ammo(-1)) PlayMobySound(3, 0, object);

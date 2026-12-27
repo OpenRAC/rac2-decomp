@@ -30,7 +30,7 @@ void visibomb_missile_watcher_update_pal(Moby *object)
     if (g_hero.state.current != HERO_STATE_VISIBOMB)
         goto reset;
     for (node = g_moby_list_head_l00[0]; node != 0; node = node->next) {
-        if (node->oclass == 0xAC) {
+        if (node->oclass == MOBY_CLASS_VISIBOMB_MISSILE) {
             target = node;
             break;
         }

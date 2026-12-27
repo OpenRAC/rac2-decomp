@@ -125,22 +125,12 @@ void hero_decide_state_transition_l09_pal(void) {
     f32 particle_velocity[4] __attribute__((aligned(16)));
     s32 idle_anim_slot;
     s32 press_age_65;
-    s32 sp48;
-    f32 sp4C;
-    void *sp50;
-    void *sp54;
-    void *sp58;
-    s32 sp5C;
-    s32 sp60;
-    s32 sp64;
     s32 apex_frames;
     s32 jump_press_age;
-    s32 sp70;
     Moby *hero_moby;
     s32 previous_state_group;
     s32 previous_step;
     s32 previous_anim;
-    s32 temp_a0_11;
     s32 previous_state;
     s32 pad_buttons;
 

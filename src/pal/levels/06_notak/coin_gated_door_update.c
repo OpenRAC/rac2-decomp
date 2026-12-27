@@ -141,7 +141,7 @@ void coin_gated_door_update_pal(Moby *moby)
         if(moby->next_seq==2 && FastDecTimer(&vars->idle_delay)) {
             vars->idle_delay=FloatToInt((math_random_float_range(1200,2400)*5.0f+2.0f)*0.16666667f);
             if(moby->next_seq!=3) anim_start_blended_pal(moby,3,0,PAL_FRAMES(math_random_int_range(10,20)));
-        } else if(moby->anim_flags&2) {
+        } else if(moby->anim_flags&MOBY_ANIM_ENDED) {
             if(moby->next_seq!=2) anim_start_blended_pal(moby,2,0,PAL_FRAMES(math_random_int_range(10,20)));
             moby->anim_speed=math_random_float_range(0.9f,1.1f);
         }

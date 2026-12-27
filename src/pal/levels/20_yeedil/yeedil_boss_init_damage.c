@@ -43,7 +43,7 @@ void yeedil_boss_init_damage_pal(Moby *moby) {
   moby->position[2]+=5.0f;
   moby->position[2]=coll_probe_ground_height_below(moby->position,0,0.5f);
   moby->flags|=MOBY_HAS_SHADOW; moby->ray_collision=2;
-  moby_set_state(moby,24,6);
+  moby_set_state(moby,YEEDIL_BOSS_WANDERS,6);
   if (moby->next_seq!=1) anim_start_blended_pal(moby,1,0,0);
   pvars->info.look_range=FloatToInt(15.0f);
   pvars->info.look_height=FloatToInt(12.8f);
@@ -65,16 +65,16 @@ void yeedil_boss_init_damage_pal(Moby *moby) {
   if (req_push_queue(&g_request_queue_l20,0xA1)) {
       if(pvars->info.morph!=2) SetDeathBits_pal(moby,0,3);
       req_push_queue(&g_request_queue_l20,0xA0); req_launch_queued(&g_request_queue_l20);
-      moby_set_state(moby,17,6); game_set_stored_value_pair(moby_start_screen_effect_state,moby);
+      moby_set_state(moby,YEEDIL_BOSS_DIES,6); game_set_stored_value_pair(moby_start_screen_effect_state,moby);
   }
  } else if(health<=pvars->next_health) {
-  moby_set_state(moby,15,5); ++pvars->stage;
+  moby_set_state(moby,YEEDIL_BOSS_FALLS,5); ++pvars->stage;
   health=IntToFloat(pvars->info.max_health);
   pvars->grab_turn=0.0f; pvars->tilt=0.0f;
   pvars->next_health=(2.0f-(float)pvars->stage)*(health*0.33333f);
   if(pvars->stage==2) group_activate_waiting_members(pvars->group_244,-1.0f);
  } else if(damage!=0.0f && (other=pvars->info.attacker) && other->oclass==MOBY_CLASS_POP_TARGET) {
-  moby_set_state(moby,15,5); pvars->grab_turn=0.0f; pvars->tilt=0.0f; moby->command=1;
+  moby_set_state(moby,YEEDIL_BOSS_FALLS,5); pvars->grab_turn=0.0f; pvars->tilt=0.0f; moby->command=1;
  }
  pvars->info.morph=1;
  weapon_select_aim_target(moby,pvars->aim_target,64.0f,0.0f,0,0);

@@ -101,13 +101,13 @@ void snapper_update(Moby *self) {
                 if (pvars->sees_target == 1 && ride_platform_can_start(&g_moby_pool_start_l17[0][platform_index_now])) {
                     ride_platform_start(&g_moby_pool_start_l17[0][pvars->platform_index]);
                     if (((Moby *)(u8 *)g_moby_pool_start_l17[0])[pvars->platform_index].oclass == MOBY_CLASS_FALLING_OBJECT) {
-                        if (self->state != 6) moby_set_state(self, 6, -1);
+                        if (self->state != SNAPPER_WAITS_FOR_SLOT) moby_set_state(self, SNAPPER_WAITS_FOR_SLOT, -1);
                         moby_pool = g_moby_pool_start_l17[0];
                         self->flags = self->flags & 0xFFBE;
                         self->collision = self->pclass->collision;
                         self->rot[2] = moby_pool[pvars->platform_index].rot[2];
-                    } else if (self->state != 6) {
-                        moby_set_state(self, 6, -1);
+                    } else if (self->state != SNAPPER_WAITS_FOR_SLOT) {
+                        moby_set_state(self, SNAPPER_WAITS_FOR_SLOT, -1);
                     }
                 }
                 break;
@@ -119,7 +119,7 @@ void snapper_update(Moby *self) {
     case0:
         if (pvars->sees_target == 1) {
             if (pvars->is_awake == 0 || g_moby_group_lists_l17[self->group] == 0 || ClaimNearestObjectSlot(self) != 0) {
-                moby_set_state(self, 0xF, 2);
+                moby_set_state(self, SNAPPER_NOTICES, 2);
             } else {
                 moby_set_state(self, 7, 6);
                 if (self->next_seq != 1) anim_start_blended(self, 1, 0, g_snapper_anim_blend_frames);
@@ -132,7 +132,7 @@ void snapper_update(Moby *self) {
     case 2:
         if (pvars->sees_target == 1) pvars->alert_time = 0xC8;
         if (FastDecTimer((short *)&pvars->alert_time) != 0) {
-            moby_set_state(self, 5, 4);
+            moby_set_state(self, SNAPPER_RIDES, 4);
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
             if (self->next_seq != 3) anim_start_blended(self, 3, 0, 0x14);
             pvars->alert_time = 0xDC;
@@ -145,7 +145,7 @@ void snapper_update(Moby *self) {
         if (ClaimNearestObjectSlot(self) != 0) {
             if ((self->seq != 1 && self->next_seq != 1) || (self->anim_flags & 2)) {
 alert:
-                moby_set_state(self, 0xB, 2);
+                moby_set_state(self, SNAPPER_CHASES, 2);
                 moby_set_controller_speed_limits(self, (float)g_snapper_turn_rate_a * PER_SEC_SQ(1), g_snapper_speed_a * PER_SEC(1), PER_SEC(DEG(360)), PER_SEC(DEG(360)));
                 pvars->alert_time = 0xC8;
                 pvars->move.flags = pvars->move.flags | 0x10;
@@ -170,7 +170,7 @@ b62:
             if (FastDecTimer((short *)&pvars->alert_time) != 0) {
                 if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
                 if (self->next_seq != 2) anim_start_blended(self, 2, 0, 0x14);
-                moby_set_state(self, 3, 0);
+                moby_set_state(self, SNAPPER_STANDS, 0);
             }
         }
         break;
@@ -214,7 +214,7 @@ b62:
         if ((self->seq == 4 || self->next_seq == 4) && !(attack_anim_frame > 13.0f)) {
             moby_turn_toward_target_l01(self, pvars->aim.position);
         }
-        if ((hit_flags & 2) && g_snapper_attack_hit_progress <= attack_anim_frame) moby_set_state(self, 0xD, 2);
+        if ((hit_flags & 2) && g_snapper_attack_hit_progress <= attack_anim_frame) moby_set_state(self, SNAPPER_BACKS_AWAY, 2);
         if (self->seq == 0xD && g_snapper_attack_end_progress <= attack_anim_frame) {
             if (self->next_seq != 4) anim_start_blended(self, 4, 0, 8);
             g_hero.invulnerable_frames = 0;
@@ -222,7 +222,7 @@ b62:
         break;
     }
     switch (self->state) {
-    case 3:
+    case SNAPPER_STANDS:
         if (flag_set_first_pending(self) != 0) {
             if (math_random_int_below(2) == 0) {
                 if (self->next_seq != 2) anim_start_blended(self, 2, 0, g_snapper_anim_blend_frames);
@@ -240,7 +240,7 @@ b62:
             }
         }
         break;
-    case 8:
+    case SNAPPER_SWIMS:
         if (flag_set_first_pending(self) != 0) {
             /* State 8: pick a random path point to walk to; give up after five blocked tries. */
             attempts = 0;
@@ -264,7 +264,7 @@ b62:
             if (attempts != 5) {
                 if (self->next_seq != 0xC) anim_start_blended(self, 0xC, 0, g_snapper_anim_blend_frames);
             } else {
-                moby_set_state(self, 3, -1);
+                moby_set_state(self, SNAPPER_STANDS, -1);
                 break;
             }
         }
@@ -272,10 +272,10 @@ b62:
         StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(pvars->goal[0] - self->position[0], pvars->goal[1] - self->position[1]), DEG_PER_SEC(150));
         if (!(move_flags & 0x80) && pvars->move.blocked_frames < 0xB && !(move_flags & 0x10F)) {
         } else {
-            moby_set_state(self, 3, -1);
+            moby_set_state(self, SNAPPER_STANDS, -1);
         }
         break;
-    case 6:
+    case SNAPPER_WAITS_FOR_SLOT:
         if (flag_set_first_pending(self) != 0) {
             if (((Moby *)(u8 *)g_moby_pool_start_l17[0])[pvars->platform_index].oclass != MOBY_CLASS_FALLING_OBJECT) {
                 if (self->next_seq != 1) anim_start_blended(self, 1, 0, g_snapper_anim_blend_frames);
@@ -311,7 +311,7 @@ s6_159:
             moby_turn_toward_target_l01(self, &probe_point);
             if (!(vec_distance_xy(self->position, pvars->last_position) > 4.9f)) {
             } else if (pvars->is_awake == 0 || g_moby_group_lists_l17[self->group] == 0 || (self->anim_speed = 1.0f, ClaimNearestObjectSlot(self) != 0)) {
-                moby_set_state(self, 0xB, 2);
+                moby_set_state(self, SNAPPER_CHASES, 2);
             } else {
                 moby_set_state(self, 7, 6);
                 if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
@@ -319,7 +319,7 @@ s6_159:
             }
         }
         break;
-    case 11:
+    case SNAPPER_CHASES:
         if (flag_set_first_pending(self) != 0) {
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
             if (self->next_seq != 0xA) anim_start_blended(self, 0xA, 0, g_snapper_anim_blend_frames);
@@ -354,7 +354,7 @@ s11_184:
                     STUB_printf(g_str_snapper_debug_c);
                 }
                 pvars->stuck_frames = 0;
-                moby_set_state(self, 0xC, -1);
+                moby_set_state(self, SNAPPER_BITES, -1);
                 self->anim_speed = 1.0f;
                 if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
                 if (self->next_seq != math_random_int_below(2) + 4) anim_start_blended(self, math_random_int_below(2) + 4, 2, 0x14);
@@ -364,7 +364,7 @@ s11_184:
                 StepAngleTowardTarget(&self->rot[2], 0, target_heading, DEG_PER_SEC(200));
                 if (pvars->move.blocked_frames >= 0x3D) {
                     pvars->bite_delay = g_snapper_int_param_a;
-                    moby_set_state(self, 4, -1);
+                    moby_set_state(self, SNAPPER_PAUSES, -1);
                     self->anim_speed = 1.0f;
                     if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
                     if (self->next_seq != 2) anim_start_blended(self, 2, 0, 0x14);
@@ -372,12 +372,12 @@ s11_184:
             }
         }
         break;
-    case 15:
+    case SNAPPER_NOTICES:
         if (flag_set_first_pending(self) != 0 && self->next_seq != 1) anim_start_blended(self, 1, 0, 0x14);
         StepAngleTowardTarget(&self->rot[2], 0, fast_arc_tan(pvars->aim.position[0] - self->position[0], pvars->aim.position[1] - self->position[1]), PER_SEC(DEG(360)));
-        if (self->anim_flags & 2) moby_set_state(self, 0xB, -1);
+        if (self->anim_flags & 2) moby_set_state(self, SNAPPER_CHASES, -1);
         break;
-    case 12:
+    case SNAPPER_BITES:
         StepAngleTowardTarget(&self->rot[2], 0, target_heading, DEG_PER_SEC(200));
         bite_anim_frame = moby_get_anim_value(self);
         if (bite_anim_frame >= 13.0f && bite_anim_frame <= 14.0f && self->seq == self->next_seq
@@ -397,16 +397,16 @@ s11_184:
             damage_type = self->seq == 4 ? g_snapper_damage_type_bite : g_snapper_damage_type_move;
             coll_test_hit_at_bone(self, damage_type, g_snapper_hit_radius, pvars->hit_damage, 0x10001, 1.0f, 0, 1, 0);
         }
-        if ((u32)(self->seq - 4) < 2 && g_snapper_bite_end_progress <= bite_anim_frame) moby_set_state(self, 0xD, -1);
+        if ((u32)(self->seq - 4) < 2 && g_snapper_bite_end_progress <= bite_anim_frame) moby_set_state(self, SNAPPER_BACKS_AWAY, -1);
         break;
-    case 4:
+    case SNAPPER_PAUSES:
         if (fast_dec_word_timer(&pvars->bite_delay) != 0) {
-            moby_set_state(self, 0xC, -1);
+            moby_set_state(self, SNAPPER_BITES, -1);
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
             if (self->next_seq != math_random_int_below(2) + 4) anim_start_blended(self, math_random_int_below(2) + 4, 0, 0x14);
         }
         break;
-    case 13:
+    case SNAPPER_BACKS_AWAY:
         if (flag_set_first_pending(self) != 0) {
             /* State 13: back away to a point behind, staying inside the path area. */
             retreat_heading = FastAddRotations(self->rot[2], DEG(180));
@@ -440,7 +440,7 @@ s11_184:
         } else {
             self->anim_speed = 1.0f;
             if (target_distance < g_snapper_attack_distance + g_snapper_attack_margin) {
-                moby_set_state(self, 0xC, -1);
+                moby_set_state(self, SNAPPER_BITES, -1);
                 if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
                 if (self->next_seq != math_random_int_below(2) + 4) anim_start_blended(self, math_random_int_below(2) + 4, 0, 0x14);
             } else {
@@ -450,14 +450,14 @@ s11_184:
             }
         }
         if (fast_dec_word_timer(&pvars->attack_delay) != 0 && target_distance < g_snapper_attack_distance) {
-            moby_set_state(self, 0xC, -1);
+            moby_set_state(self, SNAPPER_BITES, -1);
             self->anim_speed = 1.0f;
             if (self->next_seq != self->seq) STUB_printf(g_str_snapper_state_change, self->seq, self->uid);
             if (self->next_seq != math_random_int_below(2) + 4) anim_start_blended(self, math_random_int_below(2) + 4, 0, 0x14);
         }
         StepAngleTowardTarget(&self->rot[2], 0, target_heading, DEG_PER_SEC(200));
         break;
-    case 9:
+    case SNAPPER_FALLS:
         if (flag_set_first_pending(self) != 0 && self->next_seq != 7) anim_start_blended(self, 7, 0, 0x14);
         qcopy((&target_point), self->position);
         /* State 9: sink, and be removed once below a height of 70. */
@@ -473,7 +473,7 @@ b262:
         break;
     }
     moby_transform_joint_to_world(self, g_snapper_joint_index[0], (&target_point));
-    if (coll_probe_ground_height_below((&target_point), 0, 1.0f) < 20.0f && self->behavior != 3 && self->state != 9) {
-        if (self->state == 0xD || self->state == 0xB) moby_set_state(self, 9, 7);
+    if (coll_probe_ground_height_below((&target_point), 0, 1.0f) < 20.0f && self->behavior != 3 && self->state != SNAPPER_FALLS) {
+        if (self->state == SNAPPER_BACKS_AWAY || self->state == SNAPPER_CHASES) moby_set_state(self, SNAPPER_FALLS, 7);
     }
 }

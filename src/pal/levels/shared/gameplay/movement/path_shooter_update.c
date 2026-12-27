@@ -44,24 +44,24 @@ void path_shooter_update_pal(Moby *obj) {
     case 0: break;
     }
     switch(obj->state) {
-    case 2:
+    case PATH_ENEMY_STARTS:
         if((obj->anim_flags&2) && enemy_claim_attack_turn(obj,vars->slot)) {
-            moby_set_state(obj,8,-1);
+            moby_set_state(obj,PATH_ENEMY_HITS,-1);
             attack_index=math_random_int_below(4);
             if(attack_index==vars->anim_index) {if(attack_index!=3) attack_index++; else attack_index=0;}
             goto set_attack_animation;
         }
         break;
-    case 8:
+    case PATH_ENEMY_HITS:
         moby_step_at_own_position_factor_pal(obj,vars->back_heading);
         if(g_music_state.secondary.state==3 && g_music_state.secondary.track<6000) {
-            snd_resume_music_stream(); moby_set_state(obj,5,-1);
+            snd_resume_music_stream(); moby_set_state(obj,PATH_ENEMY_PICKS_STOP,-1);
         }
         break;
-    case 5:
+    case PATH_ENEMY_PICKS_STOP:
         if(!(s32)g_music_state.secondary.handle && g_music_state.queued_secondary_track==-1) {
             tourist_increment_counters(vars->group_id);
-            moby_set_state(obj,6,-1);
+            moby_set_state(obj,PATH_ENEMY_FOLLOWS_PATH,-1);
             if(obj->next_seq) anim_start_blended_pal(obj,0,0,17);
             vars->stop_point=path_find_next_stop_point(obj,vars->cursor);
         } else if(obj->anim_flags&2) {
@@ -71,23 +71,23 @@ void path_shooter_update_pal(Moby *obj) {
             vars->anim_index=attack_index;
         }
         break;
-    case 6:
+    case PATH_ENEMY_FOLLOWS_PATH:
         if(AimAtPathCursorAndAdvance_pal(obj)) {
             if(vars->stop_point==g_paths_l12[vars->zone]->count-1) {
-                moby_set_state(obj,3,-1);
+                moby_set_state(obj,PATH_ENEMY_IS_HIT,-1);
                 if(obj->next_seq!=9)anim_start_blended_pal(obj,9,0,17);
             } else {
-                moby_set_state(obj,7,-1);
+                moby_set_state(obj,PATH_ENEMY_WAITS_AT_STOP,-1);
                 if(obj->next_seq)anim_start_blended_pal(obj,0,0,17);
                 vars->attack_delay=100;
                 vars->back_heading=FastAddRotations(obj->rot[2],3.14159f);
             }
         }
         break;
-    case 7:
+    case PATH_ENEMY_WAITS_AT_STOP:
         moby_step_at_own_position_factor_pal(obj,vars->back_heading);
         if(fast_dec_word_timer(&vars->attack_delay) && enemy_claim_attack_turn(obj,vars->slot)) {
-            moby_set_state(obj,8,-1);
+            moby_set_state(obj,PATH_ENEMY_HITS,-1);
             attack_index=math_random_int_below(4);
             if(attack_index==vars->anim_index){if(attack_index!=3)attack_index++;else attack_index=0;}
 set_attack_animation:
@@ -96,24 +96,24 @@ set_attack_animation:
             vars->slot++;
         }
         break;
-    case 3:
+    case PATH_ENEMY_IS_HIT:
         if(obj->anim_flags&2) {
             vars->stop_point=0; vars->cursor=0; vars->slot=0;
-            moby_set_state(obj,10,-1);
+            moby_set_state(obj,PATH_ENEMY_DISSOLVES,-1);
         }
         break;
-    case 10:
+    case PATH_ENEMY_DISSOLVES:
         if(flag_set_first_pending(obj)) {
             vars->fall_delay=21; obj->collision=0;
             obj->flags=(obj->flags|0x41)&0xEFFF;
         }
         if(fast_dec_word_timer(&vars->fall_delay)) {
-            moby_set_state(obj,1,-1);
+            moby_set_state(obj,PATH_ENEMY_IS_GONE,-1);
             qcopy(obj->position,vars->last_position);
         }
         spawn_effect_particle_ring_pal(obj);
         break;
-    case 1:
+    case PATH_ENEMY_IS_GONE:
         obj->collision=0; obj->flags=(obj->flags|0x41)&0xEFFF;
         break;
     }

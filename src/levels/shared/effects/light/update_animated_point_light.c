@@ -80,7 +80,7 @@ void UpdateAnimatedPointLight(Moby *actor) {
         if (s->radius_fall < 0) s->radius_fall = -s->radius_fall;
         actor->state = 1;
     }
-    if ((u8)actor->command) { --((u8 *)actor)[0xBC]; return; }
+    if ((u8)actor->command) { --actor->command; return; }
     if (s->lifetime != -1 && fast_dec_word_timer(&s->lifetime)) {
         if (s->light != -1) { gfx_free_point_light(s->light); s->light = -1; }
         DeleteMoby(actor); return;

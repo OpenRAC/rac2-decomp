@@ -16,10 +16,10 @@ extern UiState *D_L00_001A904C_6 __attribute__((sda));
 /* Loads a 32-bit global pointer from a fixed data address; if non-null, tail-forwards it (offset by 0x36F28) plus ten incoming arguments to an overlay-local callee. */
 void level_forward_draw_args_pal(int box, int style, int text, int mode, int center, int length, int single, int first, int second, int third)
 {
-    UiState *ui = D_L00_001A904C_6;
+    UiState *level_data = D_L00_001A904C_6;
 
-    if (ui != 0)
-        text_draw_framed_box((int *)(&ui->hud), box, style, text, mode, center, length, single, first, second, third);
+    if (level_data != 0)
+        text_draw_framed_box((int *)(&level_data->hud), box, style, text, mode, center, length, single, first, second, third);
 }
 
 extern void hud_draw_help_box_pal(int);

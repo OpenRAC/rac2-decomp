@@ -3,6 +3,20 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum SwampMonsterArmBehavior {
+    SWAMP_ARM_STARTS = 0,
+    SWAMP_ARM_SLEEPS = 1,
+    SWAMP_ARM_GOES_DOWN = 2,
+    SWAMP_ARM_COMES_UP = 3,
+    SWAMP_ARM_IS_UNDER_WATER = 4,
+    SWAMP_ARM_WAITS = 5,
+    SWAMP_ARM_HITS = 6,
+    SWAMP_ARM_IS_HIT = 7,
+    SWAMP_ARM_STARTS_TO_DIE = 8,
+    SWAMP_ARM_DIES = 9
+};
+
 /*
  * Class 2701 (MOBY_CLASS_SWAMP_MONSTER_I_ARM).
  * Its update: swamp_monster_arm_update.

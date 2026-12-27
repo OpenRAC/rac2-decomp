@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -86,7 +87,7 @@ void part_update_spiral_fade_pal(PartSpiralFadeObject *particle)
         spiral->f04 = spiral->f04 + spiral->f0C * 0.013200001f;
     }
     particle->f0C = particle->f0C + (-PAL_SPEED(2940.0f));
-    particle->w04 = (particle->w04 & 0x00FFFFFF) | (FloatToInt(spiral->f04 * 255.0f) << 24);
+    particle->w04 = (particle->w04 & PARTICLE_RGB) | (FloatToInt(spiral->f04 * 255.0f) << 24);
     spiral->f08 = spiral->f08 + PAL_SPEED(0.006f);
     if (1.0f < spiral->f08) spiral->f08 = spiral->f08 - 1.0f;
     particle->b08 = (s32)(spiral->f08 * 255.0f);

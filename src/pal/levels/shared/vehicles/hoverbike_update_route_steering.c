@@ -30,13 +30,13 @@ extern float UpdateNearestRoutePoint(void *,void *,void *,void *,int,int);
 
 /* Advance the sampled route and update its bounded lateral offset. */
 void hoverbike_update_route_steering_pal(Moby *bike,RouteState1006 *state) {
- int old_route_index,i; float d,t; float v[4] __attribute__((aligned(16))); float out[4] __attribute__((aligned(16)));
+ int old_route_index,i; float gap,angle; float v[4] __attribute__((aligned(16))); float out[4] __attribute__((aligned(16)));
  update_linked_route_selection_pal(bike);
  state->progress=UpdateNearestRoutePoint(bike,state,&state->path_index,&state->point_index,g_current_lap,g_race_bike_mode);
  old_route_index=state->route_index;
- d=vec_distance_xy(state->route_pos,bike->position);
- if (g_race_bike_mode ? d<20.0f : d<5.0f) {
-  state->distance+=(g_race_bike_mode ? 20.0f:5.0f)-d;
+ gap=vec_distance_xy(state->route_pos,bike->position);
+ if (g_race_bike_mode ? gap<20.0f : gap<5.0f) {
+  state->distance+=(g_race_bike_mode ? 20.0f:5.0f)-gap;
   if (state->distance>state->route->points[0][3]*IntToFloat(state->route->count))
    state->distance-=state->route->points[0][3]*IntToFloat(state->route->count);
   anim_sample_key_track(state->distance,state->route->points[0][3],state->route,&state->route_index,&state->fraction,state->route_pos);
@@ -44,10 +44,10 @@ void hoverbike_update_route_steering_pal(Moby *bike,RouteState1006 *state) {
   anim_sample_key_track(state->distance,state->route->points[0][3],state->route,&state->route_index,&state->fraction,state->route_pos);
  }
  {
-  t=fast_arc_tan(state->route_pos[0]-bike->position[0],state->route_pos[1]-bike->position[1]);
-  if(FastDiffRots(bike->rot[2],t)>DEG(60)) {
-   t=IntToFloat(FindNearestRoutePointIndex(bike,state->route,0))*state->route->points[0][3];
-   state->distance=t+(g_race_bike_mode?20.0f:5.0f);
+  angle=fast_arc_tan(state->route_pos[0]-bike->position[0],state->route_pos[1]-bike->position[1]);
+  if(FastDiffRots(bike->rot[2],angle)>DEG(60)) {
+   angle=IntToFloat(FindNearestRoutePointIndex(bike,state->route,0))*state->route->points[0][3];
+   state->distance=angle+(g_race_bike_mode?20.0f:5.0f);
    anim_sample_key_track(state->distance,state->route->points[0][3],state->route,&state->route_index,&state->fraction,state->route_pos);
   }
  }

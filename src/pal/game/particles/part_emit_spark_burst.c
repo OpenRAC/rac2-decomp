@@ -63,7 +63,7 @@ void hero_check_under_falling_object_pal(Moby *self)
     object = hero_slot;
     if (mode == 2)
         object = vars->player;
-    if (object->pclass->type == 18) {
+    if (object->pclass->type == MOBY_TYPE_WATER) {
         player_vars = object->pvars;
         if (player_vars != 0) {
             if (*(short *)(player_vars + 0x16) == 0) {

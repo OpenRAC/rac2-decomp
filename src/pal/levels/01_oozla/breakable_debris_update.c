@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/impact.h"
 #include "structs/vector.h"
 #include "units.h"
@@ -76,7 +77,7 @@ initial_path:
             moby_transform_joint_to_world(moby,i,delta);
             position[2]=math_random_angle();
             for(j=2;j>=0;j--) {
-                debris_piece=debris_spawn_piece_l01_pal(moby,0xA28,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,rotation,0.0f);
+                debris_piece=debris_spawn_piece_l01_pal(moby,MOBY_CLASS_DEBRIS_PIECE_2,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,rotation,0.0f);
                 debris_piece->scale*=scale;
                 position[2]=FastAddRotations(position[2],DEG(120));
             }
@@ -87,7 +88,7 @@ initial_path:
         moby_transform_joint_to_world(moby,4,delta);
         qcopy(position,moby->rot);
         for(j=2;j>=0;j--) {
-            debris_piece=debris_spawn_piece_l01_pal(moby,0xA27,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,dimensions,0.0f);
+            debris_piece=debris_spawn_piece_l01_pal(moby,MOBY_CLASS_DEBRIS_PIECE,delta,position,0,1,&g_zero_vector_l01,&g_zero_vector_l01,dimensions,0.0f);
             debris_piece->scale*=size_ratio;
             position[2]=FastAddRotations(position[2],DEG(120));
         }

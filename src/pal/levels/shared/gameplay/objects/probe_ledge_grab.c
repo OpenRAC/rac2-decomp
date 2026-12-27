@@ -1,6 +1,7 @@
 /* ProbeLedgeGrab_pal, the PAL copy of ProbeLedgeGrab: the same C, where 0.058333337f
    becomes 0.07000001f. */
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
 #include "pal_units.h"
@@ -19,8 +20,8 @@ extern CollisionHit g_collision_hit_l01;
 int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
 {
     float probe_base[4], probe_top[4], probe_bottom[4], probe_step[4], offset[4], to_hit[4], top_point[4], above_top[4], behind_point[4], probe_point[4], ray_rise[4], wall_ray_end[4], wall_normal[4], edge_ray_end[4], edge_ray_start[4], start_offset[4], end_offset[4], half_gap[4], edge_point[4], hang_offset[4];
-    TargetInfo *a;
-    MobyRide *b;
+    TargetInfo *model_info;
+    MobyRide *collision_info;
     Moby *object;
     int can_grab, found, i, material, grabbable;
     int found_wall, j;
@@ -32,7 +33,7 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
     if (g_hero.ledge_probe_cooldown) return 0;
     can_grab=0;
     if (g_hero.vehicle_mode==0) {
-        if ((g_hero.state.control_mode==4 && (g_hero.past_jump_apex || cam_get_view_space_height((&g_hero)->motion.velocity)<PAL_SPEED(PER_SEC(3.5f)))) || g_hero.state.control_mode==2 || g_hero.state.current==8 || g_hero.state.current==25 || g_hero.state.current==26) can_grab=1;
+        if ((g_hero.state.control_mode==HERO_MODE_JUMP && (g_hero.past_jump_apex || cam_get_view_space_height((&g_hero)->motion.velocity)<PAL_SPEED(PER_SEC(3.5f)))) || g_hero.state.control_mode==HERO_MODE_FALL || g_hero.state.current==8 || g_hero.state.current==25 || g_hero.state.current==26) can_grab=1;
         if (g_hero.state.current==14 && g_hero.anim_frame<37.0f) can_grab=0;
     }
     if (out != (&g_hero)->ledge_pull_pos) can_grab=1;
@@ -61,10 +62,10 @@ int ProbeLedgeGrab_pal(void *position, void *unused, char *out)
     if (found) {
         if(g_collision_hit_l01.moby) {
             grabbable=0;
-            a=moby_get_target_info(g_collision_hit_l01.moby);
-            b=moby_get_ride(g_collision_hit_l01.moby);
-            if(a && ((unsigned short)a->unk_1E&1)) grabbable=1;
-            else if(b) grabbable=b->flags&1;
+            model_info=moby_get_target_info(g_collision_hit_l01.moby);
+            collision_info=moby_get_ride(g_collision_hit_l01.moby);
+            if(model_info && ((unsigned short)model_info->unk_1E&1)) grabbable=1;
+            else if(collision_info) grabbable=collision_info->flags&1;
             if(!grabbable) return 0;
             object=(void *)g_collision_hit_l01.moby;
         }

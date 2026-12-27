@@ -111,7 +111,7 @@ s32 menu_draw_feltzin_mission_result_us2(void) {
     f32 center, pulse, image_y;
     void *sprite;
     char *text;
-    s32 x, y, t, hx;
+    s32 x, y, pulse_phase, hx;
     s32 reward;
     u32 blink, color;
 
@@ -124,11 +124,11 @@ s32 menu_draw_feltzin_mission_result_us2(void) {
         gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
         sprite = image_table_find(g_ui_l05->images, 0x44);
         gfx_draw_scaled_object(sprite, center, (f32)label_y(sprite, 200.0f, g_hud_scale_l05, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
-        t = g_level_frame_count_l05 % 50;
-        if (t >= 25)
-            pulse = 1.0f - (f32)(t - 25) * 0.04f;
+        pulse_phase = g_level_frame_count_l05 % 50;
+        if (pulse_phase >= 25)
+            pulse = 1.0f - (f32)(pulse_phase - 25) * 0.04f;
         else
-            pulse = (f32)t * 0.04f;
+            pulse = (f32)pulse_phase * 0.04f;
         blink = FastTweenColor(0x80FFDE8D, 0x60442D00, pulse);
         color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blink;
         sprite = image_table_find(g_ui_l05->images, 0x4A);

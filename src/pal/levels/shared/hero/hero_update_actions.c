@@ -1787,7 +1787,6 @@ void hero_update_actions_pal(void) {
         s32 state_frames;
         u32 move_state;
         u32 sa;
-        u32 sb;
         u32 sc;
         s32 lim;
         s32 frames;

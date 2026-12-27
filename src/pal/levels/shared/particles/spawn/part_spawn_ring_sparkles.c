@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "pal_units.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -32,7 +33,7 @@ void part_spawn_ring_sparkles_pal(Moby *moby) {
             float half = 0.5f;
             int alpha = FloatToInt(full_alpha * half);
             color = FLD(ring, int, 8);
-            color &= 0xFFFFFF;
+            color &= PARTICLE_RGB;
             color |= alpha << 24;
             gfx_draw_billboard_quad(point, 0x13, color, 1, half, 0.1f, math_random_angle());
         }

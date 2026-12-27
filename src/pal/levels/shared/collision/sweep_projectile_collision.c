@@ -163,7 +163,7 @@ unsigned char *homing_rocket_spawn_pal(Moby *owner, float *pos,
     Moby *target, float x, float y, float z, float angle, float tilt)
 {
     float origin[4], matrix[16], position[4];
-    Moby *rocket = CreateMoby(0xABD);
+    Moby *rocket = CreateMoby(MOBY_CLASS_HOMING_ROCKET);
     unsigned char *state;
 
     if (rocket != 0) {

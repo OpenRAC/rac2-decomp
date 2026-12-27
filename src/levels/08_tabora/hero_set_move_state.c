@@ -60,7 +60,6 @@ extern CameraSystem g_camera_l08;
    change is refused or another state is taken instead. */
 s32 hero_set_move_state_l08(s32 action, s32 animate) {
     Moby *hero_moby;
-    u8 *hit_52;
     Impact *hit_record_8c;
     Impact *hit_record_16;
     Impact *hit_record_72;

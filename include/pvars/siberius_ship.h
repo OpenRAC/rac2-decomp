@@ -46,7 +46,7 @@ typedef struct SiberiusShipVars {
     /* 0x1A8 */ f32 aim_turn;
     /* 0x1AC */ s32 sound;
     /* 0x1B0 */ u8 pad_1B0[0x1500];
-    /* 0x16B0 */ s32 unk_16B0;
+    /* 0x16B0 */ f32 unk_16B0;
     /* 0x16B4 */ f32 unk_16B4;
     /* 0x16B8 */ f32 engine_scale;
     /* 0x16BC */ s32 unk_16BC;

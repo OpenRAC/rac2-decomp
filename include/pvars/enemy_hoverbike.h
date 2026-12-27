@@ -2,6 +2,7 @@
 #define PVARS_ENEMY_HOVERBIKE_H
 
 #include "structs/moby_blocks.h"
+#include "structs/path.h"
 
 /*
  * Class 2861 (MOBY_CLASS_ENEMY_HOVERBIKE).
@@ -12,11 +13,8 @@ typedef struct EnemyHoverbikeVars {
     /* 0x020 */ TargetInfo info;
     /* 0x050 */ s32 route_50;
     /* 0x054 */ s32 path;
-    /* 0x058 */ u8 pad_058[0x4];
-    /* 0x05C */ s32 unk_05C;
-    /* 0x060 */ u8 pad_060[0xC];
-    /* 0x06C */ s32 path_2;
-    /* 0x070 */ u8 pad_070[0xC];
+    /* 0x058 */ s32 branches[5]; /* routes that leave the main path; -1 for none */
+    /* 0x06C */ s32 extra_branches[4]; /* only in the races with flag 4 */
     /* 0x07C */ s32 last_route;
     /* 0x080 */ s32 group;
     /* 0x084 */ u8 pad_084[0x8];
@@ -26,7 +24,7 @@ typedef struct EnemyHoverbikeVars {
     /* 0x098 */ f32 bounce_z;
     /* 0x09C */ s32 start_boost;
     /* 0x0A0 */ u8 unk_0A0;
-    /* 0x0A1 */ u8 unk_0A1;
+    /* 0x0A1 */ u8 route_choice_frames; /* no new route before it is 0 */
     /* 0x0A2 */ u8 place;
     /* 0x0A3 */ u8 unk_0A3;
     /* 0x0A4 */ u8 ramp_phase;
@@ -40,7 +38,7 @@ typedef struct EnemyHoverbikeVars {
     /* 0x0E0 */ f32 gravity[4];
     /* 0x0F0 */ f32 route_target[4];
     /* 0x100 */ f32 knock_direction[4];
-    /* 0x110 */ void *route;
+    /* 0x110 */ struct LevelPath *route;
     /* 0x114 */ s32 old_index;
     /* 0x118 */ s32 route_node;
     /* 0x11C */ f32 race_distance;
@@ -71,7 +69,10 @@ typedef struct EnemyHoverbikeVars {
     /* 0x17C */ s16 hit_side;
     /* 0x17E */ s16 was_bumped;
     /* 0x180 */ s32 taunt_delay;
-    /* 0x184 */ f32 phases[9];
+    /* 0x184 */ f32 phases[6];
+    /* 0x19C */ u8 pad_19C[0x4];
+    /* 0x1A0 */ s32 finish_time;
+    /* 0x1A4 */ struct Moby *next_racer; /* the one behind it at the finish */
     /* 0x1A8 */ s32 difficulty;
     /* 0x1AC */ s32 crash_count;
     /* 0x1B0 */ f32 lap_time;
@@ -93,7 +94,7 @@ typedef struct EnemyHoverbikeVars {
     /* 0x210 */ f32 right_trail[4];
     /* 0x220 */ f32 middle_trail[4];
     /* 0x230 */ u8 pad_230[0x10];
-    /* 0x240 */ s32 unk_240;
+    /* 0x240 */ s32 has_chosen_route;
     /* 0x244 */ s32 near_hero;
     /* 0x248 */ s32 can_crash;
     /* 0x24C */ s32 wall_frames;

@@ -77,7 +77,7 @@ void leviathan_update_us2(Moby *moby)
         return;
     }
     switch (moby->behavior) {
-    case 0:
+    case LEVIATHAN_IS_CALM:
     {
         Moby *idleTarget;
         can_act=1;
@@ -90,10 +90,10 @@ void leviathan_update_us2(Moby *moby)
         }
         if (can_act) {
             if (vars->sees_far==1) {
-                moby_set_state(moby,4,2);
+                moby_set_state(moby,LEVIATHAN_SPITS,LEVIATHAN_FIGHTS);
                 if (moby->next_seq) anim_start_blended(moby,0,0,10);
             } else if (vars->was_hit && FastDecTimer(&vars->hit_timer)) {
-                moby_set_state(moby,2,1);
+                moby_set_state(moby,LEVIATHAN_STANDS,LEVIATHAN_IS_ALERT);
                 vars->was_hit=0;
                 if (vars->idle_delay<300) vars->idle_delay=math_random_int_range(480,600);
             }
@@ -102,13 +102,13 @@ void leviathan_update_us2(Moby *moby)
         moby_start_effect_from_entry(moby,fast_arc_tan(idleTarget->position[0]-moby->position[0],idleTarget->position[1]-moby->position[1]));
         break;
     }
-    case 1:
-        if ((vars->sees_far==1 || vars->sees_near==1) && moby->state!=11) {
-            moby_set_state(moby,7,2);
+    case LEVIATHAN_IS_ALERT:
+        if ((vars->sees_far==1 || vars->sees_near==1) && moby->state!=LEVIATHAN_EATS) {
+            moby_set_state(moby,LEVIATHAN_DIVES,LEVIATHAN_FIGHTS);
             if (moby->next_seq!=2) anim_start_blended(moby,2,0,10);
         }
         break;
-    case 2:
+    case LEVIATHAN_FIGHTS:
     {
         Moby *attackTarget;
         if (!vars->has_camera && g_hero.state.current!=HERO_STATE_RIDE) {
@@ -120,27 +120,27 @@ void leviathan_update_us2(Moby *moby)
         }
         attackTarget=(void *)vars->aim.moby;
         moby_start_effect_from_entry(moby,fast_arc_tan(attackTarget->position[0]-moby->position[0],attackTarget->position[1]-moby->position[1]));
-        if (moby->state!=4) math_step_value_toward_target(&moby->position[2],&vars->rise_velocity,vars->target_z,PER_SEC_SQ(14),PER_SEC_SQ(14),PER_SEC(42));
-        if (moby->state!=4 && moby->state!=11) {
+        if (moby->state!=LEVIATHAN_SPITS) math_step_value_toward_target(&moby->position[2],&vars->rise_velocity,vars->target_z,PER_SEC_SQ(14),PER_SEC_SQ(14),PER_SEC(42));
+        if (moby->state!=LEVIATHAN_SPITS && moby->state!=LEVIATHAN_EATS) {
             if (vec_distance_xy(moby->position,g_hero.motion.pos)<12.0f) vars->target_z=vars->surface_z-10.0f;
             else if (vec_distance_xy(moby->position,g_hero.motion.pos)<26.0f) vars->target_z=vars->surface_z-7.0f;
             else vars->target_z=vars->surface_z-4.0f;
         }
-        if (vars->sees_far!=1 && vars->sees_near!=1 && moby->state!=4 && moby->state!=7 && moby->state!=8 && moby->state!=9 && moby->state!=11) {
-            moby_set_state(moby,2,1);
+        if (vars->sees_far!=1 && vars->sees_near!=1 && moby->state!=LEVIATHAN_SPITS && moby->state!=LEVIATHAN_DIVES && moby->state!=LEVIATHAN_IS_UNDER_GROUND && moby->state!=LEVIATHAN_COMES_OUT && moby->state!=LEVIATHAN_EATS) {
+            moby_set_state(moby,LEVIATHAN_STANDS,LEVIATHAN_IS_ALERT);
             if (moby->next_seq!=1) anim_start_blended(moby,1,0,10);
         }
         break;
     }
-    case 4:
+    case LEVIATHAN_WAS_HIT:
     {
         Moby *dyingTarget;
         dyingTarget=(void *)vars->aim.moby;
         moby_start_effect_from_entry(moby,fast_arc_tan(dyingTarget->position[0]-moby->position[0],dyingTarget->position[1]-moby->position[1]));
-        if (moby->state!=4) math_step_value_toward_target(&moby->position[2],&vars->rise_velocity,vars->target_z,PER_SEC_SQ(1400),PER_SEC_SQ(1400),PER_SEC(42));
+        if (moby->state!=LEVIATHAN_SPITS) math_step_value_toward_target(&moby->position[2],&vars->rise_velocity,vars->target_z,PER_SEC_SQ(1400),PER_SEC_SQ(1400),PER_SEC(42));
         /* fall through */
     }
-    case 3:
+    case LEVIATHAN_IS_DEAD:
         if (moby->anim_flags&MOBY_ANIM_ENDED) {SetDeathBits_us2(moby,0,3);DeleteMoby(moby);return;}
     {
     HomingCollectibleVars *childState;
@@ -174,7 +174,7 @@ void leviathan_update_us2(Moby *moby)
         break;
     }
     switch (moby->state) {
-    case 4:
+    case LEVIATHAN_SPITS:
     {
         Moby *newActor;
         if (moby_get_anim_value(moby)>=4.0f && !vars->has_collision && !moby->seq) {
@@ -209,46 +209,46 @@ void leviathan_update_us2(Moby *moby)
         }
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
             vars->target_z=vars->surface_z-7.0f;
-            moby_set_state(moby,7,-1);
+            moby_set_state(moby,LEVIATHAN_DIVES,-1);
             if (moby->next_seq!=2) anim_start_blended(moby,2,0,10);
         }
         break;
     }
-    case 2:
+    case LEVIATHAN_STANDS:
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
             count=moby->next_seq;
             if (count!=math_random_int_below(2)+3) anim_start_blended(moby,math_random_int_below(2)+3,0,2);
-            moby_set_state(moby,3,-1);
+            moby_set_state(moby,LEVIATHAN_GESTURES,-1);
         }
         break;
-    case 3:
+    case LEVIATHAN_GESTURES:
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
             if (moby->next_seq!=1) anim_start_blended(moby,1,0,4);
-            moby_set_state(moby,2,-1);
+            moby_set_state(moby,LEVIATHAN_STANDS,-1);
         }
         break;
-    case 5:
+    case LEVIATHAN_PAUSES:
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
-            moby_set_state(moby,7,-1);
+            moby_set_state(moby,LEVIATHAN_DIVES,-1);
             if (moby->next_seq!=2) anim_start_blended(moby,2,0,6);
         }
         break;
-    case 7:
+    case LEVIATHAN_DIVES:
         if (math_is_value_within_step_us2(moby,13.0f)) PlayMobySound(4,0,moby);
         if (moby_get_anim_value(moby)>17.0f && moby->seq==2) {
             moby->anim_speed=0.5f;gfx_add_draw_callback_first(leviathan_draw_charge_flash,moby);
             if (moby->anim_flags&MOBY_ANIM_ENDED) {
                 qcopy(vars->aim_point,vars->aim.position);
-                moby_set_state(moby,8,-1);
+                moby_set_state(moby,LEVIATHAN_IS_UNDER_GROUND,-1);
                 if (moby->next_seq!=4) anim_start_blended(moby,4,20,20);
             }
         }
         break;
-    case 8:
+    case LEVIATHAN_IS_UNDER_GROUND:
         gfx_add_draw_callback_first(part_emit_beam_muzzle_glow,moby);
-        if (vars->dive_progress>=1.0f) {PlayMobySound(3,0,moby);moby_set_state(moby,9,-1);}
+        if (vars->dive_progress>=1.0f) {PlayMobySound(3,0,moby);moby_set_state(moby,LEVIATHAN_COMES_OUT,-1);}
         break;
-    case 9:
+    case LEVIATHAN_COMES_OUT:
     {
         Particle *particle;
         gfx_add_draw_callback_first(DrawGrelbinBeamEffect,moby);
@@ -280,7 +280,7 @@ void leviathan_update_us2(Moby *moby)
             vars->second_radius-=0.05f;
             if (vars->second_radius<=0.0f) {
                 vars->dive_progress=0.0f;vars->dive_scale=1.0f;vars->primary_radius=0.1f;vars->second_radius=0.1f;vars->pull_speed=0.1f;
-                moby_set_state(moby,10,-1);
+                moby_set_state(moby,LEVIATHAN_LANDS,-1);
                 if (moby->next_seq!=3) anim_start_blended(moby,3,0,10);
             }
         } else {
@@ -289,13 +289,13 @@ void leviathan_update_us2(Moby *moby)
         }
         break;
     }
-    case 10:
+    case LEVIATHAN_LANDS:
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
-            moby_set_state(moby,7,-1);
+            moby_set_state(moby,LEVIATHAN_DIVES,-1);
             if (moby->next_seq!=2) anim_start_blended(moby,2,0,10);
         }
         break;
-    case 11:
+    case LEVIATHAN_EATS:
     {
         Moby *finalTarget;
         finalTarget=(void *)vars->aim.moby;
@@ -303,10 +303,10 @@ void leviathan_update_us2(Moby *moby)
         if (moby->anim_flags&MOBY_ANIM_ENDED) {
             vars->target_z=vars->surface_z-4.0f;
             if (vars->sees_far!=1 && vars->sees_near!=1) {
-                moby_set_state(moby,7,2);
+                moby_set_state(moby,LEVIATHAN_DIVES,LEVIATHAN_FIGHTS);
                 if (moby->next_seq!=2) anim_start_blended(moby,2,0,10);
             } else {
-                moby_set_state(moby,2,1);
+                moby_set_state(moby,LEVIATHAN_STANDS,LEVIATHAN_IS_ALERT);
                 if (moby->next_seq!=1) anim_start_blended(moby,1,0,10);
             }
         }

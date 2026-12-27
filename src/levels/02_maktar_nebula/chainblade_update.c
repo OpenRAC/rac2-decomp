@@ -15,10 +15,6 @@
 #include "game/camera.h"
 #include "structs/camera.h"
 
-/* Partial current dispatch context; the payload's full extent is not inferred. */
-typedef struct {
-    u8 reserved_00[0x18]; u8 enabled, count, kind; u8 reserved_1b[0x65]; u8 payload[1];
-} DispatchContext;
 typedef unsigned long DispatchFlags;
 extern CameraSystem g_camera_l02;
 #define EFFECT (&D_L02_001BA3C0)
@@ -95,8 +91,8 @@ void chainblade_update(Moby *self)
         if (flag_set_second_pending(self)) chainblade_end_chain_throw(self);
     }
     switch (self->state) {
-    case 1: return;
-    case 2:
+    case CHAINBLADE_WAITS: return;
+    case CHAINBLADE_FLIES_TO_ARENA:
         if (flag_set_first_pending(self)) {
             g_chainblade_story_active=1; self->state_time=0;
             if (self->next_seq) anim_start_blended(self,0,0,10);
@@ -104,7 +100,7 @@ void chainblade_update(Moby *self)
         if (self->state_time>120) {
             if (self->seq!=9) {
                 if (self->next_seq!=9) anim_start_blended(self,9,0,10);
-                self->behavior=2; qcopy(((ChainbladeVars *)state)->anchor, self->position);
+                self->behavior=CHAINBLADE_IN_AIR; qcopy(((ChainbladeVars *)state)->anchor, self->position);
                 qcopy(((ChainbladeVars *)state)->waypoint, g_chainblade_alt_waypoint);
             } else {
                 chainblade_step_follow_point(self); vec_copy(position, ((ChainbladeVars *)state)->anchor);
@@ -114,7 +110,7 @@ void chainblade_update(Moby *self)
         }
         if (vec_distance_xy(self->position,arenaPosition)<18.0f) { (((ChainbladeVars *)state)->timer)=0; SET_MODE(20,2); }
         break;
-    case 3:
+    case CHAINBLADE_FLIES_TO_REST:
         if (flag_set_first_pending(self)) {
             if (self->next_seq!=9) anim_start_blended(self,9,0,10);
             qcopy(((ChainbladeVars *)state)->anchor, self->position);
@@ -131,12 +127,12 @@ void chainblade_update(Moby *self)
             fast_arc_tan(g_hero.motion.pos[0]-self->position[0],g_hero.motion.pos[1]-self->position[1]),0.0f);
         if (fast_vec_dist(self->position,((ChainbladeVars *)state)->waypoint)<0.5f) SET_MODE(4,1);
         break;
-    case 4:
+    case CHAINBLADE_RESTS:
         if (flag_set_first_pending(self) && self->next_seq) anim_start_blended(self,0,0,15);
         moby_step_at_own_position(self);
         if (((ChainbladeVars *)state)->was_hit) SET_MODE(2,1);
         break;
-    case 6:
+    case CHAINBLADE_WALKS:
         if (flag_set_first_pending(self) && self->next_seq!=1) anim_start_blended(self,1,0,10);
         if (!math_random_int_below(400)) chainblade_pick_idle_anim(self,-1);
         if (vec_distance_squared_xy(target,arenaPosition)<529.0f)
@@ -148,7 +144,7 @@ void chainblade_update(Moby *self)
         if (distance<9.0f && FastDiffRots(yaw,self->rot[2])<DEG(5)
                 && frame>3.0f && frame<15.0f) SET_MODE(7,1);
         break;
-    case 7:
+    case CHAINBLADE_SWINGS:
         if (flag_set_first_pending(self)) {
             if (self->next_seq!=2) anim_start_blended(self,2,0,10);
             chainblade_reset_trail(self); self->command=0;
@@ -168,7 +164,7 @@ void chainblade_update(Moby *self)
                 chainblade_pick_idle_anim(self,g_hero.damage_source_moby==self ? 0 : -1);
         }
         break;
-    case 8:
+    case CHAINBLADE_IS_HIT:
         qcopy(position,self->position);
         if ((((ChainbladeVars *)state)->info.health)>0.0f) {
             events=moby_dispatch_action_by_kind(self,(void *)&((ChainbladeVars *)state)->reaction.fade.timer);
@@ -179,7 +175,7 @@ void chainblade_update(Moby *self)
         if (vec_distance_xy(self->position,arenaPosition)>18.0f)
             qcopy(self->position, position);
         break;
-    case 9:
+    case CHAINBLADE_IS_DEAD:
         if (flag_set_first_pending(self)) {
             self->anim_speed=0; self->state_time=0;
             moby_set_anim_type_three(self,0,-1); self->collision=self->pclass->collision;
@@ -196,14 +192,14 @@ void chainblade_update(Moby *self)
             }
         }
         break;
-    case 10:
-        if (self->behavior==2) {
+    case CHAINBLADE_GESTURES:
+        if (self->behavior==CHAINBLADE_IN_AIR) {
             vec_copy(position, ((ChainbladeVars *)state)->waypoint);
             chainblade_steer_toward(self,(VecQuad *)position,yaw,0.0f);
         } else moby_step_at_own_position_factor(self,self->rot[2]);
         if (self->anim_flags&2) { SET_MODE(state->previous_state,state->previous_behavior); self->anim_speed=0; }
         break;
-    case 11:
+    case CHAINBLADE_FLIES:
         if (flag_set_first_pending(self)) {
             if (self->next_seq!=9) anim_start_blended(self,9,0,10);
             (((ChainbladeVars *)state)->throw_delay)=0; qcopy(((ChainbladeVars *)state)->anchor, self->position);
@@ -229,7 +225,7 @@ void chainblade_update(Moby *self)
         if (chainblade_should_land(self)) SET_MODE(20,2);
         if (chainblade_is_helper_ready(self)) SET_MODE(3,2);
         break;
-    case 12:
+    case CHAINBLADE_THROWS_LEFT:
         if (flag_set_first_pending(self)) (((ChainbladeVars *)state)->chain_thrown)=0;
         if (!(((ChainbladeVars *)state)->chain_thrown)) {
             result=chainblade_move_to_throw_position(self);
@@ -255,7 +251,7 @@ void chainblade_update(Moby *self)
         }
         if ((((ChainbladeVars *)state)->chain_thrown)==1 && self->seq==10 && frame>27.0f) SET_MODE(13,2);
         break;
-    case 13:
+    case CHAINBLADE_HOLDS_LEFT:
         if (flag_set_first_pending(self) && self->next_seq!=11) anim_start_blended(self,11,0,7);
         vec_copy(position, self->position);
         chainblade_steer_toward(self,(VecQuad *)position,self->rot[2],0.0f);
@@ -263,14 +259,14 @@ void chainblade_update(Moby *self)
             SET_MODE(14,2); chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->chain_thrown)=0;
         }
         break;
-    case 14:
+    case CHAINBLADE_PULLS_LEFT:
         if (flag_set_first_pending(self) && self->next_seq!=12) anim_start_blended(self,12,0,7);
         if ((((ChainbladeVars *)state)->chain_thrown) && chainblade_update_chain_throw(self,0)==2) { chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->chain_thrown)=0; }
         vec_copy(position, self->position);
         chainblade_steer_toward(self,(VecQuad *)position,self->rot[2],0.0f);
         if (!(((ChainbladeVars *)state)->chain_thrown) && self->seq==12 && frame>6.0f) { chainblade_end_chain_throw(self); SET_MODE(11,2); }
         break;
-    case 15:
+    case CHAINBLADE_THROWS_RIGHT:
         if (flag_set_first_pending(self)) (((ChainbladeVars *)state)->chain_thrown)=0;
         if (!(((ChainbladeVars *)state)->chain_thrown)) {
             result=chainblade_move_to_throw_position(self);
@@ -296,36 +292,36 @@ void chainblade_update(Moby *self)
         }
         if ((((ChainbladeVars *)state)->chain_thrown)==1 && self->seq==13 && frame>27.0f) SET_MODE(16,2);
         break;
-    case 16:
+    case CHAINBLADE_HOLDS_RIGHT:
         if (flag_set_first_pending(self) && self->next_seq!=14) anim_start_blended(self,14,0,7);
         vec_copy(position, self->position);
         chainblade_steer_toward(self,(VecQuad *)position,self->rot[2],0.0f);
         if ((((ChainbladeVars *)state)->chain_thrown) && chainblade_update_chain_throw(self,1)==2) { SET_MODE(17,2); chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->chain_thrown)=0; }
         break;
-    case 17:
+    case CHAINBLADE_PULLS_RIGHT:
         if (flag_set_first_pending(self) && self->next_seq!=15) anim_start_blended(self,15,0,7);
         if ((((ChainbladeVars *)state)->chain_thrown) && chainblade_update_chain_throw(self,1)==2) { chainblade_end_chain_throw(self); (((ChainbladeVars *)state)->chain_thrown)=0; }
         vec_copy(position, self->position);
         chainblade_steer_toward(self,(VecQuad *)position,self->rot[2],0.0f);
         if (!(((ChainbladeVars *)state)->chain_thrown) && self->seq==15 && frame>6.0f) { chainblade_end_chain_throw(self); SET_MODE(11,2); }
         break;
-    case 18:
+    case CHAINBLADE_IS_HIT_IN_AIR:
         *(VecQuad *)position=*(VecQuad *)((ChainbladeVars *)state)->anchor;
         chainblade_steer_toward(self,(VecQuad *)position,self->rot[2],0.0f);
         events=moby_dispatch_action_by_kind(self,(void *)&((ChainbladeVars *)state)->reaction.fade.timer);
         if ((events&1)==1) { SET_MODE(20,2); (((ChainbladeVars *)state)->is_blocked)=1; break; }
         animFlags=events&2;
         goto modeEleven;
-    case 19:
+    case CHAINBLADE_TAKES_OFF:
         if (flag_set_first_pending(self) && self->next_seq!=17) anim_start_blended(self,17,0,10);
         { float animationFrame=moby_get_anim_value(self);
-        if (self->seq==17 && animationFrame>9.0f) { self->behavior=2; self->pending_flags&=~2; }
+        if (self->seq==17 && animationFrame>9.0f) { self->behavior=CHAINBLADE_IN_AIR; self->pending_flags&=~2; }
         animFlags=self->anim_flags&2;
         }
     modeEleven:
         if (animFlags) SET_MODE(11,2);
         break;
-    case 20:
+    case CHAINBLADE_LANDS:
         if (flag_set_first_pending(self)) {
             (((ChainbladeVars *)state)->move.flags)&=~4;
             if (self->next_seq!=9) anim_start_blended(self,9,0,10);

@@ -62,7 +62,7 @@ void mission_first_update_pal(Moby *object)
         moby_list = space_get_enemy_kinds();
         result = level_get_saved_value();
         for (i = 0; i < result; i++) {
-            if (((Moby *)moby_list[i])->oclass == 0xF85) space_spawn_enemy_group_pal(moby_list[i], 1);
+            if (((Moby *)moby_list[i])->oclass == MOBY_CLASS_HRUGIS_BOSS) space_spawn_enemy_group_pal(moby_list[i], 1);
         }
         cloud_destroy_leftover_objects();
         cloud_spawn_objects(75,16);
@@ -126,10 +126,10 @@ void mission_second_update_pal(u8 *moby) {
         for (i = 0; i < moby_count; i++) {
             current = moby_list[i];
             switch (current->oclass) {
-            case 0xCBE:
+            case MOBY_CLASS_HRUGIS_BEAM:
                 space_spawn_enemy_group_pal(current, 1);
                 break;
-            case 0xF93:
+            case MOBY_CLASS_FLYING_ENEMY_4:
                 space_spawn_enemy_group_pal(current, 1);
                 moby_scatter_group_on_radius(moby_list[i], g_spheres_alt[g_space_mission_state_l10.arena_sphere].position, 64.0f);
                 moby_set_group_random_push(moby_list[i], g_spheres_alt[g_space_mission_state_l10.arena_sphere].position, 64.0f);
@@ -176,7 +176,7 @@ void mission_third_update_pal(void *object)
         entries = space_get_enemy_kinds();
         count = level_get_saved_value();
         for (i = 0; i < count; i++) {
-            if (((Moby *)entries[i])->oclass == 0xF8E)
+            if (((Moby *)entries[i])->oclass == MOBY_CLASS_MISSION_TARGET_SHIP)
                 space_spawn_enemy_group_pal(entries[i], 1);
         }
         cloud_destroy_leftover_objects();

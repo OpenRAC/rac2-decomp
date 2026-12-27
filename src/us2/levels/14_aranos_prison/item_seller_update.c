@@ -32,8 +32,8 @@ extern s32 g_item_price_low NOT_SDA, g_item_price_high NOT_SDA;
 
 extern s8 *moby_get_or_create_linked(s32);
 
-static inline void update_joint(s32 obj, s32 joint, s32 index, float speed, float rate) {
-    joint_turn_update(obj, joint, index, speed, rate);
+static inline void update_joint(s32 moby, s32 joint, s32 index, float speed, float rate) {
+    joint_turn_update(moby, joint, index, speed, rate);
 }
 
 /* Item seller (USA v2.00): a shopkeeper that sells one item for bolts, with a price check,

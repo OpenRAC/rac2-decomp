@@ -42,7 +42,7 @@ void chickenbot_state_machine_update_pal(Moby *o)
 
     enemy_init_pal(o);
     switch (o->behavior) {
-    case 0:
+    case CHICKENBOT_IS_CALM:
         if (flag_set_second_pending(o)) {
             moby_set_controller_speed_limits(o, PAL_ACCEL(0.005f), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(0.4f)),
                          PAL_SPEED(PER_SEC(DEG(1440))));
@@ -54,23 +54,23 @@ void chickenbot_state_machine_update_pal(Moby *o)
         if (vars->sees_target == 1) {
             if (FastDecTimer(&vars->timer)) {
                 if (math_random_int_below(3))
-                    moby_set_state(o, 9, 2);
+                    moby_set_state(o, CHICKENBOT_CHASES, CHICKENBOT_FIGHTS);
                 else
-                    moby_set_state(o, 8, 2);
+                    moby_set_state(o, CHICKENBOT_NOTICES, CHICKENBOT_FIGHTS);
                 break;
             }
         }
         if (vars->unk_316) {
             if (math_random_int_below(2))
-                moby_set_state(o, 7, 1);
+                moby_set_state(o, CHICKENBOT_TURNS_AROUND, CHICKENBOT_IS_ALERT);
             else
-                moby_set_state(o, 6, 1);
+                moby_set_state(o, CHICKENBOT_LOOKS_AROUND, CHICKENBOT_IS_ALERT);
             vars->unk_316 = 0;
             if (vars->unk_310 < 250)
                 vars->unk_310 = PAL_FRAMES(math_random_int_range(480, 600));
         }
         break;
-    case 1:
+    case CHICKENBOT_IS_ALERT:
         if (flag_set_second_pending(o)) {
             moby_set_controller_speed_limits(o, PAL_ACCEL(0.005f), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(1)),
                          PAL_SPEED(DEG(60)));
@@ -78,11 +78,11 @@ void chickenbot_state_machine_update_pal(Moby *o)
             vars->move.arrive_distance = 0.05f;
         }
         if (vars->sees_target == 1) {
-            moby_set_state(o, 9, 2);
+            moby_set_state(o, CHICKENBOT_CHASES, CHICKENBOT_FIGHTS);
         } else if (vars->unk_310 == 0)
-            moby_set_state(o, 1, 0);
+            moby_set_state(o, CHICKENBOT_STANDS, CHICKENBOT_IS_CALM);
         break;
-    case 2:
+    case CHICKENBOT_FIGHTS:
         if (flag_set_second_pending(o)) {
             moby_set_controller_speed_limits(o, PAL_ACCEL(0.005f), PAL_SPEED(PER_SEC(4)), PAL_ACCEL(DEG(1)),
                          PAL_SPEED(DEG(60)));
@@ -92,20 +92,20 @@ void chickenbot_state_machine_update_pal(Moby *o)
             vars->timer = PAL_FRAMES(math_random_int_range(0, 30));
         }
         if (vars->sees_target != 1 && FastDecTimer(&vars->timer)) {
-            moby_set_state(o, 3, 1);
+            moby_set_state(o, CHICKENBOT_PICKS_NEXT, CHICKENBOT_IS_ALERT);
             vars->unk_310 = PAL_FRAMES(math_random_int_range(580, 600));
         }
         break;
-    case 3: {
+    case CHICKENBOT_WAS_HIT: {
         unsigned int flags;
         flags = moby_dispatch_action_by_kind(o, &vars->reaction.fade.timer);
         if (flags & 1)
             moby_explode_and_remove_l02_pal(o);
         else if (flags & 2) {
             if (vars->sees_target == 1)
-                moby_set_state(o, 9, 2);
+                moby_set_state(o, CHICKENBOT_CHASES, CHICKENBOT_FIGHTS);
             else {
-                moby_set_state(o, 3, 1);
+                moby_set_state(o, CHICKENBOT_PICKS_NEXT, CHICKENBOT_IS_ALERT);
                 vars->unk_310 = PAL_FRAMES(math_random_int_range(580, 600));
             }
         }
@@ -113,7 +113,7 @@ void chickenbot_state_machine_update_pal(Moby *o)
     }
     }
     switch (o->state) {
-    case 1:
+    case CHICKENBOT_STANDS:
         if (o->in_view) {
             if (flag_set_first_pending(o)) {
                 anim_index = !math_random_int_below(4);
@@ -126,10 +126,10 @@ void chickenbot_state_machine_update_pal(Moby *o)
                     anim_start_blended_pal(o, 0, 0, 17);
             } else if (!vars->unk_312 &&
                        (!vars->on_planet || FastVecDot(vars->up, g_hero.gravity_dir) > 0.8f))
-                moby_set_state(o, 2, -1);
+                moby_set_state(o, CHICKENBOT_WANDERS, -1);
         }
         break;
-    case 2:
+    case CHICKENBOT_WANDERS:
         if (flag_set_first_pending(o)) {
             if (o->next_seq != 6)
                 anim_start_blended_pal(o, 6, 0, 17);
@@ -146,42 +146,42 @@ void chickenbot_state_machine_update_pal(Moby *o)
         }
         moby_run_entry_hook_by_mode_pal(o, vars->target, 0);
         if (o->state_time > 25 && (vars->move.target_distance <= 0.5f || o->state_time > 150))
-            moby_set_state(o, 1, -1);
+            moby_set_state(o, CHICKENBOT_STANDS, -1);
         break;
-    case 3:
+    case CHICKENBOT_PICKS_NEXT:
         if (flag_set_first_pending(o) && o->next_seq != math_random_int_below(2) + 4)
             anim_start_blended_pal(o, math_random_int_below(2) + 4, 0, 8);
         if (fast_vec_dist(o->position, g_hero.motion.pos) < D_L02_001B00F8_abs)
-            moby_set_state(o, 4, -1);
+            moby_set_state(o, CHICKENBOT_BACKS_AWAY, -1);
         else if (o->anim_flags & 2) {
             switch (math_random_int_below(3)) {
             case 0:
-                moby_set_state(o, 6, -1);
+                moby_set_state(o, CHICKENBOT_LOOKS_AROUND, -1);
                 break;
             case 1:
-                moby_set_state(o, 7, -1);
+                moby_set_state(o, CHICKENBOT_TURNS_AROUND, -1);
                 break;
             case 2:
-                moby_set_state(o, 5, -1);
+                moby_set_state(o, CHICKENBOT_WANDERS_ALERT, -1);
                 break;
             }
         }
         break;
-    case 6:
+    case CHICKENBOT_LOOKS_AROUND:
         if (flag_set_first_pending(o) && o->next_seq != math_random_int_below(2) + 2)
             anim_start_blended_pal(o, math_random_int_below(2) + 2, 0, 8);
         moby_check_target_point_from_offset(o, vars->aim.position);
         if (o->anim_flags & 2)
-            moby_set_state(o, 3, -1);
+            moby_set_state(o, CHICKENBOT_PICKS_NEXT, -1);
         break;
-    case 7:
+    case CHICKENBOT_TURNS_AROUND:
         if (flag_set_first_pending(o) && o->next_seq != 12)
             anim_start_blended_pal(o, 12, 0, 8);
         moby_check_target_point_from_offset(o, vars->aim.position);
         if (o->anim_flags & 2)
-            moby_set_state(o, 3, -1);
+            moby_set_state(o, CHICKENBOT_PICKS_NEXT, -1);
         break;
-    case 4:
+    case CHICKENBOT_BACKS_AWAY:
         if (flag_set_first_pending(o)) {
             if (o->next_seq != 6)
                 anim_start_blended_pal(o, 6, 0, 8);
@@ -193,12 +193,12 @@ void chickenbot_state_machine_update_pal(Moby *o)
         if ((moby_run_entry_hook_by_mode_pal(o, vars->path_pos, 0) & 0x80) ||
             vec_distance_xy(o->position, g_hero.motion.pos) > vars->unk_334) {
             if (math_random_int_below(2))
-                moby_set_state(o, 6, -1);
+                moby_set_state(o, CHICKENBOT_LOOKS_AROUND, -1);
             else
-                moby_set_state(o, 7, -1);
+                moby_set_state(o, CHICKENBOT_TURNS_AROUND, -1);
         }
         break;
-    case 5:
+    case CHICKENBOT_WANDERS_ALERT:
         if (flag_set_first_pending(o)) {
             if (o->next_seq != 6)
                 anim_start_blended_pal(o, 6, 0, 17);
@@ -215,15 +215,15 @@ void chickenbot_state_machine_update_pal(Moby *o)
         }
         moby_run_entry_hook_by_mode_pal(o, vars->target, 0);
         if (o->state_time > 25 && (vars->move.target_distance <= 0.5f || o->state_time > 150))
-            moby_set_state(o, 3, -1);
+            moby_set_state(o, CHICKENBOT_PICKS_NEXT, -1);
         break;
-    case 8:
+    case CHICKENBOT_NOTICES:
         if (flag_set_first_pending(o) && o->next_seq != math_random_int_below(2) + 2)
             anim_start_blended_pal(o, math_random_int_below(2) + 2, 0, 8);
         if (o->anim_flags & 2)
-            moby_set_state(o, 9, -1);
+            moby_set_state(o, CHICKENBOT_CHASES, -1);
         break;
-    case 9:
+    case CHICKENBOT_CHASES:
         if (flag_set_first_pending(o) && o->next_seq != 6)
             anim_start_blended_pal(o, 6, 0, 4);
         if (!(o->state_time & 3))
@@ -231,9 +231,9 @@ void chickenbot_state_machine_update_pal(Moby *o)
         moby_run_entry_hook_by_mode_pal(o, vars->aim.position, 1);
         turret_clamp_aim_yaw_pitch(o);
         if (vars->move.target_distance <= 1.25f)
-            moby_set_state(o, 10, -1);
+            moby_set_state(o, CHICKENBOT_HITS, -1);
         break;
-    case 10:
+    case CHICKENBOT_HITS:
         if (flag_set_first_pending(o)) {
             vars->unk_320 = fast_arc_tan(vars->aim.position[0] - o->position[0],
                                        vars->aim.position[1] - o->position[1]);
@@ -244,7 +244,7 @@ void chickenbot_state_machine_update_pal(Moby *o)
         if (math_is_value_within_step_pal(o, 13))
             coll_test_hit_at_bone(o, 1, 0x4000001, 0, 1, 0, 0.75f, vars->info.damage, 1);
         if (o->anim_flags & 2)
-            moby_set_state(o, 9, -1);
+            moby_set_state(o, CHICKENBOT_CHASES, -1);
         break;
     case 14:
         if (flag_set_first_pending(o)) {
@@ -258,9 +258,9 @@ void chickenbot_state_machine_update_pal(Moby *o)
         coll_sweep_from_object(o, 0.6f, (float *)o->position, 0x4000000, 1, 1, 0, 1, 0);
         if (vars->move.ground_height >= o->position[2]) {
             if (vars->sees_target == 1)
-                moby_set_state(o, 8, 2);
+                moby_set_state(o, CHICKENBOT_NOTICES, CHICKENBOT_FIGHTS);
             else
-                moby_set_state(o, 2, 0);
+                moby_set_state(o, CHICKENBOT_WANDERS, CHICKENBOT_IS_CALM);
             vars->move.flags &= -18;
         }
         break;

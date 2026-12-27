@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/save_screen.h"
 #include "structs/memcard.h"
 #include "game/save.h"
 
@@ -35,7 +36,7 @@ int MemcardSave(int request, int level) {
   pending = g_memcard_state.save_requests | request;
   g_memcard_state.save_requests = pending;
   if (pending == 0) goto done;
-  if (request == 0) g_save_menu_flags |= 0x200;
+  if (request == 0) g_save_menu_flags |= SAVE_FLAG_SAVED;
   if (g_memcard_state.state >= CARD_FORMAT || g_memcard_state.job >= 0) goto done;
   g_memcard_state.level_index = g_current_map_index;
   was_unlocked = 0;

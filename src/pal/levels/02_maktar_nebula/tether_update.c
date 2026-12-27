@@ -42,7 +42,7 @@ void tether_update_pal(Moby *actor) {
         state->yaw_goal = actor->rot[2];
         if (state->linked_moby != -1) {
             moby_set_state(actor, 1, -1);
-            if (g_moby_pool_start_l02[state->linked_moby].oclass == 0x9BC) {
+            if (g_moby_pool_start_l02[state->linked_moby].oclass == MOBY_CLASS_PATH_FOLLOWER_AI) {
                 Moby *effect = CreateMoby(MOBY_CLASS_PROGRESS_PICKUP);
                 state->effect_moby = effect;
                 if (effect) {

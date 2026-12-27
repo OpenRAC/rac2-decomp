@@ -73,7 +73,7 @@ void part_emit_disk_particles_pal(Moby *object, void *position, int count,
         particle = part_spawn_trail(&frame.offset, &frame.velocity, &frame.acceleration, start_color, end_color,
                                in_frames, mid_frames, out_frames, -1);
         if (particle && (rand() & 1))
-            particle->blend = 0x48;
+            particle->blend = PARTICLE_ADDS;
         } while (--particles_left != 0);
     }
 }

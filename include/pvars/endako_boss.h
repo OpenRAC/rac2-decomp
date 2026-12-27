@@ -6,6 +6,24 @@
 
 struct Moby;
 
+/* Moby.state */
+enum EndakoBossState {
+    ENDAKO_BOSS_WAITS = 1,
+    ENDAKO_BOSS_FLIES_ALONG_PATH = 2,
+    ENDAKO_BOSS_ENDS_PATH = 3,
+    ENDAKO_BOSS_WAITS_FOR_PLAYER = 4,
+    ENDAKO_BOSS_STARTS_FIGHT = 5,
+    ENDAKO_BOSS_STANDS = 6,
+    ENDAKO_BOSS_PREPARES_SHOT = 7,
+    ENDAKO_BOSS_SHOOTS = 8,
+    ENDAKO_BOSS_PREPARES_THROW = 10,
+    ENDAKO_BOSS_THROWS = 11,
+    ENDAKO_BOSS_FIRES_BEAM = 12,
+    ENDAKO_BOSS_IS_HIT = 13,
+    ENDAKO_BOSS_FALLS = 14,
+    ENDAKO_BOSS_DIES = 15
+};
+
 /*
  * Class 3210.
  * Its update: endako_boss_update.

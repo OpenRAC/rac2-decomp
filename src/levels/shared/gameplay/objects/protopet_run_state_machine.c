@@ -50,7 +50,7 @@ void protopet_run_state_machine(Moby *moby)
 
     vars = moby->pvars;
     switch (moby->state) {
-    case 3:
+    case PROTOPET_IS_LAUNCHED:
         if (flag_set_first_pending(moby) != 0) {
             vars->can_hop = 0;
             anim_start_blended(moby, 9, 0, 3);
@@ -70,8 +70,8 @@ void protopet_run_state_machine(Moby *moby)
             }
             if (protopet_is_action_finished(moby) != 0) {
                 moby->scale = vars->full_scale;
-                moby_set_state(moby, 6, 2);
-                moby_set_state(moby, 7, -1);
+                moby_set_state(moby, PROTOPET_STANDS, 2);
+                moby_set_state(moby, PROTOPET_LANDS, -1);
             }
         }
         *(VecQuad *)offset = 0;
@@ -80,7 +80,7 @@ void protopet_run_state_machine(Moby *moby)
         FastVecAdd(point, moby->position, vec);
         coll_sweep_from_object(moby, point, vars->move.radius + 0.2f, 0x4000000, 10.0f, 1.0f, 0, 1, 0);
         break;
-    case 2:
+    case PROTOPET_WAITS_FOR_LAUNCH:
         if (flag_set_first_pending(moby) != 0) {
             vars->move.radius = 0.34f;
             vars->move.max_step_up = 0.1f;
@@ -114,7 +114,7 @@ void protopet_run_state_machine(Moby *moby)
             protopet_launch_shot(moby, moby->position, offset);
         }
         break;
-    case 7:
+    case PROTOPET_LANDS:
         if (flag_set_first_pending(moby) != 0) {
             if (moby->next_seq != 0) {
                 anim_start_blended(moby, 0, 0, 0xA);
@@ -123,7 +123,7 @@ void protopet_run_state_machine(Moby *moby)
             moby_set_state(moby, moby->prev_state, -1);
         }
         break;
-    case 16: {
+    case PROTOPET_TURNS: {
         float hero_distance;
         if (flag_set_first_pending(moby) != 0) {
             if (moby->next_seq != 2) {
@@ -143,18 +143,18 @@ void protopet_run_state_machine(Moby *moby)
         }
         break;
     }
-    case 6:
+    case PROTOPET_STANDS:
         if (flag_set_first_pending(moby) != 0) {
             if (moby->next_seq != math_random_int_below(2) + 1) {
                 anim_start_blended(moby, math_random_int_below(2) + 1, 0, math_random_int_range(9, 0xF));
             }
             vars->call_delay = math_random_int_range(0x1E0, 0x258);
         } else if (vars->linked_pet != 0) {
-            moby_set_state(moby, 0xB, -1);
+            moby_set_state(moby, PROTOPET_CHASES_PET, -1);
         } else if (vars->route_278 != -1) {
-            moby_set_state(moby, 0xD, -1);
+            moby_set_state(moby, PROTOPET_FOLLOWS_ROUTE, -1);
         } else if (vars->sees_target == 1 && g_hero.state.current != HERO_STATE_STAND_STILL) {
-            moby_set_state(moby, 0xC, -1);
+            moby_set_state(moby, PROTOPET_CHASES, -1);
         }
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (math_random_int_below(0x31) == 0) {
@@ -170,7 +170,7 @@ void protopet_run_state_machine(Moby *moby)
             }
         }
         break;
-    case 8:
+    case PROTOPET_GESTURES:
         if (flag_set_first_pending(moby) != 0) {
             if (moby->next_seq != 0xA) {
                 anim_start_blended(moby, 0xA, 0, 0xA);
@@ -179,7 +179,7 @@ void protopet_run_state_machine(Moby *moby)
             moby_set_state(moby, moby->prev_state, -1);
         }
         break;
-    case 9:
+    case PROTOPET_MULTIPLIES:
         if (flag_set_first_pending(moby) != 0) {
             if (moby->next_seq != 6) {
                 anim_start_blended(moby, 6, 0, 0xA);
@@ -225,7 +225,7 @@ void protopet_run_state_machine(Moby *moby)
             }
         }
         break;
-    case 10: {
+    case PROTOPET_BITES: {
         float hero_distance;
         s32 count;
         s32 i;
@@ -270,7 +270,7 @@ void protopet_run_state_machine(Moby *moby)
             moby_set_controller_speed_limits(moby, PER_SEC_SQ(16), PER_SEC(8), DEG(0.2f), PER_SEC(DEG(720)));
             if (g_hero.damage_source_moby == moby) {
                 u8 next = moby->prev_state;
-                moby_set_state(moby, 8, -1);
+                moby_set_state(moby, PROTOPET_GESTURES, -1);
                 moby->prev_state = next;
             } else {
                 moby_set_state(moby, moby->prev_state, -1);
@@ -278,7 +278,7 @@ void protopet_run_state_machine(Moby *moby)
         }
         break;
     }
-    case 11: {
+    case PROTOPET_CHASES_PET: {
         Moby *other;
         if (flag_set_first_pending(moby) != 0) {
             if (moby->next_seq != 4) {
@@ -289,22 +289,22 @@ void protopet_run_state_machine(Moby *moby)
         }
         qcopy_nc(vars->point, vars->linked_pet->position);
         if (protopet_is_in_state_substate(vars->linked_pet) != 0 && protopet_is_target_close_front(moby, vars->linked_pet->position) != 0) {
-            moby_set_state(moby, 0xA, -1);
+            moby_set_state(moby, PROTOPET_BITES, -1);
             break;
         }
         if (protopet_is_near_pickup_ready(moby, vars->linked_pet) != 0) {
-            moby_set_state(moby, 8, -1);
+            moby_set_state(moby, PROTOPET_GESTURES, -1);
             break;
         }
         other = vars->linked_pet;
         if (other == 0 || other->state == MOBY_FREE || other->state == MOBY_DELETED || (other->flags & MOBY_HIDDEN)) {
             vars->linked_pet = 0;
-            moby_set_state(moby, 0xC, -1);
-            moby_set_state(moby, 8, -1);
+            moby_set_state(moby, PROTOPET_CHASES, -1);
+            moby_set_state(moby, PROTOPET_GESTURES, -1);
         }
         break;
     }
-    case 12: {
+    case PROTOPET_CHASES: {
         u8 phase;
         if (flag_set_first_pending(moby) != 0) {
             float turn_degrees;
@@ -356,20 +356,20 @@ void protopet_run_state_machine(Moby *moby)
             }
         } else if (phase == 1) {
             if (protopet_is_target_close_front(moby, vars->aim.position) != 0 && vars->move.blocked_frames < 2) {
-                moby_set_state(moby, 0xA, -1);
+                moby_set_state(moby, PROTOPET_BITES, -1);
             } else if (moby->state_time >= 0x3D) {
-                moby_set_state(moby, 0xC, -1);
+                moby_set_state(moby, PROTOPET_CHASES, -1);
             }
         }
         if (protopet_find_for_group(moby) != 0) {
-            moby_set_state(moby, 9, 2);
+            moby_set_state(moby, PROTOPET_MULTIPLIES, 2);
         }
         if (vars->sees_target != 1) {
-            moby_set_state(moby, 6, -1);
+            moby_set_state(moby, PROTOPET_STANDS, -1);
         }
         break;
     }
-    case 13: {
+    case PROTOPET_FOLLOWS_ROUTE: {
         u16 *group_entry;
         s32 lost;
         if (flag_set_first_pending(moby) != 0) {
@@ -410,11 +410,11 @@ void protopet_run_state_machine(Moby *moby)
         if (lost) {
             vars->route_278 = -1;
             vars->group_id = -1;
-            moby_set_state(moby, 0xC, -1);
+            moby_set_state(moby, PROTOPET_CHASES, -1);
         }
         break;
     }
-    case 14:
+    case PROTOPET_FOLLOWS_PATH:
         if (flag_set_first_pending(moby) != 0) {
             s32 next;
             LevelPath *path;
@@ -458,7 +458,7 @@ void protopet_run_state_machine(Moby *moby)
             u8 *pos;
             if (path_advance(moby, vars->point, vars->route_26C, &vars->path_point,
                                   vars->reverse, 0.2f) == 0) {
-                moby_set_state(moby, 0xF, -1);
+                moby_set_state(moby, PROTOPET_IS_THROWN, -1);
             }
             pos = moby->position;
             target_distance = fast_vec_dist(pos, g_hero.motion.pos);
@@ -480,14 +480,14 @@ void protopet_run_state_machine(Moby *moby)
                             vec_scale_to_length(vec, moby->rot_rows, -1.0f);
                             vec_add_random_offset(vec, 0.3f);
                             ApplyObjectReaction(moby, &vars->reaction.fade.timer, vec, 2);
-                            moby_set_state(moby, 0x11, 3);
+                            moby_set_state(moby, PROTOPET_IS_HIT, 3);
                         }
                     }
                 }
             }
         }
         break;
-    case 15:
+    case PROTOPET_IS_THROWN:
         if (flag_set_first_pending(moby) != 0) {
             vec_add_random_offset(vars->move.velocity, PER_SEC(3));
             vars->move.velocity[2] = PER_SEC(5);
@@ -499,7 +499,7 @@ void protopet_run_state_machine(Moby *moby)
             protopet_end_action(moby, 0);
         }
         break;
-    case 17: {
+    case PROTOPET_IS_HIT: {
         s32 flags;
         float hero_distance;
         if (flag_set_first_pending(moby) != 0) {
@@ -514,7 +514,7 @@ void protopet_run_state_machine(Moby *moby)
         if (moby->prev_state == 0xE || moby->prev_state == 0xF) {
             hero_distance = moby_get_anim_value(moby);
             if (moby->seq == 0xB && 16.0f < hero_distance) {
-                moby_set_state(moby, 0xF, -1);
+                moby_set_state(moby, PROTOPET_IS_THROWN, -1);
             }
         }
         hero_distance = moby_get_anim_value(moby);
@@ -527,14 +527,14 @@ void protopet_run_state_machine(Moby *moby)
             u8 mode;
             vars->linked_pet = 0;
             mode = moby->behavior;
-            moby_set_state(moby, 0xC, 2);
+            moby_set_state(moby, PROTOPET_CHASES, 2);
             if (mode == 1) {
-                moby_set_state(moby, 7, -1);
+                moby_set_state(moby, PROTOPET_LANDS, -1);
             }
         }
         break;
     }
-    case 18:
+    case PROTOPET_IS_CAUGHT:
         if (flag_set_first_pending(moby) != 0) {
             moby->flags &= ~MOBY_IS_TARGET;
             if (moby->behavior == 2) {

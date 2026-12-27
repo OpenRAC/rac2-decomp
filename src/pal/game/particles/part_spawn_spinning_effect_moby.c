@@ -36,7 +36,7 @@ Moby *part_spawn_spinning_effect_moby_pal(Moby *parent, f32 *rot, f32 *pos, s32 
         effect->f20 = 1.0f;
         effect->f24 = unk_value;
         moby->alpha = 0x5D;
-        moby->flags |= 0x100;
+        moby->flags |= MOBY_OWN_MATRIX;
         moby->scale = math_random_float_range(0.01f, 0.0125f) * effect->f20;
     }
     return moby;

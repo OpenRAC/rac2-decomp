@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/challenge_controller.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 
@@ -12,10 +13,6 @@ typedef struct {
 } TurnPair;
 
 /* The parts of the moby's own data that this file reads. */
-typedef struct {
-    u8 unk_000[0x128];
-    /* 0x128 */ f32 angle[2];
-} PulseVars;
 
 #define STATE_BRIGHT 5 /* (assumed) */
 
@@ -27,11 +24,11 @@ extern ColorPair g_glow_high_pair;
    else the fourth power of the larger one, which gives short flashes. */
 void part_update_pulsing_glow_tint(Moby *moby)
 {
-    PulseVars *vars = moby->pvars;
+    ChallengeControllerVars *vars = moby->pvars;
     TurnPair turn = g_glow_turn_pair;
     ColorPair low_colors = g_glow_low_pair;
     ColorPair high_colors = g_glow_high_pair;
-    float *angle = vars->angle;
+    float *angle = &vars->color_a;
     float *speed = turn.speed;
     int i;
     int j;
@@ -45,13 +42,13 @@ void part_update_pulsing_glow_tint(Moby *moby)
         speed++;
     }
     if (moby->state == STATE_BRIGHT) {
-        mix = FastSin(vars->angle[0]);
-        mix = mix + FastSin(vars->angle[1]);
+        mix = FastSin(vars->color_a);
+        mix = mix + FastSin(vars->unk_12C);
         mix = mix * 0.25f;
         moby->glow_color = FastTweenColor(high_colors.from, high_colors.to, mix + 0.5f);
     } else {
-        wave = FastSin(vars->angle[0]) * 0.5f + 0.5f;
-        second_wave = FastSin(vars->angle[1]) * 0.5f + 0.5f;
+        wave = FastSin(vars->color_a) * 0.5f + 0.5f;
+        second_wave = FastSin(vars->unk_12C) * 0.5f + 0.5f;
         if (wave < second_wave) {
             wave = second_wave;
         }

@@ -40,7 +40,7 @@ void wandering_creature_update_l11_pal(Moby *object) {
     if (g_level_chunks_l11.current) return;
     vars = object->pvars;
     switch (object->state) {
-    case 0:
+    case JOBA_CREATURE_STARTS:
         vars->blocks.move = &vars->move.radius;
         object->scale *= 1.5f;
         qcopy(vars->home, object->position);
@@ -65,13 +65,13 @@ void wandering_creature_update_l11_pal(Moby *object) {
                 second = math_random_int_below(8);
                 anim_start_blended_pal(object, 4, first, PAL_FRAMES(second + 10));
             }
-            moby_set_state(object, 7, -1);
+            moby_set_state(object, JOBA_CREATURE_FOLLOWS_PATH, -1);
         }
         break;
-    case 2:
+    case JOBA_CREATURE_STANDS:
         if (fast_vec_dist(object->position, g_hero.motion.pos) < 9.0f) {
             if (object->next_seq != 3) anim_start_blended_pal(object, 3, 0, 8);
-            moby_set_state(object, 4, -1);
+            moby_set_state(object, JOBA_CREATURE_IS_STARTLED, -1);
             break;
         }
         if (g_hero.items[0].item_id != ITEM_WRENCH && g_hero.items[0].item_id != ITEM_SWINGSHOT && (g_pad_state.pressed & PAD_CIRCLE)) {
@@ -79,18 +79,18 @@ void wandering_creature_update_l11_pal(Moby *object) {
             vars->turn_angle = (float)math_random_int_range(170, 190);
             if (object->next_seq != 4) anim_start_blended_pal(object, 4, 0, 8);
             vars->radius = PAL_SPEED(PER_SEC(5));
-            moby_set_state(object, 6, -1);
+            moby_set_state(object, JOBA_CREATURE_FLIES_AWAY, -1);
         }
         break;
-    case 4:
+    case JOBA_CREATURE_IS_STARTLED:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             vars->turn_angle = (float)math_random_int_range(170, 190);
             if (object->next_seq != 4) anim_start_blended_pal(object, 4, 0, 8);
             vars->radius = PAL_SPEED(PER_SEC(2));
-            moby_set_state(object, 5, -1);
+            moby_set_state(object, JOBA_CREATURE_JUMPS_AWAY, -1);
         }
         break;
-    case 5:
+    case JOBA_CREATURE_JUMPS_AWAY:
         vars->radius += 0.012f;
         if (vars->radius > PAL_SPEED(PER_SEC(7))) vars->radius = PAL_SPEED(PER_SEC(7));
         qcopy(previous, object->position);
@@ -107,7 +107,7 @@ void wandering_creature_update_l11_pal(Moby *object) {
         }
         moby_bob((float *)object, (float *)(&vars->bob_phase), (float *)(&vars->bob_offset), g_wander_angle_param, g_wander_angle_speed * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
         break;
-    case 6:
+    case JOBA_CREATURE_FLIES_AWAY:
         vars->radius += 0.012f;
         if (vars->radius > PAL_SPEED(PER_SEC(25))) vars->radius = PAL_SPEED(PER_SEC(25));
         angle = FastAddRotations(object->rot[2], vars->turn_angle * DEG(1));
@@ -118,7 +118,7 @@ void wandering_creature_update_l11_pal(Moby *object) {
             return;
         }
         break;
-    case 7:
+    case JOBA_CREATURE_FOLLOWS_PATH:
         path = g_paths_l11[vars->path];
         distance = vec_distance_xy(object->position, &path->points[vars->path_point]);
         point = (float *)((u8 *)path + (vars->path_point) * 16);
@@ -135,7 +135,7 @@ void wandering_creature_update_l11_pal(Moby *object) {
         }
         moby_bob((float *)object, (float *)(&vars->bob_phase), (float *)(&vars->bob_offset), g_wander_angle_param, g_wander_angle_speed * PAL_SPEED(DEG_PER_SEC(1)), -1.0f);
         break;
-    case 8:
+    case JOBA_CREATURE_WANDERS:
         if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 8);
         if (vec_distance_xy(object->position, vars->target) < 0.5f ||
             vars->move.blocked_frames || object->state_time >= 240) {
@@ -145,24 +145,24 @@ void wandering_creature_update_l11_pal(Moby *object) {
             FastVecAdd(vars->target, vars->target, vars->home);
             if (math_random_int_below(4) == 1) {
                 if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 8);
-                moby_set_state(object, 9, -1);
+                moby_set_state(object, JOBA_CREATURE_PAUSES, -1);
             }
         } else {
             moby_turn_toward_target_l01_pal(object, vars->target);
         }
         if (fast_vec_dist(object->position, g_hero.motion.pos) < 10.0f) {
             if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 8);
-            moby_set_state(object, 4, -1);
+            moby_set_state(object, JOBA_CREATURE_IS_STARTLED, -1);
         }
         break;
-    case 9:
+    case JOBA_CREATURE_PAUSES:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
-            moby_set_state(object, 8, -1);
+            moby_set_state(object, JOBA_CREATURE_WANDERS, -1);
             if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 8);
         }
         if (fast_vec_dist(object->position, g_hero.motion.pos) < 10.0f) {
             if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 8);
-            moby_set_state(object, 4, -1);
+            moby_set_state(object, JOBA_CREATURE_IS_STARTLED, -1);
         }
         break;
     }

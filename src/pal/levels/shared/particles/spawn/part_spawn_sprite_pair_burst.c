@@ -55,13 +55,13 @@ void part_spawn_sprite_pair_burst_pal(float *position, int count, int color, Mob
         position[2] += math_random_signed_float_range(0.0f, 0.15f);
         particle = part_spawn_ground_effect(position, 50, size * 0.1f, size, color, 0, spin_side, velocity, g_sprite_burst_gravity * 1.44f, 0);
         if (particle) {
-            particle->texture = g_particle_texture_table_l05[97][6];
+            particle->texture = g_particle_texture_table_l05[PARTICLE_FADING_DRIFT_ALT][6];
             particle->draw_range = FloatToInt(4.0f) + 0x70;
         }
         particle = part_spawn_ground_effect(position, 50, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -spin_side, velocity,
                                g_sprite_burst_gravity * 1.44f, 0);
         if (particle) {
-            particle->texture = g_particle_texture_table_l05[97][6];
+            particle->texture = g_particle_texture_table_l05[PARTICLE_FADING_DRIFT_ALT][6];
             particle->draw_range = FloatToInt(4.0f) + 0x70;
         }
     }

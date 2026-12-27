@@ -12,7 +12,7 @@
    (-frac2-qcopy), which gives retail's `lq`/`sq` with a register address. It reads $gp data,
    hence -G8. */
 
-extern unsigned char *g_moby_pool_start_l02[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[3] __attribute__((sda));
 
 /* Two plain words, tilts in degrees. Read as one array with `[1]` in the first arm, they keep the
    two arms apart (as two scalars the else load is hoisted above the test, 8 bytes shorter). */
@@ -29,7 +29,7 @@ extern float g_tether_swing_velocity_limit __attribute__((sda));
    product, the point is replaced by the velocity and the result is 1. */
 int tether_swing_entity(Moby *actor) {
     TetherVars *state = actor->pvars;
-    Moby *entity = g_moby_pool_start_l02[0] + (state->linked_moby << 8);
+    Moby *entity = &g_moby_pool_start_l02[0][state->linked_moby];
     float tilt;
     float heading;
     float wantedVel[4];

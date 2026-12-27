@@ -13,7 +13,7 @@ void moby_update_floor_and_ceiling_heights(Moby *moby)
     f32 pos[4] __attribute__((aligned(16)));
     f32 top, hero_top;
     qcopy(pos, moby->position);
-    if (moby->state == 0) {
+    if (moby->state == FIREFLY_STARTS) {
         mount->lowest_z = coll_get_ground_height_with_limit(pos, mount->ground_point[2] + 20.0f, mount->ground_point[2] - 10.0f, mount->min_height, mount->ground_offset);
     } else {
         mount->lowest_z = coll_get_ground_height_with_limit(pos, moby->position[2] + 2.0f, moby->position[2] - 10.0f, mount->min_height, mount->ground_offset);

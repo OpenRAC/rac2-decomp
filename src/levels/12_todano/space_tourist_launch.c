@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/space_tourist.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -22,20 +23,20 @@ s32 space_tourist_launch(s32 id, void *pos, void *target)
         u16 packed = *list;
         Moby *object = &g_moby_pool_start_l12[packed & 0x7FFF];
         if (object->oclass == MOBY_CLASS_SPACE_TOURIST && object->state == 1) {
-            u8 *state = object->pvars;
+            SpaceTouristVars *state = object->pvars;
             result = 1;
             object->flags = (object->flags & 0xFFBE) | 0x1000;
-            object->collision = ((Moby *)object)->pclass->collision;
+            object->collision = object->pclass->collision;
             qcopy(object->position, pp);
-            qcopy(state + 0x740, tp);
+            qcopy(state->goal, tp);
             object->rot[2] = fast_arc_tan(tp[0] - object->position[0], tp[1] - object->position[1]);
             object->rot[0] = 0;
             object->rot[1] = 0;
             anim_start_blended(object, 2, 0, 2);
             object->state = 2;
-            *(f32 *)(state + 0x7AC) = math_random_float_range(5.5f, 6.5f) * 0.016666668f;
-            *(s32 *)(state + 0x794) = 0;
-            *(s32 *)(state + 0x798) = 0;
+            state->speed = math_random_float_range(5.5f, 6.5f) * 0.016666668f;
+            state->path_point = 0;
+            state->last_point = 0;
             refresh_moby_spatial_bounds(object);
             break;
         }

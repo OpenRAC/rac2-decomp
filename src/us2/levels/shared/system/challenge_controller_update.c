@@ -148,13 +148,13 @@ void challenge_controller_update_us2(Moby *object)
                 actor = &g_moby_pool_start_l02[*list & 0x7FFF];
                 if (actor->oclass != MOBY_CLASS_CHALLENGE_CONTROLLER)
                     gfx_pack_render_command_fields(actor, 0x505010, 14, 14, 14);
-                if (actor->oclass == 0xA24 && state->gate_count < 20) {
+                if (actor->oclass == MOBY_CLASS_TABLE_POSITIONED && state->gate_count < 20) {
                     state->gates[state->gate_count] = actor;
                     *(float *)(actor->pvars + 0x10) = (float)state->delay_frames * 0.016666668f;
                     actor->flags |= 0x41;
                     state->gate_count++;
                 }
-                if (actor->oclass == 0xA55 && state->platform_count < 20) {
+                if (actor->oclass == MOBY_CLASS_TABLE_POSITIONED_B && state->platform_count < 20) {
                     state->platforms[state->platform_count] = actor;
                     *(float *)(actor->pvars + 4) = (float)state->delay_frames * 0.016666668f;
                     actor->flags |= 0x41;
@@ -286,7 +286,6 @@ void challenge_controller_update_us2(Moby *object)
     }
     case 3: {
         u8 *decoration;
-        s16 *selectors;
         int status;
         ForceClaimNotice(1, 0, 1);
         g_hero.gadget_hold_timer = 3;
@@ -409,7 +408,7 @@ void challenge_controller_update_us2(Moby *object)
             } else if (g_challenge_pad_flags && PadPressedWithin(PAD_L2, 60, 0)) {
                 if (PadPressedWithin(PAD_R2, 60, 0)) {
                     if (state->platform_count > 0)
-                        snd_play_from_class_bank(5, 0, state->platforms[0], 0x896);
+                        snd_play_from_class_bank(5, 0, state->platforms[0], MOBY_CLASS_CHALLENGE_CONTROLLER);
                     moby_set_state(object, 8, -1);
                 }
             }
@@ -452,7 +451,7 @@ void challenge_controller_update_us2(Moby *object)
             }
             if (state->completed == state->gate_count) {
                 if (state->platform_count > 0)
-                    snd_play_from_class_bank(5, 0, state->platforms[0], 0x896);
+                    snd_play_from_class_bank(5, 0, state->platforms[0], MOBY_CLASS_CHALLENGE_CONTROLLER);
                 moby_set_state(object, 8, -1);
             }
         } else {
@@ -631,7 +630,7 @@ void challenge_controller_update_us2(Moby *object)
 
     }
     case 10: {
-        char *actor;
+        Moby *actor;
         char *vars;
         int i1, i2;
         int completed;

@@ -40,7 +40,7 @@ void part_spawn_scatter_pal(Moby *moby, int joint, int position_arg, float radiu
     particle = part_spawn_spinning_spark_pal(0, 1.0f, 1.01f, radius * 210000.0f,
                              place, -1, velocity, 0x101010, 0);
     if (PAL_FRAMES(particle != 0)) {
-        particle->blend = 0x44;
+        particle->blend = PARTICLE_BLENDS;
         particle->timer = PAL_FRAMES(math_random_int_range(g_scatter_particle_value_min,g_scatter_particle_value_max));
         particle->draw_range = FloatToInt(4.0f) + 0x60;
         data = particle->data;

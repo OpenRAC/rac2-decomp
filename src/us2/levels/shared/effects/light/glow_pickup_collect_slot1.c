@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/space_pickup_home_and_reward_b.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -16,14 +17,14 @@ extern Moby *g_glow_ring_target_moby __attribute__((sda));
 /* Flies the pickup toward the player; on arrival adds 10 to value slot 1 and plays a sound. */
 void glow_pickup_collect_slot1_us2(Moby *object)
 {
-    char *state = object->pvars;
+    SpacePickupHomeAndRewardBVars *state = object->pvars;
     float scale;
 
     if (g_glow_ring_target_moby != 0) {
         scale = fast_vec_dist((void *)g_glow_ring_target_moby->position, object->position);
 
         if (g_current_map_index == LEVEL_YEEDIL) {
-            vec_spring_to_target(object->position, g_glow_ring_target_moby->position, state + 0x40,
+            vec_spring_to_target(object->position, g_glow_ring_target_moby->position, state->velocity,
                          PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (scale < 60.0f) {
             MobyClass *class_data = object->pclass;
@@ -36,7 +37,7 @@ void glow_pickup_collect_slot1_us2(Moby *object)
                 if (scaled < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, g_glow_ring_target_moby->position, state + 0x40,
+            vec_spring_to_target(object->position, g_glow_ring_target_moby->position, state->velocity,
                          PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (scale < 0.5f) {

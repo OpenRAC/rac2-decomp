@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/waterfall.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -9,7 +10,7 @@ void *waterfall_spawn_piece(void *parent, int class_id, short rotation_speed, in
                         unsigned char rotates) {
     Moby *parent_bytes = (unsigned char *)parent;
     Moby *child = (unsigned char *)CreateMoby(class_id);
-    unsigned char *child_vars;
+    WaterfallVars *child_vars;
 
     if (child) {
         child->update_dist = parent_bytes->update_dist;
@@ -21,13 +22,13 @@ void *waterfall_spawn_piece(void *parent, int class_id, short rotation_speed, in
         *(int *)child->rot = 0;
         child->rot[1] = 0;
         child_vars = (unsigned char *)(unsigned int)child->pvars;
-        *(unsigned short *)(child_vars + 0x4) = rotation_speed;
-        child_vars[0x1C] = is_open;
-        *(float *)(child_vars + 0x8) = IntToFloat(is_open);
-        child_vars[0x1D] = rotates;
+        child_vars->open_frames = rotation_speed;
+        child_vars->is_open = is_open;
+        child_vars->open_amount = IntToFloat(is_open);
+        child_vars->rotates = rotates;
         *(int *)child_vars = link_index;
-        child_vars[0x1E] = min_alpha;
-        *(unsigned short *)(child_vars + 0x6) = 0;
+        child_vars->lowest_alpha = min_alpha;
+        child_vars->frames = 0;
         refresh_moby_spatial_bounds(child);
         child->state = 0;
     }

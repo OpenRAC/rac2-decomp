@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/siberius_ship.h"
 #include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "game/math.h"
@@ -14,29 +15,6 @@
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "structs/moby.h"
-typedef struct {
-    u8 pad00[0x90];
-    int f90;
-    u8 pad94[0xD0 - 0x94];
-    int fD0;
-    u8 padD4[0x100 - 0xD4];
-    void *f100;
-    u8 pad104[0x110 - 0x104];
-    float f110;
-    float f114;
-    float f118;
-    float f11C;
-    u8 pad120[0x1AC - 0x120];
-    int f1AC;
-    u8 pad1B0[0x16B0 - 0x1B0];
-    float f16B0;
-    float f16B4;
-    float f16B8;
-    int f16BC;
-    u8 pad16C0[8];
-    float f16C8;
-    int f16CC;
-} ShipState;
 extern void path_compute_centers_and_radii(void *);
 extern void flag_block_clear(void *);
 extern void ship_start_chain_pal(void *);
@@ -73,7 +51,7 @@ extern struct {
 void siberius_ship_update_pal(Moby *ship)
 {
     Vec4 saved_pos, saved_rot, v, w, x, y;
-    ShipState *vars = ship->pvars;
+    SiberiusShipVars *vars = ship->pvars;
     float bounce_speed, spin, offset_x, fade_state;
     int i;
 
@@ -85,8 +63,8 @@ void siberius_ship_update_pal(Moby *ship)
         ship->flags |= 1;
         ship->in_view = 0;
         path_compute_centers_and_radii(ship);
-        vars->f1AC = -1;
-        if (vars->f90 == -1) {
+        vars->sound = -1;
+        if (vars->pathid == -1) {
             if (ship->oclass == MOBY_CLASS_SIBERIUS_SHIP)
                 moby_set_state(ship, 3, -1);
             else
@@ -101,12 +79,12 @@ void siberius_ship_update_pal(Moby *ship)
     case 2:
         if (g_ship_update_pending_flag) {
             g_ship_update_pending_flag = 0;
-            ship_start_second_phase_pal(vars->f100, vars->fD0);
+            ship_start_second_phase_pal(vars->target_100, vars->mode);
         }
         if (g_level_chunks_l07.current) {
             moby_set_state(ship, 1, -1);
-            vars->f16CC = PlayMobySound(2, 4, ship);
-            vars->f16C8 = 6.0f;
+            vars->sound_id = PlayMobySound(2, 4, ship);
+            vars->tilt_goal = 6.0f;
         }
         break;
     case 1:
@@ -125,11 +103,11 @@ void siberius_ship_update_pal(Moby *ship)
             break;
         }
         if (g_hero.ground_moby == ship) {
-            if (vars->f110 >= 0.5f)
+            if (vars->unk_110 >= 0.5f)
                 PlayMobySound(1, 0, ship);
-            math_approach_target_with_direction_mode(&vars->f110, &vars->f118, -1.0f, PAL_ACCEL(DEG_PER_SEC(6)),
+            math_approach_target_with_direction_mode(&vars->unk_110, &vars->unk_118, -1.0f, PAL_ACCEL(DEG_PER_SEC(6)),
                           PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))), 0);
-            if (vars->f110 <= -1.0f) {
+            if (vars->unk_110 <= -1.0f) {
                 timer_start_countdown(1, 8.0f);
                 if (g_black_fade_l07 >= 1.0f) {
                     saved_pos.q = 0;
@@ -143,12 +121,12 @@ void siberius_ship_update_pal(Moby *ship)
                 }
             }
         } else {
-            math_approach_target_with_direction_mode(&vars->f110, &vars->f118, 0.5f, PAL_ACCEL(DEG_PER_SEC(6)),
+            math_approach_target_with_direction_mode(&vars->unk_110, &vars->unk_118, 0.5f, PAL_ACCEL(DEG_PER_SEC(6)),
                           PAL_ACCEL(DEG_PER_SEC(6)), PAL_SPEED(PER_SEC(DEG(360))), 0);
         }
         break;
     case 5:
-        if (vars->f16B8 >= 1.0f && g_black_fade_l07 >= 1.0f) {
+        if (vars->engine_scale >= 1.0f && g_black_fade_l07 >= 1.0f) {
             if (g_music_state.secondary.state != STREAM_READY || g_music_state.secondary.track >= 6000)
                 break;
             g_camera_l07.follow.black_fade_hold = 0;
@@ -156,29 +134,29 @@ void siberius_ship_update_pal(Moby *ship)
         }
         saved_pos.q = *(VecQuad *)ship->position;
         saved_rot.q = *(VecQuad *)ship->rot;
-        if (vars->f16B8 > 0.0f) {
-            math_step_value_toward_target(ship->position, &vars->f11C, 400.0f, 0.0f, g_ship_approach_minutes_param * PAL_ACCEL(PER_SEC_SQ(1)),
+        if (vars->engine_scale > 0.0f) {
+            math_step_value_toward_target(ship->position, &vars->fly_height, 400.0f, 0.0f, g_ship_approach_minutes_param * PAL_ACCEL(PER_SEC_SQ(1)),
                           g_ship_fade_seconds_param * PAL_SPEED(PER_SEC(1)));
-            vars->f16B8 = (ship->position[0] - 400.0f) * 0.014285714f;
-            ship->rot[2] = math_lerp_float(g_ship_roll_lerp_start, 0.0f, vars->f16B8);
-            ship->rot[0] = math_lerp_float(0.7853975f, 0.0f, vars->f16B8);
-            ship->position[2] = 213.0f - vars->f16B8 * 3.0f;
+            vars->engine_scale = (ship->position[0] - 400.0f) * 0.014285714f;
+            ship->rot[2] = math_lerp_float(g_ship_roll_lerp_start, 0.0f, vars->engine_scale);
+            ship->rot[0] = math_lerp_float(0.7853975f, 0.0f, vars->engine_scale);
+            ship->position[2] = 213.0f - vars->engine_scale * 3.0f;
         } else if ((fade_state = g_black_fade_l07) == 0.0f) {
             matrix_mul_vec3(&v, g_ship_local_offset_vecs, ((float *)ship->rot_rows[0]));
-            vars->f16B4 += ship->rot[0] * PAL_ACCEL(DEG_PER_SEC_SQ(15)) + PAL_ACCEL(DEG_PER_SEC_SQ(15));
-            ship->rot[0] += vars->f16B4;
+            vars->unk_16B4 += ship->rot[0] * PAL_ACCEL(DEG_PER_SEC_SQ(15)) + PAL_ACCEL(DEG_PER_SEC_SQ(15));
+            ship->rot[0] += vars->unk_16B4;
             if (ship->rot[0] > (PI / 2)) {
                 ship->rot[0] = (PI / 2);
-                bounce_speed = math_fabs(vars->f16B4);
+                bounce_speed = math_fabs(vars->unk_16B4);
                 if (bounce_speed < PAL_SPEED(DEG_PER_SEC(2)))
                     timer_start_countdown(1, 12.0f);
                 else
-                    vars->f16B4 *= -0.333f;
-                if (!vars->f16BC) {
+                    vars->unk_16B4 *= -0.333f;
+                if (!vars->unk_16BC) {
                     g_camera_l07.shake[0].frames_max = 0;
                     g_camera_l07.shake[2].frames = 75;
                     g_camera_l07.shake[2].amplitude = 0.02f;
-                    vars->f16BC = 1;
+                    vars->unk_16BC = 1;
                 }
             }
             euler_rotation_basis(((float *)ship->rot_rows[0]), ship->rot);
@@ -191,8 +169,8 @@ void siberius_ship_update_pal(Moby *ship)
         }
 
         g_weapon_wheel_slot_seven_l07.f4 = 1;
-        ApproachValue(&vars->f16B0, 1.0f, g_ship_roll_approach_rate * PAL_ACCEL(PER_SEC_SQ(1)));
-        offset_x = vars->f11C + vars->f16B0;
+        ApproachValue(&vars->unk_16B0, 1.0f, g_ship_roll_approach_rate * PAL_ACCEL(PER_SEC_SQ(1)));
+        offset_x = vars->fly_height + vars->unk_16B0;
         if (offset_x > 0.0f)
             offset_x = 0.0f;
         v.q = *(VecQuad *)g_camera_l07.pos;
@@ -210,7 +188,7 @@ void siberius_ship_update_pal(Moby *ship)
 
         moby_build_matrix(ship);
 
-        spin = vars->f16B8 * PAL_SPEED(DEG_PER_SEC(150)) + 0.010471977f;
+        spin = vars->engine_scale * PAL_SPEED(DEG_PER_SEC(150)) + 0.010471977f;
         for (i = 0; i < 8; i++)
             *(float *)((u8 *)vars + 0x15B4 + i * 0x20) = FastAddRotations(*(float *)((u8 *)vars + 0x15B4 + i * 0x20), spin);
 

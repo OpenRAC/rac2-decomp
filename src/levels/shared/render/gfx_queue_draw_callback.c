@@ -53,22 +53,6 @@ typedef struct {
     float hero_distance;                     /* 0x20 */
     int was_approaching, flyby_sound_played; /* 0x24 */
 } Bolt;
-typedef struct {
-    char pad0[0x10];
-    float pos[4];                 /* 0x10 */
-    char pad20[0x23 - 0x20];
-    u8 b23;                       /* 0x23 */
-    char pad24[0x2C - 0x24];
-    float scale;                  /* 0x2C */
-    u8 b30, b31;                  /* 0x30 */
-    short h32;                    /* 0x32 */
-    u16 flags;                    /* 0x34 */
-    char pad36[0x68 - 0x36];
-    Bolt *pvars;     /* 0x68 */
-    char pad6C[0xF0 - 0x6C];
-    int rot_x;                    /* 0xF0 */
-    float rot_y, rot_z;           /* 0xF4 */
-} MobyView;
 
 extern void *SpawnJointFollowParticle(void *, float, int, int, int);
 extern void refresh_moby_spatial_bounds(void *);
@@ -517,7 +501,7 @@ void bouncing_projectile_update_l08(Moby *moby) {
 /* Spawns a bolt (moby class 1258) at pos, moving by dir each frame and pitched and turned to
    face it, with two trail particles. Its collision test skips owner, and lifetime sets its
    countdown in frames. Returns the moby, or null if none could be created. */
-MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifetime)
+Moby *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifetime)
 {
     float pos_copy[4] __attribute__((aligned(16)));
     float dir_copy[4] __attribute__((aligned(16)));
@@ -556,7 +540,7 @@ MobyView *SpawnDirectedEffectObject(int owner, float *pos, float *dir, int lifet
         SpawnJointFollowParticle(moby, 160000.0f, 0x4F7F7F7F, trail_lifetime, -1);
         refresh_moby_spatial_bounds(moby);
     }
-    return (MobyView *)moby;
+    return (Moby *)moby;
 }
 
 extern Vec4 g_bolt_effect_bounds_center, g_bolt_effect_hit_point, g_bolt_effect_hit_normal;

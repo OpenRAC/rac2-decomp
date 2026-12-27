@@ -46,10 +46,10 @@ void mutant_squirrel_update_pal(Moby *moby) {
         }
         if(g_moby_group_flags[moby->mission+(g_current_map_index<<4)]&0x80) {
             if(vars->start_path==-1) {
-                moby_set_state(moby,1,0);
+                moby_set_state(moby,SQUIRREL_STANDS,0);
                 if(moby->next_seq) anim_start_blended_pal(moby,0,0,0);
             } else {
-                moby_set_state(moby,9,4);
+                moby_set_state(moby,SQUIRREL_WAITS,4);
                 if(moby->next_seq!=14) anim_start_blended_pal(moby,14,0,0);
                 moby->position[2]+=4.0f;
                 moby->collision=0;
@@ -63,10 +63,10 @@ void mutant_squirrel_update_pal(Moby *moby) {
     case 0:
         if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,PAL_ACCEL(PER_SEC_SQ(4)),g_squirrel_speed_limit_a*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG_PER_SEC(3)),PAL_SPEED(PER_SEC(DEG(360))));
         if(vars->sees_target==1) {
-            moby_set_state(moby,5,2);
+            moby_set_state(moby,SQUIRREL_NOTICES,2);
             if(moby->next_seq!=2) anim_start_blended_pal(moby,2,0,8);
         } else if(vars->was_hit) {
-            moby_set_state(moby,3,1);
+            moby_set_state(moby,SQUIRREL_LISTENS,1);
             if(moby->next_seq!=3) anim_start_blended_pal(moby,3,0,17);
             vars->was_hit=0;
             if(vars->call_delay<250) vars->call_delay=PAL_FRAMES(math_random_int_range(480,600));
@@ -75,17 +75,17 @@ void mutant_squirrel_update_pal(Moby *moby) {
     case 1:
         if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,PAL_ACCEL(0.0033333334f),g_squirrel_speed_limit_b*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(720))));
         if(vars->sees_target==1) {
-            moby_set_state(moby,6,2);
+            moby_set_state(moby,SQUIRREL_CHASES,2);
             if(moby->next_seq!=7) anim_start_blended_pal(moby,7,0,8);
         } else if(!vars->call_delay) {
-            moby_set_state(moby,1,0);
+            moby_set_state(moby,SQUIRREL_STANDS,0);
             if(moby->next_seq) anim_start_blended_pal(moby,0,0,17);
         }
         break;
     case 2:
         if(flag_set_second_pending(moby)) moby_set_controller_speed_limits(moby,PAL_ACCEL(0.0033333334f),g_squirrel_speed_limit_b*PAL_SPEED(PER_SEC(1)),PAL_ACCEL(DEG_PER_SEC(6)),PAL_SPEED(PER_SEC(DEG(720))));
         if(vars->sees_target!=1) {
-            moby_set_state(moby,3,1);
+            moby_set_state(moby,SQUIRREL_LISTENS,1);
             if(moby->next_seq!=3) anim_start_blended_pal(moby,3,0,17);
             vars->call_delay=PAL_FRAMES(math_random_int_range(580,600));
         }
@@ -109,10 +109,10 @@ void mutant_squirrel_update_pal(Moby *moby) {
         }
         if(hit&2) {
             if(vars->sees_target==1) {
-                moby_set_state(moby,6,2);
+                moby_set_state(moby,SQUIRREL_CHASES,2);
                 if(moby->next_seq!=7) anim_start_blended_pal(moby,7,0,17);
             } else {
-                moby_set_state(moby,3,1);
+                moby_set_state(moby,SQUIRREL_LISTENS,1);
                 if(moby->next_seq!=3) anim_start_blended_pal(moby,3,0,17);
                 vars->call_delay=PAL_FRAMES(math_random_int_range(580,600));
             }
@@ -123,9 +123,9 @@ void mutant_squirrel_update_pal(Moby *moby) {
         break;
     }
     switch(moby->state) {
-    case 1:
+    case SQUIRREL_STANDS:
         if(!vars->idle_frames) {
-            moby_set_state(moby,2,-1);
+            moby_set_state(moby,SQUIRREL_WANDERS,-1);
             angle=math_random_angle();
             speed=math_random_float_range(3.0f,5.0f);
             vars->step_x=FastCos(angle)*speed;
@@ -136,17 +136,17 @@ void mutant_squirrel_update_pal(Moby *moby) {
         }
         moby_step_at_own_position_pal(moby);
         break;
-    case 2: {
+    case SQUIRREL_WANDERS: {
         int hit;
         hit=moby_turn_toward_target_l01_pal(moby,&vars->step_x);
         if((moby->state_time>=26 && (hit&0x80)) || moby->state_time>=501) {
-            moby_set_state(moby,1,-1);
+            moby_set_state(moby,SQUIRREL_STANDS,-1);
             vars->idle_frames=PAL_FRAMES(math_random_int_range(300,500));
             if(moby->next_seq!=math_random_int_below(2)) anim_start_blended_pal(moby,math_random_int_below(2),0,17);
         }
         break; }
-    case 3: moby_step_at_own_position_pal(moby); break;
-    case 5: {
+    case SQUIRREL_LISTENS: moby_step_at_own_position_pal(moby); break;
+    case SQUIRREL_NOTICES: {
         u8 *position=moby->position;
         Moby *target=(void *)vars->target_368;
         int v;
@@ -155,22 +155,22 @@ void mutant_squirrel_update_pal(Moby *moby) {
         v=moby->anim_flags;
         v&=2;
         if(v) {
-            moby_set_state(moby,6,-1);
+            moby_set_state(moby,SQUIRREL_CHASES,-1);
             if(moby->next_seq!=7) anim_start_blended_pal(moby,7,0,17);
         } else {
             v=moby->state_time;
             if(v==17) squirrel_alert_group(moby);
         }
         break; }
-    case 6:
+    case SQUIRREL_CHASES:
         if(moby_turn_toward_target_l01_pal(moby,vars->target_368->position)&0x80) {
-            moby_set_state(moby,7,-1);
+            moby_set_state(moby,SQUIRREL_BITES,-1);
             if(moby->next_seq!=8) anim_start_blended_pal(moby,8,0,17);
         }
         break;
-    case 7:
+    case SQUIRREL_BITES:
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
-            moby_set_state(moby,6,-1);
+            moby_set_state(moby,SQUIRREL_CHASES,-1);
             if(moby->next_seq!=7) anim_start_blended_pal(moby,7,0,8);
         } else {
             float anim_time;
@@ -183,25 +183,25 @@ void mutant_squirrel_update_pal(Moby *moby) {
             moby_step_at_own_position_pal(moby);
         }
         break;
-    case 10: {
+    case SQUIRREL_TURNS_TO_THROWER: {
         u8 *position=moby->position;
         Moby *target=(void *)vars->target_374;
         angle=fast_arc_tan(target->position[0]-moby->position[0],target->position[1]-moby->position[1]);
         moby_step_controller_pal(moby,position,angle);
         if(moby->next_seq==5 && moby->position[2]<vars->velocity_step[2]+vars->move.velocity[2]*8.0f) anim_start_blended_pal(moby,6,0,8);
         if(moby->next_seq==6 && (moby->anim_flags&MOBY_ANIM_ENDED)) {
-            moby_set_state(moby,11,-1);
+            moby_set_state(moby,SQUIRREL_RUNS_TO_THROWER,-1);
             if(moby->next_seq!=7) anim_start_blended_pal(moby,7,0,17);
         }
         break; }
-    case 11:
+    case SQUIRREL_RUNS_TO_THROWER:
         moby_turn_toward_target_l01_pal(moby,vars->target_374->position);
         if(vars->move.target_distance<2.0f) {
-            moby_set_state(moby,12,-1);
+            moby_set_state(moby,SQUIRREL_PICKS_UP,-1);
             if(moby->next_seq!=8) anim_start_blended_pal(moby,8,0,17);
         }
         break;
-    case 12: {
+    case SQUIRREL_PICKS_UP: {
         float anim_time;
         if(vars->target_374) {
             moby_turn_toward_target_l01_pal(moby,vars->target_374->position);
@@ -216,13 +216,13 @@ void mutant_squirrel_update_pal(Moby *moby) {
             }
         }
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
-            moby_set_state(moby,13,-1);
+            moby_set_state(moby,SQUIRREL_EATS,-1);
             if(moby->next_seq!=9) anim_start_blended_pal(moby,9,0,8);
         }
         break; }
-    case 13:
+    case SQUIRREL_EATS:
         if(moby->anim_flags&MOBY_ANIM_ENDED) {
-            moby_set_state(moby,1,0);
+            moby_set_state(moby,SQUIRREL_STANDS,0);
             if(moby->next_seq) anim_start_blended_pal(moby,0,0,8);
         }
         break;

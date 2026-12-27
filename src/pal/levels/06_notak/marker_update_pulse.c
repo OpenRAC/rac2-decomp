@@ -8,7 +8,7 @@
 #include "structs/moby.h"
 #include "pvars/notak_wandering_creature.h"
 extern u8 *g_moby_group_lists_l06[];
-extern unsigned char *g_moby_pool_start_l06[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l06[3] __attribute__((sda));
 extern int g_moby_group_count_l06;
 extern int g_level_frame_count_l06;
 typedef struct {
@@ -51,7 +51,7 @@ void marker_update_pulse_pal(Moby *self)
              self->group != 0xFF && self->group <= g_moby_group_count_l06 && id_cursor != 0 &&
              ((id_cursor != 0 && (short)id_cursor[-1] >= 0) || id_cursor == (unsigned short *)g_moby_group_lists_l06[self->group]);
              id_cursor++) {
-            entity = (Moby *)(g_moby_pool_start_l06[0] + ((*id_cursor & 0x7FFF) << 8));
+            entity = &g_moby_pool_start_l06[0][*id_cursor & 0x7FFF];
             if (entity == 0)
                 break;
             if (entity->in_view != 0) {

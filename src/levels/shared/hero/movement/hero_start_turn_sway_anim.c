@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/path.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -126,7 +127,7 @@ int hero_check_surface_contact(int update) {
 
     if (g_hero.state.control_mode == 20) return 0;
     if (g_hero.state.control_mode == 7) return 0;
-    if (g_hero.state.current == 0x31) return 0;
+    if (g_hero.state.current == HERO_STATE_RIDE) return 0;
     if (g_hero.invulnerable_frames) return 0;
     if (g_current_game_mode_alt[0]) return 0;
     g_hero.damage_source_moby = 0;
@@ -162,8 +163,8 @@ int hero_check_surface_contact(int update) {
             hero_set_move_state_l04(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
-        if ((g_hero.state.current == 1 ||
-             g_hero.state.current == 0x1D || g_hero.item_mode) &&
+        if ((g_hero.state.current == HERO_STATE_LOOK ||
+             g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) &&
             !(surface_entry->flags & 8)) {
             Impact *surface_moby = moby_get_hit(g_hero.moby, 1, 0);
             if (surface_moby) AdjustPlayerHealth(FloatToInt(surface_moby->damage));
@@ -177,7 +178,7 @@ int hero_check_surface_contact(int update) {
         else if (g_hero.state.control_mode == 0x11) hero_set_move_state_l04(HERO_STATE_SWIM_HURT, 1);
         else if (surface_entry->flags & 8) hero_set_move_state_l04(HERO_STATE_SURFACE_HURT, 1);
         else hero_set_move_state_l04(HERO_STATE_HURT, 1);
-        if (g_hero.state.current == 0x8C) {
+        if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&delta);
         } else {
             impulse_amount = PER_SEC(3.3f);
@@ -197,11 +198,11 @@ int hero_check_surface_contact(int update) {
 void hero_steer_airborne_by_state(void) {
     float probe_start[4], probe_end[4], yaw, speed, rate;
 
-    if (g_hero.state.current == 10) {
+    if (g_hero.state.current == HERO_STATE_PACK_JUMP) {
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy(((float *)g_hero.motion.momentum), ((float *)g_hero.move_impulse));
         g_hero.ground_speed = g_hero.motion.flat_speed;
-    } else if (g_hero.state.current == 16) {
+    } else if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP) {
         if (g_hero.state_timer >= 55) {
             ApproachValue(&g_hero.jump_gravity, PER_SEC_SQ(25), PER_SEC_SQ(7));
         }
@@ -213,7 +214,7 @@ void hero_steer_airborne_by_state(void) {
         hero_approach_speed(PER_SEC_SQ(44), 0.0125f);
         cam_set_view_space_vector_length(((float *)g_hero.motion.velocity), ((float *)g_hero.motion.velocity), 0.0f);
         cam_offset_point_by_side_direction(((float *)g_hero.motion.velocity), ((float *)g_hero.motion.velocity), g_hero.ground_speed);
-    } else if (g_hero.state.current == 27) {
+    } else if (g_hero.state.current == HERO_STATE_LEDGE_JUMP) {
         if (g_hero.state_timer >= 41) {
             hero_steer_heading(0, 0.04f, 0.2f, PER_SEC(DEG(860)));
             ApproachHeroVelocity(PER_SEC_SQ(20));
@@ -229,7 +230,7 @@ void hero_steer_airborne_by_state(void) {
         probe_start[0] = g_hero.ledge_jump_speed;
         probe_start[2] = FastVecDot(((float *)g_hero.motion.velocity), ((float *)&g_hero.rot_matrix[8]));
         matrix_mul_vec3(((float *)g_hero.motion.velocity), probe_start, &g_hero);
-    } else if (g_hero.state.current == 11) {
+    } else if (g_hero.state.current == HERO_STATE_HIGH_JUMP) {
         g_hero.motion.move_yaw = g_hero.takeoff_yaw;
         qcopy(((float *)g_hero.motion.move_dir), ((float *)g_hero.takeoff_forward));
         hero_steer_heading(0, 0.04f, 0.2f, DEG_PER_SEC(400));
@@ -266,7 +267,7 @@ void hero_steer_airborne_by_state(void) {
         }
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy(((float *)g_hero.motion.momentum), ((float *)g_hero.move_impulse));
-    } else if (g_hero.state.current == 17) {
+    } else if (g_hero.state.current == HERO_STATE_WALL_JUMP) {
         g_hero.motion.move_yaw = g_hero.wall_jump_plane[3];
         qcopy(((float *)g_hero.motion.move_dir), ((float *)g_hero.wall_jump_plane));
         if (g_hero.state_timer >= 10) {
@@ -283,11 +284,11 @@ void hero_steer_airborne_by_state(void) {
             }
         }
         g_hero.ground_speed = g_hero.motion.flat_speed;
-    } else if (g_hero.state.current == 0x81 && !g_spherical_world_alt) {
+    } else if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP && !g_spherical_world_alt) {
         hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
         g_hero.ground_speed = 0.0f;
     } else {
-        if (g_hero.state.current == 44) {
+        if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) {
             yaw = g_hero.motion.rot[2];
             g_hero.motion.yaw_error = math_approach_with_velocity(&yaw, g_hero.motion.move_yaw, &g_hero.motion.yaw_rate,
                                       0.018f, 0.2f, PER_SEC(DEG(420)), 0);
@@ -346,7 +347,7 @@ void hero_steer_airborne_by_state(void) {
                     rate = PER_SEC_SQ(10);
                 }
             }
-            if (g_hero.state.current == 15) {
+            if (g_hero.state.current == HERO_STATE_HELI_JUMP) {
                 hero_resolve_stick_direction(0, PER_SEC(2.5f));
                 rate = PER_SEC_SQ(3);
             }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/world_quad.h"
@@ -309,7 +310,7 @@ void part_reset_quad_record_d(WorldQuad *record)
 void hero_check_state_repeat_helper(Moby *moby)
 {
     if (IsPointInCuboid((unsigned char *)g_hero.motion.pos, *(int *)moby->pvars) == 0) return;
-    if (g_hero.state.current != 0x82) return;
+    if (g_hero.state.current != HERO_STATE_LEVITATOR) return;
     fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);
     fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);
     fast_dec_float_timer((unsigned char *)&g_hero.levitator_power);

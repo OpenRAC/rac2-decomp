@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby_blocks.h"
 #include "structs/collision.h"
 #include "units.h"
@@ -43,7 +44,7 @@ Moby *projectile_spawn_targeted(Moby *owner, char *pos, Moby *target, char *arg,
     float aim_point[4] __attribute__((aligned(16)));
     float w[4] __attribute__((aligned(16)));
     float tmp[4] __attribute__((aligned(16)));
-    Moby *projectile = CreateMoby(0x5da);
+    Moby *projectile = CreateMoby(MOBY_CLASS_HOMING_SHOT_6);
     SpawnData *data;
     float *basis;
     float speed;

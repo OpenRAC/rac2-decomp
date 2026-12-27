@@ -5,6 +5,24 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum CombatActorBehavior {
+    COMBAT_ACTOR_WANDERS = 2,
+    COMBAT_ACTOR_STANDS_AND_WATCHES = 3,
+    COMBAT_ACTOR_FIGHTS = 4,
+    COMBAT_ACTOR_WAS_HIT = 5
+};
+
+/* Moby.state */
+enum CombatActorState {
+    COMBAT_ACTOR_STANDS = 3,
+    COMBAT_ACTOR_PAUSES = 5,
+    COMBAT_ACTOR_IS_THROWN = 6,
+    COMBAT_ACTOR_CHASES = 7,
+    COMBAT_ACTOR_HITS = 8,
+    COMBAT_ACTOR_CELEBRATES = 9
+};
+
 /*
  * Class 2850.
  * Its update: combat_actor_update.

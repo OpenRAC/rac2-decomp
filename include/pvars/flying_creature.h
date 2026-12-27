@@ -3,6 +3,24 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum FlyingCreatureBehavior {
+    FLYING_CREATURE_IS_CALM = 0,
+    FLYING_CREATURE_IS_ALERT = 1,
+    FLYING_CREATURE_FIGHTS = 2,
+    FLYING_CREATURE_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum FlyingCreatureState {
+    FLYING_CREATURE_SLEEPS = 1,
+    FLYING_CREATURE_HOVERS = 2,
+    FLYING_CREATURE_HOVERS_ALERT = 3,
+    FLYING_CREATURE_WAKES = 4,
+    FLYING_CREATURE_CHASES = 5,
+    FLYING_CREATURE_HITS = 6
+};
+
 /*
  * Class 3214.
  * Its update: creature_update.

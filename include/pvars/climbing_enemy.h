@@ -3,6 +3,17 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum ClimbingEnemyState {
+    CLIMBER_STANDS = 1,
+    CLIMBER_CLIMBS_TO_LINK = 2,
+    CLIMBER_WALKS = 3,
+    CLIMBER_TURNS = 4,
+    CLIMBER_HITS = 5,
+    CLIMBER_SLEEPS = 7,
+    CLIMBER_WAKES = 8
+};
+
 /*
  * Class 4396.
  * Its update: climbing_enemy_update.

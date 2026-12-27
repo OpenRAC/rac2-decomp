@@ -64,7 +64,6 @@ int items_page_update_us2(void) {
     int cursorBefore;
     int cursorAfter;
     int flags;
-    int value;
 
     cursorBefore = menu_get_setting_value();
     flags = g_pad_state.pressed_unmasked;

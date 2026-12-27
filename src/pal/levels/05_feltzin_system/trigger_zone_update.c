@@ -1,4 +1,5 @@
 #include "names.h"
+#include "enums/game_mode.h"
 #include "structs/cuboid.h"
 /* trigger_l00_zone_update_l05_pal, the PAL copy of trigger_zone_update_l00: the same C, where game_set_slowdown_factor
    becomes game_set_slowdown_factor_pal; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; snd_play_indexed
@@ -62,7 +63,7 @@ void trigger_l00_zone_update_l05_pal(Moby *moby)
             break;
         if (g_hero.health.hp <= 0)
             break;
-        if (g_current_game_mode_l06 != 0)
+        if (g_current_game_mode_l06 != GAME_MODE_PLAY)
             break;
         if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
             break;
@@ -70,16 +71,16 @@ void trigger_l00_zone_update_l05_pal(Moby *moby)
         missing = 1;
         if (g_item_trigger_entry_lists[g_current_map_index] != 0 && g_item_trigger_entry_lists[g_current_map_index][vars->request_list] != 0) {
             for (i = 0; g_item_trigger_entry_lists[g_current_map_index][vars->request_list][i] != -1; i++) {
-                int e = g_item_trigger_entry_lists[g_current_map_index][vars->request_list][i];
+                int entry = g_item_trigger_entry_lists[g_current_map_index][vars->request_list][i];
 
                 missing = 0;
                 if (vars->tail.b.repeats == 0) {
-                    int bit = 1 << (e & 0x1F);
-                    if (g_scene_played_bits[(unsigned int)e >> 2] & bit)
+                    int bit = 1 << (entry & 0x1F);
+                    if (g_scene_played_bits[(unsigned int)entry >> 2] & bit)
                         continue;
                 }
-                if (req_push_queue(&g_request_queue_l06, e) == 0 && i == 0) {
-                    STUB_printf(g_str_item_trigger_debug_2_l06, moby->oclass, moby->uid, g_current_map_index, vars->request_list, e);
+                if (req_push_queue(&g_request_queue_l06, entry) == 0 && i == 0) {
+                    STUB_printf(g_str_item_trigger_debug_2_l06, moby->oclass, moby->uid, g_current_map_index, vars->request_list, entry);
                     return;
                 }
                 fail = 0;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby_blocks.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -40,7 +41,7 @@ void megaturret_fire_shot_pal(Moby *moby)
                 speed = weapon_def->shot_speed * PAL_SPEED(PER_SEC(1));
                 FastVecSub(shot_velocity, target_pos, muzzle_pos);
                 vec_scale_to_length(shot_velocity, shot_velocity, speed);
-                snd_play_from_class_bank(0, 0, moby, 0x1367);
+                snd_play_from_class_bank(0, 0, moby, MOBY_CLASS_MEGATURRET);
                 effect = shot_moby_create_pal(muzzle_pos, shot_velocity, 2.0f, 15.0f, 0.5f, 3.0f, 0x50, 0xC8, 1, 0, 0x10E, vars->target);
                 if (effect != 0)
                     *(s32 *)(effect + 0xB8) = vars->damage;

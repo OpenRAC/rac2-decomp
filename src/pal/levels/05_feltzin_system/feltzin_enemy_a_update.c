@@ -22,7 +22,7 @@ typedef struct {
     char pad0[0x104];
     int x104, x108, pad10C, mode, pad114, pad118;
     int has_target;
-    char *target;
+    Moby *target;
 } FeltzinEnemyTarget;
 extern void feltzin_enemy_init_position_pal(char *obj);
 extern void feltzin_enemy_fire_burst_shot_pal(char *object);

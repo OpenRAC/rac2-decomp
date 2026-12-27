@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/save_screen.h"
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
 #include "structs/pad.h"
@@ -36,7 +37,7 @@ int title_page_update_pal(void)
     int result = 0;
     PadState *state = &g_pad_state;
     int flags;
-    g_save_menu_flags = (g_save_menu_flags | 2) & ~4;
+    g_save_menu_flags = (g_save_menu_flags | SAVE_FLAG_SAVE_PAGE) & ~SAVE_FLAG_LOAD_PAGE;
     flags = state->pressed_unmasked;
     if (flags & 0x10) {
         return menu_go_back();
@@ -49,9 +50,9 @@ int title_page_update_pal(void)
             struct { short unused; short id; int value; } request;
             request.id = *(unsigned short *)(entry + 8);
             request.value = *(int *)(entry + 0xC);
-            if ((g_save_menu_screen == 6 || g_save_menu_screen == 13) && request.id == 5) {
-                g_save_menu_screen = 12;
-                g_save_menu_flags &= ~2;
+            if ((g_save_menu_screen == SAVE_SCREEN_ASK_FORMAT || g_save_menu_screen == SAVE_SCREEN_ASK_CREATE) && request.id == 5) {
+                g_save_menu_screen = SAVE_SCREEN_NO_SAVE_FILE;
+                g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
             }
             menu_start_action_pal(&request);
         }

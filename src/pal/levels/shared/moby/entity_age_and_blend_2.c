@@ -1,31 +1,26 @@
 #include "common.h"
+#include "pvars/falling_debris.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct EntityL03AgeAndBlendVars {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 pad_0C[0x4];
-    /* 0x10 */ f32 unk_10[4];
-} EntityL03AgeAndBlendVars;
 
 extern f32 g_moby_hit_radius_scale __attribute__((sda));
 
 /* Same body as entity_age_and_blend, with this function's own callees. */
 /* Moves a thrown piece: it falls, spins, and is removed when its timer runs out. */
 void entity_age_and_blend_l03_pal(Moby *moby) {
-    EntityL03AgeAndBlendVars *vars = moby->pvars;
+    FallingDebrisVars *vars = moby->pvars;
     MobyClass *class_data = moby->pclass;
 
     moby->scale = class_data->scale * g_moby_hit_radius_scale;
-    vars->unk_08 = vars->unk_08 - 0.006f;
+    vars->velocity_z = vars->velocity_z - 0.006f;
     FastVecAdd(moby->position, moby->position, vars);
-    FastVecAdd(moby->rot, moby->rot, vars->unk_10);
-    moby->rot[0] = FastAddRotations(moby->rot[0], vars->unk_10[0]);
-    moby->rot[1] = FastAddRotations(moby->rot[1], vars->unk_10[1]);
-    moby->rot[2] = FastAddRotations(moby->rot[2], vars->unk_10[2]);
+    FastVecAdd(moby->rot, moby->rot, vars->spin);
+    moby->rot[0] = FastAddRotations(moby->rot[0], vars->spin[0]);
+    moby->rot[1] = FastAddRotations(moby->rot[1], vars->spin[1]);
+    moby->rot[2] = FastAddRotations(moby->rot[2], vars->spin[2]);
     moby->command = moby->command - 1;
     if (moby->command == 0)
         DeleteMoby(moby);

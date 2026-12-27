@@ -3,6 +3,21 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum MutantSquirrelState {
+    SQUIRREL_STANDS = 1,
+    SQUIRREL_WANDERS = 2,
+    SQUIRREL_LISTENS = 3,
+    SQUIRREL_NOTICES = 5,
+    SQUIRREL_CHASES = 6,
+    SQUIRREL_BITES = 7,
+    SQUIRREL_WAITS = 9,
+    SQUIRREL_TURNS_TO_THROWER = 10,
+    SQUIRREL_RUNS_TO_THROWER = 11,
+    SQUIRREL_PICKS_UP = 12,
+    SQUIRREL_EATS = 13
+};
+
 /*
  * Class 4020 (MOBY_CLASS_MUTANT_TEST_SQUIRREL).
  * Its update: mutant_squirrel_update.

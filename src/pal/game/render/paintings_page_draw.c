@@ -43,7 +43,6 @@ static __inline__ void draw_bar(s32 id, s32 color, f32 z)
 /* Draws the six-page viewer with its title, arrows, divider line and the text of the current page. (PAL) */
 s32 paintings_page_draw_pal(void) {
     f32 z, scale_y, half;
-    s32 r;
     s32 center, one;
 
     SetupGifPaging(0);

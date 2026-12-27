@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/enemy_hoverbike.h"
 #include "structs/ui_us2.h"
 #include "structs/pad.h"
 #include "globals/view_params.h"
@@ -218,7 +219,7 @@ s32 hud_draw_race_ruler_us2(void)
     RaceRulerQuadC meter_maxima = g_race_ruler_quad_c;
     HoverbikeRacerVars *vars;
     u8 *arrow_icon;
-    u8 *racer_vars;
+    EnemyHoverbikeVars *racer_vars;
     Moby *racer;
     char lap_text[16];
     Vec4 m[4];
@@ -496,15 +497,15 @@ s32 hud_draw_race_ruler_us2(void)
                         if (cur == -1.0f)
                             OM(racer_vars)->m1D4 = t;
                         else
-                            math_approach_target_with_direction_mode(racer_vars + 0x1D4, t, DEG_PER_SEC(8), DEG_PER_SEC(8), 4.712389f,
-                                          racer_vars + 0x1E0, 0);
+                            math_approach_target_with_direction_mode(&racer_vars->steer, t, DEG_PER_SEC(8), DEG_PER_SEC(8), 4.712389f,
+                                          &racer_vars->pad_1D8[8], 0);
                         }
                         v = OM(racer_vars)->m1CC;
                         if (v == none) {
                             OM(racer_vars)->m1CC = screen_x;
                         } else {
                             tmp = (float)v;
-                            math_step_value_toward_target(&tmp, (u8 *)racer_vars + 0x1D8, (float)screen_x, PER_SEC_SQ(500), PER_SEC_SQ(500),
+                            math_step_value_toward_target(&tmp, (u8 *)racer_vars->pad_1D8, (float)screen_x, PER_SEC_SQ(500), PER_SEC_SQ(500),
                                           PER_SEC(350));
                             OM(racer_vars)->m1CC = tmp;
                         }
@@ -513,7 +514,7 @@ s32 hud_draw_race_ruler_us2(void)
                             OM(racer_vars)->m1D0 = screen_y;
                         } else {
                             tmp = (float)v;
-                            math_step_value_toward_target(&tmp, (u8 *)racer_vars + 0x1DC, (float)screen_y, PER_SEC_SQ(500), PER_SEC_SQ(500),
+                            math_step_value_toward_target(&tmp, (u8 *)&racer_vars->pad_1D8[4], (float)screen_y, PER_SEC_SQ(500), PER_SEC_SQ(500),
                                           PER_SEC(350));
                             OM(racer_vars)->m1D0 = tmp;
                         }
@@ -533,7 +534,7 @@ s32 hud_draw_race_ruler_us2(void)
                         OM(racer_vars)->m1D8 = 0;
                         OM(racer_vars)->m1DC = 0;
                     }
-                    GetAnimationPathPoint(psy, psy2, *(s32 *)(racer_vars + 0x120), *(s32 *)(racer_vars + 0x124), racer_vars + 0x1C4, racer_vars + 0x1C8,
+                    GetAnimationPathPoint(psy, psy2, racer_vars->anim_id, racer_vars->anim_frame, racer_vars->pad_1C4, &racer_vars->pad_1C4[4],
                                       vars);
                     AppendScreenRectPacket(screen_x - 2, hud_coord_a((float)(screen_y - 1), g_hud_scale_l04, half, one2), screen_x + 2, hud_coord_a((float)(screen_y + 3), g_hud_scale_l04, half, one2),
                                   0x600040E4, 0);

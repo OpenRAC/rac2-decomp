@@ -27,7 +27,7 @@ int flying_creature_update_state_pal(Moby *object) {
     if (object->state == 0) {
         private->reaction.behavior = 3;
         private->reaction.radius = 1.0f;
-        ((char *)private)[0x60] = 7;
+        private->reaction.state = 7;
         private->reaction.height = 0.8f;
         private->reaction.bounce = 0.15f;
         height = gravity_get_center_distance(object->position) - 1.5f;
@@ -44,7 +44,7 @@ int flying_creature_update_state_pal(Moby *object) {
         }
         *(unsigned short *)((char *)(private) + 0x1E2) = ((s32)(g_flying_creature_value_a) * 5 + 2) / 6;
         private->move.weave_max_frames = PAL_FRAMES(g_flying_creature_value_b);
-        ((char *)private)[0x2E] = 1;
+        private->info.morph = 1;
         object->flags |= MOBY_OWN_MATRIX;
         if (private->info.health == 0.0f) {
             private->info.max_health = 3;
@@ -62,7 +62,7 @@ int flying_creature_update_state_pal(Moby *object) {
     private->attack_state = weapon_select_aim_target(object, private->unk_210, 0, 0, 16.0f, 0.0f);
     matrix_from_basis_rows(private->plane_out, object->rot_rows);
     gravity_get_up_direction(object->position, &private->pad_240[32], 0);
-    if ((unsigned char)((char *)private)[0x2E] == 2) {
+    if ((unsigned char)private->info.morph == 2) {
         group_destroy_attached_parts(object, private->wobble_270);
         return 1;
     }

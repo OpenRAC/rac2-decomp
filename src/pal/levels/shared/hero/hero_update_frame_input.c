@@ -13,15 +13,6 @@ extern void hero_reset_speeds_and_vectors(void);
 #include "structs/pad.h"
 
 extern s32 g_target_lock_disabled_l18 MACRO_ADDR;
-typedef struct {
-    u8 reserved000[0x80];
-    float position[4];
-    u8 reserved090[0x1D00];
-    float position_history[32][4];
-    u8 reserved1F90[0x3AC];
-    float heading_history[32];
-    s32 heading_index, heading_count, position_index, position_count;
-} HeroHistory;
 extern s32 hero_get_movement_mode_pal(void);
 extern float hero_get_stick_magnitude(void);
 extern void hero_update_state_machine_l18_pal(void);

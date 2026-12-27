@@ -26,9 +26,6 @@ extern void part_emit_spray_burst(void *, void *, int, int);
 void spin_shrink_update(Moby *obj) {
     SpinShrinkVars *ctl = obj->pvars;
     f32 f;
-    int i;
-    u8 *basis;
-    f32 side;
     f32 rot[4] __attribute__((aligned(16)));
     union {
         struct {

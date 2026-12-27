@@ -57,7 +57,7 @@ void dune_monster_update_pal(Moby *actor) {
     float angle;
     if (!moby_is_in_selected_zone(actor->position)) return;
     vars = actor->pvars;
-    if (actor->state == 0) {
+    if (actor->state == DUNE_MONSTER_STARTS) {
         u16 id = ((u16)actor->uid);
         int bits = g_moby_nibble_table[((short)id >> 1) + (g_current_map_index << 10)];
         if ((id & 1) ? (((bits >> 4) & 7) != 0) : ((bits & 7) != 0)) {
@@ -69,8 +69,8 @@ void dune_monster_update_pal(Moby *actor) {
     if (vec_distance_xy(actor->position, g_camera_l08.pos) > (float)actor->update_dist) return;
     creature_update_hit_reaction_pal(actor);
     switch (actor->state) {
-    case 0: break;
-    case 1: {
+    case DUNE_MONSTER_STARTS: break;
+    case DUNE_MONSTER_WAITS: {
         int condition;
         ready = 0;
         switch (vars->index_in_group) {
@@ -108,7 +108,7 @@ ready_nonzero:
             if (actor->next_seq != 1) anim_start_blended(actor, 1, 0, 10);
             actor->in_view = 1;
             actor->flags &= 0xFFFE;
-            moby_set_state(actor, 2, -1);
+            moby_set_state(actor, DUNE_MONSTER_COMES_UP, -1);
             g_camera_l08.shake[0].amplitude = 0.25f;
             g_camera_l08.shake[0].frames = 32;
             g_camera_l08.shake[0].frames_max = 0;
@@ -119,7 +119,7 @@ ready_nonzero:
         }
         break;
     }
-    case 2: {
+    case DUNE_MONSTER_COMES_UP: {
         float height;
         if (flag_set_first_pending(actor)) PlayMobySound(0, 0, actor);
         math_step_value_toward_target(&actor->position[2], vars->target_z, &vars->movement[2],
@@ -136,11 +136,11 @@ ready_nonzero:
             creature_pick_random_target(actor);
             if (actor->next_seq != (rand() & 1) + 4)
                 anim_start_blended(actor, (rand() & 1) | 4, 0, 10);
-            moby_set_state(actor, 4, 0);
+            moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 0);
         }
         break;
     }
-    case 3: {
+    case DUNE_MONSTER_GOES_DOWN: {
         float height;
         math_step_value_toward_target(&actor->position[2], vars->height - 1.5f, &vars->movement[2],
             0.012f, 0.006f, PAL_SPEED(PER_SEC(32)));
@@ -160,12 +160,12 @@ ready_nonzero:
             actor->flags &= 0xEFFF;
             actor->position[2] = vars->height;
             if (actor->next_seq) anim_start_blended(actor, 0, 0, 2);
-            moby_set_state(actor, 1, -1);
+            moby_set_state(actor, DUNE_MONSTER_WAITS, -1);
             actor->update_dist = vars->wander_radius;
         }
         break;
     }
-    case 4:
+    case DUNE_MONSTER_IS_AWAKE:
         if (!math_random_int_below(7))
             SelectNearestListedMoby(actor, vars->search_center, (float)actor->draw_dist, 60.0f,
                 vars->plane_list_index_1D8, vars->corner_box_index, vars->face_box_index_1DC, -1);
@@ -177,13 +177,13 @@ ready_nonzero:
                 vars->idle_delay = PAL_FRAMES(math_random_int_range(240, 480));
                 if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(15, 30));
                 timer = actor->state_time;
-                moby_set_state(actor, 4, 0);
+                moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 0);
                 actor->state_time = timer;
             }
             if (vars->mood != 2 && !vars->chase_frames) {
                 if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(15, 30));
                 actor->update_dist = 255;
-                moby_set_state(actor, 4, 2);
+                moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 2);
             }
             break;
         case 0:
@@ -198,20 +198,20 @@ ready_nonzero:
                     if (actor->next_seq != (rand() & 1) + 2)
                         anim_start_blended(actor, (rand() & 1) | 2, 0, 30);
                     timer = actor->state_time;
-                    moby_set_state(actor, 4, 1);
+                    moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 1);
                     actor->state_time = timer;
                 } else {
                     vars->idle_delay = 32767;
                     qcopy(vars->wander_point, vars->spawn_position);
                     vars->wander_point[2] = actor->position[2];
-                    moby_set_state(actor, 4, 4);
+                    moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 4);
                 }
             }
             /* Same check as case 4; jump2 cross-jumps the two, sharing the call above. */
             if (vars->mood != 2 && !vars->chase_frames) {
                 if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(15, 30));
                 actor->update_dist = 255;
-                moby_set_state(actor, 4, 2);
+                moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 2);
             }
             goto patrol_heading;
         case 4:
@@ -219,12 +219,12 @@ ready_nonzero:
                 fast_arc_tan(vars->search_center[0] - actor->position[0],
                              vars->search_center[1] - actor->position[1]), 0.0f, 0.0f)) {
                 if (actor->next_seq) anim_start_blended(actor, 0, 0, 180);
-                moby_set_state(actor, 3, -1);
+                moby_set_state(actor, DUNE_MONSTER_GOES_DOWN, -1);
             }
             if (vars->mood != 2 && !vars->chase_frames) {
                 if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(15, 30));
                 actor->update_dist = 255;
-                moby_set_state(actor, 4, 2);
+                moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 2);
             }
             goto patrol_heading;
         case 2:
@@ -254,7 +254,7 @@ resume_patrol:
             if (actor->next_seq != (rand() & 2) + 2)
                 anim_start_blended(actor, (rand() & 2) + 2, 0, 10);
             actor->update_dist = vars->wake_range;
-            moby_set_state(actor, 4, 0);
+            moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 0);
             } else {
                 vars->patrol_delay = 200;
                 if (!((actor->group != 255 &&
@@ -267,7 +267,7 @@ resume_patrol:
                     vars->speed_21C = 0;
                     vars->attack_count = 0;
                     if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(15, 30));
-                    moby_set_state(actor, 4, 3);
+                    moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 3);
                     vars->attack_phase = 0;
                     actor->update_dist = 255;
                 }
@@ -339,7 +339,7 @@ attack_move:
                 vars->has_claim = 0;
                 vars->claim_frames = 75;
                 if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(8, 15));
-                moby_set_state(actor, 4, 0);
+                moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 0);
                 break;
             default: break;
 
@@ -350,21 +350,21 @@ attack_move:
                 vars->claim_frames = 0;
                 if (actor->next_seq != 6) anim_start_blended(actor, 6, 0, math_random_int_range(8, 15));
                 actor->update_dist = vars->wake_range;
-                moby_set_state(actor, 4, 0);
+                moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 0);
             } else vars->patrol_delay = 200;
 patrol_heading:
             actor->rot[2] = vars->speed_208;
             break;
         }
         break;
-    case 5:
+    case DUNE_MONSTER_IS_HIT:
         actor->update_dist = 255;
         actor->draw_dist = 255;
         slot_release_by_key(actor);
         vars->hit_frames++;
         flags = moby_dispatch_action_by_kind(actor, &vars->reaction.fade.timer);
         vars->speed_208 = actor->rot[2];
-        if (flags & 1) moby_set_state(actor, 6, -1);
+        if (flags & 1) moby_set_state(actor, DUNE_MONSTER_DIES, -1);
         else if ((flags & 2) || (*(s16 *)&vars->hit_frames) >= 96) {
             if (vars->info.health > 0.0f) {
                 qzero(vars->push);
@@ -373,9 +373,9 @@ patrol_heading:
                 vars->hit_frames = 0;
                 qzero(vars->movement);
                 actor->update_dist = vars->wake_range;
-                moby_set_state(actor, 4, 2);
+                moby_set_state(actor, DUNE_MONSTER_IS_AWAKE, 2);
                 group_advance_turn(actor);
-            } else moby_set_state(actor, 6, -1);
+            } else moby_set_state(actor, DUNE_MONSTER_DIES, -1);
         }
         if ((flags & 4) || actor->position[2] < vars->height + 1.5f) {
             vars->hit_frames++;
@@ -384,7 +384,7 @@ patrol_heading:
             part_spawn_dust_burst_motion_pal(actor, local, 10, 14.0f, 6.0f, 5.5f, 0.0f, 0.5f, 4.0f);
         }
         break;
-    case 6:
+    case DUNE_MONSTER_DIES:
     case 7: {
         Moby *child;
         u16 id;

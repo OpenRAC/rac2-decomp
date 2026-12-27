@@ -11,7 +11,6 @@ void aim_get_target_heading_distances(Moby *object, float *target, float *distan
 {
     ArachnoidVars *state = object->pvars;
     float offset[4] __attribute__((aligned(16)));
-    void *from;
 
     if (state->has_aim == 1)
         qcopy(target, state->aim.position);

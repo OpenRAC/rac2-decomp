@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
@@ -101,9 +102,9 @@ void drone_launcher_update_state_pal(Moby *moby)
     if (slot != 0) {
         other = *(u8 **)(&slot->source);
         if (other != 0) {
-            if (other->oclass == 0xA03)
+            if (other->oclass == MOBY_CLASS_SND_EMITTER)
                 *(int *)(&slot->damage) = 0;
-            else if (moby->in_view == 0 && other->oclass == 0xB89)
+            else if (moby->in_view == 0 && other->oclass == MOBY_CLASS_BEAM_HAZARD)
                 *(int *)(&slot->damage) = 0;
         }
     }

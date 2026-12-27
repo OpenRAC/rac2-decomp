@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -113,8 +114,8 @@ void hero_lightning_burst_update_pal(Moby *object)
                 do {
                     req = &request;
                     if ((*(unsigned long long *)(*hit + 0x30) & 0x500000000000ULL) != 0 &&
-                        *hit != g_hero.moby && *(short *)(*hit + 0xaa) != 0xce7 &&
-                        *(short *)(*hit + 0xaa) != 0xbb8) {
+                        *hit != g_hero.moby && *(short *)(*hit + 0xaa) != MOBY_CLASS_HERO_LIGHTNING_BURST &&
+                        *(short *)(*hit + 0xaa) != MOBY_CLASS_SPACE_TOURIST) {
                         FastVecSub(&point, (Vec4 *)(*hit + 0x10), g_hero.motion.body_center);
                         vec_scale_to_length(&point, &point, 1.0f);
                         /* The incoming request impulse is not initialized in retail. */

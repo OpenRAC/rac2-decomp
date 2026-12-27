@@ -56,10 +56,10 @@ extern s32 hero_set_move_state_l00_pal(int,int);
 extern void set_hero_animation_pal(int,int,float);
 extern char *museum_tweak_menu_spawn(char *);
 extern void MuseumTweakMenuAddItem(char *,void *,void *,int,int,int);
-static __inline__ unsigned int AdvanceMuseumTimer(Moby *obj) {
-    unsigned int value = obj->state_time;
-    unsigned int old = value++;
-    obj->state_time = value;
+static __inline__ unsigned int AdvanceMuseumTimer(Moby *moby) {
+    unsigned int ticks = moby->state_time;
+    unsigned int old = ticks++;
+    moby->state_time = ticks;
     return old;
 }
 typedef struct MuseumDisplayVars { char pad[0x6C]; unsigned short settings; } MuseumDisplayVars;
@@ -89,7 +89,7 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
     case 0: {
         int j, state;
         unsigned short id = (unsigned short)obj->uid;
-        char *o;
+        char *display_moby;
         if (g_level_checkpoint_l30.mobys.gone[(short)id]
             || (state = g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id & 1) ? (state>>4)&7 : state&7)) {
             moby_set_state(obj,8,-1);
@@ -98,9 +98,9 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         } else {
             moby_set_state(obj,1,-1);
             museum_effect_object_spawn(obj);
-            o=(char *)exhibit->display;
-            qcopy(o+0x10,obj->position);
-            *(float *)((u8 *)o + 0x18)+=1.0f;
+            display_moby=(char *)exhibit->display;
+            qcopy(display_moby+0x10,obj->position);
+            *(float *)((u8 *)display_moby + 0x18)+=1.0f;
             *(unsigned short *)((u8 *)exhibit->display + 0x34)|=1;
             *(unsigned char *)((u8 *)exhibit->display + 0x31)=0;
         }
@@ -207,12 +207,12 @@ void museum_effect_exhibit_update_pal(Moby *obj) {
         if (exhibit->cleanup_id!=-1) cam_reset_entry(exhibit->cleanup_id);
         if (exhibit->completed) {
             unsigned short id;
-            unsigned char *p;
+            unsigned char *save_byte;
             moby_set_state(obj,7,-1);
-            if (obj->mission==255) break;
+            if (obj->mission==MISSION_NONE) break;
             id=(unsigned short)obj->uid;
-            if (id&1) {p=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if (((*p>>4)&7)!=7) *p+=16;}
-            else {p=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if ((*p&7)!=7) ++*p;}
+            if (id&1) {save_byte=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if (((*save_byte>>4)&7)!=7) *save_byte+=16;}
+            else {save_byte=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if ((*save_byte&7)!=7) ++*save_byte;}
         } else {hero_start_loader_state(0);moby_set_state(obj,1,-1);}
         break;
     case 7: {

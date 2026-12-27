@@ -19,7 +19,7 @@ void part_claim_debris_piece_pal(void *owner)
     VecQuad ahead;
     VecQuad pos;
 
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < DEBRIS_PIECE_COUNT; i++) {
         piece = &g_debris_pieces[i];
         if (piece->owner == 0) {
             piece->owner = owner;

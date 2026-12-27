@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/cuboid.h"
 #include "game/gameplay.h"
@@ -31,7 +32,7 @@ void feltzin_mission_three_update_us2(u8 *moby) {
         if (count > 0) {
             remaining = count;
             do {
-                if (((Moby *)(*objects))->oclass == 0xF73) {
+                if (((Moby *)(*objects))->oclass == MOBY_CLASS_FELTZIN_ENEMY_A) {
                     space_spawn_enemy_group(*objects, 1);
                     moby_scatter_group_on_radius(*objects, g_spheres_l05[g_space_mission_state_l05.arena_sphere].position, 64.0f);
                     moby_set_group_random_push(*objects, g_spheres_l05[g_space_mission_state_l05.arena_sphere].position, 64.0f);

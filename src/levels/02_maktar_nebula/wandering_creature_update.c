@@ -45,18 +45,18 @@ void wandering_creature_update_l02(Moby *moby) {
     controller = (u8 *)(state->linked_moby * 0x100 + (int)g_moby_pool_start_l02);
     excitement = *(float *)(*(u8 **)(controller + 0x68) + 0x6C);
     switch (moby->state) {
-    case 1:
+    case MAKTAR_CREATURE_STANDS:
         if (flag_set_first_pending(moby) && moby->next_seq != math_random_int_below(2)) {
             animation = math_random_int_below(2);
             anim_start_blended(moby, animation, 0, 10);
         }
         if (excitement > g_wandering_creature_state_2_score && !math_random_int_below(60)) {
-            moby_set_state(moby, 2, -1);
+            moby_set_state(moby, MAKTAR_CREATURE_CHEERS, -1);
         } else if (excitement < g_wandering_creature_state_3_score && !math_random_int_below(60)) {
-            moby_set_state(moby, 3, -1);
+            moby_set_state(moby, MAKTAR_CREATURE_SLEEPS, -1);
         }
         break;
-    case 2:
+    case MAKTAR_CREATURE_CHEERS:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq != math_random_int_below(2) + 2) {
                 animation = math_random_int_below(2);
@@ -64,9 +64,9 @@ void wandering_creature_update_l02(Moby *moby) {
             }
             return;
         }
-        if (excitement < g_wandering_creature_state_1_score && !math_random_int_below(60)) moby_set_state(moby, 1, -1);
+        if (excitement < g_wandering_creature_state_1_score && !math_random_int_below(60)) moby_set_state(moby, MAKTAR_CREATURE_STANDS, -1);
         break;
-    case 3:
+    case MAKTAR_CREATURE_SLEEPS:
         wave_angle = ((float)(g_level_frame_count_l02 % g_wandering_creature_wave_period) * -(2 * PI)) / (float)g_wandering_creature_wave_period + PI;
         {
             point[1] = 600.0f;
@@ -83,7 +83,7 @@ void wandering_creature_update_l02(Moby *moby) {
             animation = math_random_int_below(2);
             anim_start_blended(moby, animation, 0, 10);
         }
-        if (excitement > g_wandering_creature_state_1_score && !math_random_int_below(60)) moby_set_state(moby, 1, -1);
+        if (excitement > g_wandering_creature_state_1_score && !math_random_int_below(60)) moby_set_state(moby, MAKTAR_CREATURE_STANDS, -1);
         break;
     }
 }

@@ -22,7 +22,7 @@ extern u8 *g_particle_record_byte_ptr; /* the picture */
 /* part_spawn_spinning_effect_record_pal, the PAL copy of part_spawn_spinning_effect_record: the same C, where the
    spin halfword spin_rate is scaled for 50 Hz once before its two uses. */
 void part_spawn_spinning_effect_record_pal(void *start, void *end, u32 spin_rate, f32 size, f32 speed) {
-    Particle *particle = (u32)part_alloc(0x53);
+    Particle *particle = (u32)part_alloc(PARTICLE_SPARK_EMITTING);
     L06RecordTail *emitter;
     VecQuad velocity_copy;
 

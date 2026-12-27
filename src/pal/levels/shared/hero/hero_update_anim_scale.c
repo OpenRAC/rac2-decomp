@@ -16,7 +16,6 @@ extern void set_hero_animation_pal(int, int, float);
  * offset per old and new frame), and clamps a scale chosen by frame. */
 void hero_update_anim_scale_pal(void)
 {
-    float limit;
     int old;
     if (g_hero.vehicle_mode == HERO_AS_CLANK) {
         g_hero.anim_speed = g_hero.motion.full_speed * 75.0f;

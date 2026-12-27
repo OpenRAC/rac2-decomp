@@ -45,7 +45,6 @@ void trooper_update_body(char *moby_in) {
     YeedilTrooperVars *vars;
     f32 turn_rate;
     f32 angle_delta;
-    u32 unused;
     u16 age;
 
     vars = moby->pvars;

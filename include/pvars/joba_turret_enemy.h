@@ -5,6 +5,18 @@
 
 struct Moby;
 
+/* Moby.state */
+enum JobaTurretEnemyState {
+    FLAMETHROWER_ROBOT_STANDS = 3,
+    FLAMETHROWER_ROBOT_PAUSES = 5,
+    FLAMETHROWER_ROBOT_IS_PUSHED = 6,
+    FLAMETHROWER_ROBOT_CHASES = 7,
+    FLAMETHROWER_ROBOT_BURNS = 9,
+    FLAMETHROWER_ROBOT_CELEBRATES = 10,
+    FLAMETHROWER_ROBOT_IS_HIT = 11,
+    FLAMETHROWER_ROBOT_IS_THROWN_OUT = 12 /* of the arena */
+};
+
 /*
  * Class 3572.
  * Its update: flamethrower_robot_update_l11.

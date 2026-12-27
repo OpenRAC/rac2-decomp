@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -358,11 +359,11 @@ void hoverboard_update_rider_physics_pal(Moby *object, HoverbikeRacerVars *st)
                     object->state_time = 0x53;
                     FastVecScale(&vec_50, &vec_50, math_random_float_range(0.1f, 0.2f));
                     dir = &vec_70;
-                    SPAWN(0xB3D, 0.0f, 0.05f)
-                    SPAWN(0xB3E, 0.0f, 0.05f)
-                    SPAWN(0xB3F, 0.0f, 0.0f)
-                    SPAWN(0xB40, 0.0f, 0.05f)
-                    SPAWN(0xB40, 0.0f, 0.05f)
+                    SPAWN(MOBY_CLASS_DEBRIS_PIECE_3, 0.0f, 0.05f)
+                    SPAWN(MOBY_CLASS_DEBRIS_PIECE_4, 0.0f, 0.05f)
+                    SPAWN(MOBY_CLASS_DEBRIS_PIECE_5, 0.0f, 0.0f)
+                    SPAWN(MOBY_CLASS_DEBRIS_PIECE_6, 0.0f, 0.05f)
+                    SPAWN(MOBY_CLASS_DEBRIS_PIECE_6, 0.0f, 0.05f)
                     if (st->linked_moby != -1) {
                         vec_90.q = *(VecQuad *)object->position;
                         vec_90.f[2] = vec_90.f[2] + 0.25f;

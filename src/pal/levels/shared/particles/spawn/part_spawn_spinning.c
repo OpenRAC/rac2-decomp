@@ -8,12 +8,12 @@
 extern u8 *g_spinning_effect_byte; /* the picture */
 
 unsigned char *part_spawn_spinning_l00_pal(VecQuad *position, VecQuad *velocity, int lifetime) {
-    Particle *particle = part_alloc(0x66);
+    Particle *particle = part_alloc(PARTICLE_FALLING_SMOKE);
     unsigned char *motion;
     if (particle) {
         motion = particle->data;
         particle->draw_range = FloatToInt(2.0f) + 0x40;
-        particle->blend = 0x44;
+        particle->blend = PARTICLE_BLENDS;
         particle->shape = 0;
         particle->texture = *g_spinning_effect_byte;
         particle->size = math_random_float_range(0.03f, 0.175f) * PARTICLE_SIZE_ONE;

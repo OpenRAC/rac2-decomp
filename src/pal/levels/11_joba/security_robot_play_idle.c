@@ -13,11 +13,11 @@
 void security_robot_play_idle_pal(Moby *object)
 {
     if (((SecurityRobotVars *)object->pvars)->child != 0) {
-        moby_set_state(object, 4, 2);
+        moby_set_state(object, 4, SECURITY_ROBOT_WANDERS);
         if (object->next_seq != 0)
             anim_start_blended_pal(object, 0, 0, 0x8);
     } else {
-        moby_set_state(object, 5, 2);
+        moby_set_state(object, 5, SECURITY_ROBOT_WANDERS);
         if (object->next_seq != 1)
             anim_start_blended_pal(object, 1, 0, 0x8);
     }
@@ -54,15 +54,15 @@ int security_robot_try_start_attack_pal(Moby *object)
     if (fast_vec_dist(object->position, targetPos) < 4.0f) {
         if (angleToTarget < DEG_PER_SEC(900)) {
             if (math_random_int_below(4) == 0) {
-                moby_set_state(object, 0xC, 5);
+                moby_set_state(object, SECURITY_ROBOT_LAUGHS, SECURITY_ROBOT_GESTURES);
                 if (object->next_seq != 7)
                     anim_start_blended_pal(object, 7, 0, 0x8);
             } else if (state->child != 0) {
-                moby_set_state(object, 0xE, 6);
+                moby_set_state(object, 0xE, SECURITY_ROBOT_IS_PUSHED);
                 if (object->next_seq != 9)
                     anim_start_blended_pal(object, 9, 8, 0xC);
             } else {
-                moby_set_state(object, 0xD, 6);
+                moby_set_state(object, 0xD, SECURITY_ROBOT_IS_PUSHED);
                 if (object->next_seq != 8)
                     anim_start_blended_pal(object, 8, 8, 0xC);
             }

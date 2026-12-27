@@ -172,7 +172,7 @@ int update_playback_scene_pal(void)
             {
                 char *p;
                 for (p=g_moby_pool_end[0];((Moby *)p)->state!=255;p+=0x100) {
-                    if (!(((Moby *)p)->state&0x80) && (((Moby *)p)->oclass==0x4A || ((Moby *)p)->oclass==0xCB)) ((Moby *)p)->flags&=0xFF7F;
+                    if (!(((Moby *)p)->state&0x80) && (((Moby *)p)->oclass==MOBY_CLASS_MINE || ((Moby *)p)->oclass==MOBY_CLASS_DECOY)) ((Moby *)p)->flags&=0xFF7F;
                 }
             }
             if ((&g_hero_moby_default)->mode==0) {

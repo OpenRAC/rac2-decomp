@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/item_id.h"
 #include "structs/map_overlay.h"
 #include "game/gameplay.h"
 #include "game/math.h"
@@ -85,16 +86,16 @@ void map_setup_screen_pal(void)
         g_ui_map_coefficients_gp[i].scale_y = sy;
         g_ui_map_coefficients_gp[i].offset_y = v0 - sy * y0;
     } }
-    if ((((MapToc *)D_0014B5C0_1)->files0[g_map_overlay_state.level].size != 0 && !g_map_mode_flags[5])
-        || (((MapToc *)D_0014B5C0_1)->files1[g_map_overlay_state.level].size != 0 && g_map_mode_flags[5])) {
+    if ((((MapToc *)D_0014B5C0_1)->files0[g_map_overlay_state.level].size != 0 && !g_map_mode_flags[ITEM_MAPPER])
+        || (((MapToc *)D_0014B5C0_1)->files1[g_map_overlay_state.level].size != 0 && g_map_mode_flags[ITEM_MAPPER])) {
         g_map_overlay_state.has_picture = 1;
-        if (g_map_mode_flags[5])
+        if (g_map_mode_flags[ITEM_MAPPER])
             record_count = ((MapToc *)D_0014B5C0_1)->files1[g_map_overlay_state.level].size << 7;
         else
             record_count = ((MapToc *)D_0014B5C0_1)->files0[g_map_overlay_state.level].size << 7;
         scratch = g_map_scratch_buffer;
         packed = scratch + 0x9A800;
-        if (g_map_mode_flags[5]) {
+        if (g_map_mode_flags[ITEM_MAPPER]) {
             load_read_disc_with_pause_pal(packed, ((MapToc *)D_0014B5C0_1)->files1[g_map_overlay_state.level].sector + ((MapToc *)D_0014B5C0_1)->base, ((MapToc *)D_0014B5C0_1)->files1[g_map_overlay_state.level].size);
             g_map_overlay_state.own_is_full = 1;
         } else {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
@@ -41,7 +42,7 @@ void turret_update_health_aim_pal(Moby *moby) {
         hitter = hit->source;
         if ((unsigned int *)hitter != 0) {
             hit_class = hitter->oclass;
-            if (hit_class == 0x12F2 || hit_class == 0x12EF) {
+            if (hit_class == MOBY_CLASS_PROJECTILE_5 || hit_class == MOBY_CLASS_TARGETED_PROJECTILE_BURSTS) {
                 hit = 0;
             }
         }

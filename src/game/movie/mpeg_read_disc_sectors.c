@@ -52,7 +52,6 @@ int mpeg_vibuf_addr_to_slot(ViBuf *buf, unsigned int address) {
 }
 
 /* The registers of the EE that the C code uses itself. */
-#define HW_REG(address) (*(volatile unsigned int *)(address))
 #define DMA_HOLD_WRITE 0x1000F590
 #define DMA_HOLD_READ 0x1000F520
 #define DMA_HOLD_ALL 0x10000
@@ -63,9 +62,9 @@ int mpeg_vibuf_addr_to_slot(ViBuf *buf, unsigned int address) {
 /* rac1-decomp src/game/movie/vibuf.c: setD3_CHCR() */
 void mpeg_start_dma3(unsigned int control) {
     DIntr();
-    HW_REG(DMA_HOLD_WRITE) = HW_REG(DMA_HOLD_READ) | DMA_HOLD_ALL;
-    HW_REG(DMA_FROM_IPU_CONTROL) = control;
-    HW_REG(DMA_HOLD_WRITE) = HW_REG(DMA_HOLD_READ) & ~DMA_HOLD_ALL;
+    *(volatile unsigned int *)DMA_HOLD_WRITE = *(volatile unsigned int *)DMA_HOLD_READ | DMA_HOLD_ALL;
+    *(volatile unsigned int *)DMA_FROM_IPU_CONTROL = control;
+    *(volatile unsigned int *)DMA_HOLD_WRITE = *(volatile unsigned int *)DMA_HOLD_READ & ~DMA_HOLD_ALL;
     EIntr();
 }
 
@@ -75,9 +74,9 @@ void mpeg_start_dma3(unsigned int control) {
 /* rac1-decomp src/game/movie/vibuf.c: setD4_CHCR() */
 void mpeg_start_dma4(unsigned int control) {
     DIntr();
-    HW_REG(DMA_HOLD_WRITE) = HW_REG(DMA_HOLD_READ) | DMA_HOLD_ALL;
-    HW_REG(DMA_TO_IPU_CONTROL) = control;
-    HW_REG(DMA_HOLD_WRITE) = HW_REG(DMA_HOLD_READ) & ~DMA_HOLD_ALL;
+    *(volatile unsigned int *)DMA_HOLD_WRITE = *(volatile unsigned int *)DMA_HOLD_READ | DMA_HOLD_ALL;
+    *(volatile unsigned int *)DMA_TO_IPU_CONTROL = control;
+    *(volatile unsigned int *)DMA_HOLD_WRITE = *(volatile unsigned int *)DMA_HOLD_READ & ~DMA_HOLD_ALL;
     EIntr();
 }
 
@@ -149,9 +148,9 @@ int mpeg_vibuf_reset(ViBuf *buf) {
         unsigned int mask = PHYSICAL_ADDRESS;
         F0b028b34_FUN_00350878((unsigned long *)(buf->tags + i * 16), (unsigned int)buf->tags & mask, TAG_NEXT, 0);
 
-        HW_REG(DMA_TO_IPU_COUNT) = 0;
-        HW_REG(DMA_TO_IPU_ADDRESS) = buf->data & mask;
-        HW_REG(DMA_TO_IPU_TAG) = (unsigned int)buf->tags & mask;
+        *(volatile unsigned int *)DMA_TO_IPU_COUNT = 0;
+        *(volatile unsigned int *)DMA_TO_IPU_ADDRESS = buf->data & mask;
+        *(volatile unsigned int *)DMA_TO_IPU_TAG = (unsigned int)buf->tags & mask;
     }
     F0b028b34_FUN_00350808(DMA_CHAIN_FROM_MEMORY);
     return 1;

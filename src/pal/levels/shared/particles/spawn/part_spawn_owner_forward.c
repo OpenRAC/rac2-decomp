@@ -19,7 +19,7 @@ extern u8 *g_forward_particle_byte; /* the picture */
 unsigned char *part_spawn_owner_forward_pal(ParticleOwner *owner, VecQuad *position,
                               int flags, int minimum, int maximum, float scale) {
     union { VecQuad q; float f[4]; } direction;
-    Particle *particle = part_alloc(0x6E);
+    Particle *particle = part_alloc(PARTICLE_GROWING_FADING);
     unsigned char *motion;
     Vec4 *origin;
     int gray;

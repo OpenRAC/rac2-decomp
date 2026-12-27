@@ -3,6 +3,26 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum NotakWanderingCreatureBehavior {
+    NOTAK_CREATURE_IS_CALM = 0,
+    NOTAK_CREATURE_IS_ALERT = 1, /* until call_delay has run out */
+    NOTAK_CREATURE_FIGHTS = 2,
+    NOTAK_CREATURE_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum NotakWanderingCreatureState {
+    NOTAK_CREATURE_STANDS = 1,
+    NOTAK_CREATURE_WANDERS = 2,
+    NOTAK_CREATURE_GESTURES = 3,
+    NOTAK_CREATURE_WALKS_ALERT = 4,
+    NOTAK_CREATURE_NOTICES = 5,
+    NOTAK_CREATURE_CHASES = 6,
+    NOTAK_CREATURE_HITS = 7,
+    NOTAK_CREATURE_IS_THROWN = 10
+};
+
 /*
  * Class 3504.
  * Its update: wandering_creature_update_l06.

@@ -35,8 +35,6 @@ typedef struct {
 extern unsigned char g_moby_group_flags[], g_moby_nibble_table[];
 extern int g_current_map_index __attribute__((sda));
 
-#define Z(o) (*(float *)((o) + 0x18))
-#define W(o) (*(unsigned short *)((o) + 0xB2))
 #define SLOT(id) (VOICE_ROW(id))
 
 /* Updates a lift platform: waits for the player, then rides up or down between two heights with sound. */
@@ -48,7 +46,6 @@ void lift_platform_update(Moby *moby)
     unsigned char *counter;
     int uid;
     int descent_counters, ascent_counters;
-    unsigned char *q;
     int moby_uid;
     unsigned int counter_value;
 
@@ -75,7 +72,7 @@ void lift_platform_update(Moby *moby)
     case 1:
         if (hero_is_current_selected_id(moby)) {
             lift->active = 1;
-            uid = W((unsigned char *)moby);
+            uid = *(unsigned short *)(((unsigned char *)moby) + 0xB2);
             /* Each byte of the table holds two 3-bit counters, one per nibble. */
             if (uid & 1) {
                 counter = &g_moby_nibble_table[((short)uid >> 1) + (g_current_map_index << 10)];
@@ -102,9 +99,9 @@ void lift_platform_update(Moby *moby)
                 }
             }
         }
-        if (math_fabs(Z((unsigned char *)moby) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 0 && Z((unsigned char *)moby) > ((PlayerView *)&g_hero)->position[2]) {
+        if (math_fabs(*(float *)(((unsigned char *)moby) + 0x18) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 0 && *(float *)(((unsigned char *)moby) + 0x18) > ((PlayerView *)&g_hero)->position[2]) {
             if (lift->active != 1 && !(g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
-                moby_uid = W((unsigned char *)moby);
+                moby_uid = *(unsigned short *)(((unsigned char *)moby) + 0xB2);
                 if (g_level_checkpoint_l01.mobys.gone[(short)moby_uid] == 0) {
                     descent_counters = g_moby_nibble_table[((short)moby_uid >> 1) + (g_current_map_index << 10)];
                     if (moby_uid & 1) {
@@ -122,9 +119,9 @@ play:
             break;
         }
 second:
-        if (math_fabs(Z((unsigned char *)moby) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 1 && ((PlayerView *)&g_hero)->position[2] > Z((unsigned char *)moby)) {
+        if (math_fabs(*(float *)(((unsigned char *)moby) + 0x18) - ((PlayerView *)&g_hero)->position[2]) > 3.0f && lift->down == 1 && ((PlayerView *)&g_hero)->position[2] > *(float *)(((unsigned char *)moby) + 0x18)) {
             if (lift->active != 1 && !(g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
-                moby_uid = W((unsigned char *)moby);
+                moby_uid = *(unsigned short *)(((unsigned char *)moby) + 0xB2);
                 if (g_level_checkpoint_l01.mobys.gone[(short)moby_uid] == 0) {
                     ascent_counters = g_moby_nibble_table[((short)moby_uid >> 1) + (g_current_map_index << 10)];
                     if (moby_uid & 1) {
@@ -167,8 +164,8 @@ play2:
         break;
     case 3:
         flag_set_first_pending(moby);
-        if (lift->lowerZ < Z((unsigned char *)moby)) {
-            if (Z((unsigned char *)moby) - ((PlayerView *)&g_hero)->position[2] < 2.8f && Z((unsigned char *)moby) > ((PlayerView *)&g_hero)->position[2]) {
+        if (lift->lowerZ < *(float *)(((unsigned char *)moby) + 0x18)) {
+            if (*(float *)(((unsigned char *)moby) + 0x18) - ((PlayerView *)&g_hero)->position[2] < 2.8f && *(float *)(((unsigned char *)moby) + 0x18) > ((PlayerView *)&g_hero)->position[2]) {
                 if (IsPointInCuboid(g_hero.motion.pos, lift->hold_cuboid) == 0) {
                     math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, lift->lowerZ, PER_SEC_SQ(7), PER_SEC_SQ(6), PER_SEC(6));
                     lift->timer++;
@@ -177,7 +174,7 @@ play2:
                 math_step_value_toward_target(&moby->position[2], (float *)&lift->speed, lift->lowerZ, PER_SEC_SQ(7), PER_SEC_SQ(6), PER_SEC(6));
                 lift->timer++;
             }
-        } else if (!hero_is_current_selected_id(moby) && Z((unsigned char *)moby) <= lift->lowerZ) {
+        } else if (!hero_is_current_selected_id(moby) && *(float *)(((unsigned char *)moby) + 0x18) <= lift->lowerZ) {
             sound_id = lift->sound;
             lift->down = 1;
             if (sound_id != -1 && SLOT(sound_id)->voice.moby == moby && SLOT(sound_id)->voice.state) {

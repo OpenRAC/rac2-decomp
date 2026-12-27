@@ -20,10 +20,10 @@ extern unsigned char g_save_name_format[];
 void save_build_file_names_pal(unsigned char *source)
 {
     int i;
-    int value = source[0x12];
-    if (value == 0x45)
-        g_save_name_source[2] = value;
-    else if (value == 0x50)
+    int region = source[0x12];
+    if (region == 0x45)
+        g_save_name_source[2] = region;
+    else if (region == 0x50)
         g_save_name_source[2] = 0x49;
     for (i = 3; i < 7; i++)
         g_save_name_source[i] = source[i + 0xd];

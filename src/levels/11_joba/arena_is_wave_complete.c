@@ -83,11 +83,10 @@ s32 arena_is_wave_complete_l11(Moby *obj) {
    $gp, the base as a bare symbol (a three-word `sda` array keeps the `lui`/`lw` pair). */
 extern s32 g_moby_group_count_l11 __attribute__((sda));
 
-extern u8 *D_L11_001B359C_abs[3] __attribute__((sda));
+extern Moby *D_L11_001B359C_abs[3] __attribute__((sda));
 
 extern s32 arena_is_entity_far_in_direction(u8 *);
 
-#define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 
 /* Claims the slot at the state's count (+0x18C) in its 0x120 table: an empty slot is taken as it
    is, a filled one only when moby_has_free_child_slot_state2 refuses its entity and the count is still below
@@ -117,38 +116,38 @@ void arena_choose_next_squad_member(Moby *obj) {
         ok = 1;
     }
     if (ok) {
-        if (GROUP(0xC4) == 0xFF)
+        if (*(s32 *)((u8 *)state + 0xC4) == 0xFF)
             return;
-        listStart = (u16 *)g_moby_group_lists_l11[GROUP(0xC4)];
+        listStart = (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)state + 0xC4)];
         if (listStart == 0)
             return;
-        for (cursor = listStart; (GROUP(0xC4) & 0xFF) != 0xFF && GROUP(0xC4) <= g_moby_group_count_l11 && cursor != 0 &&
-                    ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[GROUP(0xC4)]);
+        for (cursor = listStart; (*(s32 *)((u8 *)state + 0xC4) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + 0xC4) <= g_moby_group_count_l11 && cursor != 0 &&
+                    ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)state + 0xC4)]);
              cursor++) {
-            member = D_L11_001B359C_abs[0] + ((*cursor & 0x7FFF) << 8);
+            member = &D_L11_001B359C_abs[0][*cursor & 0x7FFF];
             if (member == 0)
                 break;
             if (arena_is_entity_far_in_direction(member)) {
                 if (moby_has_free_child_slot_state2(member)) {
                     slots = (u8 **)state->enemy_counts;
-                    *(u8 **)((u8 *)slots + (GROUP(0x18C) << 2)) = member;
+                    *(u8 **)((u8 *)slots + (*(s32 *)((u8 *)state + 0x18C) << 2)) = member;
                     break;
                 }
             }
         }
         slots = (u8 **)state->enemy_counts;
-        if (*(u8 **)((u8 *)slots + (GROUP(0x18C) << 2)) == 0) {
-            for (cursor = (u16 *)g_moby_group_lists_l11[GROUP(0xC4)];
-                 (GROUP(0xC4) & 0xFF) != 0xFF && GROUP(0xC4) <= g_moby_group_count_l11 && cursor != 0 &&
-                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[GROUP(0xC4)]);
+        if (*(u8 **)((u8 *)slots + (*(s32 *)((u8 *)state + 0x18C) << 2)) == 0) {
+            for (cursor = (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)state + 0xC4)];
+                 (*(s32 *)((u8 *)state + 0xC4) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + 0xC4) <= g_moby_group_count_l11 && cursor != 0 &&
+                 ((cursor != 0 && (s16)cursor[-1] >= 0) || cursor == (u16 *)g_moby_group_lists_l11[*(s32 *)((u8 *)state + 0xC4)]);
                  cursor++) {
-                member = D_L11_001B359C_abs[0] + ((*cursor & 0x7FFF) << 8);
+                member = &D_L11_001B359C_abs[0][*cursor & 0x7FFF];
                 if (member == 0)
                     break;
                 if (moby_has_free_child_slot_state2(member)) {
                     if (vec_distance_xy(member->position, g_hero.motion.pos) > 30.0f) {
                         slots = (u8 **)state->enemy_counts;
-                        *(u8 **)((u8 *)slots + (GROUP(0x18C) << 2)) = member;
+                        *(u8 **)((u8 *)slots + (*(s32 *)((u8 *)state + 0x18C) << 2)) = member;
                         return;
                     }
                 }
@@ -262,13 +261,13 @@ extern f32 g_arena_spawn_angle_scale __attribute__((sda));
 
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
 #define FOR_EACH_ID(p, off) \
-    if (GROUP(off) == 0xFF) \
+    if (*(s32 *)((u8 *)state + off) == 0xFF) \
         return; \
-    { u16 *q = (u16 *)D_L11_001FC420[GROUP(off)]; \
+    { u16 *q = (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]; \
     if (q == 0) \
         return; \
-    for (p = q; (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8_1[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
+    for (p = q; (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L11_001B35B8_1[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]); \
          p++)
 #define END_IDS }
 /* One half: collect the entities of group OFF for which moby_is_state_six holds (counting the

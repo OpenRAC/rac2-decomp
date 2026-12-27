@@ -10,7 +10,6 @@
 #include "game/gameplay.h"
 
 extern void gfx_init_effect_packet(char *);
-#define EFFECT_COPY(destination, source) (*(VecQuad *)(destination) = *(VecQuad *)(source))
 
 extern CameraSystem g_ribbon_beam_camera_view;
 
@@ -55,22 +54,22 @@ void gfx_draw_two_ribbon_beam(char *owner, float *start, float *end)
     FastVecCross(&basis[2],&basis[1],basis);
     vec_scale_to_length(&basis[2],&basis[2],1.0f);
     FastVecCross(&basis[1],basis,&basis[2]);
-    EFFECT_COPY(&basis[3],startPoint);
-    EFFECT_COPY(narrow.corners[0],&thinWidth);
-    EFFECT_COPY(wide.corners[0],&wideWidth);
+    *(VecQuad *)(&basis[3]) = *(VecQuad *)startPoint;
+    *(VecQuad *)(narrow.corners[0]) = *(VecQuad *)(&thinWidth);
+    *(VecQuad *)(wide.corners[0]) = *(VecQuad *)(&wideWidth);
     FastVecScale(narrow.corners[1],narrow.corners[0],-1.0f);
     FastVecScale(wide.corners[1],wide.corners[0],-1.0f);
     transform_vector(narrow.corners[0],narrow.corners[0],basis);
     transform_vector(narrow.corners[1],narrow.corners[1],basis);
     transform_vector(wide.corners[0],wide.corners[0],basis);
     transform_vector(wide.corners[1],wide.corners[1],basis);
-    EFFECT_COPY(&basis[3],endPoint);
+    *(VecQuad *)(&basis[3]) = *(VecQuad *)endPoint;
     narrow.colors[2] = narrow.colors[3] = 0x007f7f7f;
     wide.colors[2] = wide.colors[3] = 0x00000080;
     thinWidth.z *= 0.25f;
     wideWidth.z = thinWidth.z*widthRatio;
-    EFFECT_COPY(narrow.corners[2],&thinWidth);
-    EFFECT_COPY(wide.corners[2],&wideWidth);
+    *(VecQuad *)(narrow.corners[2]) = *(VecQuad *)(&thinWidth);
+    *(VecQuad *)(wide.corners[2]) = *(VecQuad *)(&wideWidth);
     FastVecScale(narrow.corners[3],narrow.corners[2],-1.0f);
     FastVecScale(wide.corners[3],wide.corners[2],-1.0f);
     transform_vector(narrow.corners[2],narrow.corners[2],basis);

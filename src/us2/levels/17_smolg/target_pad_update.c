@@ -81,7 +81,7 @@ void target_pad_update_us2(Moby *obj)
     switch (obj->state) {
     case 0:
         if (flag_set_first_pending(obj))
-            obj->flags |= 0x10;
+            obj->flags |= MOBY_GLOWS;
         moby_set_state(obj, 1, -1);
         break;
     case 1:

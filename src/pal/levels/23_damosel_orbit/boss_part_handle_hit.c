@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
@@ -50,7 +51,7 @@ void boss_part_handle_hit_pal(Moby *moby) {
             vars->reaction.fade.color[0] = 0xFF;
             gfx_start_color_fade_pal(moby, &vars->reaction.fade.timer);
             part_spawn_hit_sparks_l23_pal(hit->source);
-            if (hit->source->oclass != 0x118F)
+            if (hit->source->oclass != MOBY_CLASS_HOMING_SHOT_4)
                 vars->info.hit_timer = 0x11;
             if (moby->parts_left != 0) {
                 float health_ratio;

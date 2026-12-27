@@ -98,9 +98,9 @@ extern int vehicle_handle_collision_pal(void *, void *);
 
 #define DI(o) (((s32 *)d)[(o) / 4])
 #define DF(o) (((float *)d)[(o) / 4])
-static __inline__ void SetAnimation(Moby *p, s32 animation, s32 mode, s32 blend)
+static __inline__ void SetAnimation(Moby *moby, s32 animation, s32 mode, s32 blend)
 {
-    if (p->next_seq != animation) anim_start_blended_pal(p, animation, mode, blend);
+    if (moby->next_seq != animation) anim_start_blended_pal(moby, animation, mode, blend);
 }
 #define OH(o) (((u16 *)obj)[(o) / 2])
 
@@ -319,7 +319,7 @@ void glider_flight_update_pal(Moby *obj)
                 moby_set_state(obj, 6, -1);
             }
         }
-        if (obj->anim_flags & 2)
+        if (obj->anim_flags & MOBY_ANIM_ENDED)
             SetAnimation(obj, 2, 0, 0xA);
         hero_move_with_mount_to_transform(obj, d);
         break;
@@ -365,8 +365,8 @@ void glider_flight_update_pal(Moby *obj)
             float height = DF(8), launch_height = DF(0x58), c = g_vehicle_slope_limit;
             if (height - launch_height <= c) {
                 if (DI(0x98) == 0) {
-                    float s = DF(0x54);
-                    DF(0x54) = s + (((g_vehicle_cruise_speed * PAL_SPEED(PER_SEC(1))) - s) * PAL_ACCEL(0.1f));
+                    float speed = DF(0x54);
+                    DF(0x54) = speed + (((g_vehicle_cruise_speed * PAL_SPEED(PER_SEC(1))) - speed) * PAL_ACCEL(0.1f));
                 }
             } else {
                 float dive_threshold = g_vehicle_slope_threshold;
@@ -510,7 +510,7 @@ void glider_flight_update_pal(Moby *obj)
             StepAngleTowardTarget(&d->turn_speed[1], 0, PAL_SPEED(0.0f), g_vehicle_angle_step_zero * PAL_SPEED(DEG_PER_SEC(1)));
             StepAngleTowardTarget(d->turn_speed, 0, PAL_SPEED(0.0f), g_vehicle_angle_step_zero * PAL_SPEED(DEG_PER_SEC(1)));
         }
-        if ((obj->anim_flags & 2) && obj->seq == 3) {
+        if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->seq == 3) {
             SetAnimation(obj, 0, 0, 0xA);
             obj->in_view = 0;
             OH(0x34) = OH(0x34) | 1;

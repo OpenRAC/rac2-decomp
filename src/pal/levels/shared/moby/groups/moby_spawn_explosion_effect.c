@@ -18,24 +18,24 @@ extern void emit_scaled_particle_burst_pal(void *, void *);
 char *moby_spawn_explosion_effect_pal(void *position, int shake, int a2, int a3, int a4, int a5, int a6, int a7, float scale)
 {
     float direction[4], normal[4], sphere[4], delta[4];
-    Moby *obj;
+    Moby *moby;
     EffectState98 *state;
-    obj = CreateMoby(0x12e8);
-    if (obj) {
-        state = obj->pvars;
-        obj->update_dist = 0xff;
-        obj->draw_dist = 0xff;
-        obj->state = 0;
-        qcopy(obj->position, position);
-        obj->position[3] = 1.0f;
-        FastVecSub(direction, g_camera_l05.pos, obj->position);
+    moby = CreateMoby(0x12e8);
+    if (moby) {
+        state = moby->pvars;
+        moby->update_dist = 0xff;
+        moby->draw_dist = 0xff;
+        moby->state = 0;
+        qcopy(moby->position, position);
+        moby->position[3] = 1.0f;
+        FastVecSub(direction, g_camera_l05.pos, moby->position);
         vec_scale_to_length(direction, direction, 1.0f);
-        gravity_get_up_direction(obj->position, normal, 1);
-        qcopy(obj->rot_rows, direction);
-        FastVecCross(obj->rot_rows[1], obj->rot_rows, normal);
-        vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], 1.0f);
-        FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows);
-        obj->rot_rows[0][3] = obj->rot_rows[1][3] = obj->rot_rows[2][3] = 0.0f;
+        gravity_get_up_direction(moby->position, normal, 1);
+        qcopy(moby->rot_rows, direction);
+        FastVecCross(moby->rot_rows[1], moby->rot_rows, normal);
+        vec_scale_to_length(moby->rot_rows[1], moby->rot_rows[1], 1.0f);
+        FastVecCross(moby->rot_rows[2], moby->rot_rows[1], moby->rot_rows);
+        moby->rot_rows[0][3] = moby->rot_rows[1][3] = moby->rot_rows[2][3] = 0.0f;
         state->duration = state->timer = 50;
         state->scale2 = scale * 2.0f;
         state->scale4 = scale * 4.0f;
@@ -46,7 +46,7 @@ char *moby_spawn_explosion_effect_pal(void *position, int shake, int a2, int a3,
         state->a6 = a6;
         state->a7 = a7;
         state->scale = scale;
-        qcopy(sphere, obj->position);
+        qcopy(sphere, moby->position);
         sphere[3] = scale * 3.0f;
         if (fast_bsphere_check(sphere, 128.0f) == 1) {
             state->delay = 8;
@@ -58,7 +58,7 @@ char *moby_spawn_explosion_effect_pal(void *position, int shake, int a2, int a3,
                 camera->shake[0].amplitude = 0.075f;
             }
             if (state->visible) {
-                FastVecSub(delta, obj->position, g_camera_l05.pos);
+                FastVecSub(delta, moby->position, g_camera_l05.pos);
                 vec_scale_to_length(delta, delta, 1.0f);
                 if (1.5707964f - FastArcSin(FastVecDot(delta, g_camera_l05.matrix[0])) < 0.45378566f)
                     state->visible = 1;
@@ -69,7 +69,7 @@ char *moby_spawn_explosion_effect_pal(void *position, int shake, int a2, int a3,
             state->delay = 0;
             state->visible = 0;
         }
-        emit_scaled_particle_burst_pal(obj, normal);
+        emit_scaled_particle_burst_pal(moby, normal);
     }
-    return obj;
+    return moby;
 }

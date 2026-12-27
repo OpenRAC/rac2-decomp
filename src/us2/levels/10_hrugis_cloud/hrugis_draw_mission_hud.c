@@ -106,11 +106,11 @@ s32 hrugis_draw_mission_hud_us2(void) {
     char text[128];
     char *label;
     u32 colors[2], colors2[2];
-    HrugisMissionHudBlock b0, b1, b2;
-    s32 a, b, c, score, idx, newidx, color, text_x;
+    HrugisMissionHudBlock gradient_first, gradient_second, gradient_third;
+    s32 time_part0, time_part1, time_part2, score, idx, newidx, color, text_x;
     void *object;
     HudBlinkVars *data = *(HudBlinkVars **)(g_hud_blink_moby + 0x68);
-    f32 x, y, ratio, tmp, base, end, fill, tween_color;
+    f32 x, y, ratio, bar_right, base, end, fill, tween_color;
     void *sprite0, *sprite2;
 
     switch (g_selected_mission_kind) {
@@ -177,9 +177,9 @@ s32 hrugis_draw_mission_hud_us2(void) {
         sprintf(text, g_str_hud_score_format, label, g_gate_frame_counter);
         text_x = g_hud_panel_third_x - 65;
         text_draw_medium(text_x, label_y((void *)text_x, g_hud_panel_third_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
-        math_split_time_into_parts(g_mission_time_value, &a, &b, &c);
+        math_split_time_into_parts(g_mission_time_value, &time_part0, &time_part1, &time_part2);
         label = GetLocalizedString(0x2e19);
-        sprintf(text, g_str_hud_time_format, label, a, b, c);
+        sprintf(text, g_str_hud_time_format, label, time_part0, time_part1, time_part2);
         text_x2 = g_hud_panel_first_x - 80;
         text_draw_medium(text_x2, label_y((void *)text_x2, g_hud_panel_first_y - 8, g_hud_scale_l10, half, 1), 0x80808080, text, 128);
         break;
@@ -248,9 +248,9 @@ s32 hrugis_draw_mission_hud_us2(void) {
         }
         colors[1] = FastTweenColor(0x800000ff, 0x8000ff00, fill);
         colors[0] = 0x800000ff;
-        tmp = fill * 200.0f + 156.0f;
+        bar_right = fill * 200.0f + 156.0f;
         if (data->blink_on)
-            gfx_draw_screen_rectangle(156, 14, (s32)tmp, 27, 1, colors);
+            gfx_draw_screen_rectangle(156, 14, (s32)bar_right, 27, 1, colors);
 
         /* Ammo bar. */
         idx = ship_item_get_owned_level(SHIP_ITEM_BOOST);
@@ -263,19 +263,19 @@ s32 hrugis_draw_mission_hud_us2(void) {
         colors2[0] = 0x800000ff;
         colors2[1] = color;
         end = end * fill;
-        tmp = base + end;
+        bar_right = base + end;
         if (fill > 0.0f)
-            gfx_draw_screen_rectangle(450, 8, (s32)tmp, 19, 1, colors2);
+            gfx_draw_screen_rectangle(450, 8, (s32)bar_right, 19, 1, colors2);
 
         /* Weapon icons and the fill count. */
-        b0 = g_hud_color_block_first;
-        b1 = g_hud_color_block_second;
-        b2 = g_hud_color_block_third;
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 21, 7, 30, 30, &b1);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, 0), 21, 7, 30, 30, &b0);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].icon), 21, 7, 30, 30, &b2);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 462, 9, 30, 30, &b1);
-        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l10[ship_item_get_owned_level(SHIP_ITEM_BOOST)].icon), 462, 9, 30, 30, &b2);
+        gradient_first = g_hud_color_block_first;
+        gradient_second = g_hud_color_block_second;
+        gradient_third = g_hud_color_block_third;
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 21, 7, 30, 30, &gradient_second);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, 0), 21, 7, 30, 30, &gradient_first);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].icon), 21, 7, 30, 30, &gradient_third);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, 1), 462, 9, 30, 30, &gradient_second);
+        hud_draw_sprite_gradient(GetIconFrame(0xea97, g_ship_items_l10[ship_item_get_owned_level(SHIP_ITEM_BOOST)].icon), 462, 9, 30, 30, &gradient_third);
         sprintf(text, g_str_hud_value_format, g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].ammo,
                       g_ship_items_l10[ship_item_get_owned_level(g_mission_record_index)].max_ammo);
         text_draw_small(67, 5, 0x80808080, text, 128);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "pal_units.h"
 #include "moby_classes.h"
 #include "structs/pad.h"
@@ -40,11 +41,11 @@ void placement_object_update_pal(Moby *obj)
     {
         Hero *player = ((u8 *)&g_hero);
 
-        if (player->items[0].state == 3)
+        if (player->items[0].state == HERO_ITEM_RELEASED)
             g_placement_object_current = 0;
         moby_transform_joint_to_world(obj, 0, pos);
         ctx->is_shown = 0;
-        CalculateAimedLaunchVelocity(offset, pos, 0, 0, 1.6f, player->state.current == 29 ? 11.0f : 4.5f,
+        CalculateAimedLaunchVelocity(offset, pos, 0, 0, 1.6f, player->state.current == HERO_STATE_LOOK_WITH_WEAPON ? 11.0f : 4.5f,
                       PAL_SPEED(PER_SEC(8)), 0.0044f);
     }
     ctx->has_hit = coll_trace_projectile_to_impact_pal(pos, offset, ctx, ctx->normal, obj, &hit, &surface, 0.0044f);

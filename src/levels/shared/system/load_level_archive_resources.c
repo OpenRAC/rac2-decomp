@@ -123,7 +123,6 @@ int LoadLevelArchiveResources(int load, int resume)
     char *numbers;
     LevelTextureRow *tfrag_textures, *moby_textures, *tie_textures, *shrub_textures;
     int class_d54_slot;
-    int j;
     char *sounds;
     SoundListRow *list;
     unsigned short *class_ids;

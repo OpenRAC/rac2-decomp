@@ -1787,7 +1787,6 @@ void hero_action_state_update_us2(void) {
         s32 now;
         u32 st;
         u32 sa;
-        u32 sb;
         u32 sc;
         s32 lim;
         s32 frames;

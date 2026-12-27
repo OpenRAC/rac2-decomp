@@ -82,13 +82,6 @@ void part_spawn_falling(Moby *moby)
 /* ---- A walking enemy ---- */
 
 /* Its own data, as far as this file reads it. */
-typedef struct {
-    u8 unk_000[0x180];
-    /* 0x180 */ u8 damage_state[0x70]; /* what moby_apply_damage_to_object works on */
-    /* 0x1F0 */ s16 held_moby; /* the number of a moby, -1: none */
-    u8 unk_1F2[0x162];
-    /* 0x354 */ s32 aim_target; /* passed to weapon_select_aim_target (assumed) */
-} WalkerVars;
 
 #define HURT_RESULT 4 /* from this result on, the hit is a hard one (assumed) */
 
@@ -102,7 +95,7 @@ extern int weapon_select_aim_target(Moby *moby, int target, f32 a4, f32 a5, int 
    hard one it goes to state 6, and in level 9 lets go of the moby it holds. Then it aims. */
 void enemy_step_animation(Moby *moby)
 {
-    WalkerVars *vars = moby->pvars;
+    HoverTankVars *vars = moby->pvars;
     s16 held_moby;
     int result;
 
@@ -115,20 +108,20 @@ void enemy_step_animation(Moby *moby)
             moby->shadow_range = 30;
         }
     }
-    result = moby_apply_damage_to_object(moby, vars->damage_state, 0);
+    result = moby_apply_damage_to_object(moby, &vars->reaction.fade, 0);
     if (result >= HURT_RESULT) {
         if (g_current_map_index == LEVEL_DOBBO) {
-            held_moby = vars->held_moby;
+            held_moby = vars->reaction.attacker_slot;
             if (held_moby != -1) {
                 if (moby_is_hero_or_special(g_moby_pool_start_l09 + held_moby) == 0) {
                     g_release_busy_flag = 0;
                 }
-                vars->held_moby = -1;
+                vars->reaction.attacker_slot = -1;
             }
         }
         moby_set_state(moby, 6, -1);
     }
-    weapon_select_aim_target(moby, vars->aim_target, 0.0f, 0.0f, 0, 0);
+    weapon_select_aim_target(moby, vars->state_flag, 0.0f, 0.0f, 0, 0);
 }
 
 /* ---- The Megacorp trooper ---- */

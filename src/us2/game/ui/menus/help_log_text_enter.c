@@ -26,7 +26,6 @@ extern MenuSystem g_menu_system;
 /* Starts the block load: clears the loader's saved values and marks the chunk slots whose key is below the limit. */
 int help_log_text_enter_us2(char *menu)
 {
-    int length;
     int i;
     unsigned int *key;
     unsigned int *flags;
@@ -94,7 +93,6 @@ int help_log_text_update_us2(char *menu)
     case 0:
         g_data_header_offset = 0;
         if (g_music_state.read_state == 0) {
-
             if (load_start_disc_read(g_menu_system.help_text_buffer, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, 1))
                 loader->state = 1;
             else

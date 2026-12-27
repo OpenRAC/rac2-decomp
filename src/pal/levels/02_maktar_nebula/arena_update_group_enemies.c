@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/cuboid.h"
 #include "structs/level_chunks.h"
 #include "pvars/maktar_nebula_arena.h"
@@ -28,11 +29,10 @@ extern void flamethrower_robot_knock_out(char *);
 extern void blade_ball_explode(char *);
 extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
 extern s32 g_moby_group_count_l02[] __attribute__((sda));
-#define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(entry_ptr, off) \
-    for (entry_ptr = (u16 *)D_L02_001FC060[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L02_001B35B8[0] && entry_ptr != 0 && \
-         ((entry_ptr != 0 && (s16)entry_ptr[-1] >= 0) || entry_ptr == (u16 *)D_L02_001FC060[GROUP(off)]); \
+    for (entry_ptr = (u16 *)D_L02_001FC060[*(s32 *)((u8 *)state + off)]; \
+         (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L02_001B35B8[0] && entry_ptr != 0 && \
+         ((entry_ptr != 0 && (s16)entry_ptr[-1] >= 0) || entry_ptr == (u16 *)D_L02_001FC060[*(s32 *)((u8 *)state + off)]); \
          entry_ptr++)
 extern void armed_enemy_drop_held_and_reset(char *, int, int);
 extern u8 g_game_flag_table[];
@@ -64,10 +64,10 @@ void arena_update_group_enemies_pal(Moby *actor) {
             coll_point_inside_record_volume(entity->position, state->arena_volume) != 0)
             continue;
         switch (entity->oclass) {
-        case 0x9CA:
+        case MOBY_CLASS_MEGACORP_GLADIATOR:
             armed_enemy_drop_held_and_reset(entity, 0, 0);
             break;
-        case 0xB22:
+        case MOBY_CLASS_MSR_CHAINSAW_MODEL:
             moby_set_anim_type_three(entity, 0, -1);
             actor_tear_down(entity);
             break;

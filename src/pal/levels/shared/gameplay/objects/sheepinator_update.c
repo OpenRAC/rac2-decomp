@@ -2,6 +2,7 @@
  * PAL names of the release's own callees. The peak-level store repeats the 50 Hz scale: the second
  * division is CSEd into the first and only its divide-by-zero trap stays. */
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "enums/level.h"
@@ -169,7 +170,7 @@ have_target:
         gauge_popup_show(1, math_update_angle_and_blend(context->beam, D_L00_001AFFB0_sda, g_sheepinator_beam_angles[1], rate * PAL_SPEED(DEG_PER_SEC(1))), 0, g_sheepinator_charge_ratio);
         if (context->target && context->remaining <= 0.0f) {
             int target_class = (((Moby *)(context->target))->oclass);
-            if (g_current_map_index == LEVEL_TODANO && target_class == 0xFB4) {
+            if (g_current_map_index == LEVEL_TODANO && target_class == MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 g_sheepinator_shot_counter[0] = g_sheepinator_shot_counter[0] + 1;
                 if (g_sheepinator_shot_counter[0] >= 16 && !g_item_enabled_flags[ITEM_CHOPPER]) {
                     g_item_enabled_flags[ITEM_CHOPPER] = 1;

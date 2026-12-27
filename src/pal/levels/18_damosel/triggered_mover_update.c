@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "structs/checkpoint.h"
@@ -89,7 +90,7 @@ void triggered_mover_update_l18_pal(Moby *obj)
         (*(&obj->hit_slot))=255;
         break;
     case 2:
-        if (flag_set_first_pending(obj) && (obj->oclass==0xEDB || obj->oclass==0x1146)) PlayMobySound(0,0,obj);
+        if (flag_set_first_pending(obj) && (obj->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET || obj->oclass==MOBY_CLASS_TRIGGERED_MOVE_TO_TARGET_2)) PlayMobySound(0,0,obj);
         state->progress+=1.0f/(((state->move_frames * 5.0f + 2.0f) * 0.16666667f) * 1.0f);
         if (state->progress>1) state->progress=1;
         ease=1.0f-FastCos(state->progress*PI);

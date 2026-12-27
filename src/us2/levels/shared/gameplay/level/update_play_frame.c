@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/save_screen.h"
+#include "enums/message_mode.h"
 #include "enums/level.h"
 #include "enums/game_mode.h"
 #include "structs/usage_stat.h"
@@ -54,13 +56,13 @@ void update_play_frame_us2(void)
     int blocked;
     int special;
 
-    if (level_get_flag_b() && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0))
+    if (level_get_flag_b() && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, 0, 0))
         return;
-    if (level_get_int_value_b_us2() && !g_current_game_mode_l00 && (g_save_menu_flags & 0x600)
-        && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0))
+    if (level_get_int_value_b_us2() && !g_current_game_mode_l00 && (g_save_menu_flags & (SAVE_FLAG_SAVED | SAVE_FLAG_AUTO_SAVE_OFF))
+        && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, 0, 0))
         return;
     if (mode_is_two_us2() && !g_current_game_mode_l00 && level_get_int_value_b_us2()
-        && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0))
+        && !game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, 0, 0))
         return;
     if (stub_return_zero_4_any_2())
         return;
@@ -87,7 +89,7 @@ void update_play_frame_us2(void)
             if (hud_is_open_done()) {
                 if (g_hero.vehicle_mode != HERO_AS_CLANK)
                     hero_update_button_hold_timers();
-                if (!game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 7, 0, 0))
+                if (!game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_WEAPON_SELECT, 0, 0))
                     return;
             }
         }
@@ -119,7 +121,7 @@ void update_play_frame_us2(void)
             }
             if (g_spherical_world_l00 && !g_hollow_world_l00) {
                 if ((g_current_map_index == LEVEL_JAMMING_ARRAY || (g_hero.state.current != HERO_STATE_GIANT_CLANK_JUMP && g_hero.state.current != HERO_STATE_GIANT_CLANK_FALL))
-                    && game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 6, 0, 0)) {
+                    && game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_LOOK_AROUND, 0, 0)) {
                     if (g_progress_statistics[35].count < 0xFFFF)
                         g_progress_statistics[35].count++;
                 }

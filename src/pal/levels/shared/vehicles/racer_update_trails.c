@@ -61,8 +61,8 @@ void racer_update_trails_pal(void)
             point[3] = trail->ages[0] * widthStep + 0.01f + *age * widthStep;
         }
         if (count < 8 &&
-            ((trail->owner->oclass == 0xbbc && g_race_bike_mode) ||
-             (trail->owner->oclass == 0xb2d && /* moby class 2861 */
+            ((trail->owner->oclass == MOBY_CLASS_HOVERBIKE_RACE && g_race_bike_mode) ||
+             (trail->owner->oclass == MOBY_CLASS_ENEMY_HOVERBIKE && /* moby class 2861 */
               *(int *)(trail->owner->pvars + 0x244)))) {
             if (trail->ages[count - 1] < 3)
                 continue;

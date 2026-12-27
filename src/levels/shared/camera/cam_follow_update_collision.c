@@ -26,8 +26,6 @@ void cam_follow_update_collision(Camera *camera)
     char *wanted_height_part = vars->target.pos_up;
     char *eye_offset;
     CameraFollow *view = g_camera_l00.follow.pos;
-    char *pi;
-    char *vp;
     float height, clearance, ratio, eye_height, distance;
     hero_copy_vector_to_out(camera, hero_position);
     weapon_update_held_anim_state(camera);

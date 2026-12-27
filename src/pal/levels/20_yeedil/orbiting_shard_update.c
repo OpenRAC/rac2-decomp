@@ -79,7 +79,7 @@ void orbiting_shard_update_pal(unsigned char *obj)
         {
             float rate;
 
-            { float b = g_shard_z_rate * PAL_SPEED(PER_SEC(1)); math_step_value_toward_target((float *)(obj + 0x18), &shard->z_speed, shard->base_z + 1.0f, g_shard_z_speed * PAL_ACCEL(PER_SEC_SQ(1)), g_shard_z_speed * PAL_ACCEL(PER_SEC_SQ(1)), b); }
+            { float z_rate = g_shard_z_rate * PAL_SPEED(PER_SEC(1)); math_step_value_toward_target((float *)(obj + 0x18), &shard->z_speed, shard->base_z + 1.0f, g_shard_z_speed * PAL_ACCEL(PER_SEC_SQ(1)), g_shard_z_speed * PAL_ACCEL(PER_SEC_SQ(1)), z_rate); }
             rate = g_shard_length_rate * PAL_SPEED(PER_SEC(1));
             FastVecSub(target, g_hero.motion.near_ground_point, obj + 0x10);
             target[2] = 0.0f;

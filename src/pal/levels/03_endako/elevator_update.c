@@ -1,4 +1,5 @@
 #include "names.h"
+#include "moby_classes.h"
 /* elevator_l02_update_l03_pal, the PAL copy of elevator_update_l02: the same C. */
 #include "common.h"
 #include "structs/hero.h"
@@ -61,7 +62,7 @@ void elevator_l02_update_l03_pal(Moby *moby) {
                 FastVecSub(delta_ptr,g_camera_eye_l02,(&g_elevator_stop_cuboids_abs[data->waypoint])->position);
                 matrix_mul_vec3(delta_ptr,delta_ptr,(&g_elevator_stop_cuboids_abs[data->waypoint])->inverse[0]);
                 if (IsPointInCuboid(g_hero.motion.pos,data->waypoint) || (math_fabs(delta[0])<1.0f && math_fabs(delta[1])<1.0f)) {
-                    if (moby->oclass==0xbf5) target+=5.0f; else target+=3.0f;
+                    if (moby->oclass==MOBY_CLASS_ELEVATOR_2) target+=5.0f; else target+=3.0f;
                 }
                 speed+=speed;
             } else target+=0.15f;

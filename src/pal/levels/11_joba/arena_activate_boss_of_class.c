@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 /* arena_activate_boss_of_class_pal, the PAL copy of arena_activate_boss_of_class: the same C with the callee is PAL's
    joba_rail_reset_pal. */
 #include "pvars/joba_arena.h"
@@ -37,7 +38,7 @@ u8 *arena_activate_boss_of_class_pal(Moby *obj, s32 id) {
             record->oclass == id && record->state == 1) {
             record->parent = obj;
             switch (id) {
-            case 0xD4A:
+            case MOBY_CLASS_ROTOR_GROUP_STATE:
                 rotor_reset_group(record);
                 state->placed[6] += 1;
                 return record;

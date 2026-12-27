@@ -78,7 +78,7 @@ void gorn_path_marker_course_update_pal(Moby *moby)
         g_space_mission_state_l15.race_path = vars->path;
         space_set_no_enemies(0);
         list = space_get_enemy_kinds(); object_count = level_get_saved_value();
-        for (i = 0; i < object_count; i++) if (((Moby *)list[i])->oclass == 0xF82) space_spawn_enemy_group_pal(list[i], 1);
+        for (i = 0; i < object_count; i++) if (((Moby *)list[i])->oclass == MOBY_CLASS_FOLLOW_POINT_ROUTE) space_spawn_enemy_group_pal(list[i], 1);
         path = (PathRoute *)g_paths_l15[vars->path];
         while ((!first || !next) && index != path->point_count) {
             if (path->point[index].f[3] != -1) {

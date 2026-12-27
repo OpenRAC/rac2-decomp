@@ -30,10 +30,10 @@ extern void resident_menus_update_us2(void);
 /* Advances the purchase menu and its model previews, then runs the shared update. */
 void shop_update_purchase_menu_and_preview_us2(void)
 {
-    int i, v;
+    int i, item_id;
     Moby *m;
     float x, y;
-    double d;
+    double stick_magnitude;
     float vec[4];
 
     ForceClaimNotice(6, 0, 1);
@@ -57,11 +57,11 @@ void shop_update_purchase_menu_and_preview_us2(void)
         if (g_vendor_menu_state_l00.draw_ready) {
             g_vendor_menu_state_l00.draw_ready = 0;
             if (g_vendor_menu_state_l00.old_held_item >= 0) {
-                v = g_disc_table.held_items[g_vendor_menu_state_l00.old_held_item].oclass;
+                item_id = g_disc_table.held_items[g_vendor_menu_state_l00.old_held_item].oclass;
                 snd_pump_music_and_disc_read(1);
-                LoadClassIntoFreeCacheSlot(v);
+                LoadClassIntoFreeCacheSlot(item_id);
                 snd_pump_music_and_disc_read(1);
-                SwitchCachedDiscAsset(v);
+                SwitchCachedDiscAsset(item_id);
             } else {
                 g_load_entry_index = -1;
             }
@@ -136,15 +136,15 @@ void shop_update_purchase_menu_and_preview_us2(void)
                     m->rot[0] = g_vendor_menu_state_l00.unk_0B4;
                     m->rot[1] = g_vendor_menu_state_l00.unk_0B8;
                     m->rot[2] = g_vendor_menu_state_l00.unk_0BC;
-                    d = x;
-                    if (d < 0.0)
-                        d = 0.0 - d;
-                    if (d > (double)0.0001f)
+                    stick_magnitude = x;
+                    if (stick_magnitude < 0.0)
+                        stick_magnitude = 0.0 - stick_magnitude;
+                    if (stick_magnitude > (double)0.0001f)
                         goto moved;
-                    d = y;
-                    if (d < 0.0)
-                        d = 0.0 - d;
-                    if (d > (double)0.0001f) {
+                    stick_magnitude = y;
+                    if (stick_magnitude < 0.0)
+                        stick_magnitude = 0.0 - stick_magnitude;
+                    if (stick_magnitude > (double)0.0001f) {
                     moved:
                         g_vendor_menu_state_l00.unk_0A4 = 180;
                     }

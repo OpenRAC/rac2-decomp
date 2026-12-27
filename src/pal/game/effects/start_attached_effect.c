@@ -54,7 +54,6 @@ int StartAttachedEffect_pal(Moby *target, int weapon_id, int arg)
     int base_weapon_id = g_weapon_table[weapon_id].prev_row;
     int result = 1, alternate;
     int i, red, green, blue;
-    char *p;
     TargetInfo *health;
     if (!base_weapon_id) base_weapon_id = weapon_id;
     if (!(g_weapon_mods_owned[base_weapon_id] & 8)) return result;

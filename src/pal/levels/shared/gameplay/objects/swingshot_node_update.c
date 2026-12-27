@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/swingshot_node.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -10,12 +11,6 @@
 #include "globals/hero_state_block_data.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct SwingshotL03NodeUpdateVars {
-    /* 0x00 */ u8 pad_00[0x30];
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ u8 pad_34[0x8];
-    /* 0x3C */ s32 unk_3C;
-} SwingshotL03NodeUpdateVars;
 
 /* swingshot_node_update_l03_pal, the PAL copy of swingshot_node_update: the same C, where the turn rates
  * 0.0017453294f and 0.20943955f become 0.0025132746f and 0.25132746f, and the particle time
@@ -34,7 +29,7 @@ extern void *part_spawn_hero_relative(void *, void *, int, int, int, int, float)
 
 /* Updates a Swingshot node moby: sets it up, aims it at the hero, shoots sparks, and re-arms it when its trigger turns on. (PAL: 50 Hz turn rates and spark times) */
 void swingshot_node_update_l03_pal(Moby *object) {
-    SwingshotL03NodeUpdateVars *state = object->pvars;
+    SwingshotNodeVars *state = object->pvars;
     Moby *related;
     Vec4f position;
     Vec4f velocity;
@@ -47,9 +42,9 @@ void swingshot_node_update_l03_pal(Moby *object) {
     case 0:
         flags = object->flags | MOBY_IS_TARGET;
         object->flags = flags;
-        if (state->unk_30 != -1 ||
-            (state->unk_3C != -1 &&
-             (related = &g_moby_pool_start_l03[state->unk_3C]) != 0 &&
+        if (state->needed_mission != -1 ||
+            (state->linked_moby != -1 &&
+             (related = &g_moby_pool_start_l03[state->linked_moby]) != 0 &&
              related->state != 0xFE && related->state != 0xFD)) {
             object->update_dist = 0xFF;
             object->flags = flags | 0x41;
@@ -83,16 +78,16 @@ void swingshot_node_update_l03_pal(Moby *object) {
             cam_update_aim_target_candidate(object);
         break;
     case 2:
-        if (g_moby_group_flags[state->unk_30 + g_current_map_index[0] * 16] == 0) {
-            if (state->unk_3C == -1)
+        if (g_moby_group_flags[state->needed_mission + g_current_map_index[0] * 16] == 0) {
+            if (state->linked_moby == -1)
                 return;
-            related = &g_moby_pool_start_l03[state->unk_3C];
+            related = &g_moby_pool_start_l03[state->linked_moby];
             if (related && related->state != 0xFE && related->state != 0xFD)
                 return;
         }
         object->flags &= ~(MOBY_HIDDEN | MOBY_NO_ANIM);
         moby_fuse_linked_objects(object, object->position, object->rot, 0, 0);
-        state->unk_30 = -1;
+        state->needed_mission = -1;
         object->state = 0;
         break;
     default:

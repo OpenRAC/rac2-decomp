@@ -97,16 +97,16 @@ void damosel_group_trigger_update_pal(Moby *object)
         state->is_active = 0;
         protopet_reset_group_members(object);
         if (state->first_actor != -1) {
-            u8 *base = g_moby_pool_start_l18[0];
-            (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) |= 2;
-            (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) |= 1;
-            (*(s32 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x98)) = 0;
+            Moby *base = g_moby_pool_start_l18[0];
+            MOBY_AT(base, state->first_actor)->flags |= MOBY_NO_UPDATE;
+            MOBY_AT(base, state->first_actor)->flags |= MOBY_HIDDEN;
+            MOBY_AT(base, state->first_actor)->collision = 0;
         }
         if (state->second_actor != -1) {
-            u8 *base = g_moby_pool_start_l18[0];
-            (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) |= 2;
-            (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) |= 1;
-            (*(s32 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x98)) = 0;
+            Moby *base = g_moby_pool_start_l18[0];
+            MOBY_AT(base, state->second_actor)->flags |= MOBY_NO_UPDATE;
+            MOBY_AT(base, state->second_actor)->flags |= MOBY_HIDDEN;
+            MOBY_AT(base, state->second_actor)->collision = 0;
         }
         if ((g_moby_group_flags[state->done_mission + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[state->group_flag + g_current_map_index[0] * 16] & 0x80)) {
             state_set_flag_one();
@@ -204,27 +204,27 @@ void damosel_group_trigger_update_pal(Moby *object)
     gfx_add_draw_callback_third(DrawSegmentedBeams, object);
     if ((g_moby_group_flags[state->start_mission + g_current_map_index[0] * 16] & 0x80) || ((g_moby_group_flags[state->mission + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[state->done_mission + g_current_map_index[0] * 16] & 0x80))) {
         if (state->second_actor != -1 && state->third_actor != -1) {
-            u8 *base = g_moby_pool_start_l18[0];
-            if (((*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) & 1) && (((*(u16 *)((((u8 *)((state->third_actor << 8) + (s32)base))) + 0x34)) ^ 1) & 1)) {
-                (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
-                (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
-                (*(s32 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)((state->second_actor << 8) + (s32)base)) + 0x24)) + 0x10));
-                if (state->third_actor != -1) (*(u16 *)((((u8 *)((state->third_actor << 8) + (s32)base))) + 0x34)) |= 2;
+            Moby *base = g_moby_pool_start_l18[0];
+            if ((MOBY_AT(base, state->second_actor)->flags & MOBY_HIDDEN) && ((MOBY_AT(base, state->third_actor)->flags ^ MOBY_HIDDEN) & MOBY_HIDDEN)) {
+                MOBY_AT(base, state->second_actor)->flags &= ~MOBY_NO_UPDATE;
+                MOBY_AT(base, state->second_actor)->flags &= ~MOBY_HIDDEN;
+                MOBY_AT(base, state->second_actor)->collision = MOBY_AT(base, state->second_actor)->pclass->collision;
+                if (state->third_actor != -1) MOBY_AT(base, state->third_actor)->flags |= MOBY_NO_UPDATE;
                 {
                     Moby *next_base = g_moby_pool_start_l18[0];
-                    (*(u16 *)((u8 *)next_base + 0x34 + (state->third_actor) * 256)) |= 1;
+                    (*(u16 *)((u8 *)next_base + 0x34 + (state->third_actor) * 256)) |= MOBY_HIDDEN;
                     (*(s32 *)((u8 *)next_base + 0x98 + (state->third_actor) * 256)) = 0;
                 }
             }
         }
     }
     if ((g_moby_group_flags[state->done_mission + g_current_map_index[0] * 16] & 0x80) && !(g_moby_group_flags[state->group_flag + g_current_map_index[0] * 16] & 0x80)) {
-        u8 *base = g_moby_pool_start_l18[0];
+        Moby *base = g_moby_pool_start_l18[0];
         if (state->second_actor != -1) {
-            (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) |= 2;
-            (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) |= 1;
-            (*(s32 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x98)) = 0;
-            protopet_clear_link_minus_one(base + (state->protopet << 8));
+            MOBY_AT(base, state->second_actor)->flags |= MOBY_NO_UPDATE;
+            MOBY_AT(base, state->second_actor)->flags |= MOBY_HIDDEN;
+            MOBY_AT(base, state->second_actor)->collision = 0;
+            protopet_clear_link_minus_one((u8 *)base + (state->protopet << 8));
             protopet_clear_link_minus_one(&g_moby_pool_start_l18[0][state->linked_moby]);
         }
     }
@@ -234,10 +234,10 @@ void damosel_group_trigger_update_pal(Moby *object)
         moby_mark_table_entry_flagged(state->group_flag);
         hero_detach_from_object_pal(0);
         if (state->first_actor != -1) {
-            u8 *base = g_moby_pool_start_l18[0];
-            (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
-            (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
-            (*(s32 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)((state->first_actor << 8) + (s32)base)) + 0x24)) + 0x10));
+            Moby *base = g_moby_pool_start_l18[0];
+            MOBY_AT(base, state->first_actor)->flags &= ~MOBY_NO_UPDATE;
+            MOBY_AT(base, state->first_actor)->flags &= ~MOBY_HIDDEN;
+            MOBY_AT(base, state->first_actor)->collision = MOBY_AT(base, state->first_actor)->pclass->collision;
         }
         if (state->moby_to_switch_on != -1) {
             if (state->first_flagged != -1) moby_set_flag_bit(&g_moby_pool_start_l18[0][state->first_flagged], 1);
@@ -248,16 +248,16 @@ void damosel_group_trigger_update_pal(Moby *object)
     if (object->command && (g_moby_group_flags[state->start_mission + g_current_map_index[0] * 16] & 0x80)) {
         object->command = 0;
         if (state->second_actor != -1) {
-            u8 *base = g_moby_pool_start_l18[0];
-            (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFD;
-            (*(u16 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x34)) &= 0xFFFE;
-            (*(s32 *)((((u8 *)((state->second_actor << 8) + (s32)base))) + 0x98)) = (*(s32 *)((*(u8 **)(((u8 *)((state->second_actor << 8) + (s32)base)) + 0x24)) + 0x10));
+            Moby *base = g_moby_pool_start_l18[0];
+            MOBY_AT(base, state->second_actor)->flags &= ~MOBY_NO_UPDATE;
+            MOBY_AT(base, state->second_actor)->flags &= ~MOBY_HIDDEN;
+            MOBY_AT(base, state->second_actor)->collision = MOBY_AT(base, state->second_actor)->pclass->collision;
         }
         if (state->first_actor != -1) {
-            u8 *base = g_moby_pool_start_l18[0];
-            (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) |= 2;
-            (*(u16 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x34)) |= 1;
-            (*(s32 *)((((u8 *)((state->first_actor << 8) + (s32)base))) + 0x98)) = 0;
+            Moby *base = g_moby_pool_start_l18[0];
+            MOBY_AT(base, state->first_actor)->flags |= MOBY_NO_UPDATE;
+            MOBY_AT(base, state->first_actor)->flags |= MOBY_HIDDEN;
+            MOBY_AT(base, state->first_actor)->collision = 0;
         }
         if (state->first_flagged != -1) moby_set_flag_bit(&g_moby_pool_start_l18[0][state->first_flagged], 1);
         if (state->second_flagged != -1) moby_set_flag_bit(&g_moby_pool_start_l18[0][state->first_flagged], 1);

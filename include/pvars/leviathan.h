@@ -4,6 +4,28 @@
 #include "structs/moby_blocks.h"
 #include "structs/cam_override.h"
 
+/* Moby.behavior */
+enum LeviathanBehavior {
+    LEVIATHAN_IS_CALM = 0,
+    LEVIATHAN_IS_ALERT = 1,
+    LEVIATHAN_FIGHTS = 2,
+    LEVIATHAN_IS_DEAD = 3,
+    LEVIATHAN_WAS_HIT = 4
+};
+
+/* Moby.state */
+enum LeviathanState {
+    LEVIATHAN_STANDS = 2,
+    LEVIATHAN_GESTURES = 3,
+    LEVIATHAN_SPITS = 4,
+    LEVIATHAN_PAUSES = 5,
+    LEVIATHAN_DIVES = 7,
+    LEVIATHAN_IS_UNDER_GROUND = 8,
+    LEVIATHAN_COMES_OUT = 9,
+    LEVIATHAN_LANDS = 10,
+    LEVIATHAN_EATS = 11
+};
+
 /*
  * Class 3927 (MOBY_CLASS_ARCTIC_LEVIATHAN).
  * Its update: leviathan_update.

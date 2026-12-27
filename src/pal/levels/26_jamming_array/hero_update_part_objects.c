@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/scene_playback_state.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -55,7 +56,7 @@ void hero_update_part_objects_pal(void) {
             ((Moby *)object)->flags |= 0x800;
         }
         if (((Moby *)object)->oclass == 0xD54) update_equipment_pieces_pal(object);
-        if (object && ((Moby *)object)->oclass == 4000 && g_current_map_index[0] != 51 && ((Moby *)object)->pvars)
+        if (object && ((Moby *)object)->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index[0] != 51 && ((Moby *)object)->pvars)
             math_store_angle_update_result(object, (float *)(((Moby *)object)->pvars + 0xC),
                               (int)0x80AAAAD2, (int)0x80396464, 0.07330384f);
     }

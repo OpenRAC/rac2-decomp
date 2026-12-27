@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/space_enemy_and.h"
 #include "structs/voice.h"
 #include "structs/moby.h"
 #include "game/moby.h"
@@ -10,14 +11,6 @@
 #include "game/vehicles.h"
 
 /* The fields this update uses in the object's own state and in the block moby_get_motion_data returns. */
-typedef struct {
-    char pad000[0x1B0];
-    int target;                 /* 0x1B0: index of the object it aims at, or -1 */
-    int hasCallback;            /* 0x1B4 */
-    char block1B8[4];           /* 0x1B8 */
-    int loopSound;              /* 0x1BC */
-    int nearSound;              /* 0x1C0 */
-} ObjVars;
 
 extern void moby_activate_link_list(void);
 extern Moby *g_moby_pool_start_l05 __attribute__((sda));
@@ -29,7 +22,7 @@ void space_enemy_move_and_fire(Moby *moby)
 {
     float scratch[4] __attribute__((aligned(16)));
     float bounds[4] __attribute__((aligned(16)));
-    ObjVars *pvars = moby->pvars;
+    SpaceEnemyAndVars *pvars = moby->pvars;
     FlightMotion *motion = moby_get_motion_data(moby);
     switch (moby->state) {
     case 0:
@@ -37,7 +30,7 @@ void space_enemy_move_and_fire(Moby *moby)
         if (!state_get_stored_pointer_value()) return;
         moby_init_reach_and_position(moby);
         vec_clear_128(scratch);
-        if (pvars->hasCallback) space_add_enemy_kind(moby, moby_activate_link_list, 0, 0);
+        if (pvars->has_callback) space_add_enemy_kind(moby, moby_activate_link_list, 0, 0);
         return;
     case 1:
         moby_update_movement_state(moby);
@@ -50,14 +43,14 @@ void space_enemy_move_and_fire(Moby *moby)
                 target = &g_moby_pool_start_l05[pvars->target];
                 motion->target = target;
                 if (fast_vec_dist(target->position, moby->position) < 10.0f) {
-                    VoicePoolRow *sound = VOICE_ROW(pvars->nearSound);
+                    VoicePoolRow *sound = VOICE_ROW(pvars->near_sound);
                     if (((char *)sound->voice.moby != moby || sound->voice.state == VOICE_FREE) && math_random_int_below(400) == 0)
-                        pvars->nearSound = snd_play_from_class_bank(14, 0, moby, 0xFBF);
+                        pvars->near_sound = snd_play_from_class_bank(14, 0, moby, 0xFBF);
                 }
             }
             if (motion->is_on_screen && motion->sees_target) moby_spawn_effect_once(moby);
             if (space_enemy_can_attack(moby)) moby_start_movement_state(moby);
-            fast_dec_word_timer(pvars->block1B8);
+            fast_dec_word_timer(&pvars->fire_delay);
             qcopy(bounds, moby->position);
             bounds[3] = moby->bsphere[3] * 0.00097656f;
             if (fast_bsphere_check(bounds, 100.0f) != -1) space_draw_tail_trails(moby);
@@ -70,14 +63,14 @@ void space_enemy_move_and_fire(Moby *moby)
         if (motion->is_active == 1) {
             if (motion->sees_target) moby_spawn_effect_once(moby);
             if (space_enemy_can_attack(moby)) moby_start_movement_state(moby);
-            fast_dec_word_timer(pvars->block1B8);
+            fast_dec_word_timer(&pvars->fire_delay);
             space_draw_tail_trails(moby);
         }
         break;
     }
     {
-        VoicePoolRow *sound = VOICE_ROW(pvars->loopSound);
+        VoicePoolRow *sound = VOICE_ROW(pvars->loop_sound);
         if ((char *)sound->voice.moby != moby || sound->voice.state == VOICE_FREE)
-            pvars->loopSound = snd_play_from_class_bank(3, 6, moby, 0x957);
+            pvars->loop_sound = snd_play_from_class_bank(3, 6, moby, 0x957);
     }
 }

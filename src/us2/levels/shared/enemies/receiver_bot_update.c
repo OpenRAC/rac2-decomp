@@ -397,7 +397,6 @@ void receiver_bot_update_us2(Moby *moby) {
                       enemy_kind, 15.0f, 1, 1, -1, 0, 0x810001);
     case 11: {
         u16 slot_bits;
-        u8 *unused_ptr;
         u8 state_flags;
 
         moby_release_shared_resource(moby);

@@ -15,15 +15,6 @@
 #include "globals/shooter_mount_entry.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct SiberiusTurretVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ s16 unk_24;
-    /* 0x26 */ u8 pad_26[0x2E];
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ u8 pad_58[0x8];
-    /* 0x60 */ f32 unk_60;
-} SiberiusTurretVars;
 
 /* The private data of the object, as far as this file uses it. */
 typedef struct SiberiusPathUploadVars {
@@ -52,20 +43,20 @@ extern void swing_update_yaw(u8 *a0, f32 x);
 /* Starts the swinging turret: switches to state 2, picks which way to turn toward the player and aims it. */
 void turret_start_swinging(Moby *moby)
 {
-    SiberiusTurretVars *pvars;
+    SiberiusBossVars *pvars;
     f32 side;
 
     moby_set_state(moby, 2, -1);
     pvars = moby->pvars;
     moby->unk_7F = 0;
-    pvars->unk_20 = (f32)pvars->unk_24;
+    pvars->info.health = (f32)pvars->info.max_health;
     side = fast_subtract_rotations(fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                 g_hero.motion.pos[1] - moby->position[1]),
-                    pvars->unk_60);
+                    pvars->move.max_slope);
     if (side > 0.0f) {
-        pvars->unk_54 = -(PI / 2);
+        pvars->move.clearance = -(PI / 2);
     } else {
-        pvars->unk_54 = PI / 2;
+        pvars->move.clearance = PI / 2;
     }
     swing_update_yaw(moby, 0.0f);
 }

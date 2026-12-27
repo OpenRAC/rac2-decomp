@@ -14,10 +14,6 @@ extern int g_lane_slot_list[5] __attribute__((sda));
 extern int g_space_ship_lane_count[] MACRO_ADDR;
 extern char *g_ship_path_table[];
 
-typedef struct ScanSub {
-    char pad[0x2A0];
-    int record_ids[0];
-} ScanSub;
 
 /* Reading the slot through an accessor matters: its inlined block stays at
  * the top of the rotated while loop, so cse1 does not merge the loop's table
@@ -40,7 +36,7 @@ void space_ship_pick_next_lane_to_check(Moby *moby) {
     while (SlotAt(g_lane_check_index = (g_lane_check_index + 1) % g_space_ship_lane_count[0]) == -1) {
         if (previous_index == g_lane_check_index) return;
     }
-    lane_path = g_ship_path_table[((ScanSub *)vars)->record_ids[g_lane_slot_list[g_lane_check_index]]];
+    lane_path = g_ship_path_table[((SpaceShipVars *)vars)->lane_ids[g_lane_slot_list[g_lane_check_index]]];
     qcopy_nc(left_start, lane_path + 16);
     qcopy_nc(left_end, lane_path + *(int *)lane_path * 16);
     qcopy_nc(right_start, lane_path + 16);

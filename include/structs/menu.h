@@ -334,7 +334,8 @@ typedef struct MenuSystem {
     s32 loaded_class; /* 0x150 */
     s32 unk_154;
     s32 select_cooldown; /* 0x158: counts down to 0 */
-    s32 unk_15C[2];
+    s32 unk_15C;
+    s32 is_loading; /* the card page is for a load, not for a save */
     s32 card_idle_frames; /* 0x164: updates since the memory card went idle */
     s32 redraws; /* 0x168: menu_draw_pause_panels draws the panels a second time (assumed) */
     s32 unk_16C;

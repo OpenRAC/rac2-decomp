@@ -94,7 +94,7 @@ void UpdateRotorGroupState_pal(Moby *obj)
             }
             vars->sound=-1;
         }
-        if (obj->anim_flags&2) {
+        if (obj->anim_flags&MOBY_ANIM_ENDED) {
             if (obj->next_seq!=0) anim_start_blended_pal(obj,0,0,6);
         }
         if (chain_creature_follow_path_pal(obj)==1) moby_set_state(obj,chain_creature_pick_move_state(obj),-1);

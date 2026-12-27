@@ -69,9 +69,9 @@ void hero_update_lock_on_weapon_fire_pal(void) {
                         if (record->unk_58 > 0) {
                             if (record->level) clank_zapper_spawn(g_hero.glow_pos[3], g_hero.moby, g_hero.beam_target, 1);
                             else clank_zapper_spawn(g_hero.glow_pos[3], g_hero.moby, g_hero.beam_target, 0);
-                            { WeaponRow *r = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
+                            { WeaponRow *slot_record = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].is_weapon;
                             g_hero.beam_timer = 100;
-                            r->unk_58--; }
+                            slot_record->unk_58--; }
                         } else {
                             g_hero.beam_hit = 0;
                             g_weapon_table_l00[g_item_slot_to_record[ITEM_CLANK_ZAPPER]].unk_58 = 30;

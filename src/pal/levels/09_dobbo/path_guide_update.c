@@ -64,7 +64,7 @@ void path_guide_update_pal(Moby *obj)
                 vars->timer_298=FloatToInt(((math_random_float_range(1200.0f,2400.0f)) * 5.0f + 2.0f) * 0.16666667f);
                 { int state=(rand()&1)+1;
                   if(obj->next_seq!=state) anim_start_blended_pal(obj,state,0,8); }
-        } else if(obj->anim_flags&2) {
+        } else if(obj->anim_flags&MOBY_ANIM_ENDED) {
             if(obj->next_seq!=0) anim_start_blended_pal(obj,0,0,8);
         }
         angle=fast_arc_tan(g_hero.motion.pos[0]-obj->position[0],g_hero.motion.pos[1]-obj->position[1]);
@@ -76,7 +76,7 @@ void path_guide_update_pal(Moby *obj)
         if(obj->next_seq==4 && fast_dec_word_timer(&vars->timer_298)) {
                 vars->timer_298=FloatToInt(((math_random_float_range(1200.0f,2400.0f)) * 5.0f + 2.0f) * 0.16666667f);
                 if(obj->next_seq!=2) anim_start_blended_pal(obj,2,0,8);
-        } else if(obj->anim_flags&2) {
+        } else if(obj->anim_flags&MOBY_ANIM_ENDED) {
             if(obj->next_seq!=4) anim_start_blended_pal(obj,4,0,10);
         }
         path=vars->path;

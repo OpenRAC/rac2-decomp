@@ -38,18 +38,18 @@ extern UsageStat g_progress_statistics[];
    the object at +0x258 is at +0x298, and the highest level time is scaled to 50 Hz before it is compared and kept. */
 int mission_screen_place_parts_pal(UiMissionScreen *screen)
 {
-    Vec2f z0 = {0.0f, 0.0f};
-    Vec2f z1 = {0.0f, 0.0f};
-    Vec2f z2 = {0.0f, 0.0f};
-    Vec2f z3 = {0.0f, 0.0f};
+    Vec2f picture0_offset = {0.0f, 0.0f};
+    Vec2f picture2_offset = {0.0f, 0.0f};
+    Vec2f picture3_offset = {0.0f, 0.0f};
+    Vec2f picture1_offset = {0.0f, 0.0f};
     Vec2f text0_offset = g_mission_screen_first_text_offset;
     Vec2f text1_offset = g_mission_screen_second_text_offset;
     Vec2f text2_offset = g_mission_screen_third_text_offset;
 
-    widget_set_position(screen->sprites, z0.x + screen->position[0], z0.y + screen->position[1], 0.0f, 0.0f);
-    widget_set_position(&screen->sprites[1], z3.x + screen->position[0], z3.y + screen->position[1], 0.0f, 0.0f);
-    widget_set_position(&screen->sprites[2], z1.x + screen->position[0], z1.y + screen->position[1], 0.0f, 0.0f);
-    widget_set_position(&screen->sprites[3], z2.x + screen->position[0], z2.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(screen->sprites, picture0_offset.x + screen->position[0], picture0_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[1], picture1_offset.x + screen->position[0], picture1_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[2], picture2_offset.x + screen->position[0], picture2_offset.y + screen->position[1], 0.0f, 0.0f);
+    widget_set_position(&screen->sprites[3], picture3_offset.x + screen->position[0], picture3_offset.y + screen->position[1], 0.0f, 0.0f);
     widget_set_position(screen->labels, text0_offset.x + screen->position[0], text0_offset.y + screen->position[1], 0.0f, 0.0f);
     widget_set_position(&screen->labels[1], text1_offset.x + screen->position[0], text1_offset.y + screen->position[1], 0.0f, 0.0f);
     widget_set_position(&screen->labels[2], text2_offset.x + screen->position[0], text2_offset.y + screen->position[1], 0.0f, 0.0f);
@@ -78,7 +78,7 @@ void mission_screen_draw_parts_pal(UiMissionScreen *screen)
     label_draw_pal(&screen->labels[2]);
 }
 
-void popup_set_flag_on_pal(UiPopup *popup) {s32 v=1;popup->flag=v;}
+void popup_set_flag_on_pal(UiPopup *popup) {s32 flagValue=1;popup->flag=flagValue;}
 
 void popup_set_box_value_pal(UiPopup *owner, int value)
 {

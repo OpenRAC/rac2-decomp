@@ -9,6 +9,8 @@
  */
 
 #include "common.h"
+#include "enums/message_mode.h"
+#include "enums/save_screen.h"
 #include "structs/usage_stat.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -83,12 +85,12 @@ void UpdateModalState(void)
     if (g_modal_state.timer)
         --g_modal_state.timer;
     switch (g_modal_state.mode) {
-    case 2:
+    case MESSAGE_SAVING:
         ++g_modal_state.elapsed;
         if (g_modal_state.elapsed > 90 && g_modal_state.input_delay)
             --g_modal_state.input_delay;
-        if (g_save_menu_screen == 2) {
-            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, 1, 0, 0);
+        if (g_save_menu_screen == SAVE_SCREEN_CARD_REMOVED) {
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, MESSAGE_MEMORY_CARD, 0, 0);
             break;
         }
         if (g_modal_state.elapsed >= 121 && (g_pad_state.pressed & PAD_CROSS)) {
@@ -97,17 +99,17 @@ void UpdateModalState(void)
             { game_mode_end(0, 0); break; }
         }
         break;
-    case 5:
+    case MESSAGE_SAVE_FAILED:
         ++g_modal_state.elapsed;
         if (g_modal_state.elapsed > 30 && g_modal_state.input_delay)
             --g_modal_state.input_delay;
         if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
-            g_save_menu_flags &= ~0x40;
+            g_save_menu_flags &= ~SAVE_FLAG_ERROR_SHOWN;
             g_memcard_state.save_requests = 0;
             { level_restart_keep_progress(-1); load_data_and_setup_callback(); break; }
         }
         break;
-    case 4:
+    case MESSAGE_CARD_REMOVED:
         ++g_modal_state.elapsed;
         if (g_modal_state.elapsed > 30 && g_modal_state.input_delay)
             --g_modal_state.input_delay;
@@ -116,7 +118,7 @@ void UpdateModalState(void)
             { level_restart_keep_progress(-1); load_data_and_setup_callback(); break; }
         }
         break;
-    case 3:
+    case MESSAGE_60HZ:
         switch (g_modal_state.phase) {
         case 0:
             if (!g_modal_state.countdown)
@@ -154,7 +156,7 @@ void UpdateModalState(void)
             { game_mode_end(0, 0); break; }
         }
         break;
-    case 1:
+    case MESSAGE_MEMORY_CARD:
         ++g_modal_state.elapsed;
         if (g_modal_state.elapsed > 30 && g_modal_state.input_delay)
             --g_modal_state.input_delay;
@@ -166,16 +168,16 @@ void UpdateModalState(void)
             { game_mode_end(0, 0); break; }
         }
         switch (g_save_menu_screen) {
-        case 2:
+        case SAVE_SCREEN_CARD_REMOVED:
             if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CROSS)) {
                 g_modal_state.result = 2;
-                g_save_menu_flags &= ~1;
+                g_save_menu_flags &= ~SAVE_FLAG_CARD_REMOVED;
                 { game_mode_end(0, 0); break; }
             }
             break;
-        case 6:
+        case SAVE_SCREEN_ASK_FORMAT:
             if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CIRCLE)) {
-                g_save_menu_flags |= 8;
+                g_save_menu_flags |= SAVE_FLAG_SAID_FORMAT;
                 g_modal_state.result = 2;
                 break;
             }
@@ -185,19 +187,19 @@ void UpdateModalState(void)
                 g_modal_state.result = 2;
                 { level_restart_keep_progress(-1); load_data_and_setup_callback(); break; }
             }
-            g_save_menu_flags |= 0x20;
+            g_save_menu_flags |= SAVE_FLAG_SAID_NO;
             if (!menu_is_known_screen_active())
-                g_save_menu_flags &= ~2;
-            g_save_menu_flags &= ~4;
+                g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+            g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
             g_modal_state.result = 1;
             if (!g_menu_panel_active) {
                 game_mode_end(0, 0);
                 break;
             }
             break;
-        case 13:
+        case SAVE_SCREEN_ASK_CREATE:
             if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_CIRCLE)) {
-                g_save_menu_flags |= 0x10;
+                g_save_menu_flags |= SAVE_FLAG_SAID_CREATE;
                 g_modal_state.result = 2;
                 break;
             }
@@ -207,20 +209,20 @@ void UpdateModalState(void)
                 g_modal_state.result = 2;
                 { level_restart_keep_progress(-1); load_data_and_setup_callback(); break; }
             }
-            g_save_menu_flags |= 0x20;
-                g_save_menu_flags &= ~2;
-                g_save_menu_flags &= ~4;
+            g_save_menu_flags |= SAVE_FLAG_SAID_NO;
+                g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+                g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
             g_modal_state.result = 1;
             if (!g_menu_panel_active)
                 { game_mode_end(0, 0); break; }
             break;
-        case 20:
+        case SAVE_SCREEN_LOAD_FAILED:
             if (g_modal_state.input_delay || !(g_pad_state.pressed & PAD_CROSS))
                 break;
-            g_save_menu_flags &= ~0x40;
-                g_save_menu_flags &= ~0x400;
-                g_save_menu_flags &= ~2;
-                g_save_menu_flags &= ~4;
+            g_save_menu_flags &= ~SAVE_FLAG_ERROR_SHOWN;
+                g_save_menu_flags &= ~SAVE_FLAG_AUTO_SAVE_OFF;
+                g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+                g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
             g_modal_state.result = 2;
             if (!g_menu_panel_active) {
                 if (menu_get_saved_value()) {
@@ -235,21 +237,21 @@ void UpdateModalState(void)
             }
             game_mode_end(0, 0);
             break;
-        case 17:
-        case 18:
-        case 21:
+        case SAVE_SCREEN_FORMAT_FAILED:
+        case SAVE_SCREEN_CREATE_FAILED:
+        case SAVE_SCREEN_SAVE_FAILED:
             if (g_modal_state.pending > 0) {
                 if (--g_modal_state.pending <= 0) {
                     if (g_memcard_state.card[0].type == CARD_TYPE_PS2) {
                         if (!g_memcard_state.card[0].result) {
-                            g_save_menu_screen = 9;
+                            g_save_menu_screen = SAVE_SCREEN_CARD_FOUND;
                         } else if (g_memcard_state.card[0].result == MC_NEW_CARD) {
-                            g_save_menu_screen = 9;
+                            g_save_menu_screen = SAVE_SCREEN_CARD_FOUND;
                             g_memcard_state.card[0].result = 0;
                         } else if (g_memcard_state.card[0].result == MC_NO_FORMAT) {
-                            g_save_menu_screen = 5;
+                            g_save_menu_screen = SAVE_SCREEN_INSERT_GAME_CARD;
                         } else {
-                            g_save_menu_screen = 12;
+                            g_save_menu_screen = SAVE_SCREEN_NO_SAVE_FILE;
                         }
                         game_mode_end(0, 0);
                     } else {
@@ -268,34 +270,34 @@ void UpdateModalState(void)
                     g_modal_state.pending = 15;
                 } else {
                     g_modal_state.result = 2;
-                    g_save_menu_flags &= ~0x40;
-                    g_save_menu_flags &= ~0x400;
-                    g_save_menu_flags &= ~2;
-                    g_save_menu_flags &= ~4;
+                    g_save_menu_flags &= ~SAVE_FLAG_ERROR_SHOWN;
+                    g_save_menu_flags &= ~SAVE_FLAG_AUTO_SAVE_OFF;
+                    g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+                    g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
                     game_mode_end(0, 0);
                 }
             }
             break;
-        case 1:
-        case 16:
+        case SAVE_SCREEN_AUTO_SAVES:
+        case SAVE_SCREEN_READY:
             game_mode_end(0, 0);
             g_menu_system.next = g_modal_state.selection;
             g_menu_system.return_page = g_modal_state.selection;
             break;
-        case 12:
-            if (!g_menu_system.unk_15C[1])
+        case SAVE_SCREEN_NO_SAVE_FILE:
+            if (!g_menu_system.is_loading)
                 break;
-        case 3:
-        case 5:
+        case SAVE_SCREEN_NO_CARD:
+        case SAVE_SCREEN_INSERT_GAME_CARD:
             if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_TRIANGLE)) {
                 g_modal_state.result = 1;
-                g_save_menu_flags &= ~2;
-                g_save_menu_flags &= ~4;
+                g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+                g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
                 { game_mode_end(0, 0); break; }
             }
             break;
-        case 19:
-            if (g_menu_panel_active && !g_menu_system.unk_15C[1]) {
+        case SAVE_SCREEN_NO_SPACE:
+            if (g_menu_panel_active && !g_menu_system.is_loading) {
                 /* Set once, unlike a shared pointer, so alias analysis knows its
                  * base and the cancel arm's store has no tie to g_save_menu_flags. The
                  * accept body below merges with case 23's copy at jump2. */
@@ -304,68 +306,68 @@ void UpdateModalState(void)
                 if (g_pad_state.pressed & PAD_CROSS) {
                     save_load_game_data_reset_menu();
                     g_modal_state.result = 2;
-                    g_save_menu_flags &= ~2;
-                    g_save_menu_flags &= ~4;
-                    g_save_menu_flags |= 0x20;
+                    g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+                    g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
+                    g_save_menu_flags |= SAVE_FLAG_SAID_NO;
                     load_data_and_setup_callback();
                     break;
                 }
                 if (!(g_pad_state.pressed & PAD_TRIANGLE))
                     break;
                 g_modal_state.result = 1;
-                g_save_menu_flags &= ~2;
-                g_save_menu_flags &= ~4;
+                g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+                g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
                 { game_mode_end(0, 0); break; }
             }
             if (g_menu_panel_flag)
                 goto acceptReload;
             if (g_modal_state.input_delay)
                 break;
-            if (!(g_pad_state.pressed & PAD_CROSS) || g_menu_system.unk_15C[1]) {
-                if (!(g_pad_state.pressed & PAD_TRIANGLE) || !g_menu_system.unk_15C[1])
+            if (!(g_pad_state.pressed & PAD_CROSS) || g_menu_system.is_loading) {
+                if (!(g_pad_state.pressed & PAD_TRIANGLE) || !g_menu_system.is_loading)
                     break;
             }
-            g_save_menu_flags &= ~2;
-            g_save_menu_flags &= ~4;
+            g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+            g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
             g_modal_state.result = 1;
             { game_mode_end(0, 0); break; }
-        case 23:
-        case 24:
+        case SAVE_SCREEN_ASK_NO_FORMAT:
+        case SAVE_SCREEN_ASK_NO_CREATE:
             if (g_modal_state.input_delay)
                 break;
             if (g_pad_state.pressed & PAD_CROSS) {
                 save_load_game_data_reset_menu();
                 g_modal_state.result = 2;
-                g_save_menu_flags &= ~2;
-                g_save_menu_flags &= ~4;
-                g_save_menu_flags |= 0x20;
+                g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+                g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
+                g_save_menu_flags |= SAVE_FLAG_SAID_NO;
                 load_data_and_setup_callback();
                 break;
             }
             if (g_pad_state.pressed & PAD_TRIANGLE) {
                 g_modal_state.result = 1;
-                g_save_menu_flags |= 0x20;
+                g_save_menu_flags |= SAVE_FLAG_SAID_NO;
                 { game_mode_end(0, 0); break; }
             }
             break;
-        case 4:
+        case SAVE_SCREEN_LOOKS_FOR_CARD:
             if (g_menu_panel_active) {
-                if (!g_menu_system.unk_15C[1]) {
+                if (!g_menu_system.is_loading) {
                     if (g_modal_state.input_delay)
                         break;
                     saveInput = (PadState *)&g_pad_state;
                     if (saveInput->pressed & PAD_CROSS) {
                         save_load_game_data_reset_menu();
                         g_modal_state.result = 2;
-                        g_save_menu_flags &= ~2;
-                        g_save_menu_flags &= ~4;
+                        g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+                        g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
                         load_data_and_setup_callback();
                     }
                     if (!g_modal_state.input_delay && (saveInput->pressed & PAD_TRIANGLE)) {
                         g_modal_state.result = 1;
-                        g_save_menu_flags |= 0x20;
-                        g_save_menu_flags &= ~2;
-                        g_save_menu_flags &= ~4;
+                        g_save_menu_flags |= SAVE_FLAG_SAID_NO;
+                        g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+                        g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
                         game_mode_end(0, 0);
                     }
                     break;
@@ -381,19 +383,19 @@ acceptReload:
             }
             if (!g_modal_state.input_delay && (g_pad_state.pressed & PAD_TRIANGLE)) {
                 g_modal_state.result = 1;
-                g_save_menu_flags |= 0x20;
-                g_save_menu_flags &= ~2;
-                g_save_menu_flags &= ~4;
+                g_save_menu_flags |= SAVE_FLAG_SAID_NO;
+                g_save_menu_flags &= ~SAVE_FLAG_SAVE_PAGE;
+                g_save_menu_flags &= ~SAVE_FLAG_LOAD_PAGE;
                 game_mode_end(0, 0);
             }
             break;
-        case 9:
-            if (!(g_save_menu_flags & 6))
+        case SAVE_SCREEN_CARD_FOUND:
+            if (!(g_save_menu_flags & (SAVE_FLAG_SAVE_PAGE | SAVE_FLAG_LOAD_PAGE)))
                 { game_mode_end(0, 0); break; }
             break;
         }
         break;
-    case 6:
+    case MESSAGE_LOOK_AROUND:
         switch (g_modal_state.phase) {
         case 0:
             qcopy(g_modal_state.camera_position, g_camera.pos);
@@ -493,7 +495,7 @@ acceptReload:
             }
         }
         break;
-    case 7:
+    case MESSAGE_WEAPON_SELECT:
         /* The weapon quick select's paused mode. level_hook_hero_button_hold_timers is the level's
          * hero_update_button_hold_timers (USA v2.00 level 0: 0x2CB4C0), so each of its phases
          * runs the hero's double-tap timers, which the hero's own update does not while it is up. */
@@ -565,7 +567,7 @@ acceptReload:
             { game_mode_end(0, 0); break; }
         }
         break;
-    case 8:
+    case MESSAGE_OPENS_MENU:
         phaseDialog = &g_modal_state;
         if (phaseDialog->phase != 2) {
             if (phaseDialog->phase >= 3)
@@ -578,7 +580,7 @@ acceptReload:
         game_mode_begin(GAME_MODE_MENU, GAME_MODE_STAYS, phaseDialog->selection, 0, 0);
         request_set_setting_b(3);
         goto advanceModalPhase;
-    case 9:
+    case MESSAGE_QUESTION:
         phaseDialog = &g_modal_state;
         switch (phaseDialog->phase) {
         case 1:
@@ -594,7 +596,7 @@ acceptReload:
             goto initializeDialog;
         }
         break;
-    case 10:
+    case MESSAGE_NOTICE:
         phaseDialog = &g_modal_state;
         switch (phaseDialog->phase) {
         case 0:
@@ -614,7 +616,7 @@ advanceModalPhase:
             break;
         }
         break;
-    case 11:
+    case MESSAGE_PROGRESSIVE:
         switch (g_modal_state.phase) {
         case 0:
             menu_clear_counter();

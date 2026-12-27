@@ -10,8 +10,8 @@
 #include "structs/space_mission.h"
 #include "structs/flight_motion.h"
 
-extern void space_enemy_spawn_pal(u8 *arg0, s32 a1);
-extern void hrugis_init_flying_piece_pal(Moby *arg0);
+extern void space_enemy_spawn_pal(u8 *moby, s32 a1);
+extern void hrugis_init_flying_piece_pal(Moby *moby);
 
 extern SpaceMissionState g_space_mission_state_l10;
 
@@ -45,12 +45,12 @@ void hrugis_init_flying_piece_pal(Moby *moby) {
     FastVecAdd(moby->position, spot->position, moby->position);
 }
 
-extern void pulsing_light_init_pal(u8 *arg0);
-extern void pulsing_light_draw_group_glows(u8 *arg0);
+extern void pulsing_light_init_pal(u8 *moby);
+extern void pulsing_light_draw_group_glows(u8 *moby);
 
 /* State 0 waits for state_get_stored_pointer_value, then sets the object up (with an optional
    callback pair); state 1 sets flag 0x1000 only in level 10 while
    level_get_pending_value is 2, advances the phase at +0x268 by pi/30 and pulses the
    colour at +0x78 with it.  g_current_map_index is the current level number. */
-extern void pulsing_light_init_pal(u8 *arg0);
-extern void pulsing_light_draw_group_glows(u8 *arg0);
+extern void pulsing_light_init_pal(u8 *moby);
+extern void pulsing_light_draw_group_glows(u8 *moby);

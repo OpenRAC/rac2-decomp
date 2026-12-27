@@ -61,7 +61,7 @@ int tribesman_update_common(Moby *object) {
         if (data->is_rider) { data->move.max_step_up=0.7f; data->move.max_slope=DEG(75); data->move.max_step_down=0.7f; }
         data->info.weight=3; data->info.unk_09=1; data->info.aim_height=0.75f; data->touch_damage=data->info.damage; data->info.morph=1;
         if (data->can_attack) {
-            moby_set_state(object,1,5);
+            moby_set_state(object,BARLOW_TRIBESMAN_SITS,BARLOW_TRIBESMAN_RIDES);
             if (data->partner!=-1) {
                 Moby *other=&g_moby_pool_start_l04[data->partner];
                 data->linked=(unsigned char *)other;
@@ -80,19 +80,19 @@ int tribesman_update_common(Moby *object) {
                 refresh_moby_spatial_bounds(data->child_288); moby_copy_joint_transform_to_object(object,data->child_288,1,0);
                 data->damage_taken=0;
             } else {
-                STUB_printf(g_str_tribesman_update); data->can_attack=0; moby_set_state(object,4,0); return 1;
+                STUB_printf(g_str_tribesman_update); data->can_attack=0; moby_set_state(object,BARLOW_TRIBESMAN_ROAMS,BARLOW_TRIBESMAN_IS_CALM); return 1;
             }
         } else {
-            moby_set_state(object,4,0);
+            moby_set_state(object,BARLOW_TRIBESMAN_ROAMS,BARLOW_TRIBESMAN_IS_CALM);
             if (object->next_seq!=10) anim_start_blended(object,10,0,0);
             if (data->seat==1) {
-                data->mount=&g_moby_pool_start_l04[data->mount_index]; moby_set_state(object,5,0);
+                data->mount=&g_moby_pool_start_l04[data->mount_index]; moby_set_state(object,BARLOW_TRIBESMAN_TALKS,BARLOW_TRIBESMAN_IS_CALM);
                 if (object->next_seq!=28) anim_start_blended(object,28,0,0);
             } else if (data->seat==2) {
-                data->mount=&g_moby_pool_start_l04[data->mount_index]; moby_set_state(object,5,0);
+                data->mount=&g_moby_pool_start_l04[data->mount_index]; moby_set_state(object,BARLOW_TRIBESMAN_TALKS,BARLOW_TRIBESMAN_IS_CALM);
                 if (object->next_seq!=30) anim_start_blended(object,30,5,0);
             } else if (data->seat==3) {
-                data->mount=&g_moby_pool_start_l04[data->mount_index]; moby_set_state(object,5,0);
+                data->mount=&g_moby_pool_start_l04[data->mount_index]; moby_set_state(object,BARLOW_TRIBESMAN_TALKS,BARLOW_TRIBESMAN_IS_CALM);
                 if (object->next_seq!=30) anim_start_blended(object,30,0,0);
             }
             data->child_2AC=CreateMoby(0x9AC /* moby class 2476 */);
@@ -116,10 +116,10 @@ int tribesman_update_common(Moby *object) {
         }
         data->damage_taken=0;
     }
-    if (data->move.blocked_frames>=16 && object->behavior==2) {
+    if (data->move.blocked_frames>=16 && object->behavior==BARLOW_TRIBESMAN_FIGHTS) {
         data->margin=math_random_signed_float_range(15.0f,25.0f)*DEG(1); data->move.blocked_frames=0;
         if (object->next_seq!=11) anim_start_blended(object,11,0,10);
-        moby_set_state(object,17,-1);
+        moby_set_state(object,BARLOW_TRIBESMAN_TAUNTS,-1);
     }
     result=moby_apply_damage_to_object(object,&data->reaction.fade.timer,data->damage_taken);
     if (result) {
@@ -145,7 +145,7 @@ int tribesman_update_common(Moby *object) {
             data->aim.moby=oldTarget; vec_copy(data->aim.position, oldTarget->position);
         }
     }
-    if (object->behavior!=4) {
+    if (object->behavior!=BARLOW_TRIBESMAN_WAS_HIT) {
         float floor=coll_probe_ground_height_below(object->position,0,0.5f);
         object->position[2]-=0.31333333f;
         if (object->position[2]<floor) object->position[2]=floor;

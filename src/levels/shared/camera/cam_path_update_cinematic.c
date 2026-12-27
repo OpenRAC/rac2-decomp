@@ -48,7 +48,6 @@ void cam_path_update_cinematic(Camera *camera) {
     PathCameraInfo *settings;
     LevelPath *path;
     short phase;
-    float t;
 
     vars = camera->state_buf;
     follow = (PathCameraRun *)(&vars->run);

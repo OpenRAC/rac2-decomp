@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/save_screen.h"
 #include "enums/level.h"
 #include "structs/memcard.h"
 #include "game/gameplay.h"
@@ -36,7 +37,7 @@ void save_load_game_data_reset_menu_pal(void)
     if (g_memcard_state.card[0].save_index >= 0)
         g_memcard_state.card[0].save_index = CARD_SLOT_NONE;
     g_iop_block_table = -1;
-    g_save_menu_flags &= ~0x200;
+    g_save_menu_flags &= ~SAVE_FLAG_SAVED;
     g_current_weapon_channel = -1;
     g_hero_moby_default.audio = -1;
     g_hero_moby_default.format = -1;

@@ -35,13 +35,13 @@ void part_spawn_growing_puff_pal(void *pos, void *dir, u32 color, s32 flags, s32
     f32 duration;
     f32 growth;
 
-    particle = part_alloc(0x16);
+    particle = part_alloc(PARTICLE_VECTOR);
     if (particle != 0) {
         puff = (Puff *)particle->data;
         particle->color = color;
         particle->draw_range = FloatToInt(4.0f) + 0x70;
         particle->shape = 0;
-        particle->blend = 0x44;
+        particle->blend = PARTICLE_BLENDS;
         particle->size = size * 0.2f;
         particle->spin = rand();
         particle->texture = *g_part_tex_growing_puff_table[0];

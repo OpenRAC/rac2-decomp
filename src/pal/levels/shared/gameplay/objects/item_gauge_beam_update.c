@@ -65,7 +65,7 @@ void item_gauge_beam_update_pal(Moby *moby)
     coll_trace_projectile_to_impact_pal(pos, dir, vars->endpoint, vars->normal, moby, &vars->hit, 0, 0.0044f);
     hit = vars->hit;
     if (hit != 0) {
-        if (((MobyClass *)hit->pclass)->type == 18) {
+        if (((MobyClass *)hit->pclass)->type == MOBY_TYPE_WATER) {
             TargetVars *target = hit->pvars;
             target->maximum = 25;
             if (vars->hit->group != 255) {
@@ -140,7 +140,7 @@ void item_gauge_beam_update_pal(Moby *moby)
         break;
     }
 
-    if (g_hero.items[0].state == 3) {
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
         moby->state = 4;
         vars->fade -= 0.02f;
     } else {

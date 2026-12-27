@@ -161,11 +161,11 @@ void swamp_monster_init_linked_body_part(Moby *moby)
     vars->unk_C0 = -1;
     vars->info.radius = 8;
     if (vars->linked_index != -1) {
-        u8 *linked_part = (u8 *)((vars->linked_index << 8) + (s32)D_L01_001B255C_sda[0]);
+        Moby *linked_part = (u8 *)MOBY_AT(D_L01_001B255C_sda[0], vars->linked_index);
 
-        if (*(u8 *)(linked_part + 0x20) != 0xFE) {
-            if (*(u8 *)(linked_part + 0x20) != 0xFD)
-                *(f32 *)(linked_part + 0x18) = moby->position[2];
+        if (linked_part->state != 0xFE) {
+            if (linked_part->state != 0xFD)
+                linked_part->position[2] = moby->position[2];
         }
     }
     if (vars->area_path != -1)

@@ -83,7 +83,7 @@ void beam_link_emitter_update_pal(Moby *moby)
         }
         break;
     case 2:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             *(short *)(vars + 0x92) = ((s32)*(short *)(vars + 0x9C) * 5 + 2) / 6;
             if (moby->next_seq != 2)
                 anim_start_blended(moby, 2, 0, 3);
@@ -102,8 +102,8 @@ void beam_link_emitter_update_pal(Moby *moby)
                         *(float *)(vars + 0x94), (float)vars[0x34], *(float *)(vars + 0x80));
                     /* the first link's partner */
                     *(unsigned char **)(first_link->pvars + 0x24) = second_link;
-                    if (second_link && ((Moby *)second_link)->oclass == 0xD09 && second_link[0x20] != 254 &&
-                        second_link[0x20] != 253)
+                    if (second_link && ((Moby *)second_link)->oclass == MOBY_CLASS_BEAM_LINK && second_link[0x20] != MOBY_FREE &&
+                        second_link[0x20] != MOBY_DELETED)
                         ReserveDobboPairSlot(first_link, second_link, 1, 0);
                     else
                         DeleteMoby(first_link);
@@ -121,14 +121,14 @@ void beam_link_emitter_update_pal(Moby *moby)
         }
         break;
     case 4:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->next_seq)
                 anim_start_blended(moby, 0, 0, 3);
             moby_set_state(moby, 1, -1);
         }
         break;
     case 5:
-        if (moby->anim_flags & 2) {
+        if (moby->anim_flags & MOBY_ANIM_ENDED) {
             *(int *)(vars + 0x8C) = *(int *)(vars + 0xA4);
             *(short *)(vars + 0x92) = ((s32)*(short *)(vars + 0x9E) * 5 + 2) / 6;
             if (moby->next_seq != 3)

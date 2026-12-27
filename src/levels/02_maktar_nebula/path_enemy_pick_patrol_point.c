@@ -12,7 +12,7 @@
 
 extern LevelPath *g_paths_l02[];
 extern u16 *g_moby_group_lists_l02[];
-extern u8 *D_L02_001B359C_1[] __attribute__((sda));
+extern Moby *D_L02_001B359C_1[] __attribute__((sda));
 extern int g_moby_group_count_l02 __attribute__((sda));
 
 
@@ -32,7 +32,7 @@ void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
     LevelPath *path;
     Vec4f midPoint, toPoint;
     u16 *idPtr;
-    u8 *entity;
+    Moby *entity;
     float len, ang;
     int group;
 
@@ -52,11 +52,11 @@ void path_enemy_pick_patrol_point(Moby *self, char *unused_output) {
          (u8)group != 0xFF && group <= g_moby_group_count_l02 && idPtr != 0 &&
          ((idPtr != 0 && (s16)idPtr[-1] >= 0) || idPtr == g_moby_group_lists_l02[group]);
          idPtr++) {
-        entity = D_L02_001B359C_1[0] + ((*idPtr & 0x7FFF) << 8);
+        entity = &D_L02_001B359C_1[0][*idPtr & 0x7FFF];
         if (entity == 0)
             return;
-        math_closest_point_on_segment(&toPoint, self->position, &state->side_x, entity + 0x10);
-        if (vec_distance_xy(&toPoint, entity + 0x10) < 3.0f && vec_distance_xy(self->position, entity + 0x10) > 3.0f)
+        math_closest_point_on_segment(&toPoint, self->position, &state->side_x, entity->position);
+        if (vec_distance_xy(&toPoint, entity->position) < 3.0f && vec_distance_xy(self->position, entity->position) > 3.0f)
             vec_copy(&state->side_x, self->position);
         group = state->group;
     }

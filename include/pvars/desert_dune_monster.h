@@ -3,6 +3,17 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum DesertDuneMonsterState {
+    DUNE_MONSTER_STARTS = 0,
+    DUNE_MONSTER_WAITS = 1,
+    DUNE_MONSTER_COMES_UP = 2,
+    DUNE_MONSTER_GOES_DOWN = 3,
+    DUNE_MONSTER_IS_AWAKE = 4, /* behavior says what it does */
+    DUNE_MONSTER_IS_HIT = 5,
+    DUNE_MONSTER_DIES = 6
+};
+
 /*
  * Class 4098 (MOBY_CLASS_DESERT_DUNE_MONSTER).
  * Its update: dune_monster_update.

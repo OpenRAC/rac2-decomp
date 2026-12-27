@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/clank_scene.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 
@@ -19,7 +20,7 @@ extern u8 *g_moby_pool_start_l03[] __attribute__((sda));
 void console_remote_view_cleanup_us2(char *moby)
 {
     Moby *self = moby;
-    char *vars = self->pvars;
+    ClankSceneVars *vars = self->pvars;
     void *linked;
 
     func_2B8510(0);
@@ -33,13 +34,13 @@ void console_remote_view_cleanup_us2(char *moby)
     *(u8 *)0x001A7B3C = 1;
     *(u8 *)0x001A7B02 = 1;
     func_2BEE78(self->position, self->rot, 0, 1);
-    linked = *(void **)(vars + 0x2C);
+    linked = vars->spawned;
     if (linked != 0) {
         func_311758(linked);
     }
     func_311758(g_moby_pool_start_l03[0] + (*(s32 *)vars << 8));
     self->glow_color = 0x80468CDC;
-    func_32F140(*(s32 *)(vars + 0x24), -1);
+    func_32F140(vars->request_key_24, -1);
     func_359FD0(&g_hero.motion, g_hero.motion.rot);
     func_30D710(0, -1);
 }

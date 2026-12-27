@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/save_screen.h"
 #include "structs/memcard.h"
 #include "game/text.h"
 #include "game/ui.h"
@@ -60,7 +61,7 @@ int save_slot_list_draw_pal(MenuSlotList *list)
     int y, hours, minutes, score, extra, color, i;
     int digits, value, comma, dx, dy, icon_width, score_x;
 
-    if (g_save_menu_screen == 10)
+    if (g_save_menu_screen == SAVE_SCREEN_START_CHECK)
         return 2;
 
     y = list->screen.y;
@@ -70,7 +71,7 @@ int save_slot_list_draw_pal(MenuSlotList *list)
     for (i = 0; i < 4; i++) {
         record = &g_memcard_state.card[0].slots[i].level;
         context = &g_memcard_state;
-        if (context->state >= 3 || context->job >= 0 || g_menu_system.card_idle_frames <= 10 || context->card[0].type != 2) {
+        if (context->state >= 3 || context->job >= 0 || g_menu_system.card_idle_frames <= 10 || context->card[0].type != CARD_TYPE_PS2) {
             y += g_save_slot_line_height * 3;
         } else if (record->state == -1) {
             y += g_save_slot_line_height;

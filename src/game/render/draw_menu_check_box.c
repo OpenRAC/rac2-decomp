@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/save_screen.h"
 #include "structs/map_overlay.h"
 #include "globals/request_queue.h"
 #include "structs/memcard.h"
@@ -119,7 +120,7 @@ int save_slot_list_draw(MenuSlotList *list)
     MemoryCardState *context;
     int y, hours, minutes, score, extra, color, i;
 
-    if (g_save_menu_screen == 10)
+    if (g_save_menu_screen == SAVE_SCREEN_START_CHECK)
         return 2;
 
     y = list->screen.y;

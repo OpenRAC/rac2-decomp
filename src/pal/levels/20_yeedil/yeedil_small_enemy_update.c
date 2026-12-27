@@ -52,20 +52,20 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
     switch (moby->behavior) {
     case 0:
         break;
-    case 1:
+    case YEEDIL_SMALL_ENEMY_FIGHTS:
         if (flag_set_second_pending(moby)) st->turns_left = math_random_int_below(2);
         break;
-    case 2:
+    case YEEDIL_SMALL_ENEMY_WAS_HIT:
         hit = moby_dispatch_action_by_kind(moby, &st->reaction.fade.timer);
         if (hit & 1) {
             st->unk_280 = 0;
             SetDeathBits_pal(moby, 0, 3);
             part_queue_moby_for_glow(moby, 0, moby_enter_state_six);
-        } else if (hit & 2) moby_set_state(moby, 3, 1);
+        } else if (hit & 2) moby_set_state(moby, YEEDIL_SMALL_ENEMY_STEPS_BACK, YEEDIL_SMALL_ENEMY_FIGHTS);
         break;
     }
     switch (moby->state) {
-    case 2: {
+    case YEEDIL_SMALL_ENEMY_CHASES: {
         float distance;
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 17);
@@ -82,19 +82,19 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
         moby_turn_toward_target_and_step_pal(moby, g_hero.motion.pos, st->turns_left ? st->turn_speed : - st->turn_speed);
         if ((g_level_frame_count_l20 & 15) == (((int)moby >> 8) & 15) && yeedil_small_enemy_can_attack(moby)) {
             st->unk_280 = 1;
-            moby_set_state(moby, 3, -1);
+            moby_set_state(moby, YEEDIL_SMALL_ENEMY_STEPS_BACK, -1);
         }
         break;
     }
-    case 3:
+    case YEEDIL_SMALL_ENEMY_STEPS_BACK:
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq != 2) anim_start_blended_pal(moby, 2, 0, 8);
             st->move.max_speed = g_yeedil_small_speed_b * PAL_SPEED(PER_SEC(1));
         }
         moby_turn_toward_target_and_step_pal(moby, g_hero.motion.pos, 0.0f);
-        if (st->move.target_distance < g_yeedil_small_leave_distance) moby_set_state(moby, 4, -1);
+        if (st->move.target_distance < g_yeedil_small_leave_distance) moby_set_state(moby, YEEDIL_SMALL_ENEMY_HITS, -1);
         break;
-    case 4: {
+    case YEEDIL_SMALL_ENEMY_HITS: {
         float distance;
         if (flag_set_first_pending(moby)) {
             if (moby->next_seq != 4) anim_start_blended_pal(moby, 4, (int)g_yeedil_small_blend_frames, 8);
@@ -124,10 +124,10 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
             FastVecAdd(&point, &point, moby->position);
             coll_sweep_from_object(moby, &point, 0x04000001, 0, 0.333f, 2.0f, 1.0f, 1, 0);
         }
-        if ((moby->anim_flags & MOBY_ANIM_ENDED) && vec_distance_xy(moby->position, g_hero.motion.pos) > g_yeedil_small_leave_distance) moby_set_state(moby, 3, -1);
+        if ((moby->anim_flags & MOBY_ANIM_ENDED) && vec_distance_xy(moby->position, g_hero.motion.pos) > g_yeedil_small_leave_distance) moby_set_state(moby, YEEDIL_SMALL_ENEMY_STEPS_BACK, -1);
         break;
     }
-    case 7:
+    case YEEDIL_SMALL_ENEMY_IS_THROWN:
         moby->pvars = st->push_velocity;
         cam_moby_update_pal(moby);
         moby->pvars = st;
@@ -139,7 +139,7 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
         length = vec_length_xy(st->push_velocity);
         if (length < 0.060000002f) {
             ApproachValue(&length, 0.0f, PAL_ACCEL(PER_SEC_SQ(10)));
-            if (length <= 0.0f) moby_set_state(moby, 1, 1);
+            if (length <= 0.0f) moby_set_state(moby, YEEDIL_SMALL_ENEMY_LANDS, YEEDIL_SMALL_ENEMY_FIGHTS);
             else vec_set_length_xy(st->push_velocity, st->push_velocity, length);
         }
         if (moby->position[2] < st->reaction.min_height) {
@@ -148,7 +148,7 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
             moby_set_state(moby, 6, -1);
         }
         break;
-    case 1:
+    case YEEDIL_SMALL_ENEMY_LANDS:
         if (flag_set_first_pending(moby)) {
             MobyClass *data = moby->pclass;
             int flags = data->collision;
@@ -164,7 +164,7 @@ void yeedil_small_enemy_update_pal(Moby *moby) {
                 g_hero.motion.pos[1] - moby->position[1]);
             if (moby->next_seq != 3) anim_start_blended_pal(moby, 3, 0, 4);
         }
-        if (moby->anim_flags & MOBY_ANIM_ENDED) moby_set_state(moby, 2, 1);
+        if (moby->anim_flags & MOBY_ANIM_ENDED) moby_set_state(moby, YEEDIL_SMALL_ENEMY_CHASES, YEEDIL_SMALL_ENEMY_FIGHTS);
         break;
     case 5:
     case 6:

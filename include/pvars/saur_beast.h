@@ -5,6 +5,41 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum SaurBeastBehavior {
+    SAUR_BEAST_IS_CALM = 0,
+    SAUR_BEAST_IS_ALERT = 1, /* until call_delay has run out */
+    SAUR_BEAST_FIGHTS = 2,
+    SAUR_BEAST_WAS_HIT = 3,
+    SAUR_BEAST_SEES_GRIND = 4 /* the player rides a rail */
+};
+
+/* Moby.state */
+enum SaurBeastState {
+    SAUR_BEAST_STANDS = 1,
+    SAUR_BEAST_STARTS_FIGHT = 2,
+    SAUR_BEAST_ENDS_START = 3,
+    SAUR_BEAST_FOLLOWS_START_PATH = 5,
+    SAUR_BEAST_FOLLOWS_START_PATH_WITH_BEAM = 6,
+    SAUR_BEAST_ENDS_PATH = 7,
+    SAUR_BEAST_ROAMS = 11,
+    SAUR_BEAST_STARTS_PATH = 12,
+    SAUR_BEAST_FOLLOWS_RIDE_PATH = 13,
+    SAUR_BEAST_NOTICES = 14,
+    SAUR_BEAST_CHASES = 15,
+    SAUR_BEAST_RECOVERS = 16,
+    SAUR_BEAST_FOLLOWS_ENTER_PATH = 17,
+    SAUR_BEAST_CHARGES_SHOT = 18,
+    SAUR_BEAST_RUSHES = 19,
+    SAUR_BEAST_POUNCES = 20,
+    SAUR_BEAST_CLAWS = 21,
+    SAUR_BEAST_SHOOTS = 22,
+    SAUR_BEAST_PAUSES = 23,
+    SAUR_BEAST_TURNS = 24,
+    SAUR_BEAST_JUMPS_DOWN = 25, /* is removed when it is low enough */
+    SAUR_BEAST_BACKS_OFF = 27
+};
+
 /*
  * Class 3335 (MOBY_CLASS_JOBIAN_SAUR_BEAST).
  * Its update: saur_beast_update.

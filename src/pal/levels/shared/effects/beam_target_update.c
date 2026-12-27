@@ -43,9 +43,9 @@ typedef struct BeamVars {
 } BeamVars;
 
 /* Updates the beam-gun target: traces the beam, shows the progress gauge, fires flying chunks while the button is held and fades the beam in or out (PAL). */
-void beam_target_update_pal(Moby *obj)
+void beam_target_update_pal(Moby *moby)
 {
-    BeamVars *vars = obj->pvars;
+    BeamVars *vars = moby->pvars;
     Moby *hit;
     float *pos;
     float dir[4] __attribute__((aligned(16)));
@@ -54,7 +54,7 @@ void beam_target_update_pal(Moby *obj)
     int color_a, color_b;
 
     pos = vars->position;
-    moby_transform_joint_to_world(obj, 0, pos);
+    moby_transform_joint_to_world(moby, 0, pos);
     distance = game_get_override_value(4.5f);
     if (g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) {
         distance += 6.5f;
@@ -62,10 +62,10 @@ void beam_target_update_pal(Moby *obj)
     vars->hit = 0;
     vars->valid = 0;
     CalculateAimedLaunchVelocity(dir, pos, 0, 0.00001f, distance, 0.3f, 0.0044f, 0);
-    coll_trace_projectile_to_impact_pal(pos, dir, vars->endpoint, vars->normal, obj, &vars->hit, 0, 0.0044f);
+    coll_trace_projectile_to_impact_pal(pos, dir, vars->endpoint, vars->normal, moby, &vars->hit, 0, 0.0044f);
     hit = vars->hit;
     if (hit != 0) {
-        if (((MobyClass *)hit->pclass)->type == 18) {
+        if (((MobyClass *)hit->pclass)->type == MOBY_TYPE_WATER) {
             TargetVars *target = hit->pvars;
             target->maximum = 25;
             if (vars->hit->group != 255) {
@@ -88,23 +88,23 @@ void beam_target_update_pal(Moby *obj)
         vars->fraction = -1000.0f;
     }
 
-    switch (obj->state) {
+    switch (moby->state) {
     case 0:
-        obj->state = 1;
+        moby->state = 1;
         /* fall through: retail's table sends state 0 into state 1's store */
     case 1:
-        obj->state = 2;
+        moby->state = 2;
         break;
     case 2:
         if ((g_pad_state.held & g_hero.items[0].button_mask) && vars->hit && vars->valid && !vars->disabled) {
             start_equipped_item_animation_pal();
-            obj->state = 3;
+            moby->state = 3;
             if (!vars->reverse) {
-                part_spawn_flying_chunk_b_pal(obj, vars->position, dir);
+                part_spawn_flying_chunk_b_pal(moby, vars->position, dir);
             } else {
-                part_spawn_flying_chunk_a_pal(obj, vars->position, dir);
+                part_spawn_flying_chunk_a_pal(moby, vars->position, dir);
             }
-            snd_play_from_class_bank(1, 0, obj, 0xFB0);
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (vars->reverse) {
                 vars->countdown = 12;
             } else {
@@ -115,7 +115,7 @@ void beam_target_update_pal(Moby *obj)
     case 3:
         if (!(g_pad_state.held & g_hero.items[0].button_mask) || !vars->hit || !vars->valid || vars->disabled) {
             cancel_hero_item_animation_pal();
-            obj->state = 2;
+            moby->state = 2;
         } else if (fast_dec_word_timer(&vars->countdown)) {
             qcopy(spread, dir);
             length = FastVecLength(spread);
@@ -124,11 +124,11 @@ void beam_target_update_pal(Moby *obj)
             spread[2] += math_random_float_range(-0.005f, 0.005f);
             vec_scale_to_length(spread, spread, length);
             if (!vars->reverse) {
-                part_spawn_flying_chunk_b_pal(obj, vars->position, spread);
+                part_spawn_flying_chunk_b_pal(moby, vars->position, spread);
             } else {
-                part_spawn_flying_chunk_a_pal(obj, vars->position, spread);
+                part_spawn_flying_chunk_a_pal(moby, vars->position, spread);
             }
-            snd_play_from_class_bank(1, 0, obj, 0xFB0);
+            snd_play_from_class_bank(1, 0, moby, 0xFB0);
             if (vars->reverse) {
                 vars->countdown = 12;
             } else {
@@ -140,8 +140,8 @@ void beam_target_update_pal(Moby *obj)
         break;
     }
 
-    if (g_hero.items[0].state == 3) {
-        obj->state = 4;
+    if (g_hero.items[0].state == HERO_ITEM_RELEASED) {
+        moby->state = 4;
         vars->fade -= 0.02f;
     } else {
         vars->fade += 0.01f;
@@ -171,5 +171,5 @@ void beam_target_update_pal(Moby *obj)
     if (vars->smoothed >= 0.0f && vars->smoothed <= 1.0f) {
         gauge_popup_show(0, color_a, color_b, vars->smoothed);
     }
-    gfx_add_draw_callback_third(moby_update_attached_effect_by_state_pal, obj);
+    gfx_add_draw_callback_third(moby_update_attached_effect_by_state_pal, moby);
 }

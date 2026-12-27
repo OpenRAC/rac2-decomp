@@ -17,7 +17,7 @@ extern int g_spark_second_color_a __attribute__((nosda));
 extern int g_spark_second_color_b __attribute__((nosda));
 
 /* Throws a burst of colored sparks along a line between two points. Each spark gets a random brightness, position on the line and speed (PAL: 50 Hz scaling). */
-void part_spawn_spark_burst_line_pal(void *owner, void *from, void *to, int count, int *colour, float speed) {
+void part_spawn_spark_burst_line_pal(void *owner, void *from, void *velocity_to, int count, int *colour, float speed) {
     Vec4 velocity;
     Vec4 start_velocity;
     Vec4 end_velocity;
@@ -31,7 +31,7 @@ void part_spawn_spark_burst_line_pal(void *owner, void *from, void *to, int coun
         in_frames = FloatToInt(((float)rgb[0] * time_scale * 5.0f + 2.0f) * (1.0f / 6.0f));
         mid_frames = FloatToInt(((float)rgb[1] * time_scale * 5.0f + 2.0f) * (1.0f / 6.0f));
         out_frames = FloatToInt(((float)rgb[2] * time_scale * 5.0f + 2.0f) * (1.0f / 6.0f));
-        lerp_vector(&velocity, from, to, math_random_float_range(0.0f, 1.0f));
+        lerp_vector(&velocity, from, velocity_to, math_random_float_range(0.0f, 1.0f));
         qcopy(&start_velocity, &velocity);
         start_velocity.f[3] = math_random_float_range(g_spark_position_range[0], g_spark_size_max);
         vec_clear_128(&end_velocity);

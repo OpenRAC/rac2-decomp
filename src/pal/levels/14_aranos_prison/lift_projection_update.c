@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/elevator_platform.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -104,7 +105,7 @@ void lift_projection_update_l14_pal(Moby *self) {
             moby_set_state(self, 1, -1);
             gfx_draw_moby_edge_lines(self, 0);
             {
-                char *collision = (char *)state + 0x20;
+                char *collision = (u8 *)state + 0x20;
                 moby_ride_from_poses(collision, &g_zero_vector_l14, self->rot, self->rot);
             }
         } else {
@@ -112,7 +113,7 @@ void lift_projection_update_l14_pal(Moby *self) {
             velocity.q = 0;
             velocity.f[2] = state->unk_74;
             delta.q = velocity.q;
-            moby_ride_from_poses((char *)state + 0x20, &delta, self->rot, self->rot);
+            moby_ride_from_poses((u8 *)state + 0x20, &delta, self->rot, self->rot);
         }
         break;
     }

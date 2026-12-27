@@ -280,7 +280,6 @@ void challenge_controller_update(Moby *object)
     }
     case 3: {
         u8 *decoration;
-        s16 *selectors;
         int status;
         ForceClaimNotice(1, 0, 1);
         g_hero.gadget_hold_timer = 3;

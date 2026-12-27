@@ -72,14 +72,14 @@ void mutant_firefly_update_pal(Moby *moby)
         moby->flags &= ~MOBY_HIDDEN;
         moby->in_view = 1;
     }
-    if (moby->state != 0) {
+    if (moby->state != FIREFLY_STARTS) {
         firefly_update_collision_and_light_pal(moby);
     }
     switch (moby->state) {
-    case 0:
+    case FIREFLY_STARTS:
         mutant_firefly_init_pal(moby);
         break;
-    case 1:
+    case FIREFLY_WAITS:
         vars->range = 0;
         vars->aim_target = vars->near_record;
         got_hit = 0;
@@ -96,18 +96,18 @@ void mutant_firefly_update_pal(Moby *moby)
             moby->update_dist = vars->update_distance;
             qzero(&vars->movement);
             vars->wing_delay = math_random_int_range(g_firefly_random_min, g_firefly_random_max);
-            moby_set_state(moby, 3, -1);
+            moby_set_state(moby, FIREFLY_WAITS_TO_RISE, -1);
         }
         break;
-    case 3:
+    case FIREFLY_WAITS_TO_RISE:
         if (fast_dec_word_timer(&vars->wing_delay) != 0) {
             if (moby->next_seq != 0) {
                 anim_start_blended_pal(moby, 0, 0, 0xA);
             }
-            moby_set_state(moby, 2, 0);
+            moby_set_state(moby, FIREFLY_CHANGES_HEIGHT, 0);
         }
         break;
-    case 2:
+    case FIREFLY_CHANGES_HEIGHT:
         target_height = moby->position[2];
         switch (moby->behavior) {
         case 0:
@@ -131,7 +131,7 @@ void mutant_firefly_update_pal(Moby *moby)
                     anim_start_blended_pal(moby, 3, 0, 3);
                 }
                 vars->wing_delay = PAL_FRAMES(math_random_int_range(0xB4, 0x168));
-                moby_set_state(moby, 5, -1);
+                moby_set_state(moby, FIREFLY_TAKES_OFF, -1);
                 break;
             case 1:
                 moby->flags &= ~MOBY_IS_TARGET;
@@ -141,12 +141,12 @@ void mutant_firefly_update_pal(Moby *moby)
                 vars->wing_delay = 0;
                 vars->range = 0;
                 vars->aim_target = vars->near_record;
-                moby_set_state(moby, 1, -1);
+                moby_set_state(moby, FIREFLY_WAITS, -1);
                 break;
             }
         }
         break;
-    case 4:
+    case FIREFLY_LEAPS:
         pos = moby->position;
         FastVecAdd(pos, pos, &vars->movement);
         vars->height_speed -= 0.00392f;
@@ -157,14 +157,14 @@ void mutant_firefly_update_pal(Moby *moby)
                 anim_start_blended_pal(moby, 3, 0, 3);
             }
             vars->wing_delay = PAL_FRAMES(math_random_int_range(0xB4, 0x168));
-            moby_set_state(moby, 5, -1);
+            moby_set_state(moby, FIREFLY_TAKES_OFF, -1);
         }
         if (vars->height_speed < 0.0f || vars->stuck_frames >= 0xC9) {
             if (moby->next_seq != 3) {
                 anim_start_blended_pal(moby, 3, 0, 3);
             }
             vars->wing_delay = PAL_FRAMES(math_random_int_range(0xB4, 0x168));
-            moby_set_state(moby, 5, -1);
+            moby_set_state(moby, FIREFLY_TAKES_OFF, -1);
         }
         moby->position[2] -= 0.3f;
         vars->height_speed -= 0.00392f;
@@ -172,7 +172,7 @@ void mutant_firefly_update_pal(Moby *moby)
             moby->position[2] = vars->lowest_z;
         }
         break;
-    case 5:
+    case FIREFLY_TAKES_OFF:
         if (fast_dec_word_timer(&vars->timer_258) != 0) {
             vars->sway_speed_x = math_random_float_range(10.0f, 180.0f) * PAL_SPEED(DEG_PER_SEC(1));
             vars->timer_258 = PAL_FRAMES(math_random_int_range(0x1E, 0xB4));
@@ -201,10 +201,10 @@ void mutant_firefly_update_pal(Moby *moby)
                 anim_start_blended_pal(moby, 1, 0, 3);
             }
             vars->range = 0.0f;
-            moby_set_state(moby, 6, 0);
+            moby_set_state(moby, FIREFLY_WANDERS, 0);
         }
         break;
-    case 6:
+    case FIREFLY_WANDERS:
         switch (moby->behavior) {
         case 0:
             if (vars->wing_delay == 0) {
@@ -213,7 +213,7 @@ void mutant_firefly_update_pal(Moby *moby)
                     anim_start_blended_pal(moby, 3, 0, 3);
                 }
                 vars->range = 0;
-                moby_set_state(moby, 6, 1);
+                moby_set_state(moby, FIREFLY_WANDERS, 1);
             }
             break;
         case 1:
@@ -225,7 +225,7 @@ void mutant_firefly_update_pal(Moby *moby)
                     anim_start_blended_pal(moby, 1, 0, 3);
                 }
                 vars->range = 0;
-                moby_set_state(moby, 6, 0);
+                moby_set_state(moby, FIREFLY_WANDERS, 0);
             }
             break;
         case 2:
@@ -234,7 +234,7 @@ void mutant_firefly_update_pal(Moby *moby)
                 if (moby->next_seq != 2) {
                     anim_start_blended_pal(moby, 2, 0, 0xA);
                 }
-                moby_set_state(moby, 2, 1);
+                moby_set_state(moby, FIREFLY_CHANGES_HEIGHT, 1);
             }
             break;
         }
@@ -244,14 +244,14 @@ void mutant_firefly_update_pal(Moby *moby)
                 vars->unk_238 = PAL_FRAMES(math_random_int_range(0x12C, 0x168));
                 vars->range = vars->aim_range;
                 vars->aim_target = vars->far_record;
-                moby_set_state(moby, 7, 0);
+                moby_set_state(moby, FIREFLY_HUNTS, 0);
             }
-        } else if (moby->state == 6 && vars->attack_kind == 0) {
+        } else if (moby->state == FIREFLY_WANDERS && vars->attack_kind == 0) {
             vars->range = 0;
-            moby_set_state(moby, 6, 2);
+            moby_set_state(moby, FIREFLY_WANDERS, 2);
         }
         break;
-    case 7:
+    case FIREFLY_HUNTS:
         switch (moby->behavior) {
         case 0:
             if (vars->wing_delay == 0) {
@@ -261,7 +261,7 @@ void mutant_firefly_update_pal(Moby *moby)
                 }
                 vars->range = vars->aim_range;
                 vars->aim_target = vars->far_record;
-                moby_set_state(moby, 7, 1);
+                moby_set_state(moby, FIREFLY_HUNTS, 1);
             }
             break;
         case 1:
@@ -276,7 +276,7 @@ void mutant_firefly_update_pal(Moby *moby)
                 }
                 vars->range = vars->aim_range;
                 vars->aim_target = vars->far_record;
-                moby_set_state(moby, 7, 0);
+                moby_set_state(moby, FIREFLY_HUNTS, 0);
             }
             break;
         }
@@ -288,7 +288,7 @@ void mutant_firefly_update_pal(Moby *moby)
             vars->aim.found = 0;
             if (vars->unk_238 == 0) {
                 vars->range = 0;
-                moby_set_state(moby, 6, 0);
+                moby_set_state(moby, FIREFLY_WANDERS, 0);
             }
         } else if (*(s32 *)vars->group_count < 3 && vars->call_delay == 0) {
             position = moby->position;
@@ -299,12 +299,12 @@ void mutant_firefly_update_pal(Moby *moby)
                 qcopy(vars->goal, target);
                 vars->range = 0;
                 vars->aim_target = vars->far_record;
-                moby_set_state(moby, 8, 0);
+                moby_set_state(moby, FIREFLY_ATTACKS, 0);
                 *(s32 *)vars->group_count += 1;
             }
         }
         break;
-    case 8:
+    case FIREFLY_ATTACKS:
         qcopy(vars->goal, vars->aim.position);
         switch (moby->behavior) {
         case 0:
@@ -316,14 +316,14 @@ void mutant_firefly_update_pal(Moby *moby)
                 }
                 vars->range = 0;
                 vars->aim_target = vars->far_record;
-                moby_set_state(moby, 8, 1);
+                moby_set_state(moby, FIREFLY_ATTACKS, 1);
             }
             break;
         case 1:
             moby_steer_toward_target_l01_pal(moby, 260.0f, 180.0f, 270.0f, 32.0f, 0.2f, 3.5f, 0.4f, 0.5f);
             vars->range = 0;
             vars->aim_target = vars->far_record;
-            moby_set_state(moby, 8, 2);
+            moby_set_state(moby, FIREFLY_ATTACKS, 2);
             break;
         case 2:
             speed = 0.4f;
@@ -341,7 +341,7 @@ void mutant_firefly_update_pal(Moby *moby)
                     }
                     vars->range = 0;
                     vars->aim_target = vars->far_record;
-                    moby_set_state(moby, 8, 3);
+                    moby_set_state(moby, FIREFLY_ATTACKS, 3);
                 }
             }
             break;
@@ -354,12 +354,12 @@ void mutant_firefly_update_pal(Moby *moby)
                     }
                     vars->range = 0;
                     vars->aim_target = vars->far_record;
-                    moby_set_state(moby, 8, 1);
+                    moby_set_state(moby, FIREFLY_ATTACKS, 1);
                 } else {
                     qcopy(vars->goal, vars->aim.position);
                     vars->range = 0;
                     vars->aim_target = vars->far_record;
-                    moby_set_state(moby, 8, 0);
+                    moby_set_state(moby, FIREFLY_ATTACKS, 0);
                 }
             }
             break;
@@ -377,7 +377,7 @@ void mutant_firefly_update_pal(Moby *moby)
                     anim_start_blended_pal(moby, 3, 0, 3);
                 }
                 vars->range = 0;
-                moby_set_state(moby, 6, 1);
+                moby_set_state(moby, FIREFLY_WANDERS, 1);
             } else {
                 moby_release_attack_slot(moby);
                 FastVecSub(vars->goal, moby->position, vars->goal);
@@ -397,15 +397,15 @@ void mutant_firefly_update_pal(Moby *moby)
                 vars->call_delay = PAL_FRAMES(math_random_int_range(0xB4, 0x104));
                 vars->range = vars->aim_range;
                 vars->aim_target = vars->far_record;
-                moby_set_state(moby, 7, 1);
+                moby_set_state(moby, FIREFLY_HUNTS, 1);
             }
         }
         break;
-    case 9:
+    case FIREFLY_IS_HIT:
         vars->frames_awake += 1;
         flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
         if (flags & 1) {
-            moby_set_state(moby, 0xB, -1);
+            moby_set_state(moby, FIREFLY_DIES, -1);
         } else if ((flags & 2) || vars->frames_awake >= 0x12D) {
             vars->reaction.phase = 2;
             if (moby->next_seq != 1) {
@@ -415,10 +415,10 @@ void mutant_firefly_update_pal(Moby *moby)
             qzero(&vars->movement);
             vars->range = vars->aim_range;
             vars->aim_target = vars->far_record;
-            moby_set_state(moby, 7, 0);
+            moby_set_state(moby, FIREFLY_HUNTS, 0);
         }
         break;
-    case 11:
+    case FIREFLY_DIES:
         moby_trigger_linked_groups(moby);
         if (vars->glow_slot != -1) {
             vars->glow_level = 0;

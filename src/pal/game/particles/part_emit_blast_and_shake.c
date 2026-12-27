@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particles/fading_puff.h"
 #include "structs/particle.h"
 #include "structs/vector.h"
 #include "pal_units.h"
@@ -145,11 +146,11 @@ void part_emit_blast_and_shake_pal(Moby *moby)
             particle = func_PAL_002BE9A8_smoke(other, 0, 1, 1.01f, spin, energy, velocity, 0x7F202020, 1);
             if (particle) {
                 *(short *)(particle + 0xA) = life;
-                particle[3] = 0x44;
+                particle[3] = PARTICLE_BLENDS;
                 particle[9] = FloatToInt(4) + 64;
                 puff = particle + 0x20;
                 *(float *)(puff + 0x1C) = IntToFloat(((s32)math_random_int_range(7, 15) * 5 + 2) / 6);
-                *(int *)(puff + 4) = 3;
+                *(int *)(puff + 4) = PUFF_FADES_IN_TO_MAX;
                 puff[0xA] = g_blast_sub_byte;
                 puff[0xB] = particle[0xA];
             }

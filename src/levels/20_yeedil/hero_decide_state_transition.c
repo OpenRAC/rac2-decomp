@@ -1758,7 +1758,6 @@ void hero_decide_state_transition_l20(void) {
         s32 state_frames;
         u32 move_state;
         u32 early_state;
-        u32 sb;
         u32 limit_state;
         s32 lim;
         s32 frames;

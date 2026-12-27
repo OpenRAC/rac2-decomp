@@ -3,6 +3,26 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum SiberiusEntityActionsBehavior {
+    SIBERIUS_ENTITY_IS_CALM = 0,
+    SIBERIUS_ENTITY_IS_ALERT = 1,
+    SIBERIUS_ENTITY_FIGHTS = 2,
+    SIBERIUS_ENTITY_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum SiberiusEntityActionsState {
+    SIBERIUS_ENTITY_STANDS = 1,
+    SIBERIUS_ENTITY_WANDERS = 2,
+    SIBERIUS_ENTITY_STANDS_ALERT = 3,
+    SIBERIUS_ENTITY_WANDERS_ALERT = 4,
+    SIBERIUS_ENTITY_CHASES = 6,
+    SIBERIUS_ENTITY_HITS = 7,
+    SIBERIUS_ENTITY_WAITS_FOR_GROUP = 9,
+    SIBERIUS_ENTITY_GETS_UP = 10
+};
+
 /*
  * Class 3369.
  * Its update: UpdateSiberiusEntityActions.

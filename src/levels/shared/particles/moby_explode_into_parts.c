@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/climbing_enemy.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -8,12 +9,6 @@
 
 
 /* The own data of the moby that breaks. */
-typedef struct {
-    /* 0x000 */ u8 unk_000[0x1C0];
-    /* 0x1C0 */ f32 direction[4]; /* its parts fly this way (assumed) */
-    /* 0x1D0 */ u8 unk_1D0[0x130];
-    /* 0x300 */ u8 attached_parts[4]; /* its size is not known */
-} BreakingMoby;
 
 extern Moby *SpawnExplosion(void *position, float scale, int, int, int, int, int, int, int, int, int, int, void *, float);
 extern void part_spawn_masked_debris(Moby *moby, int part_mask, void *velocity, float, float, float, float, int alpha);
@@ -21,12 +16,12 @@ extern void part_spawn_masked_debris(Moby *moby, int part_mask, void *velocity, 
 /* Destroys a moby: it explodes with a sound, and its parts fly away. */
 void moby_explode_into_parts(Moby *moby)
 {
-    BreakingMoby *vars;
+    ClimbingEnemyVars *vars;
     VecQuad center[1];
     VecQuad velocity;
 
     vars = moby->pvars;
-    group_destroy_attached_parts(moby, vars->attached_parts);
+    group_destroy_attached_parts(moby, &vars->body_parts);
     SetDeathBits(moby, 0, 3);
     /* The explosion is a little above the moby's position. */
     center[0] = 0;
@@ -35,6 +30,6 @@ void moby_explode_into_parts(Moby *moby)
     FastVecAdd(center, center, moby->position);
     SpawnExplosion(center, 0.6f, 0, 25, 20, 20, 20, 45, 1, 1, 0, 0, 0, 20.0f);
     PlayMobySound(6, 0, moby);
-    vec_scale_to_length(&velocity, vars->direction, PER_SEC(3));
+    vec_scale_to_length(&velocity, vars->reaction.velocity, PER_SEC(3));
     part_spawn_masked_debris(moby, 0x3F8 /* parts 3 to 9 */, &velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255);
 }

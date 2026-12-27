@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/three_part_turret.h"
 #include "units.h"
 #include "game/audio.h"
 #include "game/math.h"
@@ -19,9 +20,9 @@ void three_part_turret_update_parts_pal(Moby *object)
 {
     float vector[4];
     ThreePartTurretVars *vars = object->pvars;
-    if (object->behavior != 0 &&
-        object->state != 3 &&
-        object->behavior != 5 &&
+    if (object->behavior != TURRET_BEHAVIOR_WAIT &&
+        object->state != TURRET_HOVERS &&
+        object->behavior != TURRET_BEHAVIOR_HURT &&
         vars->open == 0) {
         vars->angle = FastAddRotations(vars->angle, DEG(18));
         if (0.00001f <= math_fabs(vars->angle)) {

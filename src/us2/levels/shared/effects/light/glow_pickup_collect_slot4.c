@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/space_pickup_d.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -17,7 +18,7 @@ extern int g_current_map_index;
    half a unit takes the fast path, the rest the slow one (an angle step and an update). */
 void glow_pickup_collect_slot4_us2(Moby *object)
 {
-    char *state = object->pvars;
+    SpacePickupDVars *state = object->pvars;
     float distance;
 
     if (g_glow_ring_draw_target_moby != 0) {
@@ -28,7 +29,7 @@ void glow_pickup_collect_slot4_us2(Moby *object)
 
         distance = fast_vec_dist(g_glow_ring_draw_target_moby->position, pos);
         if (g_current_map_index == LEVEL_YEEDIL) {
-            vec_spring_to_target(pos, g_glow_ring_draw_target_moby->position, state + 0x40,
+            vec_spring_to_target(pos, g_glow_ring_draw_target_moby->position, state->velocity,
                           PER_SEC_SQ(32), 0.0033333333f, PER_SEC(64));
         } else {
             if (distance < 60.0f) {
@@ -38,7 +39,7 @@ void glow_pickup_collect_slot4_us2(Moby *object)
                 capped = aim->scale * 0.3f;
                 if (capped > scaled)
                     object->scale = capped;
-                vec_spring_to_target(pos, g_glow_ring_draw_target_moby->position, state + 0x40,
+                vec_spring_to_target(pos, g_glow_ring_draw_target_moby->position, state->velocity,
                               PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
             }
         }

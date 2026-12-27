@@ -59,9 +59,9 @@ void part_spawn_spark_trail_between_points_pal(Moby *moby, Vec4 *from, Vec4 *to)
         if (particle) {
             particle->texture = **(unsigned char **)(effect_defs + 0x5C);
             if (alpha == 64)
-                particle->blend = 72;
+                particle->blend = PARTICLE_ADDS;
             else
-                particle->blend = 68;
+                particle->blend = PARTICLE_BLENDS;
         }
     } while (--count);
     if (math_random_int_below(4) == 0) {

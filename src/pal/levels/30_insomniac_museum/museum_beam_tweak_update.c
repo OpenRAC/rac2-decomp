@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/pad.h"
 #include "structs/gs_packet.h"
 #include "structs/moby.h"
@@ -92,12 +93,12 @@ extern int g_beam_color_green[] __attribute__((sda));
 extern int g_beam_color_blue[] __attribute__((sda));
 
 /* Updates a museum beam test spot: it opens tweak menus for the beam size and colors while both buttons are pressed in its zones, and fires a test projectile when its timer allows (PAL version). */
-void museum_beam_tweak_update_pal(Moby *obj) {
+void museum_beam_tweak_update_pal(Moby *moby) {
     float matrix[16];
     float velocity[4];
-    MuseumBeamTweakUpdateVars *vars = obj->pvars;
+    MuseumBeamTweakUpdateVars *vars = moby->pvars;
     unsigned int color;
-    switch ((unsigned char)(s8)obj->state) {
+    switch ((unsigned char)(s8)moby->state) {
     case 0:
         color = g_beam_quad_color_l30;
         vars->unk_10 = color & 0xff;
@@ -105,23 +106,23 @@ void museum_beam_tweak_update_pal(Moby *obj) {
         vars->unk_18 = (color >> 16) & 0xff;
         vars->unk_1C = (unsigned int)color >> 24;
         g_beam_spin_degrees_l30 = 5.0f;
-        moby_set_state(obj,1,-1);
+        moby_set_state(moby,1,-1);
         break;
     case 1:
         if (vars->cuboid_index_04 != -1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_04)) {
             ForceClaimNotice(1,0x1338,1);
             { long buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
-              if ((buttons & 3) == 3) moby_set_state(obj,2,-1); }
+              if ((buttons & 3) == 3) moby_set_state(moby,2,-1); }
         }
         if (vars->cuboid_index_08 != -1 && IsPointInCuboid(g_hero.motion.pos,vars->cuboid_index_08)) {
             ForceClaimNotice(1,0x1343,1);
             { long buttons = ((PadDwords *)&g_pad_state)->held_pressed.l;
-              if ((buttons & 3) == 3) moby_set_state(obj,3,-1); }
+              if ((buttons & 3) == 3) moby_set_state(moby,3,-1); }
         }
         break;
     case 2:
-        if (flag_set_first_pending(obj)) {
-            vars->child = museum_tweak_menu_spawn(obj);
+        if (flag_set_first_pending(moby)) {
+            vars->child = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(vars->child, g_beam_width_a, g_str_museum_tweak_label_a, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_width_b, g_str_museum_tweak_label_b, 1, 0, 1000);
             MuseumTweakMenuAddItem(vars->child, g_beam_width_c, g_str_museum_tweak_label_c, 1, 0, 1000);
@@ -135,12 +136,12 @@ void museum_beam_tweak_update_pal(Moby *obj) {
             MuseumTweakMenuAddItem(vars->child, g_sign_sparkle_flags_b_l30, g_str_museum_tweak_label_k, 0, 0, 60);
         }
         ForceClaimNotice(1,0,1);
-        if (!vars->child || *(short *)((vars->child)+0xaa) != 0x118a || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
-            moby_set_state(obj,1,-1);
+        if (!vars->child || *(short *)((vars->child)+0xaa) != MOBY_CLASS_MUSEUM_TWEAK_MENU || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
+            moby_set_state(moby,1,-1);
         break;
     case 3:
-        if (flag_set_first_pending(obj)) {
-            vars->child = museum_tweak_menu_spawn(obj);
+        if (flag_set_first_pending(moby)) {
+            vars->child = museum_tweak_menu_spawn(moby);
             MuseumTweakMenuAddItem(vars->child, &vars->unk_10, g_str_museum_tweak_label_l, 0, 0, 255);
             MuseumTweakMenuAddItem(vars->child, &vars->unk_14, g_str_museum_tweak_label_m, 0, 0, 255);
             MuseumTweakMenuAddItem(vars->child, &vars->unk_18, g_str_museum_tweak_label_n, 0, 0, 255);
@@ -165,8 +166,8 @@ void museum_beam_tweak_update_pal(Moby *obj) {
             MuseumTweakMenuAddItem(vars->child, g_beam_color_blue, g_str_beam_color_blue, 0, 0, 255);
         }
         ForceClaimNotice(1,0,1);
-        if (!vars->child || *(short *)((vars->child)+0xaa) != 0x118a || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
-            moby_set_state(obj,1,-1);
+        if (!vars->child || *(short *)((vars->child)+0xaa) != MOBY_CLASS_MUSEUM_TWEAK_MENU || (unsigned char)(((char *)vars->child))[0x20] == 0xfe || (unsigned char)(((char *)vars->child))[0x20] == 0xfd)
+            moby_set_state(moby,1,-1);
         break;
     }
     {
@@ -177,16 +178,16 @@ void museum_beam_tweak_update_pal(Moby *obj) {
         packed |= vars->unk_1C;
         g_beam_quad_color_l30 = packed;
     }
-    if (math_is_value_within_step_pal(obj,1.0f)) {
-        moby_transform_joint_point(obj,0,matrix);
-        velocity[0] = FastCos(obj->rot[2]);
-        velocity[1] = FastSin(obj->rot[2]);
+    if (math_is_value_within_step_pal(moby,1.0f)) {
+        moby_transform_joint_point(moby,0,matrix);
+        velocity[0] = FastCos(moby->rot[2]);
+        velocity[1] = FastSin(moby->rot[2]);
         velocity[2] = 0;
         vec_scale_to_length(velocity,velocity,0.70000005f);
         if (*(int *)vars) {
-            museum_projectile_spawn_pal(obj,velocity,matrix+12,1,0.0f);
-            DeleteMoby(obj);
-        } else museum_projectile_spawn_pal(obj,velocity,matrix+12,0,0.0f);
+            museum_projectile_spawn_pal(moby,velocity,matrix+12,1,0.0f);
+            DeleteMoby(moby);
+        } else museum_projectile_spawn_pal(moby,velocity,matrix+12,0,0.0f);
     }
 }
 

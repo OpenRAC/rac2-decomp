@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/hero_state.h"
+#include "structs/moby_anim.h"
 #include "pal_units.h"
 #include "game/camera.h"
 #include "game/hero.h"
@@ -100,7 +102,7 @@ void hero_update_attached_mobys_pal(void)
             if (item_id == player->weapon_id) {
                 weapon = (WeaponRow *)&g_weapon_table_l01[g_item_slot_to_record[item_id]].is_weapon;
                 animation = weapon->fire_anim_arms;
-                if (player->state == 12)
+                if (player->state == HERO_MODE_CROUCH)
                     animation = weapon->fire_anim_arms_crouch;
                 if (animation != -1 && (*slot)->animation != animation) {
                     player->animation = animation;
@@ -123,7 +125,7 @@ void hero_update_attached_mobys_pal(void)
                     }
                 } else {
                     ApproachValue(&(*slot)->fade, 1.0f, PAL_SPEED(0.2f));
-                    if (((*slot)->flags & 2) && !owner->f22BA) {
+                    if (((*slot)->flags & MOBY_ANIM_LOOPED) && !owner->f22BA) {
                         owner->attached_mode = 1;
                         (*slot)->f28 = 0;
                         owner->f22B8 = 0;

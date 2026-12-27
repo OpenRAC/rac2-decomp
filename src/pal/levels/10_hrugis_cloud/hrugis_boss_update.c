@@ -99,10 +99,10 @@ void hrugis_boss_update_pal(Moby *moby) {
         moby_detach_manipulator(vars->list_2C0, &vars->part_330);
         moby_detach_manipulator(vars->list_2C4, &vars->part_370);
         moby_detach_manipulator(vars->list_2C4, &vars->part_3B0);
-        ((u8 *)vars)[0x2F1] = 0;
-        ((u8 *)vars)[0x331] = 0;
-        ((u8 *)vars)[0x371] = 0;
-        ((u8 *)vars)[0x3B1] = 0;
+        vars->part_2F0.attached = 0;
+        vars->part_330.attached = 0;
+        vars->part_370.attached = 0;
+        vars->part_3B0.attached = 0;
         child = *(u8 **)(vars->list_2C0->pvars + 0x18);
         if (child)
             DeleteMoby(child);

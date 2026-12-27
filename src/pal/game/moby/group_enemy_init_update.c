@@ -136,7 +136,7 @@ int group_enemy_init_update_pal(Moby *self)
             done2:;
         }
     }
-    if(vars->falls_away && self->position[0]<170.7f && self->behavior!=6) moby_set_state(self,16,6);
+    if(vars->falls_away && self->position[0]<170.7f && self->behavior!=ROBOT_FALLS_AWAY) moby_set_state(self,ROBOT_DROPS_OUT,ROBOT_FALLS_AWAY);
     vars->target_near=weapon_select_aim_target(self,vars->near_area,0,vars->near_range,10.0f,0);
     vars->target_far=weapon_select_aim_target(self,vars->far_area,0,vars->far_range,10.0f,0);
     if(self->position[2]<90.0f) {

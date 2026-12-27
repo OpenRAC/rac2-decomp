@@ -27,9 +27,9 @@ extern void *moby_spawn_bolt_pickup_pal(void *, void *, void *, int, int, int);
 void part_spawn_bolt_pickups_pal(Moby *moby, int low, int high, int flags, int path, int max_count, float height)
 {
     float offset[4], position[4], velocity[4], half[4], end[4], hit[4], correction[4];
-    float t0, t1;
+    float near_time, far_time;
     int ones, fives, twenties, fifties, hundreds, fivehundreds, thousands;
-    int value, remaining, is_scaled, q;
+    int value, remaining, is_scaled, quotient;
     float angle, x, y, duration;
 
     vec_clear_128(offset);
@@ -87,9 +87,9 @@ void part_spawn_bolt_pickups_pal(Moby *moby, int low, int high, int flags, int p
     remaining = value;
     if (flags & BOLTS_LIMIT_COUNT) {
         int count = max_count;
-#define TAKE(n, denom) q = remaining / denom; n = q; if (n > count) n = count; \
+#define TAKE(n, denom) quotient = remaining / denom; n = quotient; if (n > count) n = count; \
         count -= n; remaining -= n * denom
-#define TAKE_MIN(n, denom) { int t = count; q = remaining / denom; if (q <= count) t = q; n = t; } \
+#define TAKE_MIN(n, denom) { int t = count; quotient = remaining / denom; if (quotient <= count) t = quotient; n = t; } \
         count -= n; remaining -= n * denom
         TAKE(thousands, 1000);
         if (count > 0) {
@@ -121,7 +121,7 @@ void part_spawn_bolt_pickups_pal(Moby *moby, int low, int high, int flags, int p
         }
         g_player_stats.extra += remaining;
     } else {
-#define SPLIT(n, denom) if (remaining >= denom) { q = remaining / denom; n = q; remaining -= n * denom; }
+#define SPLIT(n, denom) if (remaining >= denom) { quotient = remaining / denom; n = quotient; remaining -= n * denom; }
         SPLIT(thousands, 1000); SPLIT(fivehundreds, 500); SPLIT(hundreds, 100);
         SPLIT(fifties, 50); SPLIT(twenties, 20); SPLIT(fives, 5);
 #undef SPLIT
@@ -152,7 +152,7 @@ void part_spawn_bolt_pickups_pal(Moby *moby, int low, int high, int flags, int p
         position[2]+=height;
         if(path>=0){
             duration=120;
-            if((float)math_solve_quadratic(&t0,&t1,-0.0021600001f,velocity[2]-(-0.0021600001f),position[2]-*(float *)(g_overlay_path_table[path]+24))>=1 && t0>0 && t0<duration)duration=t0;
+            if((float)math_solve_quadratic(&near_time,&far_time,-0.0021600001f,velocity[2]-(-0.0021600001f),position[2]-*(float *)(g_overlay_path_table[path]+24))>=1 && near_time>0 && near_time<duration)duration=near_time;
             FastVecScale(end,velocity,duration);
             FastVecAdd(end,end,moby->position);
             SegmentCrossPolyline(path,moby->position,end,hit);

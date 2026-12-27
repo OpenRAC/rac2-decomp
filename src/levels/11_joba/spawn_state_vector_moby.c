@@ -759,13 +759,13 @@ void chain_creature_clear_sound_flags(Moby *obj)
         state->sound = -1;
     }
     records = (char *)g_moby_pool_start_l11;
-    *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x2;
-    *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x4;
-    *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x40;
-    *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) &= 0xEFFF;
-    *(unsigned short *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x34) |= 0x1;
-    *(unsigned char *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(records)) + 0x31) = 0;
-    *(int *)(((*(int *)(obj->pvars + 0x358) << 8) + (int)(g_moby_pool_start_l11)) + 0x98) = 0;
+    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->flags |= 0x2;
+    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->flags |= 0x4;
+    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->flags |= 0x40;
+    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->flags &= 0xEFFF;
+    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->flags |= 0x1;
+    MOBY_AT(records, *(int *)(obj->pvars + 0x358))->in_view = 0;
+    MOBY_AT(g_moby_pool_start_l11, *(int *)(obj->pvars + 0x358))->collision = 0;
 }
 
 /* Picks the measured 3/4 code from the counter at 0x364 of the object at 0x68. */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/save_screen.h"
 #include "structs/cuboid.h"
 #include "structs/path.h"
 #include "globals/request_queue.h"
@@ -178,7 +179,7 @@ void aranos_launch_update(LaunchMoby *obj) {
         }
         if (!hero_get_target_state_kind()) {
             if (MemcardSave(1, -1))
-                g_save_menu_flags |= 0x200;
+                g_save_menu_flags |= SAVE_FLAG_SAVED;
             moby_set_state(obj, 5, -1);
         }
         break;

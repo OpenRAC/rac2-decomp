@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "pvars/falling_object2852.h"
 #include "structs/moby.h"
@@ -33,7 +34,7 @@ void falling_object_update_l01(Moby *obj) {
     if ((obj->anim_flags & MOBY_ANIM_ENDED) && obj->next_seq != 1) anim_start_blended(obj, 1, 0, 10);
     height = level_get_water_height();
     if ((coll_test_point(obj->position, 0, g_falling_object_collision_radius, state->owner) &&
-          (!(u8 *)g_collision_hit_l01.moby || g_collision_hit_l01.moby->oclass != 0x660)) || obj->position[2] < height) {
+          (!(u8 *)g_collision_hit_l01.moby || g_collision_hit_l01.moby->oclass != MOBY_CLASS_HIT_RELAY)) || obj->position[2] < height) {
         part_spawn_explosion_particles_l01(obj, state);
         qcopy(bottom, obj->position);
         bottom[2] -= 6.0f;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "units.h"
 #include "moby_classes.h"
 #include "structs/mob_list.h"
@@ -50,7 +51,7 @@ int hero_check_surface_contact_us2(int update) {
 
     if (g_hero.state.control_mode == 20) return 0;
     if (g_hero.state.control_mode == 7) return 0;
-    if (g_hero.state.current == 0x31) return 0;
+    if (g_hero.state.current == HERO_STATE_RIDE) return 0;
     if (g_hero.invulnerable_frames) return 0;
     if (g_current_game_mode_alt[0]) return 0;
     g_hero.damage_source_moby = 0;
@@ -86,8 +87,8 @@ int hero_check_surface_contact_us2(int update) {
             hero_set_move_state_l04_us2(HERO_STATE_ELECTRIC_DEATH, 1);
             return 1;
         }
-        if ((g_hero.state.current == 1 ||
-             g_hero.state.current == 0x1D || g_hero.item_mode) &&
+        if ((g_hero.state.current == HERO_STATE_LOOK ||
+             g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) &&
             !(surface_entry->flags & 8)) {
             Impact *surface_moby = moby_get_hit(g_hero.moby, 1, 0);
             if (surface_moby) AdjustPlayerHealth_us2(FloatToInt(surface_moby->damage));
@@ -101,7 +102,7 @@ int hero_check_surface_contact_us2(int update) {
         else if (g_hero.state.control_mode == 0x11) hero_set_move_state_l04_us2(HERO_STATE_SWIM_HURT, 1);
         else if (surface_entry->flags & 8) hero_set_move_state_l04_us2(HERO_STATE_SURFACE_HURT, 1);
         else hero_set_move_state_l04_us2(HERO_STATE_HURT, 1);
-        if (g_hero.state.current == 0x8C) {
+        if (g_hero.state.current == HERO_STATE_SURFACE_HURT) {
             qzero(&delta);
         } else {
             impulse_amount = PER_SEC(3.3f);

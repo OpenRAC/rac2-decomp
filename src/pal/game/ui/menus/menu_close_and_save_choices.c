@@ -27,10 +27,10 @@ void menu_close_and_save_choices_pal(void)
     VU1_syncChain(CHAIN_END);
     VU1_initChain();
     if (g_menu_system.current) {
-        for (i = 0; i < 14; i++) {
-            char *obj = ((CallbackGroup *)g_menu_system.current)->children[i];
-            if (obj && *(void (**)(char *, int))(obj + 12))
-                (*(void (**)(char *, int))(obj + 12))(obj, 0);
+        for (i = 0; i < MENU_PANELS; i++) {
+            char *screen = ((CallbackGroup *)g_menu_system.current)->children[i];
+            if (screen && *(void (**)(char *, int))(screen + 12))
+                (*(void (**)(char *, int))(screen + 12))(screen, 0);
         }
         g_menu_system.current = 0;
     }
@@ -49,7 +49,7 @@ void menu_close_and_save_choices_pal(void)
         hud_unlink_bank_group(4);
     level_forward_value_b_pal(300);
     level_forward_value(150);
-    g_menu_system.state = 5;
+    g_menu_system.state = MENU_IS_CLOSING;
     g_menu_system.page_frames = 0;
     g_menu_system.timer = 2;
     g_collision_hit.flags &= 0x7FFFFFFF;

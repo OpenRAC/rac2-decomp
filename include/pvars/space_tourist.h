@@ -3,6 +3,18 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum SpaceTouristState {
+    TOURIST_IS_GONE = 1,
+    TOURIST_COMES_IN = 2,
+    TOURIST_WALKS_ALONG_ROUTE = 3,
+    TOURIST_LOOKS_AT_SIGHT = 4,
+    TOURIST_RUNS_AWAY = 5,
+    TOURIST_LEAVES = 6,
+    TOURIST_IS_SCARED = 7,
+    TOURIST_EXPLODES = 8
+};
+
 /*
  * Class 3000 (MOBY_CLASS_SPACE_TOURIST).
  * Its update: space_tourist_update_l12.

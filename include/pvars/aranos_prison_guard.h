@@ -3,6 +3,28 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum AranosPrisonGuardBehavior {
+    PRISON_GUARD_IS_CALM = 0,
+    PRISON_GUARD_IS_ALERT = 1, /* until call_delay has run out */
+    PRISON_GUARD_FIGHTS = 2,
+    PRISON_GUARD_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum AranosPrisonGuardState {
+    PRISON_GUARD_STANDS = 1,
+    PRISON_GUARD_WANDERS = 2,
+    PRISON_GUARD_PICKS_NEXT = 3,
+    PRISON_GUARD_BACKS_AWAY = 4,
+    PRISON_GUARD_WANDERS_ALERT = 5,
+    PRISON_GUARD_LOOKS_AROUND = 6,
+    PRISON_GUARD_TURNS_AROUND = 7,
+    PRISON_GUARD_NOTICES = 8,
+    PRISON_GUARD_CHASES = 9,
+    PRISON_GUARD_HITS = 10
+};
+
 /*
  * Class 4395.
  * Its update: guard_update_l14.

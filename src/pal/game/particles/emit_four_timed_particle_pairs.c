@@ -102,7 +102,7 @@ int emit_four_timed_particle_pairs_pal(Moby *self)
             duration = IntToFloat(PAL_FRAMES(g_nanotech_duration));
             remaining = 1.0f - (float)TIMER(timer_offset) / duration;
             alpha = FloatToInt(IntToFloat(old_alpha) * (1.0f - remaining)) << 24;
-            color = alpha | (color & 0xFFFFFF);
+            color = alpha | (color & PARTICLE_RGB);
 
             position[2] = base_z + (*(float *)(float_offset + (char *)(g_spark_height_table)));
             particle = part_spawn_fading(position, color, FloatToInt(ANGLE(float_offset)) & 255,

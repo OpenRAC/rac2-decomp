@@ -9,7 +9,6 @@
 #include "structs/world_quad.h"
 
 
-#define EFFECT_COPY(destination, source) (*(VecQuad *)(destination) = *(VecQuad *)(source))
 
 extern CameraSystem g_twin_beam_camera_view;
 
@@ -23,7 +22,7 @@ void gfx_draw_twin_beam_ribbons_l00(Moby *owner)
     Vec4A thinWidth, wideWidth;
     char *state = owner->pvars;
     moby_transform_joint_to_world(owner, 1, (char *)&joint);
-    EFFECT_COPY(&startPoint, &joint);
+    *(VecQuad *)(&startPoint) = *(VecQuad *)(&joint);
     vec_scale_to_length(&endPoint, state + 0x30, math_random_float_range(2.0f, 4.0f));
     matrix_mul_vec3(&endPoint, &endPoint, owner->rot_rows);
     FastVecAdd(&endPoint, &endPoint, &joint);
@@ -89,20 +88,20 @@ void gfx_draw_twin_beam_ribbons_l00(Moby *owner)
     FastVecCross(&basis[2], &basis[1], basis);
     vec_scale_to_length(&basis[2], &basis[2], 1.0f);
     FastVecCross(&basis[1], basis, &basis[2]);
-    EFFECT_COPY(&basis[3], &startPoint);
-    EFFECT_COPY(narrow.corners[0], &thinWidth);
-    EFFECT_COPY(wide.corners[0], &wideWidth);
+    *(VecQuad *)(&basis[3]) = *(VecQuad *)(&startPoint);
+    *(VecQuad *)(narrow.corners[0]) = *(VecQuad *)(&thinWidth);
+    *(VecQuad *)(wide.corners[0]) = *(VecQuad *)(&wideWidth);
     FastVecScale(narrow.corners[1], narrow.corners[0], -1.0f);
     FastVecScale(wide.corners[1], wide.corners[0], -1.0f);
     transform_vector(narrow.corners[0], narrow.corners[0], basis);
     transform_vector(narrow.corners[1], narrow.corners[1], basis);
     transform_vector(wide.corners[0], wide.corners[0], basis);
     transform_vector(wide.corners[1], wide.corners[1], basis);
-    EFFECT_COPY(&basis[3], &endPoint);
+    *(VecQuad *)(&basis[3]) = *(VecQuad *)(&endPoint);
     thinWidth.z *= 0.15f;
     wideWidth.z = thinWidth.z + thinWidth.z;
-    EFFECT_COPY(narrow.corners[2], &thinWidth);
-    EFFECT_COPY(wide.corners[2], &wideWidth);
+    *(VecQuad *)(narrow.corners[2]) = *(VecQuad *)(&thinWidth);
+    *(VecQuad *)(wide.corners[2]) = *(VecQuad *)(&wideWidth);
     FastVecScale(narrow.corners[3], narrow.corners[2], -1.0f);
     FastVecScale(wide.corners[3], wide.corners[2], -1.0f);
     transform_vector(narrow.corners[2], narrow.corners[2], basis);

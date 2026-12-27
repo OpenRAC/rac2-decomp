@@ -727,12 +727,12 @@ s32 moby_get_kind_slot(Moby *moby) {
         return 0x16;
     case MOBY_CLASS_HOMING_PROJECTILE: /* moby class 3329 */
         return 0x18;
-    case 0xB2E: /* moby class 2862 */
+    case MOBY_CLASS_COLLIDING_TRAIL_PROJECTILE: /* moby class 2862 */
         return 0x1D;
     case MOBY_CLASS_BOUNCING_SHOT: /* moby class 3684 */
     case MOBY_CLASS_BOUNCING_BLAST_PROJECTILE: /* moby class 3790 */
         return 0x25;
-    case 0x5DA: /* moby class 1498 */
+    case MOBY_CLASS_HOMING_SHOT_6: /* moby class 1498 */
         return 0x1B;
     case MOBY_CLASS_MOVING_EFFECT_STATE: /* moby class 2473 */
     case MOBY_CLASS_THROWN_SHOT: /* moby class 2715 */

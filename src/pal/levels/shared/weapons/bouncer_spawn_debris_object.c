@@ -17,29 +17,12 @@ typedef struct {
     int bounced;
     int shadow;
 } DebrisState;
-typedef struct {
-    u8 unknown00[0x10];
-    VecQuad position;
-    u8 mode;
-    u8 unknown21[0xB];
-    float scale;
-    u8 intensity;
-    u8 unknown31;
-    u16 colour;
-    u16 flags;
-    u8 unknown36[0x32];
-    DebrisState *state;
-    u8 unknown6C[0x54];
-    u8 rotation[0x10];
-    u8 matrix[0x20];
-    float angle[4];
-} DebrisObject;
 extern float g_bouncer_debris_scale_2_l00 __attribute__((sda));
 extern float g_bouncer_debris_scale_l00 __attribute__((sda));
 
 /* Spawns a piece of debris at the position with the given velocity, a random spin and a
    scale that depends on the flag. */
-DebrisObject *bouncer_spawn_debris_object_pal(VecQuad *position, VecQuad *velocity, int flag)
+Moby *bouncer_spawn_debris_object_pal(VecQuad *position, VecQuad *velocity, int flag)
 {
     Moby *object = CreateMoby(MOBY_CLASS_BOUNCING_SHOT);
     if (object != 0) {

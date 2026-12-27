@@ -313,7 +313,7 @@ void group_release_linked_when_triggered(Moby *moby)
     if (moby->command == 0) {
         if (flag_is_third_pending_set(moby) == 0) {
             if (state->first != -1) {
-                first = (u8 *)((state->first << 8) + (int)g_moby_pool_start_l19[0]);
+                first = (u8 *)MOBY_AT(g_moby_pool_start_l19[0], state->first);
                 if (first[0x20] != 0xFE) {
                     if (first[0x20] != 0xFD) {
                         if ((g_moby_group_flags[moby->mission + g_current_map_index * 16] & 0x80) == 0)
@@ -449,7 +449,7 @@ void sinking_platform_update_l19(Moby *moby)
         vars->unk_74 = 0;
         qcopy(vars->unk_60, moby->position);
         if (vars->unk_7C == -1) goto alreadyActive;
-        other = (u8 *)((vars->unk_7C << 8) + (int)g_moby_pool_start_l19[0]);
+        other = (u8 *)MOBY_AT(g_moby_pool_start_l19[0], vars->unk_7C);
         if (other->state == MOBY_FREE) goto alreadyActive;
         if (other->state == MOBY_DELETED) goto alreadyActive;
         id = (u16)other->uid;
@@ -472,7 +472,7 @@ void sinking_platform_update_l19(Moby *moby)
     case 1: {
         Moby *other;
         u16 id;
-        other = (u8 *)((vars->unk_7C << 8) + (int)g_moby_pool_start_l19[0]);
+        other = (u8 *)MOBY_AT(g_moby_pool_start_l19[0], vars->unk_7C);
         id = (u16)other->uid;
         if (g_level_checkpoint_l19.mobys.gone[(s16)id]) goto activate;
         bits = *((u8 *)(((s16)id >> 1) + (g_current_map_index << 10)) + (int)g_moby_nibble_table);

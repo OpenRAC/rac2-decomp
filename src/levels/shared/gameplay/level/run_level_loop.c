@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/message_mode.h"
+#include "enums/save_screen.h"
 #include "structs/music.h"
 #include "units.h"
 #include "enums/level.h"
@@ -236,20 +238,20 @@ void RunLevelLoop(void)
         if ((unsigned)(g_memcard_state.state - 15) < 2 || g_memcard_state.job == CARD_SAVE_GAME || g_transition_force_flag_l00[0]) {
             if (g_memcard_state.error || g_memcard_state.card[0].result) {
                 g_memcard_state.save_requests = 0;
-                g_save_menu_screen = 21;
+                g_save_menu_screen = SAVE_SCREEN_SAVE_FAILED;
                 g_save_menu_flags = 64;
                 g_transition_force_flag_l00[0] = 0;
                 if (!g_current_game_mode_l00[0])
-                    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0);
+                    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, 0, 0);
                 else
-                    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, 1, 0, 0);
+                    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, MESSAGE_MEMORY_CARD, 0, 0);
             } else if (g_transition_force_flag_l00[0] == -1) {
                 if (!g_current_game_mode_l00[0]) {
                     if (!g_subtitle_history[11].count) g_subtitle_history[11].count = 1;
                     g_transition_force_flag_l00[0] = 0;
                 }
             } else if (!g_current_game_mode_l00[0] && !g_hero_busy_flag_2) {
-                game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 2, 0, 0);
+                game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_SAVING, 0, 0);
                 g_transition_force_flag_l00[0] = -1;
             } else {
                 if ((unsigned)(g_memcard_state.state - 15) < 2 || g_memcard_state.job == CARD_SAVE_GAME)
@@ -264,7 +266,7 @@ void RunLevelLoop(void)
                 angle = ((float)(g_play_frame_count_l00[0] % period) * -(2 * PI)) / (float)period;
                 DrawRotatedSprite(7312.0f, 4512.0f, spriteSize, spriteSize, angle, 64, 64, GetFrameTexture(GetIconFrame(0x755d, 1)));
                 DoGifPaging();
-                if (g_save_menu_screen == 2) g_transition_force_flag_l00[0] = 0;
+                if (g_save_menu_screen == SAVE_SCREEN_CARD_REMOVED) g_transition_force_flag_l00[0] = 0;
             }
         }
         VU1_syncChain(CHAIN_END);

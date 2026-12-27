@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/damosel_lava_gun.h"
 #include "structs/world_quad.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -22,19 +23,12 @@ typedef struct {
 } RingEntry;
 
 /* The ring bookkeeping at object +0x68. */
-typedef struct {
-    char pad0[0x3C];
-    int head;                     /* 0x3C */
-    int full;                     /* 0x40 */
-    int count;                    /* 0x44 */
-    int last;                     /* 0x48 */
-} RingState;
 
 /* Append two vectors to the 35-entry ring and replace the entry's effect handle. */
 void AppendVectorRingEntry(Moby *self, VecQuad *first, VecQuad *second, int value)
 {
-    RingState *state = self->pvars;
-    RingEntry *slot = (RingEntry *)(state->head * 0x40 + g_lava_gun_ring_entries);
+    DamoselLavaGunVars *state = self->pvars;
+    RingEntry *slot = (RingEntry *)(state->ring_tail * 0x40 + g_lava_gun_ring_entries);
 
     qcopy(&slot->first, first);
     qcopy(&slot->second, second);
@@ -43,13 +37,13 @@ void AppendVectorRingEntry(Moby *self, VecQuad *first, VecQuad *second, int valu
     slot->handle = part_alloc_effect_slot(self, slot, 1.0f, 1.0f, 1.0f);
     slot->value = value;
     slot->f34 = 0;
-    state->last = state->head;
-    state->head += 1;
-    if (state->head >= 35) {
-        state->head = 0;
-        state->full = 1;
-    } else if (state->full != 1) {
-        state->count += 1;
+    state->ring_head = state->ring_tail;
+    state->ring_tail += 1;
+    if (state->ring_tail >= 35) {
+        state->ring_tail = 0;
+        state->ring_frames = 1;
+    } else if (state->ring_frames != 1) {
+        state->ring_count += 1;
     }
 }
 

@@ -43,7 +43,7 @@ void part_spawn_impact_burst_l00_pal(Moby *moby, Vec4 *velocity, Vec4 *normal)
     WeaponRow *weapon;
     Moby *raised_moby;
     Moby *lowered_moby;
-    Moby *pc;
+    Moby *probe_moby;
     Moby *flagged_moby;
     Moby *sound_moby;
     Moby *center_moby;
@@ -57,13 +57,13 @@ void part_spawn_impact_burst_l00_pal(Moby *moby, Vec4 *velocity, Vec4 *normal)
     distance = FastVecLength(&delta);
     raised_moby = moby;
     lowered_moby = moby;
-    pc = moby;
+    probe_moby = moby;
     {
         int i;
         int lo = 50, hi = 100;
         Vec4 *normal_a = normal, *normal_b = normal, *normal_c = normal, *base_velocity = velocity;
-        Moby *o1 = moby;
-        float s1 = scale;
+        Moby *shard_moby = moby;
+        float shard_scale = scale;
         for (i = 9; i >= 0; --i) {
             int lifetime;
             random.q = 0;
@@ -74,18 +74,18 @@ void part_spawn_impact_burst_l00_pal(Moby *moby, Vec4 *velocity, Vec4 *normal)
             FastVecSub(&shard, &shard, &projected);
             vec_scale_to_length(&projected, normal_c, math_random_float_range(0.0f, 1.0f));
             FastVecAdd(&shard, &shard, &projected);
-            vec_scale_to_length(&shard, &shard, s1 * math_random_float_range(3.5f, 6.5f) * 0.020000001f);
+            vec_scale_to_length(&shard, &shard, shard_scale * math_random_float_range(3.5f, 6.5f) * 0.020000001f);
             FastVecAdd(&shard, &shard, base_velocity);
             lifetime = math_random_int_range(lo, hi);
             weapon = (WeaponRow *)&g_weapon_table_l00[g_item_slot_to_record[ITEM_BOMB_GLOVE]].is_weapon;
-            part_spawn_spinning_debris((char *)o1->position, &shard, lifetime, 0,
+            part_spawn_spinning_debris((char *)shard_moby->position, &shard, lifetime, 0,
             weapon->level != 0);
         }
     }
 
     /* The height is looked up from one unit above the moby. */
     raised_moby->position[2] += 1.0f;
-    height = coll_get_ground_height_at_position((char *)pc->position, &shard);
+    height = coll_get_ground_height_at_position((char *)probe_moby->position, &shard);
     lowered_moby->position[2] -= 1.0f;
     flagged_moby = moby;
     sound_moby = moby;
@@ -98,16 +98,16 @@ void part_spawn_impact_burst_l00_pal(Moby *moby, Vec4 *velocity, Vec4 *normal)
     /* 150 bubbles that rise to that height. */
     {
         int i;
-        Moby *o2 = moby;
-        float h2 = height, s2 = scale;
+        Moby *bubble_moby = moby;
+        float surface_z = height, bubble_scale = scale;
         for (i = 149; i >= 0; --i) {
             drift.q = 0;
             drift.f[0] = math_random_float_range(-1.0f, 1.0f);
             drift.f[1] = math_random_float_range(-1.0f, 1.0f);
             drift.f[2] = math_random_float_range(-0.5f, 2.0f);
             random.q = (VecQuad)drift.q;
-            vec_scale_to_length(&random, &random, s2 * math_random_float_range(0.080000006f, 0.16000001f));
-            part_spawn_bubble((char *)o2->position, &random, math_random_float_range(0.05f, 0.1f) * 210000.0f, h2);
+            vec_scale_to_length(&random, &random, bubble_scale * math_random_float_range(0.080000006f, 0.16000001f));
+            part_spawn_bubble((char *)bubble_moby->position, &random, math_random_float_range(0.05f, 0.1f) * 210000.0f, surface_z);
         }
     }
     vars[0] = 0;
@@ -126,10 +126,10 @@ void part_spawn_impact_burst_l00_pal(Moby *moby, Vec4 *velocity, Vec4 *normal)
     if (height != ground && height - ground < 1.2f) {
         {
             int i;
-            int count = 100, alpha = 0x16, on = 1;
+            int count = 100, alpha = 0x16, adds = 1;
             Moby *drop_moby = moby;
-            float start_z = height, h4 = height;
-            short blue_a = blue, blue_b = blue, green_a = green, green_b = green, r1 = red, r2 = red;
+            float start_z = height, floor_z = height;
+            short blue_a = blue, blue_b = blue, green_a = green, green_b = green, red_a = red, red_b = red;
             for (i = 0; i < count; i++) {
                 float radius, angle, half;
                 int color, color_2;
@@ -150,8 +150,8 @@ void part_spawn_impact_burst_l00_pal(Moby *moby, Vec4 *velocity, Vec4 *normal)
                 drift.f[2] -= radius;
                 color = (alpha << 24) | (blue_a << 16) | (green_a << 8);
                 color_2 = (blue_b << 16) | (green_b << 8);
-                SpawnDistanceFadedParticle(&point, &drift, delay, math_random_float_range(0.25f, 1.0f), h4,
-                color | r1, 0.008f, color_2 | r2, on);
+                SpawnDistanceFadedParticle(&point, &drift, delay, math_random_float_range(0.25f, 1.0f), floor_z,
+                color | red_a, 0.008f, color_2 | red_b, adds);
             }
         }
         splash_color = (0x7F << 24) | (blue << 16) | (green << 8);
@@ -159,13 +159,13 @@ void part_spawn_impact_burst_l00_pal(Moby *moby, Vec4 *velocity, Vec4 *normal)
             int i;
             int count = 20, full = 0x7F000000, black = 0, lmin = 75, lmax = 125, one = 1, ntex = -1, zero = 0;
             Moby *spark_moby = moby;
-            int c4 = splash_color;
-            short r3 = red;
+            int spark_base_color = splash_color;
+            short spark_red = red;
             float spark_z = height;
             for (i = 0; i < count; i++) {
                 int color1, color2;
                 float life;
-                color1 = math_lerp_int_fraction(full, c4 | r3, math_random_float_range(0.25f, 1.0f));
+                color1 = math_lerp_int_fraction(full, spark_base_color | spark_red, math_random_float_range(0.25f, 1.0f));
                 color2 = math_lerp_int_fraction(black, ((blue / 2) << 16) | ((green / 2) << 8) | (red / 2), math_random_float_range(0.5f, 1.0f));
                 point.f[0] = math_random_float_range(-3.0f, 3.0f);
                 point.f[1] = math_random_float_range(-3.0f, 3.0f);

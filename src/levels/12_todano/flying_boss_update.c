@@ -39,16 +39,16 @@ void flying_boss_update(Moby *self) {
     f32 damage;
     s32 others_alive;
     switch (self->state) {
-    case 0:
+    case FLYING_BOSS_STARTS:
         pvars->info.max_health=100;
         pvars->info.health=100.0f;
         pvars->exit_z=self->position[2]+50.0f;
         pvars->floor_height=coll_probe_ground_height_below(self->position,0,0.5f);
         pvars->sound=-1;
         g_flying_boss_piece_counter=0;
-        moby_set_state(self,1,-1);
+        moby_set_state(self,FLYING_BOSS_FIGHTS,-1);
         break;
-    case 1: {
+    case FLYING_BOSS_FIGHTS: {
         s32 i;
         damage=moby_update_aim_target_strength(self,moby_get_hit(self,0x230000,0));
         if (damage>0.0f) {
@@ -70,17 +70,17 @@ void flying_boss_update(Moby *self) {
                 g_scene_trigger_flag_alt=1;
             }
             i=g_flying_boss_piece_counter;
-            if (i==0) moby_set_state(self,2,-1);
-            else if (i==1) moby_set_state(self,7,-1);
-            else if (i==2) moby_set_state(self,3,-1);
-            else if (i==3) moby_set_state(self,4,-1);
-            else moby_set_state(self,7,-1);
+            if (i==0) moby_set_state(self,FLYING_BOSS_FALLS_OVER,-1);
+            else if (i==1) moby_set_state(self,FLYING_BOSS_EXPLODES,-1);
+            else if (i==2) moby_set_state(self,FLYING_BOSS_LOSES_FIRST_PART,-1);
+            else if (i==3) moby_set_state(self,FLYING_BOSS_LOSES_SECOND_PART,-1);
+            else moby_set_state(self,FLYING_BOSS_EXPLODES,-1);
             g_flying_boss_piece_counter++;
         }
         self->hit_slot=MOBY_NO_HIT;
         break;
     }
-    case 2: {
+    case FLYING_BOSS_FALLS_OVER: {
         s32 i;
         if (flag_set_first_pending(self)) {
             self->collision=0;
@@ -98,11 +98,11 @@ void flying_boss_update(Moby *self) {
         if (self->rot[0]>DEG(82)) {
             g_camera_l12.shake[2].amplitude=0.2f; g_camera_l12.shake[2].frames=90;
             g_camera_l12.shake[0].amplitude=0.2f; g_camera_l12.shake[0].frames=60; g_camera_l12.shake[0].frames_max=0;
-            moby_set_state(self,8,-1);
+            moby_set_state(self,FLYING_BOSS_IS_BROKEN,-1);
         }
         break;
     }
-    case 4:
+    case FLYING_BOSS_LOSES_SECOND_PART:
         if (flag_set_first_pending(self)) {
             pvars->timer=260; pvars->rise_speed=0;
             g_camera_l12.shake[2].amplitude=0.1f; g_camera_l12.shake[2].frames=90;
@@ -124,10 +124,10 @@ void flying_boss_update(Moby *self) {
                 }
             }
             pvars->sound=-1;
-            moby_set_state(self,5,-1);
+            moby_set_state(self,FLYING_BOSS_WAITS_FOR_OTHER,-1);
         }
         break;
-    case 3:
+    case FLYING_BOSS_LOSES_FIRST_PART:
         if (flag_set_first_pending(self)) {
             pvars->timer=180; pvars->rise_speed=0;
             g_camera_l12.shake[2].amplitude=0.1f; g_camera_l12.shake[2].frames=90;
@@ -150,10 +150,10 @@ void flying_boss_update(Moby *self) {
             }
             pvars->sound=-1;
             self->position[2]+=pvars->rise_speed; pvars->rise_speed-=PER_SEC_SQ(9.8f);
-            if (self->position[2]<pvars->floor_height) moby_set_state(self,8,-1);
+            if (self->position[2]<pvars->floor_height) moby_set_state(self,FLYING_BOSS_IS_BROKEN,-1);
         }
         break;
-    case 5: {
+    case FLYING_BOSS_WAITS_FOR_OTHER: {
         u8 *other_moby;
         other_moby=g_moby_pool_start_l12+(pvars->linked_moby<<8);
         if (other_moby && other_moby[0x20]!=254 && other_moby[0x20]!=253) {
@@ -165,7 +165,7 @@ void flying_boss_update(Moby *self) {
                 self->position[2]+=60.0f; self->rot[0]=PI;
                 pvars->rise_speed=-0.25f;
                 moby_set_flag_bit(other_moby,1);
-                moby_set_state(self,6,-1);
+                moby_set_state(self,FLYING_BOSS_FLIES_OFF,-1);
                 break;
             }
         }
@@ -173,7 +173,7 @@ void flying_boss_update(Moby *self) {
         self->flags=(self->flags|0x41)&0xefff;
         break;
     }
-    case 6:
+    case FLYING_BOSS_FLIES_OFF:
         vecv.q=0; vec[0]=self->position[0]; vec[1]=self->position[1]; vec[2]=pvars->ground_height;
         posv.q=vecv.q;
         self->position[2]+=pvars->rise_speed;
@@ -211,7 +211,7 @@ void flying_boss_update(Moby *self) {
         }
         part_spawn_spark_spray_l12(self,1);
         break;
-    case 7:
+    case FLYING_BOSS_EXPLODES:
         if (flag_set_first_pending(self)) PlayMobySound(4,0,self);
         qcopy(pos,self->position);
         SpawnExplosion(pos, 4.0f, 1, 25, 20, 20, 20, 45, 1, 1, 1, 0, 0, 20.0f);
@@ -220,7 +220,7 @@ void flying_boss_update(Moby *self) {
         DeleteMoby(self);
         return;
     /* Splits into three falling pieces (classes 0x12E2 down to 0x12E0) and removes itself. */
-    case 8: {
+    case FLYING_BOSS_IS_BROKEN: {
         s32 i; Moby *other_moby;
         for (i=0;i<3;i++) {
             other_moby=CreateMoby(0x12e2-i);

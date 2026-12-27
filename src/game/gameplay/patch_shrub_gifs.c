@@ -80,7 +80,6 @@ void patch_shrub_gifs(void)
     int *shrubClass;
     int i;
     int j;
-    int k;
     int *partTable;
     int *partRecord;
     int *partHeader;

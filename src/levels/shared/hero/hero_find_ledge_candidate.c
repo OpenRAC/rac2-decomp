@@ -4,7 +4,6 @@
 #include "structs/pad.h"
 #include "game/hero.h"
 
-#define HERO(o, t) (*(t *)&hero->b[(o)])
 
 /* the ledge probe, a different routine in level 11 */
 extern s32 nearest_rail_point_any(void *, void *, void *, void *, void *, void *, void *, s32, s32);
@@ -27,12 +26,12 @@ void hero_find_ledge_candidate(void)
     f32 lowest_allowed;
     HeroWords *hero = (HeroWords *)((u8 *)&g_hero);
 
-    HERO(0x6EC, s32) = 0;
-    if (HERO(0x204, s16) != 0)
+    *(s32 *)&hero->b[0x6EC] = 0;
+    if (*(s16 *)&hero->b[0x204] != 0)
         return;
     hero_get_overhead_hand_pos(probe_origin);
-    state = HERO(0x229C, s32);
-    if ((state == 4 && HERO(0x49E, u8) == 0) || state == 2 || state == 0xF) {
+    state = *(s32 *)&hero->b[0x229C];
+    if ((state == 4 && *(u8 *)&hero->b[0x49E] == 0) || state == 2 || state == 0xF) {
         ledge = ledge_position;
         if (nearest_rail_point_any(probe_origin, &a, ledge, &b, &c, &d, 0, 0, 0) != 0) {
             height_above_ledge = probe_origin[2] - ledge_position[2];

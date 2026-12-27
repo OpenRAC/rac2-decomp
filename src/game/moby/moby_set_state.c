@@ -333,7 +333,7 @@ extern unsigned char *g_moby_group_current MACRO_ADDR;
 extern unsigned short *g_moby_group_cursor MACRO_ADDR;
 extern short g_moby_group_index MACRO_ADDR;
 extern int g_moby_group_count MACRO_ADDR;
-extern int GetNextMobyInGroup(int *out, unsigned char *m, int includeInactive, int onlyInactive);
+extern int GetNextMobyInGroup(int *out, Moby *m, int includeInactive, int onlyInactive);
 
 /* rac1-decomp src/overlays/shared/moby_ground_collision.c: get_first_moby_in_group */
 // Starts the group cursor at the first moby of a group; when the state filter

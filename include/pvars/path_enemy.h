@@ -3,6 +3,18 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum PathEnemyState {
+    PATH_ENEMY_IS_GONE = 1,
+    PATH_ENEMY_STARTS = 2,
+    PATH_ENEMY_IS_HIT = 3,
+    PATH_ENEMY_PICKS_STOP = 5,
+    PATH_ENEMY_FOLLOWS_PATH = 6,
+    PATH_ENEMY_WAITS_AT_STOP = 7,
+    PATH_ENEMY_HITS = 8,
+    PATH_ENEMY_DISSOLVES = 10
+};
+
 /*
  * Class 4076.
  * Its update: path_shooter_update.

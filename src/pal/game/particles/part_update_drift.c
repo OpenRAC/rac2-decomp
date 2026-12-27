@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particles/drift.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/particles.h"
@@ -41,7 +42,7 @@ void part_update_drift_pal(struct DriftParticle *particle)
     time_left = IntToFloat(particle->remaining);
     time_left /= IntToFloat(motion->lifetime);
     progress = 1.0f - time_left;
-    if (!(motion->flags & 1)) {
+    if (!(motion->flags & DRIFT_FADES_OUT)) {
         particle->color = FastTweenColor(0x103080, (int)motion->color, progress) | ((u32)motion->alpha << 24);
         speed += (end_speed - speed) * progress;
         particle->size = motion->size_start + (motion->size_end - motion->size_start) * progress;
@@ -55,21 +56,21 @@ void part_update_drift_pal(struct DriftParticle *particle)
         alpha = FloatToInt(initial_alpha - alpha_lost);
         particle->color = motion->color | ((unsigned int)alpha << 24);
     }
-    if (!(motion->flags & 2)) {
+    if (!(motion->flags & DRIFT_STANDS_STILL)) {
         FastVecScale(step, direction, speed);
         distance += speed;
         FastVecAdd(particle->position, particle->position, step);
         if (distance <= max_distance) motion->distance = FloatToInt(distance * 128.0f);
         else {
-            motion->flags |= 2;
+            motion->flags |= DRIFT_STANDS_STILL;
             FastVecScale(step, direction, max_distance - distance);
             FastVecAdd(particle->position, step, particle->position);
         }
     }
     particle->frame += motion->frame_step;
     if (FastDecTimer((char *)&particle->remaining)) {
-        if (!(motion->flags & 1)) {
-            motion->flags |= 1;
+        if (!(motion->flags & DRIFT_FADES_OUT)) {
+            motion->flags |= DRIFT_FADES_OUT;
             motion->lifetime = 17;
             particle->remaining = 17;
         } else part_kill(particle);

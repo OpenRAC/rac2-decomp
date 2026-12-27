@@ -51,7 +51,6 @@ void cam_path_update_cinematic_pal(Camera *camera) {
     PathCameraInfo *settings;
     LevelPath *path;
     short phase;
-    float t;
 
     vars = camera->state_buf;
     motion = vars + 0x40;
@@ -76,7 +75,7 @@ void cam_path_update_cinematic_pal(Camera *camera) {
             g_black_fade_l00 = 1.0f;
             path_points = path_points + 0x10;
             g_cutscene_active_flag_l00 = 1;
-            *(short *)(motion + 0x14) = 1;
+            *(short *)(motion + 0x14) = PATH_CAMERA_FLY;
             qcopy(position, path_points);
             if (settings->look_moby >= 0) {
                 target_moby = &g_moby_pool_start_l00[settings->look_moby];
@@ -105,7 +104,7 @@ void cam_path_update_cinematic_pal(Camera *camera) {
         float cosine;
         g_black_fade_l00 += 0.05f;
         if (1.0f <= g_black_fade_l00) {
-            *(short *)(motion + 0x14) = 3;
+            *(short *)(motion + 0x14) = PATH_CAMERA_DONE;
             g_black_fade_l00 = 1.0f;
             x = k->fov[8] * 0.5f;
             sine = FastSin(x);
@@ -155,7 +154,7 @@ void cam_path_update_cinematic_pal(Camera *camera) {
             path_done = 1;
         }
         if (path_done != 0) {
-            *(short *)(motion + 0x14) = 2;
+            *(short *)(motion + 0x14) = PATH_CAMERA_FADE;
             if (settings->move_in_fade == 0) {
                 return;
             }
@@ -166,7 +165,7 @@ void cam_path_update_cinematic_pal(Camera *camera) {
             if (*(int *)motion >= fov_keys->ids[i] && *(int *)motion < fov_keys->ids[i + 1]) {
                 ViewParams *view_params;
                 float distance_into_span = 0.0f;
-                float fv = *(float *)(motion + 4);
+                float segment_progress = *(float *)(motion + 4);
                 float span_length;
                 float fov_degrees;
                 float half_fov;
@@ -178,7 +177,7 @@ void cam_path_update_cinematic_pal(Camera *camera) {
                     distance_into_span = distance_into_span + path->points[j].w;
                 }
                 span_length = distance_into_span;
-                distance_into_span = distance_into_span + fv;
+                distance_into_span = distance_into_span + segment_progress;
                 for (j2 = *(int *)motion; j2 < fov_keys->ids[i + 1]; j2++) {
                     span_length = span_length + path->points[j2].w;
                 }

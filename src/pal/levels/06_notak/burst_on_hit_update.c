@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -27,7 +28,7 @@ void burst_on_hit_update_pal(Moby *moby)
     }
 
     hit = moby_get_hit(moby, 0x4010000, 0);
-    if (hit != 0 && hit->source->oclass != 0xFE5) {
+    if (hit != 0 && hit->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         count = 3;
         if (g_frame_time_scale_l06 < 0.9f && g_draw_frame_time_ratio_alt < 0.9f)
             count = 0xE;
@@ -84,7 +85,7 @@ void particle_emitter_update_l06_pal(Moby *moby)
         return;
     }
     hit = (char *)moby_get_hit(moby, 0x4010000, 0);
-    if (hit && hit->source->oclass != 0xFE5) {
+    if (hit && hit->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         if (moby->state == 1) {
             moby_set_byte_on_group(moby->group, 0);
         }

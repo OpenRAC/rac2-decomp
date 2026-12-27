@@ -125,7 +125,6 @@ void hero_update_state_machine_l00_pal(void) {
     f32 scalar3;
     f32 speed;
     s32 limit_a;
-    s32 *cnt32;
     f32 vec_a[4] __attribute__((aligned(16)));
     f32 vec_b[4] __attribute__((aligned(16)));
     f32 vec_c[4] __attribute__((aligned(16)));
@@ -148,18 +147,10 @@ void hero_update_state_machine_l00_pal(void) {
     void* var_s1_5_u2;
     f32 scalar4;
     void* var_a1_5_u2;
-    s32 var_a0_2_u2;
-    void* var_s0_3_u2;
-    s32 var_v0_8_u2;
-    s32 var_v1_4_u2;
-    void* var_a0_13_u2;
-    s32 var_a0_2_u3;
-    void* var_s0_3_u3;
     s32 limit;
     s32 limit2;
     s32 limit3;
     s32 selection_a;
-    f32 k02;
     s32 count_b;
 
     f32 scalar5;
@@ -186,9 +177,7 @@ void hero_update_state_machine_l00_pal(void) {
     f32 scalar20;
     f32 scalar21;
     f32 scalar22;
-    f32 temp_f0_16;
     f32 scalar24;
-    f32 temp_f0_18;
     f32 scalar26;
     f32 scalar27;
     f32 scalar28;
@@ -215,8 +204,6 @@ void hero_update_state_machine_l00_pal(void) {
     f32 scalar49;
     f32 scalar50;
     f32 scalar51;
-    f32 temp_f12_7;
-    f32 temp_f1;
     f32 scalar54;
     f32 scalar55;
     f32 scalar56;
@@ -241,9 +228,7 @@ void hero_update_state_machine_l00_pal(void) {
     f32 scalar75;
     f32 scalar76;
     f32 scalar77;
-    f32 temp_f20_17;
     f32 scalar79;
-    f32 temp_f20_19;
     f32 scalar81;
     f32 scalar82;
     f32 scalar83;
@@ -267,47 +252,33 @@ void hero_update_state_machine_l00_pal(void) {
     f32 scalar101;
     f32 scalar102;
     f32 scalar103;
-    f32 var_f0;
     f32 scalar105;
     f32 scalar106;
     f32 scalar107;
-    f32 var_f0_13;
-    f32 var_f0_14;
-    f32 var_f0_15;
     f32 scalar111;
     f32 scalar112;
     f32 scalar113;
     f32 scalar114;
     f32 scalar115;
-    f32 var_f0_7;
     f32 scalar117;
     f32 scalar118;
     f32 scalar119;
-    f32 var_f12_10;
-    f32 var_f12_11;
     f32 scalar122;
-    f32 var_f12_14;
     f32 scalar124;
     f32 scalar125;
     f32 scalar126;
     f32 scalar127;
     f32 scalar128;
-    f32 var_f12_20;
     f32 scalar130;
-    f32 var_f12_22;
     f32 scalar132;
     f32 scalar133;
     f32 scalar134;
     f32 scalar135;
     f32 scalar136;
-    f32 var_f12_9;
     f32 var_f14;
-    f32 var_f14_2;
     f32 scalar140;
     f32 scalar141;
     f32 scalar142;
-    f32 var_f1_4;
-    f32 var_f1_5;
     f32 scalar145;
     f32 scalar146;
     f32 scalar147;
@@ -335,9 +306,7 @@ void hero_update_state_machine_l00_pal(void) {
     f32 scalar169;
     f32 scalar170;
     f32 scalar171;
-    f32 var_f2_5;
     s16 short_val1;
-    s32 temp_v0_4;
     s16 short_val2;
     s32 value8;
     s32 value9;
@@ -362,7 +331,6 @@ void hero_update_state_machine_l00_pal(void) {
     Moby *value28;
     s32 value29;
     s32 value30;
-    s32 temp_v0_14;
     s32 value32;
     s32 value33;
     s32 value34;
@@ -380,17 +348,13 @@ void hero_update_state_machine_l00_pal(void) {
     s32 value46;
     s32 value47;
     Moby *value48;
-    s32 temp_v1_5;
     Moby *value50;
     s32 value51;
     s32 value52;
-    s32 var_a0;
-    s32 var_a0_10;
     s32 value55;
     s32 value56;
     s32 value57;
     s32 value58;
-    s32 var_a0_5;
     s32 value60;
     s32 value61;
     s32 value62;
@@ -401,23 +365,14 @@ void hero_update_state_machine_l00_pal(void) {
     s32 value67;
     s32 value68;
     s32 value69;
-    s32 var_v0;
     s32 value71;
     s32 value72;
-    s32 var_v0_5;
     s32 value74;
-    s32 var_v0_7;
     s32 value76;
-    s32 var_v1;
     s32 value78;
     s32 value79;
     s32 value80;
-    s32* var_s1_4;
-    s32* var_s1_6;
-    u16 temp_v0_3;
     u16 short_val4;
-    u16 temp_v1_2;
-    u32 temp_a0;
     u32 value82;
     u32 value83;
     u32 value84;
@@ -428,11 +383,9 @@ void hero_update_state_machine_l00_pal(void) {
     u32 value89;
     u32 value90;
     u32 value91;
-    u32 var_a1_3;
     u8 byte_val1;
     u8 byte_val2;
     u8 byte_val3;
-    u8 var_a0_6;
     void* temp_a0_10;
     void* temp_a0_11;
     void* temp_a0_12;
@@ -464,7 +417,6 @@ void hero_update_state_machine_l00_pal(void) {
     HeroMotion *ptr32;
     HeroMotion *ptr33;
     HeroMotion *ptr34;
-    void* temp_s1_8;
     Hero *ptr36;
     HeroMotion *ptr37;
     HeroAttack *ptr38;
@@ -483,10 +435,6 @@ void hero_update_state_machine_l00_pal(void) {
     Hero *ptr51;
     HeroAttack *ptr52;
     Hero *ptr53;
-    void* temp_v1_39;
-    void* var_a0_13;
-    void* var_a0_7;
-    void* var_a1_5;
     void* var_s0_3;
     void* var_s1_5;
     Moby *ptr60;
@@ -2829,13 +2777,13 @@ block_807:
                 m = ((s32 *)g_nearby_mobys_l20)[k];
                 if (m != 0) {
                     switch (((Moby *)m)->oclass) {
-                    case 0xCB:
+                    case MOBY_CLASS_DECOY:
                         moby_queue_hit(m, g_hero.moby, 0x10000, g_hero.motion.body_center, g_impact_effect_data, 100.0f);
                         break;
-                    case 0x1366:
+                    case MOBY_CLASS_MINITURRET:
                         moby_raise_state_to_8_l00();
                         break;
-                    case 0x1367:
+                    case MOBY_CLASS_MEGATURRET:
                         moby_raise_state_to_eight_copy();
                         break;
                     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "enums/level.h"
 #include "structs/mob_list.h"
@@ -7,14 +8,6 @@
 #include "game/math.h"
 #include "game/render.h"
 
-typedef struct {
-    u8 pad00[0x34];
-    u16 flags;
-    u8 pad36[0x68 - 0x36];
-    u32 p68;
-    u8 pad6C[0xAA - 0x6C];
-    s16 type;
-} L02_Mob;
 
 
 extern MobList g_scene_playback_state_l02;
@@ -43,7 +36,7 @@ void level_update_moby_list_effects_pal(void) {
             mob->flags |= 0x800;
         if (mob->oclass == 0xD54)
             UpdateEquipmentPieces(mob);
-        if (mob != 0 && mob->oclass == 0xFA0 && g_current_map_index != 0x33 && mob->pvars != 0)
+        if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && g_current_map_index != 0x33 && mob->pvars != 0)
             math_store_angle_update_result(mob, (u8 *)(u32)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, 0.07330384f);
     }
     if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_scene_playback_state_l02.mode == 2)

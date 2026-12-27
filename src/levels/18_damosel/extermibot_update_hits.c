@@ -64,7 +64,7 @@ void extermibot_update_hits(Moby *object)
         if (health <= 0.0f && math_random_int_below(7) == 0) {
             state->info.health = 8.0f;
             object->collision = object->pclass->collision;
-            moby_set_state(object, 0xE, -1);
+            moby_set_state(object, EXTERMIBOT_LOSES_BODY, -1);
             state->reaction.flags = 0;
             state->reaction.phase = 0;
         } else {
@@ -128,13 +128,13 @@ void extermibot_update_hits(Moby *object)
     if (state->info.morph == 2)
         extermibot_destroy_piece_and_parts(object);
     if (state->info.health <= 0.0f) {
-        if (object->state != 0xD)
+        if (object->state != EXTERMIBOT_IS_HIT)
             extermibot_destroy_piece_and_parts(object);
     }
     state->patrol_kind =
         weapon_select_aim_target(object, state->aim_target, state->range, 0.0f, 0, 0);
-    if (object->state < 4) {
-        if (object->state != 3)
+    if (object->state < EXTERMIBOT_STANDS) {
+        if (object->state != EXTERMIBOT_WAITS)
             return;
         if (object->command == 0)
             return;

@@ -50,7 +50,6 @@ void UpdateMoby4070_pal(Moby *self) {
     Vec4 vec_head, vec_delta, vec_tmp1, vec_tmp2, vec_prev_pos, vec_target;
     Moby4070Vars *vars;
     u8 *path_data;
-    float *unused_ptr;
     u8 *self_pos_a, *self_pos_b, *self_pos_c, *vel_a, *vel_b, *vel_c, *vel_d, *vel_e;
     int ray_hit, timer_expired, close_enough, table_idx;
     u8 next_anim, next_state;

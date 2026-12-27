@@ -59,14 +59,14 @@ void sandfly_init_pal(Moby *object)
         object->flags&=~MOBY_IS_TARGET;
         if((unsigned char)object->next_seq!=1) anim_start_blended_pal(object,1,0,3);
         object->in_view=0; object->flags|=MOBY_HIDDEN;
-        moby_set_state(object,1,-1); break;
+        moby_set_state(object,SANDFLY_WAITS,-1); break;
     case 1:
         object->position[2]=state->lowest_z+2.7f;
         qcopy(state->goal,object->position); qzero_nc(state->movement);
         sandfly_pick_random_target((Ent *)object);
         object->flags|=MOBY_IS_TARGET;
         if((unsigned char)object->next_seq!=1) anim_start_blended_pal(object,1,0,3);
-        moby_set_state(object,6,0); break;
+        moby_set_state(object,SANDFLY_WANDERS,0); break;
     case 2:
         qcopy(state->movement,state->reaction.velocity);
         FastVecAdd(object->position,object->position,state->movement);
@@ -74,7 +74,7 @@ void sandfly_init_pal(Moby *object)
         if((unsigned char)object->next_seq!=5) anim_start_blended_pal(object,5,0,3);
         object->in_view=1;
         object->flags=(object->flags|MOBY_IS_TARGET)&~MOBY_HIDDEN;
-        moby_set_state(object,4,-1); break;
+        moby_set_state(object,SANDFLY_LEAPS,-1); break;
     }
     state->goal[3]=math_random_float_range(0,1);
 }

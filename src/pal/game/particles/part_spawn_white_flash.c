@@ -27,20 +27,20 @@ extern unsigned char *g_part_tex_white_flash;
 void part_spawn_white_flash_pal(VecQuad *position, VecQuad *velocity, int red_first, float size)
 {
     Particle *particle = part_alloc(0x19);
-    typeof(particle->motion) *m = &particle->motion;
+    typeof(particle->motion) *flash = &particle->motion;
 
     if (particle != 0) {
         particle->position = *position;
         if (red_first == 0) {
             particle->colour = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.6f);
-            m->scale[0] = 1.0f;
-            m->scale[1] = 1.0f;
-            m->scale[2] = 1.0f;
+            flash->scale[0] = 1.0f;
+            flash->scale[1] = 1.0f;
+            flash->scale[2] = 1.0f;
         } else {
             particle->colour = gfx_pack_color_floats(1.0f, 1.0f, 1.0f, 0.6f);
-            m->scale[0] = -1.0f;
-            m->scale[1] = -1.0f;
-            m->scale[2] = -1.0f;
+            flash->scale[0] = -1.0f;
+            flash->scale[1] = -1.0f;
+            flash->scale[2] = -1.0f;
         }
         particle->unk09 = FloatToInt(4.0f) + 0x40;
         particle->unk03 = 0x48;
@@ -51,8 +51,8 @@ void part_spawn_white_flash_pal(VecQuad *position, VecQuad *velocity, int red_fi
             particle->size = size;
         particle->unk08 = 0;
         particle->unk02 = *g_part_tex_white_flash;
-        m->alpha = 0.6f;
+        flash->alpha = 0.6f;
         particle->life = 0x43;
-        m->velocity = *velocity;
+        flash->velocity = *velocity;
     }
 }

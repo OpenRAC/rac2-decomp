@@ -30,7 +30,6 @@ void homing_shot_update_l04(Moby *moby)
     HomingShot2748Vars *vars = moby->pvars;
     Particle *particle;
     int i, trail_index, shot_age;
-    unsigned char **trail;
     float scale, length;
     qcopy(prev_pos, moby->position);
     FastVecAdd(moby->position, moby->position, vars);

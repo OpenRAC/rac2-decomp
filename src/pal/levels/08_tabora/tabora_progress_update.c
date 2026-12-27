@@ -54,7 +54,7 @@ static __inline__ int TaboraStageComplete(void)
     int threshold;
     if (flag_is_byte_set()) threshold = 4;
     else threshold = 1;
-    if (g_weapon_table_l08[D_00139568_1[0xA]].level >= threshold) return 1;
+    if (g_weapon_table_l08[D_00139568_1[ITEM_WRENCH]].level >= threshold) return 1;
     return 0;
 }
 

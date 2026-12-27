@@ -35,7 +35,6 @@ extern float g_bot_turn_limit_a __attribute__((sda));
 extern float g_bot_speed_limit_b __attribute__((sda));
 extern float g_bot_turn_limit_b __attribute__((sda));
 extern int coll_test_hit_at_bone(void *, int, float, float, int, float, int, int, int);
-#define ANIM_FRAMES(off) (*(u8 *)(*(u8 **)(((u8 *)object->pclass) + (off)) + 0x10))
 
 /* Per-frame update for the robot enemies: sets speeds by kind, then runs its state machine (walk, turn, hunt, jump, fall). */
 void bot_update(Moby *object)
@@ -92,12 +91,12 @@ void bot_update(Moby *object)
     case 8:
         dispatch = moby_dispatch_action_by_kind(object, (DispatchContext *)&state->reaction);
         if (dispatch & 1) { DeleteMoby(object); return; }
-        if (dispatch & 2) moby_set_state(object, 2, 0);
+        if (dispatch & 2) moby_set_state(object, BOT_STANDS, 0);
         break;
     }
     {
         switch (object->state) {
-        case 1:
+        case BOT_WAITS_TO_BE_FOUND:
             if (flag_is_third_pending_set(state->leader)) {
                 type = object->oclass;
                 switch (type) {
@@ -115,18 +114,18 @@ void bot_update(Moby *object)
                     if (g_bot_voice_counter[0] >= 0) subtitle_request_voice_line(0x9D2, 0x29);
                     break;
                 }
-                moby_set_state(object, 4, 1);
+                moby_set_state(object, BOT_WAITS, 1);
             }
             break;
-        case 2:
+        case BOT_STANDS:
             if (g_hero.moby_ahead == object || g_hero.coll_hit_moby == object)
                 moby_push_toward_target(object, g_hero.motion.pos);
             moby_turn_toward_move_direction(object);
             if (object->in_view) bot_update_head_tilt(object);
             break;
-        case 4:
+        case BOT_WAITS:
             if (flag_set_first_pending(object)) {
-                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 15);
+                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x48) + 0x10)), 15);
                 state->dodge_chance = 2; qzero(state->move.velocity);
             }
             if (g_hero.moby_ahead == object || g_hero.coll_hit_moby == object)
@@ -134,8 +133,8 @@ void bot_update(Moby *object)
             moby_turn_toward_move_direction(object);
             distance = vec_distance_xy(object->position, g_hero.motion.pos);
             if (g_bot_chase_distance < distance && route_check_points((u32)state->route, object->position, g_hero.motion.pos)) {
-                moby_set_state(object, 3, -1);
-                if (object->next_seq != 2) anim_start_blended(object, 2, math_random_int_below(ANIM_FRAMES(0x50)), 10);
+                moby_set_state(object, BOT_FOLLOWS, -1);
+                if (object->next_seq != 2) anim_start_blended(object, 2, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x50) + 0x10)), 10);
             } else {
                 if (object->in_view && object->seq != 1) {
                     if (state->dodge_chance < 5) moby_aim_body_toward_point(object, g_hero.motion.body_center);
@@ -144,25 +143,25 @@ void bot_update(Moby *object)
             }
             if ((object->anim_flags & MOBY_ANIM_ENDED) && object->seq == object->next_seq) {
                 if (object->seq == 1)
-                    anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 15);
+                    anim_start_blended(object, 0, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x48) + 0x10)), 15);
                 else if (!math_random_int_below(state->dodge_chance)) {
                     math_step_int_toward_target((int *)&state->dodge_chance, 10, 1);
                     if (object->next_seq != 1) anim_start_blended(object, 1, 0, 15);
                 }
             }
             break;
-        case 3:
+        case BOT_FOLLOWS:
             if (!bot_move_toward_waypoint(object, g_hero.motion.pos, 1) || state->move.target_distance < g_bot_move_speed ||
                 (state->move.blocked_frames > 60 && state->move.target_distance < g_bot_chase_distance)) {
-                moby_set_state(object, 4, -1);
-                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 10);
+                moby_set_state(object, BOT_WAITS, -1);
+                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x48) + 0x10)), 10);
             }
             if ((g_level_frame_count_l03 & 15) == (((int)object >> 8) & 15))
                 state->side = moby_count_teammates_by_side(object, g_hero.motion.pos);
             break;
-        case 5:
+        case BOT_WALKS_BACK:
             if (flag_set_first_pending(object)) {
-                if (object->next_seq != 2) anim_start_blended(object, 2, math_random_int_below(ANIM_FRAMES(0x50)), 20);
+                if (object->next_seq != 2) anim_start_blended(object, 2, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x50) + 0x10)), 20);
                 state->move.arrive_distance = 0.1f;
             }
             point.f[0] = FastCos(state->dodge_yaw); point.f[1] = FastSin(state->dodge_yaw); point.f[2] = 0;
@@ -170,38 +169,38 @@ void bot_update(Moby *object)
             bot_move_toward_waypoint(object, &point, 1);
             if (object->state_time >= 61) {
                 state->move.arrive_distance = g_bot_move_speed;
-                moby_set_state(object, 4, 1);
-                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 10);
+                moby_set_state(object, BOT_WAITS, 1);
+                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x48) + 0x10)), 10);
             }
             break;
         case 6:
-        case 8:
+        case BOT_IS_HIT:
             if (flag_set_first_pending(object)) {
-                if (object->state == 8) { if (object->next_seq != 7) anim_start_blended(object, 7, 0, 20); }
+                if (object->state == BOT_IS_HIT) { if (object->next_seq != 7) anim_start_blended(object, 7, 0, 20); }
                 else if (object->next_seq != 3) anim_start_blended(object, 3, 0, 20);
             }
             moby_start_effect_from_entry(object, fast_arc_tan(g_hero.motion.pos[0] - object->position[0], g_hero.motion.pos[1] - object->position[1]));
-            if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 4, -1);
+            if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, BOT_WAITS, -1);
             break;
 
-        case 7:
+        case BOT_WALKS_TO_GOAL:
             if (flag_set_first_pending(object)) state->move.arrive_distance = 0.1f;
             if (vec_distance_xy(object->position, state->goal) > state->move.arrive_distance) {
                 bot_move_toward_waypoint(object, state->goal, 0);
-                if (object->next_seq != 2) anim_start_blended(object, 2, math_random_int_below(ANIM_FRAMES(0x50)), 20);
-            } else if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 20);
-            if (fast_dec_word_timer(&state->wait_timer)) moby_set_state(object, 4, -1);
+                if (object->next_seq != 2) anim_start_blended(object, 2, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x50) + 0x10)), 20);
+            } else if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x48) + 0x10)), 20);
+            if (fast_dec_word_timer(&state->wait_timer)) moby_set_state(object, BOT_WAITS, -1);
             break;
-        case 12:
+        case BOT_WALKS_TO_WORK:
             bot_move_toward_waypoint(object, state->goal, 0);
             if ((g_level_frame_count_l03 & 3) == (((int)object >> 8) & 3))
                 state->move.radius = group_is_nearest_to_target(object, state->goal) ? 0.11f : 0.15f;
             if (!moby_get_count_in_state_two(state->work_place)) {
-                moby_set_state(object, 4, 1);
-                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 10);
-            } else if (state->move.target_distance < state->move.arrive_distance) moby_set_state(object, 13, -1);
+                moby_set_state(object, BOT_WAITS, 1);
+                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x48) + 0x10)), 10);
+            } else if (state->move.target_distance < state->move.arrive_distance) moby_set_state(object, BOT_STARTS_WORK, -1);
             break;
-        case 13:
+        case BOT_STARTS_WORK:
             if (flag_set_first_pending(object)) {
                 moby_decrement_count_and_finish(state->work_place, object); state->move.walk_angle = DEG(10);
                 vec_transform_by_object_or_given(state->work_place, state->move.velocity, state->move.velocity, 0);
@@ -211,7 +210,7 @@ void bot_update(Moby *object)
             bot_move_toward_waypoint(object, state->work_place->position, 0);
             if (vec_distance_xy(object->position, state->work_place->position) < 0.1f) { DeleteMoby(object); return; }
             break;
-        case 9:
+        case BOT_CHASES_ENEMY:
             if ((g_level_frame_count_l03 & 7) == (((int)object >> 8) & 7)) state->work_place = moby_find_nearest_tilt_target(object);
             parent = state->move.wall_moby;
             if (parent) {
@@ -225,8 +224,8 @@ void bot_update(Moby *object)
             }
             target = state->work_place;
             if (!target) {
-                moby_set_state(object, 11, -1);
-                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 20);
+                moby_set_state(object, BOT_LOOKS_FOR_ENEMY, -1);
+                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x48) + 0x10)), 20);
                 break;
             }
             bot_move_toward_waypoint(object, target->position, 0);
@@ -235,43 +234,43 @@ void bot_update(Moby *object)
                 vec_scale_to_length(&other, object->rot_rows, 0.333f);
                 FastVecAdd(&other, &other, object->position); other.f[2] += 0.2f;
                 if (CollLine(&point, &other, 0, object, 0) && (u8 *)g_collision_hit_l03.moby == state->work_place) {
-                    moby_set_state(object, 10, -1);
+                    moby_set_state(object, BOT_HITS_ENEMY, -1);
                     if (object->next_seq != 4) anim_start_blended(object, 4, 0, 10);
                 }
             }
             break;
-        case 10:
+        case BOT_HITS_ENEMY:
             if (math_is_value_within_step(object, 14.0f))
                 coll_test_hit_at_bone(object, 1, 0.333f, 4.0f, 0x10000, 1.0f, 0, 1, 0);
             else if (object->anim_flags & MOBY_ANIM_ENDED) {
                 state->work_place = moby_find_nearest_tilt_target(object);
                 if (state->work_place) {
-                    moby_set_state(object, 9, -1);
-                    if (object->next_seq != 3) anim_start_blended(object, 3, math_random_int_below(ANIM_FRAMES(0x54)), 10);
+                    moby_set_state(object, BOT_CHASES_ENEMY, -1);
+                    if (object->next_seq != 3) anim_start_blended(object, 3, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x54) + 0x10)), 10);
                 } else {
-                    moby_set_state(object, 11, -1);
-                    if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 10);
+                    moby_set_state(object, BOT_LOOKS_FOR_ENEMY, -1);
+                    if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x48) + 0x10)), 10);
                 }
             }
             break;
-        case 11:
+        case BOT_LOOKS_FOR_ENEMY:
             if ((g_level_frame_count_l03 & 7) == (((int)object >> 8) & 7)) state->work_place = moby_find_nearest_tilt_target(object);
             bot_update_head_tilt(object);
             if (state->work_place) {
-                moby_set_state(object, 9, -1);
-                if (object->next_seq != 3) anim_start_blended(object, 3, math_random_int_below(ANIM_FRAMES(0x54)), 20);
+                moby_set_state(object, BOT_CHASES_ENEMY, -1);
+                if (object->next_seq != 3) anim_start_blended(object, 3, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x54) + 0x10)), 20);
             } else if (object->state_time >= 301) {
-                moby_set_state(object, 4, 1);
-                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(ANIM_FRAMES(0x48)), 20);
+                moby_set_state(object, BOT_WAITS, 1);
+                if (object->next_seq) anim_start_blended(object, 0, math_random_int_below(*(u8 *)(*(u8 **)(((u8 *)object->pclass) + 0x48) + 0x10)), 20);
             }
             break;
-        case 14:
+        case BOT_WALKS_TO_BRIDGE_PLACE:
             bot_move_toward_waypoint(object, state->goal, 0);
             if (flag_set_first_pending(object)) g_bot_flag_reset_first[0] = -1;
             if (state->move.wall_moby) entity_stun_in_front(object, FastAddRotations(object->rot[2], PI));
-            if (state->move.result & 0x80) moby_set_state(object, 15, -1);
+            if (state->move.result & 0x80) moby_set_state(object, BOT_BECOMES_BRIDGE, -1);
             break;
-        case 15:
+        case BOT_BECOMES_BRIDGE:
             if (flag_set_first_pending(object)) {
                 if (object->next_seq != 4) anim_start_blended(object, 4, 0, 10);
                 object->collision = 0;
@@ -288,12 +287,12 @@ void bot_update(Moby *object)
             if (moby_get_anim_value(object) > 11.0f) vec_step_toward_target_limited(object->position, state->goal, PER_SEC(8));
             if (object->anim_flags & MOBY_ANIM_ENDED) {
                 route_set_node_enabled_flag(state->route, state->work_place->position, 1);
-                moby_set_state(object, 16, -1);
+                moby_set_state(object, BOT_IS_BRIDGE, -1);
                 if (object->next_seq != 5) anim_start_blended(object, 5, 0, 5);
                 moby_set_flag_bit(state->work_place, 1);
             }
             break;
-        case 16:
+        case BOT_IS_BRIDGE:
             if (flag_set_first_pending(object)) state->move.ground_moby = 0;
             if (vec_distance_xy(g_hero.motion.pos, state->work_place->position) > 12.0f &&
                 !group_is_state_word_matching(object) && !moby_check_against_stored_value(state->work_place, g_hero.motion.pos))
@@ -371,7 +370,7 @@ void bot_update(Moby *object)
                 if (object->position[2] < state->ground_height) {
                     floor = coll_probe_ground_height_below(object->position, 0, 0.5f);
                     if (object->position[2] <= floor) {
-                        object->position[2] = floor; moby_set_state(object, 4, 1);
+                        object->position[2] = floor; moby_set_state(object, BOT_WAITS, 1);
                         for (member = g_moby_pool_start_l03; member <= g_moby_pool_end_l03; member += 256) {
                             if (((Moby *)member)->oclass == MOBY_CLASS_ROUTE_INIT_POOL_RECORD && route_check_object_points(member, object->position, object->position)) {
                                 state->route = ((int)member - (int)g_moby_pool_start_l03) >> 8;

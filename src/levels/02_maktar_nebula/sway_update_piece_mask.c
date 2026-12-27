@@ -55,10 +55,10 @@ void sway_update_piece_mask(Moby *actor) {
     s16 *idCursor;
     state->skipped_points = 0;
     for (i = 0; i < state->frames; i++) {
-        char *entity;
+        Moby *entity;
         idCursor = (s16 *)((char *)state + 0x40 + i * 2);
         entity = g_shrub_table_l02 + *idCursor * 32;
-        if (fast_bsphere_check(entity, *(float *)(entity + 0x10)) != -1)
+        if (fast_bsphere_check(entity, entity->position[0]) != -1)
             state->skipped_points |= 1 << i;
     }
 }
@@ -627,11 +627,10 @@ inc5c:
 extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
 extern s32 g_moby_group_count_l02[] __attribute__((sda));
 
-#define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 #define FOR_EACH_ID(p, off) \
-    for (p = (u16 *)D_L02_001FC060[GROUP(off)]; \
-         (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L02_001B35B8[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L02_001FC060[GROUP(off)]); \
+    for (p = (u16 *)D_L02_001FC060[*(s32 *)((u8 *)state + off)]; \
+         (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L02_001B35B8[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L02_001FC060[*(s32 *)((u8 *)state + off)]); \
          p++)
 
 /* Counts the entities of the object's group (state word 0x48) for which moby_get_vars_counter holds, then
@@ -829,26 +828,26 @@ void arena_run_scenery_setup(Moby *actor) {
     u16 *listStart;
     Moby *entity;
 
-    if (GROUP(0xC8) == 0xFF)
+    if (*(s32 *)((u8 *)state + 0xC8) == 0xFF)
         return;
-    listStart = (u16 *)g_moby_group_lists_l02[GROUP(0xC8)];
+    listStart = (u16 *)g_moby_group_lists_l02[*(s32 *)((u8 *)state + 0xC8)];
     if (listStart == 0)
         return;
-    for (idCursor = listStart; (GROUP(0xC8) & 0xFF) != 0xFF && GROUP(0xC8) <= g_moby_group_count_l02[0] && idCursor != 0 &&
-                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[GROUP(0xC8)]);
+    for (idCursor = listStart; (*(s32 *)((u8 *)state + 0xC8) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + 0xC8) <= g_moby_group_count_l02[0] && idCursor != 0 &&
+                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[*(s32 *)((u8 *)state + 0xC8)]);
          idCursor++) {
         entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity == 0)
             break;
         moby_finish_release_child(entity);
     }
-    if (GROUP(0xC4) == 0xFF)
+    if (*(s32 *)((u8 *)state + 0xC4) == 0xFF)
         return;
-    listStart = (u16 *)g_moby_group_lists_l02[GROUP(0xC4)];
+    listStart = (u16 *)g_moby_group_lists_l02[*(s32 *)((u8 *)state + 0xC4)];
     if (listStart == 0)
         return;
-    for (idCursor = listStart; (GROUP(0xC4) & 0xFF) != 0xFF && GROUP(0xC4) <= g_moby_group_count_l02[0] && idCursor != 0 &&
-                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[GROUP(0xC4)]);
+    for (idCursor = listStart; (*(s32 *)((u8 *)state + 0xC4) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + 0xC4) <= g_moby_group_count_l02[0] && idCursor != 0 &&
+                ((idCursor != 0 && (s16)idCursor[-1] >= 0) || idCursor == (u16 *)g_moby_group_lists_l02[*(s32 *)((u8 *)state + 0xC4)]);
          idCursor++) {
         entity = &g_moby_pool_start_l02[*idCursor & 0x7FFF];
         if (entity == 0)
@@ -928,7 +927,7 @@ void arena_notify_mobys_challenge_start(void) {
         case MOBY_CLASS_TESLA_BARRIER:
             fade_reduce_by_10000(moby);
             break;
-        case 0xAE0:
+        case MOBY_CLASS_AMMO_PICKUP:
         case 0xAE1:
         case 0xAE2:
         case 0xAEC:

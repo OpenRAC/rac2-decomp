@@ -13,7 +13,7 @@
 
 extern u16 *g_moby_group_lists_l12[];
 
-extern u8 *g_moby_pool_start_l12[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l12[3] __attribute__((sda));
 
 extern s32 g_moby_group_count_l12;
 
@@ -41,7 +41,7 @@ void path_hand_state_to_nearest_pal(Moby *moby)
              moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l12 && entry != 0 &&
              ((entry != 0 && (s16)entry[-1] >= 0) || entry == g_moby_group_lists_l12[moby->group]);
              entry++) {
-            entity = g_moby_pool_start_l12[0] + ((*entry & 0x7FFF) << 8);
+            entity = &g_moby_pool_start_l12[0][*entry & 0x7FFF];
             if (entity == 0)
                 break;
             entityState = entity->pvars;

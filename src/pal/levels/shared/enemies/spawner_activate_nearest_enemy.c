@@ -82,8 +82,8 @@ void spawner_activate_nearest_enemy_pal(Moby *obj)
         if (foundPoint) {
             moby_set_state(bestObject, 0, 4);
         } else if ((bestState->unk_3EA[0]) != 0 && bestState->carrier_slot != -1 &&
-                   ((u8 *)((bestState->carrier_slot << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFE &&
-                   ((u8 *)((bestState->carrier_slot << 8) + (int)D_L18_001B281C_sda))[0x20] != 0xFD) {
+                   MOBY_AT(D_L18_001B281C_sda, bestState->carrier_slot)->state != 0xFE &&
+                   MOBY_AT(D_L18_001B281C_sda, bestState->carrier_slot)->state != 0xFD) {
             moby_wake_linked_enemy_pal(bestObject);
         } else {
             moby_set_state(bestObject, 0, 3);

@@ -61,7 +61,7 @@ void math_random_planar_offset(float *outVec, float radius) {
 
 extern unsigned int g_moby_group_lists_l02[];
 extern Moby *g_moby_pool_start_l02 __attribute__((section(".sdata")));
-extern void moby_set_flag_bit(unsigned char *entity, int enabled);
+extern void moby_set_flag_bit(Moby *entity, int enabled);
 
 /* Walk the 16-bit stream the table entry points at; a negative word ends it. */
 /* Applies an on or off setting to every object in a group's list. */
@@ -357,7 +357,7 @@ int moby_move_to_target_temp_limits(void *moby, void *target, int flags, float s
     return status;
 }
 
-extern int moby_check_move_target_reachable(char *arg0, char *arg1);
+extern int moby_check_move_target_reachable(char *moby, char *arg1);
 
 /* Works out the offset from the object to a point and checks it. */
 int moby_check_target_point_from_offset(Moby *object, void *target) {
@@ -683,14 +683,14 @@ void blinking_lamp_update(Moby *moby) {
         vars->unk_8C != 0 ? 0x50787878 : 0x50141414, 0.15f);
 }
 
-extern void lamp_draw_group_glows_a(Moby *arg0);
-extern void scenery_ship_draw_group_glows(Moby *arg0);
-extern void lamp_draw_group_glows_b(Moby *arg0);
-extern void lamp_draw_group_glows_c(Moby *arg0);
-extern void part_draw_group_glows_a(Moby *arg0);
-extern void part_draw_group_glows_b(Moby *arg0);
-extern void part_draw_group_glows_double(Moby *arg0);
-extern void part_draw_group_glows_c(Moby *arg0);
+extern void lamp_draw_group_glows_a(Moby *moby);
+extern void scenery_ship_draw_group_glows(Moby *moby);
+extern void lamp_draw_group_glows_b(Moby *moby);
+extern void lamp_draw_group_glows_c(Moby *moby);
+extern void part_draw_group_glows_a(Moby *moby);
+extern void part_draw_group_glows_b(Moby *moby);
+extern void part_draw_group_glows_double(Moby *moby);
+extern void part_draw_group_glows_c(Moby *moby);
 
 /* Draws the glow effects of every kind of lamp in the controller's group. */
 void lamp_draw_all_glows(void *controller) {
@@ -1024,7 +1024,7 @@ void moby_raise_state_to_eight_copy(Moby *moby) {
     }
 }
 
-extern void moby_release_slots_retire(Moby *arg0);
+extern void moby_release_slots_retire(Moby *moby);
 
 /* Puts the object into its final state and lets go of the child object it holds. */
 void moby_finish_release_child(Moby *moby) {

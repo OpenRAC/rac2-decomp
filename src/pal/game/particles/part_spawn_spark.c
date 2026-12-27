@@ -13,14 +13,14 @@ Particle *part_spawn_spark_pal(float life,VecQuad *position,VecQuad *velocity,in
 {
     Particle *particle;
     if(!size) return 0;
-    particle=part_alloc(0xF);
+    particle=part_alloc(PARTICLE_SPARK);
     if(particle) {
         float *motion;
         (*(VecQuad *)particle->position)=*position;
         particle->position[3]=IntToFloat(weight);
         particle->color=color;
         particle->draw_range=FloatToInt(4.0f)-96;
-        if(flags!=-1) particle->blend=flags; else particle->blend=0x48;
+        if(flags!=-1) particle->blend=flags; else particle->blend=PARTICLE_ADDS;
         particle->shape=0;
         particle->size=life;
         particle->spin=rand();

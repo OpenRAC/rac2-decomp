@@ -60,7 +60,7 @@ void spiderbot_glove_update_pal(Moby *moby) {
     if (g_hero.ground_moby && (g_hero.ground_moby->oclass == MOBY_CLASS_TAXI ||
                                   g_hero.ground_moby->oclass == MOBY_CLASS_FLOATING_PLATFORM))
         goto blocked;
-    if (hit && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == 0xB5B))
+    if (hit && (hit->oclass == MOBY_CLASS_FLOATING_PLATFORM || hit->oclass == MOBY_CLASS_YAW_SPINNER))
         goto blocked;
     moby_get_facing_direction(moby_vars, normal);
     if (!(FastVecDot(moby_vars->normal, normal) < 0.75f))

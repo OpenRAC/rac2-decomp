@@ -3,6 +3,33 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum PatrolShooterBehavior {
+    PATROL_SHOOTER_IS_CALM = 0,
+    PATROL_SHOOTER_IS_ALERT = 1, /* until attack_delay has run out */
+    PATROL_SHOOTER_FIGHTS = 2,
+    PATROL_SHOOTER_WAS_HIT = 3,
+    PATROL_SHOOTER_PATROLS = 4
+};
+
+/* Moby.state */
+enum PatrolShooterState {
+    PATROL_SHOOTER_STANDS = 1,
+    PATROL_SHOOTER_GESTURES = 2,
+    PATROL_SHOOTER_GESTURES_ALERT = 3,
+    PATROL_SHOOTER_WALKS = 4,
+    PATROL_SHOOTER_LOOKS_AROUND = 5,
+    PATROL_SHOOTER_WAKES = 6,
+    PATROL_SHOOTER_LANDS = 7,
+    PATROL_SHOOTER_FOLLOWS_PATH = 8,
+    PATROL_SHOOTER_NOTICES = 9,
+    PATROL_SHOOTER_CHASES = 10,
+    PATROL_SHOOTER_SHOOTS = 11,
+    PATROL_SHOOTER_HITS = 12,
+    PATROL_SHOOTER_PAUSES = 13,
+    PATROL_SHOOTER_STARTS_CHASE = 14
+};
+
 /*
  * Class 3002.
  * Its update: patrol_shooter_update.

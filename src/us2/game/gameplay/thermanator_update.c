@@ -65,7 +65,7 @@ void thermanator_update_us2(Moby *moby)
     coll_trace_projectile_to_impact(muzzle_pos, launch_velocity, vars->endpoint, vars->normal, moby, &vars->hit, 0, PER_SEC_SQ(11));
     hit = vars->hit;
     if (hit != 0) {
-        if (((MobyClass *)hit->pclass)->type == 18) {
+        if (((MobyClass *)hit->pclass)->type == MOBY_TYPE_WATER) {
             TargetVars *target = hit->pvars;
             target->maximum = 25;
             if (vars->hit->group != 255) {

@@ -51,7 +51,7 @@ int sandfly_move_toward_target_pal(Moby *object, float turn, float turn_accel, f
     point[2]=0;
     FastVecAdd(point,point,object->position);
     height=state->height;
-    if ((unsigned char)(s8)object->state == 8)
+    if ((unsigned char)(s8)object->state == SANDFLY_ATTACKS)
         height = height > g_hero.motion.pos[2] ? height : g_hero.motion.pos[2];
     point[2]=coll_find_ground_height((Vec4f *)point,state->goal[2]+3.0f,
                               state->goal[2]-10.0f,height,state->ground_offset);

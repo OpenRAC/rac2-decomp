@@ -50,7 +50,6 @@ void shop_draw_vendor_item_list(void)
     { int i;
     for(i=-5;i<7;i++,y+=56) {
         int item_index, top_alpha,bottom_alpha;
-        double d;
         char *text;
         VendorShipRow *row;
         item_index=i+g_vendor_menu_state_l00.selected;

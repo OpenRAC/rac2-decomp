@@ -5,6 +5,18 @@
 
 struct Moby;
 
+/* Moby.state */
+enum SmasherRobotState {
+    SMASHER_STANDS = 3,
+    SMASHER_PAUSES = 5,
+    SMASHER_IS_PUSHED = 6,
+    SMASHER_CHASES = 7,
+    SMASHER_HITS = 8,
+    SMASHER_CELEBRATES = 9,
+    SMASHER_IS_HIT = 10,
+    SMASHER_IS_THROWN_OUT = 11 /* of the arena */
+};
+
 /*
  * Class 3535.
  * Its update: smasher_robot_update.

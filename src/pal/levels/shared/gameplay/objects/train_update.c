@@ -25,9 +25,9 @@
 #include "game/render.h"
 
 /* the frame counter of the effect moby, a u16 at +0x96 */
-static inline u16 moby_timer(Moby *m)
+static inline u16 moby_timer(Moby *moby)
 {
-    return m->state_time;
+    return moby->state_time;
 }
 
 /* the moby's per-instance variables (m + 0x68) */
@@ -125,7 +125,6 @@ void train_update_l19_pal(Moby *moby)
     MobyClass *link_rec;
     Moby *records;
     Moby *records2;
-    char *src;
     char *sound;
     char *target;
     int hit_count;
@@ -363,7 +362,7 @@ void train_update_l19_pal(Moby *moby)
             vars->fC0 = g_train_value_mid_l19[0] + (g_train_value_low_l19 - g_train_value_mid_l19[0]) * (IntToFloat(moby_timer(moby)) / ((g_train_fade_duration_a * 5.0f + 2.0f) / 6.0f));
             vars->iC4 = FastTweenColor(IntToFloat(moby_timer(moby)) / ((g_train_fade_duration_a * 5.0f + 2.0f) / 6.0f), g_train_tween_colors[1], g_train_tween_colors[0]);
             if ((g_train_fade_duration_a * 5.0f + 2.0f) / 6.0f < (f32)moby_timer(moby)) {
-                moby->flags &= ~0x100;
+                moby->flags &= ~MOBY_OWN_MATRIX;
                 moby_set_state(moby, 1, -1);
             }
         }

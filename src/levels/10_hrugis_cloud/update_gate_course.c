@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "structs/path.h"
 #include "structs/camera.h"
 #include "moby_classes.h"
@@ -55,7 +56,7 @@ extern int g_mission_time_value MACRO_ADDR;
 
 extern SpaceMissionState g_space_mission_state_l10;
 extern LevelPath *g_paths_l10[];
-extern char *g_moby_pool_start_l10[] __attribute__((sda));
+extern Moby *g_moby_pool_start_l10[] __attribute__((sda));
 extern CameraSystem g_camera_l10;
 extern int g_current_map_index;
 extern unsigned char g_level_progress_flags[];
@@ -169,7 +170,7 @@ void UpdateGateCourse(GateObject *controller)
     if (g_mission_time_value < 2)
         return;
 
-    player = g_moby_pool_start_l10[0] + (*(int *)(vars + 0x24) << 8);
+    player = &g_moby_pool_start_l10[0][*(int *)(vars + 0x24)];
     qcopy(&view_pos, g_camera_l10.pos);
     FastVecSub(&to_view, &view_pos, &g_gate_first->position);
     vec_scale_to_length(&to_view, &to_view, 1);

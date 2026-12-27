@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particle.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -20,7 +21,7 @@ void part_spawn_homing_trail_pal(u32 color, Vector point, Moby *moby)
     u8 *particle;
 
     vec_copy(target, point);
-    particle = part_alloc(0x1F);
+    particle = part_alloc(PARTICLE_TETHERED);
     if (particle == 0)
         return;
     FastVecSub(offset, target, moby->position);
@@ -32,7 +33,7 @@ void part_spawn_homing_trail_pal(u32 color, Vector point, Moby *moby)
     *(u32 *)(particle + 0x4) = color;
     *(u32 *)(particle + 0xC) = color & 0xFFFFFF;
     particle[0x9] = FloatToInt(4.0f) + 0x70;
-    particle[0x3] = 0x44;
+    particle[0x3] = PARTICLE_BLENDS;
     particle[0x1] = 2;
     *(u16 *)(particle + 0xA) = (g_homing_trail_value * 5 + 2) / 6;
     *(u8 **)(particle + 0x30) = (unsigned char *)moby;

@@ -1,5 +1,6 @@
 /* morphoray_update_pal, the PAL copy of MorphorayUpdate: the same C, where the frame counts 40, 15, 30 and 20 become 33, 12, 25 and 17, 0.016666668f becomes 0.020000001f, the time compared with and stored in best takes the 50 Hz scale, and five callees take their PAL names. */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/usage_stat.h"
 #include "structs/camera.h"
 #include "pal_frames.h"
@@ -109,8 +110,8 @@ void morphoray_update_pal(Moby *object)
         target=sheepinator_find_target(object,matrix,&state->yaw,&state->pitch);
         fast_dec_word_timer(&state->delay);
         if (state->target) {
-            if (*(unsigned char *)((u8 *)state->target + 0x20)==254) goto clear_target;
-            if (*(unsigned char *)((u8 *)state->target + 0x20)==253) {
+            if (*(unsigned char *)((u8 *)state->target + 0x20)==MOBY_FREE) goto clear_target;
+            if (*(unsigned char *)((u8 *)state->target + 0x20)==MOBY_DELETED) {
 clear_target:
                 state->target=0; state->delay=0;
             }
@@ -141,7 +142,7 @@ clear_target:
         gauge_popup_show(1,0x60000000,0,g_sheepinator_gauge_fraction);
         if (state->target && state->left<=0.0f) {
             int oclass=*(short *)((u8 *)state->target + 0xaa);
-            if (g_current_map_index==LEVEL_TODANO && oclass==4020) {
+            if (g_current_map_index==LEVEL_TODANO && oclass==MOBY_CLASS_MUTANT_TEST_SQUIRREL) {
                 if (++g_sheepinator_shot_counter>=16 && !g_item_enabled_flags[ITEM_CHOPPER]) {
                     g_item_enabled_flags[ITEM_CHOPPER]=1; snd_play_from_global_bank(1,0,0); value_set_entry_by_index_pal(4659,-1); g_scene_trigger_flag_l00=1;
                 }

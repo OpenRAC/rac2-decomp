@@ -54,7 +54,7 @@ void mission_first_update_us2(Moby *object)
         moby_list = space_get_enemy_kinds();
         result = level_get_saved_value();
         for (i = 0; i < result; i++) {
-            if (((Moby *)moby_list[i])->oclass == 0xF85) space_spawn_enemy_group(moby_list[i], 1);
+            if (((Moby *)moby_list[i])->oclass == MOBY_CLASS_HRUGIS_BOSS) space_spawn_enemy_group(moby_list[i], 1);
         }
         cloud_destroy_leftover_objects();
         cloud_spawn_objects(75,16);

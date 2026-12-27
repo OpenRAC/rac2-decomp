@@ -52,7 +52,7 @@ typedef struct {
    hands off to the next object when it slides clear. */
 void prison_gate_update_pal(PrisonEntity *self)
 {
-    float temp[4] __attribute__((aligned(16)));
+    float work_vec[4] __attribute__((aligned(16)));
     float front[4] __attribute__((aligned(16)));
     float left[4] __attribute__((aligned(16)));
     float right[4] __attribute__((aligned(16)));
@@ -113,10 +113,10 @@ void prison_gate_update_pal(PrisonEntity *self)
                 if (other->f95 || (s8)other->mode < 0) {
                     if (state->f10) {
                         self->mode = 2;
-                        qcopy(temp, self->pos);
-                        temp[2] += 1.0f;
+                        qcopy(work_vec, self->pos);
+                        work_vec[2] += 1.0f;
                         PlayMobySound(2, 0, self);
-                        SpawnExplosionEffects_pal(self, &g_zero_vector_l14, temp, 0.0f, 0.0f, 10, 3, 16,
+                        SpawnExplosionEffects_pal(self, &g_zero_vector_l14, work_vec, 0.0f, 0.0f, 10, 3, 16,
                             4.0f, 2.0f, 9.0f, 1.0f, -1, 15.0f, 0, 9, -1, 0, 0x810001);
                         return;
                     }
@@ -137,22 +137,22 @@ void prison_gate_update_pal(PrisonEntity *self)
     }
 
     if (self->mode == 2) {
-        temp[0] = FastCos(self->angle - 1.5707965f) * 0.36f;
-        temp[1] = FastSin(self->angle - 1.5707965f) * 0.36f;
-        temp[2] = 0;
-        FastVecAdd(self->pos, self->pos, temp);
+        work_vec[0] = FastCos(self->angle - 1.5707965f) * 0.36f;
+        work_vec[1] = FastSin(self->angle - 1.5707965f) * 0.36f;
+        work_vec[2] = 0;
+        FastVecAdd(self->pos, self->pos, work_vec);
         qcopy(front, self->pos);
         qcopy(left, self->pos);
         qcopy(right, self->pos);
         front[2] += 0.75f;
         left[2] += 0.75f;
         right[2] += 0.75f;
-        temp[0] = FastCos(self->angle) * 0.8f;
-        temp[1] = FastSin(self->angle) * 0.8f;
-        temp[2] = 0;
-        temp[0] = FastCos(self->angle + 3.141593f) * 0.8f;
-        temp[1] = FastSin(self->angle + 3.141593f) * 0.8f;
-        temp[2] = 0;
+        work_vec[0] = FastCos(self->angle) * 0.8f;
+        work_vec[1] = FastSin(self->angle) * 0.8f;
+        work_vec[2] = 0;
+        work_vec[0] = FastCos(self->angle + 3.141593f) * 0.8f;
+        work_vec[1] = FastSin(self->angle + 3.141593f) * 0.8f;
+        work_vec[2] = 0;
         FastVecAdd(left, left, left_offset);
         FastVecAdd(right, right, right_offset);
         if (coll_test_point(front, 0.6f, 0, self) || coll_test_point(left, 0.68f, 0, self) || coll_test_point(right, 0.68f, 0, self)) {

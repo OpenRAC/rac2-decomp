@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "vector_math.h"
 #include "game/math.h"
 #include "game/particles.h"
@@ -17,7 +18,7 @@ void part_update_tethered_pal(s32 particle) {
     s32 point_a;
 
     parent = (*(s32 *)((s8 *)particle + 0x30));
-    if (parent == 0 || (parent_state = (*(u8 *)((s8 *)parent + 0x20)), parent_state == 0xFE) || parent_state == 0xFD || FastDecTimer(particle + 0xA) != 0) {
+    if (parent == 0 || (parent_state = (*(u8 *)((s8 *)parent + 0x20)), parent_state == MOBY_FREE) || parent_state == 0xFD || FastDecTimer(particle + 0xA) != 0) {
         part_kill(particle);
         return;
     }

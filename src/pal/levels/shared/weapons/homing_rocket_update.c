@@ -153,7 +153,7 @@ void homing_rocket_update_pal(Moby *rocket) {
         collision=SweepProjectileCollision_pal(rocket,state,rocket->position,&direction,&velocity,&normal,&hitPos);
     }
     if(!rocket->command) goto finish;
-    snd_play_from_class_bank(11,0,rocket,0xBBC);
+    snd_play_from_class_bank(11,0,rocket,MOBY_CLASS_HOVERBIKE_RACE);
     if(target && target->oclass!=MOBY_CLASS_HOVERBIKE_RACE) {
         lifeA=coll_process_hit(rocket->position,16,rocket,2.0f,0);
         vec_copy(&temp, rocket->position);

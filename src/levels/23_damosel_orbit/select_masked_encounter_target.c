@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/mothership.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
 #include "vector_math.h"
@@ -7,20 +8,6 @@
 #include "structs/moby.h"
 
 /* The level state fields the target picker reads. */
-typedef struct {
-    char pad0[0x230];
-    int path_ids[0x58];
-    char pad390[2];
-    short direction;
-    unsigned short current_piece;
-    short point_index;
-    char pad398[0x3E0 - 0x398];
-    float origin[4];
-    float target[4];
-    float *ref;
-    char pad404[0x410 - 0x404];
-    char frame[0x40];
-} PickState;
 
 extern PathEndMasks g_path_end_masks[];
 
@@ -37,7 +24,7 @@ extern int mothership_is_single_rejected_bit(u64);
 /* Picks one of the targets whose bits are set in the mask: at random, or the one nearest,
    farthest or best aligned, and latches its side and result in the state. */
 void SelectMaskedEncounterTarget(Moby *moby, u64 mask, int mode, int check) {
-    PickState *pvars = moby->pvars;
+    MothershipVars *pvars = moby->pvars;
     int candidates[4];
     float *exit_points[4];
     int entry_points[4];
@@ -59,7 +46,7 @@ void SelectMaskedEncounterTarget(Moby *moby, u64 mask, int mode, int check) {
 
     candidate_count = mothership_collect_masked_path_indices(moby, mask, candidates, check);
     if (candidate_count == 0) {
-        pvars->direction *= -1;
+        pvars->path_step *= -1;
         return;
     }
     if (mode == 0) {
@@ -67,10 +54,10 @@ void SelectMaskedEncounterTarget(Moby *moby, u64 mask, int mode, int check) {
         int entry;
 
         piece = candidates[math_random_int_below(candidate_count)];
-        entry = mothership_test_path_end_mask(moby, piece, pvars->current_piece);
+        entry = mothership_test_path_end_mask(moby, piece, pvars->path_slot);
 
-        pvars->direction = entry == 0 ? 1 : -1;
-        pvars->point_index = entry;
+        pvars->path_step = entry == 0 ? 1 : -1;
+        pvars->path_point = entry;
         mothership_push_path_history(moby, piece);
         return;
     }
@@ -78,7 +65,7 @@ void SelectMaskedEncounterTarget(Moby *moby, u64 mask, int mode, int check) {
         int entry;
         float (*e)[4];
         piece = candidates[i];
-        entry = mothership_test_path_end_mask(moby, piece, pvars->current_piece);
+        entry = mothership_test_path_end_mask(moby, piece, pvars->path_slot);
 
         entry_points[i] = entry;
         e = g_path_lists[pvars->path_ids[piece]];
@@ -102,7 +89,7 @@ void SelectMaskedEncounterTarget(Moby *moby, u64 mask, int mode, int check) {
 
             if (check != 0)
                 ok = mothership_is_single_rejected_bit(*exit_masks[j]);
-            d = fast_vec_dist(exit_points[j], pvars->ref);
+            d = fast_vec_dist(exit_points[j], pvars->clear_target);
             if ((d < best_score && ok == 0) || candidate_count == 1) {
                 best = j;
                 best_score = d;
@@ -132,7 +119,7 @@ void SelectMaskedEncounterTarget(Moby *moby, u64 mask, int mode, int check) {
     }
     case 2:
     default:
-        if (pvars->current_piece >= 0x22 && pvars->current_piece <= 0x25) {
+        if (pvars->path_slot >= 0x22 && pvars->path_slot <= 0x25) {
             float best_score = 30000.0f;
             int j;
 
@@ -161,8 +148,8 @@ void SelectMaskedEncounterTarget(Moby *moby, u64 mask, int mode, int check) {
 
                 if (check != 0)
                     ok = mothership_is_single_rejected_bit(*exit_masks[j]);
-                FastVecSub(ref_vec, pvars->target, pvars->origin);
-                FastVecSub(exit_vec, exit_points[j], pvars->origin);
+                FastVecSub(ref_vec, pvars->aim_end, pvars->aim_start);
+                FastVecSub(exit_vec, exit_points[j], pvars->aim_start);
                 vec_scale_to_length(n1, ref_vec, 1.0f);
                 vec_scale_to_length(n2, exit_vec, 1.0f);
                 qcopy(a ,n1);
@@ -171,8 +158,8 @@ void SelectMaskedEncounterTarget(Moby *moby, u64 mask, int mode, int check) {
                 qcopy(up2,moby->rot_rows[2]);
                 FastVecCross(c1, up1, a);
                 FastVecCross(c2, up2, b);
-                vec_negate_and_forward(a, pvars->frame, 0);
-                vec_negate_and_forward(b, pvars->frame, 0);
+                vec_negate_and_forward(a, pvars->up, 0);
+                vec_negate_and_forward(b, pvars->up, 0);
                 d = math_fabs(FastVecDot(a, b) - wanted_cosine);
                 if ((d < best_score && ok == 0) || candidate_count == 1) {
                     best = j;
@@ -184,11 +171,11 @@ void SelectMaskedEncounterTarget(Moby *moby, u64 mask, int mode, int check) {
     }
     if (entry_points[best] == 0) {
         piece = candidates[best];
-        pvars->direction = 1;
+        pvars->path_step = 1;
     } else {
         piece = candidates[best];
-        pvars->direction = -1;
+        pvars->path_step = -1;
     }
-    pvars->point_index = entry_points[best];
+    pvars->path_point = entry_points[best];
     mothership_push_path_history(moby, piece);
 }

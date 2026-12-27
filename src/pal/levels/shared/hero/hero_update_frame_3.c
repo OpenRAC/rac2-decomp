@@ -34,8 +34,6 @@ extern void UpdateDelayedSounds_pal(void);
 void hero_update_frame_l18_pal(void)
 {
     char *blk;
-    unsigned int now;
-    unsigned int then;
 
     AdvanceHeroAnimation_pal();
     hero_update_frame_input_pal();

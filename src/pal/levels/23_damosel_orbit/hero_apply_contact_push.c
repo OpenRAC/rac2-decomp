@@ -27,7 +27,6 @@ s32 hero_apply_contact_push_l23_pal(s32 apply_push) {
     Moby *moby;
     Moby *other;
     s32 flag;
-    s32 bits;
 
     if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_HURT) {
         return 0;

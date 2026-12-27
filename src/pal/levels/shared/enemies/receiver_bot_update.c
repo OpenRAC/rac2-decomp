@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -183,7 +184,7 @@ void receiver_bot_update_pal(Moby *moby) {
 
         vars->move.radius = 0.7f;
         link_index = vars->carrier_slot;
-        if (link_index != -1 && (linked = (u8 *)((link_index << 8) + g_moby_pool_start_l18), ((Moby *)linked)->oclass == 0x114D)
+        if (link_index != -1 && (linked = (u8 *)((link_index << 8) + g_moby_pool_start_l18), ((Moby *)linked)->oclass == MOBY_CLASS_GRELBIN_LIFT)
             && linked[0x20] != 0xFE && linked[0x20] != 0xFD) {
             if (linked[0xBC] == 0) {
                 moby->alpha = 0x80;
@@ -413,7 +414,6 @@ void receiver_bot_update_pal(Moby *moby) {
                       enemy_kind, 15.0f, 1, 1, -1, 0, 0x810001);
     case 11: {
         u16 slot_bits;
-        u8 *unused_ptr;
         u8 state_flags;
 
         moby_release_shared_resource(moby);

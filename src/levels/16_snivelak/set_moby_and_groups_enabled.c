@@ -29,12 +29,11 @@ extern Moby *g_moby_pool_start_l16 MACRO_ADDR;
 extern s32 g_moby_group_count_l16 MACRO_ADDR;
 extern u8 g_game_flag_table[];
 
-#define GROUP(off) (*(s32 *)(state + (off)))
 #define GROUP_HAS_ENTRY(entry, off)                                       \
-    ((GROUP(off) & 255) != 255 && GROUP(off) <= D_L16_001B2B38 &&         \
+    ((*(s32 *)(state + off) & 255) != 255 && *(s32 *)(state + off) <= D_L16_001B2B38 &&         \
      (entry) != 0 &&                                                      \
      (((entry) != 0 && (s16)(entry)[-1] >= 0) ||                          \
-      (entry) == D_L16_001FB660[GROUP(off)]))
+      (entry) == D_L16_001FB660[*(s32 *)(state + off)]))
 #define GROUP_MOBY(index) ((GroupPart *)&D_L16_001B2B1C[(index) & 0x7fff])
 #define CHILD(off) ((GroupPart *)*(u8 **)(state + (off)))
 
@@ -47,7 +46,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
 
     if (enable) {
         {
-            u16 *entry = g_moby_group_lists_l16[GROUP(0x184)];
+            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x184)];
 
             while (GROUP_HAS_ENTRY(entry, 0x184)) {
                 part = GROUP_MOBY(*entry++);
@@ -62,7 +61,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
             }
         }
         {
-            u16 *entry = g_moby_group_lists_l16[GROUP(0x17c)];
+            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x17c)];
 
             while (GROUP_HAS_ENTRY(entry, 0x17c)) {
                 part = GROUP_MOBY(*entry);
@@ -73,7 +72,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
             }
         }
         {
-            u16 *entry = g_moby_group_lists_l16[GROUP(0x180)];
+            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x180)];
 
             while (GROUP_HAS_ENTRY(entry, 0x180)) {
                 part = GROUP_MOBY(*entry);
@@ -102,7 +101,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
         }
     } else {
         {
-            u16 *entry = g_moby_group_lists_l16[GROUP(0x184)];
+            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x184)];
 
             while (GROUP_HAS_ENTRY(entry, 0x184)) {
                 part = GROUP_MOBY(*entry++);
@@ -112,7 +111,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
             }
         }
         {
-            u16 *entry = g_moby_group_lists_l16[GROUP(0x17c)];
+            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x17c)];
 
             while (GROUP_HAS_ENTRY(entry, 0x17c)) {
                 part = GROUP_MOBY(*entry);
@@ -123,7 +122,7 @@ void SetMobyAndGroupsEnabled(Moby *self, s32 enable)
             }
         }
         {
-            u16 *entry = g_moby_group_lists_l16[GROUP(0x180)];
+            u16 *entry = g_moby_group_lists_l16[*(s32 *)(state + 0x180)];
 
             while (GROUP_HAS_ENTRY(entry, 0x180)) {
                 part = GROUP_MOBY(*entry);

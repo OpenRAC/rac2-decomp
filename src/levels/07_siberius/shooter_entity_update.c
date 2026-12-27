@@ -47,27 +47,27 @@ void shooter_entity_update(Moby *object)
     if (g_level_frame_count_l07[0] >= 2 && g_level_chunks_l07.current != state->needed_cutscene) return;
     shooter_entity_base_update_b(object);
     switch (object->behavior) {
-    case 0:
-        if (state->mood == 1) moby_set_state(object, 5, 2);
+    case SIBERIUS_SHOOTER_IS_CALM:
+        if (state->mood == 1) moby_set_state(object, SIBERIUS_SHOOTER_SIDESTEPS, SIBERIUS_SHOOTER_FIGHTS);
         else if (state->was_hit) {
-            moby_set_state(object, 2, 1);
+            moby_set_state(object, SIBERIUS_SHOOTER_STANDS_ALERT, SIBERIUS_SHOOTER_IS_ALERT);
             state->was_hit = 0;
             if (state->call_delay < 300) state->call_delay = math_random_int_range(480, 600);
         }
         break;
-    case 1:
-        if (state->mood == 1) moby_set_state(object, 5, 2);
-        else if (state->call_delay == 0) moby_set_state(object, 1, 0);
+    case SIBERIUS_SHOOTER_IS_ALERT:
+        if (state->mood == 1) moby_set_state(object, SIBERIUS_SHOOTER_SIDESTEPS, SIBERIUS_SHOOTER_FIGHTS);
+        else if (state->call_delay == 0) moby_set_state(object, SIBERIUS_SHOOTER_STANDS, SIBERIUS_SHOOTER_IS_CALM);
         break;
-    case 2:
+    case SIBERIUS_SHOOTER_FIGHTS:
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003f);
         follow_camera_set_height(g_shooter_cam_height, 0.003f);
         if (state->mood != 1) {
-            moby_set_state(object, 2, 1);
+            moby_set_state(object, SIBERIUS_SHOOTER_STANDS_ALERT, SIBERIUS_SHOOTER_IS_ALERT);
             state->call_delay = math_random_int_range(580, 600);
         }
         break;
-    case 3:
+    case SIBERIUS_SHOOTER_WAS_HIT:
         hitFlags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
         if (hitFlags & 1) {
             entity_spawn_death_effects_b(object);
@@ -75,21 +75,21 @@ void shooter_entity_update(Moby *object)
             return;
         }
         if (hitFlags & 2) {
-            if (state->mood == 1) moby_set_state(object, 5, 2);
+            if (state->mood == 1) moby_set_state(object, SIBERIUS_SHOOTER_SIDESTEPS, SIBERIUS_SHOOTER_FIGHTS);
             else {
-                moby_set_state(object, 2, 1);
+                moby_set_state(object, SIBERIUS_SHOOTER_STANDS_ALERT, SIBERIUS_SHOOTER_IS_ALERT);
                 state->call_delay = math_random_int_range(580, 600);
             }
         }
     }
     switch (object->state) {
-    case 1:
+    case SIBERIUS_SHOOTER_STANDS:
         if (flag_set_first_pending(object) && object->next_seq != 2) anim_start_blended(object, 2, 0, 20);
         break;
-    case 2:
+    case SIBERIUS_SHOOTER_STANDS_ALERT:
         if (flag_set_first_pending(object) && object->next_seq != 5) anim_start_blended(object, 5, 0, 20);
         break;
-    case 3:
+    case SIBERIUS_SHOOTER_SHOOTS:
         if (flag_set_first_pending(object) && object->next_seq != 20) anim_start_blended(object, 20, 0, 20);
         if (math_is_value_within_step(object, 17.0f)) {
             moby_transform_joint_to_world(object, 4, origin);
@@ -120,15 +120,15 @@ void shooter_entity_update(Moby *object)
                 FastDiffRots(object->rot[2],
                     fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
                                   g_hero.motion.pos[1] - object->position[1])) > 0.34906587f)
-                moby_set_state(object, 5, -1);
-            else moby_set_state(object, 4, -1);
+                moby_set_state(object, SIBERIUS_SHOOTER_SIDESTEPS, -1);
+            else moby_set_state(object, SIBERIUS_SHOOTER_PAUSES, -1);
         }
         break;
-    case 4:
+    case SIBERIUS_SHOOTER_PAUSES:
         if (flag_set_first_pending(object) && object->next_seq != 14) anim_start_blended(object, 14, 0, 20);
-        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 3, -1);
+        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, -1);
         break;
-    case 5:
+    case SIBERIUS_SHOOTER_SIDESTEPS:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != 7) anim_start_blended(object, 7, 0, 15);
             angle = fast_arc_tan(g_hero.motion.pos[0] - object->position[0],
@@ -140,21 +140,21 @@ void shooter_entity_update(Moby *object)
         moby_start_effect_from_entry(object,
             fast_arc_tan(state->aim.position[0] - object->position[0],
                           state->aim.position[1] - object->position[1]));
-        if (state->move.blocked_frames >= 31 || object->state_time >= 121) moby_set_state(object, 3, -1);
+        if (state->move.blocked_frames >= 31 || object->state_time >= 121) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, -1);
         break;
-    case 7:
+    case SIBERIUS_SHOOTER_WAITS_FOR_GROUP:
         if (!moby_count_group_not_in_state(state->watched_group, -1) ||
             state->info.health < (float)state->info.max_health)
-            moby_set_state(object, 8, -1);
+            moby_set_state(object, SIBERIUS_SHOOTER_GETS_UP, -1);
         break;
-    case 8:
+    case SIBERIUS_SHOOTER_GETS_UP:
         if (flag_set_first_pending(object) && object->next_seq != 1) anim_start_blended(object, 1, 0, 2);
         if (object->anim_flags & MOBY_ANIM_ENDED) {
-            if (state->cuboid_index == -1 || state->mount_index == -1) moby_set_state(object, 3, 2);
-            else moby_set_state(object, 9, -1);
+            if (state->cuboid_index == -1 || state->mount_index == -1) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, SIBERIUS_SHOOTER_FIGHTS);
+            else moby_set_state(object, SIBERIUS_SHOOTER_RUNS_TO_MOUNT, -1);
         }
         break;
-    case 9:
+    case SIBERIUS_SHOOTER_RUNS_TO_MOUNT:
         if (flag_set_first_pending(object) && object->next_seq != 10) anim_start_blended(object, 10, 0, 2);
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003f);
         follow_camera_set_height(g_shooter_cam_height, 0.003f);
@@ -171,10 +171,10 @@ void shooter_entity_update(Moby *object)
             matrix_mul_vec3(targetPosition, targetPosition, &g_cuboids_l07[0][state->mount_index]);
             FastVecAdd(targetPosition, targetPosition, g_cuboids_l07[0][state->mount_index].position);
             moby_aim_move_record_at_target(object, targetPosition, PER_SEC(6), PER_SEC_SQ(20));
-            moby_set_state(object, 10, -1);
+            moby_set_state(object, SIBERIUS_SHOOTER_JUMPS, -1);
         }
         break;
-    case 10:
+    case SIBERIUS_SHOOTER_JUMPS:
         if (flag_set_first_pending(object) && object->next_seq != 4) anim_start_blended(object, 4, 0, 2);
         hero_adjust_jump_speed_to_target(object, 1.0f, 8.0f, 12.5f);
         follow_camera_set_distance(0, g_shooter_cam_distance, 0.003f);
@@ -184,8 +184,8 @@ void shooter_entity_update(Moby *object)
             angle = FastDiffRots(object->rot[2],
                 fast_arc_tan(state->aim.position[0] - object->position[0],
                               state->aim.position[1] - object->position[1]));
-            if (angle < 0.17453294f) moby_set_state(object, 3, 2);
-            else moby_set_state(object, 5, 2);
+            if (angle < 0.17453294f) moby_set_state(object, SIBERIUS_SHOOTER_SHOOTS, SIBERIUS_SHOOTER_FIGHTS);
+            else moby_set_state(object, SIBERIUS_SHOOTER_SIDESTEPS, SIBERIUS_SHOOTER_FIGHTS);
         }
         break;
     }

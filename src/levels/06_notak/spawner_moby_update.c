@@ -28,11 +28,6 @@ extern void *part_spawn_flying_fragment(void *, int, void *, void *, int, int, f
 
 /* regions[] holds indices into the 0x80-byte region table at g_cuboids_l06,
  * -1 for an empty slot. */
-typedef struct {
-    char pad[0x90];
-    int regions[4];
-    char *children[20];
-} SpawnerSlots;
 
 /* Select a spawn point, launch a child and retire the spawner when destroyed. */
 void SpawnerMobyUpdate(Moby *moby)
@@ -131,8 +126,8 @@ void SpawnerMobyUpdate(Moby *moby)
              * loop's exit test in front of the loop. */
             for (i = 0; i < 4; i++) {
                 int k = (i + first) % 4;
-                if (((SpawnerSlots *)state)->regions[k] != -1) {
-                    region = &g_cuboids_l06[((SpawnerSlots *)state)->regions[k]];
+                if (((Spawner1885Vars *)state)->member_ids[k] != -1) {
+                    region = &g_cuboids_l06[((Spawner1885Vars *)state)->member_ids[k]];
                     break;
                 }
             }
@@ -167,7 +162,7 @@ void SpawnerMobyUpdate(Moby *moby)
             FastVecAdd(origin, origin, step);
             delta[2] = weapon_compute_shot_launch_speed(origin, point, 0, distance, -PER_SEC_SQ(9.8f));
         }
-        ((SpawnerSlots *)state)->children[slot] = flock_create_member(moby, origin, delta,
+        ((Spawner1885Vars *)state)->members[slot] = flock_create_member(moby, origin, delta,
                                            state->child_state, (unsigned char)slot);
         PlayMobySound(0, 0, moby);
         state->timer = state->start_delay;

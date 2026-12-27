@@ -3,6 +3,17 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum GadgetronHoundState {
+    HOUND_ROAMS = 1,
+    HOUND_ROAMS_ALERT = 2,
+    HOUND_IS_THROWN = 3,
+    HOUND_CIRCLES = 4,
+    HOUND_JUMPS_AT_PLAYER = 5,
+    HOUND_RIDES = 7,
+    HOUND_IS_PULLED_IN = 8
+};
+
 /*
  * Class 4022 (MOBY_CLASS_GADGETRON_HOUND_OF_CUDDLY_DEATH).
  * Its update: gadgetron_hound_update.

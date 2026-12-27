@@ -23,7 +23,7 @@ int menu_update_page_input_pal(void)
 
     if (g_menu_system.current == g_pause_page_main) {
         if (g_pause_pad_input.pressed_unmasked & (PAD_TRIANGLE | PAD_SELECT | PAD_START)) {
-            g_menu_system.close_request = g_menu_system.opened_as == 4 ? 2 : 1;
+            g_menu_system.close_request = g_menu_system.opened_as == MENU_PLANETS ? MENU_CLOSE_TRAVEL : MENU_CLOSE;
             result = 1;
         } else if (g_pad_poll_funcs[0](g_pause_pad_input.pressed_unmasked) >= 0) {
             result = 1;
@@ -34,7 +34,7 @@ int menu_update_page_input_pal(void)
         menu_update_mission_screen_pal(0);
     } else if (g_menu_system.current == g_pause_page_fourth && !g_pause_menu_busy_flag) {
         if (map_page_update_pal(0))
-            g_menu_system.close_request = g_menu_system.opened_as == 4 ? 2 : 1;
+            g_menu_system.close_request = g_menu_system.opened_as == MENU_PLANETS ? MENU_CLOSE_TRAVEL : MENU_CLOSE;
         menu_update_list_screen_pal(g_pause_pad_input.pressed_unmasked);
         result = g_menu_system.next != g_pause_page_fifth;
     } else if ((g_menu_system.current == g_pause_page_third && !g_pause_menu_busy_flag)

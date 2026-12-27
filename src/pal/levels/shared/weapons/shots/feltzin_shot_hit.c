@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -39,7 +40,7 @@ void feltzin_shot_hit_pal(Moby *obj, char *input, float *output)
     if (table->moby)
         QueueMobyImpact(table->moby, &hit);
     space_explosion_allocate_slot(obj->position, 0, 0);
-    if ((char *)table->moby && table->moby->oclass == 0x956) {
+    if ((char *)table->moby && table->moby->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE_3) {
         float count = 20.0f, scale = 3.0f, spread = 2.0f;
         qcopy(pos, obj->position);
         for (i = 0; (float)i < count; i++) {
@@ -71,14 +72,14 @@ extern float g_particle_params_third[] SDATA(D_L05_001AFC80);
 
 /* For each of two points in the object's frame, either side of it in Y, makes three copies of the
    point and passes each to part_spawn_object_relative_particle with a random speed. */
-void feltzin_enemy_spawn_exhaust_pal(Moby *obj)
+void feltzin_enemy_spawn_exhaust_pal(Moby *moby)
 {
     float left_offset[4] __attribute__((aligned(16)));
     float speed[4] __attribute__((aligned(16)));
     float point[4] __attribute__((aligned(16)));
-    float p1[4] __attribute__((aligned(16)));
-    float p2[4] __attribute__((aligned(16)));
-    float p3[4] __attribute__((aligned(16)));
+    float point_1[4] __attribute__((aligned(16)));
+    float point_2[4] __attribute__((aligned(16)));
+    float point_3[4] __attribute__((aligned(16)));
     float right_offset[4] __attribute__((aligned(16)));
     float factor;
     float y;
@@ -89,43 +90,43 @@ void feltzin_enemy_spawn_exhaust_pal(Moby *obj)
     *(VecQuad *)speed = 0;
     left_offset[2] = 0.045f;
     left_offset[3] = 1.0f;
-    matrix_mul_vec3(point, left_offset, obj->rot_rows);
+    matrix_mul_vec3(point, left_offset, moby->rot_rows);
     factor = 0.4f;
-    FastVecAdd(point, point, obj->position);
+    FastVecAdd(point, point, moby->position);
     point[3] = 0;
-    qcopy(p1, point);
-    qcopy(p2, point);
-    qcopy(p3, point);
+    qcopy(point_1, point);
+    qcopy(point_2, point);
+    qcopy(point_3, point);
     vec_add_random_offset(point, 0.1f);
-    vec_add_random_offset(p1, 0.1f);
-    vec_add_random_offset(p2, 0.1f);
-    vec_add_random_offset(p3, 0.1f);
+    vec_add_random_offset(point_1, 0.1f);
+    vec_add_random_offset(point_2, 0.1f);
+    vec_add_random_offset(point_3, 0.1f);
     speed[0] = -(math_random_float_range(30.0f, 40.0f) * (0.020000001f)) * factor;
-    part_spawn_object_relative_particle(obj, p1, speed, g_particle_params_first, 1);
+    part_spawn_object_relative_particle(moby, point_1, speed, g_particle_params_first, 1);
     speed[0] = -(math_random_float_range(30.0f, 40.0f) * (0.020000001f)) * factor;
-    part_spawn_object_relative_particle(obj, p2, speed, g_particle_params_second, 1);
+    part_spawn_object_relative_particle(moby, point_2, speed, g_particle_params_second, 1);
     speed[0] = -(math_random_float_range(30.0f, 40.0f) * (0.020000001f)) * factor;
-    part_spawn_object_relative_particle(obj, p3, speed, g_particle_params_third, 1);
+    part_spawn_object_relative_particle(moby, point_3, speed, g_particle_params_third, 1);
     y = -0.061f;
     *(VecQuad *)right_offset = 0;
     right_offset[0] = -0.21f;
     right_offset[1] = y;
     right_offset[2] = 0.045f;
     right_offset[3] = 1.0f;
-    matrix_mul_vec3(point, right_offset, obj->rot_rows);
-    FastVecAdd(point, point, obj->position);
+    matrix_mul_vec3(point, right_offset, moby->rot_rows);
+    FastVecAdd(point, point, moby->position);
     point[3] = 0;
-    qcopy(p1, point);
-    qcopy(p2, point);
-    qcopy(p3, point);
+    qcopy(point_1, point);
+    qcopy(point_2, point);
+    qcopy(point_3, point);
     vec_add_random_offset(point, 0.1f);
-    vec_add_random_offset(p1, 0.1f);
-    vec_add_random_offset(p2, 0.1f);
-    vec_add_random_offset(p3, 0.1f);
+    vec_add_random_offset(point_1, 0.1f);
+    vec_add_random_offset(point_2, 0.1f);
+    vec_add_random_offset(point_3, 0.1f);
     speed[0] = -(math_random_float_range(30.0f, 40.0f) * (0.020000001f)) * factor;
-    part_spawn_object_relative_particle(obj, p1, speed, g_particle_params_first, 1);
+    part_spawn_object_relative_particle(moby, point_1, speed, g_particle_params_first, 1);
     speed[0] = -(math_random_float_range(30.0f, 40.0f) * (0.020000001f)) * factor;
-    part_spawn_object_relative_particle(obj, p2, speed, g_particle_params_second, 1);
+    part_spawn_object_relative_particle(moby, point_2, speed, g_particle_params_second, 1);
     speed[0] = -(math_random_float_range(30.0f, 40.0f) * (0.020000001f)) * factor;
-    part_spawn_object_relative_particle(obj, p3, speed, g_particle_params_third, 1);
+    part_spawn_object_relative_particle(moby, point_3, speed, g_particle_params_third, 1);
 }

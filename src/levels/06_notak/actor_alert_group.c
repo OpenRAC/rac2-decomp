@@ -202,7 +202,7 @@ void actor_alert_group_and_markers(Moby *moby)
    `sda` pointer above, declared as a 12-byte array so the assembler keeps its loads absolute),
    while g_moby_group_count_l06 is a plain int: its `.extern` comes last in the file, which leaves a load
    in a branch delay slot on $gp and every other load on `lui`/`lw`. */
-extern unsigned char *D_L06_001B281C_base[3] __asm__("D_L06_001B281C") __attribute__((sda));
+extern Moby *D_L06_001B281C_base[3] __asm__("D_L06_001B281C") __attribute__((sda));
 extern int g_moby_group_count_l06;
 extern int g_level_frame_count_l06;
 
@@ -250,7 +250,7 @@ void marker_update_pulse(Moby *self)
              self->group != 0xFF && self->group <= g_moby_group_count_l06 && id_cursor != 0 &&
              ((id_cursor != 0 && (short)id_cursor[-1] >= 0) || id_cursor == (unsigned short *)g_moby_group_lists_l06[self->group]);
              id_cursor++) {
-            entity = (Moby *)(D_L06_001B281C_base[0] + ((*id_cursor & 0x7FFF) << 8));
+            entity = &D_L06_001B281C_base[0][*id_cursor & 0x7FFF];
             if (entity == 0)
                 break;
             if (entity->in_view != 0) {
@@ -294,7 +294,7 @@ void marker_draw_group(Moby *self)
     for (id_cursor = id_list; self->group != 0xFF && self->group <= g_moby_group_count_l06 && id_cursor != 0 &&
                 ((id_cursor != 0 && (short)id_cursor[-1] >= 0) || id_cursor == (unsigned short *)g_moby_group_lists_l06[self->group]);
          id_cursor++) {
-        entity = (Moby *)(D_L06_001B281C_base[0] + ((*id_cursor & 0x7FFF) << 8));
+        entity = &D_L06_001B281C_base[0][*id_cursor & 0x7FFF];
         if (entity == 0)
             break;
         if (entity->in_view != 0) {
@@ -369,7 +369,7 @@ int follower_init_and_check_hits(Moby *moby)
         moby->flags |= 0x800;
         vars->sound = -1;
         vars->reaction.behavior = 3;
-        ((char *)vars)[0x70] = 7; ((char *)vars)[0x71] = 5; ((char *)vars)[0x72] = 6; ((char *)vars)[0x76] = 6; ((char *)vars)[0x77] = 6;
+        vars->reaction.state = 7; vars->reaction.small_anim = 5; vars->reaction.big_anim = 6; vars->reaction.death_anim = 6; vars->reaction.tumble_anim = 6;
         vars->reaction.speed = PER_SEC(6);
         vars->reaction.rise_speed = 0;
         vars->reaction.gravity = PER_SEC_SQ(15);
@@ -377,10 +377,10 @@ int follower_init_and_check_hits(Moby *moby)
         vars->reaction.drag = PER_SEC_SQ(15);
         vars->reaction.radius = 2.5f; vars->reaction.height = 0;
         vars->reaction.bounce = .4f;
-        ((char *)vars)[0xCC] = 4; ((char *)vars)[0xCD] = 8; ((char *)vars)[0xCE] = 4; ((char *)vars)[0xCF] = 8;
-        ((char *)vars)[0xD2] = 4; ((char *)vars)[0xD3] = 8; ((char *)vars)[0xD4] = 0; ((char *)vars)[0xD6] = 1;
+        vars->reaction.small_top_time = 4; vars->reaction.small_land_time = 8; vars->reaction.big_top_time = 4; vars->reaction.big_land_time = 8;
+        vars->reaction.death_top_time = 4; vars->reaction.death_land_time = 8; vars->reaction.unk_74 = 0; vars->reaction.no_motion = 1;
         vars->shot_speed = vars->info.damage;
-        ((char *)vars)[0x28] = 3;
+        vars->info.weight = 3;
         vars->info.aim_height = 0; vars->start_behavior = 0; vars->desired = 0;
         qzero(vars->movement);
         qcopy(vars->goal, g_paths_l06[vars->current_path]->points);

@@ -123,7 +123,6 @@ extern void moby_raise_state_to_eight_copy();
 void hero_update_state_machine_l20_pal(void) {
     f32 accel_factor;
     s32 frames_per_step;
-    s32 *frame_counter;
     f32 v0[4] __attribute__((aligned(16)));
     f32 v10[4] __attribute__((aligned(16)));
     f32 v20[4] __attribute__((aligned(16)));
@@ -146,18 +145,10 @@ void hero_update_state_machine_l20_pal(void) {
     void* pval_2;
     f32 transform_rate;
     void* pval_3;
-    s32 ival_1;
-    void* pval_4;
-    s32 ival_2;
-    s32 ival_3;
-    void* pval_5;
-    s32 ival_4;
-    void* pval_6;
     s32 strike_start_time;
     s32 strike_end_time;
     s32 fall_start_time;
     s32 follower_mode;
-    f32 scale_d;
     s32 down_hold_count;
 
     f32 coast_speed;
@@ -183,9 +174,7 @@ void hero_update_state_machine_l20_pal(void) {
     f32 boost_dir_y;
     f32 air_target_distance;
     f32 hit_y_ahead;
-    f32 fval_9;
     f32 hit_y_right;
-    f32 fval_11;
     f32 hit_y_left;
     f32 half_lean;
     f32 lean_forward;
@@ -213,7 +202,6 @@ void hero_update_state_machine_l20_pal(void) {
     f32 glide_z;
     f32 brake_speed;
     f32 shot_brake_speed;
-    f32 fval_39;
     f32 rail_direction;
     f32 moved_z;
     f32 sink_ratio_override;
@@ -238,7 +226,6 @@ void hero_update_state_machine_l20_pal(void) {
     f32 look_ahead_distance;
     f32 prev_switch_fraction;
     f32 saved_speed;
-    f32 fval_64;
     f32 run_stick_yaw;
     f32 shot_stick_yaw;
     f32 paddle_speed;
@@ -264,32 +251,23 @@ void hero_update_state_machine_l20_pal(void) {
     f32 hover_height;
     f32 tracked_z;
     f32 rail_hero_z;
-    f32 fval_90;
     f32 fall_damping;
     f32 jump_flat_speed;
     f32 slide_friction;
-    f32 fval_94;
-    f32 fval_95;
-    f32 fval_96;
     f32 min_input_scale;
     f32 aim_delta_size;
     f32 strike_range;
     f32 combo_turn_delta;
     f32 lean_limit;
-    f32 fval_102;
     f32 arm_angle;
     f32 rail_lean_target;
     f32 run_scale;
-    f32 fval_106;
-    f32 fval_107;
     f32 reach;
-    f32 fval_109;
     f32 lunge_scale;
     f32 pull_rate;
     f32 slope_boost_target;
     f32 tilt_target;
     f32 hover_accel;
-    f32 fval_115;
     f32 run_turn_rate;
     f32 shot_turn_rate;
     f32 target_pitch;
@@ -297,14 +275,11 @@ void hero_update_state_machine_l20_pal(void) {
     f32 up_pressure;
     f32 stroke_speed;
     f32 lean_goal;
-    f32 fval_123;
     f32 fval_124;
     f32 fval_125;
     f32 speed_ratio;
     f32 skid_scale;
     f32 turn_slow_scale;
-    f32 fval_129;
-    f32 fval_130;
     f32 decel_rate;
     f32 rail_step;
     f32 rail_curve_lean;
@@ -334,7 +309,6 @@ void hero_update_state_machine_l20_pal(void) {
     f32 run_skid_speed_cap;
     f32 shot_skid_speed_cap;
     s16 takeoff_time;
-    s32 ival_6;
     s16 swing_anim_phase;
     s32 full_press_frames;
     s32 up_hold_count;
@@ -359,7 +333,6 @@ void hero_update_state_machine_l20_pal(void) {
     Moby *new_moby;
     s32 hit_count;
     s32 rail_end_frames;
-    s32 ival_31;
     s32 next_point_index;
     s32 switch_frames;
     s32 swipe_hit_count;
@@ -377,17 +350,13 @@ void hero_update_state_machine_l20_pal(void) {
     s32 flip_time;
     s32 long_jump_time;
     Moby *spawned_moby;
-    s32 ival_49;
     Moby *fading_moby;
     s32 surfacing_time;
     s32 swim_substate;
-    s32 ival_53;
-    s32 ival_54;
     s32 shallow_wading;
     s32 thrust_held;
     s32 ground_velocity;
     s32 bubble_delay_min;
-    s32 ival_59;
     s32 after_long_run;
     s32 may_auto_aim;
     s32 bubble_delay_max;
@@ -398,23 +367,14 @@ void hero_update_state_machine_l20_pal(void) {
     s32 wants_lunge;
     s32 fast_turn;
     s32 below_anchor;
-    s32 ival_70;
     s32 bubble_delay;
     s32 swinging_forward;
-    s32 ival_73;
     s32 var_v0_6;
-    s32 ival_75;
     s32 table_offset;
-    s32 ival_77;
     s32 force_lunge;
     s32 may_aim_combo;
     s32 table_base;
-    s32* pval_7;
-    s32* pval_8;
-    u16 ival_81;
     u16 stat_count;
-    u16 ival_83;
-    u32 ival_84;
     u32 idle_state;
     u32 swim_state;
     u32 rail_state_sound;
@@ -425,11 +385,9 @@ void hero_update_state_machine_l20_pal(void) {
     u32 jump_state;
     u32 final_state;
     u32 ground_state;
-    u32 ival_95;
     u8 aim_anim_id;
     u8 anim_now;
     u8 anim_id;
-    u8 ival_99;
     void* pval_9;
     void* pval_10;
     void* pval_11;
@@ -481,9 +439,6 @@ void hero_update_state_machine_l20_pal(void) {
     HeroAttack *pval_53;
     Hero *hero_brake;
     Hero *hero_shot_brake;
-    void* pval_56;
-    void* pval_57;
-    void* pval_58;
     void* pval_59;
     void* pval_60;
     Moby *face_moby_b10;
@@ -2772,13 +2727,13 @@ block_807:
                 m = ((s32 *)g_nearby_mobys_l20)[k];
                 if (m != 0) {
                     switch (((Moby *)m)->oclass) {
-                    case 0xCB:
+                    case MOBY_CLASS_DECOY:
                         moby_queue_hit(m, g_hero.moby, 0x10000, g_hero.motion.body_center, g_impact_effect_data, 100.0f);
                         break;
-                    case 0x1366:
+                    case MOBY_CLASS_MINITURRET:
                         moby_raise_state_to_8_l00();
                         break;
-                    case 0x1367:
+                    case MOBY_CLASS_MEGATURRET:
                         moby_raise_state_to_eight_copy();
                         break;
                     }

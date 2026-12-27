@@ -97,10 +97,10 @@ void tribesman_alert_group(Moby *object)
     Moby *member;
     JobaTribesmanVars *vars;
 
-    if (((u8 *)object)[0x21] == 0xFF) {
+    if (object->group == 0xFF) {
         return;
     }
-    list = g_moby_group_lists_l11[((u8 *)object)[0x21]];
+    list = g_moby_group_lists_l11[object->group];
     object = object->pvars;
     if (list == 0) {
         return;

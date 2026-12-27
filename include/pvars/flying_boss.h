@@ -3,6 +3,19 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum FlyingBossState {
+    FLYING_BOSS_STARTS = 0,
+    FLYING_BOSS_FIGHTS = 1,
+    FLYING_BOSS_FALLS_OVER = 2,
+    FLYING_BOSS_LOSES_FIRST_PART = 3,
+    FLYING_BOSS_LOSES_SECOND_PART = 4,
+    FLYING_BOSS_WAITS_FOR_OTHER = 5,
+    FLYING_BOSS_FLIES_OFF = 6,
+    FLYING_BOSS_EXPLODES = 7,
+    FLYING_BOSS_IS_BROKEN = 8
+};
+
 /*
  * Class 4785.
  * Its update: flying_boss_update.

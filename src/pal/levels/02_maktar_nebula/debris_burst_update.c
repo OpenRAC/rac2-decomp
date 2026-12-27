@@ -10,12 +10,8 @@
 #include "structs/vector.h"
 extern u8 *SpawnExplosion_pal(void *, int, int, int, int, int, int, int, float, float,
                            int, int, int, void *);
-typedef struct DebrisBurstPair {
-    float size_a;
-    float size_b;
-} DebrisBurstPair;
-extern const DebrisBurstPair g_debris_burst_params_a;
-extern const DebrisBurstPair g_debris_burst_params_b;
+extern const DebrisBurstVars g_debris_burst_params_a;
+extern const DebrisBurstVars g_debris_burst_params_b;
 extern const VecQuad g_debris_burst_colors[2];
 extern void part_explode_object_into_pieces_pal(void *, void *, void *, void *, s32, s32, s32, s32, s32, unsigned char, s32);
 extern void part_spawn_spark_burst_l00_pal(void *,void *,float,void *,float,int,unsigned char,float,float,float);
@@ -24,8 +20,8 @@ extern void part_spawn_spark_burst_l00_pal(void *,void *,float,void *,float,int,
 void debris_burst_update_pal(Moby *moby) {
     DebrisBurstVars *vars = moby->pvars;
     int state_id = moby->state;
-    DebrisBurstPair params_a = g_debris_burst_params_a;
-    DebrisBurstPair params_b = g_debris_burst_params_b;
+    DebrisBurstVars params_a = g_debris_burst_params_a;
+    DebrisBurstVars params_b = g_debris_burst_params_b;
     VecQuad table_copy[2];
     float zero_vec[4] __attribute__((aligned(16)));
     float effect_pos[4] __attribute__((aligned(16)));

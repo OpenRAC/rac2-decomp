@@ -1,4 +1,5 @@
 #include "names.h"
+#include "moby_classes.h"
 /* linked_child_update_pal, the PAL copy of linked_child_update: the same C, where 300 becomes 250. */
 #include "common.h"
 #include "structs/camera.h"
@@ -52,13 +53,13 @@ int linked_child_update_pal(Moby *obj) {
             data->info.morph=1;
             if (math_random_int_below(2)) obj->flags|=0x8000; else obj->flags&=0x7fff;
             if (data->unk_312) {
-                moby_set_state(obj,23,4);
+                moby_set_state(obj,23,BRUTE_ARRIVES);
                 obj->collision=0; obj->flags=(obj->flags|0x41)&0xefff;
                 data->attached_moby->flags|=0x41;
                 data->attached_moby->flags&=0xefff; data->attached_moby->collision=0;
-            } else if (data->path_2!=-1 && data->cuboid_index_324!=-1) moby_set_state(obj,17,4);
-            else if (data->group!=-1) moby_set_state(obj,19,4);
-            else moby_set_state(obj,1,0);
+            } else if (data->path_2!=-1 && data->cuboid_index_324!=-1) moby_set_state(obj,BRUTE_WAITS_FOR_PATH,BRUTE_ARRIVES);
+            else if (data->group!=-1) moby_set_state(obj,BRUTE_GROUP_WAITS,BRUTE_ARRIVES);
+            else moby_set_state(obj,BRUTE_STANDS,BRUTE_IS_CALM);
         }
     }
     if (obj->in_view && fast_vec_dist(obj->position,g_camera_l02.pos)<24.0f) {
@@ -68,7 +69,7 @@ int linked_child_update_pal(Moby *obj) {
     copy_matrix3x4(data->attached_moby->rot_rows[0],mat);
     qcopy(data->attached_moby->position,mat+12);
     hit=moby_get_hit(obj,0x10000,0);
-    if (hit && *(char **)((u8 *)hit + 0x20) && *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==0xb5a) obj->hit_slot=MOBY_NO_HIT;
+    if (hit && *(char **)((u8 *)hit + 0x20) && *(short *)((u8 *)*(char **)((u8 *)hit + 0x20) + 0xaa)==MOBY_CLASS_PROJECTILE_2) obj->hit_slot=MOBY_NO_HIT;
     if (moby_apply_damage_to_object_pal(obj,&data->reaction,0)) moby_set_group_state_timer_pal(obj);
     if ((unsigned char)data->info.morph==2) linked_effect_update(obj);
     if (data->unk_314!=-1 && (g_linked_child_frame_counter&15)==(((int)obj>>8)&15)) {
@@ -76,7 +77,7 @@ int linked_child_update_pal(Moby *obj) {
         if (value<data->unk_37A) data->timer_386=250;
         data->unk_37A=value;
     }
-    if (((unsigned char)obj->behavior!=3 && (unsigned char)obj->state!=23) || !(g_level_frame_count_l02&15))
+    if (((unsigned char)obj->behavior!=BRUTE_WAS_HIT && (unsigned char)obj->state!=23) || !(g_level_frame_count_l02&15))
         weapon_select_aim_target(obj,data->unk_31C,0,0,16.0f,0.0f);
     if (data->aim.found==1) {
         if (data->was_called) {

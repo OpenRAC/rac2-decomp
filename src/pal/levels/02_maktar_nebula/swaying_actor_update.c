@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -109,8 +110,8 @@ void swaying_actor_update_pal(Moby *actor) {
         Impact *contact = moby_get_hit(actor, 0x10000, 1);
 
         if (contact != 0 && *(char **)(&contact->source) != 0 && actor->in_view == 0 &&
-            (contact->source->oclass == 0xA03 ||
-             contact->source->oclass == 0xB89))
+            (contact->source->oclass == MOBY_CLASS_SND_EMITTER ||
+             contact->source->oclass == MOBY_CLASS_BEAM_HAZARD))
             *(int *)(&contact->damage) = 0;
         if (moby_apply_damage_to_object_pal(actor, vars->x60, 0) == 5) {
             vars->fF0 = 0;

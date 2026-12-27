@@ -134,9 +134,9 @@ void ship_camera_update_pal(Camera *obj)
         if (fast_dec_word_timer(&g_ship_transition_timer)) {
             hero_record_play_counters_pal();
         } else {
-            float t = PAL_SPEED(PER_SEC(8));
-            if (g_current_map_index == LEVEL_YEEDIL) t = PAL_SPEED(PER_SEC(16));
-            ship_update_record_transform(obj, t);
+            float reset_speed = PAL_SPEED(PER_SEC(8));
+            if (g_current_map_index == LEVEL_YEEDIL) reset_speed = PAL_SPEED(PER_SEC(16));
+            ship_update_record_transform(obj, reset_speed);
             if (PAL_FRAMES(g_ship_crash_recovery_time - 20) < g_ship_transition_timer) {
                 actuator_play_waves(g_ship_rumble_waves_l05);
             }

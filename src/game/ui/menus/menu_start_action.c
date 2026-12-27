@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/save_screen.h"
 #include "structs/map_overlay.h"
 #include "structs/gs.h"
 #include "structs/moby.h"
@@ -314,7 +315,6 @@ int help_log_text_update(HelpLogText *loader)
         break;
     case 0:
         if (g_music_state.read_state == 0) {
-
             if (load_start_disc_read(g_menu_system.help_text_buffer, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, g_disc_table.help_log_pictures.size))
                 loader->state = 1;
             else
@@ -825,7 +825,6 @@ int map_page_frame_draw(void)
 /* Choice list input: close, back, row navigation and cycling the selected row's value. */
 int menu_choice_list_update(ChoiceMenu *menu)
 {
-    int result;
     int previous;
 
     if (g_menu_system.current->focus != menu)
@@ -914,7 +913,7 @@ extern LockUpdatePauseMenuState g_lock_update_pause_menu_state;
 /* Updates the menu value from its owner and sets or clears the lock flag when certain buttons are held. */
 int save_question_update(void)
 {
-    if (g_save_menu_screen != 16 && g_save_menu_screen != 1) {
+    if (g_save_menu_screen != SAVE_SCREEN_READY && g_save_menu_screen != SAVE_SCREEN_AUTO_SAVES) {
         g_lock_update_pause_menu_state.unk_018 = *(int *)(g_lock_update_pause_menu_state.object + 0xE0);
         return 0;
     }

@@ -5,6 +5,18 @@
 
 struct Moby;
 
+/* Moby.state */
+enum BladeBallState {
+    BLADE_BALL_STANDS = 3,
+    BLADE_BALL_STARTS_FIGHT = 4,
+    BLADE_BALL_WANDERS = 7,
+    BLADE_BALL_COMES_CLOSER = 8,
+    BLADE_BALL_SHOWS_BLADES = 9,
+    BLADE_BALL_LANDS = 10,
+    BLADE_BALL_ROLLS_AT_PLAYER = 11,
+    BLADE_BALL_HIDES_BLADES = 12
+};
+
 /*
  * Class 3134 (MOBY_CLASS_PX6_BLADEBALL).
  * Its update: blade_ball_update.

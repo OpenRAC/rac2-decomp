@@ -17,18 +17,17 @@
 extern Moby *g_moby_pool_start_l10 __attribute__((sda));
 
 extern u8 *state_get_stored_pointer_value(u8 *arg0);
-extern void hrugis_init_flying_piece(u8 *arg0);
-extern void space_add_enemy_kind(u8 *arg0, s32 a1, s32 a2, s32 a3);
-extern void hrugis_start_timed_effect(u8 *arg0);
+extern void hrugis_init_flying_piece(u8 *moby);
+extern void space_add_enemy_kind(u8 *moby, s32 a1, s32 a2, s32 a3);
+extern void hrugis_start_timed_effect(u8 *moby);
 extern void part_spawn_small_tail_trail(u8 *arg0);
-extern void snd_stop_moby_effect(u8 *arg0);
+extern void snd_stop_moby_effect(u8 *moby);
 
 /* Per-frame update of the class 3982 ship: on the first frame it starts up, afterwards it plays
    its hit reaction, keeps its sound effect alive and leaves trail marks. */
 void mission_target_ship_update(Moby *moby) {
     MissionTargetVars *vars = moby->pvars;
     FlightMotion *actor;
-    u8 *record;
     s32 effect_id;
     s32 tmp[4];
     s32 one;

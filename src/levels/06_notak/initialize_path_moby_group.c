@@ -27,7 +27,7 @@ void InitializePathMobyGroup(int group)
 {
     unsigned short *entry = g_moby_group_lists_l06[group];
     LevelPath *path;
-    char *last;
+    Moby *last;
     GroupSwitchVars *state;
     float reciprocal, pathLength;
     int count, reverse, closed;

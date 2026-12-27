@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/save_screen.h"
+#include "enums/message_mode.h"
 #include "structs/map_overlay.h"
 #include "structs/menu_item.h"
 #include "structs/pad.h"
@@ -139,7 +141,7 @@ int planet_info_update_pal(void)
 {
     int result = 0;
     int flags = g_pad_state.pressed_unmasked;
-    if (flags & 0x10) {
+    if (flags & PAD_TRIANGLE) {
         FadeToBlack(4);
         menu_set_pause_scale_inverse(4.0f);
         result = menu_go_back();
@@ -205,15 +207,15 @@ int menu_process_request_pal(int type, int value, int *result)
     case 4:
             snd_play_from_global_bank(4, 0, 0);
             menu_clear_confirm_pending();
-            g_save_menu_flags = (g_save_menu_flags | 2) & ~4;
-            g_menu_system.unk_15C[1] = 0;
-            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, value, 0);
+            g_save_menu_flags = (g_save_menu_flags | SAVE_FLAG_SAVE_PAGE) & ~SAVE_FLAG_LOAD_PAGE;
+            g_menu_system.is_loading = 0;
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, value, 0);
             goto done;
     case 5:
             snd_play_from_global_bank(4, 0, 0);
-            g_save_menu_flags = (g_save_menu_flags | 4) & ~2;
-            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, value, 0);
-            g_menu_system.unk_15C[1] = 1;
+            g_save_menu_flags = (g_save_menu_flags | SAVE_FLAG_LOAD_PAGE) & ~SAVE_FLAG_SAVE_PAGE;
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, value, 0);
+            g_menu_system.is_loading = 1;
             goto done;
     case 6: {
             int index = value >> 16;
@@ -278,10 +280,10 @@ int menu_process_request_pal(int type, int value, int *result)
             snd_play_from_global_bank(4, 0, 0);
             settings_store_four(0, 0, 0, 0);
             menu_set_size_limits(0, 0);
-            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 9, (int)g_menu_system.current, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_QUESTION, (int)g_menu_system.current, 0);
             goto done;
     case 13:
-            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 11, (int)g_menu_system.current, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_PROGRESSIVE, (int)g_menu_system.current, 0);
     case 0:
     case 1:
     default:

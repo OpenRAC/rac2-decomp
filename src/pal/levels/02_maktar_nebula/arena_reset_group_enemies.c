@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/maktar_nebula_arena.h"
 #include "structs/moby.h"
 
@@ -42,10 +43,10 @@ void arena_reset_group_enemies_pal(Moby *actor) {
         entity = &g_moby_pool_start_l02[*(u16 *)idCursor & 0x7FFF];
         classId = entity->oclass;
         switch (classId) {
-        case 0x9CA:
+        case MOBY_CLASS_MEGACORP_GLADIATOR:
             enemy_release_effect_record(entity);
             break;
-        case 0xB22:
+        case MOBY_CLASS_MSR_CHAINSAW_MODEL:
             actor_tear_down(entity);
             break;
         case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER:

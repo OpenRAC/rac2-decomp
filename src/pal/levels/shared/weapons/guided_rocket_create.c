@@ -86,7 +86,7 @@ char *guided_rocket_create_pal(Moby *owner, void *position, int aim_from_view, i
     vars->glow_angle = 0;
     vars->from_hero = from_hero;
     moby_init_child_from_parent(rocket, owner, -1);
-    ((u8 *)rocket)[0x30] = 0xFF;
+    rocket->update_dist = 0xFF;
     if ((&g_weapon_table_l00[g_item_slot_to_record[ITEM_CHOPPER]])->level)
         rocket->glow_color = 0xFFFF0A0A;
     else

@@ -55,13 +55,11 @@ void wrench_update_us2(Moby *moby)
     Moby *hero_moby;
     Moby *hero_moby_check;
     MobyClass *hit_class;
-    char *mode;
     char *pos;
     VoicePoolRow *sound;
     TargetInfo *link;
     float yaw;
     float yaw_diff;
-    float lim;
     float range;
     float pull;
     float reach_scale;
@@ -284,7 +282,7 @@ void wrench_update_us2(Moby *moby)
                 return;
             }
             if (g_nearby_mobys_l00 != 0 && g_nearby_mobys_l00->pclass != 0
-                && ((Moby *)(u8 *)g_nearby_mobys_l00)->pclass->type == 0x12) {
+                && ((Moby *)(u8 *)g_nearby_mobys_l00)->pclass->type == MOBY_TYPE_WATER) {
                 return;
             }
             if (record_is_current_flag_set() != 0) {

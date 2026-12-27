@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "units.h"
 #include "structs/particle.h"
@@ -44,7 +45,7 @@ void projectile_apply_impact_sparks(Moby *object, Projectile4482Vars *state, flo
     impact.strength = 2;
     impact.source_class = (u16)object->oclass;
     coll_process_hit(position, state->is_large ? g_projectile_hit_radius_alt : g_projectile_hit_radius_normal, 1, (char *)state->target, &impact);
-    if ((char *)g_collision_hit_l05.moby && g_collision_hit_l05.moby->oclass == 0x956) {
+    if ((char *)g_collision_hit_l05.moby && g_collision_hit_l05.moby->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE_3) {
         count = 20.0f;
         speed = 3.0f;
         spread = 2.0f;

@@ -37,9 +37,9 @@ extern void hud_show_ring_pal(void *, int);
 extern void STUB_printf(void *);
 extern void menu_advance_state_in_mode_seven(void), hud_clear_flag_b(void), hud_clear_flag_a(void);
 
-static inline WeaponRow *InfoOf(int id)
+static inline WeaponRow *InfoOf(int item_id)
 {
-    return (WeaponRow *)&g_weapon_table[g_item_slot_to_record[id]].is_weapon;
+    return (WeaponRow *)&g_weapon_table[g_item_slot_to_record[item_id]].is_weapon;
 }
 
 /* Updates the round weapon-select menu: reads the stick, picks a slot, plays the click sound and equips the chosen weapon when the button is let go (PAL: timeout 150, 50 Hz frame record). */

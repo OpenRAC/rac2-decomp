@@ -19,7 +19,7 @@ void follower_clamp_range_spawn_sparks_pal(Moby *owner)
 {
     FlightMotion *vars;
     float offset[4] __attribute__((aligned(16)));
-    float w[4] __attribute__((aligned(16)));
+    float sparkVel[4] __attribute__((aligned(16)));
     float radius;
     float dist;
     float maxDist;
@@ -44,10 +44,10 @@ void follower_clamp_range_spawn_sparks_pal(Moby *owner)
             reflect_vector(vars->velocity, vars->velocity, vars->hit_normal);
             vars->wall_hits = 0;
             for (i = 0x13; i >= 0; i--) {
-                float a = math_random_angle();
-                float b = math_random_angle();
-                vec_build_spherical_offset(w, PAL_SPEED(PER_SEC(10)), a, b);
-                part_spawn_ground_effect(owner->position, 0x32, 0x4000FF7F, 0, 2, w, 0.2f, 1.25f, 0.0f, 0);
+                float randA = math_random_angle();
+                float randB = math_random_angle();
+                vec_build_spherical_offset(sparkVel, PAL_SPEED(PER_SEC(10)), randA, randB);
+                part_spawn_ground_effect(owner->position, 0x32, 0x4000FF7F, 0, 2, sparkVel, 0.2f, 1.25f, 0.0f, 0);
             }
         }
     }

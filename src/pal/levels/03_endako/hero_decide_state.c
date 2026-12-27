@@ -131,7 +131,6 @@ void hero_decide_state_l03_pal(void) {
     f32 tmp_vec_30[4] __attribute__((aligned(16)));
     f32 tmp_vec_40[12] __attribute__((aligned(16)));
     s32 selected_index;
-    s32 local_44;
     s32 path_index;
     f32 path_offset;
     void *new_path;
@@ -147,7 +146,6 @@ void hero_decide_state_l03_pal(void) {
     s32 prev_state_229c;
     s32 prev_substate;
     s32 prev_anim_id;
-    s32 val_10;
     s32 previous_state;
     s32 pad_buttons;
 

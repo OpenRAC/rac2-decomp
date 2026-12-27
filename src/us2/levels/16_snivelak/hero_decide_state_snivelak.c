@@ -140,12 +140,10 @@ void hero_decide_state_snivelak_us2(void) {
     s32 landing_frames;
     s32 arc_frames;
     s32 jump_press_age;
-    s32 local_70;
     Moby *hero_moby;
     s32 previous_state_group;
     s32 previous_substate;
     s32 previous_anim;
-    s32 temp_a0_11;
     s32 previous_state;
     s32 pad_buttons;
 

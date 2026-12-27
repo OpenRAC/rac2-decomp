@@ -51,22 +51,22 @@ void gadgetron_hound_update_us2(Moby *object)
                     object->flags&=0xffbe;
                     object->collision=object->pclass->collision;
                     if(pool[vars->linked_moby].oclass==MOBY_CLASS_FALLING_OBJECT) {
-                        moby_set_state(object,7,3); anim_start_immediate(object,7,0);
+                        moby_set_state(object,HOUND_RIDES,3); anim_start_immediate(object,7,0);
                         object->rot[2]=g_moby_pool_start_l04[0][vars->linked_moby].rot[2];
                         vars->linked_moby=-1;
                         break;
                     }
                     vars->linked_moby=-1;
-                    moby_set_state(object,4,2);
+                    moby_set_state(object,HOUND_CIRCLES,2);
                     if(object->next_seq!=7) anim_start_blended(object,7,0,14);
                 } else {
                     if(math_random_int_below(9)==0) {
                         if(math_random_int_below(2)!=0) {
-                            moby_set_state(object,3,2);
+                            moby_set_state(object,HOUND_IS_THROWN,2);
                             if(object->next_seq!=3) anim_start_blended(object,3,0,14);
                             if(math_random_int_below(2)==1 && object->next_seq!=4) anim_start_blended(object,4,0,14);
                         } else {
-                            moby_set_state(object,4,2);
+                            moby_set_state(object,HOUND_CIRCLES,2);
                             if(object->next_seq!=7) anim_start_blended(object,7,0,14);
                         }
                     }
@@ -74,7 +74,7 @@ void gadgetron_hound_update_us2(Moby *object)
                 object->flags&=0xffbe;
                 object->collision=object->pclass->collision;
             } else if(vars->was_hit!=0) {
-                moby_set_state(object,2,1);
+                moby_set_state(object,HOUND_ROAMS_ALERT,1);
                 vars->was_hit=0;
                 vars->bark_delay=FloatToInt(math_random_float_range(vars->bark_period*0.8f,vars->bark_period*1.2f)*60.0f);
                 vars->jump_delay=0;
@@ -84,32 +84,32 @@ void gadgetron_hound_update_us2(Moby *object)
         break;
     case 1:
         if(vars->aim.found==1) {
-            moby_set_state(object,4,2);
+            moby_set_state(object,HOUND_CIRCLES,2);
             if(object->next_seq!=7) anim_start_blended(object,7,0,14);
         } else if(vars->bark_delay==0) {
-            moby_set_state(object,1,0);
+            moby_set_state(object,HOUND_ROAMS,0);
             if(object->next_seq!=2) anim_start_blended(object,2,0,12);
         }
 
         break;
     case 2:
         if(vars->aim.found!=1 && math_random_int_below(19)==0) {
-            moby_set_state(object,2,1);
+            moby_set_state(object,HOUND_ROAMS_ALERT,1);
             vars->bark_delay=FloatToInt(math_random_float_range(vars->bark_period*0.8f,vars->bark_period*1.2f)*60.0f);
             vars->jump_delay=0;
         }
 
         break;
     case 3:
-        if(object->state!=7) {
+        if(object->state!=HOUND_RIDES) {
         flags=moby_dispatch_action_by_kind(object,&vars->reaction.fade.timer);
         if(flags&1) { vars->reaction.flags=0; SetDeathBits_us2(object,0,3); part_queue_moby_for_glow(object,0,0); return; }
         if(flags&2) {
             if(vars->aim.found==1) {
-                moby_set_state(object,4,2);
+                moby_set_state(object,HOUND_CIRCLES,2);
                 if(object->next_seq!=7) anim_start_blended(object,7,0,14);
             } else {
-                moby_set_state(object,2,1);
+                moby_set_state(object,HOUND_ROAMS_ALERT,1);
                 vars->bark_delay=FloatToInt(math_random_float_range(vars->bark_period*0.8f,vars->bark_period*1.2f)*60.0f);
                 vars->jump_delay=math_random_int_range(120,700);
             }
@@ -174,7 +174,7 @@ void gadgetron_hound_update_us2(Moby *object)
     case 4:
         object->anim_speed=1.0f;
         if(vec_distance_xy(object->position,vars->aim.position)<=g_hound_chase_range) {
-            moby_set_state(object,5,2);
+            moby_set_state(object,HOUND_JUMPS_AT_PLAYER,2);
             if(object->next_seq!=8) anim_start_blended(object,8,2,6);
             vars->delay=0.0f;
         } else if(fast_dec_word_timer((int *)&vars->look_delay)) {
@@ -194,7 +194,7 @@ void gadgetron_hound_update_us2(Moby *object)
         }
         if(object->seq!=8) break;
         if((object->anim_flags&2) && vec_distance_xy(object->position,vars->aim.position)>g_hound_chase_range) {
-            moby_set_state(object,4,2);
+            moby_set_state(object,HOUND_CIRCLES,2);
             if(object->next_seq!=7) anim_start_blended(object,7,0,6);
         }
         break;
@@ -203,14 +203,14 @@ void gadgetron_hound_update_us2(Moby *object)
         movement.f[1]=FastSin(object->rot[2])*PER_SEC(1)*(vars->speed_bonus+vars->speed_bonus);
         movement.f[2]=0.0f;
         add_vectors(&position,object->position,&movement);
-        if(vec_distance_xy(object->position,vars->hero_position)>6.0f) moby_set_state(object,4,2);
+        if(vec_distance_xy(object->position,vars->hero_position)>6.0f) moby_set_state(object,HOUND_CIRCLES,2);
         break;
     case 3:
         delay=fast_arc_tan(vars->aim.position[0]-object->position[0],vars->aim.position[1]-object->position[1]);
         delay=FastAddRotations(delay,vars->delay);
         MobySpringTurn(object,delay,(float *)(&vars->turn_velocity),0.05f,0.3f,PER_SEC(DEG(360)));
         if(object->anim_flags&2) {
-            moby_set_state(object,4,-1);
+            moby_set_state(object,HOUND_CIRCLES,-1);
             if(object->next_seq!=7) anim_start_blended(object,7,0,15);
         }
         break;

@@ -120,7 +120,7 @@ extern void guard_spray_flame_sprites_pal(u8 *);
 void guard_aim_partner_hands_pal(Moby *moby) {
     TrooperVars *vars=moby->pvars; float vec[4]; int i;
     Moby *p=vars->torso;
-    if(p && p->oclass==0x114B && p->state!=254 && p->state!=253) {
+    if(p && p->oclass==MOBY_CLASS_TROOPER_TORSO && p->state!=254 && p->state!=253) {
         moby_copy_color(moby,p);
         moby_transform_joint_to_world(moby,0,vars->torso->position);
         math_approach_target_with_direction_mode(((u8 *)vars->torso)+0xF8,&vars->torso_turn_velocity,0,vars->torso_yaw,vars->move.turn_accel,vars->move.turn_braking,vars->move.max_turn_speed);

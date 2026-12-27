@@ -31,9 +31,9 @@ extern Vec4 g_beam_ribbon_vecs[];
 extern int g_beam_ribbon_ints_a[];
 extern int g_beam_ribbon_ints_b[];
 /* Same family as func_0030A188 (RAC1 initialize_electric_water_bolt_effect). */
-void initialize_bolt_point_chain_pal(Moby *obj) {
+void initialize_bolt_point_chain_pal(Moby *moby) {
     Vec4 delta, step;
-    Vec4 *state = obj->pvars;
+    Vec4 *state = moby->pvars;
     int i;
     Vec4 *points;
     if (g_current_map_index == LEVEL_OOZLA && g_current_game_mode == GAME_MODE_CUTSCENE) state = g_beam_level_params_first;

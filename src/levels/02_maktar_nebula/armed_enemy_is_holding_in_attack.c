@@ -187,14 +187,6 @@ void sky_shift_records_by_period(int flag, float limit) {
 /* Multiplies two 3x3 rotation matrices and keeps the fourth column of the result unchanged. */
 ASM_FUNC("asm/levels", mat_multiply_rotation);
 
-typedef struct {
-    u8 pad00[0x34];
-    u16 flags;
-    u8 pad36[0x68 - 0x36];
-    u32 p68;
-    u8 pad6C[0xAA - 0x6C];
-    s16 type;
-} L02_Mob;
 
 extern ScenePlaybackState g_scene_playback_state_l02;
 
@@ -216,14 +208,14 @@ void level_update_moby_list_effects(void) {
 
     anim_start_startup_animations();
     for (i = 0; i < g_scene_playback_state_l02.count; i++) {
-        L02_Mob *mob = g_scene_playback_state_l02.objects[i];
+        Moby *mob = g_scene_playback_state_l02.objects[i];
 
-        if (mob != 0 && mob->type == 0xE29 /* moby class 3625 */)
+        if (mob != 0 && mob->oclass == 0xE29 /* moby class 3625 */)
             mob->flags |= 0x800;
-        if (mob->type == 0xD54 /* moby class 3412 */)
+        if (mob->oclass == 0xD54 /* moby class 3412 */)
             UpdateEquipmentPieces(mob);
-        if (mob != 0 && mob->type == MOBY_CLASS_TV_SCREENS && mob->p68 != 0)
-            math_store_angle_update_result(mob, (u8 *)mob->p68 + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
+        if (mob != 0 && mob->oclass == MOBY_CLASS_TV_SCREENS && mob->pvars != 0)
+            math_store_angle_update_result(mob, (u8 *)mob->pvars + 0xC, 0x80AAAAD2, 0x80396464, PER_SEC(DEG(210)));
     }
     if (g_current_map_index == LEVEL_MAKTAR_NEBULA && g_scene_playback_state_l02.selected == 2)
         gfx_add_draw_callback_first(cutscene_draw_intro_overlays, 0);

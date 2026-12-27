@@ -6,6 +6,18 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum SwampMonsterBehavior {
+    SWAMP_MONSTER_WAITS = 1,
+    SWAMP_MONSTER_FIGHTS = 2,
+    SWAMP_MONSTER_ATTACKS = 3,
+    SWAMP_MONSTER_GRABS = 4,
+    SWAMP_MONSTER_RECOVERS = 5,
+    SWAMP_MONSTER_IS_HIT = 6,
+    SWAMP_MONSTER_DIES = 7,
+    SWAMP_MONSTER_IS_DEAD = 8
+};
+
 /*
  * Class 2644 (MOBY_CLASS_SWAMP_MONSTER_II).
  * Its update: swamp_monster_update.
@@ -35,11 +47,11 @@ typedef struct SwampMonsterVars {
     /* 0x2E4 */ CamOverride *camera;
     /* 0x2E8 */ f32 base_z;
     /* 0x2EC */ f32 near_distance;
-    /* 0x2F0 */ u8 pad_2F0[0x4];
+    /* 0x2F0 */ s32 unk_2F0;
     /* 0x2F4 */ u8 has_grabbed;
     /* 0x2F5 */ u8 pad_2F5[0x3];
     /* 0x2F8 */ s32 held_link_id;
-    /* 0x2FC */ u8 pad_2FC[0x4];
+    /* 0x2FC */ s32 unk_2FC;
     /* 0x300 */ struct Moby *grab_camera;
     /* 0x304 */ s32 home_cuboid;
     /* 0x308 */ s32 linked_moby_id;

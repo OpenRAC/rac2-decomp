@@ -26,7 +26,6 @@ extern DiscHeldItem g_menu_chunk_table[] MACRO_ADDR;
 /* help_log_text_enter_pal, the PAL copy of help_log_text_enter: the same C without the stream halving and the read. */
 int help_log_text_enter_pal(char *object)
 {
-    int length;
     int i;
     unsigned int *key;
     unsigned int *flags;
@@ -90,7 +89,6 @@ int help_log_text_update_pal(HelpLogText *loader)
     case 0:
         g_stream_data_offset = 0;
         if (g_music_state.read_state == 0) {
-
             if (load_start_disc_read(g_menu_system.help_text_buffer, g_disc_table.help_log_pictures.sector + g_disc_table.menu_base, 1))
                 loader->state = 1;
             else

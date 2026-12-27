@@ -149,7 +149,7 @@ extern u16 *g_moby_group_lists_l17[];
    word is loaded in a branch delay slot, so there it becomes the `$gp` form. The pool base is
    the word g_moby_pool_start_l17 declared above as an int, reached here as a pointer under a second
    name. */
-extern u8 *D_L17_001B2C1C_base[] __asm__("D_L17_001B2C1C") __attribute__((sda));
+extern Moby *D_L17_001B2C1C_base[] __asm__("D_L17_001B2C1C") __attribute__((sda));
 extern s32 g_moby_group_count_l17[] __attribute__((sda));
 
 
@@ -159,13 +159,13 @@ void grulch_activate_group_members(Moby *moby)
 {
     GrulchVars *state = moby->pvars;
     u16 *group_ids;
-    u8 *entity;
+    Moby *entity;
 
     for (group_ids = g_moby_group_lists_l17[state->group];
          (state->group & 0xFF) != 0xFF && state->group <= g_moby_group_count_l17[0] && group_ids != 0 &&
          ((group_ids != 0 && (s16)group_ids[-1] >= 0) || group_ids == g_moby_group_lists_l17[state->group]);
          group_ids++) {
-        entity = D_L17_001B2C1C_base[0] + ((*group_ids & 0x7FFF) << 8);
+        entity = &D_L17_001B2C1C_base[0][*group_ids & 0x7FFF];
         if (entity == 0)
             break;
         state->timer_440 = 0x57;

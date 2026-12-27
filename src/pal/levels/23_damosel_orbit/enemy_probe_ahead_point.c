@@ -56,8 +56,8 @@ int enemy_probe_ahead_point_pal(Moby *moby) {
     hit_info -= 2;
     vec_scale_to_length(hit_normal, hit_normal, 1.0f);
     FastVecSub(&loc[3], loc, hit_info);
-    { float d = FastVecDot(&loc[3], hit_normal);
-    FastVecScale(&loc[4], hit_normal, d); }
+    { float distance = FastVecDot(&loc[3], hit_normal);
+    FastVecScale(&loc[4], hit_normal, distance); }
     FastVecSub(&loc[6], &loc[3], &loc[4]);
     vec_scale_to_length(&loc[6], &loc[6], -30.0f);
     target_ptr = (VecQuad *)vars->follow_point;
@@ -88,13 +88,13 @@ void child_update_orientation_pal(Moby *moby) {
     float rate_c;
 
     if (moby->behavior == 2 || vars->timer_2A6 != 0)
-        moby_transform_joint_to_world(moby, 1, (vars->target_moby) + 0x10);
+        moby_transform_joint_to_world(moby, 1, vars->target_moby->position);
     else
         moby_copy_joint_transform_to_object(moby, vars->target_moby, 1, 0);
     if (moby->behavior == 2) {
         if (vars->timer_2A6 == 0)
             vars->brake = 0;
-        FastVecSub(base_vec, g_hero.motion.pos, (vars->target_moby) + 0x10);
+        FastVecSub(base_vec, g_hero.motion.pos, vars->target_moby->position);
         angle = vec_get_heading_angle(vars->target_moby, base_vec, 0);
         rate_b = vars->move.turn_braking + vars->move.turn_braking;
         rate_a = vars->move.turn_accel;
@@ -104,12 +104,12 @@ void child_update_orientation_pal(Moby *moby) {
         qzero_nc(twist_vec);
         ((float *)twist_vec)[2] = *(float *)&vars->brake;
         euler_rotation_basis(matrix, twist_vec);
-        multiply_matrix3x3((vars->target_moby) + 0xC0, (vars->target_moby) + 0xC0, matrix);
+        multiply_matrix3x3(vars->target_moby->rot_rows[0], vars->target_moby->rot_rows[0], matrix);
         func_PAL_002A0F68(vars->target_moby);
-        *(unsigned short *)((vars->target_moby) + 0x34) |= 0x106;
+        vars->target_moby->flags |= 0x106;
         refresh_moby_spatial_bounds(vars->target_moby);
         FastVecScale(scratch_vec, vars->up, -1.0f);
-        mat_align_to_dir((vars->target_moby) + 0xC0, scratch_vec, 0);
+        mat_align_to_dir(vars->target_moby->rot_rows[0], scratch_vec, 0);
         vars->timer_2A6 = PAL_FRAMES(g_child_orientation_timer);
         return;
     }
@@ -134,12 +134,12 @@ void child_update_orientation_pal(Moby *moby) {
             qzero_nc(scratch_vec);
             ((float *)scratch_vec)[2] = *(float *)&vars->brake;
             euler_rotation_basis(matrix2, scratch_vec);
-            multiply_matrix3x3((vars->target_moby) + 0xC0, (vars->target_moby) + 0xC0, matrix2);
+            multiply_matrix3x3(vars->target_moby->rot_rows[0], vars->target_moby->rot_rows[0], matrix2);
             func_PAL_002A0F68(vars->target_moby);
-            *(unsigned short *)((vars->target_moby) + 0x34) |= 0x106;
+            vars->target_moby->flags |= 0x106;
             refresh_moby_spatial_bounds(vars->target_moby);
             FastVecScale(push_vec, vars->up, -1.0f);
-            mat_align_to_dir((vars->target_moby) + 0xC0, push_vec, 0);
+            mat_align_to_dir(vars->target_moby->rot_rows[0], push_vec, 0);
             FastDecTimer((short *)&vars->timer_2A6);
         }
     }

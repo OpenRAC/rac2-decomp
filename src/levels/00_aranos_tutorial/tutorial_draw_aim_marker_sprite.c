@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/message_mode.h"
 #include "globals/subtitle_state.h"
 #include "structs/usage_stat.h"
 #include "structs/vector.h"
@@ -127,7 +128,7 @@ void tutorial_prompt_trigger_update(Moby *object) {
                 int first,second;
                 g_subtitle_history[120].count=1;
                 first=GetLocalizedString(0x112b);second=GetLocalizedString(0xa21);
-                settings_store_four(first,0,second,1);menu_set_size_limits(0x40,0);game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK,10,0,0);
+                settings_store_four(first,0,second,1);menu_set_size_limits(0x40,0);game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK,MESSAGE_NOTICE,0,0);
             } else if(!flag_is_byte_set() && !g_subtitle_history[5].count && !g_tutorial_flag_first[0]) subtitle_request_voice_line(0x9ae,5);
         }
         if(IsPointInCuboid(g_hero.motion.pos,zones->cuboid_index_10) && !g_tutorial_flag_second[0] && !g_subtitle_state_l00.state && g_subtitle_state_l00.pending==-1 && !g_subtitle_history[10].count) subtitle_request_voice_line(0x9b3,10);

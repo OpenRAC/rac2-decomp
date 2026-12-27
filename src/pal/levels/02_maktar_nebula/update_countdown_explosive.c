@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/level_chunks.h"
 #include "pal_units.h"
@@ -37,11 +38,11 @@ void UpdateCountdownExplosive_pal(Moby *self) {
     int timer, hits, i, old;
     if (g_level_chunks_l02.current) return;
     state = self->pvars;
-    switch (((u8 *)self)[0x20]) {
+    switch (self->state) {
     case 0:
-        ((u8 *)self)[0x30] = 0xFF; self->flags |= 0x1000;
+        self->update_dist = 0xFF; self->flags |= 0x1000;
         state->talk_distance = 2.75f; state->radius = 0.333f;
-        state->unk_70 |= 6; ((u8 *)self)[0x20] = 1;
+        state->unk_70 |= 6; self->state = 1;
         self->position[2] = coll_probe_ground_height_below((self->position), 0, 0.5f) + 0.7f;
         if (g_collision_hit_l02.moby) state->fuse_time = 14.5f;
         else state->fuse_time = 10.0f;
@@ -80,7 +81,7 @@ void UpdateCountdownExplosive_pal(Moby *self) {
     case 5:
         if (flag_set_first_pending(self)) {
             SpawnExplosion_pal(self->position, 1, 25, 20, 20, 20, 45, 0, 1, 1, 0, 0, g_explosion_scale, 20.0f);
-            ((u8 *)self)[0x31] = 0; self->flags = (self->flags | 1) & 0xEFFF;
+            self->in_view = 0; self->flags = (self->flags | 1) & 0xEFFF;
             PlayMobySound(1, 0, self);
             shake = (24.0f - fast_vec_dist(g_camera_l02.pos, self->position)) * 0.0062500006f;
             if (shake > 0.15f) shake = 0.15f; else if (shake < 0) shake = 0;
@@ -91,7 +92,7 @@ void UpdateCountdownExplosive_pal(Moby *self) {
             }
         }
         coll_sweep_from_object(self, (float)self->state_time * 0.6f, (float *)((self->position)), 0x830000, 5.0f, 1.0f, 0, 1, 0);
-        if ((char *)g_collision_hit_l02.moby && g_collision_hit_l02.moby->oclass == 0xC82) math_step_int_toward_target(&state->frames, 0, 4);
+        if ((char *)g_collision_hit_l02.moby && g_collision_hit_l02.moby->oclass == MOBY_CLASS_BEAM_EMITTER) math_step_int_toward_target(&state->frames, 0, 4);
         if (self->state_time < 9) break;
         old = state->frames; state->frames = old + 1;
         if (old + 1 >= 8) {
@@ -107,10 +108,10 @@ void UpdateCountdownExplosive_pal(Moby *self) {
         break;
     case 3: default: break;
     }
-    if (((u8 *)self)[0x31]) {
+    if (self->in_view) {
         self->rot[1] = FastAddRotations(self->rot[1], PAL_SPEED(PER_SEC(DEG(90))));
         self->rot[2] = FastAddRotations(self->rot[1], 0.018151427f);
-        if (((u8 *)self)[0x20] == 1) self->glow_color = g_platform_pulse_colors[0];
+        if (self->state == 1) self->glow_color = g_platform_pulse_colors[0];
         else {
             state->phase = FastAddRotations(state->phase, PAL_SPEED(PER_SEC(DEG(720))));
             self->glow_color = PulseColor(g_platform_pulse_colors[1], g_platform_pulse_colors[2], state->phase);

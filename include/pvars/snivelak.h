@@ -56,7 +56,7 @@ typedef struct SnivelakVars {
     /* 0x25C */ s32 aim_timeout;
     /* 0x260 */ s32 frames;
     /* 0x264 */ f32 initial_height;
-    /* 0x268 */ s32 rise_speed;
+    /* 0x268 */ f32 rise_speed;
     /* 0x26C */ s32 has_started;
     /* 0x270 */ s32 last_state;
     /* 0x274 */ s32 last_behavior;
@@ -68,7 +68,7 @@ typedef struct SnivelakVars {
     /* 0x354 */ s32 last_voice_line;
     /* 0x358 */ u8 pad_358[0x4];
     /* 0x35C */ s32 fire_timer;
-    /* 0x360 */ void *projectile;
+    /* 0x360 */ Moby *projectile;
     /* 0x364 */ s16 left_used;
     /* 0x366 */ s16 right_used;
     /* 0x368 */ s32 sound;

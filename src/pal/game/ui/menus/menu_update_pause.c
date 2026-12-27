@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/save_screen.h"
+#include "enums/message_mode.h"
 #include "enums/game_mode.h"
 #include "game/moby.h"
 #include "game/save.h"
@@ -82,15 +84,15 @@ void menu_update_pause_pal(void)
     if (g_memcard_state.state < CARD_FORMAT && g_memcard_state.job < 0) ++g_menu_system.card_idle_frames;
     else g_menu_system.card_idle_frames = 0;
     process_unlock_code_input_pal();
-    if ((g_save_menu_flags & 1) && g_menu_system.state == 4 && g_level_loop_count >= 8) {
-        if (!game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0)) return;
+    if ((g_save_menu_flags & SAVE_FLAG_CARD_REMOVED) && g_menu_system.state == MENU_IS_OPEN && g_level_loop_count >= 8) {
+        if (!game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, (int)g_menu_system.current, 0)) return;
     }
     switch (g_menu_system.state) {
-    case 1: menu_enter_pause_mode_two(); break;
-    case 2: menu_enter_pause_mode_three(); break;
-    case 3: menu_enter_pause_mode_four(); break;
-    case 4: menu_update_pause_widgets_pal(); break;
-    case 5:
+    case MENU_SETS_UP: menu_enter_pause_mode_two(); break;
+    case MENU_SETS_UP_2: menu_enter_pause_mode_three(); break;
+    case MENU_CHANGES_PAGE: menu_enter_pause_mode_four(); break;
+    case MENU_IS_OPEN: menu_update_pause_widgets_pal(); break;
+    case MENU_IS_CLOSING:
         menu_handle_pause_fade_timer_pal();
         UpdateSoundVoices_pal();
         g_hero.move_lock_timer = 8;

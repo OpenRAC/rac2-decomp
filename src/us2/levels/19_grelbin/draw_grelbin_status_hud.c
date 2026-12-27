@@ -130,9 +130,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 }
 
 /* Draws one centred texture label. */
-static __inline__ void sprite(char *id, int col, float x, int y, float a, float b, float c)
+static __inline__ void sprite(char *object, int col, float x, int y, float x_scale, float y_scale, float frame)
 {
-    gfx_draw_scaled_object_two_axes(id, col, x, (float)y, a, b, c);
+    gfx_draw_scaled_object_two_axes(object, col, x, (float)y, x_scale, y_scale, frame);
 }
 
 /* The status bar's bottom edge. */
@@ -158,8 +158,8 @@ int DrawGrelbinStatusHud_us2(void)
     struct Palette { unsigned int a,b; } palette;
     char text[64];
     int hero = (int)((u8 *)&g_hero);
-    Moby *obj = *(unsigned char **)(hero + 0x1830);
-    unsigned char *vars = obj->pvars;
+    Moby *hero_moby = *(unsigned char **)(hero + 0x1830);
+    unsigned char *vars = hero_moby->pvars;
     int mask = -1;
 
     if (*(float *)(hero + 0x183C) < *(float *)(hero + 0x1840) * 0.25f)
@@ -186,7 +186,7 @@ int DrawGrelbinStatusHud_us2(void)
         unsigned char *str;
         int y;
         float x;
-        unsigned int c0, c1;
+        unsigned int bar_color_start, bar_color_end;
         int entry;
         float fade, z;
         entry = 0x8710;
@@ -208,14 +208,14 @@ int DrawGrelbinStatusHud_us2(void)
             float magnitude = math_fabs(delta);
             if (magnitude > fade) delta /= magnitude;
         }
-        c0 = g_hud_color_start;
-        c1 = g_hud_color_end;
+        bar_color_start = g_hud_color_start;
+        bar_color_end = g_hud_color_end;
         ((HudState *)vars)->level += delta;
         ratio = ((HudState *)vars)->level / *(float *)(hero + 0x1840);
-        palette.a = c0;
-        palette.b = c1;
+        palette.a = bar_color_start;
+        palette.b = bar_color_end;
         *(struct Palette *)colors = palette;
-        colors[1] = FastTweenColor(c0,c1,ratio);
+        colors[1] = FastTweenColor(bar_color_start,bar_color_end,ratio);
         gfx_draw_screen_rectangle((int)g_hud_rect_left,
             g_screen_height - hud_coord(g_hud_mode_l19, g_hud_bar_height, 0.5f, 1, -4.0f),
             (int)(g_hud_rect_left + g_hud_rect_width * ratio),
@@ -228,7 +228,7 @@ int DrawGrelbinStatusHud_us2(void)
         if (*(short *)(vars + 0x8E)) {
             float ratio, scale, alpha;
             int color;
-            if (*(short *)(vars + 0x8E) == 1) snd_play_from_class_bank(3,0,obj,0x85C);
+            if (*(short *)(vars + 0x8E) == 1) snd_play_from_class_bank(3,0,hero_moby,0x85C);
             ratio = IntToFloat(180-*(short *)(vars + 0x8E)) / IntToFloat(180);
             scale = g_hud_scale_start + (g_hud_scale_end-g_hud_scale_ease_sub)*math_ease_out_quad(ratio);
             alpha = IntegerPower(3,1.0f-ratio)*127.0f;
@@ -297,11 +297,11 @@ int DrawGrelbinStatusHud_us2(void)
                 hero_end_saved_float_hold();
             }
             if (vars[0x8A] < 3) {
-                int c=color|0xF0F0B0;
-                colors[0]=c;
-                colors[1]=c;
-                colors[2]=c;
-                colors[3]=c;
+                int icon_color=color|0xF0F0B0;
+                colors[0]=icon_color;
+                colors[1]=icon_color;
+                colors[2]=icon_color;
+                colors[3]=icon_color;
                 tex=GetIconFrame(0xEAA2,3);
                 x=FloatToInt((float)g_screen_width-g_hud_bar_right_margin_l19-dy);
                 y=FloatToInt(g_hud_bar_top_base+(float)g_hud_bar_y_offset_l19+(float)*(short *)(vars + 0x8C)+top);
@@ -311,7 +311,7 @@ int DrawGrelbinStatusHud_us2(void)
                 hud_draw_sprite_gradient(tex,x,y,a,b,colors);
             }
         }
-        radar_draw(obj);
+        radar_draw(hero_moby);
     }
     gfx_append_vectors_to_packet(2,0x47,0x5340B,0x42,0x8000000044ULL);
     *(float *)(vars + 0x68)=1000000.0f;

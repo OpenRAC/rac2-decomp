@@ -23,40 +23,11 @@ typedef struct {
 
 
 typedef void (*MobyUpdate)(char *);
-typedef struct {
-    u8 prefix00[0x21];
-    u8 unknown21, classSlot, unknown23;
-    MobyClass *pClass;
-    u8 gap28[4];
-    float radius;
-    u8 gap30[4];
-    u16 flags, opacity;
-    u64 drawFlags;
-    u8 gap40[8];
-    float animationSpeed, animationScale;
-    u8 gap50[0x11];
-    u8 unknown61, meshCount, unknown63;
-    MobyUpdate update;
-    u8 gap68[4];
-    u8 sound, voice, triggerCount, jointCount;
-    int jointFirst, jointLast;
-    void *animationData;
-    u8 gap7C[0x1C];
-    int renderData;
-    u8 gap9C[8];
-    u8 red, green, blue, alpha, unknownA8;
-    u8 gapA9;
-    s16 classId;
-    int packedSlot;
-    u8 gapB0[0xD];
-    u8 unknownBD;
-    u8 gapBE[0x42];
-} InitialMoby;
 
 /* The constructor clears a full pool slot. The first sequence/table entries
  * cover every read by 29F390: cleared frame/sequence indices are all zero.
  * Class/sequence types are prefix views of resident resource allocations. */
-typedef char InitialMobyExtent[(sizeof(InitialMoby) == 0x100) ? 1 : -1];
+typedef char InitialMobyExtent[(sizeof(Moby) == 0x100) ? 1 : -1];
 typedef char InitialClassPrefix[(sizeof(MobyClass) == 0x4C) ? 1 : -1];
 typedef char InitialSequencePrefix[(sizeof(InitialSequence) == 0x20) ? 1 : -1];
 
@@ -69,78 +40,78 @@ extern u8 *g_moby_pool_start __attribute__((sda));
 
 void moby_init_instance_pal(void *object, int classId)
 {
-    InitialMoby *m = object;
+    Moby *m = object;
     u8 slot;
     int index;
     MobyClass *resource;
 
     FastMemSet(m, 0, 0x100);
     slot = g_moby_class_slots[classId];
-    m->unknown23 = 0x80;
-    m->classSlot = slot;
-    m->unknownA8 = 0xFF;
-    m->unknown21 = 0xFF;
-    m->unknown61 = 0xFF;
-    m->meshCount = 0xFF;
-    m->classId = classId;
-    m->drawFlags = 0x40404000000000ULL;
-    m->opacity = 0x7F80;
-    index = ((u8 *)m - g_moby_pool_start) >> 8;
-    m->packedSlot = index << 16;
-    m->triggerCount = 0;
-    m->sound = 0xFF;
-    m->red = 0x7F;
-    m->blue = 0x80;
-    m->voice = 0xFF;
-    m->green = 0x7F;
     m->alpha = 0x80;
-    if (g_moby_class_ids[m->classSlot] != classId) {
-        m->pClass = 0;
+    m->class_slot = slot;
+    m->hit_slot = 0xFF;
+    m->group = 0xFF;
+    m->bounds_frame = 0xFF;
+    m->lod_dist = 0xFF;
+    m->oclass = classId;
+    m->light = 0x40404000000000ULL;
+    m->occlusion = 0x7F80;
+    index = ((u8 *)m - g_moby_pool_start) >> 8;
+    m->pose_key = index << 16;
+    m->anim_trigger_count = 0;
+    m->loop_sound = 0xFF;
+    m->grid_bounds[0] = 0x7F;
+    m->grid_bounds[2] = 0x80;
+    m->sound_slot = 0xFF;
+    m->grid_bounds[1] = 0x7F;
+    m->grid_bounds[3] = 0x80;
+    if (g_moby_class_ids[m->class_slot] != classId) {
+        m->pclass = 0;
         m->flags |= 5;
-        m->renderData = 0;
-        m->update = g_moby_class_updates_second[m->classSlot];
+        m->collision = 0;
+        m->update = g_moby_class_updates_second[m->class_slot];
         if (m->update == 0)
             m->flags |= 2;
         return;
     }
-    m->update = g_moby_class_updates[m->classSlot];
+    m->update = g_moby_class_updates[m->class_slot];
     if (m->update == 0)
         m->flags |= 2;
-    resource = g_moby_classes[m->classSlot];
-    m->pClass = resource;
-    m->meshCount = resource->lod_dist;
+    resource = g_moby_classes[m->class_slot];
+    m->pclass = resource;
+    m->lod_dist = resource->lod_dist;
     m->flags |= resource->flags;
-    m->renderData = (int)resource->collision;
-    m->radius = resource->scale;
-    m->animationSpeed = 1.0f;
-    m->animationScale = 1.0f;
+    m->collision = (int)resource->collision;
+    m->scale = resource->scale;
+    m->anim_speed = 1.0f;
+    m->blend_rate = 1.0f;
     if ((void *)resource->glow_color != 0) {
         m->flags |= 0x10;
-        m->animationData = (void *)resource->glow_color;
+        m->glow_color = (void *)resource->glow_color;
     }
-    if (m->pClass->has_shadow != 0) {
-        m->jointCount = 0x18;
+    if (m->pclass->has_shadow != 0) {
+        m->shadow_range = 0x18;
         m->flags |= 0x400;
-        m->jointFirst = 0;
-        m->jointLast = 0;
-        m->unknownBD = 0;
+        m->height_min = 0;
+        m->height_max = 0;
+        m->shadow_light = 0;
     }
-    if (m->pClass->metal_part_count != 0)
-        m->unknown63 = 0x18;
-    if (m->pClass->seqs[0] == 0)
+    if (m->pclass->metal_part_count != 0)
+        m->metal_dist = 0x18;
+    if (m->pclass->seqs[0] == 0)
         return;
     update_moby_animation_state(m);
-    if (((InitialSequence *)m->pClass->seqs[0])->frameCount >= 2)
+    if (((InitialSequence *)m->pclass->seqs[0])->frameCount >= 2)
         m->flags &= 0xFFFD;
     {
-        MobyClass *p = m->pClass;
+        MobyClass *p = m->pclass;
         if (p->seq_count == 1) {
             if (((InitialSequence *)p->seqs[0])->frameCount < 2) {
-                m->animationSpeed = 0.0f;
+                m->anim_speed = 0.0f;
                 if (((InitialSequence *)p->seqs[0])->flags < 0)
                     m->flags |= 0x40;
             } else if (m->update == 0) {
-                m->animationSpeed = 0.8333334f;
+                m->anim_speed = 0.8333334f;
             }
         }
     }

@@ -555,7 +555,6 @@ void joint_slots_reset_advance(Moby *object) {
 /* Opens the measured window and starts the sub-object. */
 void spinning_effect_update_todano(Moby *object) {
     SpinningEffectTodanoVars *state = object->pvars;
-    u8 *record;
     s32 index;
 
     if (object->state == 0) {

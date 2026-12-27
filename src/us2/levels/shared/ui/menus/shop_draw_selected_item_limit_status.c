@@ -12,14 +12,14 @@ void shop_draw_selected_item_limit_status_us2(void)
 {
     int index;
     int limit;
-    int r;
+    int currentAmount;
 
     if (g_vendor_menu_state_l00.buy_step == 0)
         return;
     index = g_vendor_menu_state_l00.selected;
     limit = g_vendor_menu_state_l00.rows.mods[index].price;
-    r = save_count_items_above_baseline();
-    if (r >= limit)
+    currentAmount = save_count_items_above_baseline();
+    if (currentAmount >= limit)
         text_draw_centered_medium(g_menu_title_x, g_menu_title_y, 0x80F0F0F0, GetLocalizedString(0x31B5), -1);
     else
         text_draw_centered_medium(g_menu_title_x, g_menu_title_y, 0x80F0F0F0, GetLocalizedString(0x31B4), -1);

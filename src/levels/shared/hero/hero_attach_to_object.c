@@ -63,7 +63,6 @@ void hero_detach_from_object(s32 keep)
     Moby *object;
     TargetInfo *record;
     s32 value;
-    s32 mode;
     Moby *attached;
     Moby *restored;
     Moby *current;

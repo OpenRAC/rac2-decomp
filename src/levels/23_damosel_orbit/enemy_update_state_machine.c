@@ -110,7 +110,7 @@ void enemy_update_state_machine(Moby *object)
         }
         if ((state->reaction.flags&1) && state->was_hit==0) {
             snd_play_from_class_bank(5,0,object,0x7E5);
-            SpawnExplosion((state->target_moby)+0x10, 2.5f, 1, 35, 20, 20, 20, 45, 1, 1, 0, 0, 0, 20.0f);
+            SpawnExplosion(state->target_moby->position, 2.5f, 1, 35, 20, 20, 20, 45, 1, 1, 0, 0, 0, 20.0f);
             state->was_hit=1;
             if ((void *)state->info.attacker==g_hero.moby) {
                 qcopy(difference, object->position);
@@ -126,7 +126,7 @@ void enemy_update_state_machine(Moby *object)
             snd_start_in_slot(31,0,0);
             moby_play_anim_and_link(object,8,0,4,2,1.0f);
             state->info.hit_timer=25; state->timer_2A6=0;
-            SpawnExplosion((state->target_moby)+0x10, 1.0f, 0, 10, 15, 15, 15, 15, 0, 0, 0, 0, 0, 20.0f);
+            SpawnExplosion(state->target_moby->position, 1.0f, 0, 10, 15, 15, 15, 15, 0, 0, 0, 0, 0, 20.0f);
         } else if ((flags & 2UL) == 2UL) moby_set_state(object,5,0);
     }
     switch (object->state) {
@@ -139,7 +139,7 @@ void enemy_update_state_machine(Moby *object)
         else if (object->state_time>=11) {
             mask=0;
             if (object->next_seq!=3) mask|=1;
-            if (((u8 *)(state->target_moby))[0x43]!=3) mask|=2;
+            if (state->target_moby->next_seq!=3) mask|=2;
             if (mask) moby_play_anim_and_link(object,3,0,20,mask,1.0f);
             moby_update_collision_controller(object);
         }
@@ -202,9 +202,9 @@ void enemy_update_state_machine(Moby *object)
         break;
     case 8:
         if (flag_set_first_pending(object)) state->attack_delay=g_enemy_timer_float_base+math_random_float_range(0.0f,g_enemy_timer_float_base*0.5f);
-        if (((u8 *)(state->target_moby))[0x43]!=4) {
+        if (state->target_moby->next_seq!=4) {
             moby_play_anim_and_link(object,4,0,10,2,1.0f);
-            *(float *)((u8 *)(state->target_moby) + 0x48)=g_mothership_state_param_b;
+            state->target_moby->anim_speed=g_mothership_state_param_b;
         }
         if (!state->sees_hero || state->distance>g_enemy_attack_time_limit) {
             moby_set_state(object,5,0); state->unk_250=0;
@@ -252,8 +252,8 @@ void enemy_update_state_machine(Moby *object)
         FastVecAdd(difference,state->start_pos,state->target_pos);
         FastVecScale(difference,difference,0.5f);
         if (fast_vec_dist(difference,g_boss_hit_point)<g_enemy_arrive_distance) {
-            vec_scale_to_length(point,(state->target_moby)+0xE0,0.25f);
-            FastVecAdd(point,point,(state->target_moby)+0xC0);
+            vec_scale_to_length(point,state->target_moby->rot_rows[2],0.25f);
+            FastVecAdd(point,point,state->target_moby->rot_rows[0]);
             FastVecScale(point,point,15.0f); point[3]=HIT_PUSH_MARK;
             moby_queue_hit(g_hero.moby,object,0x10007,object->position,point,g_mothership_impact_param);
             actuator_play_pattern(43);

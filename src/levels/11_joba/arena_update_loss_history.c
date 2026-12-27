@@ -21,7 +21,6 @@ void arena_update_loss_history(Moby *object)
     int active, i, slot, kind;
     float total, weights, energy, motion;
     Moby *member;
-    u8 *detail;
     Moby *members;
     typedef struct { u8 pad[0x20]; float health; } MemberHealth;
     struct HistoryFields { int count; float energy, motion; int pad; };

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_path_puzzle.h"
 #include "structs/camera.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -58,10 +59,6 @@ typedef struct InfiltratorLockVars {
 } InfiltratorLockVars;
 
 typedef struct {
-    u8 pad[0x20];
-    u8 values[1];
-} L03ChoiceRecord;
-typedef struct {
     u8 pad[0x48];
     u32 field48, field4C;
     s16 previous, current, field54, field56, field58, field5A;
@@ -113,7 +110,7 @@ void moby_place_held_object(Moby *moby) {
         moby_set_flag_bit(vars->f358, 0);
         vars->f358 = 0;
         moby->collision = ((MobyClass *)moby->pclass)->collision;
-        moby_set_state((u8 *)moby, 0x11, 4);
+        moby_set_state(moby, 0x11, 4);
         if (moby->next_seq != 0) {
             anim_start_blended(moby, 0, 0, 0x14);
         }
@@ -193,7 +190,7 @@ void blue_swingshot_target_update(Moby *moby) {
 extern void *part_spawn_ground_effect(void *, u32, f32, f32, u32, u32, s32, s32, f32, s32);
 
 /* Spawns two puffs of particles with random size and speed, used by the particle emitter. */
-void part_spawn_emitter_pair(u8 *moby, void *matrix, float *color) {
+void part_spawn_emitter_pair(Moby *moby, void *matrix, float *color) {
     f32 velocity[3];
     f32 size, life;
     s32 spin, tint;
@@ -210,7 +207,7 @@ void part_spawn_emitter_pair(u8 *moby, void *matrix, float *color) {
 
 /* Picks a random value from a row of the table that is not already in use. Returns -1 if all are used. */
 s32 SelectUnusedTableEntry(Moby *moby, u32 row, s32 usedCount, u32 *extraUsed, s32 extraCount) {
-    L03ChoiceRecord *vars = moby->pvars;
+    TimedPathPuzzleVars *vars = moby->pvars;
     s32 start;
     s32 six;
     s32 i;
@@ -231,7 +228,7 @@ s32 SelectUnusedTableEntry(Moby *moby, u32 row, s32 usedCount, u32 *extraUsed, s
         j = 0;
         found = 0;
         for (; j < usedCount + 2; j++) {
-            if (vars->values[j] == value)
+            if (vars->path[j] == value)
                 found = 1;
         }
         {

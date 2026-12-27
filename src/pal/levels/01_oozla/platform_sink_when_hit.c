@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_frames.h"
 #include "structs/impact.h"
 #include "game/moby.h"
@@ -46,7 +47,7 @@ void platform_sink_when_hit_pal(Moby *moby) {
     hit_source = moby_get_hit(moby, 1, 0);
     if ((hit_source != NULL) && (hit_class_data = hit_source->source, ((void *)hit_class_data != NULL))) {
         class_id = (hit_class_data->oclass);
-        if ((class_id == 0xB24) || (class_id == 0xA54)) {
+        if ((class_id == MOBY_CLASS_FALLING_OBJECT_2) || (class_id == MOBY_CLASS_SWAMP_MONSTER_II)) {
             attached = vars->attached;
             if (attached != NULL) {
                 attached_state = (attached->state);

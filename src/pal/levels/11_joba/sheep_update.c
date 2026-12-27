@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/sheep.h"
 #include "pal_frames.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -20,10 +21,6 @@
 #include "structs/moby.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct SheepUpdateL11Vars {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ s32 timer;
-} SheepUpdateL11Vars;
 
 extern CollisionHit g_collision_hit_l00;
 extern int g_turret_target_moby_l00;
@@ -38,7 +35,7 @@ void sheep_update_l11_pal(Moby *moby)
     float dest[4] __attribute__((aligned(16)));
     float temp[4] __attribute__((aligned(16)));
     union { float matrix[16]; struct { float vector[4]; float far[4]; float near[4]; } v; } work __attribute__((aligned(16)));
-    SheepUpdateL11Vars *vars = moby->pvars;
+    SheepVars *vars = moby->pvars;
     float roll;
     float heading;
     char *pos;

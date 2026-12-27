@@ -26,7 +26,7 @@ void sandfly_tick_timers_pal(char *moby) {
     }
     FastDecTimer(&vars->timer);
     FastDecTimer(&vars->attack_delay);
-    if (self->state >= 2) {
+    if (self->state >= SANDFLY_DIGS) {
         moby_set_ease_target_height((Moby *)self, vars->lowest_z);
     }
 }

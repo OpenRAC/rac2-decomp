@@ -57,7 +57,7 @@ void clank_scene_switch_update_pal(Moby *moby)
                 qcopy_nc(clank->position, g_cuboids_l03[vars->cuboid_index].position);
                 qcopy_nc(clank->rot, g_cuboids_l03[vars->cuboid_index].rotation);
                 clank->draw_dist = 0x30;
-                clank->flags |= 2;
+                clank->flags |= MOBY_NO_UPDATE;
                 anim_start_immediate(clank, 0x13, 0);
                 clank->collision = 0;
                 qcopy_nc(clank->position, g_clank_scene_spawn_position);

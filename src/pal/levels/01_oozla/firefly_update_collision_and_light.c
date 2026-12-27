@@ -70,13 +70,13 @@ void firefly_update_collision_and_light_pal(Moby *moby)
         }
         if (((MutantFireflyVars *)state)->glow_slot != -1) moby_free_glow_light(moby);
     }
-    if (moby->state >= 6 && fast_dec_word_timer((int *)&((MutantFireflyVars *)state)->timer_258)) {
+    if (moby->state >= FIREFLY_WANDERS && fast_dec_word_timer((int *)&((MutantFireflyVars *)state)->timer_258)) {
         if (((MutantFireflyVars *)state)->bob_height > 0.5f) ((MutantFireflyVars *)state)->bob_height = math_random_float_range(0.0f, 0.4f);
         else ((MutantFireflyVars *)state)->bob_height = math_random_float_range(0.6f, 1.0f);
         ((MutantFireflyVars *)state)->timer_258 = PAL_FRAMES(math_random_int_range(45, 150));
     }
-    if (moby->state == 8) ((MutantFireflyVars *)state)->fall_speed = 1.0f;
-    else if (moby->state >= 6 && fast_dec_word_timer((int *)&((MutantFireflyVars *)state)->timer_25C)) {
+    if (moby->state == FIREFLY_ATTACKS) ((MutantFireflyVars *)state)->fall_speed = 1.0f;
+    else if (moby->state >= FIREFLY_WANDERS && fast_dec_word_timer((int *)&((MutantFireflyVars *)state)->timer_25C)) {
         if (((MutantFireflyVars *)state)->fall_speed > -1.75f) ((MutantFireflyVars *)state)->fall_speed = math_random_float_range(0.5f, 1.1f);
         else ((MutantFireflyVars *)state)->fall_speed = math_random_float_range(PER_SEC(99), 5.0f);
         ((MutantFireflyVars *)state)->timer_25C = PAL_FRAMES(math_random_int_range(110, 60));

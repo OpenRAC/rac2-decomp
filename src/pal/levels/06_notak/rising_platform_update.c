@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -78,7 +79,7 @@ void rising_platform_update_l06_pal(Moby *moby)
     }
     if (coll_test_point(moby->position, 1, moby, 2.1f) &&
         !(moby->position[2] <= ((PlayerPosition *)&g_hero)->position[2]) &&
-        (!(char *)g_collision_hit_l06.moby || g_collision_hit_l06.moby->oclass != 0xEA3))
+        (!(char *)g_collision_hit_l06.moby || g_collision_hit_l06.moby->oclass != MOBY_CLASS_GUARD))
         goto stop;
     {
         VoicePoolRow *sound = VOICE_ROW(state->handle);

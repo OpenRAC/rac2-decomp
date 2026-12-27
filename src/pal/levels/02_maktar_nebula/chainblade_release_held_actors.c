@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "pvars/sliding_platform.h"
 #include "structs/moby.h"
@@ -63,16 +64,16 @@ void chainblade_release_held_actors_pal(Moby *self) {
                           g_hero.motion.pos[1] - ((Moby *)actor)->position[1]);
         *(int *)(actor + 0xFC) = 0;
         switch (((Moby *)actor)->oclass) {
-        case 0x9CA:
+        case MOBY_CLASS_MEGACORP_GLADIATOR:
             armed_enemy_setup(actor, 0);
             break;
-        case 0xB22:
+        case MOBY_CLASS_MSR_CHAINSAW_MODEL:
             actor_revive(actor, 0);
             break;
-        case 0xC3B:
+        case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER:
             flamethrower_robot_wake(actor, 0);
             break;
-        case 0xC3E:
+        case MOBY_CLASS_PX6_BLADEBALL:
             ((Moby *)actor)->position[2] = ((Moby *)actor)->position[2] + 0.5f;
             blade_ball_wake(actor, FloatToInt((float)count * PER_SEC(10)));
             break;

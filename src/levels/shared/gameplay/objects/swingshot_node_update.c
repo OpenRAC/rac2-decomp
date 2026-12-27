@@ -37,7 +37,6 @@ void swingshot_node_update(Moby *object) {
     int color, random;
     unsigned short flags;
     float *anglePointer;
-    int row;
     int inputBits;
     switch (object->state) {
     case 0:

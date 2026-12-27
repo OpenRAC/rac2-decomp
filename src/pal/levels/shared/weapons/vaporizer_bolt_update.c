@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "game/math.h"
 #include "vector_math.h"
 #include "game/save.h"
@@ -17,7 +18,7 @@ void vaporizer_bolt_update_pal(Moby *object) {
     Vec4 previous, point;
     int i;
     float *position;
-    if (!save_is_record_value(0xC04, state->weapon_slot)) {
+    if (!save_is_record_value(MOBY_CLASS_VAPORIZER, state->weapon_slot)) {
         DeleteMoby(object);
         return;
     }

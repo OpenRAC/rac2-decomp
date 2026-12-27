@@ -1,17 +1,11 @@
 #include "common.h"
+#include "pvars/arachnoid.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "game/math.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct JobaBeamPickVars {
-    /* 0x00 */ u8 pad_00[0x80];
-    /* 0x80 */ f32 unk_80[4];
-    /* 0x90 */ u8 pad_90[0x1C8];
-    /* 0x258 */ s32 unk_258;
-    /* 0x25C */ s32 unk_25C;
-} JobaBeamPickVars;
 
 /* EE argument-bank order: owner/index/point/force in a0..a3, range/height in f12/f13. */
 extern int weapon_select_aim_target(void *, int, float, float, void *, int);
@@ -22,13 +16,13 @@ extern float g_joba_orbit_radius[] SDATA(D_L11_001B0558);
 /* Picks a new beam target point near the given point and pulls it toward the arena centre. Returns 1 when the point was already close enough. */
 int joba_beam_pick_target_point(Moby *object, float *from, float *to)
 {
-    JobaBeamPickVars *state = object->pvars;
+    ArachnoidVars *state = object->pvars;
     float delta[4] __attribute__((aligned(16)));
     float radial[4] __attribute__((aligned(16)));
     float radius, factor, height;
     int result;
-    state->unk_258 = weapon_select_aim_target(object, state->unk_25C, 200.0f, 200.0f, from, 0);
-    if (state->unk_258 == 1) qcopy(to, state->unk_80);
+    state->has_aim = weapon_select_aim_target(object, state->aim_target, 200.0f, 200.0f, from, 0);
+    if (state->has_aim == 1) qcopy(to, state->aim.position);
     else qcopy(to, g_hero.motion.pos);
     factor = 0.2f;
     /* The subtraction writes all 16 bytes, preserving the initialized input W. */

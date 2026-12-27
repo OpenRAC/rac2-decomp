@@ -68,7 +68,7 @@ int menu_label_draw_us2(LabelSO *label) {
 
     font = 1;
     font_flags = *(int *)((u8 *)label + 0x30);
-    if (font_flags & 8) {
+    if (font_flags & LABEL_LARGE_FONT) {
         font = 3;
         glyphs = g_font_glyphs_large;
     }
@@ -80,7 +80,7 @@ int menu_label_draw_us2(LabelSO *label) {
     ((void (*)(int, long))VU1_addGSregister)(0x47, 0x2004B);
 
     content_flags = *(int *)((u8 *)label + 0x30);
-    if (content_flags & 0x20) {
+    if (content_flags & LABEL_OF_THIS_LEVEL) {
         content = g_current_map_index - 1;
         if ((unsigned int)content >= 0x12) {
             content = -1;
@@ -95,12 +95,12 @@ int menu_label_draw_us2(LabelSO *label) {
         content = 0;
         *(int *)((u8 *)label + 0x48) = 0;
         *(int *)((u8 *)label + 0x4C) = 0;
-    } else if (content_flags & 0x80) {
+    } else if (content_flags & LABEL_OF_LIST_ENTRY) {
         content = *(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x40);
-        if (content_flags & 0x8000) {
+        if (content_flags & LABEL_BY_VIDEO_MODE) {
             variant = g_is_pal_video[0] != 0;
         }
-    } else if (content_flags & 0x100) {
+    } else if (content_flags & LABEL_OF_GRID_CELL) {
         char *cell;
         content = *(int *)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x3C);
         cell = *(char **)((*(char **)((char *)g_menu_system.current + 0xE8)) + 0x48) + content * 10;
@@ -113,7 +113,7 @@ int menu_label_draw_us2(LabelSO *label) {
             content = -1;
             limit = 0;
         }
-    } else if (content_flags & 0x1000) {
+    } else if (content_flags & LABEL_HELP) {
         char *st = (g_menu_system.current->focus);
         content = *(int *)(st + 0x40);
         id = *(short *)(*(char **)(st + 0x34) + content * 12);
@@ -152,7 +152,7 @@ int menu_label_draw_us2(LabelSO *label) {
         } else {
             *(int *)((u8 *)label + 0x48) = content;
             *(int *)((u8 *)label + 0x4C) = variant;
-            *(int *)((u8 *)label + 0x30) &= ~0x400;
+            *(int *)((u8 *)label + 0x30) &= ~LABEL_SCROLLS;
             *(int *)((u8 *)label + 0x3C) = 0;
         }
     } else {
@@ -160,18 +160,18 @@ int menu_label_draw_us2(LabelSO *label) {
     }
 
     text_flags = *(int *)((u8 *)label + 0x30);
-    if (text_flags & 4) {
+    if (text_flags & LABEL_TEXT) {
         if (*(int *)((u8 *)label + 0x34) == 0) {
             return 1;
         }
         text = TEXT(*(int *)((u8 *)label + 0x34));
-    } else if (text_flags & 0x1000) {
+    } else if (text_flags & LABEL_HELP) {
         if (*(int *)((u8 *)label + 0x34) == 0xFFFF) {
             return 1;
         }
         if (*(int *)((u8 *)label + 0x34) == 0) return 1;
         text = TEXT(*(int *)((u8 *)label + 0x34));
-    } else if ((text_flags & 0x100) && content == -1) {
+    } else if ((text_flags & LABEL_OF_GRID_CELL) && content == -1) {
         text = g_str_label_text_b;
     } else if (*(int *)((u8 *)label + 0x34) != 0) {
         unsigned int at = (unsigned int)(content * *(int *)((u8 *)label + 0x38)) >> 2 << 2;
@@ -181,7 +181,7 @@ int menu_label_draw_us2(LabelSO *label) {
     if ((*(int *)((u8 *)label + 0x30) & 0x11E4) == 0 && ((unsigned char *)&g_item_owned_flags)[content] == 0) {
         text = g_str_label_text_b;
     }
-    if (*(int *)((u8 *)label + 0x30) & 0x200) {
+    if (*(int *)((u8 *)label + 0x30) & LABEL_PLANET) {
         unsigned int at = (unsigned int)(content * *(int *)((u8 *)label + 0x38)) >> 2 << 2;
         char *table = *(char **)((u8 *)label + 0x34);
         int id = *(int *)(at + (unsigned int)table);
@@ -198,7 +198,7 @@ int menu_label_draw_us2(LabelSO *label) {
         if (helpResult < 0) text = TEXT(0x31B8);
         center_y += 8;
     }
-    if (*(int *)((u8 *)label + 0x30) & 0x800) if (g_item_enabled_flags[content] == 0) {
+    if (*(int *)((u8 *)label + 0x30) & LABEL_SKILL_POINT) if (g_item_enabled_flags[content] == 0) {
         text = TEXT(0x2C56);
         layout_flags |= 3;
     }
@@ -230,20 +230,20 @@ int menu_label_draw_us2(LabelSO *label) {
     tmp.s[11] = -(*(unsigned short *)((u8 *)label + 0x3C) & 0xF);
     win = tmp;
     if (g_label_outline_flag) gfx_draw_box_outline(win.s[0], win.s[1], win.s[2], win.s[3], 0x40303030);
-    if (*(int *)((u8 *)label + 0x30) & 0x10000) {
+    if (*(int *)((u8 *)label + 0x30) & LABEL_FULL_HEIGHT) {
         win.s[1] = *(unsigned short *)((u8 *)label + 0x24) - 1;
     }
     colour = 0x80F0F0F0;
     win.s[9] |= 4;
     DRAW(colour, text);
     win.s[9] ^= 4;
-    if (!(*(int *)((u8 *)label + 0x30) & 0x2000) && !(win.s[7] + 4 < win.s[1] - win.s[0])) {
-        if (!(*(int *)((u8 *)label + 0x30) & 0x400)) {
-            *(int *)((u8 *)label + 0x30) |= 0x400;
+    if (!(*(int *)((u8 *)label + 0x30) & LABEL_NEVER_SCROLLS) && !(win.s[7] + 4 < win.s[1] - win.s[0])) {
+        if (!(*(int *)((u8 *)label + 0x30) & LABEL_SCROLLS)) {
+            *(int *)((u8 *)label + 0x30) |= LABEL_SCROLLS;
         }
     } else {
         if (*(int *)((u8 *)label + 0x30) & 0x400)
-            *(int *)((u8 *)label + 0x30) ^= 0x400;
+            *(int *)((u8 *)label + 0x30) ^= LABEL_SCROLLS;
         *(int *)((u8 *)label + 0x3C) = 0;
     }
     if (g_last_window_value != *(int *)((u8 *)label + 0x34) && (*(int *)((u8 *)label + 0x30) & 0x400)) {
@@ -262,16 +262,16 @@ int menu_label_draw_us2(LabelSO *label) {
     g_last_window_value = *(int *)((u8 *)label + 0x34);
     set_top(&win, win.s[0]);
     win.s[5] -= tb; /* FAKEMATCH: unshift after the s[0] copy */
-    k = 0x20000; /* FAKEMATCH: mask kept in the reused stand-in */
+    k = LABEL_PLAIN; /* FAKEMATCH: mask kept in the reused stand-in */
     clip_flags &= k;
     if (clip_flags) {
         gfx_disable_screen_flag();
     }
     DRAW(colour, text);
-    if (*(int *)((u8 *)label + 0x30) & 0x20000) {
+    if (*(int *)((u8 *)label + 0x30) & LABEL_PLAIN) {
         gfx_enable_screen_flag();
     }
-    if (*(int *)((u8 *)label + 0x30) & 0x400) {
+    if (*(int *)((u8 *)label + 0x30) & LABEL_SCROLLS) {
         /* FAKEMATCH: y holds s[5] + 48 and then the s[0] copy, so the lhu waits for the add
            that reads it (anti dependence) as in retail. */
         y = (unsigned short)win.s[5] + 48;
@@ -280,7 +280,7 @@ int menu_label_draw_us2(LabelSO *label) {
         win.s[0] = y;
         win.s[5] = x;
         DRAW(colour, text);
-        if (*(int *)((u8 *)label + 0x30) & 0x400) {
+        if (*(int *)((u8 *)label + 0x30) & LABEL_SCROLLS) {
             /* FAKEMATCH: volatile store keeps the sum's store, which the constant gap no longer
                protects from flow's dead-store deletion */
             int so = label->so + ((g_pad_state.held & (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1)) == 0xF ? 10 : 3);

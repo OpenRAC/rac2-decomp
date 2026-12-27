@@ -6,7 +6,7 @@
 #include "vector_math.h"
 #include "game/audio.h"
 
-extern char *g_moby_pool_start_l08;
+extern Moby *g_moby_pool_start_l08;
 extern float g_tilt_weight_factor __attribute__((sda)), g_tilt_over_limit_degrees __attribute__((sda)), g_tilt_range_degrees __attribute__((sda));
 extern float g_tilt_restore_factor __attribute__((sda)), g_tilt_distance_divisor __attribute__((sda)), g_tilt_hero_trigger_degrees __attribute__((sda)), g_tilt_damp_factor __attribute__((sda));
 extern int seesaw_is_linked_switched_on(int);
@@ -22,7 +22,7 @@ void UpdateLinkedObjectTilt(Moby *moby) {
     case 0:
         vars->previous_tilt = 0;
         if (vars->first_end != -1) {
-            char *beamEnd = (char *)(((unsigned int)vars->first_end << 8) + (unsigned int)g_moby_pool_start_l08);
+            char *beamEnd = MOBY_AT(g_moby_pool_start_l08, vars->first_end);
             int partState = (unsigned char)beamEnd[0x20];
             if (partState != 0xFE) {
                 if (partState != 0xFD) {
@@ -31,7 +31,7 @@ void UpdateLinkedObjectTilt(Moby *moby) {
             }
         }
         if (vars->second_end != -1) {
-            char *beamEnd = (char *)(((unsigned int)vars->second_end << 8) + (unsigned int)g_moby_pool_start_l08);
+            char *beamEnd = MOBY_AT(g_moby_pool_start_l08, vars->second_end);
             int partState = (unsigned char)beamEnd[0x20];
             if (partState != 0xFE) {
                 if (partState != 0xFD) {

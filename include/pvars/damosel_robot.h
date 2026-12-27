@@ -3,6 +3,19 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum DamoselRobotState {
+    DAMOSEL_ROBOT_STANDS = 1,
+    DAMOSEL_ROBOT_STANDS_ALERT = 2,
+    DAMOSEL_ROBOT_GESTURES = 3,
+    DAMOSEL_ROBOT_LOOKS_AROUND = 4,
+    DAMOSEL_ROBOT_FOLLOWS_PATH = 5,
+    DAMOSEL_ROBOT_WAITS_FOR_AREA = 6,
+    DAMOSEL_ROBOT_WALKS_TO_ENTITY = 7,
+    DAMOSEL_ROBOT_WALKS_TO_GOAL = 8,
+    DAMOSEL_ROBOT_IS_HIT = 9
+};
+
 /*
  * The small robots of Damosel, that walk about, hunt other mobys and attack in turns.
  * Their updates: robot_update_behavior, flying_enemy_update_state.

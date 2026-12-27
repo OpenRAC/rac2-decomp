@@ -37,7 +37,7 @@ void gfx_draw_screen_wipe_us2(Moby *actor) {
     s32 color;
     float ratio;
     float height;
-    long long id;
+    long long spriteId;
     s32 i;
     s32 wipeHeight;
     s32 bandHeight;
@@ -65,7 +65,7 @@ void gfx_draw_screen_wipe_us2(Moby *actor) {
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     screen = &g_screen_adjust_offsets;
     AppendScreenRectPacket(0, 0, screen->display_width, state->unk_124, g_screen_wipe_fill_color, 0);
-    id = tex_get_effect_descriptor_us2(0x10);
+    spriteId = tex_get_effect_descriptor_us2(0x10);
     color = g_screen_wipe_band_color_end;
     {
         float scale = (float)(s32)((u32)color >> 24);
@@ -79,5 +79,5 @@ void gfx_draw_screen_wipe_us2(Moby *actor) {
     if (g_screen_wipe_max_band_height < bandHeight)
         bandHeight = g_screen_wipe_max_band_height;
     margin = g_screen_wipe_margin;
-    DrawTexturedQuad(-margin, wipeHeight - (bandHeight >> 1), screen->display_width + margin * 2, bandHeight, 0, 0, 0x20, 0x20, color, id);
+    DrawTexturedQuad(-margin, wipeHeight - (bandHeight >> 1), screen->display_width + margin * 2, bandHeight, 0, 0, 0x20, 0x20, color, spriteId);
 }

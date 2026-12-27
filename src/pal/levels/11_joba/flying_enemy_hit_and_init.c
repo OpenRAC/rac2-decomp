@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
@@ -53,7 +54,7 @@ void flying_enemy_hit_and_init_pal(Moby *moby) {
         if(hit) {
             Moby *other=hit->source;
             if(other && !moby->in_view &&
-            ((other->oclass)==0xA03 || (other->oclass)==0xB89)) (*(int *)((char *)hit+0x2C))=0;
+            ((other->oclass)==MOBY_CLASS_SND_EMITTER || (other->oclass)==MOBY_CLASS_BEAM_HAZARD)) (*(int *)((char *)hit+0x2C))=0;
             if((((JobaEnemy3Vars *)vars)->was_hit)) {
                 char *velocity=hit->push;
                 FastVecSub(v,(float *)arena_get_center_point(moby->parent),moby->position);

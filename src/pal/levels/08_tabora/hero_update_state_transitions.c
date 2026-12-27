@@ -123,22 +123,12 @@ void hero_update_state_transitions_l08_pal(void) {
     f32 velocity_vec[4] __attribute__((aligned(16)));
     s32 idle_choice;
     s32 press_age;
-    s32 unused_48;
-    f32 unused_4c;
-    void *unused_50;
-    void *unused_54;
-    void *unused_58;
-    s32 unused_5c;
-    s32 unused_60;
-    s32 unused_64;
     s32 apex_frames;
     s32 jump_press_age;
-    s32 unused_70;
     Moby *hero_moby;
     s32 prior_group;
     s32 prior_step;
     s32 prior_anim;
-    s32 unused_a0;
     s32 previous_state;
     s32 held_buttons;
 

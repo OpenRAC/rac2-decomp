@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "pal_units.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -23,11 +24,11 @@ extern CameraSystem g_camera_l04;
 void hero_steer_airborne_by_state_pal(void) {
     float probe_start[4], probe_end[4], yaw, speed, rate;
 
-    if (g_hero.state.current == 10) {
+    if (g_hero.state.current == HERO_STATE_PACK_JUMP) {
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy(((float *)g_hero.motion.momentum), ((float *)g_hero.move_impulse));
         g_hero.ground_speed = g_hero.motion.flat_speed;
-    } else if (g_hero.state.current == 16) {
+    } else if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP) {
         if (g_hero.state_timer >= 46) {
             ApproachValue(&g_hero.jump_gravity, PAL_ACCEL(PER_SEC_SQ(25)), PAL_ACCEL(PER_SEC_SQ(7)));
         }
@@ -39,7 +40,7 @@ void hero_steer_airborne_by_state_pal(void) {
         hero_approach_speed(0.0176f, PAL_ACCEL(0.0125f));
         cam_set_view_space_vector_length(((float *)g_hero.motion.velocity), ((float *)g_hero.motion.velocity), 0.0f);
         cam_offset_point_by_side_direction(((float *)g_hero.motion.velocity), ((float *)g_hero.motion.velocity), g_hero.ground_speed);
-    } else if (g_hero.state.current == 27) {
+    } else if (g_hero.state.current == HERO_STATE_LEDGE_JUMP) {
         if (g_hero.state_timer >= 34) {
             hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), 0.30019668f);
             ApproachHeroVelocity(PAL_ACCEL(PER_SEC_SQ(20)));
@@ -55,7 +56,7 @@ void hero_steer_airborne_by_state_pal(void) {
         probe_start[0] = g_hero.ledge_jump_speed;
         probe_start[2] = FastVecDot(((float *)g_hero.motion.velocity), ((float *)&g_hero.rot_matrix[8]));
         matrix_mul_vec3(((float *)g_hero.motion.velocity), probe_start, &g_hero);
-    } else if (g_hero.state.current == 11) {
+    } else if (g_hero.state.current == HERO_STATE_HIGH_JUMP) {
         g_hero.motion.move_yaw = g_hero.takeoff_yaw;
         qcopy(((float *)g_hero.motion.move_dir), ((float *)g_hero.takeoff_forward));
         hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), 0.13962635f);
@@ -92,7 +93,7 @@ void hero_steer_airborne_by_state_pal(void) {
         }
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy(((float *)g_hero.motion.momentum), ((float *)g_hero.move_impulse));
-    } else if (g_hero.state.current == 17) {
+    } else if (g_hero.state.current == HERO_STATE_WALL_JUMP) {
         g_hero.motion.move_yaw = g_hero.wall_jump_plane[3];
         qcopy(((float *)g_hero.motion.move_dir), ((float *)g_hero.wall_jump_plane));
         if (g_hero.state_timer >= 8) {
@@ -109,11 +110,11 @@ void hero_steer_airborne_by_state_pal(void) {
             }
         }
         g_hero.ground_speed = g_hero.motion.flat_speed;
-    } else if (g_hero.state.current == 0x81 && !g_spherical_world_alt) {
+    } else if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP && !g_spherical_world_alt) {
         hero_steer_heading(0, PAL_ACCEL(0.04f), PAL_ACCEL(0.2f), g_hero.air_turn_rate);
         g_hero.ground_speed = 0.0f;
     } else {
-        if (g_hero.state.current == 44) {
+        if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) {
             yaw = g_hero.motion.rot[2];
             g_hero.motion.yaw_error = math_approach_with_velocity(&yaw, g_hero.motion.move_yaw, &g_hero.motion.yaw_rate,
                                       PAL_ACCEL(0.018f), PAL_ACCEL(0.2f), 0.14660768f, 0);
@@ -172,7 +173,7 @@ void hero_steer_airborne_by_state_pal(void) {
                     rate = PAL_ACCEL(PER_SEC_SQ(10));
                 }
             }
-            if (g_hero.state.current == 15) {
+            if (g_hero.state.current == HERO_STATE_HELI_JUMP) {
                 hero_resolve_stick_direction(0, PAL_SPEED(PER_SEC(2.5f)));
                 rate = PAL_ACCEL(PER_SEC_SQ(3));
             }

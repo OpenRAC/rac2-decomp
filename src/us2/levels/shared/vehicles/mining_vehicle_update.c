@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/voice.h"
 #include "units.h"
 #include "moby_classes.h"
@@ -287,7 +288,7 @@ void mining_vehicle_update_us2(Moby *moby)
                 fresh = 1;
                 ui_set_hook_us2(0, ref_US2_L08_004201E0_00, 1);
                 script_queue_keyed_request(p->f194, p->f19c);
-                ref_US2_L08_004201E0_01(49, 0);
+                ref_US2_L08_004201E0_01(HERO_STATE_RIDE, 0);
                 set_hero_animation(g_mining_vehicle_hero_animation, 0, 15.0f);
                 qcopy(g_hero.motion.rot, moby->rot);
                 qcopy(g_hero.motion.pos, moby->position);

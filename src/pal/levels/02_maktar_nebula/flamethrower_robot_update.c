@@ -58,9 +58,6 @@ void flamethrower_robot_update_l02_pal(Moby *object)
     float range;
     float angle;
     s32 selection;
-    u8 *hp;
-    float dx;
-    float dy;
     u8 *goal;
 
     if (object->state == 1 || object == 0 || object->state == MOBY_FREE || object->state == MOBY_DELETED)

@@ -43,14 +43,12 @@ void wrench_update_pal(Moby *m)
     float angle;
     Moby *hero_moby;
     Moby *hero_moby_check;
-    char *t3;
-    char *mode;
+    char *hit_class;
     char *pos;
     VoicePoolRow *sound;
     TargetInfo *link;
     float yaw;
     float yaw_diff;
-    float lim;
     float range;
     float pull;
     float reach_scale;
@@ -273,7 +271,7 @@ void wrench_update_pal(Moby *m)
                 return;
             }
             if (g_nearby_mobys_l00 != 0 && g_nearby_mobys_l00->pclass != 0
-                && ((Moby *)(u8 *)g_nearby_mobys_l00)->pclass->type == 0x12) {
+                && ((Moby *)(u8 *)g_nearby_mobys_l00)->pclass->type == MOBY_TYPE_WATER) {
                 return;
             }
             if (record_is_current_flag_set() != 0) {
@@ -414,8 +412,8 @@ void wrench_update_pal(Moby *m)
         if ((coll_process_hit(0.4f, vectors[5], 0, g_hero.moby, vectors[1]) != 0
              || (moby_transform_joint_to_world(m, 0, vectors[5]), coll_process_hit(0.4f, vectors[5], 0, g_hero.moby, vectors[1]) != 0))
             && g_hero.wrench_hit_latch == 0 && (char *)g_collision_hit_l00.moby != 0) {
-            t3 = g_collision_hit_l00.moby->pclass;
-            if (t3 == 0 || *(s16 *)(t3 + 0x46) != 0x14) {
+            hit_class = g_collision_hit_l00.moby->pclass;
+            if (hit_class == 0 || *(s16 *)(hit_class + 0x46) != 0x14) {
                 link = moby_get_target_info(g_collision_hit_l00.moby);
                 if (link == 0 || link->attack_time == 0 || *(char **)(&link->attacker) != m) {
                     vec_copy(vectors[7], g_collision_hit_l00.moby->position);

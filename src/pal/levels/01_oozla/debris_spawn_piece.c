@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -39,7 +40,7 @@ char *debris_spawn_piece_l01_pal(Moby *parent,int kind,void *position,void *rota
         piece->draw_dist=128;
         *(float *)(vars+0x40)=math_random_angle();
         *(float *)(vars+0x38)=speed;
-        if(kind==0xA28) {
+        if(kind==MOBY_CLASS_DEBRIS_PIECE_2) {
             *(float *)(vars+0x44)=0.3490659f;
             if(speed==0.0f) *(float *)(vars+0x38)=math_random_float_range(9.0f,15.0f)*PAL_ACCEL(PER_SEC_SQ(1));
             *(float *)(vars+0x3C)=math_random_float_range(-3.0f,-1.5f)*0.020000001f;

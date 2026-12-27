@@ -7,7 +7,7 @@
 #include "game/particles.h"
 #include "game/audio.h"
 #include "game/gameplay.h"
-extern char *D_L20_001B2F9C_1 __attribute__((sda));
+extern Moby *D_L20_001B2F9C_1 __attribute__((sda));
 
 extern float g_frame_time_scale_l20 __attribute__((sda));
 
@@ -50,7 +50,7 @@ void triggered_burst_update_l20(char *moby_arg) {
         if (value <= 0) {
             break;
         }
-        value = (int)((char *)D_L20_001B2F9C_1 + (value << 8));
+        value = (int)((char *)&D_L20_001B2F9C_1[value]);
         if (value == 0) {
             break;
         }

@@ -3,6 +3,29 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum YetiBehavior {
+    YETI_IS_HIDDEN = 0,
+    YETI_IS_CALM = 1,
+    YETI_FIGHTS = 2,
+    YETI_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum YetiState {
+    YETI_STANDS = 1,
+    YETI_ENDS_WALK = 3,
+    YETI_LANDS = 7,
+    YETI_WALKS_BACK = 8,
+    YETI_COMES_UP = 10,
+    YETI_SHAKES_OFF_SNOW = 11,
+    YETI_CHASES = 14,
+    YETI_POUNCES = 15,
+    YETI_HITS = 16,
+    YETI_FOLLOWS_THROUGH = 17,
+    YETI_PAUSES = 24
+};
+
 /*
  * Class 4304 (MOBY_CLASS_YETI).
  * Its update: yeti_update.

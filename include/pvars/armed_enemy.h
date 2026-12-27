@@ -5,6 +5,34 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum ArmedEnemyBehavior {
+    ARMED_ENEMY_WANDERS = 2,
+    ARMED_ENEMY_AIMS = 3,
+    ARMED_ENEMY_FIGHTS = 4,
+    ARMED_ENEMY_GESTURES = 5,
+    ARMED_ENEMY_IS_PUSHED = 6,
+    ARMED_ENEMY_IS_HIT = 7
+};
+
+/* Moby.state */
+enum ArmedEnemyState {
+    ARMED_ENEMY_STANDS = 3,
+    ARMED_ENEMY_WALKS = 6,
+    ARMED_ENEMY_RUNS = 7,
+    ARMED_ENEMY_SIDESTEPS_LEFT = 8,
+    ARMED_ENEMY_SIDESTEPS_RIGHT = 9,
+    ARMED_ENEMY_CIRCLES = 10,
+    ARMED_ENEMY_BACKS_AWAY = 11,
+    ARMED_ENEMY_LAUGHS = 12,
+    ARMED_ENEMY_STARTS_SPIN = 13,
+    ARMED_ENEMY_SPINS = 14,
+    ARMED_ENEMY_ENDS_SPIN = 15,
+    ARMED_ENEMY_STARTS_SWING = 16,
+    ARMED_ENEMY_SWINGS = 17,
+    ARMED_ENEMY_ENDS_SWING = 18
+};
+
 /*
  * Class 2506.
  * Its update: armed_enemy_update_combat.

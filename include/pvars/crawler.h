@@ -3,6 +3,22 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum CrawlerState {
+    CRAWLER_STARTS = 0,
+    CRAWLER_WAITS = 1,
+    CRAWLER_DIGS = 2,
+    CRAWLER_WAITS_TO_RISE = 3,
+    CRAWLER_LEAPS = 4,
+    CRAWLER_LANDS = 5,
+    CRAWLER_WANDERS = 6,
+    CRAWLER_HUNTS = 7,
+    CRAWLER_ATTACKS = 8,
+    CRAWLER_IS_HIT = 9,
+    CRAWLER_TURNS_BACK = 10,
+    CRAWLER_DIES = 11
+};
+
 /*
  * Class 2502 (MOBY_CLASS_SPITTING_DUNE_CRAWLER).
  * Its update: UpdateTaboraChaseEnemyAI.

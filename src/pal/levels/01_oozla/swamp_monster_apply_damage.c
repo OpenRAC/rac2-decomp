@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby_blocks.h"
 #include "structs/impact.h"
 #include "structs/path.h"
@@ -14,6 +15,7 @@
 #include "pvars/swamp_monster_eye.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "pvars/swamp_monster.h"
 extern u8 *D_L01_001B255C_sda[] __attribute__((sda));
 extern void anim_start_blended_pal(void *a0, s32 a1, s32 a2, s32 a3);
 extern s32 g_moby_group_count_l01[] __attribute__((sda));
@@ -43,7 +45,7 @@ void swamp_monster_apply_damage_pal(Moby *moby)
     s32 hit_duration;
     u16 class_id;
 
-    if (moby->behavior >= 5 && moby->behavior <= 6 && 0.0f < state->info.health) {
+    if (moby->behavior >= SWAMP_MONSTER_RECOVERS && moby->behavior <= SWAMP_MONSTER_IS_HIT && 0.0f < state->info.health) {
         owned_effect = moby_get_hit(moby, 0x10000, 0);
         hit_source = owned_effect;
         if (state->info.hit_timer >= 1)
@@ -52,7 +54,7 @@ void swamp_monster_apply_damage_pal(Moby *moby)
         if (hit_source != 0 && 0.0f < damage) {
             if (moby->group != MOBY_NO_GROUP && state->first_arm != -1) {
                 class_id = hit_source->source->oclass;
-                hit_duration = (class_id == 0xCE4 || class_id == 0xCE5) ? 50 : 0;
+                hit_duration = (class_id == MOBY_CLASS_GRAVITY_BOMB_PROJECTILE || class_id == MOBY_CLASS_BLAST) ? 50 : 0;
                 for (member_list = g_moby_group_lists_l01[moby->group];
                      moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l01[0] && member_list != 0 &&
                      ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_group_lists_l01[moby->group]);
@@ -82,7 +84,7 @@ void swamp_monster_apply_damage_pal(Moby *moby)
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 10);
             state->info.health = 0.0f;
-            moby_set_state(moby, 0, 6);
+            moby_set_state(moby, 0, SWAMP_MONSTER_IS_HIT);
             moby->flags = moby->flags & ~MOBY_IS_TARGET;
         } else {
             if (1.0f <= damage) {
@@ -90,7 +92,7 @@ void swamp_monster_apply_damage_pal(Moby *moby)
                 if (moby->next_seq != 4)
                     anim_start_blended_pal(moby, 4, 0, 3);
                 moby->flags = moby->flags & ~MOBY_IS_TARGET;
-                moby_set_state(moby, 0, 6);
+                moby_set_state(moby, 0, SWAMP_MONSTER_IS_HIT);
             }
             if (0.1f < damage) {
                 FastVecSub(state->push, moby->position, g_hero.motion.pos);
@@ -105,6 +107,6 @@ void swamp_monster_apply_damage_pal(Moby *moby)
         moby->hit_slot = MOBY_NO_HIT;
     }
     swamp_monster_sync_linked_parts_health(moby);
-    if (moby->behavior >= 5 && moby->behavior <= 6)
+    if (moby->behavior >= SWAMP_MONSTER_RECOVERS && moby->behavior <= SWAMP_MONSTER_IS_HIT)
         hud_start_overlay(1, 0, state->info.health / IntToFloat(state->info.max_health));
 }

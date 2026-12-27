@@ -132,16 +132,16 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 }
 
 /* Draws one centred texture label. */
-static __inline__ void sprite(char *id, int col, float x, int y, float a, float b, float c)
+static __inline__ void sprite(char *object, int col, float x, int y, float x_scale, float y_scale, float frame)
 {
-    gfx_draw_scaled_object_two_axes(id, col, x, (float)y, a, b, c);
+    gfx_draw_scaled_object_two_axes(object, col, x, (float)y, x_scale, y_scale, frame);
 }
 
 /* The status bar's bottom edge. */
 static __inline__ int hud_bar_bottom(void)
 {
     int mode = g_hud_mode_l19;
-    int h = g_screen_height;
+    int screen_height = g_screen_height;
     float scaled = g_hud_bar_height * g_hud_scale_l19 + 0.5f;
     float scale = g_hud_scale_l19;
     int y;
@@ -150,7 +150,7 @@ static __inline__ int hud_bar_bottom(void)
         y = (int)(scaled + -4.0f);
     else
         y = scaled;
-    return h - y + hud_size(mode, g_hud_size_value, scale, 0.5f);
+    return screen_height - y + hud_size(mode, g_hud_size_value, scale, 0.5f);
 }
 
 /* Draws the level's heads-up display: the health bar with its labels, the warning and counter text, and the pickup icon (PAL version). */
@@ -188,7 +188,7 @@ int draw_level_status_hud_pal(void)
         unsigned char *str;
         int y;
         float x;
-        unsigned int c0, c1;
+        unsigned int bar_color_low, bar_color_high;
         int entry;
         float fade, z;
         entry = 0x8710;
@@ -210,14 +210,14 @@ int draw_level_status_hud_pal(void)
             float magnitude = math_fabs(delta);
             if (magnitude > fade) delta /= magnitude;
         }
-        c0 = g_hud_color_start;
-        c1 = g_hud_color_end;
+        bar_color_low = g_hud_color_start;
+        bar_color_high = g_hud_color_end;
         ((HudState *)state)->level += delta;
         ratio = ((HudState *)state)->level / *(float *)(hero + 0x1840);
-        palette.a = c0;
-        palette.b = c1;
+        palette.a = bar_color_low;
+        palette.b = bar_color_high;
         *(struct Palette *)colors = palette;
-        colors[1] = FastTweenColor(c0,c1,ratio);
+        colors[1] = FastTweenColor(bar_color_low,bar_color_high,ratio);
         gfx_draw_screen_rectangle((int)g_hud_rect_left,
             g_screen_height - hud_coord(g_hud_mode_l19, g_hud_bar_height, 0.5f, 1, -4.0f),
             (int)(g_hud_rect_left + g_hud_rect_width * ratio),
@@ -297,11 +297,11 @@ int draw_level_status_hud_pal(void)
                 hero_end_saved_float_hold();
             }
             if (state[0x8A] < 3) {
-                int c=color|0xF0F0B0;
-                colors[0]=c;
-                colors[1]=c;
-                colors[2]=c;
-                colors[3]=c;
+                int icon_color=color|0xF0F0B0;
+                colors[0]=icon_color;
+                colors[1]=icon_color;
+                colors[2]=icon_color;
+                colors[3]=icon_color;
                 tex=GetIconFrame(0xEAA2,3);
                 x=FloatToInt((float)g_screen_width-g_hud_bar_right_margin_l19-dy);
                 y=FloatToInt(g_hud_bar_top_base+(float)g_hud_bar_y_offset_l19+(float)*(short *)(state + 0x8C)+top);

@@ -236,14 +236,14 @@ void mothership_update_us2(Moby *moby) {
         for (; &g_mothership_moby_begin[i] < g_mothership_moby_end; i++) {
                 obj = &g_mothership_moby_begin[i];
                 class_id = obj->oclass;
-                if (class_id == 0x7E5) {
+                if (class_id == MOBY_CLASS_STATE_MACHINE_ENEMY) {
                     g_mothership_crowd_mobys[crowd_count++] = obj;
-                } else if (class_id == 0x27D) {
+                } else if (class_id == MOBY_CLASS_PROXIMITY_EFFECT) {
                     qcopy(vecs, obj->position);
                     qcopy(g_hero.motion.pos, obj->position);
                 } else if (class_id == 0xF7E) {
                     state->parts[part_count++] = obj;
-                } else if (class_id == 0x120F) {
+                } else if (class_id == MOBY_CLASS_BOSS_PART) {
                     state->m610 = obj;
                 } else if (class_id == 0x123C) {
                     state->m614 = obj;

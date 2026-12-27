@@ -27,7 +27,7 @@ void part_spawn_impact_spark_burst_l00_pal(float *origin)
     float scale;
     float mag;
     float angle;
-    float f;
+    float randomValue;
     int id;
     int i;
     Particle *particle;
@@ -37,14 +37,14 @@ void part_spawn_impact_spark_burst_l00_pal(float *origin)
     ang = fast_arc_tan(toCamera[0], toCamera[1]);
 
     for (i = 19; i >= 0; i--) {
-        f = math_random_float_range(0.2f, 3.0f);
-        FastVecScale(dir, g_hero.gravity_dir, -(f * PAL_SPEED(PER_SEC(1))));
+        randomValue = math_random_float_range(0.2f, 3.0f);
+        FastVecScale(dir, g_hero.gravity_dir, -(randomValue * PAL_SPEED(PER_SEC(1))));
         id = FloatToInt(math_random_signed_float_range(1.0f, 2.0f));
-        f = math_random_float_range(0.3f, 0.75f) * 210000.0f;
+        randomValue = math_random_float_range(0.3f, 0.75f) * 210000.0f;
         spawnPos[0] = origin[0] + math_random_signed_float_range(0.0f, 0.2f);
         spawnPos[1] = origin[1] + math_random_signed_float_range(0.0f, 0.2f);
         spawnPos[2] = origin[2] + math_random_signed_float_range(0.0f, 0.2f);
-        particle = part_spawn_spinning_spark_pal((char *)spawnPos, 0.0f, 1.0f, 1.01f, f, id, (char *)dir, 0x7F202020, 1);
+        particle = part_spawn_spinning_spark_pal((char *)spawnPos, 0.0f, 1.0f, 1.01f, randomValue, id, (char *)dir, 0x7F202020, 1);
         if (particle != 0) {
             extra = particle->data;
             particle->blend = 0x44;

@@ -92,13 +92,13 @@ int mine_fall_pal(Moby *moby, char *fall) {
     if (*(float *)(fall + 0x54) != -1.0f && *(float *)(fall + 0x50) != -1.0f) {
         switch (*(short *)(fall + 0x3E)) {
         case 0: {
-            float s0;
+            float fall_rate;
             float numerator0;
-            s0 = math_fabs(*(float *)(fall + 0x8) / *(float *)(fall + 0x10));
-            if (2.0f < s0) {
+            fall_rate = math_fabs(*(float *)(fall + 0x8) / *(float *)(fall + 0x10));
+            if (2.0f < fall_rate) {
                 tmp_val = moby_get_anim_value(moby);
                 numerator0 = *(float *)(fall + 0x50) - tmp_val;
-                rate = numerator0 / s0;
+                rate = numerator0 / fall_rate;
                 if (0.0f < rate) {
                     ApproachValue((float *)&moby->anim_speed, rate, 0.120000005f);
                 }
@@ -111,9 +111,9 @@ int mine_fall_pal(Moby *moby, char *fall) {
                 moby->anim_speed = 0;
             } else {
                 float numerator1;
-                float h = *(float *)(fall + 0x10) * -0.5f;
+                float half_drop = *(float *)(fall + 0x10) * -0.5f;
                 fall_time = 60.0f;
-                hit_count = math_solve_quadratic(&root1, &root2, h, *(float *)(fall + 0x8) - h, moby->position[2] - ground_height);
+                hit_count = math_solve_quadratic(&root1, &root2, half_drop, *(float *)(fall + 0x8) - half_drop, moby->position[2] - ground_height);
                 if (hit_count > 0 && 0.0f < root1 && root1 < fall_time) {
                     fall_time = root1;
                 }
@@ -137,7 +137,7 @@ int mine_fall_pal(Moby *moby, char *fall) {
         }
     }
 
-    if (moby->anim_flags & 2) {
+    if (moby->anim_flags & MOBY_ANIM_ENDED) {
         flags |= 0x40;
     }
     if (!(*(int *)(fall + 0x24) & 4)) {
@@ -153,13 +153,13 @@ int mine_fall_pal(Moby *moby, char *fall) {
     FastVecAdd(target_pos, new_pos, fall);
     hit_count = coll_process_hit(IntToFloat(*(int *)(fall + 0x20)) * 0.0010742188f, target_pos, 16, moby, 0);
     if (i < hit_count) {
-        int **pp = g_nearby_mobys_l06;
+        int **list_ptr = g_nearby_mobys_l06;
         int k = hit_count;
         do {
-            if (moby_is_in_special_class_range(*pp) != 0) {
-                moby_queue_hit((char *)*pp, 1.0f, moby, 0x10000, ((moby->position)), fall);
+            if (moby_is_in_special_class_range(*list_ptr) != 0) {
+                moby_queue_hit((char *)*list_ptr, 1.0f, moby, 0x10000, ((moby->position)), fall);
             }
-            pp++;
+            list_ptr++;
         } while (--k != 0);
     }
 
@@ -176,14 +176,14 @@ int mine_fall_pal(Moby *moby, char *fall) {
         moby->position[2] = moby->position[2] - *(float *)(fall + 0x28);
         vec_scale_to_length(hit_normal, g_collision_hit_l06.normal.i, unit_len);
         if (0.707f <= hit_normal[2]) {
-            float e = FastVecDot(fall, hit_normal);
-            if (e < 0.0f) {
+            float impact = FastVecDot(fall, hit_normal);
+            if (impact < 0.0f) {
                 hit_prev = &g_collision_hit_l06;
                 if (hit_prev->moby == 0 || hit_prev->surface > 0) {
                     flags |= 1;
                     *(short *)(fall + 0x3E) = 2;
                 }
-                vec_scale_to_length(push_vec, hit_normal, e);
+                vec_scale_to_length(push_vec, hit_normal, impact);
                 FastVecSub(fall, fall, push_vec);
                 if (*(short *)(fall + 0x3E) == 2) {
                     slide_speed = FastVecLength(fall);
@@ -192,10 +192,10 @@ int mine_fall_pal(Moby *moby, char *fall) {
                 }
             }
         } else {
-            float d = FastVecDot(fall, hit_normal);
-            if (d < 0.0f) {
-                d = d * -(*(float *)(fall + 0x30) + unit_len);
-                vec_scale_to_length(push_vec, hit_normal, d);
+            float dot = FastVecDot(fall, hit_normal);
+            if (dot < 0.0f) {
+                dot = dot * -(*(float *)(fall + 0x30) + unit_len);
+                vec_scale_to_length(push_vec, hit_normal, dot);
                 FastVecAdd(fall, fall, push_vec);
             }
         }

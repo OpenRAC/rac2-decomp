@@ -8,7 +8,6 @@ static inline int ts_dist(int a, int size) {
 }
 
 /* The registers of the EE that the C code uses itself. */
-#define HW_REG(address) (*(volatile unsigned int *)(address))
 #define DMA_TO_IPU_ADDRESS 0x1000B410
 #define IPU_POSITION 0x10002020 /* bits 0 to 6: the bit it reads; 8 to 11 and 16 to 17: rows in its input */
 /* IPU_POSITION: the bit in the 16 bytes that the IPU reads, and how many times 16 bytes it has read ahead. */
@@ -19,8 +18,8 @@ static inline int ts_dist(int a, int size) {
    fields -1 if none) and marks the entry used. Always returns 1. */
 /* rac1-decomp src/game/movie/vibuf.c: viBufGetTs() */
 int VideoBufferTakeTimestamp(ViBuf *buf, TimeStamp *stamp) {
-    unsigned int address = HW_REG(DMA_TO_IPU_ADDRESS);
-    unsigned int position = HW_REG(IPU_POSITION);
+    unsigned int address = *(volatile unsigned int *)DMA_TO_IPU_ADDRESS;
+    unsigned int position = *(volatile unsigned int *)IPU_POSITION;
     int bit = IPU_BIT(buf->ipu_position);
     int size = buf->slot_count << VI_SLOT_LOG2;
     int found = 0;

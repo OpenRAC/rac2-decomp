@@ -34,7 +34,7 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
         if (rider_vars->anim_id == -1) {
             bike->route = g_paths_l04[bike->path];
         } else if (g_race_challenge_table[g_hoverbike_race_index].flags & 4) {
-            bike->route = g_paths_l04[bike->path_2];
+            bike->route = g_paths_l04[bike->extra_branches[0]];
             if (bike->anim_id == 1 && bike->anim_frame >= 3) {
                 point_index = 0x82;
             }
@@ -44,10 +44,10 @@ void hoverbike_select_route_point(Moby *racer, EnemyHoverbikeVars *bike, s32 sna
         point_index = FindNearestRoutePointIndex_any(racer, bike->route, 1);
     }
     if (snap_to_point != 0) {
-        vec_copy(racer->position, bike->route + point_index * 16 + 0x10);
+        vec_copy(racer->position, &bike->route->points[point_index]);
     }
     point_dist = IntToFloat(point_index);
-    point_dist = point_dist * *(f32 *)(bike->route + 0x1C);
+    point_dist = point_dist * bike->route->points[0].w;
     if (bike->near_hero != 0) {
         target_dist = point_dist + 15.0f;
     } else {

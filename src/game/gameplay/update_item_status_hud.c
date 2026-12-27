@@ -51,8 +51,6 @@ void UpdateItemStatusHud(UiHud *self)
 {
     int x, y, color, boltValue;
     int selX, selY, selColor;
-    UiIcon *slotWidget;
-    UiIcon *slotAlphaWidget;
     int selected, present;
     int previous, item, threshold, low;
     UIWord limit;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "structs/hit_info.h"
 #include "enums/hero_anim.h"
@@ -170,7 +171,6 @@ void hero_update_state_machine_l23(void)
     float shared_speed;
     float shared_rate;
     float shared_limit;
-    u8 *hero;
 
     /* Only one state arm runs per invocation. Its temporary vectors and probe
      * records share storage; every pointer passed to a common tail is resident. */
@@ -322,7 +322,6 @@ case HERO_STATE_DYING: case HERO_STATE_MAGNET_ATTACK: case HERO_STATE_STAND_STIL
     hero_try_surface_push_response(3.7f, 0.0f, 0.35f);
     hero_resolve_stick_direction(1.0f, 0);
     if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON) && g_hero.hide_hero) {
-
         *(VecQuad *)&workspace.state_00.forward = 0; workspace.state_00.forward.x = 1.0f;
         matrix_mul_vec3(g_hero.motion.move_dir, &workspace.state_00.forward, &FLD(g_camera_l23, u8, 0x370));
         g_hero.motion.move_yaw = FLD(g_camera_l23, float, 0x158);
@@ -385,7 +384,7 @@ case HERO_STATE_DYING: case HERO_STATE_MAGNET_ATTACK: case HERO_STATE_STAND_STIL
     case HERO_STATE_FREEZE_IN_WATER:
         {
         if (g_hero.freeze_moby == 0) {
-            Moby *new_moby = CreateMoby(0x52A);
+            Moby *new_moby = CreateMoby(MOBY_CLASS_ICE_CUBE);
             g_hero.freeze_moby = new_moby;
             if (g_hero.freeze_moby != 0) {
                 qcopy(new_moby->position, &g_hero.motion);
@@ -518,7 +517,6 @@ case HERO_STATE_SWIM: case HERO_STATE_SWIM_IDLE: case HERO_STATE_HYDRO_PACK_DASH
     }
     if (g_hero.state.current!=HERO_STATE_HYDRO_PACK_DASH || !((u32)g_pad_state.held&(PAD_R2 | PAD_R1))) g_hero.target_speed*=controllerScale;
     if (fast_dec_word_timer(&g_hero.puff_timer)) {
-
         int low,high,choice;
         moby_transform_joint_to_world(g_hero.moby,4,&workspace.state_32.position);
         *(VecQuad *)&workspace.state_32.lateral = 0; workspace.state_32.lateral.x = 0.4f;
@@ -537,7 +535,6 @@ case HERO_STATE_SWIM: case HERO_STATE_SWIM_IDLE: case HERO_STATE_HYDRO_PACK_DASH
         if (FastDecTimer(&g_hero.pack_particle_timer) && (attachment=g_hero.items[3].moby) && ((Moby *)attachment)->oclass == 0x261) {
             int i;
             for(i=0;i<4;++i) {
-
                 float energy;
                 moby_transform_joint_to_world(attachment,i%2,&workspace.state_32.position);
                 *(VecQuad *)&workspace.state_32.lateral = 0; workspace.state_32.lateral.x = -0.15f;
@@ -616,7 +613,6 @@ case HERO_STATE_WATER_SURFACE_HURT:
 case HERO_STATE_DROWN:
 case HERO_STATE_DYING_UNDERWATER:
 {
-
     float speed = FastVecLength(g_hero.motion.momentum);
     ApproachValue(&speed, 0.0f, PER_SEC_SQ(4));
     vec_scale_to_length(g_hero.motion.momentum, g_hero.motion.momentum, speed);
@@ -759,7 +755,6 @@ case HERO_STATE_GRAPPLE_SHOOT:
 
 case HERO_STATE_GRAPPLE_PULL:
 {
-
     float bearing,firstRoot,secondRoot;
     qcopy(&workspace.state_24.targetPosition, g_hero.grapple_target->position);
     g_hero.grapple_distance=fast_vec_dist(g_hero.motion.pos,&workspace.state_24.targetPosition);
@@ -801,7 +796,6 @@ case HERO_STATE_GRAPPLE_PULL:
 
 case HERO_STATE_GRAPPLE_HANG:
 {
-
     ApproachValue(&g_hero.tether_radius,g_hero.grapple_target_radius,PER_SEC(10));
     qcopy(g_hero.motion.velocity, g_hero.motion.displacement);
     FastVecScale(g_hero.motion.velocity,g_hero.motion.velocity,0.9f);
@@ -999,7 +993,6 @@ case HERO_STATE_WRENCH_SLAM:
     if (g_hero.ground_distance > 2.25f) limit = PER_SEC_SQ(231);
     else if (g_hero.ground_distance > 1.8f) limit = 0.08983333f;
     if (!g_hero.anim_changing && g_hero.anim_frame > 23.5f && g_hero.motion.displacement[2] < 0.0f && g_hero.air_frames) {
-
         qcopy(&workspace.state_14.delta, g_hero.motion.pos);
         hero_apply_mode_transform_reversed(&workspace.state_14.delta, &workspace.state_14.delta, -0.5f);
         vec_scale_to_length(&workspace.state_14.force, g_hero.rot_matrix, 2.0f);
@@ -1216,7 +1209,6 @@ case HERO_STATE_WALLOPER_ATTACK:
     {
         u8 *target;
         if (g_hero.state.current==HERO_STATE_WALLOPER_ATTACK && g_hero.state_timer>start && g_hero.state_timer<22 && (target=g_hero.items[0].moby)) {
-
             float angle;
             int hit;
             workspace.state_1f.impulse.x=FastCos(g_hero.motion.rot[2])*2.0f;
@@ -1378,7 +1370,6 @@ case HERO_STATE_RUN: case HERO_STATE_WADE:
 
 case HERO_STATE_CHARGE_BOOTS:
 {
-
     float turn, lean;
     s32 hits, i;
     snd_update_slot_object(4, g_hero.moby, 13);
@@ -1501,7 +1492,6 @@ case HERO_STATE_CHARGE_BOOTS:
    alongside it when the flag at 0x660 is set. */
 case HERO_STATE_GRIND: case HERO_STATE_GRIND_JUMP: case HERO_STATE_GRIND_RAIL_TRANSFER: case HERO_STATE_GRIND_ATTACK: case HERO_STATE_GRIND_HURT:
 {
-
     int typeAllowsPose,poseAvailable,heightJump,configuration;
     if ((u32)(g_hero.state.current-0x28)>=2 && g_hero.state.current!=HERO_STATE_GRIND_HURT) snd_update_slot_object(0,g_hero.moby,0);
     else {
@@ -1511,7 +1501,6 @@ case HERO_STATE_GRIND: case HERO_STATE_GRIND_JUMP: case HERO_STATE_GRIND_RAIL_TR
         g_hero.sound_slots[0]=-1;
     }
     if (g_hero.state.current==HERO_STATE_GRIND || g_hero.state.current==HERO_STATE_GRIND_ATTACK) {
-
         float angle;
         float magnitude;
         qcopy(&workspace.state_27.first, g_hero.motion.pos);
@@ -1709,7 +1698,6 @@ case HERO_STATE_GRIND: case HERO_STATE_GRIND_JUMP: case HERO_STATE_GRIND_RAIL_TR
                 g_hero.motion.pos[2]=g_hero.rail_point[2];
         }
         if (g_hero.state.current==HERO_STATE_GRIND_ATTACK && g_hero.state_timer<20) {
-
             float angle=math_random_signed_float_range(DEG(20),DEG(35));
             angle=FastAddRotations(g_hero.rail_dir_yaw,angle);
             workspace.state_27.direction.x=FastCos(angle);workspace.state_27.direction.y=FastSin(angle);workspace.state_27.direction.z=0.0f;
@@ -1723,7 +1711,6 @@ case HERO_STATE_GRIND: case HERO_STATE_GRIND_JUMP: case HERO_STATE_GRIND_RAIL_TR
 
 case HERO_STATE_ZIPLINE:
 {
-
     float angle, radius, distance, vertical_error;
     s32 next_index;
     hero_get_overhead_hand_pos(&workspace.state_71.reference_position);
@@ -1800,7 +1787,6 @@ case HERO_STATE_CLANK_LEDGE_HANG_ENTRY: case HERO_STATE_CLANK_LEDGE_HANG:
 
 case HERO_STATE_LEDGE_SHIMMY_POSITIVE_YAW: case HERO_STATE_LEDGE_SHIMMY_NEGATIVE_YAW:
 {
-
     FastVecSub(g_hero.motion.move_dir, g_hero.ledge_hang_pos, g_hero.ledge_pull_pos);
     g_hero.motion.move_yaw = fast_arc_tan(g_hero.motion.move_dir[0], g_hero.motion.move_dir[1]);
     hero_steer_heading(0, 0.02f, 0.2f, DEG_PER_SEC(270));
@@ -1828,7 +1814,6 @@ case HERO_STATE_SLIP:
 case HERO_STATE_FALL: case HERO_STATE_GRAPPLE_SWING_FALL:
 {
     if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) {
-
         float target = g_hero.ground_distance > 4.0f ? DEG(25) : 0.0f;
         qcopy(&workspace.state_06.rotation, g_hero.motion.rot);
         math_approach_with_velocity(&workspace.state_06.rotation.y, target, &g_hero.motion.rot_spring_vel[1], 0.02f, 0.3f, DEG_PER_SEC(150), 0);
@@ -2004,7 +1989,6 @@ case HERO_STATE_GIANT_CLANK_JUMP: case HERO_STATE_QUICKSAND_JUMP: case HERO_STAT
             if (g_hero.state.current == HERO_STATE_PACK_JUMP && g_hero.state_timer < 34)
                 cam_offset_point_by_side_direction(g_hero.motion.velocity, g_hero.motion.velocity, g_hero.state_timer * PER_SEC_SQ(53));
             if (g_hero.state_timer < 10 && g_hero.stick_magnitude > 0.2f) {
-
                 qcopy(&workspace.state_07.origin, g_hero.motion.pos);
                 cam_offset_point_in_view_space(&workspace.state_07.origin, &workspace.state_07.origin, 0.5f);
                 cam_offset_point_by_side_direction(&workspace.state_07.endpoint, &workspace.state_07.origin, 0.95f);
@@ -2037,7 +2021,6 @@ case HERO_STATE_GIANT_CLANK_JUMP: case HERO_STATE_QUICKSAND_JUMP: case HERO_STAT
     if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP)
         moby_trail_update(&g_hero.trail, g_hero.state_timer < 14 ? 0 : 2);
     if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP && g_hero.state_timer > 8 && g_hero.anim_frame < 28.0f) {
-
         int count, i;
         hero_build_relative_point(&workspace.state_07.origin, 1, 0.8f, 0.0f, 0.3f);
         count = coll_process_hit(&workspace.state_07.origin, 0.9f, 0, g_hero.moby, 0);
@@ -2075,7 +2058,6 @@ case HERO_STATE_HURT:
 
 case HERO_STATE_APPROACH_TARGET_POSE:
 {
-
     float distance;
     u8 mode;
     float weight;
@@ -2115,7 +2097,6 @@ turn_done:
 
 case HERO_STATE_BRAKE_AT_TARGET_POSITION:
 {
-
     FastVecSub(&workspace.state_63.difference, g_hero.target_pose, g_hero.motion.pos);
     if (FastVecDot(&workspace.state_63.difference, g_hero.motion.momentum) < 0.0f)
         vec_clear_128(g_hero.motion.momentum);
@@ -2270,7 +2251,6 @@ case HERO_STATE_CLANK_HURT:
 
 case HERO_STATE_CLANK_LEDGE_SHIMMY_YAW_PLUS_90: case HERO_STATE_CLANK_LEDGE_SHIMMY_YAW_MINUS_90:
 {
-
     g_hero.anim_speed=1.3f;
     FastVecSub(g_hero.motion.move_dir,g_hero.ledge_hang_pos,g_hero.ledge_pull_pos);
     g_hero.motion.move_yaw=fast_arc_tan(g_hero.motion.move_dir[0],g_hero.motion.move_dir[1]);
@@ -2304,7 +2284,6 @@ case HERO_STATE_GIANT_CLANK_DYING:
 
 case HERO_STATE_GIANT_CLANK_PUNCH:
 {
-
     s32 mode;
     hero_resolve_stick_direction(1.0f, 0);
     hero_steer_heading(0, 0.02f, 0.2f, DEG_PER_SEC(110));
@@ -2367,7 +2346,6 @@ case HERO_STATE_GIANT_CLANK_PUNCH:
 
 case HERO_STATE_GIANT_CLANK_TRIANGLE_ATTACK:
 {
-
     g_hero.target_speed = 0.0f;
     hero_approach_speed(0.0f, PER_SEC_SQ(17.7f));
     vec_clear_128(g_hero.motion.velocity);
@@ -2390,7 +2368,6 @@ case HERO_STATE_GIANT_CLANK_TRIANGLE_ATTACK:
 
 case HERO_STATE_GIANT_CLANK_FALL:
 {
-
     hero_resolve_stick_direction(PER_SEC(13), 0);
     hero_build_relative_point(&workspace.state_58.effect_position, 1, 0.0f, 0.0f, -1.0f);
     coll_sweep_from_object(g_hero.moby, &workspace.state_58.effect_position, 3.5f, 0x30000, 2.0f, 1.0f, 0, 1, 0);
@@ -2405,7 +2382,6 @@ case HERO_STATE_GIANT_CLANK_FALL:
 
 case HERO_STATE_GIANT_CLANK_RUN:
 {
-
     float first_angle, second_angle, turn;
     s32 i;
     FastDiffRots(g_hero.motion.rot[2], g_hero.motion.move_yaw);
@@ -2473,7 +2449,6 @@ case HERO_STATE_GIANT_CLANK_RUN:
 case HERO_STATE_GIANT_CLANK_HURT:
 case 0x5a:
 {
-
     float length, elevation;
     vec_scale_to_length(&workspace.state_59.effect_position, g_hero.motion.velocity, 3.5f);
     vec_add_transformed_point(g_hero.moby, &workspace.state_59.effect_position, 0.0f, 0.0f, 2.0f);

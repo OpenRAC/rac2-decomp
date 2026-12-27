@@ -403,9 +403,9 @@ void UpdateArenaController_pal(char *actor) {
             if(arena->slots[arena->slot] && moby_has_free_child_slot_state2(arena->slots[arena->slot])) {
                 int i;
                 for(i=arena->counts[3];i<*(short *)(wave_row + 6);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_PX6_BLADEBALL);
-                for(i=arena->counts[1];i<*(short *)(wave_row + 2);i++) spawned|=arena_claim_enemy(actor,0xb22);
+                for(i=arena->counts[1];i<*(short *)(wave_row + 2);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MSR_CHAINSAW_MODEL);
                 for(i=arena->counts[2];i<*(short *)(wave_row + 4);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER);
-                for(i=arena->counts[0];i<*(short *)wave_row;i++) spawned|=arena_claim_enemy(actor,0x9ca);
+                for(i=arena->counts[0];i<*(short *)wave_row;i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MEGACORP_GLADIATOR);
             }
             if(!arena->counts[4] && *(unsigned char *)(wave_row + 0x10) && !arena->counts[5] && *(unsigned char *)(wave_row + 0x11)) {
                 char *a, *b;

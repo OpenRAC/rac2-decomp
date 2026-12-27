@@ -8,7 +8,7 @@
 #include "vector_math.h"
 #include "game/math.h"
 
-extern unsigned char *g_moby_pool_start_l02[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[3] __attribute__((sda));
 extern float g_tether_swing_tilts[2];
 extern float g_tether_swing_velocity_limit __attribute__((sda));
 
@@ -20,7 +20,7 @@ extern float g_tether_swing_velocity_limit __attribute__((sda));
    product, the point is replaced by the velocity and the result is 1. */
 int tether_swing_entity_pal(Moby *actor) {
     TetherVars *state = actor->pvars;
-    Moby *entity = g_moby_pool_start_l02[0] + (state->linked_moby << 8);
+    Moby *entity = &g_moby_pool_start_l02[0][state->linked_moby];
     float tilt;
     float heading;
     float wantedVel[4];

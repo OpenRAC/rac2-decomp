@@ -25,7 +25,6 @@ char *spider_bot_create(char *position, char *velocity)
 {
     Moby *obj = CreateMoby(MOBY_CLASS_TURRET_SPIDER_BOT);
     char *rec;
-    VecQuad tmp;
     int iv;
     unsigned short v;
 

@@ -81,59 +81,59 @@ void three_part_turret_update_pal(Moby *self)
 
     three_part_turret_init_update_pal(self);
     switch (self->behavior) {
-    case 0:
+    case TURRET_BEHAVIOR_WAIT:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self, 0.0032000002f, PAL_SPEED(PER_SEC(4)), 0.0016755164f, 0.12566373f);
         if (vars->mode == 2 && vars->active) {
-            moby_set_state(self, 11, 4);
+            moby_set_state(self, TURRET_WAKES, TURRET_BEHAVIOR_ATTACK);
             if (self->next_seq != 1) anim_start_blended_pal(self, 1, 0, 3);
             if (vars->path != -1) {
-                moby_set_state(self, 10, 1);
+                moby_set_state(self, TURRET_FLIES_IN, TURRET_BEHAVIOR_FLY_IN);
                 if (self->next_seq != 26) anim_start_blended_pal(self, 26, 0, 3);
             }
         } else if (vars->alerted) {
-            moby_set_state(self, 9, 3);
+            moby_set_state(self, TURRET_RESTS, TURRET_BEHAVIOR_REST);
             vars->alerted = 0;
             if (vars->timer < 250) vars->timer = PAL_FRAMES(math_random_int_range(480, 600));
         }
         break;
-    case 2:
+    case TURRET_BEHAVIOR_HOVER:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self, 0.0032000002f, PAL_SPEED(PER_SEC(4)), 0.0016755164f, 0.12566373f);
         if (vars->mode == 2 && vars->active) {
-            moby_set_state(self, 5, 4);
+            moby_set_state(self, TURRET_DROPS, TURRET_BEHAVIOR_ATTACK);
             if (self->next_seq != 25) anim_start_blended_pal(self, 25, 0, 3);
         } else if (vars->alerted && vars->active) {
             vars->alerted = 0;
-            moby_set_state(self, 5, 4);
+            moby_set_state(self, TURRET_DROPS, TURRET_BEHAVIOR_ATTACK);
             if (self->next_seq != 25) anim_start_blended_pal(self, 25, 0, 3);
         }
         break;
-    case 3:
+    case TURRET_BEHAVIOR_REST:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self, 0.0032000002f, PAL_SPEED(PER_SEC(4)), 0.0016755164f, 0.12566373f);
         if (vars->mode == 2 && vars->active) {
-            moby_set_state(self, 11, 4);
+            moby_set_state(self, TURRET_WAKES, TURRET_BEHAVIOR_ATTACK);
             if (self->next_seq != 1) anim_start_blended_pal(self, 1, 0, 3);
         } else if (vars->timer == 0) {
-            moby_set_state(self, 2, 0);
+            moby_set_state(self, TURRET_IDLES, TURRET_BEHAVIOR_WAIT);
             if (self->next_seq != 4) anim_start_blended_pal(self, 4, 0, 8);
         }
         break;
-    case 4:
+    case TURRET_BEHAVIOR_ATTACK:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
-        if (vars->mode != 1 && vars->mode != 2) {
-            if (self->state != 5) {
-                if (self->state != 4) {
-                    moby_set_state(self, 9, 3);
+        if (vars->mode != 1 && vars->mode != HERO_NEAR) {
+            if (self->state != TURRET_DROPS) {
+                if (self->state != TURRET_FALLS) {
+                    moby_set_state(self, TURRET_RESTS, TURRET_BEHAVIOR_REST);
                     if (self->next_seq != 7) anim_start_blended_pal(self, 7, 0, 8);
                     vars->timer = PAL_FRAMES(math_random_int_range(580, 600));
                 }
             }
         }
         break;
-    case 5:
+    case TURRET_BEHAVIOR_HURT:
         result = moby_dispatch_action_by_kind_pal(self, vars->dispatch);
         if (result & 1) {
             DeleteMoby(vars->parts[0]);
@@ -143,11 +143,11 @@ void three_part_turret_update_pal(Moby *self)
             return;
         }
         if (result & 2) {
-            if (vars->mode == 1 || vars->mode == 2) {
-                moby_set_state(self, 12, 4);
+            if (vars->mode == 1 || vars->mode == HERO_NEAR) {
+                moby_set_state(self, TURRET_WALKS, TURRET_BEHAVIOR_ATTACK);
                 if (self->next_seq != 11) anim_start_blended_pal(self, 11, 0, 8);
             } else {
-                moby_set_state(self, 9, 3);
+                moby_set_state(self, TURRET_RESTS, TURRET_BEHAVIOR_REST);
                 if (self->next_seq != 7) anim_start_blended_pal(self, 7, 0, 8);
                 vars->timer = PAL_FRAMES(math_random_int_range(580, 600));
             }
@@ -157,9 +157,9 @@ void three_part_turret_update_pal(Moby *self)
     }
 
     switch (self->state) {
-    case 2:
+    case TURRET_IDLES:
         break;
-    case 3:
+    case TURRET_HOVERS:
         moby_wobble(self, vars->sway, vars->tilt, DEG(4), PAL_SPEED(PER_SEC(DEG(180))), PAL_SPEED(PER_SEC(DEG(45))));
         break;
     case TURRET_DROPS:
@@ -176,7 +176,7 @@ void three_part_turret_update_pal(Moby *self)
             if (self->next_seq != 15) anim_start_blended_pal(self, 15, 0, 2);
         }
         }
-        if (self->anim_flags & 2) {
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_state(self, 4, -1);
             if (self->next_seq != 26) anim_start_blended_pal(self, 26, 0, 12);
         }
@@ -196,13 +196,13 @@ void three_part_turret_update_pal(Moby *self)
             if (self->next_seq != 15) anim_start_blended_pal(self, 15, 0, 2);
         }
         break;
-    case 6:
-        if (self->anim_flags & 2) {
+    case TURRET_STATE_6:
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_state(self, 7, -1);
             if (self->next_seq != 14) anim_start_blended_pal(self, 14, 0, 12);
         }
         break;
-    case 7:
+    case TURRET_COMES_DOWN:
         math_spring_float_to_goal(&self->rot[1], 0.0f, vars->pitch, PAL_SPEED(PER_SEC(1)), 0.0f, PAL_SPEED(PER_SEC(4)));
         euler_rotation_basis(((unsigned char *)self->rot_rows[0]), ((float *)self->rot));
         moby_turn_toward_position(self, g_hero.moby, vars->turn, 0.001f, 0.01f, 0.1f);
@@ -215,14 +215,14 @@ void three_part_turret_update_pal(Moby *self)
             if (self->next_seq != 15) anim_start_blended_pal(self, 15, 0, 2);
         }
         break;
-    case 8:
-        if (self->anim_flags & 2) {
-            moby_set_state(self, 12, 4);
+    case TURRET_LANDS:
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
+            moby_set_state(self, TURRET_WALKS, TURRET_BEHAVIOR_ATTACK);
             if (self->next_seq != 8) anim_start_blended_pal(self, 8, 0, 12);
             self->position[2] = coll_probe_ground_height_below(self->position, 0, 0.5f);
         }
         break;
-    case 10:
+    case TURRET_FLIES_IN:
         target.q = vars->home.q;
         target.f[2] -= 3.0f;
         FastVecSub(&delta, &target, self->position);
@@ -235,14 +235,14 @@ void three_part_turret_update_pal(Moby *self)
             moby_set_state(self, 7, -1);
         }
         break;
-    case 11:
-        if (self->anim_flags & 2) {
+    case TURRET_WAKES:
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
             moby_set_state(self, 12, -1);
             if (self->next_seq != 11) anim_start_blended_pal(self, 11, 0, 12);
         }
         break;
-    case 12:
+    case TURRET_WALKS:
         if (vec_distance_xy(self->position, g_hero.motion.pos) < 2.8f
             && FastDiffRots(self->rot[2], fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1])) < DEG(22)) {
             moby_set_state(self, 13, -1);
@@ -258,8 +258,8 @@ void three_part_turret_update_pal(Moby *self)
             moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
         }
         break;
-    case 13:
-        if (self->anim_flags & 2) {
+    case TURRET_STRIKES:
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
             if (g_hero.damage_source_moby == self) {
                 moby_set_state(self, 14, -1);
                 if (self->next_seq != 17) anim_start_blended_pal(self, 17, 0, 6);
@@ -287,8 +287,8 @@ void three_part_turret_update_pal(Moby *self)
         }
         moby_step_controller_pal(self, self->position, fast_arc_tan(g_hero.motion.pos[0] - self->position[0], g_hero.motion.pos[1] - self->position[1]));
         break;
-    case 14:
-        if (self->anim_flags & 2) {
+    case TURRET_AFTER_HIT:
+        if (self->anim_flags & MOBY_ANIM_ENDED) {
             if (vec_distance_xy(self->position, g_hero.motion.pos) > 4.0f) {
                 moby_set_controller_speed_limits(self, 0.0064000003f, 0.16000001f, 0.0016755164f, 0.12566373f);
                 moby_set_state(self, 12, -1);

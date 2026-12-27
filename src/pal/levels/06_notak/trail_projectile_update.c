@@ -125,9 +125,9 @@ def:
     }
     for (i = 0; i < trail_count; i++) {
         Vec4 velocity, axis;
-        short *base = g_trail_active_timers; short *t = &base[i];
-        if (--*t < 0) *t = 0;
-        *t = 2;
+        short *base = g_trail_active_timers; short *timer = &base[i];
+        if (--*timer < 0) *timer = 0;
+        *timer = 2;
         g_trail_alpha_timers[i] = 64;
         part_spawn_random_direction_effect(velocity.f, 0.2f, 0.2f);
         if (FastVecLength(velocity.f) > 0.2f) vec_scale_to_length(velocity.f, velocity.f, 0.2f);

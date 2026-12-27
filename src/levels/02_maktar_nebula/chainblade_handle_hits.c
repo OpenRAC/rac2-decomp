@@ -59,7 +59,7 @@ void chainblade_handle_hits(Moby *self) {
         damage = moby_get_hit(self, 0x10000, 0);
         if (damage) {
             if (self->state < 5 ||
-                (self->state == 10 && state->previous_state < 5))
+                (self->state == CHAINBLADE_GESTURES && state->previous_state < 5))
                 *(int *)(&damage->damage) = 0;
             {
                 Moby *source = damage->source;
@@ -82,7 +82,7 @@ void chainblade_handle_hits(Moby *self) {
                 if (self->next_seq != 16)
                     anim_start_blended(self, 16, 0, 3);
             }
-            if (self->behavior == 3 && state->info.health <= 0.0f) {
+            if (self->behavior == CHAINBLADE_WAS_HIT && state->info.health <= 0.0f) {
                 if (self->next_seq != 4)
                     anim_start_blended(self, 4, 0, 3);
             }

@@ -52,10 +52,10 @@ void projectile_update_pal(Moby *moby) {
     } scratch;
     ProjectileVars *state = moby->pvars;
     ++state->unk_3C;
-    switch (((u8 *)moby)[0x20]) {
+    switch (moby->state) {
     case 0:
         moby->state = 1;
-        if (((u8 *)moby)[0x43]) anim_start_blended(moby, 0, 0, 0);
+        if (moby->next_seq) anim_start_blended(moby, 0, 0, 0);
         moby->collision = 0;
         /* fall through */
     case 1: {
@@ -111,7 +111,7 @@ void projectile_update_pal(Moby *moby) {
             quaternion_to_rotation_basis(&scratch.quaternion, scratch.rotation);
             multiply_matrix3x3(moby->rot_rows, scratch.rotation, moby->rot_rows);
             moby->state = collision;
-            if (((u8 *)moby)[0x43] != 1) anim_start_blended(moby, 1, 0, 8);
+            if (moby->next_seq != 1) anim_start_blended(moby, 1, 0, 8);
             moby->collision = moby->pclass->collision;
         }
         goto response_done;
@@ -128,8 +128,8 @@ response_done:
     }
     case 2: moby->state = 3; break;
     case 3:
-        if (((u8 *)moby)[0x60] & 2) {
-            if (((u8 *)moby)[0x43] != 2) anim_start_blended(moby, 2, 0, 8);
+        if (moby->anim_flags & 2) {
+            if (moby->next_seq != 2) anim_start_blended(moby, 2, 0, 8);
             moby->anim_speed = math_random_float_range(0.7f, 1.05f);
         }
         moby_spring_away_from_player_game_pal(moby); moby_apply_hit_damage_game_pal(moby);
@@ -145,7 +145,7 @@ response_done:
         DeleteMoby(moby);
         return;
     }
-    if ((u32)(((u8 *)moby)[0x20] - 2) < 3 && state->unk_38) {
+    if ((u32)(moby->state - 2) < 3 && state->unk_38) {
         copy_matrix_rotation(scratch.phase.attachment.transform, moby->rot_rows);
         mat_get_euler_angles((float *)scratch.phase.attachment.transform, scratch.phase.attachment.angles.f);
         if (moby_transform_point_and_rotation_by_parent(moby, state->unk_38, moby->position, &scratch.phase.attachment.angles, moby->position, &scratch.phase.attachment.adjusted))

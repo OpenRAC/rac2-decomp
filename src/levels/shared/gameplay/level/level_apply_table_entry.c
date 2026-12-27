@@ -37,9 +37,7 @@ extern s32 g_current_map_index;
 /* Picks a per-level table from the level number and uses the moby's setting to choose the entry to apply. */
 void level_apply_table_entry(s8 *moby) {
     s8 *vars;
-    s32 *tab;
     s32 idx;
-    s32 k;
 
     vars = *(s8 **)(0x68 + moby);
     idx = g_current_map_index;

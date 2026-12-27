@@ -38,23 +38,23 @@ void flying_enemy_update_state(Moby *object)
     int hit;
     switch (object->state) {
     case 0: break;
-    case 1:
+    case DAMOSEL_ROBOT_STANDS:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != math_random_int_below(2))
                 anim_start_blended(object, math_random_int_below(2), 0, 10);
         }
         break;
-    case 2:
+    case DAMOSEL_ROBOT_STANDS_ALERT:
         if (flag_set_first_pending(object)) {
             moby_set_controller_speed_limits(object, PER_SEC_SQ(8), PER_SEC(4), DEG(0.4f), PER_SEC(DEG(720)));
             if (object->next_seq != math_random_int_below(2))
                 anim_start_blended(object, math_random_int_below(2), 0, 10);
         } else if (state->is_hostile) {
-            moby_set_state(object, 5, 2);
-            moby_set_state(object, 4, -1);
+            moby_set_state(object, DAMOSEL_ROBOT_FOLLOWS_PATH, 2);
+            moby_set_state(object, DAMOSEL_ROBOT_LOOKS_AROUND, -1);
         }
         break;
-    case 3:
+    case DAMOSEL_ROBOT_GESTURES:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != math_random_int_below(2) + 4)
                 anim_start_blended(object, math_random_int_below(2) + 4, 0, 10);
@@ -62,14 +62,14 @@ void flying_enemy_update_state(Moby *object)
         } else if (object->state_time > object->command)
             moby_set_state(object, object->prev_state, -1);
         break;
-    case 4:
+    case DAMOSEL_ROBOT_LOOKS_AROUND:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != math_random_int_below(2) + 2)
                 anim_start_blended(object, math_random_int_below(2) + 2, 0, 10);
         } else if (object->anim_flags & 2)
             moby_set_state(object, object->prev_state, -1);
         break;
-    case 5:
+    case DAMOSEL_ROBOT_FOLLOWS_PATH:
         if (flag_set_first_pending(object)) {
             if (state->patrol_path == -1 || g_hero.state.current == HERO_STATE_STAND_STILL) {
                 goto enter_pause;
@@ -88,22 +88,22 @@ enter_pause:
                     anim_start_blended(object, math_random_int_below(2)+4, 0, 10);
             }
         } else if (object->command == 1 && (object->anim_flags & 2)) {
-            moby_set_state(object, 5, -1);
-            moby_set_state(object, 4, -1);
+            moby_set_state(object, DAMOSEL_ROBOT_FOLLOWS_PATH, -1);
+            moby_set_state(object, DAMOSEL_ROBOT_LOOKS_AROUND, -1);
         }
         if (!state->is_hostile) {
-            if (state->prey) moby_set_state(object, 7, -1);
-            else if (state->home_point != -1) moby_set_state(object, 8, -1);
-            else moby_set_state(object, 2, -1);
+            if (state->prey) moby_set_state(object, DAMOSEL_ROBOT_WALKS_TO_ENTITY, -1);
+            else if (state->home_point != -1) moby_set_state(object, DAMOSEL_ROBOT_WALKS_TO_GOAL, -1);
+            else moby_set_state(object, DAMOSEL_ROBOT_STANDS_ALERT, -1);
         } else if (state->guard_path != -1) {
             if (point_in_path_xy_by_id(object->position, state->guard_path, 0) &&
                 point_in_path_xy_by_id(g_hero.motion.pos, state->guard_path, 0) &&
                 protopet_try_use_counter(object->parent))
-                moby_set_state(object, 6, -1);
+                moby_set_state(object, DAMOSEL_ROBOT_WAITS_FOR_AREA, -1);
         } else if (protopet_try_use_counter(object->parent))
-            moby_set_state(object, 6, -1);
+            moby_set_state(object, DAMOSEL_ROBOT_WAITS_FOR_AREA, -1);
         break;
-    case 6:
+    case DAMOSEL_ROBOT_WAITS_FOR_AREA:
         if (flag_set_first_pending(object)) {
             object->command = 0;
             if (object->next_seq != math_random_int_below(2)+2)
@@ -120,22 +120,22 @@ enter_pause:
                 (!point_in_path_xy_by_id(object->position, state->guard_path, 0) ||
                  !point_in_path_xy_by_id(g_hero.motion.pos, state->guard_path, 0))) {
                 protopet_increment_counter(object->parent);
-                moby_set_state(object, 5, -1);
+                moby_set_state(object, DAMOSEL_ROBOT_FOLLOWS_PATH, -1);
             } else if (vec_distance_squared_xy(object->position, state->goal) < state->attack_range*state->attack_range) {
                 object->command = 2;
                 if (object->next_seq != math_random_int_below(2)+4)
                     anim_start_blended(object, math_random_int_below(2)+4, 0, 10);
             }
         } else if (object->command == 2 && (object->anim_flags & 2))
-            moby_set_state(object, 6, -1);
+            moby_set_state(object, DAMOSEL_ROBOT_WAITS_FOR_AREA, -1);
         if (!state->is_hostile) {
             protopet_increment_counter(object->parent);
-            if (state->prey) moby_set_state(object, 7, -1);
-            else if (state->home_point != -1) moby_set_state(object, 8, -1);
-            else moby_set_state(object, 2, -1);
+            if (state->prey) moby_set_state(object, DAMOSEL_ROBOT_WALKS_TO_ENTITY, -1);
+            else if (state->home_point != -1) moby_set_state(object, DAMOSEL_ROBOT_WALKS_TO_GOAL, -1);
+            else moby_set_state(object, DAMOSEL_ROBOT_STANDS_ALERT, -1);
         }
         break;
-    case 7:
+    case DAMOSEL_ROBOT_WALKS_TO_ENTITY:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != math_random_int_below(2)+6)
                 anim_start_blended(object, math_random_int_below(2)+6, 0, 10);
@@ -162,7 +162,7 @@ enter_pause:
                 moby_enter_hit_state(state->prey, 0);
         }
         break;
-    case 8:
+    case DAMOSEL_ROBOT_WALKS_TO_GOAL:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != math_random_int_below(2)+6)
                 anim_start_blended(object, math_random_int_below(2)+6, 0, 10);
@@ -170,9 +170,9 @@ enter_pause:
         }
         state->has_goal=1;
         if (vec_distance_squared_xy(object->position, state->goal)<0.25f)
-            moby_set_state(object, 2, -1);
+            moby_set_state(object, DAMOSEL_ROBOT_STANDS_ALERT, -1);
         break;
-    case 9:
+    case DAMOSEL_ROBOT_IS_HIT:
         hit=moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
         if ((object->seq==9 && math_random_int_below(30)==0) || (hit&1)) {
                 if (object->prev_state==6) protopet_increment_counter(object->parent);

@@ -14,13 +14,13 @@ extern float g_drift_gravity_min __attribute__((sda));
 char *part_spawn_drifting_2_pal(char *pos, char *velocity, int life)
 {
     char *state;
-    Particle *particle = part_alloc(0x60);
+    Particle *particle = part_alloc(PARTICLE_SLOWING_FADE_2);
     float scale;
     if (particle) {
         state = particle->data;
         scale = 2.0f;
         particle->draw_range = FloatToInt(scale) + 64;
-        particle->blend = 0x44;
+        particle->blend = PARTICLE_BLENDS;
         particle->shape = 0;
         particle->texture = g_part_tex_drifting_table[0][0];
         particle->size = math_random_float_range(g_drift_speed_range_low, g_drift_speed_range_high)

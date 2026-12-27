@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "structs/hero.h"
 #include "structs/vector.h"
@@ -82,7 +83,7 @@ void TranslateObjectAndView_pal(MoveObject *camera, VecQuad *movement)
     FastVecScale(&projected, &camera_state->axis, along);
     FastVecAdd(&view->v10, &view->v10, &projected);
     if (g_hero.magnet_mode == 0 &&
-        !(g_hero.ground_moby != 0 && (((Moby *)g_hero.ground_moby))->oclass == 0x22D &&
+        !(g_hero.ground_moby != 0 && (((Moby *)g_hero.ground_moby))->oclass == MOBY_CLASS_SHUTTLE &&
           g_camera_l00.water_frames < 26))
         camera->state->f1E0 = ((float *)step)[3];
     if ((unsigned int)(g_hero.state.current - 11) < 2) {

@@ -245,7 +245,6 @@ void arena_controller_update(u8 *obj) {
     Moby *lamp_bytes;
     s32 moby_slot;
     s32 clear_idx;
-    s32 k2;
     s32 mark_idx;
     s32 reset_idx;
     s32 sum_idx5;
@@ -260,7 +259,6 @@ void arena_controller_update(u8 *obj) {
     s32 sum_idx12;
     s32 reset_idx3;
     s32 selection;
-    s32 code;
     JobaClass *class_info;
     s32 wave_index;
     JobaRecord *next_record;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/message_mode.h"
+#include "enums/save_screen.h"
 #include "enums/game_mode.h"
 #include "structs/memcard.h"
 #include "game/gameplay.h"
@@ -29,29 +31,29 @@ extern int g_save_menu_flags_on_button_b;
 
 extern int g_save_menu_screen_on_button_b;
 
-/* Save menu screen step: clears two flags, then moves to screen 21, 20, 3 or 1 depending on the other flags and the selection. */
+/* Save menu screen step: when a menu is left, shows a failed save or load, or goes back to saving on its own. */
 void save_menu_clear_flags_choose_screen(void)
 {
-    if ((g_save_menu_flags_on_clear_flags & 4) != 0)
-        g_save_menu_flags_on_clear_flags &= ~4;
-    if ((g_save_menu_flags_on_clear_flags & 2) != 0)
-        g_save_menu_flags_on_clear_flags &= ~2;
-    if ((g_save_menu_flags_on_clear_flags & 0x80) != 0) {
-        g_save_menu_screen_on_clear_flags = 21;
-        g_save_menu_flags_on_clear_flags = (g_save_menu_flags_on_clear_flags ^ 0x80) | 0x40;
+    if ((g_save_menu_flags_on_clear_flags & SAVE_FLAG_LOAD_PAGE) != 0)
+        g_save_menu_flags_on_clear_flags &= ~SAVE_FLAG_LOAD_PAGE;
+    if ((g_save_menu_flags_on_clear_flags & SAVE_FLAG_SAVE_PAGE) != 0)
+        g_save_menu_flags_on_clear_flags &= ~SAVE_FLAG_SAVE_PAGE;
+    if ((g_save_menu_flags_on_clear_flags & SAVE_FLAG_SAVE_FAILED) != 0) {
+        g_save_menu_screen_on_clear_flags = SAVE_SCREEN_SAVE_FAILED;
+        g_save_menu_flags_on_clear_flags = (g_save_menu_flags_on_clear_flags ^ SAVE_FLAG_SAVE_FAILED) | SAVE_FLAG_ERROR_SHOWN;
         return;
     }
-    if ((g_save_menu_flags_on_clear_flags & 0x100) != 0) {
-        g_save_menu_screen_on_clear_flags = 20;
-        g_save_menu_flags_on_clear_flags = (g_save_menu_flags_on_clear_flags ^ 0x100) | 0x40;
+    if ((g_save_menu_flags_on_clear_flags & SAVE_FLAG_LOAD_FAILED) != 0) {
+        g_save_menu_screen_on_clear_flags = SAVE_SCREEN_LOAD_FAILED;
+        g_save_menu_flags_on_clear_flags = (g_save_menu_flags_on_clear_flags ^ SAVE_FLAG_LOAD_FAILED) | SAVE_FLAG_ERROR_SHOWN;
         return;
     }
     if (g_memcard_state_on_clear_flags.card[0].result != 0) {
-        g_save_menu_screen_on_clear_flags = 3;
+        g_save_menu_screen_on_clear_flags = SAVE_SCREEN_NO_CARD;
         return;
     }
     if (g_memcard_state_on_clear_flags.save_requests != 0)
-        g_save_menu_screen_on_clear_flags = 1;
+        g_save_menu_screen_on_clear_flags = SAVE_SCREEN_AUTO_SAVES;
 }
 
 extern unsigned int g_save_menu_flags[] __attribute__((sda));
@@ -59,48 +61,48 @@ extern int g_save_menu_screen[] __attribute__((sda));
 
 /* Save menu screen step: goes to screen 3 unless the busy flag is set. */
 void save_menu_return_if_not_busy(void) {
-    if ((g_save_menu_flags[0] & 0x40) == 0)
-        g_save_menu_screen[0] = 3;
+    if ((g_save_menu_flags[0] & SAVE_FLAG_ERROR_SHOWN) == 0)
+        g_save_menu_screen[0] = SAVE_SCREEN_NO_CARD;
 }
 
 /* Save menu screen step: goes to screen 3 unless the busy flag is set. */
 void save_menu_return_if_not_busy_2(void) {
-    if ((g_save_menu_flags[0] & 0x40) == 0)
-        g_save_menu_screen[0] = 3;
+    if ((g_save_menu_flags[0] & SAVE_FLAG_ERROR_SHOWN) == 0)
+        g_save_menu_screen[0] = SAVE_SCREEN_NO_CARD;
 }
 
 
 /* Save menu screen step: goes to screen 3 when the first memory card reports a result. */
 void save_menu_return_on_card_result(void) {
     if (g_memcard_state.card[0].result != 0)
-        g_save_menu_screen[0] = 3;
+        g_save_menu_screen[0] = SAVE_SCREEN_NO_CARD;
 }
 
 /* Save menu screen step: goes to screen 3 unless the busy flag is set. */
 void save_menu_return_if_not_busy_3(void) {
-    if ((g_save_menu_flags[0] & 0x40) == 0)
-        g_save_menu_screen[0] = 3;
+    if ((g_save_menu_flags[0] & SAVE_FLAG_ERROR_SHOWN) == 0)
+        g_save_menu_screen[0] = SAVE_SCREEN_NO_CARD;
 }
 
 /* Save menu screen step: goes to screen 3 unless the busy flag is set. */
 void save_menu_return_if_not_busy_4(void) {
-    if ((g_save_menu_flags[0] & 0x40) == 0)
-        g_save_menu_screen[0] = 3;
+    if ((g_save_menu_flags[0] & SAVE_FLAG_ERROR_SHOWN) == 0)
+        g_save_menu_screen[0] = SAVE_SCREEN_NO_CARD;
 }
 
-/* When the memory card is idle, moves the save menu to screen 21 if there is an error, or to screen 1 if everything is fine. */
+/* Save menu screen step: when the card is idle, shows a failed save, or lets the game save on its own from now on. */
 void save_menu_choose_screen_after_check(void)
 {
-    if (g_memcard_state_after_check.state != 2 || g_memcard_state_after_check.job >= 0)
+    if (g_memcard_state_after_check.state != CARD_IDLE || g_memcard_state_after_check.job >= 0)
         return;
     if (g_memcard_state_after_check.error != 0 || g_memcard_state_after_check.card[0].outdated_parts != 0) {
         g_memcard_state_after_check.save_requests = 0;
-        g_save_menu_screen_after_check = 21;
-        g_save_menu_flags_after_check |= 0x440;
+        g_save_menu_screen_after_check = SAVE_SCREEN_SAVE_FAILED;
+        g_save_menu_flags_after_check |= (SAVE_FLAG_ERROR_SHOWN | SAVE_FLAG_AUTO_SAVE_OFF);
         return;
     }
     g_memcard_state_after_check.save_requests = 1;
-    g_save_menu_screen_after_check = 1;
+    g_save_menu_screen_after_check = SAVE_SCREEN_AUTO_SAVES;
 }
 
 extern int g_current_game_mode[] __attribute__((sda));
@@ -116,18 +118,18 @@ void save_menu_choose_screen_after_card_idle(void)
         if (mode != 0 || g_memcard_state.card[0].result != 0) {
             g_memcard_state.save_requests = 0;
             if (mode != 0) {
-                g_save_menu_screen[0] = 21;
-                g_save_menu_flags[0] = 0x40;
+                g_save_menu_screen[0] = SAVE_SCREEN_SAVE_FAILED;
+                g_save_menu_flags[0] = SAVE_FLAG_ERROR_SHOWN;
                 if (g_current_game_mode[0] == GAME_MODE_PLAY) {
-                    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0);
+                    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, 0, 0);
                     mode = g_current_game_mode_card_idle;
                 } else {
-                    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, 1, 0, 0);
+                    game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, MESSAGE_MEMORY_CARD, 0, 0);
                     mode = g_current_game_mode[0];
                 }
                 if (mode == 6) flag_set_word();
             } else {
-                *(int *)g_save_menu_flags = (*(int *)g_save_menu_flags & ~0x40) | 1;
+                *(int *)g_save_menu_flags = (*(int *)g_save_menu_flags & ~SAVE_FLAG_ERROR_SHOWN) | SAVE_FLAG_CARD_REMOVED;
             }
             nextmode = 2;
         } else {
@@ -138,29 +140,29 @@ void save_menu_choose_screen_after_card_idle(void)
     }
 }
 
-/* Save menu screen step: goes to screen 3 unless the selection is -2; a button flag then sends it to screen 5. */
+/* Save menu screen step: the answer to "go on without formatting?". */
 void save_menu_choose_screen_on_button_a(void)
 {
-    if (g_memcard_state_on_button_a.card[0].result != -2) {
-        g_save_menu_screen_on_button_a = 3;
+    if (g_memcard_state_on_button_a.card[0].result != MC_NO_FORMAT) {
+        g_save_menu_screen_on_button_a = SAVE_SCREEN_NO_CARD;
         return;
     }
-    if ((g_save_menu_flags_on_button_a & 0x20) != 0) {
-        g_save_menu_flags_on_button_a ^= 0x20;
-        g_save_menu_screen_on_button_a = 5;
+    if ((g_save_menu_flags_on_button_a & SAVE_FLAG_SAID_NO) != 0) {
+        g_save_menu_flags_on_button_a ^= SAVE_FLAG_SAID_NO;
+        g_save_menu_screen_on_button_a = SAVE_SCREEN_INSERT_GAME_CARD;
     }
 }
 
-/* Save menu screen step: goes to screen 3 when something is selected; a button flag then sends it to screen 12. */
+/* Save menu screen step: the answer to "go on without a save file?". */
 void save_menu_choose_screen_on_button_b(void)
 {
     if (g_memcard_state_on_button_b.card[0].result != 0) {
-        g_save_menu_screen_on_button_b = 3;
+        g_save_menu_screen_on_button_b = SAVE_SCREEN_NO_CARD;
         return;
     }
-    if ((g_save_menu_flags_on_button_b & 0x20) != 0) {
-        g_save_menu_flags_on_button_b ^= 0x20;
-        g_save_menu_screen_on_button_b = 12;
+    if ((g_save_menu_flags_on_button_b & SAVE_FLAG_SAID_NO) != 0) {
+        g_save_menu_flags_on_button_b ^= SAVE_FLAG_SAID_NO;
+        g_save_menu_screen_on_button_b = SAVE_SCREEN_NO_SAVE_FILE;
     }
 }
 

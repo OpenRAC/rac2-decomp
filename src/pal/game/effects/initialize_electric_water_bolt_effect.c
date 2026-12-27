@@ -30,9 +30,9 @@ extern Vec4 g_tether_chain_offsets[];
 extern int g_tether_chain_heights[];
 extern int g_tether_chain_mirror_heights[];
 /* Resets the twenty beam chain points to a straight line when the beam starts (PAL copy). */
-void initialize_electric_water_bolt_effect_pal(Moby *obj) {
+void initialize_electric_water_bolt_effect_pal(Moby *moby) {
     Vec4 delta, step;
-    Vec4 *state = obj->pvars;
+    Vec4 *state = moby->pvars;
     int i;
     if (g_tether_reset_flag) {
         g_tether_reset_flag = 0;

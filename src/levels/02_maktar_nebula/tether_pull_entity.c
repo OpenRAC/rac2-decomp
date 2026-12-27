@@ -13,7 +13,7 @@
    -g gives the two nops retail has before its `div.s` (a -g unit's line labels). */
 
 
-extern char *g_moby_pool_start_l02[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[3] __attribute__((sda));
 extern float g_tether_pull_height __attribute__((sda));
 extern float g_tether_pull_step_limit __attribute__((sda));
 extern float g_tether_spring_stiffness __attribute__((sda));
@@ -27,7 +27,7 @@ extern float g_tether_pull_damping __attribute__((sda));
    state+0x10, and the velocity added to the position. */
 void tether_pull_entity(Moby *actor) {
     TetherVars *state = actor->pvars;
-    Moby *target = g_moby_pool_start_l02[0] + (state->linked_moby << 8);
+    Moby *target = &g_moby_pool_start_l02[0][state->linked_moby];
     float pos[4];
     float vec[4];
     float diff[4];

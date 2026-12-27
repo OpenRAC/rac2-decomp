@@ -48,14 +48,14 @@ void flying_enemy_update_l11_pal(Moby *moby)
     int i,action_flags,path_clear;
     float *spin;
     if (moby->state==1) return;
-    if (vars->was_hit && !g_hollow_world_l11 && moby->state!=11 && moby->state!=10) return;
+    if (vars->was_hit && !g_hollow_world_l11 && moby->state!=JOBA_FLYER_IS_THROWN_OUT && moby->state!=JOBA_FLYER_IS_HIT) return;
     flying_enemy_hit_and_init_pal(moby);
     if (moby->state==1) return;
     if (vars->was_hit && !g_hollow_world_l11) return;
     if (!vars->is_dying) {
         vars->target=0;
         if (moby->behavior==3) {
-            moby_set_state(moby,5,2);
+            moby_set_state(moby,JOBA_FLYER_STARTS_FIGHT,2);
             if (math_random_int_below(2)) {
                 SetAnimation(moby,1,0,8);
             } else SetAnimation(moby,4,0,8);
@@ -93,7 +93,7 @@ void flying_enemy_update_l11_pal(Moby *moby)
             moby->state_time=math_random_int_below(83);
         }
         if (vars->is_dying) {
-            moby_set_state(moby,6,3);
+            moby_set_state(moby,JOBA_FLYER_IS_PUSHED,3);
             SetAnimation(moby,2,0,8);
         }
         {
@@ -104,7 +104,7 @@ void flying_enemy_update_l11_pal(Moby *moby)
         }
     }
     switch (moby->state) {
-    case 3:
+    case JOBA_FLYER_STANDS:
         if (flag_set_first_pending(moby)) {
             moby->command=0;
             SetAnimation(moby,1,0,0);
@@ -114,11 +114,11 @@ void flying_enemy_update_l11_pal(Moby *moby)
             SetAnimation(moby,6,0,8);
             moby->command=1;
         } else if (moby->command==1) {
-            if (arena_is_point_in_polygon((char *)moby->parent,moby->position)) moby_set_state(moby,5,2);
+            if (arena_is_point_in_polygon((char *)moby->parent,moby->position)) moby_set_state(moby,JOBA_FLYER_STARTS_FIGHT,2);
             moby_turn_toward_target_l01_pal(moby,arena_get_center_point((char *)moby->parent));
         }
         break;
-    case 4:
+    case JOBA_FLYER_TAKES_OFF:
         if (flag_set_first_pending(moby)) {
             SetAnimation(moby,6,0,8);
             moby->state_time=0;
@@ -129,15 +129,15 @@ void flying_enemy_update_l11_pal(Moby *moby)
         if (coll_test_point(delta,5,moby,vars->move.radius) && (char *)g_collision_hit_l11.moby && g_collision_hit_l11.moby->oclass==MOBY_CLASS_ARACHNOID) path_clear=0;
         if (path_clear) {
             moby->collision=moby->pclass->collision;
-            moby_set_state(moby,5,2);
+            moby_set_state(moby,JOBA_FLYER_STARTS_FIGHT,2);
         }
         moby->position[2]+=PAL_SPEED(PER_SEC(8));
         break;
-    case 5: break;
-    case 6:
-        if (moby->anim_flags&2) moby_set_state(moby,7,-1);
+    case JOBA_FLYER_STARTS_FIGHT: break;
+    case JOBA_FLYER_IS_PUSHED:
+        if (moby->anim_flags&2) moby_set_state(moby,JOBA_FLYER_CHASES,-1);
         break;
-    case 7:
+    case JOBA_FLYER_CHASES:
         if (flag_set_first_pending(moby)) SetAnimation(moby,6,0,12);
         if (moby->seq==5 && distance>14.0f) {
             SetAnimation(moby,6,0,3);
@@ -148,19 +148,19 @@ void flying_enemy_update_l11_pal(Moby *moby)
         }
         if (vars->was_hit) {
             if (distance<3.0f && heading_error<DEG(1)) {
-                moby_set_state(moby,9,-1);
+                moby_set_state(moby,JOBA_FLYER_BACKS_AWAY,-1);
                 SetAnimation(moby,3,4,2);
             } else FlyByDistance(moby,target_pos,target_pos,distance);
         } else {
             if (distance<3.0f && heading_error<DEG(1)) {
-                moby_set_state(moby,9,-1);
+                moby_set_state(moby,JOBA_FLYER_BACKS_AWAY,-1);
                 SetAnimation(moby,3,4,2);
             } else if (distance>3.0f) {
                 if (!enemy_aim_at_group_entity_in_cone_short_pal(moby,moby->position)) moby_turn_toward_target_and_step_pal(moby,target_pos,vars->angle);
             } else moby_step_controller_pal(moby,moby->position,target_heading);
         }
         break;
-    case 8:
+    case JOBA_FLYER_HITS:
         if (flag_set_first_pending(moby)) moby_set_controller_speed_limits(moby,0.2f,PAL_SPEED(PER_SEC(100)),PAL_ACCEL(DEG(0.2f)),PAL_SPEED(PER_SEC(DEG(360))));
         if (moby->seq==7) {
             if (moby_get_anim_value(moby)<=14.0f) {
@@ -180,30 +180,30 @@ void flying_enemy_update_l11_pal(Moby *moby)
         if (moby->anim_flags&2) {
             if (g_hero.damage_source_moby==moby) {
                 SetAnimation(moby,2,0,8);
-                moby_set_state(moby,6,-1);
-            } else moby_set_state(moby,7,-1);
+                moby_set_state(moby,JOBA_FLYER_IS_PUSHED,-1);
+            } else moby_set_state(moby,JOBA_FLYER_CHASES,-1);
         }
         break;
-    case 9:
+    case JOBA_FLYER_BACKS_AWAY:
         if (!vars->was_hit) moby_step_at_own_position_factor_pal(moby,target_heading);
         if (moby->anim_flags&2) {
             SetAnimation(moby,7,4,2);
-            moby_set_state(moby,8,-1);
+            moby_set_state(moby,JOBA_FLYER_HITS,-1);
         }
         break;
-    case 10:
+    case JOBA_FLYER_IS_HIT:
         action_flags=moby_dispatch_action_by_kind(moby,&vars->reaction.fade.timer);
         if (moby->seq==8) {
             if (!math_random_int_below(30) || (action_flags&1)) {
-                if (moby_get_anim_value(moby)<10.0f && vars->was_hit && !math_random_int_below(2)) moby_set_state(moby,11,-1);
+                if (moby_get_anim_value(moby)<10.0f && vars->was_hit && !math_random_int_below(2)) moby_set_state(moby,JOBA_FLYER_IS_THROWN_OUT,-1);
                 else { moby_set_anim_type_three_pal(moby,0,-1); enemy_reset_to_idle_pal(moby); }
             }
         } else if (action_flags&2) {
             SetAnimation(moby,2,0,8);
-            moby_set_state(moby,6,3);
+            moby_set_state(moby,JOBA_FLYER_IS_PUSHED,3);
         }
         break;
-    case 11:
+    case JOBA_FLYER_IS_THROWN_OUT:
         if (flag_set_first_pending(moby)) {
             FastVecSub(vars->move.velocity,arena_get_center_point((char *)moby->parent),moby->position);
             vars->move.velocity[2]=0;

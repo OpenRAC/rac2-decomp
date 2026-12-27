@@ -108,7 +108,6 @@ void train_update_l18(Moby *moby)
     MobyClass *class_def;
     Moby *class_table;
     Moby *class_table2;
-    char *src;
     char *sound;
     char *target;
     int hit_count;

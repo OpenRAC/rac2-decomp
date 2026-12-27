@@ -42,7 +42,7 @@ void arena_notify_mobys_challenge_start_pal(void) {
         case MOBY_CLASS_TESLA_BARRIER:
             fade_reduce_by_10000(moby);
             break;
-        case 0xAE0:
+        case MOBY_CLASS_AMMO_PICKUP:
         case 0xAE1:
         case 0xAE2:
         case 0xAEC:

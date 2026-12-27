@@ -25,22 +25,22 @@ extern int g_effect_state_value __attribute__((sda));
 
 Moby *moby_spawn_directed_effect_pal(float *pos, float *vec, int param, Moby *parent, int flag)
 {
-    Moby *obj;
+    Moby *shot;
 
     if (flag != 0)
-        obj = CreateMoby(MOBY_CLASS_HOMING_PROJECTILE_4);
+        shot = CreateMoby(MOBY_CLASS_HOMING_PROJECTILE_4);
     else
-        obj = CreateMoby(MOBY_CLASS_HOMING_PROJECTILE_3);
-    if (obj != 0) {
+        shot = CreateMoby(MOBY_CLASS_HOMING_PROJECTILE_3);
+    if (shot != 0) {
         SpawnState *st;
         float step;
         int count;
 
-        obj->in_view = 1;
-        obj->state = 1;
-        obj->update_dist = 0xFF;
-        st = obj->pvars;
-        obj->draw_dist = 0x1FF;
+        shot->in_view = 1;
+        shot->state = 1;
+        shot->update_dist = 0xFF;
+        st = shot->pvars;
+        shot->draw_dist = 0x1FF;
         step = g_effect_time_scale * (0.020000001f);
         st->flag = flag;
         count = FloatToInt(g_effect_count_divisor);
@@ -50,13 +50,13 @@ Moby *moby_spawn_directed_effect_pal(float *pos, float *vec, int param, Moby *pa
         st->zero = 0;
         st->rate = 1.0f / g_effect_count_divisor;
         st->value = PAL_FRAMES(g_effect_state_value);
-        qcopy(obj->position, pos);
-        obj->scale = obj->scale * 0.5f;
+        qcopy(shot->position, pos);
+        shot->scale = shot->scale * 0.5f;
         vec_scale_to_length(st, vec, step);
-        vec_scale_to_length(obj->rot_rows[0], st, 1.0f);
-        FastVecCross(obj->rot_rows[1], obj->rot_rows[0], parent->rot_rows[2]);
-        vec_scale_to_length(obj->rot_rows[1], obj->rot_rows[1], 1.0f);
-        FastVecCross(obj->rot_rows[2], obj->rot_rows[1], obj->rot_rows[0]);
+        vec_scale_to_length(shot->rot_rows[0], st, 1.0f);
+        FastVecCross(shot->rot_rows[1], shot->rot_rows[0], parent->rot_rows[2]);
+        vec_scale_to_length(shot->rot_rows[1], shot->rot_rows[1], 1.0f);
+        FastVecCross(shot->rot_rows[2], shot->rot_rows[1], shot->rot_rows[0]);
     }
-    return obj;
+    return shot;
 }

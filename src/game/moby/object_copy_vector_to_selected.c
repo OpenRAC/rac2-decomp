@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "game/moby.h"
 #include "structs/vector.h"
 #include "structs/camera.h"
@@ -7,14 +8,8 @@
  * transfer helper keeps the return-address restore after the memory operation.
  */
 
-typedef struct {
-    unsigned char pad_35370[0x70];
-    void *f70_35370;
-    unsigned char pad2_35370[0x12];
-    short f86_35370;
-} ObjectCopyVectorObject;
 
-extern ObjectCopyVectorObject *g_active_camera_pointer;
+extern Moby *g_active_camera_pointer;
 
 /* Three floats with 4-byte alignment. */
 #define CAMERA_ID_POSE 5     /* held at a pose by scripts (PoseCameraState) */

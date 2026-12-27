@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/message_mode.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/ui.h"
@@ -65,7 +66,7 @@ s32 menu_handle_command(s32 command) {
         result = menu_send_request(3, g_page_options);
         break;
     case 4:
-        if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, 8, 4, 0) == 0) {
+        if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, MESSAGE_OPENS_MENU, 4, 0) == 0) {
             request_set_setting_b(3);
             result = 1;
         }

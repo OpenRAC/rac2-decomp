@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/space_pickup_home_and_heal.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/ship_item.h"
@@ -19,14 +20,14 @@ extern Moby *g_active_effect_moby __attribute__((sda));
 /* Flies the pickup toward the player; on arrival shows a random message and adds to a value slot, clamped to its limit (v2.00 version). */
 void pickup_fly_add_slot_value_us2(Moby *object)
 {
-    char *state = object->pvars;
+    SpacePickupHomeAndHealVars *state = object->pvars;
     float scale;
 
     if (g_active_effect_moby != 0) {
         scale = fast_vec_dist((void *)g_active_effect_moby->position, object->position);
 
         if (g_current_map_index == LEVEL_YEEDIL) {
-            vec_spring_to_target(object->position, g_active_effect_moby->position, state + 0x40,
+            vec_spring_to_target(object->position, g_active_effect_moby->position, state->velocity,
                          PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (scale < 60.0f) {
             MobyClass *class_data = object->pclass;
@@ -39,7 +40,7 @@ void pickup_fly_add_slot_value_us2(Moby *object)
                 if (scaled < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, g_active_effect_moby->position, state + 0x40,
+            vec_spring_to_target(object->position, g_active_effect_moby->position, state->velocity,
                          PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (scale < 0.5f) {

@@ -12,7 +12,7 @@
 
 extern s32 weapon_select_aim_target(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5);
 
-extern void joba_enemy_reset(u8 *arg0);
+extern void joba_enemy_reset(u8 *moby);
 
 /* The 7.0 the timed effect is compared against, reached through $gp. */
 extern f32 g_joba_damage_threshold __attribute__((sda));

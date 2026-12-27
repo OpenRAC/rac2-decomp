@@ -18,7 +18,6 @@ unsigned char *space_shot_spawn_by_kind(void *position, void *direction, int val
     SpaceShotVars *state;
     float speed;
     float duration;
-    float distance;
     float scale;
     if (kind)
         object = CreateMoby(0x1161);

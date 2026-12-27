@@ -54,7 +54,7 @@ void space_tourist_update_l12_pal(Moby *creature) {
                 else if (g_tourist_hit_count==100) subtitle_request_voice_line_pal(0xA2E,0x85);
                 else if (g_tourist_hit_count==150) subtitle_request_voice_line_pal(0xA2F,0x86);
                 else if (g_tourist_hit_count==200) subtitle_request_voice_line_pal(0xA30,0x87);
-                moby_set_state(creature,1,0);
+                moby_set_state(creature,TOURIST_IS_GONE,0);
                 ANIM(((u8 *)creature),4,17);
                 g_tourist_wait_counter++;
                 part_spawn_explosion_with_sparks_pal(creature,creature->position,-1,1.0f,0.0f);
@@ -62,20 +62,20 @@ void space_tourist_update_l12_pal(Moby *creature) {
                 vars->reaction.flags=0;
                 vars->info.health=vars->info.max_health;
                 { ((s32)creature->collision)=0; creature->flags=(creature->flags|0x41)&0xEFFF; };
-            } else if (hit&2) moby_set_state(creature,4,1);
+            } else if (hit&2) moby_set_state(creature,TOURIST_LOOKS_AT_SIGHT,1);
         }
     }
     switch(creature->state) {
-    case 2:
+    case TOURIST_COMES_IN:
         g_tourist_wait_counter=0;
         vars->is_scared=0;
         FastVecSub(step,vars->goal,creature->position);
         speed=0.120000005f;
         if (FastVecLength(step)>speed) { vec_scale_to_length(step,step,speed); goto add; }
-        moby_set_state(creature,3,-1);
+        moby_set_state(creature,TOURIST_WALKS_ALONG_ROUTE,-1);
         ANIM(((u8 *)creature),4,17);
         goto add;
-    case 3: {
+    case TOURIST_WALKS_ALONG_ROUTE: {
         WaypointPath *path=(WaypointPath *)((u8 *)vars+0x518);
         matrix_mul_vec3(step,vars->seat_offset,&g_cuboids_l12[path->points[vars->path_point]]);
         FastVecAdd(step,step,g_cuboids_l12[path->points[vars->path_point]].position);
@@ -84,7 +84,7 @@ void space_tourist_update_l12_pal(Moby *creature) {
             speed=0.060000002f;
             if (!vars->is_scared) {
                 vars->is_scared=squirrel_alert_for_object_pal(vars->group_id,creature);
-                if (vars->is_scared) { moby_set_state(creature,7,2); ANIM(((u8 *)creature),5,8); }
+                if (vars->is_scared) { moby_set_state(creature,TOURIST_IS_SCARED,2); ANIM(((u8 *)creature),5,8); }
             }
         } else speed=vars->speed;
         if (!fast_dec_word_timer(&vars->sidestep_frames)) angle=FastAddRotations(angle,vars->sidestep_angle);
@@ -93,14 +93,14 @@ void space_tourist_update_l12_pal(Moby *creature) {
             vars->sidestep_angle=math_random_signed_float_range(90.0f,135.0f)*DEG(1);
         }
         if (moby_move_to_target_temp_limits_pal(creature,step,1,angle,speed,-1.0f)&0x80) {
-            moby_set_state(creature,4,-1);
+            moby_set_state(creature,TOURIST_LOOKS_AT_SIGHT,-1);
             ANIM(((u8 *)creature),1,17);
             if (vars->current_point && vars->current_point==vars->path_point) vars->stay_frames=PAL_FRAMES(math_random_int_range(80,180));
             else vars->stay_frames=PAL_FRAMES(math_random_int_range(10,160));
         }
-        if (creature->position[2]<50.0f) moby_set_state(creature,1,0);
+        if (creature->position[2]<50.0f) moby_set_state(creature,TOURIST_IS_GONE,0);
         if (vars->move.blocked_frames>167) {
-            moby_set_state(creature,1,0);
+            moby_set_state(creature,TOURIST_IS_GONE,0);
             ANIM(((u8 *)creature),4,17);
             part_spawn_explosion_with_sparks_pal(creature,creature->position,-1,1.0f,0.0f);
             SetDeathBits_pal(creature,0,3);
@@ -110,18 +110,18 @@ void space_tourist_update_l12_pal(Moby *creature) {
         if (vars->path_point!=vars->last_point && vars->stay_frames>17) vars->stay_frames=17;
         break;
     }
-    case 5:
+    case TOURIST_RUNS_AWAY:
         ComputeRegionRouteHeading(creature->position,vars->goal,&angle2,vars->route_nodes,vars->route_end,0.0f,vars->target_node,&vars->route_node,&vars->route_next);
         if (!fast_dec_word_timer(&vars->sidestep_frames)) angle2=FastAddRotations(angle2,vars->sidestep_angle);
         moby_move_to_target_temp_limits_pal(creature,vars->goal,1,angle2,vars->speed,-1.0f);
-        if (creature->position[2]<50.0f) moby_set_state(creature,1,0);
+        if (creature->position[2]<50.0f) moby_set_state(creature,TOURIST_IS_GONE,0);
         if (!vars->sidestep_frames && vars->move.blocked_frames>50) {
             vars->sidestep_frames=50;
             vars->sidestep_angle=math_random_signed_float_range(90.0f,135.0f)*DEG(1);
         }
-        if (IsPointInCuboid(creature->position,vars->cuboid_index)) { moby_set_state(creature,6,-1); ANIM(((u8 *)creature),3,17); }
+        if (IsPointInCuboid(creature->position,vars->cuboid_index)) { moby_set_state(creature,TOURIST_LEAVES,-1); ANIM(((u8 *)creature),3,17); }
         break;
-    case 4: {
+    case TOURIST_LOOKS_AT_SIGHT: {
         if (vars->path_point!=vars->last_point && fast_dec_word_timer(&vars->stay_frames)) {
             if (vars->last_point>=6) {
                 if (!g_tourist_wait_counter && !g_item_enabled_flags[ITEM_WRENCH]) {
@@ -131,11 +131,11 @@ void space_tourist_update_l12_pal(Moby *creature) {
                     g_scene_trigger_flag_l12=1;
                 }
                 gate_compute_sight_points((Moby *)(g_moby_pool_start_l12+(vars->route_target<<8)),vars->goal,vars->route_position);
-                moby_set_state(creature,5,-1);
+                moby_set_state(creature,TOURIST_RUNS_AWAY,-1);
                 ANIM(((u8 *)creature),4,17);
             } else {
                 vars->path_point=vars->last_point;
-                moby_set_state(creature,3,-1);
+                moby_set_state(creature,TOURIST_WALKS_ALONG_ROUTE,-1);
                 ANIM(((u8 *)creature),4,17);
                 vars->target_node=math_random_float_range(0.5f,0.7f);
             }
@@ -165,19 +165,19 @@ void space_tourist_update_l12_pal(Moby *creature) {
         vars->joint0_turn.goal[1]=vars->joint1_turn.goal[1]=pitch*0.5f;
         break;
     }
-    case 8:
+    case TOURIST_EXPLODES:
         if (creature->state_time>=5) {
             { ((s32)creature->collision)=0; creature->flags=(creature->flags|0x41)&0xEFFF; };
             part_spawn_explosion_with_sparks_pal(creature,creature->position,-1,1.0f,0.0f);
-            moby_set_state(creature,1,0);
+            moby_set_state(creature,TOURIST_IS_GONE,0);
         }
-    case 6:
+    case TOURIST_LEAVES:
         FastVecSub(step,vars->route_position,creature->position);
         speed=0.120000005f;
         if (FastVecLength(step)>speed) {
             vec_scale_to_length(step,step,speed);
         } else {
-            moby_set_state(creature,1,0);
+            moby_set_state(creature,TOURIST_IS_GONE,0);
             ANIM(((u8 *)creature),4,17);
             creature->parts_left=1<<math_random_int_below(6);
             { ((s32)creature->collision)=0; creature->flags=(creature->flags|0x41)&0xEFFF; };
@@ -185,10 +185,10 @@ void space_tourist_update_l12_pal(Moby *creature) {
 add:
         FastVecAdd(creature->position,creature->position,step);
         break;
-    case 7:
-        if (creature->anim_flags&2) { moby_set_state(creature,3,1); ANIM(((u8 *)creature),7,8); }
+    case TOURIST_IS_SCARED:
+        if (creature->anim_flags&2) { moby_set_state(creature,TOURIST_WALKS_ALONG_ROUTE,1); ANIM(((u8 *)creature),7,8); }
         break;
-    case 1:
+    case TOURIST_IS_GONE:
         { ((s32)creature->collision)=0; creature->flags=(creature->flags|0x41)&0xEFFF; };
         break;
     }

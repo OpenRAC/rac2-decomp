@@ -22,8 +22,8 @@ typedef struct HoverbikeRacerVars {
     /* 0x164 */ u8 pad_164[0x34];
     /* 0x198 */ s32 start_moby;
     /* 0x19C */ s32 second_moby;
-    /* 0x1A0 */ s32 unk_1A0;
-    /* 0x1A4 */ void *unk_1A4;
+    /* 0x1A0 */ s32 last_route_cuboid; /* a racer in it may take its last route (Barlow) */
+    /* 0x1A4 */ s32 shortcut_moby; /* the hero may open it (Joba) */
     /* 0x1A8 */ s32 primary;
     /* 0x1AC */ s32 branches[4];
     /* 0x1BC */ s32 links[4];
@@ -43,7 +43,7 @@ typedef struct HoverbikeRacerVars {
     /* 0x278 */ s32 start_delay;
     /* 0x27C */ f32 boost_speed; /* added to speed */
     /* 0x280 */ f32 moved; /* over the ground in the last frame */
-    /* 0x284 */ u8 pad_284[0x4];
+    /* 0x284 */ f32 tilt;
     /* 0x288 */ f32 speed_change; /* of the spring that moves speed */
     /* 0x28C */ f32 unk_28C;
     /* 0x290 */ f32 velocity[4];
@@ -89,7 +89,8 @@ typedef struct HoverbikeRacerVars {
     /* 0x390 */ s32 unk_390;
     /* 0x394 */ s32 race_frames;
     /* 0x398 */ s32 bomb_delay;
-    /* 0x39C */ u8 pad_39C[0x8];
+    /* 0x39C */ struct Moby *first_racer; /* the winner */
+    /* 0x3A0 */ struct Moby *next_racer; /* the one behind it at the finish */
     /* 0x3A4 */ s32 unk_3A4;
     /* 0x3A8 */ s32 unk_3A8;
     /* 0x3AC */ s32 unk_3AC;
@@ -126,7 +127,9 @@ typedef struct HoverbikeRacerVars {
     /* 0x648 */ s32 unk_648;
     /* 0x64C */ s32 push_frames;
     /* 0x650 */ s32 unk_650;
-    /* 0x654 */ u8 pad_654[0xC];
+    /* 0x654 */ s32 path_point;
+    /* 0x658 */ f32 path_offset;
+    /* 0x65C */ s32 path_timer;
     /* 0x660 */ f32 unk_660;
     /* 0x664 */ f32 unk_664;
     /* 0x668 */ f32 unk_668;
@@ -136,14 +139,14 @@ typedef struct HoverbikeRacerVars {
     /* 0x6B0 */ u8 pad_6B0[0x10];
     /* 0x6C0 */ f32 vec_6C0[4];
     /* 0x6D0 */ void *path;
-    /* 0x6D4 */ u8 pad_6D4[0x4];
+    /* 0x6D4 */ s32 unk_6D4;
     /* 0x6D8 */ f32 ahead;
     /* 0x6DC */ u8 pad_6DC[0x4];
     /* 0x6E0 */ s32 links_6E0[6];
     /* 0x6F8 */ s32 branches_6F8[4];
     /* 0x708 */ s32 unk_708;
     /* 0x70C */ s32 wall_frames; /* against a wall */
-    /* 0x710 */ u8 pad_710[0x4];
+    /* 0x710 */ s32 switch_timer;
     /* 0x714 */ s32 crash_effect;
     /* 0x718 */ s32 unk_718;
     /* 0x71C */ s32 push_is_added;

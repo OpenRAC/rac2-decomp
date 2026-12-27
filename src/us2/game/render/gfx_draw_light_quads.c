@@ -42,14 +42,14 @@ void gfx_draw_light_quads_us2(void) {
         vec_scale_to_length(&dir, &dir, 1.0f);
         scale = g_ground_shadows[i].pos.v[3];
         for (k = 0; k < 4; k++) {
-            float cx = ((FRow *)&g_quad_uv_rows)[k].v[0];
-            float vx = dir.v[0];
-            float cy = ((FRow *)&g_quad_uv_rows)[k].v[1];
-            float dot = cx * vx + cy * dir.v[1];
+            float corner_x = ((FRow *)&g_quad_uv_rows)[k].v[0];
+            float dir_x = dir.v[0];
+            float corner_y = ((FRow *)&g_quad_uv_rows)[k].v[1];
+            float dot = corner_x * dir_x + corner_y * dir.v[1];
 
             qcopy(&quad[k], &g_ground_shadows[i].pos);
-            quad[k].v[0] += (cx - vx * dot) * scale;
-            quad[k].v[1] += (cy - dir.v[1] * dot) * scale;
+            quad[k].v[0] += (corner_x - dir_x * dot) * scale;
+            quad[k].v[1] += (corner_y - dir.v[1] * dot) * scale;
             quad[k].v[2] -= dir.v[2] * dot * scale;
         }
         draw_world_quad(quad, 0, 0);

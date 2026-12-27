@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
@@ -14,7 +15,7 @@
 extern void swamp_monster_release_attack_slot(u8 *);
 extern Moby *g_moby_pool_start_l01;
 extern s32 g_moby_group_count_l01[] __attribute__((sda));
-extern u8 *D_L01_001B255C_base[] __asm__("D_L01_001B255C") __attribute__((sda));
+extern Moby *D_L01_001B255C_base[] __asm__("D_L01_001B255C") __attribute__((sda));
 extern u16 *g_moby_group_lists_l01[];
 extern CameraSystem g_camera_l01;
 extern u8 g_water_height_l01[] __attribute__((sda));
@@ -54,7 +55,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                 state->rest_delay = 200;
                 if (moby->group != MOBY_NO_GROUP) {
                     class_id = (u16)effect->source->oclass;
-                    hit_duration = (class_id == 0xCE4 || class_id == 0xCE5) ? 50 : 0;
+                    hit_duration = (class_id == MOBY_CLASS_GRAVITY_BOMB_PROJECTILE || class_id == MOBY_CLASS_BLAST) ? 50 : 0;
                     for (member_list = g_moby_group_lists_l01[moby->group];
                          moby->group != MOBY_NO_GROUP && moby->group <= g_moby_group_count_l01[0] && member_list &&
                          ((member_list != 0 && (short)member_list[-1] >= 0) || member_list == g_moby_group_lists_l01[moby->group]); member_list++) {
@@ -88,7 +89,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
                 moby_set_state(moby, 1, -1);
         } else {
             if (state->info.health < 0.0f ||
-                (state->body_index != -1 && (!(linked = D_L01_001B255C_base[0] + (state->body_index << 8)) || (other_state = linked[0x20]) == 0xFE || other_state == 0xFD))) {
+                (state->body_index != -1 && (!(linked = &D_L01_001B255C_base[0][state->body_index]) || (other_state = linked[0x20]) == 0xFE || other_state == 0xFD))) {
                 swamp_monster_release_attack_slot(moby);
                 if (moby->next_seq != 4)
                     anim_start_blended_pal(moby, 4, 0, 10);
@@ -98,7 +99,7 @@ void UpdateOozlaLinkedGroupDamage_pal(Moby *moby)
             } else {
                 ignores_hit = 0;
                 if (effect && *(u8 **)(&effect->source))
-                    ignores_hit = effect->source->oclass == 0x47;
+                    ignores_hit = effect->source->oclass == MOBY_CLASS_WRENCH;
                 if (!ignores_hit) {
                     if (1.0f <= damage) {
                         swamp_monster_release_attack_slot(moby);

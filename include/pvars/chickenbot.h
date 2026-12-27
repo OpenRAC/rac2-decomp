@@ -3,6 +3,28 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum ChickenbotBehavior {
+    CHICKENBOT_IS_CALM = 0,
+    CHICKENBOT_IS_ALERT = 1, /* until call_delay has run out */
+    CHICKENBOT_FIGHTS = 2,
+    CHICKENBOT_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum ChickenbotState {
+    CHICKENBOT_STANDS = 1,
+    CHICKENBOT_WANDERS = 2,
+    CHICKENBOT_PICKS_NEXT = 3,
+    CHICKENBOT_BACKS_AWAY = 4,
+    CHICKENBOT_WANDERS_ALERT = 5,
+    CHICKENBOT_LOOKS_AROUND = 6,
+    CHICKENBOT_TURNS_AROUND = 7,
+    CHICKENBOT_NOTICES = 8,
+    CHICKENBOT_CHASES = 9,
+    CHICKENBOT_HITS = 10
+};
+
 /*
  * Class 2638 (MOBY_CLASS_MEGACORP_CHICKENBOT).
  * Its update: chickenbot_state_machine_update.

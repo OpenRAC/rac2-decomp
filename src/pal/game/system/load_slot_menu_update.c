@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/message_mode.h"
+#include "enums/save_screen.h"
 #include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/ui_pal.h"
@@ -51,8 +53,8 @@ int load_slot_menu_update_pal(SaveMenu *menu)
         g_menu_system.card_op_pending = 0;
         if (g_memcard_state.error != 0 || g_memcard_state.card[0].result != 0 || menu_get_pending_value_pal() != 0) {
             g_memcard_state.save_requests = 0;
-            g_save_menu_flags |= 0x100;
-            if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0) == 0)
+            g_save_menu_flags |= SAVE_FLAG_LOAD_FAILED;
+            if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, (int)g_menu_system.current, 0) == 0)
                 return 0;
         } else {
             g_memcard_state.save_requests = 1;
@@ -72,11 +74,11 @@ int load_slot_menu_update_pal(SaveMenu *menu)
     if (g_pad_state.pressed_unmasked & PAD_TRIANGLE) {
         return menu_go_back();
     }
-    if (g_save_menu_screen == 9)
+    if (g_save_menu_screen == SAVE_SCREEN_CARD_FOUND)
         menu_send_request_pal(5, g_menu_panel_active ? g_page_title_load : g_page_load);
-    else if (g_save_menu_screen != 16 && g_save_menu_screen != 1) {
+    else if (g_save_menu_screen != SAVE_SCREEN_READY && g_save_menu_screen != SAVE_SCREEN_AUTO_SAVES) {
         if (menu_get_counter() == 0 && menu_get_mode() == 1)
-            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, (int)g_menu_system.current, 0);
         else {
             MenuPage *parentScreen = g_menu_system.current->back;
             int status;

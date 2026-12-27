@@ -23,7 +23,7 @@ void guard_update_attack_sequence_pal(Moby *moby)
     if (vars->path!=-1) ready=path_is_entry_reachable_pal(moby,vars->path)!=0;
     if (ready) {
         switch(moby->behavior) {
-        case 3:
+        case TROOPER_COMES:
             vars->move.flags&=~4;
             if (vars->wake_flags&2) vars->wake_flags=0;
             enemy_select_path(moby,vars->after_entry_path,-1);
@@ -35,11 +35,11 @@ void guard_update_attack_sequence_pal(Moby *moby)
                 moby_set_state(moby, TROOPER_TURNS_TO_HERO, TROOPER_FIGHTS);
             }
             break;
-        case 4:
+        case TROOPER_GOES_HOME:
             enemy_select_path(moby,vars->start_path,-1);
             moby_set_state(moby, TROOPER_STANDS, TROOPER_SLEEPS);
             break;
-        case 5: {
+        case TROOPER_FIGHTS: {
             s32 grab_done=path_toggle_handle_cache(moby);
             if (!vars->keeps_moving || grab_done) {
                 guard_switch_animation_pal(moby,12,0,math_random_int_range(7,12));

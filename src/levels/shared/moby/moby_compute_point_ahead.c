@@ -130,7 +130,7 @@ void moby_aim_body_toward_point(Moby *object, void *target) {
    the bare `lui`/`lw` pair (`sda` sized over 8 bytes in a -G8 unit). */
 extern int g_moby_group_count_l03 __attribute__((sda));
 
-extern unsigned char *g_moby_pool_start_l03[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l03[3] __attribute__((sda));
 
 extern unsigned short *g_moby_group_lists_l03[];
 
@@ -156,7 +156,7 @@ int moby_count_teammates_by_side(Moby *object, float *point) {
          object->group != 0xFF && object->group <= g_moby_group_count_l03 && entryList != 0 &&
          ((entryList != 0 && (short)entryList[-1] >= 0) || entryList == g_moby_group_lists_l03[object->group]);
          entryList++) {
-        other = g_moby_pool_start_l03[0] + ((*entryList & 0x7FFF) << 8);
+        other = &g_moby_pool_start_l03[0][*entryList & 0x7FFF];
         if (other == 0)
             break;
         if (other->state == MOBY_FREE)

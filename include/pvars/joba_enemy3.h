@@ -5,6 +5,19 @@
 
 struct Moby;
 
+/* Moby.state */
+enum JobaEnemy3State {
+    JOBA_FLYER_STANDS = 3,
+    JOBA_FLYER_TAKES_OFF = 4,
+    JOBA_FLYER_STARTS_FIGHT = 5,
+    JOBA_FLYER_IS_PUSHED = 6,
+    JOBA_FLYER_CHASES = 7,
+    JOBA_FLYER_HITS = 8,
+    JOBA_FLYER_BACKS_AWAY = 9,
+    JOBA_FLYER_IS_HIT = 10,
+    JOBA_FLYER_IS_THROWN_OUT = 11 /* of the arena */
+};
+
 /*
  * Class 3383.
  * Its update: flying_enemy_update_l11.

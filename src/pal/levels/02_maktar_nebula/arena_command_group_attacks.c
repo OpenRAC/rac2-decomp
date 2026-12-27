@@ -29,16 +29,15 @@ extern u32 g_moby_group_lists_l02[];
 extern f32 g_cutscene_camera_time __attribute__((sda));
 extern f32 g_cutscene_camera_angle __attribute__((sda));
 
-#define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
 #define FOR_EACH_ID(p, off) \
-    if (GROUP(off) == 0xFF) \
+    if (*(s32 *)((u8 *)state + off) == 0xFF) \
         return; \
-    { u16 *q = (u16 *)D_L02_001FC060[GROUP(off)]; \
+    { u16 *q = (u16 *)D_L02_001FC060[*(s32 *)((u8 *)state + off)]; \
     if (q == 0) \
         return; \
-    for (p = q; (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L02_001B35B8[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L02_001FC060[GROUP(off)]); \
+    for (p = q; (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L02_001B35B8[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L02_001FC060[*(s32 *)((u8 *)state + off)]); \
          p++)
 #define END_IDS }
 /* One half: collect the entities of group OFF for which moby_is_state_six holds (counting the

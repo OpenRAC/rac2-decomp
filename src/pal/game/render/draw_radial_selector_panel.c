@@ -24,9 +24,9 @@ extern int g_radial_menu_page_index __attribute__((sda));
 extern UiState *g_ui;
 extern float g_menu_alpha_scale;
 
-static __inline__ void draw_background(char *tex, int color, float sx, float rot)
+static __inline__ void draw_background(char *tex, int color, float scale_x, float rot)
 {
-    gfx_draw_scaled_object_two_axes(tex, color, 129.0f, 208.0f, sx, g_menu_alpha_scale, rot);
+    gfx_draw_scaled_object_two_axes(tex, color, 129.0f, 208.0f, scale_x, g_menu_alpha_scale, rot);
 }
 
 /* Draws the round weapon-select panel: background, highlight, weapon icons and the selected slot's label (PAL: fixed coordinates). */

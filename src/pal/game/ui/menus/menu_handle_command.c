@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/message_mode.h"
 #include "enums/game_mode.h"
 #include "game/gameplay.h"
 #include "game/save.h"
@@ -69,7 +70,7 @@ s32 menu_handle_command_pal(s32 command) {
         result = menu_send_request_pal(3, g_page_options);
         break;
     case 4:
-        if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, 8, 4, 0) == 0) {
+        if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_STAYS, MESSAGE_OPENS_MENU, 4, 0) == 0) {
             request_set_setting_b_pal(3);
             g_pal_flag_words[0] = 1;
             result = 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/save_screen.h"
 #include "pal_frames.h"
 #include "structs/menu.h"
 #include "structs/pad.h"
@@ -68,7 +69,7 @@ int menu_list_update_pal(MenuList *list)
             map_set_current_and_refresh(g_current_map_index);
         return menu_go_back();
     }
-    if ((pressed & PAD_CROSS) && ((g_save_menu_flags ^ 1) & 1)) {
+    if ((pressed & PAD_CROSS) && ((g_save_menu_flags ^ SAVE_FLAG_CARD_REMOVED) & SAVE_FLAG_CARD_REMOVED)) {
         int result;
 
         if (list->flags & LIST_CHOOSES_PLANET) {

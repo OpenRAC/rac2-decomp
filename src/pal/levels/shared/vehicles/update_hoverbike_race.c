@@ -109,15 +109,15 @@ typedef struct { u8 b[0x80]; } NodeRec;
    the hero to mount, runs the countdown, the race and the finish, and puts everything back. */
 void update_hoverbike_race_pal(Moby *self)
 {
-    Vector a;
-    Vector b;
+    Vector temp_position;
+    Vector temp_rotation;
     u8 *s = P(self, 0x68);
-    u8 *o;
+    u8 *bike_moby;
     int k, flag, path;
     IdList *ids;
-    float *fp;
-    int id;
-    float d;
+    float *random_values;
+    int index;
+    float hero_distance;
 
     if (self->in_view != 0 && fast_vec_dist(self->position, g_camera_eye_l04) < 24.0f) {
         moby_update_ground_check(self);
@@ -185,12 +185,12 @@ void update_hoverbike_race_pal(Moby *self)
         }
         I(s, 0x768) = 0;
         I(s, 0x764) = 33;
-        fp = (float *)(s + 0x370);
+        random_values = (float *)(s + 0x370);
         for (k = 0; k < 21; k++) {
-            int id = ((int *)(s + 0x1E4))[k];
+            int index = ((int *)(s + 0x1E4))[k];
 
-            if (id != -1) {
-                u8 *rider = P(MOBY(id), 0x68);
+            if (index != -1) {
+                u8 *rider = P(MOBY(index), 0x68);
 
                 I(rider, 0x120) = -1;
                 I(rider, 0x124) = 0;
@@ -205,7 +205,7 @@ void update_hoverbike_race_pal(Moby *self)
             I(s, 0x340) += race_get_course_finish_count(k);
         }
         for (k = 0; k < 6; k++) {
-            fp[k] = math_random_float_range(0.0f, 1.0f);
+            random_values[k] = math_random_float_range(0.0f, 1.0f);
         }
         if (g_current_map_index == LEVEL_JOBA && race_get_course_win_count(0) > 0 && g_item_owned_flags[ITEM_CHARGE_BOOTS] == 0) {
             help_unlock_entry(0x36);
@@ -222,9 +222,9 @@ void update_hoverbike_race_pal(Moby *self)
             math_step_angle_offset(self, s, 0.02f, 0.00029f);
             flag = 1;
             F(self, 0x18) = F(s, 0x2D8) + FastSin(F(s, 0x38C)) * 0.04f;
-            qzero_nc(a);
-            a[0] = F(s, 0x38C);
-            mat_build_rotation_from_angles(s + 0x450, a);
+            qzero_nc(temp_position);
+            temp_position[0] = F(s, 0x38C);
+            mat_build_rotation_from_angles(s + 0x450, temp_position);
             if (I(s, 0x238) != -1) {
                 u8 *m = MOBY(I(s, 0x238));
 
@@ -237,9 +237,9 @@ void update_hoverbike_race_pal(Moby *self)
                 }
             }
         }
-        d = fast_vec_dist(g_hero.motion.pos, self->position);
+        hero_distance = fast_vec_dist(g_hero.motion.pos, self->position);
         if (g_race_voice_busy_flag == 0) {
-            if (!flag || !(d < 5.5f) || g_level_frame_count_l04 < 4) {
+            if (!flag || !(hero_distance < 5.5f) || g_level_frame_count_l04 < 4) {
                 return;
             }
             if (I((char *)&g_hero, 0x229C) == 0x1F || I((char *)&g_hero, 0x2294) == 0x1D
@@ -375,21 +375,21 @@ void update_hoverbike_race_pal(Moby *self)
             return;
         case 2:
             g_race_state_flags = 0;
-            o = 0;
+            bike_moby = 0;
             if (I(s, 0x1DC) != -1) {
-                o = MOBY(I(s, 0x1DC));
+                bike_moby = MOBY(I(s, 0x1DC));
             }
-            if (o != 0) {
-                H(o, 0x34) &= ~0x41;
+            if (bike_moby != 0) {
+                H(bike_moby, 0x34) &= ~0x41;
                 if (g_race_bike_child_moby != 0) {
                     H(g_race_bike_child_moby, 0x34) &= ~0x41;
                 }
-                Q(o, 0xd) = Q(self, 0xd);
-                Q(o, 0xF0) = Q(self, 0xF0);
-                o[0x30] = 0;
-                anim_start_immediate(o, 0, 0);
-                func_PAL_002A0F68(o);
-                refresh_moby_spatial_bounds(o);
+                Q(bike_moby, 0xd) = Q(self, 0xd);
+                Q(bike_moby, 0xF0) = Q(self, 0xF0);
+                bike_moby[0x30] = 0;
+                anim_start_immediate(bike_moby, 0, 0);
+                func_PAL_002A0F68(bike_moby);
+                refresh_moby_spatial_bounds(bike_moby);
             }
             H(self, 0x34) &= ~0x41;
             g_race_banner_timer = 0;
@@ -475,52 +475,52 @@ void update_hoverbike_race_pal(Moby *self)
             }
             I(s, 0x720) = 0;
             gfx_add_draw_callback_third(racer_draw_glow_effects, self);
-            o = 0;
+            bike_moby = 0;
             I(s, 0x30C) = 0;
             I(s, 0x27C) = 0;
             if (I(s, 0x1DC) != -1) {
-                o = MOBY(I(s, 0x1DC));
+                bike_moby = MOBY(I(s, 0x1DC));
             }
             racer_release_sound_handles(self, s);
-            if (o != 0) {
-                H(o, 0x34) |= 0x41;
+            if (bike_moby != 0) {
+                H(bike_moby, 0x34) |= 0x41;
                 if (g_race_bike_child_moby != 0) {
                     H(g_race_bike_child_moby, 0x34) |= 0x41;
                 }
-                F(o, 0x2C) = F(P(o, 0x24), 0x24) * 0.25f;
-                H(o, 0x32) = 0x7F;
-                o[0x31] = 1;
-                Q(o, 0x10) = Q(self, 0x10);
-                Q(o, 0xF0) = Q(self, 0xF0);
-                o[0x30] = 0;
-                func_PAL_002A0F68(o);
-                refresh_moby_spatial_bounds(o);
-                H(o, 0x34) |= 6;
+                F(bike_moby, 0x2C) = F(P(bike_moby, 0x24), 0x24) * 0.25f;
+                H(bike_moby, 0x32) = 0x7F;
+                bike_moby[0x31] = 1;
+                Q(bike_moby, 0x10) = Q(self, 0x10);
+                Q(bike_moby, 0xF0) = Q(self, 0xF0);
+                bike_moby[0x30] = 0;
+                func_PAL_002A0F68(bike_moby);
+                refresh_moby_spatial_bounds(bike_moby);
+                H(bike_moby, 0x34) |= 6;
             }
             if (--H(self, 0x96) != 0) {
                 return;
             }
             FadeToBlack(0xd);
             ids = (IdList *)(s + 0x110);
-            id = ids->v[I(s, 0x270)];
-            if (id != -1) {
-                Q(a, 0) = Q(NODE(id), 0x30);
-                Q(b, 0) = Q(NODE(ids->v[I(s, 0x270)]), 0x70);
+            index = ids->v[I(s, 0x270)];
+            if (index != -1) {
+                Q(temp_position, 0) = Q(NODE(index), 0x30);
+                Q(temp_rotation, 0) = Q(NODE(ids->v[I(s, 0x270)]), 0x70);
             } else if (I(s, 0x198) == -1) {
                 hero_record_play_counters_pal();
                 return;
             } else {
-                Q(a, 0) = Q(NODE(I(s, 0x198)), 0x30);
-                Q(b, 0) = Q(NODE(I(s, 0x198)), 0x70);
+                Q(temp_position, 0) = Q(NODE(I(s, 0x198)), 0x30);
+                Q(temp_rotation, 0) = Q(NODE(I(s, 0x198)), 0x70);
             }
             g_black_fade_l04 = 1.0f;
             cam_set_transition_frames(8.0f);
-            if (coll_test_point(a, 4, self, F(s, 0x20)) != 0) {
-                Q(a, 0) = *(VecQuad *)((u8 *)&g_collision_hit_l04 + 0x30);
+            if (coll_test_point(temp_position, 4, self, F(s, 0x20)) != 0) {
+                Q(temp_position, 0) = *(VecQuad *)((u8 *)&g_collision_hit_l04 + 0x30);
             }
             racer_reset_state(self, 1);
             trail_clear_by_owner(self);
-            hero_reset_position_and_direction_pal(a, b, 0x31, 1);
+            hero_reset_position_and_direction_pal(temp_position, temp_rotation, 0x31, 1);
             g_hero.item_select_blocked = 1;
             g_hero.hide_hero = 1;
             I(s, 0x49C) = -1;
@@ -529,17 +529,17 @@ void update_hoverbike_race_pal(Moby *self)
             I(s, 0x4B0) = 0;
             I(s, 0x4A8) = 0;
             I(s, 0x4AC) = 0;
-            Q(self, 0x10) = Q(a, 0);
-            Q(self, 0xF0) = Q(b, 0);
+            Q(self, 0x10) = Q(temp_position, 0);
+            Q(self, 0xF0) = Q(temp_rotation, 0);
             FindNearestRoutePoint(self, s, s + 0x314, s + 0x318, s + 0x310, g_current_lap);
             H(self, 0x34) &= ~0x41;
-            if (o != 0) {
-                Q(o, 0x10) = Q(self, 0x10);
-                Q(o, 0xF0) = Q(self, 0xF0);
-                anim_start_immediate(o, 0, 0);
-                func_PAL_002A0F68(o);
-                refresh_moby_spatial_bounds(o);
-                H(o, 0x34) &= ~0x41;
+            if (bike_moby != 0) {
+                Q(bike_moby, 0x10) = Q(self, 0x10);
+                Q(bike_moby, 0xF0) = Q(self, 0xF0);
+                anim_start_immediate(bike_moby, 0, 0);
+                func_PAL_002A0F68(bike_moby);
+                refresh_moby_spatial_bounds(bike_moby);
+                H(bike_moby, 0x34) &= ~0x41;
                 if (g_race_bike_child_moby != 0) {
                     H(g_race_bike_child_moby, 0x34) &= ~0x41;
                 }
@@ -617,9 +617,9 @@ void update_hoverbike_race_pal(Moby *self)
                 if (g_current_map_index == LEVEL_JOBA) {
                     path = I(s, 0x484);
                 }
-                Q(a, 0) = Q(NODE(I(s, 0x19C)), 0x70);
+                Q(temp_position, 0) = Q(NODE(I(s, 0x19C)), 0x70);
                 if (g_level_event_flag_l04 != 0) {
-                    a[2] = 0.92f;
+                    temp_position[2] = 0.92f;
                 }
                 if (I(s, 0x320) == 1 && g_current_race_index == 0) {
                     g_current_race_index = I(s, 0x320);
@@ -631,7 +631,7 @@ void update_hoverbike_race_pal(Moby *self)
                 bike = P((char *)&g_hero, 0x2290);
                 g_hero.hide_hero = 0;
                 I(bike, 0x98) = I(P(bike, 0x24), 0x10);
-                hero_reset_position_and_direction_pal(NODE(I(s, 0x19C)) + 0x30, a, 0, 1);
+                hero_reset_position_and_direction_pal(NODE(I(s, 0x19C)) + 0x30, temp_position, 0, 1);
                 {
                     u8 *ride = P((char *)&g_hero, 0x2290);
 
@@ -649,10 +649,10 @@ void update_hoverbike_race_pal(Moby *self)
                 }
                 UpdateViewContext();
                 for (k = 0; k < 21; k++) {
-                    int id = ((int *)(s + 0x1E4))[k];
+                    int index = ((int *)(s + 0x1E4))[k];
 
-                    if (id != -1) {
-                        u8 *rider = P(MOBY(id), 0x68);
+                    if (index != -1) {
+                        u8 *rider = P(MOBY(index), 0x68);
 
                         I(rider, 0x2C8) = 0;
                         rider[0x251] = 0;

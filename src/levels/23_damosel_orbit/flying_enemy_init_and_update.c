@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/damosel_enemy2.h"
 #include "structs/impact.h"
 #include "units.h"
 #include "structs/moby.h"
@@ -16,86 +17,6 @@
    varying address, and with pointer casts instead the global loads stay behind the stores. */
 
 
-typedef struct FlyingEnemyState {
-    u8 pad000[0x20];
-    f32 f20; /* 0x020 */
-    s16 f24; /* 0x024 */
-    s16 f26; /* 0x026 */
-    s8 f28; /* 0x028 */
-    u8 pad029[0x1F];
-    s8 f48; /* 0x048 */
-    u8 pad049[0x1];
-    s8 f4A; /* 0x04A */
-    u8 pad04B[0x5];
-    f32 f50; /* 0x050 */
-    f32 f54; /* 0x054 */
-    f32 f58; /* 0x058 */
-    f32 f5C; /* 0x05C */
-    f32 f60; /* 0x060 */
-    u8 pad064[0xC];
-    f32 f70; /* 0x070 */
-    f32 f74; /* 0x074 */
-    f32 f78; /* 0x078 */
-    u8 pad07C[0x4];
-    f32 f80; /* 0x080 */
-    f32 f84; /* 0x084 */
-    u32 f88; /* 0x088 */
-    u8 pad08C[0xAC];
-    s8 f138; /* 0x138 */
-    s8 f139; /* 0x139 */
-    u8 pad13A[0x6];
-    u8 f140[0x10]; /* 0x140 */
-    s8 f150; /* 0x150 */
-    s8 f151; /* 0x151 */
-    s8 f152; /* 0x152 */
-    u8 pad153[0x3];
-    s8 f156; /* 0x156 */
-    s8 f157; /* 0x157 */
-    u8 pad158[0x4];
-    f32 f15C; /* 0x15C */
-    f32 f160; /* 0x160 */
-    f32 f164; /* 0x164 */
-    f32 f168; /* 0x168 */
-    f32 f16C; /* 0x16C */
-    f32 f170; /* 0x170 */
-    f32 f174; /* 0x174 */
-    s16 f178; /* 0x178 */
-    u8 pad17A[0x2];
-    f32 f17C; /* 0x17C */
-    u8 pad180[0x8];
-    s32 f188; /* 0x188 */
-    u8 pad18C[0xC];
-    f32 f198; /* 0x198 */
-    f32 f19C; /* 0x19C */
-    u8 pad1A0[0xC];
-    s8 f1AC; /* 0x1AC */
-    s8 f1AD; /* 0x1AD */
-    s8 f1AE; /* 0x1AE */
-    s8 f1AF; /* 0x1AF */
-    u8 pad1B0[0x2];
-    s8 f1B2; /* 0x1B2 */
-    s8 f1B3; /* 0x1B3 */
-    u8 pad1B4[0x3];
-    s8 f1B7; /* 0x1B7 */
-    u8 pad1B8[0xA0];
-    s32 f258; /* 0x258 */
-    u8 pad25C[0x10];
-    s16 f26C; /* 0x26C */
-    s16 f26E; /* 0x26E */
-    u8 pad270[0x10];
-    u8 f280[0x20]; /* 0x280 */
-    Moby *child; /* 0x2A0 */
-    u8 pad2A4[0x2];
-    s16 f2A6; /* 0x2A6 */
-    f32 f2A8; /* 0x2A8 */
-    u8 pad2AC[0x7C];
-    s32 f328; /* 0x328 */
-    s32 f32C; /* 0x32C */
-    u8 pad330[0x84];
-    s32 f3B4; /* 0x3B4 */
-    u8 pad3B8[0x6];
-    s16 f3BE; /* 0x3BE */
-} FlyingEnemyState;
 
 typedef struct {
     u8 pad000[0xAA];
@@ -131,70 +52,70 @@ extern void enemy_relocate_near_hero(Moby *);
 /* Sets up this flying enemy on its first frame (stats, speeds, a helper object), then each frame scales it, keeps its helper object in step and checks if it should die near the boss spot. */
 void flying_enemy_init_and_update(Moby *moby)
 {
-    FlyingEnemyState *vars = moby->pvars;
+    DamoselEnemy2Vars *vars = moby->pvars;
     f32 size_factor;
 
     if (moby->state == 0) {
         f32 fps;
 
-        vars->f2A8 = g_enemy_timer_float_base;
-        vars->f3B4 = -1;
-        vars->f3BE = 0;
-        vars->f26C = 0;
-        vars->f26E = 0;
-        vars->f32C = 0;
-        vars->f328 = 0;
-        vars->f2A6 = 0;
+        vars->attack_delay = g_enemy_timer_float_base;
+        vars->sound = -1;
+        vars->can_flee = 0;
+        vars->has_side = 0;
+        vars->timer_26E = 0;
+        vars->beam_glow = 0;
+        vars->beam = 0;
+        vars->timer_2A6 = 0;
         moby->flags |= 0x100;
-        vars->f1B7 = 1;
-        vars->f150 = 12;
-        vars->f151 = 8;
-        vars->f152 = 8;
-        vars->f156 = 8;
-        vars->f157 = 8;
-        vars->f1AC = -1;
-        vars->f1AD = -1;
-        vars->f1AE = -1;
-        vars->f1AF = -1;
-        vars->f1B2 = -1;
-        vars->f1B3 = -1;
+        vars->reaction.ignores_small = 1;
+        vars->reaction.state = 12;
+        vars->reaction.small_anim = 8;
+        vars->reaction.big_anim = 8;
+        vars->reaction.death_anim = 8;
+        vars->reaction.tumble_anim = 8;
+        vars->reaction.small_top_time = -1;
+        vars->reaction.small_land_time = -1;
+        vars->reaction.big_top_time = -1;
+        vars->reaction.big_land_time = -1;
+        vars->reaction.death_top_time = -1;
+        vars->reaction.death_land_time = -1;
         fps = g_enemy_effect_param;
-        vars->f15C = PER_SEC(35);
-        vars->f188 = 3;
-        vars->f174 = 4.0f;
-        vars->f160 = PER_SEC(4);
-        vars->f164 = PER_SEC(2.5f);
-        vars->f168 = PER_SEC(5);
-        vars->f16C = PER_SEC(1);
-        vars->f170 = 3.0f;
-        vars->f17C = 0.4f;
-        vars->f19C = 150.0f / fps;
-        vars->f138 = 5;
-        vars->f139 = 6;
-        vars->f198 = 40.0f / fps;
-        vars->f84 = 4.0f;
-        vars->f70 = PER_SEC_SQ(16);
-        vars->f74 = PER_SEC_SQ(16);
-        vars->f78 = PER_SEC(12);
-        vars->f50 = 2.5f;
-        vars->f54 = 0.75f;
-        vars->f60 = 2.0f;
-        vars->f58 = 2.75f;
-        vars->f5C = 2.75f;
-        vars->f80 = DEG(45);
-        vars->f20 = g_enemy_effect_param;
-        vars->f24 = g_enemy_effect_param;
-        vars->f28 = 3;
-        vars->f26 = 60;
-        vars->f88 |= 0x81;
+        vars->reaction.speed = PER_SEC(35);
+        vars->reaction.behavior = 3;
+        vars->reaction.height = 4.0f;
+        vars->reaction.rise_speed = PER_SEC(4);
+        vars->reaction.gravity = PER_SEC(2.5f);
+        vars->reaction.fall_gravity = PER_SEC(5);
+        vars->reaction.drag = PER_SEC(1);
+        vars->reaction.radius = 3.0f;
+        vars->reaction.bounce = 0.4f;
+        vars->reaction.big_hit = 150.0f / fps;
+        vars->move.walk_anim = 5;
+        vars->move.run_anim = 6;
+        vars->reaction.small_hit = 40.0f / fps;
+        vars->move.arrive_distance = 4.0f;
+        vars->move.accel = PER_SEC_SQ(16);
+        vars->move.braking = PER_SEC_SQ(16);
+        vars->move.max_speed = PER_SEC(12);
+        vars->move.radius = 2.5f;
+        vars->move.clearance = 0.75f;
+        vars->move.max_slope = 2.0f;
+        vars->move.max_step_up = 2.75f;
+        vars->move.max_step_down = 2.75f;
+        vars->move.walk_angle = DEG(45);
+        vars->info.health = g_enemy_effect_param;
+        vars->info.max_health = g_enemy_effect_param;
+        vars->info.weight = 3;
+        vars->info.hit_timer = 60;
+        vars->move.flags |= 0x81;
         moby->draw_dist = 0xFF;
         moby->update_dist = 0xFF;
-        vars->child = CreateMoby(0x7E6 /* moby class 2022 */);
-        set_identity_rotation_rows(((unsigned char *)vars->child->rot_rows[0]));
-        vars->f258 = 0;
+        vars->target_moby = CreateMoby(0x7E6 /* moby class 2022 */);
+        set_identity_rotation_rows(((unsigned char *)vars->target_moby->rot_rows[0]));
+        vars->unk_258 = 0;
         moby_reset_idle_clear_links(moby);
-        vars->f48 = FloatToInt(12.0f);
-        vars->f4A = FloatToInt(14.4f);
+        vars->info.look_range = FloatToInt(12.0f);
+        vars->info.look_height = FloatToInt(14.4f);
     } else if (g_flying_enemy_active_flag_any != 0 && g_boss_part_age_counter == 0) {
         if (g_enemy_relocate_count < 10)
             enemy_relocate_near_hero(moby);
@@ -208,16 +129,16 @@ void flying_enemy_init_and_update(Moby *moby)
     if (moby->state == 2)
         size_factor = 0.7f;
     moby->scale = moby->pclass->scale * size_factor;
-    if (vars->child != 0) {
-        vars->child->draw_dist = (u16)moby->draw_dist;
-        vars->child->update_dist = moby->update_dist;
-        vars->child->light = moby->light;
-        vars->child->glow_color = moby->glow_color;
-        vars->child->in_view = 1;
-        vars->child->scale = vars->child->pclass->scale * size_factor;
-        if (vars->child->in_view != 0 && fast_vec_dist(vars->child->position, g_camera_eye_l23) < 24.0f) {
-            moby_update_ground_check(vars->child);
-            vars->child->shadow_range = 22;
+    if (vars->target_moby != 0) {
+        vars->target_moby->draw_dist = (u16)moby->draw_dist;
+        vars->target_moby->update_dist = moby->update_dist;
+        vars->target_moby->light = moby->light;
+        vars->target_moby->glow_color = moby->glow_color;
+        vars->target_moby->in_view = 1;
+        vars->target_moby->scale = vars->target_moby->pclass->scale * size_factor;
+        if (vars->target_moby->in_view != 0 && fast_vec_dist(vars->target_moby->position, g_camera_eye_l23) < 24.0f) {
+            moby_update_ground_check(vars->target_moby);
+            vars->target_moby->shadow_range = 22;
         }
     }
     if (moby->in_view != 0 && fast_vec_dist(moby->position, g_camera_eye_l23) < 24.0f) {
@@ -228,11 +149,11 @@ void flying_enemy_init_and_update(Moby *moby)
         Impact *found = moby_get_hit(moby, 0x30000, 1);
 
         if (found != 0 && (FlyingEnemyInfo *)found->source != 0 && ((FlyingEnemyInfo *)found->source)->fAA == MOBY_CLASS_CHARGED_PROJECTILE)
-            vars->f20 = 0;
+            vars->info.health = 0;
     }
     if (moby->state == 2)
-        vars->f178 = 0;
-    moby_apply_damage_to_object(moby, vars->f140, 0);
-    gravity_get_up_direction(moby->position, vars->f280, 0);
-    vec_negate_and_forward(((unsigned char *)moby->rot_rows[0]), vars->f280, 0);
+        vars->reaction.flags = 0;
+    moby_apply_damage_to_object(moby, &vars->reaction.fade, 0);
+    gravity_get_up_direction(moby->position, vars->up, 0);
+    vec_negate_and_forward(((unsigned char *)moby->rot_rows[0]), vars->up, 0);
 }

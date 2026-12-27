@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/dobbo_path_enemy.h"
 #include "structs/path.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -139,7 +140,7 @@ void dobbo_init_enemy_vars_pal(Moby *obj) {
     data->field_1DC = data->field_260 * DEG(1);
     data->field_1E2 = 100;
     moby_set_controller_speed_limits(obj, PAL_ACCEL(0.006666667f), PAL_SPEED(PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(2880))), PAL_SPEED(PER_SEC(DEG(2880))));
-    qcopy((char *)data+0x1F0, obj->position);
+    qcopy((u8 *)data+0x1F0, obj->position);
     data->field_200 = 1.0f;
     data->field_20C = 5.0f;
     data->field_210 = 10.0f;

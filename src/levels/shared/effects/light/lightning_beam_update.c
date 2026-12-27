@@ -101,7 +101,6 @@ void lightning_beam_update_l00(Moby *moby)
     if ((void *)vars->owner == 0) {
         qcopy(scratch, vars);
         while (CollLine(scratch, end_point, 0x14, g_hero.moby, 0)) {
-            char *hit;
             if (++tries >= 7) break;
             if (g_collision_hit_l00.moby != 0 && (((Moby *)g_collision_hit_l00.moby)->oclass == MOBY_CLASS_SHEEP || ((Moby *)g_collision_hit_l00.moby)->oclass == MOBY_CLASS_DARK_SHEEP)) {
                 disabled[disabled_count++] = g_collision_hit_l00.moby;

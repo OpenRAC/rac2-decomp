@@ -1,5 +1,6 @@
 /* beam_spawn_particle_pal, the PAL copy of beam_spawn_particle (flags in config/cflags.txt: -O2 -G8 -ffunction-sections -g). */
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "pal_frames.h"
 #include "structs/hero.h"
@@ -29,7 +30,7 @@ typedef struct {
 /* Takes a free slot in the beam particle pool and gives it a random angle, spin, size, lifetime and drift (PAL: lifetimes at 50 Hz). */
 void beam_spawn_particle_pal(VecQuad *position, int index)
 {
-    char *base = level_get_slot_body(1483, index);
+    char *base = level_get_slot_body(MOBY_CLASS_PULSE_RIFLE, index);
     BeamParticle *entry;
     int i, j;
     for (i = 0, entry = (BeamParticle *)base; i < 80; ++i, ++entry) {

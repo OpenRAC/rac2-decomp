@@ -16,7 +16,6 @@ void cam_update_state_us2(void) {
     Camera *target;
     char *vectors;
     char *tail;
-    char *r;
 
     camera->water_frames = camera->water_frames + 1;
     cam_update_black_fade();

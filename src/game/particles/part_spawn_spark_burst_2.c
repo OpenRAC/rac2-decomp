@@ -150,7 +150,7 @@ Moby *moby_spawn_directed(void *owner, void *position, void *velocity)
 }
 
 extern unsigned short *g_moby_group_lists[]; /* each entry: the number of a moby, the last one with the top bit set */
-extern char *g_moby_pool_start __attribute__((sda));
+extern Moby *g_moby_pool_start __attribute__((sda));
 
 /* The part of the own data of a group's mobys that this file sets. */
 typedef struct {
@@ -168,7 +168,7 @@ void moby_set_entry_list_flag_byte(int group, int value)
         int key;
 
         do {
-            Moby *moby = (Moby *)(((*entry & 0x7FFF) << 8) + (unsigned int)g_moby_pool_start);
+            Moby *moby = MOBY_AT(g_moby_pool_start, *entry & 0x7FFF);
 
             ((GroupMobyVars *)moby->pvars)->flag = value;
             key = *(short *)entry++;

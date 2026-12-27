@@ -20,7 +20,7 @@ int gadgets_page_update_pal(void)
     int result = 0;
     int pressed = g_pad_state.pressed_unmasked;
 
-    if (pressed & 0x10) {
+    if (pressed & PAD_TRIANGLE) {
         return menu_go_back();
     }
 

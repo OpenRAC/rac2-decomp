@@ -55,7 +55,7 @@ void joba_shot_update_pal(Moby *p) {
  char *center;
  VoicePoolRow *entry;
  union { struct { float a[4],b[4],c[4]; } v; char damage[48]; } scratch;
- float f; int i,n; unsigned int r,g,blue;
+ float f; int i,n; unsigned int red,green,blue;
  switch(p->state) {
  case 0: {
   q->info.look_range=FloatToInt(15);q->info.look_height=FloatToInt(4);
@@ -108,11 +108,11 @@ void joba_shot_update_pal(Moby *p) {
   if(flag_set_first_pending(p)){int duration=g_joba_shot_duration;q->duration=duration;q->life_step=1/IntToFloat(duration);}
   *(Vec3f *)scratch.v.a=g_joba_shot_fade_color;
   f=(float)q->duration*q->life_step;
-  r=FloatToInt((scratch.v.a[0]-255)*f+255);g=FloatToInt(scratch.v.a[1]*f);blue=FloatToInt(scratch.v.a[2]*f);
+  red=FloatToInt((scratch.v.a[0]-255)*f+255);green=FloatToInt(scratch.v.a[1]*f);blue=FloatToInt(scratch.v.a[2]*f);
   {unsigned int color=blue<<16;
   color|=0xFF000000;
-  color|=g<<8;
-  color|=r;
+  color|=green<<8;
+  color|=red;
   p->glow_color=color;}
   if(fast_dec_word_timer(&q->duration))moby_set_state(p,6,-1);
   break;

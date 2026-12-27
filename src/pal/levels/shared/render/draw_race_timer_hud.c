@@ -57,9 +57,9 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 
 /* Draws the race timer box with the elapsed time from the 50 Hz frame counter (PAL). */
 void draw_race_timer_hud_pal(void) {
-    float s;
+    float hud_scale;
     int x1, y1, x4, active;
-    float fx, fy;
+    float top_f, bottom_f;
     char text[64], prefix[64];
     sprintf(prefix, GetLocalizedString(0xEA7), g_current_lap);
     if (D_L04_001B0920_gp / 50 % 60 < 10)
@@ -68,35 +68,35 @@ void draw_race_timer_hud_pal(void) {
         sprintf(text, g_str_race_time_label_format_alt, prefix, GetLocalizedString(0xEA8), D_L04_001B0920_gp / 180000, D_L04_001B0920_gp / 3000 % 60, D_L04_001B0920_gp / 50 % 60, D_L04_001B0920_gp / 5 % 10);
     active = 1;
     if (g_language_settings[4] == 4) {
-        float kx = 124.0f;
+        float top_base = 124.0f;
         float half = 0.5f;
-        float ky;
+        float bottom_base;
 
-        s = g_hud_scale_l04;
-        x1 = menu_coord(kx, s, half, active);
-        ky = 154.0f;
-        y1 = menu_coord(ky, s, half, active);
+        hud_scale = g_hud_scale_l04;
+        x1 = menu_coord(top_base, hud_scale, half, active);
+        bottom_base = 154.0f;
+        y1 = menu_coord(bottom_base, hud_scale, half, active);
         gfx_draw_rounded_box(x1, y1, 35, g_screen_width - 35, 96, 0x60442D00);
-        s = g_hud_scale_l04;
-        fx = (float)menu_coord(kx, s, half, active);
-        fy = (float)menu_coord(ky, s, half, active);
-        hud_draw_box_frame_pal(fx, fy, 35.0f, (float)(g_screen_width - 35), 96, 0x55F0C070);
+        hud_scale = g_hud_scale_l04;
+        top_f = (float)menu_coord(top_base, hud_scale, half, active);
+        bottom_f = (float)menu_coord(bottom_base, hud_scale, half, active);
+        hud_draw_box_frame_pal(top_f, bottom_f, 35.0f, (float)(g_screen_width - 35), 96, 0x55F0C070);
         x4 = g_screen_width / 2;
         text_draw_centered_large(x4, label_y((void *)x4, 130.0f, g_hud_scale_l04, half, 1), 0x80F0F0F0ULL, text, strlen(text));
     } else {
-        float kx = 112.0f;
+        float top_base = 112.0f;
         float half = 0.5f;
-        float ky;
+        float bottom_base;
 
-        s = g_hud_scale_l04;
-        x1 = menu_coord(kx, s, half, active);
-        ky = 142.0f;
-        y1 = menu_coord(ky, s, half, active);
+        hud_scale = g_hud_scale_l04;
+        x1 = menu_coord(top_base, hud_scale, half, active);
+        bottom_base = 142.0f;
+        y1 = menu_coord(bottom_base, hud_scale, half, active);
         gfx_draw_rounded_box(x1, y1, 50, g_screen_width - 50, 96, 0x60442D00);
-        s = g_hud_scale_l04;
-        fx = (float)menu_coord(kx, s, half, active);
-        fy = (float)menu_coord(ky, s, half, active);
-        hud_draw_box_frame_pal(fx, fy, 50.0f, (float)(g_screen_width - 50), 96, 0x55F0C070);
+        hud_scale = g_hud_scale_l04;
+        top_f = (float)menu_coord(top_base, hud_scale, half, active);
+        bottom_f = (float)menu_coord(bottom_base, hud_scale, half, active);
+        hud_draw_box_frame_pal(top_f, bottom_f, 50.0f, (float)(g_screen_width - 50), 96, 0x55F0C070);
         x4 = g_screen_width / 2;
         text_draw_centered_large(x4, label_y((void *)x4, 118.0f, g_hud_scale_l04, half, 1), 0x80F0F0F0ULL, text, strlen(text));
     }

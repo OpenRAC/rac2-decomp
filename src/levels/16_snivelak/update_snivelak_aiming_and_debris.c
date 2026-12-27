@@ -55,40 +55,40 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
         return;
     }
     switch (moby->behavior) {
-    case 0:
+    case SNIVELAK_CRAFT_IS_CALM:
         if (flag_set_second_pending(moby)) state->timer = math_random_int_range(0, 30);
         if (state->sees_target == 1) {
             if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
-            moby_set_state(moby, 5, 2);
+            moby_set_state(moby, SNIVELAK_CRAFT_HOVERS_AND_AIMS, SNIVELAK_CRAFT_FIGHTS);
             if (state->first_part_lost || state->third_part_lost) {
                 if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
-                moby_set_state(moby, 4, 2);
+                moby_set_state(moby, SNIVELAK_CRAFT_RISES, SNIVELAK_CRAFT_FIGHTS);
             }
             if (state->path != -1) {
-                moby_set_state(moby, 3, 2);
+                moby_set_state(moby, SNIVELAK_CRAFT_FOLLOWS_PATH, SNIVELAK_CRAFT_FIGHTS);
                 if (!state->second_part_lost || state->third_part_lost)
                     if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
             }
         } else if (state->has_timer && FastDecTimer(&state->timer)) {
-            moby_set_state(moby, 2, 1);
+            moby_set_state(moby, 2, SNIVELAK_CRAFT_IS_ALERT);
             state->has_timer = 0;
             if (state->call_delay < 300)
                 state->call_delay = math_random_int_range(480, 600);
         }
         break;
-    case 1:
+    case SNIVELAK_CRAFT_IS_ALERT:
         if (state->sees_target == 1 || state->sees_target_2 == 1)
-            moby_set_state(moby, 5, 2);
+            moby_set_state(moby, SNIVELAK_CRAFT_HOVERS_AND_AIMS, SNIVELAK_CRAFT_FIGHTS);
         break;
-    case 2:
+    case SNIVELAK_CRAFT_FIGHTS:
         if (state->sees_target == 1) break;
-        if (state->sees_target_2 != 1 && moby->state != 4 && moby->state != 3) {
-            moby_set_state(moby, 1, 0);
+        if (state->sees_target_2 != 1 && moby->state != SNIVELAK_CRAFT_RISES && moby->state != SNIVELAK_CRAFT_FOLLOWS_PATH) {
+            moby_set_state(moby, 1, SNIVELAK_CRAFT_IS_CALM);
             if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
             state->call_delay = math_random_int_range(580, 600);
         }
         break;
-    case 3:
+    case SNIVELAK_CRAFT_WAS_HIT:
         if (state->info.health <= 0.0f) {
             SetDeathBits(moby, 0, 3);
             for (i = 0; i < 5; i++) {
@@ -126,15 +126,15 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
         state->idle_frames = 0;
         if (state->sees_target == 1) {
             if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
-            moby_set_state(moby, 5, 2);
-            if (state->first_zone != -1) moby_set_state(moby, 6, -1);
+            moby_set_state(moby, SNIVELAK_CRAFT_HOVERS_AND_AIMS, SNIVELAK_CRAFT_FIGHTS);
+            if (state->first_zone != -1) moby_set_state(moby, SNIVELAK_CRAFT_FLIES_TO_FIRST_ZONE, -1);
         } else {
-            moby_set_state(moby, 2, 1);
+            moby_set_state(moby, 2, SNIVELAK_CRAFT_IS_ALERT);
             if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
             state->call_delay = math_random_int_range(580, 600);
         }
         if (state->third_part_lost) {
-            moby_set_state(moby, 4, 2);
+            moby_set_state(moby, SNIVELAK_CRAFT_RISES, SNIVELAK_CRAFT_FIGHTS);
             if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
         }
         break;
@@ -150,15 +150,15 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
                 g_hero.motion.pos[1] - moby->position[1]));
         if (path_follow_points(moby, moby->position, 0.0f, 0.0f)) {
             if (state->first_zone != -1) {
-                moby_set_state(moby, 6, -1);
+                moby_set_state(moby, SNIVELAK_CRAFT_FLIES_TO_FIRST_ZONE, -1);
                 if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
             } else {
-                moby_set_state(moby, 5, -1);
+                moby_set_state(moby, SNIVELAK_CRAFT_HOVERS_AND_AIMS, -1);
                 if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
             }
             if (state->first_part_lost || state->third_part_lost) {
                 if (moby->next_seq) anim_start_blended(moby, 0, 0, 10);
-                moby_set_state(moby, 4, 2);
+                moby_set_state(moby, SNIVELAK_CRAFT_RISES, SNIVELAK_CRAFT_FIGHTS);
                 state->highest_z = moby->position[2] + 260.0f;
             }
         }
@@ -185,7 +185,7 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
         moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
         if (path_check_entry_for_moby(moby, state->first_zone) &&
-            state->second_zone != -1) moby_set_state(moby, 7, -1);
+            state->second_zone != -1) moby_set_state(moby, SNIVELAK_CRAFT_FLIES_TO_SECOND_ZONE, -1);
         pitchField6 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
@@ -217,7 +217,7 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
         moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
             g_hero.motion.pos[1] - moby->position[1]));
         if (path_check_entry_for_moby(moby, state->second_zone) &&
-            state->first_zone != -1) moby_set_state(moby, 6, -1);
+            state->first_zone != -1) moby_set_state(moby, SNIVELAK_CRAFT_FLIES_TO_FIRST_ZONE, -1);
         pitchField7 = &moby->rot[1];
         pitch = fast_arc_tan(vec_distance_xy(moby->position, g_hero.moby->position),
             g_hero.moby->position[2] - moby->position[2]);
@@ -251,8 +251,8 @@ void UpdateSnivelakAimingAndDebris(Moby *moby)
         if (!(state->highest_z - moby->position[2] < 0.3f) ||
             state->third_part_lost) break;
         if (moby->next_seq != 3) anim_start_blended(moby, 3, 0, 10);
-        moby_set_state(moby, 5, -1);
-        if (state->first_zone != -1) moby_set_state(moby, 6, -1);
+        moby_set_state(moby, SNIVELAK_CRAFT_HOVERS_AND_AIMS, -1);
+        if (state->first_zone != -1) moby_set_state(moby, SNIVELAK_CRAFT_FLIES_TO_FIRST_ZONE, -1);
         break;
     case 5:
         moby_start_effect_from_entry(moby, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],

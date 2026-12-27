@@ -623,8 +623,8 @@ void linked_trigger_update(Moby *moby)
     case 1: {
         int first_index = vars->first_index;
         Moby *moby_table = g_moby_pool_start_l06;
-        char *first_moby = (char *)&moby_table->bsphere[first_index * 64];
-        int first_state = ((Moby *)first_moby)->state;
+        Moby *first_moby = (char *)&moby_table->bsphere[first_index * 64];
+        int first_state = first_moby->state;
         int second_index;
         Moby *second_moby;
 

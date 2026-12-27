@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "game/audio.h"
 #include "game/moby.h"
@@ -52,7 +53,7 @@ void UpdateHomingPickup_pal(Moby *object)
             } else {
                 ui_show_help_short_l00_pal(GetLocalizedString(0x1282), -1);
             }
-            snd_play_from_class_bank(0xC, 0, object, 0xFBF);
+            snd_play_from_class_bank(0xC, 0, object, MOBY_CLASS_EQUIPMENT_HOLDER);
             g_player_bolts.counter = g_player_bolts.counter + 1;
             DeleteMoby(object);
             return;

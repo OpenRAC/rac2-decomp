@@ -36,7 +36,7 @@ int model_preview_menu_init_us2(void)
     unsigned int settings;
     int setting_a, setting_b, setting_c, setting_d, setting_e, setting_f, setting_g;
     Moby *line;
-    int n;
+    int part_count;
     int i;
 
     view_reset_fov_and_fog();
@@ -69,43 +69,43 @@ int model_preview_menu_init_us2(void)
     moby_init_instance(line, g_robot_part_ids_d[setting_c]);
     line->command = 1;
     line->flags |= 0x8000;
-    n = 6;
+    part_count = 6;
     if (g_robot_part_ids_e[setting_d] != 0) {
         line = (Moby *)((char *)g_menu_system.preview_parts + 0x600);
-        n = 7;
+        part_count = 7;
         moby_init_instance(line, g_robot_part_ids_e[setting_d]);
         line->command = 2;
     }
-    line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
+    line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_f[setting_e]);
     line->command = kind_3;
-    line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
+    line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_f[setting_e]);
     line->command = kind_3;
     line->flags |= 0x8000;
-    line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
+    line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_g[setting_f]);
     line->command = kind_4;
-    line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
+    line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
     moby_init_instance(line, g_robot_part_ids_g[setting_f]);
     line->command = kind_4;
     line->flags |= 0x8000;
     if ((g_equipment_bits >> 12) & 1) {
-        line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
+        line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
         moby_init_instance(line, 0x10E2);
         line->command = 5;
     }
     if ((g_equipment_bits >> 13) & 1) {
-        line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
+        line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
         moby_init_instance(line, 0x10E4);
         line->command = 6;
     }
     if (setting_g != 0) {
-        line = (Moby *)((char *)g_menu_system.preview_parts + n++ * 0x100);
+        line = (Moby *)((char *)g_menu_system.preview_parts + part_count++ * 0x100);
         moby_init_instance(line, g_robot_part_ids_h[setting_g]);
         line->command = 7;
     }
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < part_count; i++) {
         line = (Moby *)((char *)g_menu_system.preview_parts + i * 0x100);
         line->draw_dist = 0x1FF;
         gfx_pack_render_command_fields(line, 0x202020, 14, 14, 0);
@@ -123,7 +123,7 @@ int model_preview_menu_init_us2(void)
         line->rot[2] = -2.782353f;
         refresh_moby_spatial_bounds(line);
     }
-    g_menu_system.preview_part_count = n;
+    g_menu_system.preview_part_count = part_count;
     g_menu_system.preview_timer = 300;
     for (g_preview_selection = 0; g_preview_selection < 21; g_preview_selection++) {
         if ((g_equipment_bits & g_preview_choices[g_preview_selection].selection_mask) == g_preview_choices[g_preview_selection].required_bits) {

@@ -29,7 +29,6 @@ void snivelak_emit_smoke_sparks(Moby *moby) {
   u32 random;
   Particle *particle;
   u8 *origin;
-  u32 nv;
   origin = moby->position;
   vec_random_direction(velocity, g_smoke_spark_dir_min * tick, g_smoke_spark_dir_max[0] * tick);
   color = math_random_int_range(g_smoke_color_a_min, g_smoke_color_a_max[0]) & 255;

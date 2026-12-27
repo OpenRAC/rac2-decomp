@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "game/moby.h"
 #include "game/audio.h"
 
@@ -26,7 +27,7 @@ void enemy_count_trigger_update_pal(Moby *object) {
             int kind;
             for (entry = g_moby_list_head_l02[0]; entry; entry = ((Moby *)entry)->next) {
                 kind = ((Moby *)entry)->oclass;
-                if ((kind == 0xA9C || kind == 0xD0D || kind == 0xAA4 || kind == 0xE93 || kind == 0x1259) && ((Moby *)entry)->position[2] < 400.0f)
+                if ((kind == MOBY_CLASS_SLOT_MACHINE || kind == MOBY_CLASS_BREAKABLE_PIECE || kind == MOBY_CLASS_EFFECT_SPAWNER || kind == MOBY_CLASS_SPARK_POD || kind == MOBY_CLASS_HOVERING_OBJECT) && ((Moby *)entry)->position[2] < 400.0f)
                     ++g_hovering_object_count;
             }
         } else if (g_current_map_index[0] == LEVEL_ENDAKO) {
@@ -38,7 +39,7 @@ void enemy_count_trigger_update_pal(Moby *object) {
                 remaining = g_hovering_object_count;
                 do {
                     kind = (u16)((Moby *)entry)->oclass;
-                    if ((unsigned)(kind - 0xF37) < 2 || (short)kind == 0xF3E)
+                    if ((unsigned)(kind - MOBY_CLASS_ENDAKO_BREAKABLE) < 2 || (short)kind == MOBY_CLASS_DESTRUCTIBLE_OBJECT_EFFECTS)
                         ++remaining;
                     entry = ((Moby *)entry)->next;
                 } while (entry);

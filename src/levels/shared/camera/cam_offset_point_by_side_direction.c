@@ -353,10 +353,10 @@ void hero_start_target_state(VecQuad *vec, int mode, float time)
 int hero_get_target_state_kind(void)
 {
     switch (g_hero.state.current) {
-    case 98:
-    case 99:
+    case HERO_STATE_APPROACH_TARGET_POSE:
+    case HERO_STATE_BRAKE_AT_TARGET_POSITION:
         return 1;
-    case 100:
+    case HERO_STATE_AT_TARGET_POSE:
         return 2;
     }
     return 0;

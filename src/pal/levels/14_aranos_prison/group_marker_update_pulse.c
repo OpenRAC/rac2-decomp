@@ -9,7 +9,7 @@
 
 extern unsigned short *g_moby_group_lists_l14[];
 extern int g_moby_group_count_l14;
-extern unsigned char *g_moby_pool_start_l14[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l14[3] __attribute__((sda));
 typedef struct {
     char pad0[0x220];
     float vec[4];
@@ -51,7 +51,7 @@ void group_marker_update_pulse_pal(Moby *self)
              self->group != 0xFF && self->group <= g_moby_group_count_l14 && id_entry != 0 &&
              ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l14[self->group]);
              id_entry++) {
-            member = (Moby *)(g_moby_pool_start_l14[0] + ((*id_entry & 0x7FFF) << 8));
+            member = &g_moby_pool_start_l14[0][*id_entry & 0x7FFF];
             if (member == 0)
                 break;
             if (member->in_view != 0) {

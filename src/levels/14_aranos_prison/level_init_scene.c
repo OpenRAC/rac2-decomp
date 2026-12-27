@@ -262,7 +262,7 @@ void gfx_draw_moby_edge_lines(Moby *moby, int is_first) {
    no other load is. */
 extern unsigned short *g_moby_group_lists_l14[];
 extern int g_moby_group_count_l14;
-extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribute__((sda));
+extern Moby *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribute__((sda));
 
 /* 0 when an entity of the owner's group (state word 0x68), other than the two states 0xFE and
    0xFD, has a linked object whose word at +0x88 is not the owner; else 1. */
@@ -276,7 +276,7 @@ int group_is_linked_to_owner(Moby *self) {
          (vars->group_list & 0xFF) != 0xFF && vars->group_list <= g_moby_group_count_l14 &&
          id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l14[vars->group_list]);
          id_entry++) {
-        entity = D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8);
+        entity = &D_L14_001B259C_base[0][*id_entry & 0x7FFF];
         if (entity == 0)
             break;
         /* two tests, as retail has them: `!= 0xFE && != 0xFD` is folded into one range test */
@@ -303,7 +303,7 @@ int group_is_misaligned(Moby *self) {
          (vars->group_list & 0xFF) != 0xFF && vars->group_list <= g_moby_group_count_l14 &&
          id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l14[vars->group_list]);
          id_entry++) {
-        entity = D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8);
+        entity = &D_L14_001B259C_base[0][*id_entry & 0x7FFF];
         if (entity == 0)
             break;
         if (entity->state != MOBY_FREE) {

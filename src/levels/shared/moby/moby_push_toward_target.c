@@ -16,7 +16,7 @@ void moby_push_toward_target(Moby *object, void *target)
     float delta[4];
     BotVars *state;
     MobyRide *attachment;
-    if (object->state != 4 && object->state != 2)
+    if (object->state != BOT_WAITS && object->state != BOT_STANDS)
         return;
     state = object->pvars;
     if ((void *)state->move.ground_moby != 0) {

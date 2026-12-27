@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/beam_hazard.h"
 #include "pal_frames.h"
 #include "game/collision.h"
 #include "game/audio.h"
@@ -14,27 +15,18 @@
 #include "structs/vector.h"
 
 /* The private data of the object, as far as this file uses it. */
-typedef struct BeamL11HazardUpdateVars {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0x1C];
-    /* 0x30 */ s16 unk_30;
-    /* 0x32 */ s16 timer_32;
-    /* 0x34 */ s16 timer_34;
-    /* 0x36 */ s16 sound;
-} BeamL11HazardUpdateVars;
 
 extern int g_beam_hazard_initial_timer __attribute__((sda)), g_beam_hazard_timer_base __attribute__((sda)), g_beam_hazard_timer_extra __attribute__((sda)), g_beam_hazard_second_timer __attribute__((sda)), g_beam_hazard_reset_timer __attribute__((sda));
 extern float g_beam_hazard_height_offset __attribute__((sda)), g_beam_hazard_sweep_radius_start __attribute__((sda)), g_beam_hazard_sweep_radius_end __attribute__((sda));
 extern void moby_place_by_state(void *), part_spawn_twin_puffs_pal(void *);
 extern int coll_sweep_from_object(void *,void *,int,int,int,int,float,float,float);
 void beam_hazard_update_l11_pal(Moby *moby) {
-    BeamL11HazardUpdateVars *vars; Vec4 point,seg_start,seg_end,closest,to_closest,to_end; float fraction; int initialTimer;
+    BeamHazardVars *vars; Vec4 point,seg_start,seg_end,closest,to_closest,to_end; float fraction; int initialTimer;
     euler_rotation_basis(moby->rot_rows,moby->rot);
     vars=moby->pvars;
     switch (moby->state) {
     case 0:
-        ((char *)vars)[9]=0; ((char *)vars)[8]=3; vars->unk_10=0; moby->in_view=0; initialTimer=g_beam_hazard_initial_timer;
+        vars->unk_09=0; vars->unk_08=3; vars->unk_10=0; moby->in_view=0; initialTimer=g_beam_hazard_initial_timer;
         moby->flags=(moby->flags&~MOBY_IS_TARGET)|MOBY_HIDDEN;
         vars->unk_30=0; vars->timer_32=PAL_FRAMES(initialTimer); vars->sound=-1;
         moby_set_state(moby,1,-1); break;
@@ -69,8 +61,8 @@ void beam_hazard_update_l11_pal(Moby *moby) {
                     FastVecSub(&to_closest,&seg_start,&closest); FastVecSub(&to_end,&seg_start,&seg_end);
                     fraction=FastVecLength(&to_closest); fraction/=FastVecLength(&to_end);
                     if(fraction<0)fraction=0; if(fraction>1)fraction=1;
-                    coll_sweep_from_object(moby,&closest,0x10001,0,1,0,g_beam_hazard_sweep_radius_start+(g_beam_hazard_sweep_radius_end-g_beam_hazard_sweep_radius_start)*fraction,(unsigned char)((char *)vars)[0x14],1);
-                } else coll_sweep_from_object(moby,moby->position,0x10001,0,1,0,g_beam_hazard_sweep_radius_start,(unsigned char)((char *)vars)[0x14],1);
+                    coll_sweep_from_object(moby,&closest,0x10001,0,1,0,g_beam_hazard_sweep_radius_start+(g_beam_hazard_sweep_radius_end-g_beam_hazard_sweep_radius_start)*fraction,(unsigned char)vars->unk_14,1);
+                } else coll_sweep_from_object(moby,moby->position,0x10001,0,1,0,g_beam_hazard_sweep_radius_start,(unsigned char)vars->unk_14,1);
                 part_spawn_twin_puffs_pal(moby); gfx_add_draw_callback_third(moby_place_by_state,moby);
             }
             FastDecTimer(&vars->timer_32);

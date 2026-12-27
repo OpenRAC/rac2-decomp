@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particles/firework.h"
 #include "structs/camera.h"
 #include "structs/particle.h"
 #include "vector_math.h"
@@ -14,15 +15,15 @@ void part_update_firework_pal(char *p)
     char *firework=p+32;
     short *remaining;
     p[8]=(unsigned char)p[8]+1;
-    if (((firework[0x19]^1)&1)) {
+    if (((firework[0x19]^FIREWORK_FADES)&FIREWORK_FADES)) {
         char *timer;
         FastVecAdd(p+16,p+16,firework);
         if(firework[0x19]&4) *(float *)(firework+8)+=0.00392f;
-        FastVecScale(firework,firework,(firework[0x19]&2)?0.6f:0.8f);
+        FastVecScale(firework,firework,(firework[0x19]&FIREWORK_WHITE_FIRST)?0.6f:0.8f);
         timer = p + 56;
         remaining = (short *)(p + 10);
         if(*(short *)(p+0xA)==FloatToInt((unsigned char)firework[0x1b]*0.85f) && (unsigned char)firework[0x1a]<2) {
-            if(!(firework[0x19]&4)) {
+            if(!(firework[0x19]&FIREWORK_RISES)) {
                 int i, life, style;
                 float size;
                 i=4;
@@ -36,7 +37,7 @@ void part_update_firework_pal(char *p)
             }
         }
         {
-            if(!(firework[0x19]&4)) {
+            if(!(firework[0x19]&FIREWORK_RISES)) {
                 float size, duration, linear, quadratic, root, first, second, b;
                 float size_8, size_3, product;
                 size = *(float *)(firework + 0x1C);
@@ -62,17 +63,17 @@ second = (-linear - root) / (quadratic + quadratic);
         fast_dec_byte_timer(timer);
         if(FastDecTimer(remaining)) {
             unsigned int flags = (unsigned char)firework[0x19];
-            if(flags&2) {
+            if(flags&FIREWORK_WHITE_FIRST) {
                 float size;
                 firework[0x1b] = (*(short *)(p+0xA) = (unsigned char)firework[0x1b]*3);
-                firework[0x19]=(firework[0x19]&0xfd)|4;
+                firework[0x19]=(firework[0x19]&0xfd)|FIREWORK_RISES;
                 size=math_random_float_range(1.6f,2.0f);
                 vec_scale_to_length(firework,firework,*(float *)(firework+0xC)*size);
             } else {
                 int life;
 *(int *)(firework+0x10)=*(int *)(firework+0x14);
 *(int *)(firework+0x14)=((unsigned char)p[3]==0x48)?0:0x0f2f3f3f;
-flags|=1; firework[0x19]=flags;
+flags|=FIREWORK_FADES; firework[0x19]=flags;
 life=math_random_int_range((unsigned char)firework[0x1b]*2,(unsigned char)firework[0x1b]*3);
                 if(firework[0x19]&8) life*=5;
                 firework[0x1b]=life;
@@ -88,7 +89,7 @@ life=math_random_int_range((unsigned char)firework[0x1b]*2,(unsigned char)firewo
         FastVecScale(firework,firework,0.98f);
         if(i<*(short *)(p+0xA)) *(int *)(p+4)=FastTweenColor(*(int *)(firework+0x14),*(int *)(firework+0x10),(float)(*(short *)(p+0xA)-i)/life);
         else if((unsigned char)p[3]==0x48) *(short *)(p+0xA)=0;
-        else *(int *)(p+4)=(*(int *)(p+4)&0xffffff)|((*(short *)(p+0xA)*15/i)<<24);
+        else *(int *)(p+4)=(*(int *)(p+4)&PARTICLE_RGB)|((*(short *)(p+0xA)*15/i)<<24);
         remaining = (short *)(p + 10);
         if(g_frame_time_scale>1.0f) FastDecTimer(remaining);
         if(FastDecTimer(remaining)) part_kill(p);
@@ -190,6 +191,6 @@ void part_update_anchored_fade_pal(Particle *particle)
     } else if (FastDecTimer(&particle->timer)) {
         part_kill(particle);
     } else {
-        particle->color = (FloatToInt(particle->timer * 25.4f) << 24) | 0xFFFFFF;
+        particle->color = (FloatToInt(particle->timer * 25.4f) << 24) | PARTICLE_RGB;
     }
 }

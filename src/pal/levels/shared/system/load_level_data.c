@@ -18,6 +18,7 @@
  * the second packet buffer, and each user has its own local for it, and cam_set_transition_frames takes 7.0f.
  */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/path.h"
 #include "structs/point_light.h"
 #include "structs/camera.h"
@@ -1036,7 +1037,7 @@ char *LoadLevelData_pal(int reload)
             }
         }
         for (m = g_moby_pool_start_l00[0]; m != g_moby_pool_end_l00; m++) {
-            if (m->oclass == 0) {
+            if (m->oclass == MOBY_CLASS_RATCHET) {
                 m->pvars = 0;
             } else {
                 int row = (int)m->pvars;

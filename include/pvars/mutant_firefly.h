@@ -3,6 +3,21 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum MutantFireflyState {
+    FIREFLY_STARTS = 0,
+    FIREFLY_WAITS = 1,
+    FIREFLY_CHANGES_HEIGHT = 2, /* behavior 0: up, 1: down */
+    FIREFLY_WAITS_TO_RISE = 3,
+    FIREFLY_LEAPS = 4,
+    FIREFLY_TAKES_OFF = 5,
+    FIREFLY_WANDERS = 6,
+    FIREFLY_HUNTS = 7,
+    FIREFLY_ATTACKS = 8,
+    FIREFLY_IS_HIT = 9,
+    FIREFLY_DIES = 11
+};
+
 /*
  * Class 2633 (MOBY_CLASS_MUTANT_FIREFLY).
  * Its update: mutant_firefly_update.

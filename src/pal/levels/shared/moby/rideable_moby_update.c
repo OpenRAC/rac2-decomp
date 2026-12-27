@@ -440,9 +440,9 @@ void rideable_moby_update_pal(RideMoby *moby)
             }
             landed = 0;
             {
-                f32 s = math_fabs(turn), k = IntegerPower(2, (cruise - cur) / cruise);
+                f32 turn_amount = math_fabs(turn), k = IntegerPower(2, (cruise - cur) / cruise);
                 {
-                    f32 t = speed + g_hover_steer_gain * s * sign;
+                    f32 t = speed + g_hover_steer_gain * turn_amount * sign;
                     t *= 0.00040000002f;
                     moby->x48 += (speed * g_hover_speed_to_tilt - moby->x48) * 0.02f;
                     t *= g_hover_time_scale;

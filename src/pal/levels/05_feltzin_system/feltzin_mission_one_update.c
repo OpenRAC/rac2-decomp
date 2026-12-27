@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/feltzin_challenge.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
@@ -54,9 +55,9 @@ void feltzin_mission_one_update_pal(Moby *actor)
             int remaining = count;
             do {
                 switch (((Moby *)(*objects))->oclass) {
-                case 0x957:
-                case 0x97C:
-                case 0xF76:
+                case MOBY_CLASS_SPACE_ENEMY:
+                case MOBY_CLASS_SPACE_ENEMY_GUNNER:
+                case MOBY_CLASS_FELTZIN_ENEMY_B:
                     space_spawn_enemy_group_pal(*objects, 1);
                     moby_scatter_group_on_radius(*objects, &point, 64.0f);
                     moby_set_group_random_push(*objects, &point, 64.0f);
@@ -93,9 +94,9 @@ void feltzin_mission_one_update_pal(Moby *actor)
             int remaining = object_count;
             do {
                 switch (((Moby *)(*objects))->oclass) {
-                case 0x957:
-                case 0x97C:
-                case 0xF76:
+                case MOBY_CLASS_SPACE_ENEMY:
+                case MOBY_CLASS_SPACE_ENEMY_GUNNER:
+                case MOBY_CLASS_FELTZIN_ENEMY_B:
                     space_spawn_enemy_group_pal(*objects, 1);
                     moby_scatter_group_on_radius(*objects, &point, 10.0f);
                     moby_set_group_random_push(*objects, &second_point, 20.0f);

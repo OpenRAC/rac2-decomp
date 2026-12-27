@@ -38,30 +38,30 @@ void creature_update(Moby *object) {
     private = object->pvars;
     if (flying_creature_update_state(object)) { DeleteMoby(object); return; }
     switch (object->behavior) {
-    case 0:
+    case FLYING_CREATURE_IS_CALM:
         if (private->attack_state == 1) {
-            if (object->state == 1) moby_set_state(object, 4, 2);
-            else moby_set_state(object, 5, 2);
+            if (object->state == FLYING_CREATURE_SLEEPS) moby_set_state(object, FLYING_CREATURE_WAKES, FLYING_CREATURE_FIGHTS);
+            else moby_set_state(object, FLYING_CREATURE_CHASES, FLYING_CREATURE_FIGHTS);
         } else if (private->was_hit) {
-            moby_set_state(object, 3, 1);
+            moby_set_state(object, FLYING_CREATURE_HOVERS_ALERT, FLYING_CREATURE_IS_ALERT);
             private->was_hit = 0;
             if (private->idle_delay < 300)
                 private->idle_delay = math_random_int_range(480, 600);
         }
         break;
-    case 1:
+    case FLYING_CREATURE_IS_ALERT:
         if (private->attack_state == 1)
-            moby_set_state(object, 5, 2);
+            moby_set_state(object, FLYING_CREATURE_CHASES, FLYING_CREATURE_FIGHTS);
         else if (private->idle_delay == 0 && (object->anim_flags & MOBY_ANIM_ENDED))
-            moby_set_state(object, 2, 0);
+            moby_set_state(object, FLYING_CREATURE_HOVERS, FLYING_CREATURE_IS_CALM);
         break;
-    case 2:
-        if (private->attack_state != 1 && object->state != 6) {
-            moby_set_state(object, 3, 1);
+    case FLYING_CREATURE_FIGHTS:
+        if (private->attack_state != 1 && object->state != FLYING_CREATURE_HITS) {
+            moby_set_state(object, FLYING_CREATURE_HOVERS_ALERT, FLYING_CREATURE_IS_ALERT);
             private->idle_delay = math_random_int_range(580, 600);
         }
         break;
-    case 3:
+    case FLYING_CREATURE_WAS_HIT:
         flags = moby_dispatch_action_by_kind(object, &private->reaction.fade.timer);
         if (((flags & 1UL) == 1UL) || private->info.health <= 0.0f) {
             group_destroy_attached_parts(object, private->wobble_270);
@@ -79,17 +79,17 @@ void creature_update(Moby *object) {
             return;
         }
         if (((flags & 2UL) == 2UL) || (unsigned char)private->reaction.phase > 1) {
-            moby_set_state(object, 6, 2);
+            moby_set_state(object, FLYING_CREATURE_HITS, FLYING_CREATURE_FIGHTS);
             private->idle_delay = math_random_int_range(580, 600);
         }
         break;
     }
     switch (object->state) {
-    case 2:
+    case FLYING_CREATURE_HOVERS:
         if (flag_set_first_pending(object) && object->next_seq != 2)
             anim_start_blended(object, 2, 0, 20);
         break;
-    case 3:
+    case FLYING_CREATURE_HOVERS_ALERT:
         workspace.choices = g_creature_action_choices;
         if (flag_set_first_pending(object) && object->next_seq != workspace.choices.action[math_random_int_below(4)])
             anim_start_blended(object, workspace.choices.action[math_random_int_below(4)], 0, 20);
@@ -100,23 +100,23 @@ void creature_update(Moby *object) {
             if (object->next_seq != next) anim_start_blended(object, next, 0, 20);
         }
         break;
-    case 4:
+    case FLYING_CREATURE_WAKES:
         if (flag_set_first_pending(object) && object->next_seq != 4)
             anim_start_blended(object, 4, 0, 10);
-        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 5, -1);
+        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, FLYING_CREATURE_CHASES, -1);
         break;
-    case 5:
+    case FLYING_CREATURE_CHASES:
         if (flag_set_first_pending(object) && object->next_seq != 8)
             anim_start_blended(object, 8, 0, 20);
         moby_aim_at_target_offset(object, private->aim.position);
         if ((private->move.target_distance < g_creature_float_threshold) &&
             (math_fabs(coll_sample_height_at_position(object, private->aim.position, private->plane_out)) < DEG(10)))
-            moby_set_state(object, 6, -1);
+            moby_set_state(object, FLYING_CREATURE_HITS, -1);
         break;
-    case 6:
+    case FLYING_CREATURE_HITS:
         if (flag_set_first_pending(object) && object->next_seq != 9)
             anim_start_blended(object, 9, 8, 20);
-        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 5, -1);
+        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, FLYING_CREATURE_CHASES, -1);
         time = moby_get_anim_value(object);
         if (object->seq == object->next_seq && time >= 18.0f && time <= 24.0f) {
             for (i = 0; i < 2; i++)

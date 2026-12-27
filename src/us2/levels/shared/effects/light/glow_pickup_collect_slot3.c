@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/space_pickup_c.h"
 #include "units.h"
 #include "enums/level.h"
 #include "structs/moby.h"
@@ -16,14 +17,14 @@ extern int g_glow_ring_follow_moby __attribute__((sda));
 /* Same shape as space_pickup_home_and_reward_a, on its own data slot and with its own tail. */
 void glow_pickup_collect_slot3_us2(Moby *object)
 {
-    char *state = object->pvars;
+    SpacePickupCVars *state = object->pvars;
     float scale;
 
     if (g_glow_ring_follow_moby != 0) {
         scale = fast_vec_dist((void *)(g_glow_ring_follow_moby + 0x10), object->position);
 
         if (g_current_map_index == LEVEL_YEEDIL) {
-            vec_spring_to_target(object->position, (void *)(g_glow_ring_follow_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_glow_ring_follow_moby + 0x10), state->velocity,
                          PER_SEC_SQ(32), 0.0033333334f, PER_SEC(64));
         } else if (scale < 60.0f) {
             MobyClass *class_data = object->pclass;
@@ -36,7 +37,7 @@ void glow_pickup_collect_slot3_us2(Moby *object)
                 if (scaled < cap)
                     object->scale = cap;
             }
-            vec_spring_to_target(object->position, (void *)(g_glow_ring_follow_moby + 0x10), state + 0x40,
+            vec_spring_to_target(object->position, (void *)(g_glow_ring_follow_moby + 0x10), state->velocity,
                          PER_SEC_SQ(20), PER_SEC_SQ(6), 0.5f);
         }
         if (scale < 0.5f) {

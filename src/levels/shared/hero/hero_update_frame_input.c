@@ -9,6 +9,8 @@
 #include "structs/pad.h"
 #include "vector_math.h"
 #include "pvars/receiver_bot.h"
+#include "pvars/protopet.h"
+#include "pvars/damosel_group_trigger.h"
 #include "game/animation.h"
 #include "game/collision.h"
 #include "game/gameplay.h"
@@ -16,69 +18,6 @@
 #include "game/particles.h"
 #include "game/render.h"
 
-/* The private data of the object (Moby.pvars), as far as the code uses it. */
-typedef struct ProtopetVars {
-    /* 0x00 */ u8 pad_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ u8 pad_24[0x64];
-    /* 0x88 */ s32 unk_88;
-    /* 0x8C */ u8 pad_8C[0x1C];
-    /* 0xA8 */ f32 unk_A8;
-    /* 0xAC */ f32 unk_AC;
-    /* 0xB0 */ u8 pad_B0[0x20];
-    /* 0xD0 */ f32 unk_D0[4];
-    /* 0xE0 */ u8 pad_E0[0x20];
-    /* 0x100 */ f32 reach;
-    /* 0x104 */ f32 unk_104;
-    /* 0x108 */ f32 unk_108;
-    /* 0x10C */ f32 unk_10C;
-    /* 0x110 */ f32 unk_110;
-    /* 0x114 */ u8 pad_114[0x18];
-    /* 0x12C */ f32 unk_12C;
-    /* 0x130 */ u8 pad_130[0x4];
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ u8 pad_138[0x4];
-    /* 0x13C */ s32 unk_13C;
-    /* 0x140 */ u8 pad_140[0x40];
-    /* 0x180 */ s32 unk_180;
-    /* 0x184 */ u8 pad_184[0x4];
-    /* 0x188 */ void *contact;
-    /* 0x18C */ u8 pad_18C[0x14];
-    /* 0x1A0 */ f32 unk_1A0[4];
-    /* 0x1B0 */ u8 pad_1B0[0x40];
-    /* 0x1F0 */ f32 point_1F0[4];
-    /* 0x200 */ u8 pad_200[0x10];
-    /* 0x210 */ f32 unk_210[4];
-    /* 0x220 */ f32 unk_220[4];
-    /* 0x230 */ f32 point_230[4];
-    /* 0x240 */ s32 unk_240;
-    /* 0x244 */ f32 range;
-    /* 0x248 */ s32 unk_248;
-    /* 0x24C */ f32 unk_24C;
-    /* 0x250 */ s32 unk_250;
-    /* 0x254 */ u8 pad_254[0x4];
-    /* 0x258 */ void *unk_258;
-    /* 0x25C */ void *group;
-    /* 0x260 */ s32 configuration;
-    /* 0x264 */ u8 pad_264[0x4];
-    /* 0x268 */ f32 unk_268;
-    /* 0x26C */ s32 route_26C;
-    /* 0x270 */ s32 cuboid_index;
-    /* 0x274 */ u8 pad_274[0x4];
-    /* 0x278 */ s32 route_278;
-    /* 0x27C */ s32 group_id;
-    /* 0x280 */ s32 unk_280;
-    /* 0x284 */ u8 pad_284[0x10];
-    /* 0x294 */ s16 unk_294;
-    /* 0x296 */ s16 mode;
-    /* 0x298 */ s16 unk_298;
-    /* 0x29A */ s16 unk_29A;
-    /* 0x29C */ s16 reverse;
-    /* 0x29E */ s16 unk_29E;
-    /* 0x2A0 */ f32 unk_2A0;
-    /* 0x2A4 */ s16 unk_2A4;
-    /* 0x2A6 */ s16 unk_2A6;
-} ProtopetVars;
 
 extern float vec_distance_squared_xy(void *, void *);
 extern int moby_is_state_two(unsigned char *);
@@ -254,7 +193,6 @@ int text_draw_fixed(unsigned char *text, int count) {
    no table or the index is out of range, else 1. */
 BatchA_A18_s32 moby_set_table_entry_byte(Moby *moby, BatchA_A18_s32 index, BatchA_A18_s32 value) {
     BatchA_A18_u8 *table = (BatchA_A18_u8 *)moby->collision;
-    BatchA_A18_u8 *q;
     if (table == 0) {
         return 0;
     }
@@ -335,7 +273,7 @@ extern CameraSystem g_camera_l18;
    camera, updates its ground check. Ends its action if it leaves the 5 to 1018 world bounds. */
 void protopet_update_step(void *self) {
     Moby *moby = self;
-    void *vars;
+    ProtopetVars *vars;
     unsigned short frame_count;
 
     frame_count = moby->state_time;
@@ -345,7 +283,7 @@ void protopet_update_step(void *self) {
     } else {
         vars = moby->pvars;
     }
-    *(unsigned short *)((char *)vars + 0x290) = 0;
+    vars->is_running = 0;
     if (moby->in_view != 0) {
         if (fast_vec_dist(moby->position, g_camera_l18.pos) < 24.0f) {
             moby_update_ground_check(moby);
@@ -357,15 +295,15 @@ void protopet_update_step(void *self) {
         moby->position[2] < 5.0f || moby->position[2] > 1018.0f) {
         protopet_end_action(moby, 0);
     }
-    joint_turn_set_cheat_scale(moby, (char *)vars + 0x2B0, 2, 1, 1.8f);
+    joint_turn_set_cheat_scale(moby, &vars->turn, 2, 1, 1.8f);
 }
 
 /* Sets the turning flag in pvars and stores the heading from the moby to the target point as the
    angle to turn to. */
 void protopet_start_turn_toward_target(Moby *moby, Moby *target) {
-    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
-    *(unsigned short *)((char *)pvars + 0x290) = 1;
-    *(float *)((char *)pvars + 0x264) =
+    ProtopetVars *pvars = moby->pvars;
+    pvars->is_running = 1;
+    pvars->step_speed =
         fast_arc_tan(target->bsphere[0] - moby->position[0],
                       target->bsphere[1] - moby->position[1]);
 }
@@ -377,7 +315,7 @@ int protopet_is_action_finished(Moby *moby) {
 
     result = 0;
     vars = moby->pvars;
-    if (((unsigned short) moby->state_time >= 0xF1) || (vars->unk_294 >= vars->unk_2A4)) {
+    if (((unsigned short) moby->state_time >= 0xF1) || (vars->bite_count >= vars->hops_left)) {
         result = 1;
     }
     return result;
@@ -423,13 +361,13 @@ extern u8 *protopet_count_group(BatchA_A18_s32 a0, BatchA_A18_u8 *a1);
 
 /* runs the 0x1E gate and, when it clears, the record query into a local buffer;
    answers whether the query found anything */
-BatchA_A18_s32 protopet_find_for_group(Moby *moby) {
-    BatchA_A18_u8 count_out[16];
-    BatchA_A18_s32 pvars;
+s32 protopet_find_for_group(Moby *moby) {
+    u8 count_out[16];
+    ProtopetVars *pvars;
 
     if (math_random_int_below(0x1E) == 0) {
-        pvars = (BatchA_A18_s32)moby->pvars;
-        return protopet_count_group(*(BatchA_A18_s32 *)((char *)pvars + 0x25C), count_out) != 0;
+        pvars = moby->pvars;
+        return protopet_count_group(pvars->group, count_out) != 0;
     }
     return 0;
 }
@@ -443,15 +381,15 @@ void protopet_end_action(void *self, void *immediate_arg)
 {
     Moby *moby = self;
     int immediate = immediate_arg;
-    char *vars = moby->pvars;
+    ProtopetVars *vars = moby->pvars;
     short remaining;
 
-    *(int *)(vars + 0x20) = 0;
+    vars->info.health = 0;
     moby_set_state(moby, 0x13, 0);
     moby->flags &= 0xEFFF;
-    *(unsigned short *)(vars + 0x292) -= 1;
-    remaining = *(unsigned short *)(vars + 0x292);
-    if (remaining != -1 || *(short *)(vars + 0x296) == 0xE) {
+    vars->remaining -= 1;
+    remaining = vars->remaining;
+    if (remaining != -1 || vars->mode == 0xE) {
         if (immediate != 0) {
             protopet_reset_to_idle(moby);
         } else {
@@ -516,12 +454,12 @@ u8 *protopet_count_group(BatchA_A18_s32 group, BatchA_A18_u8 *count_out) {
 
 /* the object's state flags and aim angle are set, then the target is handed
    over to the object's controller */
-void protopet_attach_to_target(Moby *moby, BatchA_A18_u8 *target, BatchA_A18_s32 flip) {
+void protopet_attach_to_target(Moby *moby, u8 *target, s32 flip) {
     float local[4];
-    BatchA_A18_u8 *vars;
+    ProtopetVars *vars;
     MobyClass *info;
-    BatchA_A18_s32 link_value;
-    BatchA_A18_u8 state;
+    s32 link_value;
+    u8 state;
 
     vars = moby->pvars;
     state = moby->state;
@@ -529,13 +467,13 @@ void protopet_attach_to_target(Moby *moby, BatchA_A18_u8 *target, BatchA_A18_s32
         info = moby->pclass;
         moby->flags =
             (unsigned short)((moby->flags & 0xFFBE) | 0x1000);
-        link_value = (BatchA_A18_s32)info->collision;
+        link_value = (s32)info->collision;
         moby->flags =
             (unsigned short)(moby->flags & 0xFFFD);
         moby->collision = link_value;
-        vars[0x2E] = state;
+        vars->info.morph = state;
         moby->unk_7F = 0;
-        *(float *)(vars + 0x20) = (float)*(short *)(vars + 0x24);
+        vars->info.health = (float)vars->info.max_health;
         vec_scale_to_length(local, target + 0xC0, -0.5f);
         FastVecAdd(moby->position, target + 0x10, local);
         if (flip != 0) {
@@ -548,22 +486,22 @@ void protopet_attach_to_target(Moby *moby, BatchA_A18_u8 *target, BatchA_A18_s32
             fast_arc_tan(((Moby *)target)->position[0] - moby->position[0],
                           ((Moby *)target)->position[1] - moby->position[1]);
     }
-    *(BatchA_A18_s32 *)(vars + 0x258) = (BatchA_A18_s32)target;
+    vars->linked_pet = (s32)target;
     moby_set_state(moby, 0xB, 2);
-    protopet_set_ready_flag((BatchA_A18_u8 *)*(BatchA_A18_s32 *)(vars + 0x258));
+    protopet_set_ready_flag((u8 *)vars->linked_pet);
 }
 
 /* Picks the right animation for the object depending on whether it has a target. */
-void protopet_choose_anim_by_target(BatchA_A18_u8 *self) {
+void protopet_choose_anim_by_target(u8 *self) {
     Moby *moby = self;
-    BatchA_A18_s32 vars;
+    ProtopetVars *vars;
     if (moby->behavior != 1) {
         return;
     }
-    vars = (BatchA_A18_s32)moby->pvars;
-    if (*(BatchA_A18_s32 *)(vars + 0x258) != 0) {
+    vars = moby->pvars;
+    if (vars->linked_pet != 0) {
         moby_set_state(moby, 0xB, 2);
-    } else if (*(BatchA_A18_s32 *)(vars + 0x278) != -1) {
+    } else if (vars->route_278 != -1) {
         moby_set_state(moby, 0xD, 2);
     } else {
         moby_set_state(moby, 0xC, 2);
@@ -660,7 +598,7 @@ extern void protopet_reset_to_spawn(unsigned char *a0);
 
 /* Slot i of the object's eight group ids (the words at +0x60). Retail rebuilds the slot address
    at every test of the walk, which is what an inline helper expanded in place does. */
-static __inline__ int L18_GroupId(ProtopetVars *pvars, int i) {
+static __inline__ int L18_GroupId(DamoselGroupTriggerVars *pvars, int i) {
     int off = i << 2;
     int *ids = (int *)((unsigned char *)pvars + 0x60);
     return *(int *)((char *)ids + off);
@@ -671,7 +609,7 @@ static __inline__ int L18_GroupId(ProtopetVars *pvars, int i) {
    and sets bits 0 and 1 of its flags at +0x34; then stores -1 at +0x88 of the object. */
 /* Wakes every member of the object's eight groups and resets them. */
 void protopet_wake_group_members(Moby *owner) {
-    ProtopetVars *vars = owner->pvars;
+    DamoselGroupTriggerVars *vars = owner->pvars;
     unsigned short *entry;
     Moby *entity;
     int i;
@@ -694,20 +632,19 @@ void protopet_wake_group_members(Moby *owner) {
             entity->flags |= MOBY_HIDDEN | MOBY_NO_UPDATE;
         }
     }
-    vars->unk_88 = -1;
+    vars->mode = -1;
 }
 
 /* Slot i of the state block's eight group ids (the words at +0x60). */
-#define L18_GROUP_ID(i) (*(int *)(state + 0x60 + (i) * 4))
 
 /* The engine's walk over a group's terminated stream of 15-bit actor indices, written as in
    the other matched walks (FOR_EACH_ID in spark_burst_on_hit_update.c). Its repeated `entry != 0` adds a
    label to the exit test that jump.c cannot thread before cse, so the rolled test is not copied
    in front of the loop; the PRE copies then land behind NOTE_INSN_LOOP_BEG, last in the init. */
 #define L18_FOR_EACH_ID(entry, i) \
-    for (entry = D_L18_001FB320[L18_GROUP_ID(i)]; \
-         (L18_GROUP_ID(i) & 0xFF) != 0xFF && L18_GROUP_ID(i) <= D_L18_001B2838[0] && entry != 0 && \
-         ((entry != 0 && (short)entry[-1] >= 0) || entry == D_L18_001FB320[L18_GROUP_ID(i)]); \
+    for (entry = D_L18_001FB320[*(int *)(state + 0x60 + (i) * 4)]; \
+         (*(int *)(state + 0x60 + (i) * 4) & 0xFF) != 0xFF && *(int *)(state + 0x60 + (i) * 4) <= D_L18_001B2838[0] && entry != 0 && \
+         ((entry != 0 && (short)entry[-1] >= 0) || entry == D_L18_001FB320[*(int *)(state + 0x60 + (i) * 4)]); \
          entry++)
 
 /* Disables every actor of group i: clears flag bits 0, 1 and 6 and sets bit 12 at +0x34,
@@ -778,7 +715,7 @@ extern const int D_L18_001B2838_1[] __attribute__((sda));
    clearing bit 12. */
 /* Resets every member of the object's eight groups and turns on their flags. */
 void protopet_reset_group_members(Moby *owner) {
-    ProtopetVars *vars = owner->pvars;
+    DamoselGroupTriggerVars *vars = owner->pvars;
     unsigned short *entry;
     Moby *entity;
     int i;
@@ -826,7 +763,7 @@ static __inline__ int L18_SelectionGroupId(char *pvars, int i, int base) {
    lists. The first target scan prefers entries passing the flag and distance tests. */
 int SelectGroupMembersAndTarget(Moby *owner, int slot) {
     char *secondary[2];
-    char *state = owner->pvars;
+    DamoselGroupTriggerVars *state = owner->pvars;
     Moby *source = 0;
     Moby *selected = 0;
     Moby *entity;
@@ -941,13 +878,13 @@ void protopet_clear_link_zero(Moby *moby) {
 
 /* Sets the object to its default look with mid-grey color. */
 void moby_reset_color_grey(Moby *moby) {
-    BatchA_A18_s32 pvars = (BatchA_A18_s32)moby->pvars;
-    *(unsigned short *)((char *)pvars + 0x50) = 0;
-    *(unsigned short *)((char *)pvars + 0x52) = 1;
-    gfx_update_color_fade(moby, (BatchA_A18_u8 *)pvars + 0x50);
-    *(BatchA_A18_u8 *)((char *)pvars + 0x54) = 0x80;
-    *(BatchA_A18_u8 *)((char *)pvars + 0x55) = 0x80;
-    *(BatchA_A18_u8 *)((char *)pvars + 0x56) = 0x80;
+    ProtopetVars *vars = moby->pvars;
+    vars->reaction.fade.timer = 0;
+    vars->reaction.fade.goes_back = 1;
+    gfx_update_color_fade(moby, &vars->reaction.fade);
+    vars->reaction.fade.normal[0] = 0x80;
+    vars->reaction.fade.normal[1] = 0x80;
+    vars->reaction.fade.normal[2] = 0x80;
     set_moby_color(moby, 0x80, 0x80, 0x80);
 }
 

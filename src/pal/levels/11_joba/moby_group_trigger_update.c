@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/audio.h"
@@ -84,8 +85,8 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
         self->state = 1;
         self->flags |= 0x800;
         parent->flags |= 0x41;
-        HIDE_GROUP(1, 0xCF5, 0xCF6, 0xD07)
-        HIDE_GROUP(2, 0xD07, 0xCF6, 0xCF5)
+        HIDE_GROUP(1, MOBY_CLASS_JOBA_TRIBESMAN, MOBY_CLASS_TRIBE_FIGHTER, MOBY_CLASS_JOBIAN_SAUR_BEAST)
+        HIDE_GROUP(2, MOBY_CLASS_JOBIAN_SAUR_BEAST, MOBY_CLASS_TRIBE_FIGHTER, MOBY_CLASS_JOBA_TRIBESMAN)
     }
     if (self->state == 1) {
         if (hero_is_current_selected_id((JobaGroupMoby *)parent) || flag_is_third_pending_set((JobaGroupMoby *)parent) ||
@@ -106,9 +107,9 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
                 do {
                     JobaGroupMoby *m = GROUP_MEMBER(*list);
                     health = *moby_get_target_info(m);
-                    if (MEMBER_ALIVE(m) && m->type == 0xCF5) { m->active = 1; ACTIVATE_MEMBER(m); }
-                    else if (MEMBER_ALIVE(m) && m->type == 0xCF6) { m->active = 1; ACTIVATE_MEMBER(m); }
-                    else if (MEMBER_ALIVE(m) && m->type == 0xD07) { m->active = 1; ACTIVATE_MEMBER(m); }
+                    if (MEMBER_ALIVE(m) && m->type == MOBY_CLASS_JOBA_TRIBESMAN) { m->active = 1; ACTIVATE_MEMBER(m); }
+                    else if (MEMBER_ALIVE(m) && m->type == MOBY_CLASS_TRIBE_FIGHTER) { m->active = 1; ACTIVATE_MEMBER(m); }
+                    else if (MEMBER_ALIVE(m) && m->type == MOBY_CLASS_JOBIAN_SAUR_BEAST) { m->active = 1; ACTIVATE_MEMBER(m); }
                 } while (*list++ >= 0);
             }
             {
@@ -118,9 +119,9 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
                 do {
                     JobaGroupMoby *m = GROUP_MEMBER(*list);
                     if ((signed char)m->state >= 0) {
-                        if (m->type == 0xD07) { m->active = 1; ACTIVATE_MEMBER(m); }
-                        else if (m->type == 0xCF6) { m->active = 1; ACTIVATE_MEMBER(m); }
-                        else if (m->type == 0xCF5) { m->active = 1; ACTIVATE_MEMBER(m); }
+                        if (m->type == MOBY_CLASS_JOBIAN_SAUR_BEAST) { m->active = 1; ACTIVATE_MEMBER(m); }
+                        else if (m->type == MOBY_CLASS_TRIBE_FIGHTER) { m->active = 1; ACTIVATE_MEMBER(m); }
+                        else if (m->type == MOBY_CLASS_JOBA_TRIBESMAN) { m->active = 1; ACTIVATE_MEMBER(m); }
                     }
                 } while (*list++ >= 0);
             }
@@ -128,7 +129,7 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
         event = moby_get_hit(self, 0x10000, 0);
         if (event) {
             vec_scale_to_length(vec, self->target, 0.50000006f);
-            if ((*(JobaGroupMoby **)(&event->source))->type == 0xDD9) {
+            if ((*(JobaGroupMoby **)(&event->source))->type == MOBY_CLASS_SHOT_2) {
                 short *entries, *list;
                 PlayMobySound(0, 0, self);
                 self->timer = 0;
@@ -141,9 +142,9 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
                 do {
                     JobaGroupMoby *m = GROUP_MEMBER(*list);
                     if ((signed char)m->state >= 0) {
-                        if (m->type == 0xCF5) { ACTIVATE_MEMBER(m); m->active = 1; }
-                        else if (m->type == 0xCF6) { ACTIVATE_MEMBER(m); m->active = 1; }
-                        else if (m->type == 0xD07) { ACTIVATE_MEMBER(m); m->active = 1; }
+                        if (m->type == MOBY_CLASS_JOBA_TRIBESMAN) { ACTIVATE_MEMBER(m); m->active = 1; }
+                        else if (m->type == MOBY_CLASS_TRIBE_FIGHTER) { ACTIVATE_MEMBER(m); m->active = 1; }
+                        else if (m->type == MOBY_CLASS_JOBIAN_SAUR_BEAST) { ACTIVATE_MEMBER(m); m->active = 1; }
                     }
                 } while (*list++ >= 0);
                 if (data[2] == 255) { FinishGroupMoby(vec, self); return; }
@@ -153,9 +154,9 @@ void moby_group_trigger_update_pal(JobaGroupMoby *self) {
                 do {
                     JobaGroupMoby *m = GROUP_MEMBER(*list);
                     if ((signed char)m->state >= 0) {
-                        if (m->type == 0xD07) { ACTIVATE_MEMBER(m); m->active = 1; }
-                        else if (m->type == 0xCF6) { ACTIVATE_MEMBER(m); m->active = 1; }
-                        else if (m->type == 0xCF5) { ACTIVATE_MEMBER(m); m->active = 1; }
+                        if (m->type == MOBY_CLASS_JOBIAN_SAUR_BEAST) { ACTIVATE_MEMBER(m); m->active = 1; }
+                        else if (m->type == MOBY_CLASS_TRIBE_FIGHTER) { ACTIVATE_MEMBER(m); m->active = 1; }
+                        else if (m->type == MOBY_CLASS_JOBA_TRIBESMAN) { ACTIVATE_MEMBER(m); m->active = 1; }
                     }
                 } while (*list++ >= 0);
                 part_spawn_explosion_with_sparks_pal(self, 1.0f, 13.0f, self->position, -1);

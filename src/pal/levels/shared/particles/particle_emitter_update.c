@@ -94,7 +94,7 @@ void particle_emitter_update_l04_pal(Moby *moby)
                     data=particle->data;
                     particle->timer=PAL_FRAMES(math_random_int_range(emitter->spark_life_min,emitter->spark_life_max));
                     *(s32 *)((u8 *)data + 4)=3; *(u8 *)((u8 *)data + 0xA)=color>>24; *(u8 *)((u8 *)data + 0xB)=*(u8 *)((u8 *)particle + 0xA);
-                    if(math_random_int_below(2)) particle->blend=0x44;
+                    if(math_random_int_below(2)) particle->blend=PARTICLE_BLENDS;
                 }
             }
         }

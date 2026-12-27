@@ -31,7 +31,7 @@ char *popup_construct_us2(UiPopup *screen)
     return screen;
 }
 
-void popup_set_flag_on_us2(UiPopup *popup) {s32 v=1;popup->flag=v;}
+void popup_set_flag_on_us2(UiPopup *popup) {s32 flagValue=1;popup->flag=flagValue;}
 
 void popup_set_box_value_us2(UiPopup *owner, int value)
 {

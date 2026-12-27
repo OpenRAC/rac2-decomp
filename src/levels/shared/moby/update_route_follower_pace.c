@@ -111,7 +111,7 @@ void UpdateRouteFollowerPace(Moby *moby, EnemyHoverbikeVars *vars)
             }
             vec_copy(toNext, vars->target->position);
             closest = vec_find_nearest_point_index(toNext, vars->route);
-            if (closest == 0 || closest == *(int *)vars->route - 1)
+            if (closest == 0 || closest == vars->route->count - 1)
                 vars->route_distance = 0;
             else {
                 float nextDist, prevDist;
@@ -119,17 +119,17 @@ void UpdateRouteFollowerPace(Moby *moby, EnemyHoverbikeVars *vars)
 
                 next = closest + 1;
                 prev = closest - 1;
-                nextDist = fast_vec_dist(vars->route + 16 + next * 16, vars->target->position);
-                prevDist = fast_vec_dist(vars->route + 16 + prev * 16, vars->target->position);
+                nextDist = fast_vec_dist(&vars->route->points[next], vars->target->position);
+                prevDist = fast_vec_dist(&vars->route->points[prev], vars->target->position);
                 neighbor = prev;
                 if (nextDist < prevDist)
                     neighbor = next;
-                vars->route_distance = math_distance_to_line(vars->route + 16 + closest * 16,
-                                                          vars->route + 16 + neighbor * 16,
+                vars->route_distance = math_distance_to_line(&vars->route->points[closest],
+                                                          &vars->route->points[neighbor],
                                                           vars->target->position);
-                FastVecSub(tmp, vars->route + 16 + next * 16, vars->route + 16 + closest * 16);
+                FastVecSub(tmp, &vars->route->points[next], &vars->route->points[closest]);
                 vec_copy(toNext, tmp);
-                FastVecSub(tmp, vars->target->position, vars->route + 16 + closest * 16);
+                FastVecSub(tmp, vars->target->position, &vars->route->points[closest]);
                 vec_copy(toPeer, tmp);
                 FastVecCross(cross, toNext, toPeer);
                 if (cross[2] > 0.0f)
@@ -152,12 +152,12 @@ void UpdateRouteFollowerPace(Moby *moby, EnemyHoverbikeVars *vars)
     distance = vec_distance_xy(vars->route_target, moby->position);
     if ((vars->near_hero && distance < 15.0f) || (!vars->near_hero && distance < 5.0f)) {
         vars->target_distance += (vars->near_hero ? 15.0f : 5.0f) - distance;
-        if (*(float *)(vars->route + 0x1C) * IntToFloat(*(int *)vars->route) < vars->target_distance)
-            vars->target_distance -= *(float *)(vars->route + 0x1C) * IntToFloat(*(int *)vars->route);
-        anim_sample_key_track(vars->target_distance, *(float *)(vars->route + 0x1C), vars->route,
+        if (vars->route->points[0].w * IntToFloat(vars->route->count) < vars->target_distance)
+            vars->target_distance -= vars->route->points[0].w * IntToFloat(vars->route->count);
+        anim_sample_key_track(vars->target_distance, vars->route->points[0].w, vars->route,
                       &vars->old_index, &vars->route_node, vars->route_target);
     } else {
-        anim_sample_key_track(vars->target_distance, *(float *)(vars->route + 0x1C), vars->route,
+        anim_sample_key_track(vars->target_distance, vars->route->points[0].w, vars->route,
                       &vars->old_index, &vars->route_node, vars->route_target);
     }
     {
@@ -168,18 +168,17 @@ void UpdateRouteFollowerPace(Moby *moby, EnemyHoverbikeVars *vars)
         if (f > DEG(60)) {
             i = FindNearestRoutePointIndex(moby, vars->route, 0);
             {
-                float along = IntToFloat(i) * *(float *)(vars->route + 0x1C);
+                float along = IntToFloat(i) * vars->route->points[0].w;
 
                 f = along + (vars->near_hero ? 15.0f : 5.0f);
             }
             vars->target_distance = f;
-            anim_sample_key_track(f, *(float *)(vars->route + 0x1C), vars->route,
+            anim_sample_key_track(f, vars->route->points[0].w, vars->route,
                           &vars->old_index, &vars->route_node, vars->route_target);
         }
     }
     for (i = oldIndex; i <= vars->old_index; i++) {
-        unsigned char *point = vars->route + i * 16;
-        float f = *(float *)(point + 0x1C);
+        float f = vars->route->points[i].w;
 
         if (f >= 1000.0f) {
             vars->route_distance += math_random_float_range(-0.25f, 0.25f);

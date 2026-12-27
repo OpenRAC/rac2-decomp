@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/message_mode.h"
 #include "enums/progress_flag.h"
 #include "globals/request_queue.h"
 #include "units.h"
@@ -80,7 +81,7 @@ void barlow_hint_npc_update(Moby *object) {
             message = GetLocalizedString(0x1137);
             settings_store_four(message, 0, GetLocalizedString(0x3296), 1);
             menu_set_size_limits(0x40, 0);
-            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 10, 0, 0);
+            game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_NOTICE, 0, 0);
             moby_set_state(object, 4, -1);
         }
         break;

@@ -42,9 +42,6 @@ char *vaporizer_bolt_spawn(char *position,char *velocity,int id,int mode)
     char *location;
     BoltState *state;
     float frames;
-    HeaderView *header;
-    unsigned char stamp;
-    int next;
     if (id == -1 || save_is_record_value(MOBY_CLASS_VAPORIZER,id) == 0) return 0;
     object=CreateMoby(MOBY_CLASS_VAPORIZER_BOLT);
     if (object != 0) {

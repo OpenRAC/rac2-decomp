@@ -37,10 +37,10 @@ int follower_init_and_check_hits_pal(Moby *moby)
         vars->reaction.drag = 0.006f;
         vars->reaction.radius = 2.5f; vars->reaction.height = 0;
         vars->reaction.bounce = .4f;
-        ((char *)vars)[0xCC] = 4; ((char *)vars)[0xCD] = 8; ((char *)vars)[0xCE] = 4; ((char *)vars)[0xCF] = 8;
-        ((char *)vars)[0xD2] = 4; ((char *)vars)[0xD3] = 8; ((char *)vars)[0xD4] = 0; ((char *)vars)[0xD6] = 1;
+        vars->reaction.small_top_time = 4; vars->reaction.small_land_time = 8; vars->reaction.big_top_time = 4; vars->reaction.big_land_time = 8;
+        vars->reaction.death_top_time = 4; vars->reaction.death_land_time = 8; vars->reaction.unk_74 = 0; vars->reaction.no_motion = 1;
         vars->shot_speed = vars->info.damage;
-        ((char *)vars)[0x28] = 3;
+        vars->info.weight = 3;
         vars->info.aim_height = 0; vars->start_behavior = 0; vars->desired = 0;
         qzero(vars->movement);
         qcopy(vars->goal, g_paths_l06[vars->current_path]->points);

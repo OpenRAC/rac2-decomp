@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "vector_math.h"
 
 #include "structs/moby.h"
@@ -49,7 +50,7 @@ void DrawInterpolatedBeamLayers_pal(Moby *object)
     float pos[4], direction[4], offset[4], offset2[4], offset3[4];
     float offsetX, offsetZ;
 
-    if (attachment && attachment->oclass == 0x10D9) {
+    if (attachment && attachment->oclass == MOBY_CLASS_SPACESHIP_ATTACHMENT_6) {
         float factor, length, length2, width, height, width2, height2, extent, extent2;
         int count, count2, color, color2;
 

@@ -76,7 +76,7 @@ void crawler_tick_timers_pal(Moby *moby)
     }
     age = moby->state_time;
     if (age <= 0xFFFD) moby->state_time = age + 1;
-    if (moby->state == 8) {
+    if (moby->state == CRAWLER_ATTACKS) {
         if (moby->behavior == 0) fast_dec_word_timer(&vars->alert_frames);
     }
     fast_dec_word_timer(&vars->delay);

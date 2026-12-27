@@ -24,7 +24,7 @@ Moby *space_pickup_spawn(Moby *object)
     Moby *moby;
     Moby *m;
 
-    moby = CreateMoby(0x946);
+    moby = CreateMoby(MOBY_CLASS_SPACE_PICKUP_HEAL);
     if (moby != 0) {
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;

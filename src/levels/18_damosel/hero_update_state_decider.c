@@ -137,7 +137,6 @@ void hero_update_state_decider(void) {
     f32 probe_vec[4] __attribute__((aligned(16)));
     f32 velocity[4] __attribute__((aligned(16)));
     s32 selected_slot;
-    s32 unused_int44;
     s32 path_index;
     f32 path_offset;
     void *path_segment;
@@ -148,13 +147,11 @@ void hero_update_state_decider(void) {
     s32 arc_frames_b;
     s32 arc_frames_c;
     s32 press_age;
-    s32 unused_int70;
     s32 arc_frames_d;
     Moby *hero_moby;
     s32 previous_field_229c;
     s32 previous_phase;
     s32 previous_anim;
-    s32 unused_temp;
     s32 previous_state;
     s32 unused_pad3_c;
 
@@ -1660,7 +1657,6 @@ void hero_update_state_decider(void) {
         s32 now;
         u32 st;
         u32 sa;
-        u32 sb;
         u32 sc;
         s32 lim;
         s32 frames;

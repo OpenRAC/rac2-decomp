@@ -37,7 +37,7 @@ void firefly_update_timers_and_color_pal(Moby *moby)
         unsigned int alpha_blue_green = (blue << 16) | alpha_green;
         color = alpha_blue_green | red;
     }
-    if (vars->spark_effect != 0 && moby->state < 9) {
+    if (vars->spark_effect != 0 && moby->state < FIREFLY_IS_HIT) {
         target = 0x8040E0F0;
         color = FastTweenColor(color, target, PAL_SPEED(0.05f));
     } else {

@@ -14,7 +14,7 @@ int menu_fill_entry_table_us2(char *obj) {
     int i, entry;
     int *list;
     for (i = 0; i < 28 && g_menu_entry_ids[i]; i++) {
-        g_menu_entry_table_l00[i].action = 3;
+        g_menu_entry_table_l00[i].action = LIST_OPENS_PAGE;
         g_menu_entry_table_l00[i].page = g_menu_entry_callback_l00;
         g_menu_entry_table_l00[i].text = g_menu_source_entries_l00[g_menu_entry_ids[i]].name;
         g_menu_entry_table_l00[i].subtext = g_menu_source_entries_l00[g_menu_entry_ids[i]].subtext;

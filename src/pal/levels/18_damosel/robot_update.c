@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "structs/impact.h"
 #include "vector_math.h"
@@ -41,7 +42,7 @@ void robot_init_pal(Moby *object) {
     DamoselRobotVars *vars = object->pvars;
     float turn_degrees, spin;
 
-    ((u8 *)vars)[0x70] = 9;
+    vars->reaction.state = 9;
     vars->reaction.behavior = 4;
     vars->reaction.radius = 0.8f;
     vars->reaction.height = 0.9f;
@@ -50,7 +51,7 @@ void robot_init_pal(Moby *object) {
         vars->info.max_health = 16;
         vars->info.health = 16;
     }
-    ((u8 *)vars)[0x28] = 3;
+    vars->info.weight = 3;
     vars->move.arrive_distance = 0.25f;
     vars->move.radius = 0.8f;
     vars->move.gravity = 0.008f;
@@ -104,7 +105,7 @@ void robot_handle_hits_pal(Moby *moby)
         if (hit_class == MOBY_CLASS_PROTOPET) {
             if (moby->in_view) hit_info->damage = 4.0f;
             else hit_info->damage = 0;
-        } else if (hit_class == MOBY_CLASS_EXTERMIBOT_LEGS || hit_class == 0xF9E) hit_info->damage = 0;
+        } else if (hit_class == MOBY_CLASS_EXTERMIBOT_LEGS || hit_class == MOBY_CLASS_FIREBALL) hit_info->damage = 0;
     }
     old_anim = moby->prev_state;
     moby_apply_damage_to_object_pal(moby, &vars->reaction, 0);

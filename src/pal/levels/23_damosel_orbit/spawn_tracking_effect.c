@@ -244,7 +244,7 @@ void homing_shot_update_l23_pal(Moby *shot) {
         other = g_last_ray_hit.moby;
         if (other != 0) {
             other_class = (u16)other->oclass;
-            if (other_class == 0xF7E || other_class == 0xF7F || (s16)other_class == 0x120F) {
+            if (other_class == 0xF7E || other_class == MOBY_CLASS_MOTHERSHIP_BOSS_PART || (s16)other_class == MOBY_CLASS_BOSS_PART) {
                 PlayMobySound(2, 0, shot);
                 hit_boss = 1;
             }

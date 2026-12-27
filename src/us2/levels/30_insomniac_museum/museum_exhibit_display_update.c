@@ -56,10 +56,10 @@ extern void museum_effect_object_spawn(char *),museum_effect_holder_update(char 
 extern s32 hero_set_move_state_l00_us2(int,int);
 extern char *museum_tweak_menu_spawn(char *);
 extern void MuseumTweakMenuAddItem(char *,void *,void *,int,int,int);
-static __inline__ unsigned int AdvanceMuseumTimer(Moby *obj) {
-    unsigned int value = obj->state_time;
-    unsigned int old = value++;
-    obj->state_time = value;
+static __inline__ unsigned int AdvanceMuseumTimer(Moby *moby) {
+    unsigned int ticks = moby->state_time;
+    unsigned int old = ticks++;
+    moby->state_time = ticks;
     return old;
 }
 typedef struct MuseumDisplayVars { char pad[0x6C]; unsigned short settings; } MuseumDisplayVars;
@@ -80,7 +80,7 @@ typedef struct MuseumExhibit {
 
 /* Updates a museum exhibit: shows its effect, lets the player step up to it, and plays the camera and fade sequence while the hero views it. */
 void museum_exhibit_display_update_us2(Moby *obj) {
-    MuseumExhibit *st = (MuseumExhibit *)obj->pvars;
+    MuseumExhibit *exhibit = (MuseumExhibit *)obj->pvars;
     float vec[4] __attribute__((aligned(16)));
     float pos[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
@@ -89,20 +89,20 @@ void museum_exhibit_display_update_us2(Moby *obj) {
     case 0: {
         int j, state;
         unsigned short id = (unsigned short)obj->uid;
-        char *o;
+        char *display_moby;
         if (g_level_checkpoint_l30.mobys.gone[(short)id]
             || (state = g_moby_nibble_table[((short)id>>1)+(g_current_map_index<<10)], (id & 1) ? (state>>4)&7 : state&7)) {
             moby_set_state(obj,8,-1);
             moby_set_flag_bit(obj,1);
-            for (j=0;j<2;j++) if (st->childIds[j]!=-1) moby_set_flag_bit(&g_moby_pool_start_l30[st->childIds[j]],1);
+            for (j=0;j<2;j++) if (exhibit->childIds[j]!=-1) moby_set_flag_bit(&g_moby_pool_start_l30[exhibit->childIds[j]],1);
         } else {
             moby_set_state(obj,1,-1);
             museum_effect_object_spawn(obj);
-            o=(char *)st->display;
-            qcopy(o+0x10,obj->position);
-            *(float *)((u8 *)o + 0x18)+=1.0f;
-            *(unsigned short *)((u8 *)st->display + 0x34)|=1;
-            *(unsigned char *)((u8 *)st->display + 0x31)=0;
+            display_moby=(char *)exhibit->display;
+            qcopy(display_moby+0x10,obj->position);
+            *(float *)((u8 *)display_moby + 0x18)+=1.0f;
+            *(unsigned short *)((u8 *)exhibit->display + 0x34)|=1;
+            *(unsigned char *)((u8 *)exhibit->display + 0x31)=0;
         }
         break;
     }
@@ -114,7 +114,7 @@ void museum_exhibit_display_update_us2(Moby *obj) {
             break;
         }
         if ((unsigned int)g_pad_state.pressed&PAD_TRIANGLE) {
-            st->saved=g_hero.items[0].item_id;
+            exhibit->saved=g_hero.items[0].item_id;
             g_hero.pending_item[0]=ITEM_INFILTRATOR;
             moby_set_state(obj,2,-1);
         } else if ((g_current_map_index==21 || g_current_map_index==LEVEL_INSOMNIAC_MUSEUM) && ((*(unsigned long long *)&g_pad_state.held&(PAD_L2 | PAD_R2))==3)) moby_set_state(obj,9,-1);
@@ -138,7 +138,7 @@ void museum_exhibit_display_update_us2(Moby *obj) {
             FastVecSub(vec,(char *)g_camera_l30.pos,g_hero.motion.pos);
             matrix_mul_vec3(vec,vec,g_hero.inv_rot_matrix);
             SetCamera5Pose((char *)g_camera_l30.pos,(char *)g_camera_l30.pos,3,120,0);
-            st->fade=0;
+            exhibit->fade=0;
         }
         matrix_mul_vec3(vec,g_str_unused_label_a_gp,obj->rot_rows);
         FastVecAdd(vec,vec,obj->position);
@@ -167,9 +167,9 @@ void museum_exhibit_display_update_us2(Moby *obj) {
         }
         g_hero.gadget_hold_timer=3;
         if ((AdvanceMuseumTimer(obj)<21)) break;
-        ApproachValue(&st->fade,1.0f,PER_SEC(7));
+        ApproachValue(&exhibit->fade,1.0f,PER_SEC(7));
         elapsed=obj->state_time;
-        g_white_fade_l30=st->fade;
+        g_white_fade_l30=exhibit->fade;
         if (elapsed<31) break;
         g_camera_l30.fov_goal=CAM_DEFAULT_FOV;
         cam_set_fov(1,CAM_FOV_SET,CAM_DEFAULT_FOV,0.005f,0.2f,0.0f);
@@ -183,42 +183,42 @@ void museum_exhibit_display_update_us2(Moby *obj) {
             g_path_puzzle_step_count_l30=0;
             /* Pointer arithmetic, not trackIds[i]: an array field of a BLKmode struct would form st+0xC in its own
              * register ahead of the loop's duplicated exit test. The scalar globals leave the loop through load_mems. */
-            for (i=0;i<14&&*(st->trackIds+i)>=0;i++) {
-                g_path_entries_l30[i][0]=*(st->trackIds+i);
+            for (i=0;i<14&&*(exhibit->trackIds+i)>=0;i++) {
+                g_path_entries_l30[i][0]=*(exhibit->trackIds+i);
                 g_path_puzzle_step_count_l30++;
-                g_path_puzzle_duration_l30=st->duration;
-                g_path_puzzle_timer_max_l30=st->duration+120;
-                g_path_puzzle_limit_l30=st->limit;
-                st->display->vars->settings=st->settings;
+                g_path_puzzle_duration_l30=exhibit->duration;
+                g_path_puzzle_timer_max_l30=exhibit->duration+120;
+                g_path_puzzle_limit_l30=exhibit->limit;
+                exhibit->display->vars->settings=exhibit->settings;
             }
-            *(unsigned short *)((u8 *)st->display + 0x34)&=~1;
-            *(unsigned char *)((u8 *)st->display + 0x31)=1;
-            *(unsigned short *)((u8 *)st->display + 0x34)&=~0x80;
+            *(unsigned short *)((u8 *)exhibit->display + 0x34)&=~1;
+            *(unsigned char *)((u8 *)exhibit->display + 0x31)=1;
+            *(unsigned short *)((u8 *)exhibit->display + 0x34)&=~0x80;
             set_identity_rotation_rows((char *)g_camera_l30.matrix[0]);
-            vec_clear_128((char *)st->display+0xF0);
-            *(float *)((u8 *)st->display + 0xF4)=-1.5707964f;
-            euler_rotation_basis((char *)st->display+0xC0,(char *)st->display+0xF0);
+            vec_clear_128((char *)exhibit->display+0xF0);
+            *(float *)((u8 *)exhibit->display + 0xF4)=-1.5707964f;
+            euler_rotation_basis((char *)exhibit->display+0xC0,(char *)exhibit->display+0xF0);
             moby_set_state(obj,6,-1);
         } else if ((AdvanceMuseumTimer(obj)>=6)) moby_set_state(obj,1,-1);
         break;
     case 6:
         if (g_current_game_mode_l30==7) {set_identity_rotation_rows((char *)g_camera_l30.matrix[0]);museum_effect_holder_update(obj);break;}
         museum_effect_object_release(obj);
-        if (st->cleanupId!=-1) cam_reset_entry(st->cleanupId);
-        if (st->completed) {
+        if (exhibit->cleanupId!=-1) cam_reset_entry(exhibit->cleanupId);
+        if (exhibit->completed) {
             unsigned short id;
-            unsigned char *p;
+            unsigned char *save_byte;
             moby_set_state(obj,7,-1);
-            if (obj->mission==255) break;
+            if (obj->mission==MISSION_NONE) break;
             id=(unsigned short)obj->uid;
-            if (id&1) {p=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if (((*p>>4)&7)!=7) *p+=16;}
-            else {p=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if ((*p&7)!=7) ++*p;}
+            if (id&1) {save_byte=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if (((*save_byte>>4)&7)!=7) *save_byte+=16;}
+            else {save_byte=g_moby_nibble_table+(((short)id>>1)+(g_current_map_index<<10));if ((*save_byte&7)!=7) ++*save_byte;}
         } else {hero_start_loader_state(0);moby_set_state(obj,1,-1);}
         break;
     case 7: {
         int j;
         moby_set_flag_bit(obj,1);
-        for (j=0;j<2;j++) if (st->childIds[j]!=-1) moby_set_flag_bit(&g_moby_pool_start_l30[st->childIds[j]],1);
+        for (j=0;j<2;j++) if (exhibit->childIds[j]!=-1) moby_set_flag_bit(&g_moby_pool_start_l30[exhibit->childIds[j]],1);
         hero_start_loader_state(0);moby_set_state(obj,8,-1);
         break;
     }
@@ -227,28 +227,28 @@ void museum_exhibit_display_update_us2(Moby *obj) {
         break;
     case 9:
         if (flag_set_first_pending(obj)) {
-            st->menu=museum_tweak_menu_spawn(obj);
-            MuseumTweakMenuAddItem(st->menu,&st->settings,g_str_effect_settings,0,0,10000);
-            MuseumTweakMenuAddItem(st->menu,&st->duration,g_str_effect_duration,0,30,1000);
-            MuseumTweakMenuAddItem(st->menu,&st->limit,g_str_effect_limit,0,15,1000);
-            MuseumTweakMenuAddItem(st->menu,st->trackIds,g_str_track_id_a,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[1],g_str_track_id_b,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[2],g_str_track_id_c,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[3],g_str_track_id_d,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[4],g_str_track_id_e,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[5],g_str_track_id_f,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[6],g_str_track_id_g,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[7],g_str_track_id_h,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[8],g_str_track_id_i,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[9],g_str_track_id_j,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[10],g_str_track_id_k,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[11],g_str_track_id_l,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[12],g_str_track_id_m,0,-1,3);
-            MuseumTweakMenuAddItem(st->menu,&st->trackIds[13],g_str_track_id_n,0,-1,3);
-            st->completed=0;
+            exhibit->menu=museum_tweak_menu_spawn(obj);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->settings,g_str_effect_settings,0,0,10000);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->duration,g_str_effect_duration,0,30,1000);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->limit,g_str_effect_limit,0,15,1000);
+            MuseumTweakMenuAddItem(exhibit->menu,exhibit->trackIds,g_str_track_id_a,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[1],g_str_track_id_b,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[2],g_str_track_id_c,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[3],g_str_track_id_d,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[4],g_str_track_id_e,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[5],g_str_track_id_f,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[6],g_str_track_id_g,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[7],g_str_track_id_h,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[8],g_str_track_id_i,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[9],g_str_track_id_j,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[10],g_str_track_id_k,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[11],g_str_track_id_l,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[12],g_str_track_id_m,0,-1,3);
+            MuseumTweakMenuAddItem(exhibit->menu,&exhibit->trackIds[13],g_str_track_id_n,0,-1,3);
+            exhibit->completed=0;
         }
         ForceClaimNotice(1,0,1);
-        if (!st->menu || ((Moby *)(st->menu))->oclass!=0x118A || ((Moby *)(st->menu))->state==254 || ((Moby *)(st->menu))->state==253) moby_set_state(obj,1,-1);
+        if (!exhibit->menu || ((Moby *)(exhibit->menu))->oclass!=0x118A || ((Moby *)(exhibit->menu))->state==254 || ((Moby *)(exhibit->menu))->state==253) moby_set_state(obj,1,-1);
         break;
     }
 }

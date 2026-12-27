@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pvars/joba_enemy3.h"
 #include "structs/moby.h"
 #include "game/animation.h"
@@ -14,7 +15,7 @@ void enemy_reset_to_idle_pal(Moby *obj)
     JobaEnemy3Vars *state = obj->pvars;
 
     if (state->is_dying == 1) {
-        arena_add_waiting_fighter(obj->parent, 0xD37);
+        arena_add_waiting_fighter(obj->parent, MOBY_CLASS_FLYING_ENEMY_2);
         state->target = 0;
     } else {
         state->target = 0;

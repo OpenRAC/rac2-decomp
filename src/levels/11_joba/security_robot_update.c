@@ -65,7 +65,7 @@ void security_robot_update(Moby *self)
     }
     distance=fast_vec_dist(point,target);
     switch (self->behavior) {
-    case 2:
+    case SECURITY_ROBOT_WANDERS:
         if (flag_set_second_pending(self)) {
             p=arena_get_center_point(self->parent);
             if (self->next_seq!=3) anim_start_blended(self,3,0,10);
@@ -92,10 +92,10 @@ void security_robot_update(Moby *self)
             else moby_turn_toward_target_l01(self,point);
         }
         break;
-    case 5:
+    case SECURITY_ROBOT_GESTURES:
         if (self->anim_flags&MOBY_ANIM_ENDED) moby_start_anim_slow(self);
         break;
-    case 3:
+    case SECURITY_ROBOT_AIMS:
         if (state->active) moby_aim_at_target_offset(self,target);
         else if (!AimAtGroupEntityInCone(self)) {
             switch(self->seq) {
@@ -104,18 +104,18 @@ void security_robot_update(Moby *self)
             }
         }
         break;
-    case 4:
+    case SECURITY_ROBOT_FIGHTS:
         if (distance>14.0f) moby_start_anim_fast(self);
         else if (!security_robot_try_start_attack(self)) {
-            if (distance<4.0f && difference<DEG_PER_SEC(900)) moby_set_state(self,11,-1);
-            else if (self->state==11 && distance>5.0f) moby_set_state(self,10,-1);
+            if (distance<4.0f && difference<DEG_PER_SEC(900)) moby_set_state(self,SECURITY_ROBOT_BACKS_AWAY,-1);
+            else if (self->state==SECURITY_ROBOT_BACKS_AWAY && distance>5.0f) moby_set_state(self,SECURITY_ROBOT_CIRCLES,-1);
         }
         break;
-    case 6:
+    case SECURITY_ROBOT_IS_PUSHED:
         if (state->active) coll_check_move_to_point(self,target);
         else moby_step_at_own_position_factor(self,angle);
         break;
-    case 7:
+    case SECURITY_ROBOT_IS_HIT:
         flags=moby_dispatch_action_by_kind(self,&state->reaction.fade.timer);
         if (state->info.health<=1.0f && state->child) {
             vec_copy(temp, state->child->position);
@@ -144,7 +144,7 @@ void security_robot_update(Moby *self)
         break;
     }
     switch (self->state) {
-    case 3:
+    case SECURITY_ROBOT_STANDS:
         if (flag_set_first_pending(self)) {
             self->command=0;
             if (self->next_seq!=0) anim_start_blended(self,0,0,0);
@@ -158,35 +158,35 @@ void security_robot_update(Moby *self)
             }
         }
         if (self->command==1) {
-            if (arena_is_point_in_polygon(self->parent,point)) moby_set_state(self,4,2);
+            if (arena_is_point_in_polygon(self->parent,point)) moby_set_state(self,4,SECURITY_ROBOT_WANDERS);
             moby_turn_toward_target_l01(self,arena_get_center_point(self->parent));
         }
         break;
-    case 7:
+    case SECURITY_ROBOT_RUNS:
         if (flag_set_first_pending(self)) self->state_time=0;
         if (distance<4.0f || self->state_time>450 || state->move.blocked_frames>=31) moby_start_anim_fast(self);
         break;
-    case 6:
+    case SECURITY_ROBOT_WALKS:
         if (distance>14.0f) {
             moby_set_controller_speed_limits(self,PER_SEC_SQ(20),PER_SEC(6.2f),DEG(0.2f),PER_SEC(DEG(1440)));
-            moby_set_state(self,7,3);
+            moby_set_state(self,SECURITY_ROBOT_RUNS,SECURITY_ROBOT_AIMS);
             if (self->next_seq!=3) anim_start_blended(self,3,0,10);
         } else if (distance<4.0f || state->move.blocked_frames>=31) moby_start_anim_slow(self);
         break;
-    case 10:
+    case SECURITY_ROBOT_CIRCLES:
         time=moby_get_anim_value(self);
         turn=vec_normalized_direction_dot(self,target);
         if (turn>0.01f) {
-            moby_set_state(self,9,-1);
+            moby_set_state(self,SECURITY_ROBOT_SIDESTEPS_RIGHT,-1);
             if (self->next_seq!=5) anim_start_blended(self,5,0,10);
             if (state->active) coll_check_move_to_point(self,target);
             else moby_step_at_own_position_factor(self,angle);
         } else if (turn< -0.01f) {
-            moby_set_state(self,8,-1);
+            moby_set_state(self,SECURITY_ROBOT_SIDESTEPS_LEFT,-1);
             if (self->next_seq!=4) anim_start_blended(self,4,0,10);
             if (state->active) coll_check_move_to_point(self,target);
             else moby_step_at_own_position_factor(self,angle);
-        } else if (distance<4.0f) {moby_set_state(self,11,-1);}
+        } else if (distance<4.0f) {moby_set_state(self,SECURITY_ROBOT_BACKS_AWAY,-1);}
         else if (time<2.0f) {
             moby_set_controller_speed_limits(self,PER_SEC_SQ(20),PER_SEC(2),DEG(0.2f),PER_SEC(DEG(1440)));
             if (state->active) moby_aim_at_target_offset(self,target);
@@ -202,9 +202,9 @@ void security_robot_update(Moby *self)
             else moby_step_at_own_position_factor(self,angle);
         }
         break;
-    case 8:
+    case SECURITY_ROBOT_SIDESTEPS_LEFT:
         if (vec_normalized_direction_dot(self,target)> -0.01f) {
-            moby_set_state(self,10,-1);
+            moby_set_state(self,SECURITY_ROBOT_CIRCLES,-1);
             if (self->next_seq!=6) anim_start_blended(self,6,0,10);
             if (state->active) moby_update_collision_controller(self);else moby_step_at_own_position(self);
         } else if (moby_get_anim_value(self)>5.0f) {
@@ -213,9 +213,9 @@ void security_robot_update(Moby *self)
             state->move.walk_angle=old;
         }
         break;
-    case 9:
+    case SECURITY_ROBOT_SIDESTEPS_RIGHT:
         if (vec_normalized_direction_dot(self,target)<0.01f) {
-            moby_set_state(self,10,-1);
+            moby_set_state(self,SECURITY_ROBOT_CIRCLES,-1);
             if (self->next_seq!=6) anim_start_blended(self,6,0,10);
             if (state->active) moby_update_collision_controller(self);else moby_step_at_own_position(self);
         } else if (moby_get_anim_value(self)>5.0f) {
@@ -224,7 +224,7 @@ void security_robot_update(Moby *self)
             state->move.walk_angle=old;
         }
         break;
-    case 11:
+    case SECURITY_ROBOT_BACKS_AWAY:
         if (flag_set_first_pending(self) && self->next_seq!=1) anim_start_blended(self,1,0,10);
         if (state->active) coll_check_move_to_point(self,target);else moby_step_at_own_position_factor(self,angle);
     case 15: case 16:
@@ -234,7 +234,7 @@ void security_robot_update(Moby *self)
         if (self->anim_flags&MOBY_ANIM_ENDED) {
             state->has_fired=0;
             if (g_hero.damage_source_moby==self) {
-                moby_set_state(self,12,5);
+                moby_set_state(self,SECURITY_ROBOT_LAUGHS,SECURITY_ROBOT_GESTURES);
                 if (self->next_seq!=7) anim_start_blended(self,7,0,10);
             } else security_robot_play_idle(self);
         }

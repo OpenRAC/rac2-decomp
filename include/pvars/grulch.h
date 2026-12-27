@@ -3,6 +3,28 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum GrulchBehavior {
+    GRULCH_IS_CALM = 0,
+    GRULCH_IS_ALERT = 1,
+    GRULCH_FIGHTS = 2,
+    GRULCH_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum GrulchState {
+    GRULCH_STANDS = 1,
+    GRULCH_ROAMS = 2,
+    GRULCH_IS_THROWN = 3,
+    GRULCH_WATCHES = 4,
+    GRULCH_RUSHES = 5,
+    GRULCH_BACKS_AWAY = 6,
+    GRULCH_RIDES = 8,
+    GRULCH_IS_PULLED_IN = 9,
+    GRULCH_NOTICES = 10,
+    GRULCH_CELEBRATES = 11
+};
+
 /*
  * Class 2952 (MOBY_CLASS_GRULCH).
  * Its update: grulch_update.

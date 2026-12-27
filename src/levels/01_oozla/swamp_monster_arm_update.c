@@ -31,6 +31,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "pvars/swamp_monster_arm.h"
+#include "pvars/swamp_monster.h"
 
 extern s32 g_level_frame_count_l01;
 extern Moby *g_moby_pool_start_l01;
@@ -134,12 +135,12 @@ void swamp_monster_arm_update(Moby *moby)
     pvars = moby->pvars;
     UpdateOozlaLinkedGroupDamage(moby);
     switch (moby->behavior) {
-    case 0:
+    case SWAMP_ARM_STARTS:
         if (g_level_frame_count_l01 < 2)
             return;
         swamp_monster_arm_init(moby);
         break;
-    case 1:
+    case SWAMP_ARM_SLEEPS:
         partner = &g_moby_pool_start_l01[pvars->splash_index];
         if (pvars->is_second_kind != 0)
             moby_transform_joint_to_world(moby, 7, partner->position);
@@ -179,7 +180,7 @@ void swamp_monster_arm_update(Moby *moby)
             }
             snd_play_from_class_bank(0, 0, partner_to_swing, 0xB1A);
             moby->flags &= ~MOBY_IS_TARGET;
-            moby_set_state(moby, 2, 1);
+            moby_set_state(moby, 2, SWAMP_ARM_SLEEPS);
             break;
         case 2:
             release_splash_roll = math_random_int_below(4);
@@ -199,11 +200,11 @@ void swamp_monster_arm_update(Moby *moby)
                 anim_start_blended(moby, 0, 0, 1);
             moby->anim_speed = 0.0f;
             pvars->aim_target = pvars->waiting_target;
-            moby_set_state(moby, 0, 4);
+            moby_set_state(moby, 0, SWAMP_ARM_IS_UNDER_WATER);
             break;
         }
         break;
-    case 2:
+    case SWAMP_ARM_GOES_DOWN:
         rise_splash_roll = math_random_int_below(5);
         if (rise_splash_roll == 0)
             swamp_monster_spawn_splash(moby, 3, 10, 1);
@@ -214,10 +215,10 @@ void swamp_monster_arm_update(Moby *moby)
                 anim_start_blended(moby, 0, 0, 0);
             moby->anim_speed = 0.0f;
             moby->flags &= ~MOBY_IS_TARGET;
-            moby_set_state(moby, 0, 4);
+            moby_set_state(moby, 0, SWAMP_ARM_IS_UNDER_WATER);
         }
         break;
-    case 3:
+    case SWAMP_ARM_COMES_UP:
         recover_splash_roll = math_random_int_below(5);
         if (recover_splash_roll == 0)
             swamp_monster_spawn_splash(moby, 3, 10, 1);
@@ -229,10 +230,10 @@ void swamp_monster_arm_update(Moby *moby)
             recover_anim_speed = math_random_float_range(0.8f, 1.2f);
             moby->anim_speed = recover_anim_speed;
             pvars->aim_target = pvars->awake_target;
-            moby_set_state(moby, 0, 5);
+            moby_set_state(moby, 0, SWAMP_ARM_WAITS);
         }
         break;
-    case 4:
+    case SWAMP_ARM_IS_UNDER_WATER:
         pvars->aim_target = pvars->waiting_target;
         if (pvars->aim.found == 1 && pvars->aim.kind == 1) {
             if (pvars->attack_delay == 0)
@@ -243,11 +244,11 @@ void swamp_monster_arm_update(Moby *moby)
                 moby->anim_speed = 1.0f;
                 if (moby->next_seq != 0)
                     anim_start_blended(moby, 0, 0, math_random_int_range(10, 15));
-                moby_set_state(moby, 0, 3);
+                moby_set_state(moby, 0, SWAMP_ARM_COMES_UP);
             }
         }
         break;
-    case 5:
+    case SWAMP_ARM_WAITS:
         if (pvars->aim.found == 1) {
             math_closest_point_on_polygon_edge(pvars->goal, pvars->aim.position, g_paths_l01[pvars->path_index]->points, g_paths_l01[pvars->path_index]->count);
             pvars->rest_delay = 0xF0;
@@ -287,13 +288,13 @@ void swamp_monster_arm_update(Moby *moby)
                 **(s32 **)(&pvars->shared_delay) += 1;
             if (moby->next_seq != 2)
                 anim_start_blended(moby, 2, 0, math_random_int_range(7, 12));
-            moby_set_state(moby, 0, 6);
+            moby_set_state(moby, 0, SWAMP_ARM_HITS);
             pvars->has_hit = 0;
         } else if (pvars->rest_delay == 0) {
             if (moby->next_seq != 6)
                 anim_start_blended(moby, 6, 0, 0x14);
             moby->flags &= ~MOBY_IS_TARGET;
-            moby_set_state(moby, 0, 2);
+            moby_set_state(moby, 0, SWAMP_ARM_GOES_DOWN);
         }
         turn_unbias = DEG(5.5f);
         if (pvars->is_turned_right != 0)
@@ -301,7 +302,7 @@ void swamp_monster_arm_update(Moby *moby)
         unbiased_yaw = fast_subtract_rotations(moby->rot[2], turn_unbias);
         moby->rot[2] = unbiased_yaw;
         break;
-    case 6:
+    case SWAMP_ARM_HITS:
         swing_position = moby->position;
         anim_frame = moby_get_anim_value(moby);
         FastVecSub(vec_a, pvars->goal, swing_position);
@@ -411,10 +412,10 @@ void swamp_monster_arm_update(Moby *moby)
                 anim_start_blended(moby, 1, 0, math_random_int_range(10, 15));
             swing_anim_speed = math_random_float_range(0.8f, 1.2f);
             moby->anim_speed = swing_anim_speed;
-            moby_set_state(moby, 0, 5);
+            moby_set_state(moby, 0, SWAMP_ARM_WAITS);
         }
         break;
-    case 7:
+    case SWAMP_ARM_IS_HIT:
         moby->hit_slot = MOBY_NO_HIT;
         knockback_position = moby->position;
         FastVecAdd(vec_a, knockback_position, pvars->push);
@@ -442,7 +443,7 @@ void swamp_monster_arm_update(Moby *moby)
                 if (moby->next_seq != 4)
                     anim_start_blended(moby, 4, 0, 10);
             } else {
-                moby_set_state(moby, 0, 9);
+                moby_set_state(moby, 0, SWAMP_ARM_DIES);
             }
         } else {
             moby->flags |= MOBY_IS_TARGET;
@@ -452,16 +453,16 @@ void swamp_monster_arm_update(Moby *moby)
                 anim_start_blended(moby, 1, 0, math_random_int_range(10, 15));
             hurt_anim_speed = math_random_float_range(0.8f, 1.2f);
             moby->anim_speed = hurt_anim_speed;
-            moby_set_state(moby, 0, 5);
+            moby_set_state(moby, 0, SWAMP_ARM_WAITS);
         }
         break;
-    case 8:
+    case SWAMP_ARM_STARTS_TO_DIE:
         death_splash_roll = math_random_int_below(4);
         if (death_splash_roll == 0)
             swamp_monster_spawn_splash(moby, 3, 10, 1);
         if (!(moby->anim_flags & MOBY_ANIM_ENDED))
             break;
-    case 9:
+    case SWAMP_ARM_DIES:
         SetDeathBits(moby, 0x200, 3);
         if (pvars->drop_index != -1 && !(g_moby_group_flags[moby->mission + (g_current_map_index << 4)] & 0x80)) {
             moby_mark_table_entry_flagged(moby->mission);

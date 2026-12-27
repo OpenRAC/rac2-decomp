@@ -66,9 +66,9 @@ void activation_trigger_update_us2(Moby *moby)
             moby->update_dist = 255;
             FadeToBlack(20);
             if (vars->target_cuboid != -1) {
-                char *p = g_activation_trigger_cuboid_table + (vars->target_cuboid << 7);
+                char *entry = g_activation_trigger_cuboid_table + (vars->target_cuboid << 7);
 
-                hero_reset_position_and_direction(p + 0x30, p + 0x70, -1, 1);
+                hero_reset_position_and_direction(entry + 0x30, entry + 0x70, -1, 1);
             }
             if (vars->scene != -1)
                 load_scene_chunk(vars->scene, 0);

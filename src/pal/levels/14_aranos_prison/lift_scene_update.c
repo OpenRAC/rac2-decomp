@@ -23,14 +23,6 @@
 extern Cuboid *g_cuboids_l14 __attribute__((sda));
 extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 /* The 0x100-byte entity record, with only the fields this function uses. */
-typedef struct {
-    char pad00[0x24];
-    char *info;                 /* 0x24 */
-    char pad28[0xC];
-    unsigned short flags;       /* 0x34 */
-    char pad36[0x62];
-    int target;                 /* 0x98 */
-} PrisonLiftEntity;
 
 extern int g_lift_scene_flag_l14;
 extern char g_lift_module_handler_arg[];

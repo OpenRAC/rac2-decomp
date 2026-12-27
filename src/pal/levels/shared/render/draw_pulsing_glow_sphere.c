@@ -40,7 +40,7 @@ void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
     float matrix[4][4] __attribute__((aligned(16)));
     DrawPulsingGlowSphere2Vars *vars = moby->pvars;
     float t, offset, lat0, lat1, lon0, lon1, u0, v0, v1, cos0, cos1;
-    unsigned int color, a, c;
+    unsigned int color, alpha_bits, flare_color;
     int i, j;
     int rows = 10, cols = 10;
 
@@ -111,11 +111,11 @@ void draw_pulsing_glow_sphere_pal(Moby *moby, int alpha)
         if (alpha < 0) {
             alpha = 0;
         }
-        a = (unsigned int)alpha << 24;
-        c = a | 0xc8c8c8;
-        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, c, 1, 0.495f, 0.35f, vars->angle_4B4, moby->rot[1]);
-        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, c, 1, 0.495f, 0.35f, vars->angle_4B8, moby->rot[1]);
-        gfx_draw_billboard_sprite_l04(moby->position, 54, a | 0x969600, 1, 0.385f, 0.35f, vars->angle_4BC, moby->rot[1]);
+        alpha_bits = (unsigned int)alpha << 24;
+        flare_color = alpha_bits | 0xc8c8c8;
+        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, flare_color, 1, 0.495f, 0.35f, vars->angle_4B4, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, vars->texture, flare_color, 1, 0.495f, 0.35f, vars->angle_4B8, moby->rot[1]);
+        gfx_draw_billboard_sprite_l04(moby->position, 54, alpha_bits | 0x969600, 1, 0.385f, 0.35f, vars->angle_4BC, moby->rot[1]);
     }
     gfx_draw_flash_quad(moby->position, vars->size, 0, 0.32f, 0.5f, vars->jitter, 0.0f, 0.0f);
 }

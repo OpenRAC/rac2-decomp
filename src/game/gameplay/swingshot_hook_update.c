@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/swingshot_hook.h"
 #include "units.h"
 #include "pvars/nanotech_ball.h"
 #include "structs/moby.h"
@@ -33,7 +34,7 @@ extern void refresh_moby_spatial_bounds_from_basis(void *);
 void swingshot_hook_update(Moby *hook)
 {
     Moby *swingshot;
-    unsigned char *hook_vars;
+    SwingshotHookVars *hook_vars;
     int state;
 
     if (hook == 0)

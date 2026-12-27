@@ -86,7 +86,7 @@ int barlow_enemy_update_core_pal(Moby *moby)
         vars->bite_damage = vars->info.damage;
         vars->beam_damage = vars->info.damage;
         vars->info.aim_height = 0.75f;
-        moby_set_state(moby, 1, 0);
+        moby_set_state(moby, BARLOW_CREATURE_STANDS, BARLOW_CREATURE_IS_CALM);
         if (vars->home_slot != -1) {
             moby->scale = moby->pclass->scale * 0.4f;
             vars->current = 0;
@@ -95,7 +95,7 @@ int barlow_enemy_update_core_pal(Moby *moby)
             barlow_creature_start_paired_anims(moby, 1, 1,
                 math_random_int_below(moby->pclass->seqs[1]->nframes), 8);
             vars->timer_300 = PAL_FRAMES(math_random_int_range(1200, 3000));
-            moby_set_state(moby, 5, 0);
+            moby_set_state(moby, BARLOW_CREATURE_WAITS_IN_SLOT, BARLOW_CREATURE_IS_CALM);
             vars->move.radius *= 0.4f;
             vars->unk_307 = 0;
             vars->move.clearance = vars->move.radius + 0.01f;
@@ -155,10 +155,10 @@ int barlow_enemy_update_core_pal(Moby *moby)
         moby_set_group_alert_flag_l04(moby);
         if (!moby->behavior) {
             if (vars->previous_path != -1) {
-                moby_set_state(moby, 9, 1);
+                moby_set_state(moby, BARLOW_CREATURE_STARTS_PATH, BARLOW_CREATURE_IS_ALERT);
                 barlow_creature_start_paired_anims(moby, 4, 3, 0, 10);
             } else {
-                moby_set_state(moby, 8, 1);
+                moby_set_state(moby, BARLOW_CREATURE_ROAMS, BARLOW_CREATURE_IS_ALERT);
                 vars->attack_delay = PAL_FRAMES(math_random_int_range(580, 600));
                 barlow_creature_start_paired_anims(moby, 6, 5, 0, 8);
             }

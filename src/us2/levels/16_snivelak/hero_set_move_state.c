@@ -202,8 +202,8 @@ s32 hero_set_move_state_l16_us2(s32 action, s32 animate) {
         if (!animate) break;
         current_anim_3 = hero_moby->seq;
         {
-            anim_time_3 = g_hero.anim_frame; land_anim_3 = 6;
-            if (math_return_argument_l00(current_anim_3) == 4 && anim_time_3 > 3.0f && anim_time_3 < 16.0f) land_anim_3 = 5;
+            anim_time_3 = g_hero.anim_frame; land_anim_3 = HERO_ANIM_STOP;
+            if (math_return_argument_l00(current_anim_3) == 4 && anim_time_3 > 3.0f && anim_time_3 < 16.0f) land_anim_3 = HERO_ANIM_STOP_FROM_STEP;
             set_hero_animation(land_anim_3, 4, 9.0f);
             break;
         }
@@ -212,8 +212,8 @@ s32 hero_set_move_state_l16_us2(s32 action, s32 animate) {
         g_hero.ground_speed = cam_get_view_space_vector_length(g_hero.motion.resolved_velocity); vec_copy(g_hero.motion.momentum, g_hero.motion.resolved_velocity);
         if (!animate) break;
         current_anim_63 = hero_moby->seq; {
-            anim_time_63 = g_hero.anim_frame; land_anim_63 = 6;
-            if (math_return_argument_l00(current_anim_63) == 4 && anim_time_63 > 3.0f && anim_time_63 < 16.0f) land_anim_63 = 5;
+            anim_time_63 = g_hero.anim_frame; land_anim_63 = HERO_ANIM_STOP;
+            if (math_return_argument_l00(current_anim_63) == 4 && anim_time_63 > 3.0f && anim_time_63 < 16.0f) land_anim_63 = HERO_ANIM_STOP_FROM_STEP;
             set_hero_animation(land_anim_63, 4, 9.0f);
             break;
         }
@@ -592,8 +592,8 @@ s32 hero_set_move_state_l16_us2(s32 action, s32 animate) {
         else if (g_hero.state.current == HERO_STATE_QUICKSAND_JUMP) { set_hero_animation(7, 0, 5.0f); break; }
         else if (g_hero.state.current == HERO_STATE_GRIND_JUMP) { set_hero_animation(HERO_ANIM_GRIND_JUMP, 4, 5.0f); break; }
         else if (g_hero.state.current == HERO_STATE_GRIND_RAIL_TRANSFER) {
-            s32 swing_anim = 0x1E;
-            if (FastDiffRots(g_hero.motion.rot[2], fast_arc_tan(g_hero.rail_point[0] - g_hero.prev_rail_point[0], g_hero.rail_point[1] - g_hero.prev_rail_point[1])) > DEG(90)) swing_anim = 0x1F;
+            s32 swing_anim = HERO_ANIM_RAIL_TRANSFER;
+            if (FastDiffRots(g_hero.motion.rot[2], fast_arc_tan(g_hero.rail_point[0] - g_hero.prev_rail_point[0], g_hero.rail_point[1] - g_hero.prev_rail_point[1])) > DEG(90)) swing_anim = HERO_ANIM_RAIL_TRANSFER_BACK;
             set_hero_animation(swing_anim, 0, 5.0f); break;
         }
         else if (g_hero.state.current == HERO_STATE_RUN_JUMP) {

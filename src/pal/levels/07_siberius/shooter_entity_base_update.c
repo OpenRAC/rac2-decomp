@@ -37,7 +37,7 @@ int shooter_entity_base_update_pal(Moby *moby)
         vars->info.look_range=FloatToInt(15.0f);
         vars->info.look_height=FloatToInt(9.6f);
         qcopy(vars->target_offset,moby->position);
-        if (math_random_int_below(2)) moby->flags|=0x8000;
+        if (math_random_int_below(2)) moby->flags|=MOBY_MIRRORED;
         else moby->flags&=0x7FFF;
         vars->reaction.state=8;
         vars->reaction.behavior=3;
@@ -90,7 +90,7 @@ int shooter_entity_base_update_pal(Moby *moby)
         from[2]+=0.5f;
         qcopy(to,moby->position);
         to[2]+=0.5f;
-        if (CollLine(from,to,2,moby,0)) moby->hit_slot=255;
+        if (CollLine(from,to,2,moby,0)) moby->hit_slot=MOBY_NO_HIT;
     }
     if (moby_apply_damage_to_object_pal(moby,&vars->reaction.fade.timer,0)) {
         entity_set_group_alert_b(moby);

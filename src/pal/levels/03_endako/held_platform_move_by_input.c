@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -48,7 +49,7 @@ void held_platform_move_by_input_pal(Moby *moby)
         matrix_mul_vec3(target_velocity,target_velocity,scratch.m);
         held_moby=vars->contact;
         if(held_moby) {
-            if(held_moby->oclass==0xb85) FastVecScale(target_velocity,target_velocity,g_held_platform_special_move_scale*(0.020000001f));
+            if(held_moby->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_3) FastVecScale(target_velocity,target_velocity,g_held_platform_special_move_scale*(0.020000001f));
             else FastVecScale(target_velocity,target_velocity,g_held_platform_other_move_scale*(0.020000001f));
         } else FastVecScale(target_velocity,target_velocity,g_held_platform_move_scale*(0.020000001f));
     } else {
@@ -64,7 +65,7 @@ void held_platform_move_by_input_pal(Moby *moby)
     b[2]=0;
     held_moby=vars->contact;
     if(held_moby) {
-        if(held_moby->oclass==0xb85) vec_clamp_length(b,g_held_platform_special_clamp_scale*PAL_ACCEL(0.00027777778f));
+        if(held_moby->oclass==MOBY_CLASS_EXPLOSIVE_CRATE_3) vec_clamp_length(b,g_held_platform_special_clamp_scale*PAL_ACCEL(0.00027777778f));
         else vec_clamp_length(b,g_held_platform_other_clamp_scale*PAL_ACCEL(PER_SEC_SQ(1)));
     } else {
         vec_clamp_length(b,g_held_platform_clamp_scale*PAL_ACCEL(PER_SEC_SQ(1)));

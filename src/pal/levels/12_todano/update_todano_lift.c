@@ -78,7 +78,7 @@ void UpdateTodanoLift_pal(Moby *object)
             data->sound = -1;
         } else {
             VoicePoolRow *sound = (VoicePoolRow *)(data->sound * 112 + (s32)g_lift_sound_table_alt);
-            if (sound->voice.moby != object || sound->voice.state == 0)
+            if (sound->voice.moby != object || sound->voice.state == VOICE_FREE)
                 data->sound = PlayMobySound(0, 4, object);
         }
     }

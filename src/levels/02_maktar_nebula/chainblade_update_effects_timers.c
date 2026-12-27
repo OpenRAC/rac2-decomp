@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby_blocks.h"
 #include "structs/camera.h"
 #include "units.h"
@@ -54,8 +55,8 @@ extern int g_moby_pool_start_l02 __attribute__((sda));
 void chainblade_update_effects_timers(Moby *self) {
     ChainbladeVars *state = self->pvars;
 
-    if (self->behavior == 2 ||
-        self->state == 0x12) {
+    if (self->behavior == CHAINBLADE_IN_AIR ||
+        self->state == CHAINBLADE_IS_HIT_IN_AIR) {
         SpawnJointParticleBursts(self, 2, 0);
         SpawnJointParticleBursts(self, 3, 1);
     }
@@ -81,7 +82,7 @@ void chainblade_reset_to_idle(Moby *self) {
     }
     anim_start_blended(self, 0, 0, 3);
     MobyAnimAdvance(self);
-    moby_set_state(self, 1, 0);
+    moby_set_state(self, CHAINBLADE_WAITS, 0);
     self->flags =
         (self->flags & 0xEFFF) | 3;
     self->collision = 0;
@@ -347,7 +348,7 @@ void chainblade_draw_blade_flares(char *self) {
 /* Whether the object's variant byte is one of the later ones. */
 /* Tells if the Chainblade's state number is 3 or higher. */
 int chainblade_is_state_active(Moby *self) {
-    return self->state >= 3;
+    return self->state >= CHAINBLADE_FLIES_TO_REST;
 }
 
 
@@ -413,16 +414,16 @@ void chainblade_release_held_actors(Moby *self) {
                           g_hero.motion.pos[1] - ((Moby *)actor)->position[1]);
         *(int *)(actor + 0xFC) = 0;
         switch (((Moby *)actor)->oclass) {
-        case 0x9CA: /* moby class 2506 */
+        case MOBY_CLASS_MEGACORP_GLADIATOR: /* moby class 2506 */
             armed_enemy_setup(actor, 0);
             break;
-        case 0xB22: /* moby class 2850 */
+        case MOBY_CLASS_MSR_CHAINSAW_MODEL: /* moby class 2850 */
             actor_revive(actor, 0);
             break;
-        case 0xC3B: /* Megacorp Security Robot - Flamethrower */
+        case MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER: /* Megacorp Security Robot - Flamethrower */
             flamethrower_robot_wake(actor, 0);
             break;
-        case 0xC3E: /* PX6 BladeBall */
+        case MOBY_CLASS_PX6_BLADEBALL: /* PX6 BladeBall */
             ((Moby *)actor)->position[2] = ((Moby *)actor)->position[2] + 0.5f;
             blade_ball_wake(actor, FloatToInt((float)count * PER_SEC(10)));
             break;

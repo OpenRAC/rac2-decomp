@@ -8,7 +8,7 @@
 void circle_menu_set_radius_pal(UiCircleMenu *menu, f32 radius) { menu->radius = radius; }
 
 /* lot6 -- measured bodies with sizes recorded in the catalogue. */
-void circle_menu_set_entry_mode_pal(u8 *menu, s32 a1, s32 a2) { menu += a1 * 4; *(s32 *)(menu + 0x1C8) = a2; }
+void circle_menu_set_entry_mode_pal(u8 *menu, s32 a1, s32 mode) { menu += a1 * 4; *(s32 *)(menu + 0x1C8) = mode; }
 
 /* writes the value if it is below the maximum; byte-identical across all 27 levels. */
 /* Selects an entry in the circle menu if the number is within the entry count. */
@@ -35,10 +35,10 @@ void *prompt_bar_construct_pal(UiPromptBar *bar)
 }
 
 /* Measured target: byte-identical across all 27 levels. */
-void prompt_bar_set_texts_enabled_pal(UiPromptBar *a0, s32 a1) { a0->texts_enabled = a1; }
+void prompt_bar_set_texts_enabled_pal(UiPromptBar *bar, s32 enabled) { bar->texts_enabled = enabled; }
 
 /* Measured target: byte-identical across all 27 levels. */
-void prompt_bar_set_extras_enabled_pal(UiPromptBar *a0, s32 a1) { a0->extras_enabled = a1; }
+void prompt_bar_set_extras_enabled_pal(UiPromptBar *bar, s32 enabled) { bar->extras_enabled = enabled; }
 
 /* Moves each shown button sprite to the bar's anchor and, when texts are enabled, places the three texts at their offsets. */
 void prompt_bar_update_pal(UiPromptBar *object) {

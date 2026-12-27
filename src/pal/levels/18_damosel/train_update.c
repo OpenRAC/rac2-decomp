@@ -121,7 +121,6 @@ void train_update_l18_pal(Moby *moby)
     MobyClass *class_def;
     Moby *class_table;
     Moby *class_table2;
-    char *src;
     char *sound;
     char *target;
     int hit_count;
@@ -167,7 +166,7 @@ void train_update_l18_pal(Moby *moby)
             matrix_mul_vec3(vars->vA0, vars->vA0, vm[0]);
         }
         if (vars->iB4 != -1) {
-            moby->flags |= 1;
+            moby->flags |= MOBY_HIDDEN;
             moby_set_state(moby, 4, -1);
         } else {
             moby_set_state(moby, 1, -1);
@@ -180,7 +179,7 @@ void train_update_l18_pal(Moby *moby)
         }
         if (IsPointInCuboid(g_hero.motion.pos, vars->iB4) != 0) {
             if (vars->iC8 == -1) {
-                moby->flags |= 0x100;
+                moby->flags |= MOBY_OWN_MATRIX;
                 vec_scale_to_length(moby->rot_rows, moby->rot_rows, 0.03234f);
                 moby_set_state(moby, 7, -1);
             } else {
@@ -364,7 +363,7 @@ void train_update_l18_pal(Moby *moby)
             vars->fC0 = g_train_value_mid_l18[0] + (g_train_value_low_l18 - g_train_value_mid_l18[0]) * (IntToFloat(moby_timer(moby)) / ((g_train_phase_one_frames * 5.0f + 2.0f) / 6.0f));
             vars->iC4 = FastTweenColor(IntToFloat(moby_timer(moby)) / ((g_train_phase_one_frames * 5.0f + 2.0f) / 6.0f), g_train_color_table[1], g_train_color_table[0]);
             if (((g_train_phase_one_frames * 5.0f + 2.0f) / 6.0f) < (f32)moby_timer(moby)) {
-                moby->flags &= ~0x100;
+                moby->flags &= ~MOBY_OWN_MATRIX;
                 moby_set_state(moby, 1, -1);
             }
         }

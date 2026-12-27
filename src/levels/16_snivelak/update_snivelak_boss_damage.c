@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "enums/progress_flag.h"
 #include "structs/impact.h"
 #include "game/moby.h"
@@ -93,9 +94,9 @@ void UpdateSnivelakBossDamage(Moby *moby)
         damage->damage *= math_interpolate_between_limits(0, 20, 0.5f, 1.5f);
         if (moby->behavior == 3) damage->damage *= 0.333f;
         attacker = damage->source;
-        if (attacker && attacker->oclass != 0xea7) {
+        if (attacker && attacker->oclass != MOBY_CLASS_FLYING_PROJECTILE) {
             damage->damage *= 0.2f;
-            if (attacker->oclass == 0x5c9) damage->damage *= 0.05f;
+            if (attacker->oclass == MOBY_CLASS_LAVA_GUN) damage->damage *= 0.05f;
         }
         else gfx_start_color_fade(moby, (char *)(&state->fade));
         amount = moby_update_aim_target_strength(moby, damage);

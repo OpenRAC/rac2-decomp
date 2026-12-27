@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_frames.h"
 #include "structs/moby.h"
 #include "structs/moby_blocks.h"
@@ -61,7 +62,7 @@ void arena_update_enemy_tally_pal(Moby *actor) {
                 if (entity != 0 && entity->state != MOBY_FREE && entity->state != MOBY_DELETED &&
                     entity->state != 1) {
                     kind = entity->oclass;
-                    if (kind == 0x9CA || kind == 0xB22 || kind == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || kind == MOBY_CLASS_PX6_BLADEBALL) {
+                    if (kind == MOBY_CLASS_MEGACORP_GLADIATOR || kind == MOBY_CLASS_MSR_CHAINSAW_MODEL || kind == MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER || kind == MOBY_CLASS_PX6_BLADEBALL) {
                         value = ((EnemyVars *)entity->pvars)->info.health;
                         sum += value;
                         if (value > 0.0f)

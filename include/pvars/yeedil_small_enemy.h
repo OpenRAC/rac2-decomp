@@ -3,6 +3,21 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum YeedilSmallEnemyBehavior {
+    YEEDIL_SMALL_ENEMY_FIGHTS = 1,
+    YEEDIL_SMALL_ENEMY_WAS_HIT = 2
+};
+
+/* Moby.state */
+enum YeedilSmallEnemyState {
+    YEEDIL_SMALL_ENEMY_LANDS = 1,
+    YEEDIL_SMALL_ENEMY_CHASES = 2,
+    YEEDIL_SMALL_ENEMY_STEPS_BACK = 3,
+    YEEDIL_SMALL_ENEMY_HITS = 4,
+    YEEDIL_SMALL_ENEMY_IS_THROWN = 7
+};
+
 /*
  * Class 4510.
  * Its update: yeedil_small_enemy_update.

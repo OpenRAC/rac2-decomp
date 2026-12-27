@@ -74,7 +74,7 @@ void UpdateBarlowItemVendor(Moby *object)
             return;
         }
         if (g_scene_played_bits[0x38 / sizeof(u32)] & 0x8000000) {
-            if (((u8 *)object)[0x43] != 1) anim_start_blended(object,1,0,10);
+            if (object->next_seq != 1) anim_start_blended(object,1,0,10);
             moby_set_state(object,2,-1);
         }
         moby_reset_vars_defaults(object);
@@ -89,7 +89,7 @@ void UpdateBarlowItemVendor(Moby *object)
         }
         moby_set_state(object,1,-1);
         if (g_scene_played_bits[0x38 / sizeof(u32)] & 0x8000000) {
-            if (((u8 *)object)[0x43] != 1) anim_start_blended(object,1,0,10);
+            if (object->next_seq != 1) anim_start_blended(object,1,0,10);
             moby_set_state(object,4,-1);
             if (vars->moby_to_delete != -1)
                 DeleteMoby(&g_moby_pool_start_l04[0][vars->moby_to_delete]);
@@ -125,7 +125,7 @@ void UpdateBarlowItemVendor(Moby *object)
             g_weapon_wheel_slot_seven_l04[1] = 0;
             object->in_view = 1;
             object->flags &= 0xfffe;
-            if (((u8 *)object)[0x43] != 1) anim_start_blended(object,1,0,10);
+            if (object->next_seq != 1) anim_start_blended(object,1,0,10);
             if (g_player_bolts[0] < (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price) moby_set_state(object,3,-1);
             else moby_set_state(object,4,-1);
         }
@@ -172,7 +172,7 @@ void UpdateBarlowItemVendor(Moby *object)
             g_weapon_wheel_slot_seven_l04[1] = 0;
             object->in_view = 1;
             object->flags &= 0xfffe;
-            if (((u8 *)object)[0x21] != 255) moby_set_byte_on_group(((u8 *)object)[0x21],1);
+            if (object->group != 255) moby_set_byte_on_group(object->group,1);
             if (!g_skill_point_zone_flag) {
                 g_player_bolts[0] = g_player_bolts[0] - (&g_weapon_table_l04[g_item_slot_to_record[0x27]])->price;
                 module_call_table_handler(180);
@@ -207,7 +207,7 @@ void UpdateBarlowItemVendor(Moby *object)
     facing = 0;
     if ((u8)(s8)object->state >= 2) {
         object->rot[0] = 0.0f;
-        if (((u8 *)object)[0x43] == 1) {
+        if (object->next_seq == 1) {
             float distance, angle;
             facing = 1;
             distance = vec_distance_xy(object->position,g_hero.motion.pos);

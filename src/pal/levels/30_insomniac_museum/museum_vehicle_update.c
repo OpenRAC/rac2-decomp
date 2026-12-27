@@ -16,11 +16,6 @@
 
 extern int TryClaimNotice(int owner, int text_id, int style);
 extern int flag_set_first_pending(struct Moby *moby);
-#define F(p,o) (*(float *)((char *)(p)+(o)))
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
-#define B(p,o) (*(unsigned char *)((char *)(p)+(o)))
-#define H(p,o) (*(unsigned short *)((char *)(p)+(o)))
 typedef struct { char pad[10]; unsigned short offset; char pad2[4]; } PaletteRow;
 extern PadState g_pad_state;
 extern int g_current_game_mode_l30 __attribute__((sda));
@@ -80,14 +75,14 @@ void MuseumVehicleUpdate_pal(Moby *obj) {
     if (obj->state) {
         obj->position[2]=vars->height;
         hit=moby_get_hit(obj,1,0);
-        if (hit && P(hit,0x20) && ((Moby *)P(hit,0x20))->oclass!=0xF2F && ((Moby *)P(hit,0x20))->oclass!=0x942) {
-            if (((Moby *)P(hit,0x20))->oclass!=0xFFF && (P(hit,0x20)!=vars->last_hit || !vars->hit_timer)) {
-                B(vars,0x87)=0xD2;B(vars,0x88)=0xD2;B(vars,0x89)=0xD2;
+        if (hit && *(char **)((char *)hit+0x20) && ((Moby *)*(char **)((char *)hit+0x20))->oclass!=MOBY_CLASS_MUSEUM_VEHICLE && ((Moby *)*(char **)((char *)hit+0x20))->oclass!=0x942) {
+            if (((Moby *)*(char **)((char *)hit+0x20))->oclass!=MOBY_CLASS_MUTANT_SANDFLY && (*(char **)((char *)hit+0x20)!=vars->last_hit || !vars->hit_timer)) {
+                *(unsigned char *)((char *)vars+0x87)=0xD2;*(unsigned char *)((char *)vars+0x88)=0xD2;*(unsigned char *)((char *)vars+0x89)=0xD2;
                 gfx_start_color_fade_pal(obj,&vars->flash);
-                vars->health-=F(hit,0x2C);
+                vars->health-=*(float *)((char *)hit+0x2C);
                 g_hero.ship_hp=vars->health;
                 if (vars->health<=0.0f) obj->state=5;
-                vars->last_hit=P(hit,0x20);
+                vars->last_hit=*(char **)((char *)hit+0x20);
                 vars->hit_timer=PAL_FRAMES(g_vehicle_hit_timer_reset);
             }
         }
@@ -95,7 +90,7 @@ void MuseumVehicleUpdate_pal(Moby *obj) {
     } else vars->height=obj->position[2];
     gfx_update_color_fade_pal(obj,&vars->flash);
 
-    obj->scale=F(obj->pclass,0x24)*g_vehicle_damage_scale;
+    obj->scale=*(float *)((char *)(obj->pclass)+0x24)*g_vehicle_damage_scale;
     if (g_hero.ship_moby==obj) g_hero.ship_hp_percent=(int)(g_hero.ship_hp/g_vehicle_max_health*200.0f);
     activate=0;
     switch (obj->state) {
@@ -148,11 +143,11 @@ void MuseumVehicleUpdate_pal(Moby *obj) {
         }
         obj->collision=0;g_hero.moby->ray_collision=0;UpdateHoverVehicleMotion_pal(obj,0);
         { unsigned int timer=obj->state_time; unsigned int old=timer++; obj->state_time=timer;
-        if (old>=26) {obj->collision=I(obj->pclass,0x10);obj->state=1;} }
+        if (old>=26) {obj->collision=*(int *)((char *)(obj->pclass)+0x10);obj->state=1;} }
         break;
     case 6: break;
     case 5:
-        obj->collision=I(obj->pclass,0x10);g_hero.moby->ray_collision=0;
+        obj->collision=*(int *)((char *)(obj->pclass)+0x10);g_hero.moby->ray_collision=0;
         hero_set_move_state_l00_pal(HERO_STATE_IDLE,1);moby_transform_joint_to_world(obj,0,explosion_pos);
         SpawnExplosionEffects_pal(obj,vars,explosion_pos,0.0f,0.0f,10,3,16,4.0f,2.0f,9.0f,1.0f,-1,15.0f,1,1,-1,0,0x810001);
         qcopy(obj->position,&vars->spawn);g_hero.ship_class=-1;g_hero.ship_moby=0;obj->state=0;

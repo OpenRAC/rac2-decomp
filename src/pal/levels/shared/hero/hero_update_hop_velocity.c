@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "vector_math.h"
 #include "structs/camera.h"
@@ -106,14 +107,14 @@ void hero_update_hop_velocity_pal(void) {
     HopVector move_vec;
     float step, scale;
 
-    if (g_hero.state.current == 10) {
+    if (g_hero.state.current == HERO_STATE_PACK_JUMP) {
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy((HopVector *)g_hero.motion.momentum, (HopVector *)g_hero.move_impulse);
         g_hero.ground_speed = g_hero.motion.flat_speed;
         return;
     }
 
-    if (g_hero.state.current == 0x10) {
+    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP) {
         if (g_hero.state_timer > 0x2D)
             ApproachValue(&g_hero.jump_gravity, 0.010000001f, 0.0028000001f);
         if (g_hero.state_timer <= 0x2D)
@@ -126,7 +127,7 @@ void hero_update_hop_velocity_pal(void) {
         return;
     }
 
-    if (g_hero.state.current == 0x1B) {
+    if (g_hero.state.current == HERO_STATE_LEDGE_JUMP) {
         if (g_hero.state_timer > 0x21) {
             hero_steer_heading(0.057600003f, 0.28800002f, 0.30019668f, 0);
             hero_approach_velocity_pal(0.008f);
@@ -144,7 +145,7 @@ void hero_update_hop_velocity_pal(void) {
         return;
     }
 
-    if (g_hero.state.current == 0x48) {
+    if (g_hero.state.current == HERO_STATE_CLANK_LEDGE_JUMP) {
         if (g_hero.anim_frame >= 5.0f && g_hero.anim_frame <= 18.0f) {
             if (g_hero.anim_frame > 15.0f)
                 ApproachValue(&g_hero.ledge_jump_speed, 0.0f, 0.0032000002f);
@@ -158,7 +159,7 @@ void hero_update_hop_velocity_pal(void) {
         return;
     }
 
-    if (g_hero.state.current == 0xB) {
+    if (g_hero.state.current == HERO_STATE_HIGH_JUMP) {
         g_hero.motion.move_yaw = g_hero.takeoff_yaw;
         qcopy((HopVector *)g_hero.motion.move_dir, (HopVector *)g_hero.takeoff_forward);
         hero_steer_heading(0.057600003f, 0.28800002f, 0.13962635f, 0);
@@ -199,7 +200,7 @@ void hero_update_hop_velocity_pal(void) {
         return;
     }
 
-    if (g_hero.state.current == 0x11) {
+    if (g_hero.state.current == HERO_STATE_WALL_JUMP) {
         g_hero.motion.move_yaw = g_hero.wall_jump_plane[3];
         qcopy((HopVector *)g_hero.motion.move_dir, (HopVector *)g_hero.wall_jump_plane);
         if (g_hero.state_timer > 7)
@@ -218,13 +219,13 @@ void hero_update_hop_velocity_pal(void) {
         return;
     }
 
-    if (g_hero.state.current == 0x81 && !g_spherical_world_l03[0]) {
+    if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP && !g_spherical_world_l03[0]) {
         hero_steer_heading(0.057600003f, 0.28800002f, g_hero.air_turn_rate, 0);
         g_hero.ground_speed = 0.0f;
         return;
     }
 
-    if (g_hero.state.current == 0x2C) {
+    if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) {
         float angle = g_hero.motion.rot[2];
         float delta;
 

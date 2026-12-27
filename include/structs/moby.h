@@ -137,6 +137,9 @@ typedef struct Moby {
 /* Compiles only while the record is 0x100 bytes. */
 typedef char MobySizeCheck[(sizeof(Moby) == 0x100) ? 1 : -1];
 
+/* The moby with this number in the moby pool. The game adds the index first, so pool[index] is other code. */
+#define MOBY_AT(pool, index) ((Moby *)(((index) << 8) + (s32)(pool)))
+
 /* Moby.state from here on: the moby is not there. */
 #define MOBY_GONE 0x80
 #define MOBY_DELETED 0xFD /* placed by the level: its slot is never used again (DeleteMoby) */

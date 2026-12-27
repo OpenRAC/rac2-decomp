@@ -11,29 +11,6 @@
 /* Puts the object back on its rail: resets the flags, the state block and the
    animation, then places it on the rail point at the current angle. */
 
-typedef struct {
-    u8 pad0[0x10];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad1C[0x8];
-    u8 *model;
-    u8 pad28[0x9];
-    u8 b31;
-    u8 pad32[2];
-    u16 flags;
-    u8 pad36[0x49];
-    u8 b7F;
-    u8 pad80[0x18];
-    u32 w98;
-    u8 pad9C[0x1C];
-    s32 slot;
-    u8 padBC[0x4];
-    u8 mtx[0x30];
-    s32 rotW;
-    f32 rotX;
-    f32 rotZ;
-} L11Moby;
 
 extern f32 *arena_get_center_point(Moby *a0);
 

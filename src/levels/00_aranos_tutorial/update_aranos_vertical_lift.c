@@ -36,9 +36,6 @@ typedef struct {
     int trigger;
 } LiftContext;
 
-#define I(p, o) (*(int *)((p) + (o)))
-#define F(p, o) (*(float *)((p) + (o)))
-#define P(p, o) (*(char **)((p) + (o)))
 #define STOP_SOUND() {                                                                  \
         handle = ctx->sound;                                                            \
         if (handle != -1) {                                                             \
@@ -58,8 +55,8 @@ typedef struct {
         ctx->sound = PlayMobySound(s, 4, obj)
 #define RESET_CHILD()                                                                   \
     moby_set_state(obj, 1, -1);                                                          \
-    I(ctx->child, 0x78) = 0x808C8C8C;                                                   \
-    I(ctx->child, 0x98) = I(P(ctx->child, 0x24), 0x10)
+    *(int *)((ctx->child) + 0x78) = 0x808C8C8C;                                                   \
+    *(int *)((ctx->child) + 0x98) = *(int *)((*(char **)((ctx->child) + 0x24)) + 0x10)
 
 /* Moves the lift between its two heights and updates its child object and looping sound. */
 void UpdateAranosVerticalLift(Moby *moby) {
@@ -102,7 +99,7 @@ void UpdateAranosVerticalLift(Moby *moby) {
         {
             char *child = ctx->child;
             qcopy(((Moby *)child)->position, moby->position);
-            F(child, 0x18) += 0.25f;
+            *(float *)(child + 0x18) += 0.25f;
         }
         refresh_moby_spatial_bounds(ctx->child);
         ctx->phase = math_random_angle();
@@ -119,12 +116,12 @@ void UpdateAranosVerticalLift(Moby *moby) {
         {
             unsigned int low = brightness << 8 | 0x80000000;
             unsigned int color = brightness << 16 | low;
-            I(ctx->child, 0x78) = color | brightness;
+            *(int *)((ctx->child) + 0x78) = color | brightness;
         }
         if (hero_is_current_selected_id(ctx->child) && ctx->direction) {
             moby_set_state(obj, 2, -1);
             ctx->velocity = 0.0f;
-            I(ctx->child, 0x78) = 0x8000DF2A;
+            *(int *)((ctx->child) + 0x78) = 0x8000DF2A;
             if (!g_menu_toggle_option) {
                 SetCamera5Pose(&g_camera_l00.from, &g_camera_l00.to, 2, 120, 0);
                 frame.camera.f[0] = 246.85f;
@@ -137,24 +134,24 @@ void UpdateAranosVerticalLift(Moby *moby) {
                 object_copy_vector_to_selected(&frame.camera);
             }
             snd_play_from_class_bank(0, 0, obj, 0x8A1);
-            I(ctx->child, 0x98) = 0;
+            *(int *)((ctx->child) + 0x98) = 0;
             START_SOUND(0);
             ctx->camera = cam_alloc_override_slot(5);
             ctx->camera->dist = 2.0f;
             ctx->camera->height = 1.5f;
             ctx->release = 1;
         }
-        if (math_fabs(F(obj, 0x18) - g_hero.motion.pos[2]) > 12.0f && !ctx->direction) {
+        if (math_fabs(*(float *)(obj + 0x18) - g_hero.motion.pos[2]) > 12.0f && !ctx->direction) {
             START_SOUND(0);
             moby_set_state(obj, 3, -1);
-            I(ctx->child, 0x78) = 0x8000DF2A;
-            I(ctx->child, 0x98) = 0;
-        } else if (math_fabs(F(obj, 0x18) - g_hero.motion.pos[2]) > 12.0f && ctx->direction == 1) {
+            *(int *)((ctx->child) + 0x78) = 0x8000DF2A;
+            *(int *)((ctx->child) + 0x98) = 0;
+        } else if (math_fabs(*(float *)(obj + 0x18) - g_hero.motion.pos[2]) > 12.0f && ctx->direction == 1) {
             START_SOUND(1);
             moby_set_state(obj, 2, -1);
             ctx->velocity = 0.0f;
-            I(ctx->child, 0x78) = 0x8000DF2A;
-            I(ctx->child, 0x98) = 0;
+            *(int *)((ctx->child) + 0x78) = 0x8000DF2A;
+            *(int *)((ctx->child) + 0x98) = 0;
         }
         break;
     case 2:
@@ -177,19 +174,19 @@ void UpdateAranosVerticalLift(Moby *moby) {
             RELEASE();
             STOP_SOUND();
         }
-        if (math_fabs(F(obj, 0x18) - g_hero.motion.pos[2]) > 3.0f
-            && g_hero.motion.pos[2] < F(obj, 0x18))
+        if (math_fabs(*(float *)(obj + 0x18) - g_hero.motion.pos[2]) > 3.0f
+            && g_hero.motion.pos[2] < *(float *)(obj + 0x18))
             moby_set_state(obj, 3, -1);
         break;
     case 3:
-        if (F(obj, 0x18) > ctx->otherTarget) {
+        if (*(float *)(obj + 0x18) > ctx->otherTarget) {
             if (IsPointInCuboid(g_hero.motion.pos, ctx->trigger)) {
-                if (F(obj, 0x18) - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < F(obj, 0x18))
+                if (*(float *)(obj + 0x18) - g_hero.motion.pos[2] < 1.8f && g_hero.motion.pos[2] < *(float *)(obj + 0x18))
                     break;
                 math_spring_float_to_goal(obj + 0x18, &ctx->velocity, ctx->otherTarget, 0.02f, 0.3f, PER_SEC(6));
                 ++ctx->counter;
             } else {
-                F(obj, 0x18) -= 0.08f;
+                *(float *)(obj + 0x18) -= 0.08f;
                 ++ctx->counter;
             }
         } else if (vec_distance_xy(moby->position, g_hero.motion.pos) > 1.0f) {
@@ -210,7 +207,7 @@ void UpdateAranosVerticalLift(Moby *moby) {
     {
         char *child = ctx->child;
         qcopy(child + 0x10, moby->position);
-        F(child, 0x18) += 0.25f;
+        *(float *)(child + 0x18) += 0.25f;
     }
     if (*(short *)(g_camera_l00.camera + 0x86) == 5) {
         frame.camera.f[0] = 246.85f;

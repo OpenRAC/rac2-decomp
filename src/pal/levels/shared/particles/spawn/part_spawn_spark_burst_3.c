@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/particles/fading_puff.h"
 #include "structs/camera.h"
 #include "pal_units.h"
 #include "structs/particle.h"
@@ -36,7 +37,7 @@ void part_spawn_spark_burst_3_l00_pal(float *position, int unused, int has_flash
             puff = particle + 32;
             particle[9] = FloatToInt(4.0f) + 64;
             *(float *)(puff + 0x1C) = IntToFloat(4);
-            *(int *)(puff + 4) = 3;
+            *(int *)(puff + 4) = PUFF_FADES_IN_TO_MAX;
             puff[10] = 48;
             puff[11] = particle[10];
         }

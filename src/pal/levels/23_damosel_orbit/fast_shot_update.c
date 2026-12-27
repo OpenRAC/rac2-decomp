@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "pvars/fast_shot.h"
 #include "structs/moby.h"
@@ -45,7 +46,7 @@ void fast_shot_update_pal(Moby *moby) {
                 if (*(u8 **)(base + 0x18) != 0) {
                     s16 hitClass = ((Moby *)(*(u8 **)(base + 0x18)))->oclass;
 
-                    if (hitClass != 0x7E5 && hitClass != 0xF7F && hitClass != 0xF7E) {
+                    if (hitClass != MOBY_CLASS_STATE_MACHINE_ENEMY && hitClass != MOBY_CLASS_MOTHERSHIP_BOSS_PART && hitClass != 0xF7E) {
                         vec_copy(vec, vars->velocity);
                         FastVecScale(vec, vec, 1.5f);
                         vec[2] = 1.0f;

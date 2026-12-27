@@ -1,5 +1,6 @@
 #include "common.h"
 #include "structs/moby.h"
+#include "pvars/yeedil_boss.h"
 
 /* The bound of the object bank, read through $gp in the third test's delay slot. */
 extern u32 g_moby_pool_end_l20 __attribute__((sda));

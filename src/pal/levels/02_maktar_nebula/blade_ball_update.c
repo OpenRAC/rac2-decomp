@@ -75,7 +75,7 @@ void blade_ball_update_pal(Moby *object)
             coll_test_point(object->position, 4, object, 0.3f) || math_random_int_below(30) == 0) {
             coll_sweep_from_object(object, object->position, 0x10000, 0.5f, (float)(state->info.damage * 3), 1.0f, 0, 1, 0);
             if (state->info.health > 0.0f) {
-                moby_set_state(object, 8, 3);
+                moby_set_state(object, BLADE_BALL_COMES_CLOSER, 3);
                 if (object->next_seq) anim_start_blended_pal(object, 0, 0, 4);
             } else {
                 moby_set_anim_type_three_pal(object, 0, 1);
@@ -87,7 +87,7 @@ void blade_ball_update_pal(Moby *object)
     if (object->parent)
         ground = (float *)arena_get_camera_point(object->parent);
     switch (object->state) {
-    case 3:
+    case BLADE_BALL_STANDS:
         if (flag_set_first_pending(object)) {
             moby_set_controller_speed_limits(object, 0.024f, PAL_SPEED(PER_SEC(20)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             object->command = 0;
@@ -96,17 +96,17 @@ void blade_ball_update_pal(Moby *object)
             object->command = 1;
         else if (object->command == 1) {
             if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent)))
-                moby_set_state(object, 7, 3);
+                moby_set_state(object, BLADE_BALL_WANDERS, 3);
             moby_turn_toward_target_l01_pal((char *)object, arena_get_camera_point(object->parent));
         }
         break;
-    case 4:
+    case BLADE_BALL_STARTS_FIGHT:
         if (object->state_time > 21) {
             if (object->next_seq) anim_start_blended_pal(object, 0, 0, 4);
-            moby_set_state(object, 8, 3);
+            moby_set_state(object, BLADE_BALL_COMES_CLOSER, 3);
         }
         break;
-    case 7:
+    case BLADE_BALL_WANDERS:
         {
             LevelPath *path = g_paths_l02[state->area];
             if (flag_set_first_pending(object)) {
@@ -147,10 +147,10 @@ void blade_ball_update_pal(Moby *object)
                 moby_turn_toward_target_and_step_pal((char *)object, point.f, state->swerve);
                 math_step_value_toward_target(&object->position[2], &state->move.velocity[2], state->height, PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
             }
-            if (*(s16 *)&state->was_hit) moby_set_state(object, 8, 3);
+            if (*(s16 *)&state->was_hit) moby_set_state(object, BLADE_BALL_COMES_CLOSER, 3);
         }
         break;
-    case 8:
+    case BLADE_BALL_COMES_CLOSER:
         if (flag_set_first_pending(object))
             moby_set_controller_speed_limits(object, 0.012f, PAL_SPEED(1.0f), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (range >= 1.7f)
@@ -159,19 +159,19 @@ void blade_ball_update_pal(Moby *object)
         math_step_value_toward_target(&object->position[2], &state->move.velocity[2], height, PAL_ACCEL(PER_SEC_SQ(10)), PAL_ACCEL(PER_SEC_SQ(10)), PAL_SPEED(PER_SEC(10)));
         if (range < 1.7f && math_fabs(object->position[2] - height) < 0.1f) {
             object->state_time = 0;
-            moby_set_state(object, 10, -1);
+            moby_set_state(object, BLADE_BALL_LANDS, -1);
         }
         break;
-    case 9:
+    case BLADE_BALL_SHOWS_BLADES:
         if (flag_set_first_pending(object) && object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 2);
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             if (object->next_seq != 3) anim_start_blended_pal(object, 3, 0, 4);
-            moby_set_state(object, 11, -1);
+            moby_set_state(object, BLADE_BALL_ROLLS_AT_PLAYER, -1);
         }
         /* Emits nothing, but keeps a label here, so case 9's tail stays apart from case 12's. */
         height = 0.0f;
         break;
-    case 11:
+    case BLADE_BALL_ROLLS_AT_PLAYER:
         if (flag_set_second_pending(object)) {
             moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(4)), PAL_SPEED(PER_SEC(2)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             object->state_time = 0;
@@ -191,25 +191,25 @@ void blade_ball_update_pal(Moby *object)
             coll_test_hit_at_bone(0.5f, (float)state->info.damage, 1.0f, object, i, 0x4000001, 0, 1, 0);
         } while (++i < 4);
         if (g_hero.damage_source_moby == object) {
-            moby_set_state(object, 12, -1);
+            moby_set_state(object, BLADE_BALL_HIDES_BLADES, -1);
             if (object->next_seq != 4) anim_start_blended_pal(object, 4, 0, 4);
             object->anim_speed = 1.0f;
         }
         if (range > 4.0f && object->state_time > PAL_FRAMES(120)) {
             if (object->next_seq != 5) anim_start_blended_pal(object, 5, 0, PAL_FRAMES(15));
-            moby_set_state(object, 4, -1);
+            moby_set_state(object, BLADE_BALL_STARTS_FIGHT, -1);
             object->anim_speed = 1.0f;
         }
         break;
-    case 12:
+    case BLADE_BALL_HIDES_BLADES:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             if (object->next_seq) anim_start_blended_pal(object, 0, 0, PAL_FRAMES(15));
-            moby_set_state(object, 8, -1);
+            moby_set_state(object, BLADE_BALL_COMES_CLOSER, -1);
         }
         break;
-    case 10:
+    case BLADE_BALL_LANDS:
         if (object->state_time > 36) {
-            moby_set_state(object, 9, -1);
+            moby_set_state(object, BLADE_BALL_SHOWS_BLADES, -1);
             if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 2);
             object->anim_speed = 1.0f;
         }

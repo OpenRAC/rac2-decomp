@@ -32,14 +32,14 @@ extern unsigned char *g_part_tex_bubble;
 Particle *part_spawn_bubble_pal(VecQuad *position, float *velocity, float scale, float floor)
 {
     Particle *particle = part_alloc(0x22);
-    typeof(particle->motion) *m = &particle->motion;
+    typeof(particle->motion) *bubble = &particle->motion;
 
     if (particle != 0) {
         particle->colour = 0x88A0A0A0;
         particle->unk09 = FloatToInt(4.0f) + 0x40;
         particle->unk01 = 0;
         particle->unk03 = 0x44;
-        m->scale = math_random_float_range(0.75f, 1.25f) * scale;
+        bubble->scale = math_random_float_range(0.75f, 1.25f) * scale;
         particle->size = 5250.0f;
         particle->unk08 = math_random_int_range(-10, 10) - 0x80;
         particle->unk02 = *g_part_tex_bubble;
@@ -47,18 +47,18 @@ Particle *part_spawn_bubble_pal(VecQuad *position, float *velocity, float scale,
         if (floor == -1.0f) {
 
             if (g_hero.state.current == HERO_STATE_SLIDE)
-                m->floor = g_hero.motion.pos[2] + 0.4f;
+                bubble->floor = g_hero.motion.pos[2] + 0.4f;
             else
-                m->floor = g_hero.water_surface_z;
+                bubble->floor = g_hero.water_surface_z;
         } else {
-            m->floor = floor;
+            bubble->floor = floor;
         }
-        m->angle = math_random_angle();
-        m->spin = math_random_float_range(0.03490659f, 0.13962635f);
-        m->drift = math_random_float_range(PAL_SPEED(PER_SEC_SQ(30)), 0.028f);
-        m->velocity[0] = velocity[0];
-        m->velocity[1] = velocity[1];
-        m->velocity[2] = velocity[2];
+        bubble->angle = math_random_angle();
+        bubble->spin = math_random_float_range(0.03490659f, 0.13962635f);
+        bubble->drift = math_random_float_range(PAL_SPEED(PER_SEC_SQ(30)), 0.028f);
+        bubble->velocity[0] = velocity[0];
+        bubble->velocity[1] = velocity[1];
+        bubble->velocity[2] = velocity[2];
         particle->position = *position;
     }
     return particle;

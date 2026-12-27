@@ -52,12 +52,12 @@ void muckdweller_update_pal(Moby *obj)
     if (obj->behavior)
         muckdweller_update_targeting(obj);
     switch (obj->behavior) {
-    case 0:
+    case MUCKDWELLER_STARTS:
         muckdweller_init_pal(obj);
         break;
-    case 1:
+    case MUCKDWELLER_WAITS:
         if (state->unk_3D0) {
-            obj->flags |= 1;
+            obj->flags |= MOBY_HIDDEN;
             obj->collision = 0;
             obj->in_view = 0;
         }
@@ -82,17 +82,17 @@ void muckdweller_update_pal(Moby *obj)
                 obj->collision = obj->pclass->collision;
                 obj->in_view = 1;
                 obj->flags &= 0xfffe;
-                moby_set_state(obj, 0, 2);
+                moby_set_state(obj, 0, MUCKDWELLER_JUMPS_OUT);
             } else {
                 if (state->path_c != -1)
                     state->aim_target = state->path_c;
                 if (obj->next_seq != 7)
                     anim_start_blended_pal(obj, 7, 0, math_random_int_range(7, 12));
-                moby_set_state(obj, 3, 3);
+                moby_set_state(obj, 3, MUCKDWELLER_IS_ON_LAND);
             }
         }
         break;
-    case 2: {
+    case MUCKDWELLER_JUMPS_OUT: {
         f32 distance;
 
         FastVecAdd(obj->position, obj->position, state->reaction.velocity);
@@ -108,7 +108,7 @@ void muckdweller_update_pal(Moby *obj)
                 qcopy(obj->position, state->target_390);
                 qzero(state->reaction.velocity);
             }
-            if (obj->anim_flags & 2) {
+            if (obj->anim_flags & MOBY_ANIM_ENDED) {
                 qcopy(state->target_2B0, obj->position);
                 if (obj->next_seq != 6)
                     anim_start_blended_pal(obj, 6, 0, 10);
@@ -117,20 +117,20 @@ void muckdweller_update_pal(Moby *obj)
                 if (state->path_c != -1)
                     state->aim_target = state->path_c;
                 if (state->unk_3D3)
-                    moby_set_state(obj, 2, 3);
+                    moby_set_state(obj, 2, MUCKDWELLER_IS_ON_LAND);
                 else {
                     if (state->chase_path != -1)
                         state->move.area_path = state->chase_path;
-                    moby_set_state(obj, 3, 3);
+                    moby_set_state(obj, 3, MUCKDWELLER_IS_ON_LAND);
                 }
             }
         }
         break;
     }
-    case 3:
+    case MUCKDWELLER_IS_ON_LAND:
         switch (obj->state) {
         case 1:
-            if ((obj->anim_flags & 2) && !state->timer_3D8) {
+            if ((obj->anim_flags & MOBY_ANIM_ENDED) && !state->timer_3D8) {
                 int wait = math_random_int_range(180, 440);
 
                 wait = PAL_FRAMES(wait);
@@ -166,11 +166,11 @@ void muckdweller_update_pal(Moby *obj)
                         state->timer_3D8 = 100;
                         if (obj->next_seq != (rand() & 1))
                             anim_start_blended_pal(obj, rand() & 1, 0, 12);
-                        moby_set_state(obj, 1, 3);
+                        moby_set_state(obj, 1, MUCKDWELLER_IS_ON_LAND);
                     } else if (!timer.value && state->linked_moby == -1) {
                         if (obj->next_seq != (rand() & 1) + 4)
                             anim_start_blended_pal(obj, (rand() & 1) | 4, 0, 12);
-                        moby_set_state(obj, 1, 3);
+                        moby_set_state(obj, 1, MUCKDWELLER_IS_ON_LAND);
                     }
                 }
             }
@@ -180,7 +180,7 @@ void muckdweller_update_pal(Moby *obj)
 
             moby_move_keeping_transform_pal(obj, state->target_390);
             distance = vec_distance_xy(obj->position, state->target_390);
-            if (obj->anim_flags & 2) {
+            if (obj->anim_flags & MOBY_ANIM_ENDED) {
                 if ((state->aim.moby->oclass != MOBY_CLASS_BURSTING_POD && distance <= 3) ||
                     (state->aim.moby->oclass == MOBY_CLASS_BURSTING_POD && distance < 1)) {
                     state->timer_404 = 150;
@@ -188,7 +188,7 @@ void muckdweller_update_pal(Moby *obj)
                     state->particle = 0;
                     if (obj->next_seq != 8)
                         anim_start_blended_pal(obj, 8, 0, math_random_int_range(4, 7));
-                    moby_set_state(obj, 0, 4);
+                    moby_set_state(obj, 0, MUCKDWELLER_SPITS);
                 }
                 if (state->aim.found != 1 && !state->timer_3D6 && state->linked_moby == -1 && !math_random_int_below(39)) {
                     if (!math_random_int_below(3)) {
@@ -197,11 +197,11 @@ void muckdweller_update_pal(Moby *obj)
                         state->particle = 0;
                         if (obj->next_seq != 8)
                             anim_start_blended_pal(obj, 8, 0, math_random_int_range(4, 7));
-                        moby_set_state(obj, 0, 4);
+                        moby_set_state(obj, 0, MUCKDWELLER_SPITS);
                     } else {
                         if (obj->next_seq != 6)
                             anim_start_blended_pal(obj, 6, 0, math_random_int_range(12, 18));
-                        moby_set_state(obj, 4, 3);
+                        moby_set_state(obj, 4, MUCKDWELLER_IS_ON_LAND);
                     }
                 }
             }
@@ -209,19 +209,19 @@ void muckdweller_update_pal(Moby *obj)
         }
         case 4:
             moby_move_keeping_transform_alt_pal(obj, state->target_2B0);
-            if (obj->anim_flags & 2) {
+            if (obj->anim_flags & MOBY_ANIM_ENDED) {
                 if (!state->timer_404 || vec_distance_xy(obj->position, g_hero.motion.pos) > 7) {
                     state->timer_3D8 = 50;
                     if (obj->next_seq != (rand() & 1) + 4)
                         anim_start_blended_pal(obj, (rand() & 1) | 4, 0, 12);
-                    moby_set_state(obj, 1, 3);
+                    moby_set_state(obj, 1, MUCKDWELLER_IS_ON_LAND);
                 }
             }
             break;
         case 5:
             MobySpringTurn(obj, fast_arc_tan(state->aim.position[0] - obj->position[0], state->aim.position[1] - obj->position[1]),
                           state->move.turn_accel * 2, state->move.braking, state->move.max_turn_speed * 2, &state->move.turn_velocity);
-            if (obj->anim_flags & 2) {
+            if (obj->anim_flags & MOBY_ANIM_ENDED) {
                 if (obj->next_seq != 7)
                     anim_start_blended_pal(obj, 7, 0, math_random_int_range(7, 12));
                 moby_set_state(obj, 3, -1);
@@ -229,7 +229,7 @@ void muckdweller_update_pal(Moby *obj)
             break;
         }
         break;
-    case 4: {
+    case MUCKDWELLER_SPITS: {
         f32 distance;
         Moby *target;
 
@@ -253,17 +253,17 @@ void muckdweller_update_pal(Moby *obj)
             *(f32 *)&state->mouth_z = coll_probe_ground_height_below(&state->mouth_x, 0, 0.5f) + 0.025f;
             part_spawn_puffs_around_point(obj, 1);
         }
-        if (obj->anim_flags & 2) {
+        if (obj->anim_flags & MOBY_ANIM_ENDED) {
             if (obj->next_seq != 6)
                 anim_start_blended_pal(obj, 6, 0, math_random_int_range(12, 18));
-            moby_set_state(obj, 4, 3);
+            moby_set_state(obj, 4, MUCKDWELLER_IS_ON_LAND);
         }
         break;
     }
-    case 5:
+    case MUCKDWELLER_IS_HIT:
         result = moby_dispatch_action_by_kind(obj, &state->reaction.fade.timer);
         if (result & 1)
-            moby_set_state(obj, 0, 6);
+            moby_set_state(obj, 0, MUCKDWELLER_DIES);
         else if (result & 2) {
             state->group_index = -1;
             part_spawn_moving_bubbles_pal(obj);
@@ -275,17 +275,17 @@ void muckdweller_update_pal(Moby *obj)
             state->timer_3D8 = 25;
             if (obj->next_seq != (rand() & 1) + 4)
                 anim_start_blended_pal(obj, (rand() & 1) | 4, 0, 12);
-            moby_set_state(obj, 1, 3);
+            moby_set_state(obj, 1, MUCKDWELLER_IS_ON_LAND);
         }
         break;
-    case 6:
+    case MUCKDWELLER_DIES:
         SetDeathBits_pal(obj, 0, 3);
         part_spawn_moving_bubbles_pal(obj);
         part_spawn_puffs_around_point(obj, 1);
         part_queue_moby_for_glow(obj, 0, 0);
         break;
     }
-    if (obj->behavior != 5 && obj->behavior >= 3) {
+    if (obj->behavior != MUCKDWELLER_IS_HIT && obj->behavior >= MUCKDWELLER_IS_ON_LAND) {
         *(VecQuad *)pos = 0;
         pos[2] = obj->rot[2];
         vec_copy(delta, pos);

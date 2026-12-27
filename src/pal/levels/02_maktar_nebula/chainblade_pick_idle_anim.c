@@ -40,7 +40,7 @@ void chainblade_pick_idle_anim_pal(Moby *self, int previous) {
             }
         }
     }
-    if (self->behavior == 2) {
+    if (self->behavior == CHAINBLADE_IN_AIR) {
         if (math_random_int_below(2)) {
             if (self->next_seq != 20)
                 anim_start_blended_pal(self, 20, 0, 8);

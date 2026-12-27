@@ -18,7 +18,7 @@ void entity_spawn_death_effects_b_pal(Moby *moby)
 {
     float position[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
-    SiberiusShooterEntityVars *vars = moby->pvars;
+    SiberiusShooterEntityVars *state = moby->pvars;
     moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xefff;
     SetDeathBits_pal(moby, 0, 3);
@@ -27,9 +27,9 @@ void entity_spawn_death_effects_b_pal(Moby *moby)
     matrix_mul_vec3((VecQuad *)position, (VecQuad *)position, moby->rot_rows);
     FastVecAdd((VecQuad *)position, (VecQuad *)position, moby->position);
     SpawnExplosion_pal((VecQuad *)position, 0, 25, 20, 20, 20, 45, 1, 0.6f, 20.0f,
-                 1, 0, 0, vars->platform);
+                 1, 0, 0, state->platform);
     PlayMobySound(9, 0, moby);
-    vec_scale_to_length((VecQuad *)direction, (VecQuad *)vars->reaction.velocity, 0.060000002f);
+    vec_scale_to_length((VecQuad *)direction, (VecQuad *)state->reaction.velocity, 0.060000002f);
     part_spawn_masked_debris_pal(moby, 0x7f8, (VecQuad *)direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xff);
 }
 

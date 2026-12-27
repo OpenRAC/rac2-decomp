@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/smolg_path_lift.h"
 #include "structs/cam_override.h"
 #include "structs/path.h"
 #include "units.h"
@@ -23,26 +24,6 @@ typedef struct {
 } LiftPath;
 
 /* The instance data of the lift. */
-typedef struct {
-    u8 pad00[0x50];
-    u8 motion[0x40];            /* 0x50: this frame's movement, for what rides on it */
-    u8 pad90[0x98 - 0x90];
-    float verticalSpeed;        /* 0x98 */
-    u8 pad9C[0xA4 - 0x9C];
-    int path;                   /* 0xA4: index in g_paths_l17 */
-    u8 padA8[0xAC - 0xA8];
-    s16 atLast;                 /* 0xAC: nonzero at the last point; state 2 counts it down */
-    u8 padAE[0xB4 - 0xAE];
-    int sound;                  /* 0xB4 */
-    u8 padB8[0xC8 - 0xB8];
-    int point;                  /* 0xC8: the point it travels towards */
-    int needsTrigger;           /* 0xCC: wait for trigger flag 4 before taking the hero */
-    int f0D0;                   /* 0xD0: path index of platform_attach_path_to_lift */
-    int has_camera;              /* 0xD4 */
-    CamOverride *camera;              /* 0xD8: from cam_alloc_override_slot(5) while the hero rides */
-    u8 padDC[0xE0 - 0xDC];
-    Vec4 velocity;               /* 0xE0: movement per frame along the current segment */
-} LiftVars;
 
 extern LevelPath *g_paths_l17[];
 extern float g_lift_speed __attribute__((sda));
@@ -60,7 +41,7 @@ void UpdateSmolgPathLift(Moby *moby)
 {
     VecQuad old;
     VecQuad delta;
-    LiftVars *vars = moby->pvars;
+    SmolgPathLiftVars *vars = moby->pvars;
     LevelPath *path;
     int sound;
     int point;
@@ -73,11 +54,11 @@ void UpdateSmolgPathLift(Moby *moby)
         /* Waiting at one end. */
         vars->sound = -1;
         if (g_hero.ground_moby == moby && g_hero.grounded_frames) {
-            if (vars->needsTrigger && !flag_is_third_pending_set(moby))
+            if (vars->needs_trigger && !flag_is_third_pending_set(moby))
                 break;
             TryClaimNotice(8, 0x279A, 1);
             if (g_pad_state.pressed & PAD_TRIANGLE) {
-                if (!vars->atLast) {
+                if (!vars->at_last) {
                     moby_set_state(moby, 4, -1);
                     velocity = &vars->velocity;
                     vars->point = 1;
@@ -94,12 +75,12 @@ void UpdateSmolgPathLift(Moby *moby)
                 break;
             }
         }
-        if (moby->position[2] + 10.0f < g_hero.moby->position[2] && vars->atLast) {
+        if (moby->position[2] + 10.0f < g_hero.moby->position[2] && vars->at_last) {
             qcopy(moby->position, path->points);
-            vars->atLast = 0;
-        } else if (g_hero.moby->position[2] < moby->position[2] - 10.0f && !vars->atLast) {
+            vars->at_last = 0;
+        } else if (g_hero.moby->position[2] < moby->position[2] - 10.0f && !vars->at_last) {
             qcopy(moby->position, (Vec4 *)&path->points[path->count - 1]);
-            vars->atLast = 1;
+            vars->at_last = 1;
             moby->position[2] += 0.2f;
         }
         break;
@@ -125,7 +106,7 @@ void UpdateSmolgPathLift(Moby *moby)
     case 1:
         /* Travelling to the last point. */
         if (flag_set_first_pending(moby))
-            vars->verticalSpeed = 0.0f;
+            vars->vertical_speed = 0.0f;
         {
             VoicePoolRow *voice = VOICE_ROW(vars->sound);
 
@@ -136,21 +117,21 @@ void UpdateSmolgPathLift(Moby *moby)
             g_hero.jump_lock_timer = 4;
             g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
-            if (!vars->has_camera) {
+            if (!vars->has_record) {
                 CamOverride *record = cam_alloc_override_slot(5);
                 float value;
 
-                vars->camera = record;
+                vars->record = record;
                 if (record) {
-                    vars->has_camera = 1;
+                    vars->has_record = 1;
                     record->dist = g_lift_cam_dist;
                     value = g_lift_cam_height;
-                    vars->camera->height = value;
-                    vars->camera->elv = g_lift_cam_elv;
+                    vars->record->height = value;
+                    vars->record->elv = g_lift_cam_elv;
                 }
             }
         }
-        math_step_value_toward_target(&moby->position[2], &vars->verticalSpeed,
+        math_step_value_toward_target(&moby->position[2], &vars->vertical_speed,
                       path->points[path->count - 1].z, PER_SEC_SQ(7), PER_SEC_SQ(14), 0.5f);
         if (math_fabs(moby->position[2] - path->points[path->count - 1].z) < 0.2f) {
             moby_set_state(moby, 0, -1);
@@ -162,11 +143,11 @@ void UpdateSmolgPathLift(Moby *moby)
                     snd_stop_voice(sound);
             }
             vars->sound = -1;
-            if (vars->has_camera) {
-                cam_end_override(vars->camera);
-                vars->has_camera = 0;
+            if (vars->has_record) {
+                cam_end_override(vars->record);
+                vars->has_record = 0;
             }
-            vars->atLast = !vars->atLast;
+            vars->at_last = !vars->at_last;
         }
         break;
 
@@ -180,7 +161,7 @@ void UpdateSmolgPathLift(Moby *moby)
                 snd_stop_voice(sound);
         }
         vars->sound = -1;
-        if (FastDecTimer(&vars->atLast)) {
+        if (FastDecTimer(&vars->at_last)) {
             moby_set_state(moby, 5, -1);
             velocity = &vars->velocity;
             point = vars->point - 1;
@@ -193,7 +174,7 @@ void UpdateSmolgPathLift(Moby *moby)
     case 3:
         /* Travelling to the first point. */
         if (flag_set_first_pending(moby))
-            vars->verticalSpeed = 0.0f;
+            vars->vertical_speed = 0.0f;
         {
             VoicePoolRow *voice = VOICE_ROW(vars->sound);
 
@@ -204,28 +185,28 @@ void UpdateSmolgPathLift(Moby *moby)
             g_hero.jump_lock_timer = 4;
             g_hero.carried_timer = 4;
             platform_attach_path_to_lift(moby);
-            if (!vars->has_camera) {
+            if (!vars->has_record) {
                 CamOverride *record = cam_alloc_override_slot(5);
                 float value;
 
-                vars->camera = record;
+                vars->record = record;
                 if (record) {
-                    vars->has_camera = 1;
+                    vars->has_record = 1;
                     record->dist = g_lift_cam_dist;
                     value = g_lift_cam_height;
-                    vars->camera->height = value;
-                    vars->camera->elv = g_lift_cam_elv;
+                    vars->record->height = value;
+                    vars->record->elv = g_lift_cam_elv;
                 }
             }
         }
-        math_step_value_toward_target(&moby->position[2], &vars->verticalSpeed,
+        math_step_value_toward_target(&moby->position[2], &vars->vertical_speed,
                       path->points[0].z, PER_SEC_SQ(7), PER_SEC_SQ(14), 0.5f);
         if (math_fabs(moby->position[2] - path->points[0].z) < 0.2f) {
-            vars->atLast = 0;
+            vars->at_last = 0;
             moby_set_state(moby, 0, -1);
-            if (vars->has_camera) {
-                cam_end_override(vars->camera);
-                vars->has_camera = 0;
+            if (vars->has_record) {
+                cam_end_override(vars->record);
+                vars->has_record = 0;
             }
             sound = vars->sound;
             if (sound != -1) {
@@ -239,9 +220,9 @@ void UpdateSmolgPathLift(Moby *moby)
         break;
     }
 
-    if (!hero_is_on_moby(moby) && vars->has_camera) {
-        cam_end_override(vars->camera);
-        vars->has_camera = 0;
+    if (!hero_is_on_moby(moby) && vars->has_record) {
+        cam_end_override(vars->record);
+        vars->has_record = 0;
     }
     FastVecSub(&delta, moby->position, &old);
     moby_ride_from_poses(vars->motion, &delta, moby->rot, moby->rot);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "game/hero.h"
 #include "vector_math.h"
@@ -18,8 +19,6 @@ extern unsigned char g_bolt_multiplier __attribute__((sda));
 extern float fade_reduce_value_pal(float);
 extern int hero_set_move_state_l00_pal(int, int);
 extern void AdjustPlayerHealth_pal(int);
-#define SI(o) (*(int *)(slot + (o)))
-#define SF(o) (*(float *)(slot + (o)))
 
 /* Checks whether the hero can grab the object it is next to and, if asked, starts the grab and pushes the hero toward it. Returns 1 when a grab is possible. */
 int hero_try_grab_object_pal(int apply)
@@ -45,18 +44,18 @@ int hero_try_grab_object_pal(int apply)
     if ((unsigned char)(s8)obj->hit_slot == MOBY_NO_HIT)
         return 0;
     slot = g_impact_queue_l00 + (unsigned char)(s8)obj->hit_slot * 64;
-    if (*(char **)(slot + 0x38) != obj || !(SI(0x24) & 9))
+    if (*(char **)(slot + 0x38) != obj || !(*(int *)(slot + 0x24) & 9))
         return 0;
-    if (SF(0x2c) != 0.0f) {
+    if (*(float *)(slot + 0x2c) != 0.0f) {
         g_contact_hit_flag = 0;
         g_bolt_multiplier = 1;
     }
     if (fade_get_value() != 0.0f && !g_hero.vehicle_mode) {
-        SF(0x2c) = fade_reduce_value_pal(SF(0x2c));
-        if (SF(0x2c) == 0.0f)
+        *(float *)(slot + 0x2c) = fade_reduce_value_pal(*(float *)(slot + 0x2c));
+        if (*(float *)(slot + 0x2c) == 0.0f)
             return 0;
     }
-    g_hero.damage_source_moby = SI(0x20);
+    g_hero.damage_source_moby = *(int *)(slot + 0x20);
     if (g_hero.state.control_mode == HERO_MODE_GRIND) {
         g_hero.last_impact = slot;
         g_hero.grind_hit = 1;
@@ -66,11 +65,11 @@ int hero_try_grab_object_pal(int apply)
         return 1;
     hero_clear_tracked_slots();
     special = 0;
-    if (SI(0x30) & 1) {
+    if (*(int *)(slot + 0x30) & 1) {
         qcopy(v, slot + 0x10);
-        if (SF(0x1c) == HIT_PUSH_MARK)
+        if (*(float *)(slot + 0x1c) == HIT_PUSH_MARK)
             special = 1;
-    } else if (SI(0x20)) {
+    } else if (*(int *)(slot + 0x20)) {
         FastVecSub(v, g_hero.motion.pos,
                      *(char **)(slot + 0x20) + 0x10);
     } else {
@@ -79,12 +78,12 @@ int hero_try_grab_object_pal(int apply)
     switch (g_hero.vehicle_mode) {
     case HERO_AS_RATCHET: {
         p = g_hero.damage_source_moby;
-        if (p && (*(short *)(p + 0xaa) == 1259 || *(short *)(p + 0xaa) == 1368)) {
+        if (p && (*(short *)(p + 0xaa) == MOBY_CLASS_ELECTRIC_ARC_LIGHT || *(short *)(p + 0xaa) == MOBY_CLASS_FLEET_TURRET_SHOT)) {
             hero_set_move_state_l00_pal(125, 1);
             return 1;
         }
         if ((g_hero.state.current == HERO_STATE_LOOK || g_hero.state.current == HERO_STATE_LOOK_WITH_WEAPON || g_hero.item_mode) &&
-            !(SI(0x24) & 8)) {
+            !(*(int *)(slot + 0x24) & 8)) {
             p = moby_get_hit(g_hero.moby, 1, 0);
             if (p)
                 AdjustPlayerHealth_pal(FloatToInt(*(float *)(p + 0x2c)));
@@ -100,7 +99,7 @@ int hero_try_grab_object_pal(int apply)
             hero_set_move_state_l00_pal(114, 1);
         else if (g_hero.state.control_mode == HERO_MODE_SWIM)
             hero_set_move_state_l00_pal(115, 1);
-        else if (SI(0x24) & 8)
+        else if (*(int *)(slot + 0x24) & 8)
             hero_set_move_state_l00_pal(140, 1);
         else
             hero_set_move_state_l00_pal(22, 1);

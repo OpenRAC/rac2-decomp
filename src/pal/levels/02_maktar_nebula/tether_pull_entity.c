@@ -13,7 +13,7 @@
    PAL_FRAMES(x), in floats. */
 
 
-extern char *g_moby_pool_start_l02[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l02[3] __attribute__((sda));
 extern float g_tether_pull_height __attribute__((sda));
 extern float g_tether_pull_step_limit __attribute__((sda));
 extern float g_tether_spring_stiffness __attribute__((sda));
@@ -23,7 +23,7 @@ extern float g_tether_pull_damping __attribute__((sda));
 /* Pulls the tethered entity toward the actor with a spring and damping (PAL timings). */
 void tether_pull_entity_pal(Moby *actor) {
     TetherVars *state = actor->pvars;
-    Moby *target = g_moby_pool_start_l02[0] + (state->linked_moby << 8);
+    Moby *target = &g_moby_pool_start_l02[0][state->linked_moby];
     float pos[4];
     float vec[4];
     float diff[4];

@@ -150,22 +150,12 @@ void hero_update_state_transitions_l01(void) {
     f32 velocity[4] __attribute__((aligned(16)));
     s32 selected_item;
     s32 min_state_frame_b;
-    s32 unused48;
-    f32 unused4C;
-    void *unused50;
-    void *unused54;
-    void *unused58;
-    s32 unused5C;
-    s32 unused60;
-    s32 unused64;
     s32 ground_sample;
     s32 min_state_frame;
-    s32 unused70;
     Moby *hero_moby;
     s32 prev_state_at_start;
     s32 queued_state_at_start;
     s32 anim_at_start;
-    s32 unused_temp;
     s32 pending_state;
     s32 buttons;
 

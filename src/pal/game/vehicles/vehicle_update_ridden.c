@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/timed_ground_actor.h"
 #include "structs/ui_pal.h"
 #include "structs/camera.h"
 #include "pal_units.h"
@@ -60,7 +61,6 @@ extern char *part_spawn_blast_effect_moby_pal(void *, void *, void *, float);
 extern void vehicle_update_gun_aiming_pal(void *);
 extern void gfx_register_final_draw_callback(void (*)(void *), void *);
 extern void part_draw_ring_effect_and_trail_pal(void *);
-#define STATE(p) (*(unsigned char *)((p) + 0x20))
 
 /* Advances launch, grounded movement, falling and teardown states of a timed actor. */
 void vehicle_update_ridden_pal(Moby *obj)
@@ -71,11 +71,11 @@ void vehicle_update_ridden_pal(Moby *obj)
         UpdateWorkspace workspace;
         Vec4f rotation;
     } scratch;
-    char *vars = obj->pvars;
+    TimedGroundActorVars *vars = obj->pvars;
     int i, hit, action;
     float (*particles)[2];
 
-    if (STATE(((char *)obj)) >= 2)
+    if (*(unsigned char *)((((char *)obj)) + 0x20) >= 2)
     gravity_get_dir_at_object(obj, g_vehicle_gravity_direction_l00, 1);
     else
     moby_get_facing_direction(((Moby *)obj)->position, g_vehicle_gravity_direction_l00);
@@ -103,8 +103,8 @@ void vehicle_update_ridden_pal(Moby *obj)
     ForceClaimNotice(6, 0, 1);
     switch (obj->state) {
     case 0:
-        STATE(((char *)obj)) = 1;
-        *(int *)((u8 *)vars + 0x58) = 0;
+        *(unsigned char *)((((char *)obj)) + 0x20) = 1;
+        vars->radius_58 = 0;
         obj->scale = 0.00025f;
         obj->collision = 0;
         particles = g_ring_effect_angles;
@@ -122,9 +122,9 @@ void vehicle_update_ridden_pal(Moby *obj)
         if (action == HERO_STATE_APPROACH_TARGET_POSE || g_current_game_mode_l00 == GAME_MODE_CUTSCENE || action == HERO_STATE_STAND_STILL || action == HERO_STATE_AT_TARGET_POSE ||
             action == HERO_STATE_BRAKE_AT_TARGET_POSITION || action == HERO_STATE_LEDGE_HANG_ENTRY || action == HERO_STATE_LEDGE_HANG || action == HERO_STATE_BOUNCE_JUMP || action == HERO_STATE_GRIND) {
             lancer_call_setup_any_2();
-            STATE(((char *)obj)) = 7;
+            *(unsigned char *)((((char *)obj)) + 0x20) = 7;
             object_set_root_data_active();
-            *(int *)((u8 *)vars + 0x60) = 0;
+            vars->timer = 0;
             break;
         }
         obj->scale += 0.01f;
@@ -154,8 +154,8 @@ void vehicle_update_ridden_pal(Moby *obj)
         PlayMobySound(2, 0, obj);
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             lancer_call_setup_any_2();
-            STATE(((char *)obj)) = 9;
-            *(int *)((u8 *)vars + 0x60) = 0;
+            *(unsigned char *)((((char *)obj)) + 0x20) = 9;
+            vars->timer = 0;
         }
         break;
     case 3:
@@ -165,17 +165,17 @@ void vehicle_update_ridden_pal(Moby *obj)
         moby_push_nearby_away_pal(obj);
         snd_play_on_threshold_crossing();
         if (fast_dec_word_timer(g_global_object_timer)) {
-            STATE(((char *)obj)) = 9;
-            *(int *)((u8 *)vars + 0x60) = 8;
+            *(unsigned char *)((((char *)obj)) + 0x20) = 9;
+            vars->timer = 8;
         }
         if (g_pad_state.pressed & PAD_CIRCLE) {
-            STATE(((char *)obj)) = 9;
-            *(int *)((u8 *)vars + 0x60) = 8;
+            *(unsigned char *)((((char *)obj)) + 0x20) = 9;
+            vars->timer = 8;
         }
         if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
             lancer_call_setup_any_2();
-            STATE(((char *)obj)) = 9;
-            *(int *)((u8 *)vars + 0x60) = 0;
+            *(unsigned char *)((((char *)obj)) + 0x20) = 9;
+            vars->timer = 0;
         }
         break;
     case 4:
@@ -202,15 +202,15 @@ void vehicle_update_ridden_pal(Moby *obj)
         qcopy(vars, &scratch.workspace.query.velocity);
         if (hit == 2) {
             if (weapon_get_group(scratch.workspace.query.surface) || scratch.workspace.query.surface == 12) {
-                STATE(((char *)obj)) = 9;
-                *(int *)((u8 *)vars + 0x60) = 8;
+                *(unsigned char *)((((char *)obj)) + 0x20) = 9;
+                vars->timer = 8;
             } else {
                 obj->state = 2;
                 vec_clear_128(vars);
             }
         } else if (FastVecLength(vars) > 0.4f) {
-            STATE(((char *)obj)) = 9;
-            *(int *)((u8 *)vars + 0x60) = 8;
+            *(unsigned char *)((((char *)obj)) + 0x20) = 9;
+            vars->timer = 8;
         }
         break;
     case 9:
@@ -218,29 +218,29 @@ void vehicle_update_ridden_pal(Moby *obj)
         object_set_root_data_active();
         /* fall through */
     case 5:
-        if (fast_dec_word_timer(vars + 0x60)) {
+        if (fast_dec_word_timer(&vars->timer)) {
             PlayMobySound(1, 0, obj);
             vec_scale_to_length(&scratch.rotation, ((Moby *)obj)->rot_rows, 1.0f);
             part_spawn_blast_effect_moby_pal(obj, ((Moby *)obj)->position, &scratch.rotation, obj->position[2]);
-            STATE(((char *)obj)) = 6;
+            *(unsigned char *)((((char *)obj)) + 0x20) = 6;
             obj->flags |= 0x41;
             if (g_hero.state.current != HERO_STATE_VISIBOMB || g_current_game_mode_l00 == GAME_MODE_CUTSCENE) {
                 lancer_call_setup_any_2();
-                *(int *)((u8 *)vars + 0x60) = 0;
+                vars->timer = 0;
             } else
-                *(int *)((u8 *)vars + 0x60) = ((s32)g_global_object_initial_state * 5 + 2) / 6;
-            *(int *)((u8 *)vars + 0x64) = 0;
+                vars->timer = ((s32)g_global_object_initial_state * 5 + 2) / 6;
+            vars->radius_64 = 0;
         }
         break;
     case 6:
         QueueRadialMobyImpacts(obj);
-        *(float *)((u8 *)vars + 0x64) += g_global_object_timer_rate * 0.020000001f;
-        if (fast_dec_word_timer(vars + 0x60) && !*(int *)((u8 *)vars + 0x68))
-            STATE(((char *)obj)) = 8;
+        vars->radius_64 += g_global_object_timer_rate * 0.020000001f;
+        if (fast_dec_word_timer(&vars->timer) && !vars->keeps_alive)
+            *(unsigned char *)((((char *)obj)) + 0x20) = 8;
         break;
     case 7:
-        if (fast_dec_word_timer(vars + 0x60))
-            STATE(((char *)obj)) = 8;
+        if (fast_dec_word_timer(&vars->timer))
+            *(unsigned char *)((((char *)obj)) + 0x20) = 8;
         break;
     case 8:
         if (g_hero.state.current == HERO_STATE_VISIBOMB)
@@ -248,15 +248,15 @@ void vehicle_update_ridden_pal(Moby *obj)
         if (g_camera_l00.current->id == 27)
             lancer_call_setup_any_2();
         effect_slot_free(update_handle);
-        manipulator_free(*(int *)((u8 *)vars + 0x6C));
-        manipulator_free(*(int *)((u8 *)vars + 0x70));
-        manipulator_free(*(int *)((u8 *)vars + 0x74));
+        manipulator_free(vars->first_light);
+        manipulator_free(vars->second_light);
+        manipulator_free(vars->third_light);
         g_global_object_data = 0;
         level_store_value_pair_pal(0, 0);
         DeleteMoby(obj);
         return;
     }
-    if (STATE(((char *)obj)) >= 2 && g_turret_target_moby_l00[0]) {
+    if (*(unsigned char *)((((char *)obj)) + 0x20) >= 2 && g_turret_target_moby_l00[0]) {
         copy_matrix_rotation(scratch.workspace.attachment.transform, ((Moby *)obj)->rot_rows);
         mat_get_euler_angles(scratch.workspace.attachment.transform, &scratch.workspace.attachment.angles);
         moby_transform_point_and_rotation_by_parent(obj, g_turret_target_moby_l00[0], ((Moby *)obj)->position,

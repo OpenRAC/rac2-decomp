@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "structs/camera.h"
 #include "vector_math.h"
@@ -40,25 +41,6 @@ typedef struct ProjectileState {
     /* 0x54 */ int handle;
 } ProjectileState;
 
-typedef struct ProjectileObject {
-    /* 0x00 */ char pad00[0x10];
-    /* 0x10 */ Vector position;
-    /* 0x20 */ signed char status;
-    /* 0x21 */ char pad21[0x0b];
-    /* 0x2C */ float radius;
-    /* 0x30 */ unsigned char alpha;
-    /* 0x31 */ signed char enabled;
-    /* 0x32 */ short color;
-    /* 0x34 */ unsigned short flags;
-    /* 0x36 */ char pad36[0x32];
-    /* 0x68 */ ProjectileState *state;
-    /* 0x6C */ char pad6c[0x50];
-    /* 0xBC */ unsigned char hit;
-    /* 0xBD */ char padbd[3];
-    /* 0xC0 */ Vector forward;
-    /* 0xD0 */ Vector right;
-    /* 0xE0 */ Vector up;
-} ProjectileObject;
 
 
 extern CameraSystem g_camera_l00;
@@ -70,7 +52,7 @@ extern char g_homing_moby_index_list[] MACRO_ADDR;
 char *aimed_projectile_spawn_pal(Moby *owner, void *position, Moby *target, void *color, float height)
 {
     Vector aim, offset, side_offset, forward_offset, trace_end, trace_direction;
-    Moby *projectile = CreateMoby(0xed7);
+    Moby *projectile = CreateMoby(MOBY_CLASS_HOMING_SHOT_7);
     ProjectileState *state;
     TargetInfo *target_vars;
     float scale;

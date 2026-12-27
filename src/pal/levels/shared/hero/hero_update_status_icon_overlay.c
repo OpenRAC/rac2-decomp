@@ -9,8 +9,6 @@
 #include "structs/moby_blocks.h"
 #include "game/gameplay.h"
 #include "game/animation.h"
-#define I(p,o) (*(int *)((char *)(p)+(o)))
-#define P(p,o) (*(char **)((char *)(p)+(o)))
 extern char g_hero_status_overlay_buffer[];
 
 /* Shows or hides a small icon over the hero, picking the picture by what the hero is doing, and fades it (PAL). */

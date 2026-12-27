@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/hero_state.h"
 #include "structs/hero.h"
 #include "game/hero.h"
 
@@ -9,7 +10,7 @@ int hero_try_start_transition_pal(void)
     Hero *hero = &g_hero;
     int state = hero->state.current;
 
-    if (state != 2 && state != 3 && state != 0)
+    if (state != HERO_STATE_RUN && state != HERO_STATE_STOP && state != HERO_STATE_IDLE)
         return 0;
     if (hero->item_anim_active == 0)
         return 0;

@@ -81,7 +81,7 @@ void gate_course_update_us2(Moby *self)
         g_space_mission_state_l10.race_path = state->unk_20;
         space_set_no_enemies(0);
         list = space_get_enemy_kinds(); n = level_get_saved_value();
-        for (i = 0; i < n; i++) if (((Moby *)list[i])->oclass == 0xF82) space_spawn_enemy_group(list[i], 1);
+        for (i = 0; i < n; i++) if (((Moby *)list[i])->oclass == MOBY_CLASS_FOLLOW_POINT_ROUTE) space_spawn_enemy_group(list[i], 1);
         path = g_paths_l10[state->unk_20];
         while ((!g_gate_first || !g_gate_second) && g_gate_path_index_l10 != path->count) {
             if (path->points[g_gate_path_index_l10].w != -1) {

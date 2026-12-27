@@ -11,19 +11,18 @@
 
 extern Moby *g_moby_pool_start_l10 __attribute__((sda));
 extern void *state_get_stored_pointer_value(u8 *arg0);
-extern void hrugis_init_flying_piece_pal(u8 *arg0);
-extern void space_add_enemy_kind(u8 *arg0, s32 a1, s32 a2, s32 a3);
+extern void hrugis_init_flying_piece_pal(u8 *moby);
+extern void space_add_enemy_kind(u8 *moby, s32 a1, s32 a2, s32 a3);
 extern void follower_update_l05_pal(u8 *a0);
-extern void hrugis_start_timed_effect_pal(u8 *arg0);
+extern void hrugis_start_timed_effect_pal(u8 *moby);
 extern void follower_start_wander_pal(u8 *a0);
 extern void part_spawn_small_tail_trail_pal(u8 *arg0);
-extern void snd_stop_moby_effect(u8 *arg0);
+extern void snd_stop_moby_effect(u8 *moby);
 
 /* Updates the mission target ship: sets it up in state 0, then handles hits, the tail trail, the timed effect and its engine sound (PAL copy of mission_target_ship_update). */
 void mission_target_ship_update_pal(Moby *moby) {
     MissionTargetVars *vars = moby->pvars;
     FlightMotion *actor;
-    u8 *record;
     s32 effect_id;
     s32 tmp[4];
     s32 one;

@@ -3,6 +3,7 @@
    collision, attachment, idle effects and self-destruct burst. Own unit: it reaches the level's
    globals through $gp. */
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby_blocks.h"
 #include "structs/collision.h"
 #include "pal_units.h"
@@ -484,7 +485,7 @@ void UpdateHeldBot_pal(MobyAE900 *moby)
                 if (coll_process_hit(&probe_position, 0x10, moby, &t140, 0.35f)) {
                     Moby *blocker = g_collision_hit_l00.moby;
 
-                    if (blocker && blocker->oclass != 0x363 && blocker->oclass != 0x81F && blocker->oclass != 0x458
+                    if (blocker && blocker->oclass != 0x363 && blocker->oclass != MOBY_CLASS_HELD_BOT && blocker->oclass != 0x458
                         && blocker->oclass != 0x365 && blocker->oclass != 0x367)
                         moby->bBC = 1;
                 }

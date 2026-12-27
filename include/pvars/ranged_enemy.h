@@ -5,6 +5,41 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum RangedEnemyBehavior {
+    BRUTE_IS_CALM = 0,
+    BRUTE_IS_ALERT = 1, /* until call_delay has run out */
+    BRUTE_FIGHTS = 2,
+    BRUTE_WAS_HIT = 3,
+    BRUTE_ARRIVES = 4
+};
+
+/* Moby.state */
+enum RangedEnemyState {
+    BRUTE_STANDS = 1,
+    BRUTE_WANDERS = 2,
+    BRUTE_STANDS_ALERT = 3,
+    BRUTE_STEPS_ASIDE_ALERT = 4,
+    BRUTE_LOOKS_AROUND = 5,
+    BRUTE_WALKS_BACK = 6,
+    BRUTE_WAITS_ALERT = 7,
+    BRUTE_NOTICES = 8,
+    BRUTE_TURNS = 9,
+    BRUTE_AIMS = 10,
+    BRUTE_SHOOTS = 11,
+    BRUTE_PAUSES = 12, /* longer animation when the player was hit */
+    BRUTE_STEPS_ASIDE = 13,
+    BRUTE_HITS = 14, /* the player is close */
+    BRUTE_LOADS = 15,
+    BRUTE_IS_HIT = 16,
+    BRUTE_WAITS_FOR_PATH = 17,
+    BRUTE_FOLLOWS_PATH = 18,
+    BRUTE_GROUP_WAITS = 19, /* until the player comes: then the group plays a scene */
+    BRUTE_GROUP_AIMS = 20,
+    BRUTE_GROUP_SHOOTS = 21,
+    BRUTE_RUNS_BACK = 22
+};
+
 /*
  * Class 2501.
  * Its update: ranged_enemy_update_l02, ranged_enemy_update_l15.
@@ -28,7 +63,7 @@ typedef struct RangedEnemyVars {
     /* 0x32C */ s32 cuboid_index_32C;
     /* 0x330 */ s32 unk_330;
     /* 0x334 */ s32 home_cuboid;
-    /* 0x338 */ u8 pad_338[0x4];
+    /* 0x338 */ s32 path_timer;
     /* 0x33C */ s32 was_called;
     /* 0x340 */ f32 target[4];
     /* 0x350 */ f32 goal_x;

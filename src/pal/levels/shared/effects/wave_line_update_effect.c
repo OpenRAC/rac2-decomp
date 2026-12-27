@@ -63,7 +63,7 @@ void wave_line_update_effect_pal(Moby *object)
     float distance = fast_vec_dist(object->position, &state->pos);
     float burst, ratio, spacing, step, speed, azimuth, elevation;
     float point10, amp10, point19, phase19, wave19, amp19, rate19;
-    int i, sign, i10, i19;
+    int i, sign, line_idx, wave_idx;
 
     if (state->timer != 0) {
         if (FastDecTimer(&state->timer) && state->target != 0) {
@@ -91,33 +91,33 @@ void wave_line_update_effect_pal(Moby *object)
     state->phase3 = FastAddRotations(state->phase3, g_wave_ribbon_phase3_step);
     step = (360 / IntToFloat(10)) * step;
 
-    for (i10 = 0; i10 < 10; i10++) {
-        point10 = IntToFloat(i10);
+    for (line_idx = 0; line_idx < 10; line_idx++) {
+        point10 = IntToFloat(line_idx);
         IntToFloat(10);
         amp10 = g_wave_ribbon_base_amplitude;
-        if (i10 == 0 || i10 == 9) {
+        if (line_idx == 0 || line_idx == 9) {
             amp10 = 0;
         } else {
             amp10 *= FastSin(math_wrap_angle_to_pi(state->phase1 + point10 * step));
             amp10 += math_random_signed_float_range(0, g_wave_ribbon_noise_max);
         }
-        state->line[i10].f[2] = amp10;
-        state->line[i10].f[1] = 0.0f;
-        state->line[i10].f[0] = spacing * point10;
-        state->line[i10].f[3] = 1;
+        state->line[line_idx].f[2] = amp10;
+        state->line[line_idx].f[1] = 0.0f;
+        state->line[line_idx].f[0] = spacing * point10;
+        state->line[line_idx].f[3] = 1;
     }
 
-    for (i19 = 0; i19 < 19; i19++) {
-        point19 = IntToFloat(i19);
+    for (wave_idx = 0; wave_idx < 19; wave_idx++) {
+        point19 = IntToFloat(wave_idx);
         rate19 = point19 * g_wave_ribbon_rate_scale;
-        state->wave[i19].f[2] = 0.0f;
+        state->wave[wave_idx].f[2] = 0.0f;
         phase19 = math_wrap_angle_to_pi(state->phase2 + rate19);
         wave19 = g_wave_ribbon_wave_amplitude * FastSin(math_wrap_angle_to_pi(state->phase3 + point19 * g_wave_ribbon_phase3_spread));
         amp19 = wave19 * FastSin(phase19) + math_random_signed_float_range(g_wave_ribbon_noise_min, g_wave_ribbon_noise_max);
-        state->wave[i19].f[2] += amp19;
-        state->wave[i19].f[1] = g_wave_ribbon_wave_gain * FastCos(phase19);
-        state->wave[i19].f[0] = spacing * point19;
-        state->wave[i19].f[3] = 1;
+        state->wave[wave_idx].f[2] += amp19;
+        state->wave[wave_idx].f[1] = g_wave_ribbon_wave_gain * FastCos(phase19);
+        state->wave[wave_idx].f[0] = spacing * point19;
+        state->wave[wave_idx].f[3] = 1;
     }
 
     gfx_register_overlay_draw_callback(wave_line_draw_effect_pal, object);

@@ -19,11 +19,6 @@
 
 /* Measured partial layouts; original type and game roles are unknown. */
 
-typedef struct {
-    float position[4];
-    char gap[0x50];
-    float focus[4];
-} HeroPosition;
 
 
 extern Moby *g_equipment_pieces[];
@@ -65,23 +60,23 @@ void UpdateEquipmentPieces_us2(Moby *object)
             return;
         if (!g_current_game_mode_gp) {
             blocked = 0;
-            if (vec_distance_xy(object->position, ((char *)(HeroPosition *)g_hero.motion.pos)) < 6.0f) {
+            if (vec_distance_xy(object->position, ((char *)(Hero *)g_hero.motion.pos)) < 6.0f) {
                 if (object->command) {
-                    qcopy(p, ((HeroPosition *)g_hero.motion.pos)->focus);
+                    qcopy(p, &((Hero *)g_hero.motion.pos)->inv_rot_matrix[8]);
                     p[2] += 2.0f;
-                    if (CollLine(((HeroPosition *)g_hero.motion.pos)->focus, p, 0, g_hero.moby, 0))
+                    if (CollLine(&((Hero *)g_hero.motion.pos)->inv_rot_matrix[8], p, 0, g_hero.moby, 0))
                         blocked = 1;
                     else {
-                        FastVecSub(old, object->position, ((char *)(HeroPosition *)g_hero.motion.pos));
+                        FastVecSub(old, object->position, ((char *)(Hero *)g_hero.motion.pos));
                         old[2] = 0;
                         vec_scale_to_length(old, old, 0.4f);
                         FastVecAdd(p, p, old);
-                        blocked = CollLine(((HeroPosition *)g_hero.motion.pos)->focus, p, 0, g_hero.moby, 0) != 0;
+                        blocked = CollLine(&((Hero *)g_hero.motion.pos)->inv_rot_matrix[8], p, 0, g_hero.moby, 0) != 0;
                     }
                 } else {
-                    qcopy(p, ((HeroPosition *)g_hero.motion.pos)->focus);
+                    qcopy(p, &((Hero *)g_hero.motion.pos)->inv_rot_matrix[8]);
                     p[2] += 2.0f;
-                    blocked = CollLine(((HeroPosition *)g_hero.motion.pos)->focus, p, 0, *(int *)(((char *)(HeroPosition *)g_hero.motion.pos) + 0x2210), 0) != 0;
+                    blocked = CollLine(&((Hero *)g_hero.motion.pos)->inv_rot_matrix[8], p, 0, *(int *)(((char *)(Hero *)g_hero.motion.pos) + 0x2210), 0) != 0;
                 }
             }
             object->command = blocked;
@@ -132,7 +127,7 @@ void UpdateEquipmentPieces_us2(Moby *object)
             moby_ride_from_poses(state + 0x20, delta, previous, g_equipment_pieces[i]->rot);
         }
         if (g_hero.grounded_frames >= 2 && g_hero.ground_moby == g_equipment_pieces[i])
-            target = ((char *)(HeroPosition *)g_hero.motion.pos);
+            target = ((char *)(Hero *)g_hero.motion.pos);
         if (g_current_game_mode[0]) {
             g_equipment_pieces[i]->collision = 0;
             object->collision = 0;

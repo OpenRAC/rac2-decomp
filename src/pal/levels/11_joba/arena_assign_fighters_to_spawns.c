@@ -33,7 +33,6 @@ extern u32 g_arena_challenge_table_2_l11 __attribute__((sda));
    class may still be used. */
 /* The group count and the entity table's base, as the walks below reach them: the count through
    $gp, the base as a bare symbol (a three-word `sda` array keeps the `lui`/`lw` pair). */
-#define GROUP(off) (*(s32 *)((u8 *)state + (off)))
 
 /* Claims the slot at the state's count (+0x18C) in its 0x120 table: an empty slot is taken as it
    is, a filled one only when moby_has_free_child_slot_state2 refuses its entity and the count is still below
@@ -56,13 +55,13 @@ extern f32 g_arena_spawn_angle_scale __attribute__((sda));
 
 /* Leaves the function when the group is 0xFF or empty; the braces it opens close in END_IDS. */
 #define FOR_EACH_ID(p, off) \
-    if (GROUP(off) == 0xFF) \
+    if (*(s32 *)((u8 *)state + off) == 0xFF) \
         return; \
-    { u16 *q = (u16 *)D_L11_001FC420[GROUP(off)]; \
+    { u16 *q = (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]; \
     if (q == 0) \
         return; \
-    for (p = q; (GROUP(off) & 0xFF) != 0xFF && GROUP(off) <= D_L11_001B35B8_1[0] && p != 0 && \
-         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[GROUP(off)]); \
+    for (p = q; (*(s32 *)((u8 *)state + off) & 0xFF) != 0xFF && *(s32 *)((u8 *)state + off) <= D_L11_001B35B8_1[0] && p != 0 && \
+         ((p != 0 && (s16)p[-1] >= 0) || p == (u16 *)D_L11_001FC420[*(s32 *)((u8 *)state + off)]); \
          p++)
 #define END_IDS }
 /* One half: collect the entities of group OFF for which moby_is_state_six holds (counting the

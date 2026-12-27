@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/hoverbike_racer.h"
 #include "pal_units.h"
 #include "vector_math.h"
 #include "game/math.h"
@@ -138,8 +139,8 @@ void racer_update_boost_pal(Moby *moby)
         ApproachValue(&vars->unk_27C, 0.20000002f, 0.008f);
         ApproachValue(&vars->view_angle, 97.0f, 0.96631575f);
         if (vars->timer_278) fast_dec_word_timer(&vars->timer_278);
-        moby_trail_update((unsigned char *)vars + 0x4e0, 1);
-        state = (unsigned char *)vars + 0x4e0;
+        moby_trail_update((u8 *)vars + 0x4e0, 1);
+        state = (u8 *)vars + 0x4e0;
     } else {
         if ((moby->state == 3 || (g_pad_state.held & (PAD_R2 | PAD_R1))) && vars->timer_338 < 25 && vars->unk_33C > 0) {
             vars->timer_338 = 200;
@@ -158,15 +159,15 @@ void racer_update_boost_pal(Moby *moby)
                 if (vars->unk_27C <= PAL_SPEED(PER_SEC(1))) *(int *)(childState + 0x1c0) = 0;
             }
             if (!vars->unk_640) {
-                moby_trail_start(moby, (unsigned char *)vars + 0x4e0);
-                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 64, 1);
-                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 48, 2);
-                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 32, 3);
-                CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 16, 4);
+                moby_trail_start(moby, (u8 *)vars + 0x4e0);
+                CallL00_00322AC0((u8 *)vars + 0x4e0, -0.7f, 64, 1);
+                CallL00_00322AC0((u8 *)vars + 0x4e0, -0.7f, 48, 2);
+                CallL00_00322AC0((u8 *)vars + 0x4e0, -0.7f, 32, 3);
+                CallL00_00322AC0((u8 *)vars + 0x4e0, -0.7f, 16, 4);
                 vars->unk_640 = 1;
             }
         }
-        state = (unsigned char *)vars + 0x4e0;
+        state = (u8 *)vars + 0x4e0;
         if (fast_dec_word_timer(&vars->timer_338)) {
             active = 0.0f;
             moby_trail_end(state);
@@ -242,11 +243,11 @@ void racer_update_boost_pal(Moby *moby)
                     if (vars->unk_27C <= PAL_SPEED(PER_SEC(1))) *(int *)(childState + 0x1c0) = 0;
                 }
                 if (!vars->unk_640) {
-                    moby_trail_start(moby, (unsigned char *)vars + 0x4e0);
-                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 64, 1);
-                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 48, 2);
-                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 32, 3);
-                    CallL00_00322AC0((unsigned char *)vars + 0x4e0, -0.7f, 16, 4);
+                    moby_trail_start(moby, (u8 *)vars + 0x4e0);
+                    CallL00_00322AC0((u8 *)vars + 0x4e0, -0.7f, 64, 1);
+                    CallL00_00322AC0((u8 *)vars + 0x4e0, -0.7f, 48, 2);
+                    CallL00_00322AC0((u8 *)vars + 0x4e0, -0.7f, 32, 3);
+                    CallL00_00322AC0((u8 *)vars + 0x4e0, -0.7f, 16, 4);
                     vars->unk_640 = 1;
                 }
 next:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/crawler.h"
 #include "structs/level_chunks.h"
 #include "pal_units.h"
 #include "structs/checkpoint.h"
@@ -206,7 +207,7 @@ void herd_animal_init_pal(Moby *object)
         qzero_nc((char *)vars + 0x1C0);
         if (object->next_seq != 11)
             anim_start_blended(object, 11, 0, 2);
-        moby_set_state(object, 1, -1);
+        moby_set_state(object, CRAWLER_WAITS, -1);
         object->in_view = 0;
         object->collision = 0;
         object->flags = (object->flags & 0xEFFF) | 1;
@@ -218,7 +219,7 @@ void herd_animal_init_pal(Moby *object)
         qzero_nc((char *)vars + 0x1C0);
         if (object->next_seq != (rand() & 1))
             anim_start_blended(object, rand() & 1, 0, 2);
-        moby_set_state(object, 6, -1);
+        moby_set_state(object, CRAWLER_WANDERS, -1);
         object->in_view = 1;
         object->flags = (object->flags | 0x1000) & 0xFFFE;
         break;
@@ -231,7 +232,7 @@ void herd_animal_init_pal(Moby *object)
         object->scale = object->pclass->scale * 0.5f;
         object->in_view = 1;
         object->flags = (object->flags | 0x1000) & 0xFFFE;
-        moby_set_state(object, 4, -1);
+        moby_set_state(object, CRAWLER_LEAPS, -1);
         break;
     }
 }

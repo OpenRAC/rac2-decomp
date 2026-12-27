@@ -2,6 +2,7 @@
  * where text 0x3188 becomes 0x109C, the part mask is tested in place, and the part preview's camera
  * x and z depend on g_display_mode_flag (-22.0f/2.25f when set, -19.0f/3.0f otherwise). */
 #include "common.h"
+#include "moby_classes.h"
 #include "units.h"
 #include "structs/moby.h"
 #include "game/text.h"
@@ -114,7 +115,7 @@ void PrepareVendorSelectionPreview_pal(void)
             moby->anim = 0; moby->anim2 = 0;
             update_moby_animation_state(moby);
             if (g_iop_block_table[0]) moby->rotZ = facing;
-            if (g_iop_block_table[0] == 4 && moby->classId == 0x50A) moby->flags |= 1;
+            if (g_iop_block_table[0] == 4 && moby->classId == MOBY_CLASS_PILOTS_HELMET) moby->flags |= 1;
             if (g_iop_block_table[0] >= 3 && moby->classId == 0xA73) moby->flags |= 1;
             g_vendor_menu_state.model_count++;
         }
@@ -262,7 +263,7 @@ void PrepareVendorSelectionPreview_pal(void)
     } else if (mode == 0) {
         g_vendor_menu_state.unk_750 = 0;
         if (g_vendor_menu_state.rows.items[g_vendor_menu_state.selected].is_ammo == 1) {
-            moby_init_instance_pal(moby, 0xCDB);
+            moby_init_instance_pal(moby, MOBY_CLASS_AMMO);
             gfx_pack_render_command_fields(moby, 0x202020, 14, 14, 0);
             moby->drawMask = 64; moby->color = 0x80808080; moby->flags = 0x2010;
             moby->render = 1; moby->opacity = 0; moby->unk23 = 0; moby->state = 0; moby->unk98 = 0; moby->unk7c = 1;

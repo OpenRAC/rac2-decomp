@@ -124,15 +124,6 @@ void hero_decide_state_transition_l19_pal(void) {
     f32 joint_pos_b[4] __attribute__((aligned(16)));
     f32 particle_velocity[4] __attribute__((aligned(16)));
     s32 idle_anim_slot;
-    s32 stack_44;
-    s32 stack_48;
-    f32 stack_4c;
-    void *stack_50;
-    void *stack_54;
-    void *stack_58;
-    s32 stack_5c;
-    s32 stack_60;
-    s32 stack_64;
     s32 arc_frames_a;
     s32 jump_press_age;
     s32 arc_frames_b;
@@ -140,7 +131,6 @@ void hero_decide_state_transition_l19_pal(void) {
     s32 previous_state_group;
     s32 previous_substate;
     s32 previous_anim;
-    s32 int_val_1;
     s32 previous_state;
     s32 pad_buttons;
 

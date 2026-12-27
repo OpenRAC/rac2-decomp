@@ -4,6 +4,7 @@
 #include "structs/path.h"
 #include "pal_units.h"
 #include "structs/moby.h"
+#include "pvars/swamp_monster.h"
 #include "game/moby.h"
 #include "vector_math.h"
 #include "game/hero.h"
@@ -154,6 +155,6 @@ void swamp_monster_init_pal(Moby *moby)
     vars->f2e2 = 0;
     vars->f2e8 = moby->position[2];
     vars->f2ec = g_swamp_monster_range_near;
-    moby_set_state(moby, 0, 1);
+    moby_set_state(moby, 0, SWAMP_MONSTER_WAITS);
     moby_set_animation_and_speed(moby, 0, 0, 2);
 }

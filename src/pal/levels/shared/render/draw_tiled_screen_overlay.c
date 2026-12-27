@@ -20,7 +20,6 @@ void DrawTiledScreenOverlay_pal(Moby *actor) {
     int columns, rows, row, column, nextRow;
     int tex_u, tex_v, x, y;
     float tick, limit, phase, opacity;
-    int base;
     float scale[2];
     float pos[2];
 

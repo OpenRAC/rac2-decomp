@@ -20,7 +20,7 @@ Moby *moby_spawn_class_a(Moby *object)
     Moby *moby;
     Moby *m;
 
-    moby = CreateMoby(0x117C);
+    moby = CreateMoby(MOBY_CLASS_SPACE_PICKUP_A);
     if (moby != 0) {
         moby->update_dist = 0xFF;
         moby->draw_dist = 0xFF;

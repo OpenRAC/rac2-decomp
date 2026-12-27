@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/three_part_turret.h"
 #include "structs/collision.h"
 #include "pal_units.h"
 #include "game/moby.h"
@@ -82,8 +83,8 @@ void three_part_turret_init_update_pal(Moby *moby)
         vars->unk_0CF = -1;
         vars->unk_0D2 = -1;
         vars->unk_118 = 0.4f;
-        vars->unk_070 = 15;
-        vars->unk_0A8 = 5;
+        vars->unk_070 = TURRET_HURT;
+        vars->unk_0A8 = TURRET_BEHAVIOR_HURT;
         vars->unk_071 = 19;
         vars->unk_072 = 21;
         vars->unk_076 = 23;
@@ -112,14 +113,14 @@ void three_part_turret_init_update_pal(Moby *moby)
             qcopy(&vars->home, g_collision_hit.point.i);
         if (vars->unk_24C == 0 && vars->path == -1) {
             moby->position[2] = coll_probe_ground_height_below(position, 0, 0.5f);
-            moby_set_state(moby, 1, 0);
+            moby_set_state(moby, TURRET_WAITS, TURRET_BEHAVIOR_WAIT);
             if ((unsigned char)moby->next_seq != 0) anim_start_blended_pal(moby, 0, 0, 0);
         } else {
-            moby_set_state(moby, 3, 2);
+            moby_set_state(moby, TURRET_HOVERS, TURRET_BEHAVIOR_HOVER);
             if ((unsigned char)moby->next_seq != 12) anim_start_blended_pal(moby, 12, 0, 0);
         }
         if (vars->path != -1) {
-            moby_set_state(moby, 2, 0);
+            moby_set_state(moby, TURRET_IDLES, TURRET_BEHAVIOR_WAIT);
             qcopy(&vars->home, g_cuboids + (vars->path << 7) + 0x30);
             moby->update_dist = 0x80;
         }

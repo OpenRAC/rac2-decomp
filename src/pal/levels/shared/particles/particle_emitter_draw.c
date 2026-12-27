@@ -60,9 +60,9 @@ extern int g_particle_quad_indices[][4];
 extern float g_particle_uv_v_table_2_l04[],g_particle_uv_u_table_2_l04[],g_particle_uv_scroll_table[];
 extern float g_emitter_uv_scroll;
 
-static inline void TransformVertex(Vec4A *v, Vec4 *m)
+static inline void TransformVertex(Vec4A *vertex, Vec4 *matrix)
 {
-    transform_vector(v, v, m);
+    transform_vector(vertex, vertex, matrix);
 }
 /* Draws the emitter particles: a camera-facing basis and its mirror, a quad or box face per particle, then the emitter's own box (PAL: 50 Hz scroll rate). */
 void particle_emitter_draw_l04_pal(Moby *moby) {

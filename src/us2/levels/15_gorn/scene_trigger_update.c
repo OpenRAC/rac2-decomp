@@ -41,7 +41,7 @@ void scene_trigger_update_us2(void *moby) {
         list = space_get_enemy_kinds();
         n = level_get_saved_value();
         for (i = 0; i < n; i++) {
-            if (list[i]->oclass == 0x957) {
+            if (list[i]->oclass == MOBY_CLASS_SPACE_ENEMY) {
                 space_spawn_enemy_group(list[i], 1);
                 moby_scatter_group_on_radius(list[i], g_spheres_l15[0][g_space_mission_state_l15.arena_sphere].position, 64.0f);
                 moby_set_group_random_push(list[i], g_spheres_l15[0][g_space_mission_state_l15.arena_sphere].position, 64.0f);

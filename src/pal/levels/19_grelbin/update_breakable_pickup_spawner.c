@@ -65,7 +65,7 @@ void UpdateBreakablePickupSpawner_pal(Moby *moby)
   anim_start_immediate(moby,0,FloatToInt(IntToFloat(vars->info.max_health)-*health)<8 ? FloatToInt(IntToFloat(vars->info.max_health)-*health):7);
   {int sound_index=math_random_int_range(0,2); if(*health>0)PlayMobySound(sound_index,0,moby);}
  }
- moby->hit_slot=255;gfx_update_color_fade_pal(moby,color);
+ moby->hit_slot=MOBY_NO_HIT;gfx_update_color_fade_pal(moby,color);
  if(*health<=0) {
   qzero(scratch_a); scratch_a[2]=0.20000002f;
   if(hit_info)qcopy(scratch_b,hit_info);else {qcopy(scratch_b,moby->position); scratch_b[2]+=2;}

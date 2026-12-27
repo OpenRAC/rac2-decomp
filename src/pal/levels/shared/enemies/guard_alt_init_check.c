@@ -48,14 +48,14 @@ int guard_alt_init_check_pal(Moby *obj) {
         }
         if (vars->on_vehicle) { vars->move.flags|=5; vars->move.radius=0; vars->reaction.min_height=97.5f; }
         moby_set_controller_speed_limits(obj,0.0048f,0.120000005f,PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
-        moby_set_state(obj,1,0);
+        moby_set_state(obj,GUARD_STANDS,GUARD_CALM);
         if (obj->next_seq!=13) anim_start_blended_pal(obj,13,0,0);
         kind=vars->idle_kind;
         if (kind==1) { moby_set_state(obj, GUARD_ENDS_PATROL, GUARD_CALM); if (obj->next_seq!=18) anim_start_blended_pal(obj,18,0,0); }
         else if (kind==2) { moby_set_state(obj, GUARD_WALKS, GUARD_CALM); if (obj->next_seq!=kind) anim_start_blended_pal(obj,2,0,0); }
         if (vars->starts_in_behavior_4) moby_set_state(obj, GUARD_STANDS, GUARD_IS_HIT);
         if (vars->walk_path!=-1) {
-            moby_set_state(obj,7,0); if (obj->next_seq!=2) anim_start_blended_pal(obj,2,0,0);
+            moby_set_state(obj,GUARD_RPS_ENDS_ROUND,GUARD_CALM); if (obj->next_seq!=2) anim_start_blended_pal(obj,2,0,0);
             moby_set_controller_speed_limits(obj,0.0024f,PAL_SPEED(PER_SEC(2.5f)),PAL_ACCEL(DEG(0.4f)),PAL_SPEED(PER_SEC(DEG(2880))));
         }
         if (vars->is_hidden && vars->hiding_moby!=-1) moby_set_state(obj, GUARD_FOLLOWS_LEAVE_PATH, GUARD_LEAVES_HIDING);

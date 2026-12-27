@@ -17,20 +17,6 @@ typedef struct {
     /* 0x1C */ s32 effect_slot;
 } SpinningDebrisVars;
 
-typedef struct {
-    char pad00[0x10];
-    VecQuad position;
-    char state20;
-    char pad21[0x30 - 0x21];
-    unsigned char alpha;
-    char visible;
-    short timer;
-    char pad34[0x68 - 0x34];
-    char *vars;
-    char pad6C[0xF0 - 0x6C];
-    float spin[3];
-    int spin_time;
-} MobyView;
 
 /* Spawns object 0x79 at A1 with the state vector A2 (the mini_nuke_projectile_spawn spawner): a random
    spin on all three axes, a 30..300 frame timer and its effect handle. */

@@ -1,4 +1,5 @@
 #include "names.h"
+#include "enums/game_mode.h"
 #include "structs/cuboid.h"
 /* trigger_zone_update_l22_pal, the PAL copy of trigger_zone_update_l00: the same C, where game_set_slowdown_factor
    becomes game_set_slowdown_factor_pal; hero_reset_position_and_direction becomes hero_reset_position_and_direction_pal; snd_play_indexed
@@ -62,7 +63,7 @@ void trigger_zone_update_l22_pal(Moby *moby)
             break;
         if (g_hero.health.hp <= 0)
             break;
-        if (g_current_game_mode_l06 != 0)
+        if (g_current_game_mode_l06 != GAME_MODE_PLAY)
             break;
         if (vars->cuboid != -1 && IsPointInCuboid(g_hero.motion.pos, vars->cuboid) == 0)
             break;

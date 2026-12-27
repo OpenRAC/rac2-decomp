@@ -30,7 +30,7 @@ void part_spawn_smoke_and_sparks_pal(float *position, int unused, int is_red)
     int i;
     unsigned int color;
     Particle *particle;
-    char *q;
+    char *puff;
 
     if (is_red != 0) {
         color = 0x7F2020FF;
@@ -51,14 +51,14 @@ void part_spawn_smoke_and_sparks_pal(float *position, int unused, int is_red)
         point[2] = position[2] + math_random_signed_float_range(0.0f, 0.2f);
         particle = part_spawn_spinning_spark_pal((char *)point, 0.0f, 1.0f, 1.01f, value, spin_speed, (char *)dir, 0x7F202020, 0);
         if (particle != 0) {
-            q = particle->data;
-            particle->blend = 0x44;
+            puff = particle->data;
+            particle->blend = PARTICLE_BLENDS;
             particle->timer = 0x4B;
             particle->draw_range = FloatToInt(4.0f) + 0x40;
-            *(float *)(q + 0x1C) = IntToFloat(4);
-            *(int *)(q + 4) = 3;
-            *(unsigned char *)(q + 0xA) = 0x30;
-            *(unsigned char *)(q + 0xB) = *(unsigned char *)((char *)particle + 0xA);
+            *(float *)(puff + 0x1C) = IntToFloat(4);
+            *(int *)(puff + 4) = 3;
+            *(unsigned char *)(puff + 0xA) = 0x30;
+            *(unsigned char *)(puff + 0xB) = *(unsigned char *)((char *)particle + 0xA);
         }
         speed = math_random_float_range(1.0f, 2.0f);
         pitch = math_random_float_range(0.0f, DEG(80));

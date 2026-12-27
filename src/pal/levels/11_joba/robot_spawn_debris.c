@@ -32,7 +32,7 @@ char *robot_spawn_debris_pal(Moby *robot, VecQuad *velocity, VecQuad *position, 
         vars->spin_speed = math_random_float_range(PAL_SPEED(PER_SEC(DEG(720))), PAL_SPEED(DEG(36)));
         vars->unk_20 = 0.15f;
         projectile->alpha = 0x80;
-        projectile->flags |= 0x100;
+        projectile->flags |= MOBY_OWN_MATRIX;
         projectile->scale = math_random_float_range(0.005f, 0.00625f);
         vars->frames = 0;
         projectile->flags |= 0x200;

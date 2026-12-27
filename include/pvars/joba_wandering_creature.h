@@ -3,6 +3,18 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum JobaWanderingCreatureState {
+    JOBA_CREATURE_STARTS = 0,
+    JOBA_CREATURE_STANDS = 2,
+    JOBA_CREATURE_IS_STARTLED = 4,
+    JOBA_CREATURE_JUMPS_AWAY = 5,
+    JOBA_CREATURE_FLIES_AWAY = 6,
+    JOBA_CREATURE_FOLLOWS_PATH = 7,
+    JOBA_CREATURE_WANDERS = 8,
+    JOBA_CREATURE_PAUSES = 9
+};
+
 /*
  * Class 4357 (MOBY_CLASS_JOBA_BIRD).
  * Its update: wandering_creature_update_l11.

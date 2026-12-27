@@ -6,6 +6,22 @@
 
 struct Moby;
 
+/* Moby.state */
+enum ExtermibotState {
+    EXTERMIBOT_WAITS = 3,
+    EXTERMIBOT_STANDS = 4,
+    EXTERMIBOT_GESTURES = 5,
+    EXTERMIBOT_LOOKS_FOR_TARGET = 6,
+    EXTERMIBOT_PICKS_ACTION = 7, /* against another moby */
+    EXTERMIBOT_PICKS_ACTION_AT_HOME = 8,
+    EXTERMIBOT_MOVES = 9,
+    EXTERMIBOT_SHOOTS = 10,
+    EXTERMIBOT_HITS = 11,
+    EXTERMIBOT_HITS_ALT = 12,
+    EXTERMIBOT_IS_HIT = 13,
+    EXTERMIBOT_LOSES_BODY = 14 /* the head goes on alone */
+};
+
 /*
  * Class 3850 (MOBY_CLASS_EXTERMIBOT_LEGS).
  * Its update: extermibot_update_subsystems.

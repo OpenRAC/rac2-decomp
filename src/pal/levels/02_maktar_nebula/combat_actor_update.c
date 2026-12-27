@@ -57,8 +57,8 @@ void combat_actor_update_pal(Moby *object) {
     if (phase == 1 || phase == MOBY_FREE || phase == MOBY_DELETED) return;
     if (state->unk_4EA == 0) {
         state->aim_moby = 0;
-        if (object->behavior == 4) {
-            moby_set_state(object, 4, 2);
+        if (object->behavior == COMBAT_ACTOR_FIGHTS) {
+            moby_set_state(object, 4, COMBAT_ACTOR_WANDERS);
             if (math_random_int_below(2)) {
                 if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 8);
             } else if (object->next_seq != 3) anim_start_blended_pal(object, 3, 0, 8);
@@ -76,7 +76,7 @@ void combat_actor_update_pal(Moby *object) {
     }
     distance = vec_distance_xy(object->position, target);
     switch (object->behavior) {
-    case 2:
+    case COMBAT_ACTOR_WANDERS:
         if (flag_set_second_pending(object)) {
             if (object->next_seq != 11) anim_start_blended_pal(object, 11, 0, 8);
             object->command = 0;
@@ -96,7 +96,7 @@ void combat_actor_update_pal(Moby *object) {
             object->state_time = math_random_int_below(83);
         }
         if (state->unk_4EA != 0) {
-            moby_set_state(object, 5, 4);
+            moby_set_state(object, COMBAT_ACTOR_PAUSES, COMBAT_ACTOR_FIGHTS);
             if (math_random_int_below(2)) {
                 if (object->next_seq != 1) anim_start_blended_pal(object, 1, 0, 8);
             } else if (object->next_seq != 5) anim_start_blended_pal(object, 5, 0, 8);
@@ -110,17 +110,17 @@ void combat_actor_update_pal(Moby *object) {
         else
             moby_turn_toward_target_l01_pal(object, state->target);
         break;
-    case 5:
+    case COMBAT_ACTOR_WAS_HIT:
         flags = moby_dispatch_action_by_kind(object, &state->reaction.fade.timer);
         if ((object->seq == 16 && math_random_int_below(30) == 0) || (flags & 1)) {
             moby_set_anim_type_three_pal(object, 0, -1);
             actor_tear_down_pal(object);
         } else if (flags & 2)
-            moby_set_state(object, 7, 4);
+            moby_set_state(object, COMBAT_ACTOR_CHASES, COMBAT_ACTOR_FIGHTS);
         break;
     }
     switch (object->state) {
-    case 3:
+    case COMBAT_ACTOR_STANDS:
         if (flag_set_first_pending(object)) {
             object->command = 0;
             if (object->next_seq != 2) anim_start_blended_pal(object, 2, 0, 0);
@@ -132,16 +132,16 @@ void combat_actor_update_pal(Moby *object) {
             object->command = 1;
         } else if (object->command == 1) {
             if (coll_point_inside_record_volume(object->position, arena_get_state_word(object->parent))) {
-                moby_set_state(object, 4, 2);
+                moby_set_state(object, 4, COMBAT_ACTOR_WANDERS);
                 state->move.area_path = cam_hook_return_minus_one(object->parent);
             }
             moby_turn_toward_target_l01_pal(object, arena_get_camera_point(object->parent));
         }
         break;
-    case 5:
-        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 7, -1);
+    case COMBAT_ACTOR_PAUSES:
+        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, COMBAT_ACTOR_CHASES, -1);
         break;
-    case 6:
+    case COMBAT_ACTOR_IS_THROWN:
         if (flag_set_first_pending(object)) {
             if (object->next_seq != 10) anim_start_blended_pal(object, 10, 0, 8);
             moby_set_controller_speed_limits(object, PAL_ACCEL(PER_SEC_SQ(16)), PAL_SPEED(PER_SEC(8)),
@@ -151,7 +151,7 @@ void combat_actor_update_pal(Moby *object) {
         if (object->anim_flags & MOBY_ANIM_ENDED)
             moby_set_state(object, state->next_state, state->sub_state);
         break;
-    case 7:
+    case COMBAT_ACTOR_CHASES:
         if (flag_set_first_pending(object) && object->next_seq != 11)
             anim_start_blended_pal(object, 11, 0, 12);
         if (object->seq == 8 && distance > 15.0f) {
@@ -167,7 +167,7 @@ void combat_actor_update_pal(Moby *object) {
             FastDiffRots(object->rot[2],
                           fast_arc_tan(target[0] - object->position[0],
                                         target[1] - object->position[1])) < DEG(22)) {
-            moby_set_state(object, 8, -1);
+            moby_set_state(object, COMBAT_ACTOR_HITS, -1);
             if (object->next_seq != 12) anim_start_blended_pal(object, 12, 4, 2);
             state->burst_shots = 0;
         } else if (distance > 2.8f) {
@@ -180,13 +180,13 @@ void combat_actor_update_pal(Moby *object) {
         angle = FastDiffRots(object->rot[2], angle);
         if (angle > DEG(160)) actor_save_state_and_switch(object);
         break;
-    case 8:
+    case COMBAT_ACTOR_HITS:
         if (object->anim_flags & MOBY_ANIM_ENDED) {
             state->range = 8.0f;
             if (g_hero.damage_source_moby == object) {
-                moby_set_state(object, 9, -1);
+                moby_set_state(object, COMBAT_ACTOR_CELEBRATES, -1);
                 if (object->next_seq != 13) anim_start_blended_pal(object, 13, 0, 6);
-            } else moby_set_state(object, 7, -1);
+            } else moby_set_state(object, COMBAT_ACTOR_CHASES, -1);
         }
         animation_frame = moby_get_anim_value(object);
         if (object->seq == 12) {
@@ -203,8 +203,8 @@ void combat_actor_update_pal(Moby *object) {
         }
         moby_step_controller_pal(object, object->position, heading);
         break;
-    case 9:
-        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, 7, -1);
+    case COMBAT_ACTOR_CELEBRATES:
+        if (object->anim_flags & MOBY_ANIM_ENDED) moby_set_state(object, COMBAT_ACTOR_CHASES, -1);
         break;
     }
     actor_update_hit_timer(object);

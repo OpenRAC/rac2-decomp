@@ -27,7 +27,7 @@ typedef struct DamoselEnemy2Vars {
     /* 0x27C */ f32 distance;
     /* 0x280 */ f32 up[4];
     /* 0x290 */ f32 start_position[4];
-    /* 0x2A0 */ void *target_moby;
+    /* 0x2A0 */ Moby *target_moby;
     /* 0x2A4 */ s16 was_hit;
     /* 0x2A6 */ s16 timer_2A6;
     /* 0x2A8 */ f32 attack_delay;

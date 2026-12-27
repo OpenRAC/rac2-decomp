@@ -17,7 +17,6 @@ unsigned char *feltzin_shot_create_pal(void *position, void *direction, int valu
     SpaceShotVars *state;
     float speed;
     float duration;
-    float distance;
     float scale;
     if (kind)
         object = CreateMoby(0x1161);

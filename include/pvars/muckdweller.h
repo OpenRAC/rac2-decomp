@@ -5,6 +5,17 @@
 
 struct Particle;
 
+/* Moby.behavior */
+enum MuckdwellerBehavior {
+    MUCKDWELLER_STARTS = 0,
+    MUCKDWELLER_WAITS = 1,
+    MUCKDWELLER_JUMPS_OUT = 2,
+    MUCKDWELLER_IS_ON_LAND = 3, /* state says what it does */
+    MUCKDWELLER_SPITS = 4,
+    MUCKDWELLER_IS_HIT = 5,
+    MUCKDWELLER_DIES = 6
+};
+
 /*
  * Class 2859 (MOBY_CLASS_MUTANT_MUCKDWELLER).
  * Its update: muckdweller_update.

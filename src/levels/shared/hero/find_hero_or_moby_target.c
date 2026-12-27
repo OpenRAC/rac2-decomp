@@ -5,8 +5,6 @@
 #include "structs/hero.h"
 #include "game/math.h"
 #include "vector_math.h"
-#define WBYTE(p,o) (*(unsigned char *)((char *)(p)+(o)))
-#define WSHORT(p,o) (*(short *)((char *)(p)+(o)))
 typedef struct {
     float pos[4], velocity[4], previous[4], next[4];
     char *moby;
@@ -63,8 +61,8 @@ int FindHeroOrMobyTarget(Moby *source, SearchOutput *out, int *areas, int count,
     }
     for (j = 1; j <= g_decoy_moby_index_list_l04[0]; j++) {
         m = &g_moby_pool_start_l04[g_decoy_moby_index_list_l04[j]];
-        if (m && (WSHORT(m, 0xAA) == MOBY_CLASS_DECOY || WSHORT(m, 0xAA) == 0x76C /* moby class 1900 */) && WBYTE(m, 0x20) != 0xFE
-            && WBYTE(m, 0x20) != 0xFD && WBYTE(m, 0x20) == 3) {
+        if (m && (*(short *)((char *)m+0xAA) == MOBY_CLASS_DECOY || *(short *)((char *)m+0xAA) == 0x76C /* moby class 1900 */) && *(unsigned char *)((char *)m+0x20) != 0xFE
+            && *(unsigned char *)((char *)m+0x20) != 0xFD && *(unsigned char *)((char *)m+0x20) == 3) {
             valid = 1;
             d = vec_distance_xy(source->position, m->position);
             if (distance <= d) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/yeedil_boss.h"
 #include "pal_frames.h"
 #include "game/gameplay.h"
 #include "game/audio.h"
@@ -32,18 +33,18 @@ void elevator_update_l20_pal(Moby *moby) {
         }
         if (state->is_allowed == 0) state->is_moving=0;
         else state->is_moving=1;
-        moby_set_state(moby,1,-1);
+        moby_set_state(moby,YEEDIL_BOSS_STANDS,-1);
         break;
-    case 1:
+    case YEEDIL_BOSS_STANDS:
         if (flag_is_third_pending_set(moby)) {
             if (hero_is_current_selected_id(moby) || (moby->position[1]-state->middle_y)*(g_hero.motion.pos[1]-state->middle_y) < 0.0f) {
-                if (state->is_moving==0) moby_set_state(moby,2,-1);
-                else moby_set_state(moby,3,-1);
+                if (state->is_moving==0) moby_set_state(moby,YEEDIL_BOSS_HOLDS_ORB,-1);
+                else moby_set_state(moby,YEEDIL_BOSS_JUMPS,-1);
                 if (!snd_is_voice_playing_for_owner(moby,state->slot_index)) state->slot_index=PlayMobySound(0,4,moby);
             }
         }
         break;
-    case 2:
+    case YEEDIL_BOSS_HOLDS_ORB:
         if (flag_set_first_pending(moby)) state->speed=0;
         if (math_fabs(state->upper_y-moby->position[1]) < 0.03f) {
             int i=state->slot_index;
@@ -55,11 +56,11 @@ void elevator_update_l20_pal(Moby *moby) {
             if (!moby_is_hit_by_player_or_aim(moby)) {
                 state->is_moving=1;
                 moby->position[1]=state->upper_y;
-                moby_set_state(moby,1,-1);
+                moby_set_state(moby,YEEDIL_BOSS_STANDS,-1);
             }
         } else math_step_value_toward_target(&moby->position[1],&state->speed,state->upper_y,state->acceleration,state->acceleration,0.24000001f);
         break;
-    case 3:
+    case YEEDIL_BOSS_JUMPS:
         if (flag_set_first_pending(moby)) state->speed=0;
         if (math_fabs(moby->position[1]-state->lower_y) < 0.03f) {
             int i=state->slot_index;
@@ -71,7 +72,7 @@ void elevator_update_l20_pal(Moby *moby) {
             if (!moby_is_hit_by_player_or_aim(moby)) {
                 state->is_moving=0;
                 moby->position[1]=state->lower_y;
-                moby_set_state(moby,1,-1);
+                moby_set_state(moby,YEEDIL_BOSS_STANDS,-1);
             }
         } else math_step_value_toward_target(&moby->position[1],&state->speed,state->lower_y,state->acceleration,state->acceleration,0.24000001f);
         break;
@@ -101,15 +102,15 @@ void cycling_platform_update_pal(Moby *moby) {
         state->lower_delay = PAL_FRAMES(state->lower_delay);
         state->upper_delay = PAL_FRAMES(state->upper_delay);
         moby_set_flag_bit(moby, 1);
-        moby_set_state(moby, 4, -1);
+        moby_set_state(moby, YEEDIL_BOSS_CHASES, -1);
         break;
-    case 1:
+    case YEEDIL_BOSS_STANDS:
         if (flag_set_first_pending(moby) != 0) {
             state->velocity = 0;
             state->timer = state->duration;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
-            moby_set_state(moby, 2, -1);
+            moby_set_state(moby, YEEDIL_BOSS_HOLDS_ORB, -1);
         }
         {
             int duration = state->duration;
@@ -120,21 +121,21 @@ void cycling_platform_update_pal(Moby *moby) {
                           accel, accel * (float)duration);
         }
         break;
-    case 2:
+    case YEEDIL_BOSS_HOLDS_ORB:
         if (flag_set_first_pending(moby) != 0) {
             state->timer = state->start_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
-            moby_set_state(moby, 3, -1);
+            moby_set_state(moby, YEEDIL_BOSS_JUMPS, -1);
         }
         break;
-    case 3:
+    case YEEDIL_BOSS_JUMPS:
         if (flag_set_first_pending(moby) != 0) {
             state->velocity = 0;
             state->timer = state->lower_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
-            moby_set_state(moby, 4, -1);
+            moby_set_state(moby, YEEDIL_BOSS_CHASES, -1);
         }
         {
             int duration = state->duration;
@@ -145,12 +146,12 @@ void cycling_platform_update_pal(Moby *moby) {
                           accel, accel * (float)duration);
         }
         break;
-    case 4:
+    case YEEDIL_BOSS_CHASES:
         if (flag_set_first_pending(moby) != 0) {
             state->timer = state->upper_delay;
         }
         if (fast_dec_word_timer(&state->timer) != 0) {
-            moby_set_state(moby, 1, -1);
+            moby_set_state(moby, YEEDIL_BOSS_STANDS, -1);
         }
         break;
     }

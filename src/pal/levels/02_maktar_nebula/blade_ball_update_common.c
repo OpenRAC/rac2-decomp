@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/camera.h"
 #include "pal_units.h"
 #include "game/moby.h"
@@ -78,9 +79,9 @@ void blade_ball_update_common_pal(Moby *object)
     contact = moby_get_hit(object, 0x10000, 0);
     if (contact && *(u8 **)(&contact->source)) {
         s16 kind = contact->source->oclass;
-        if (kind == 0xA03)
+        if (kind == MOBY_CLASS_SND_EMITTER)
             *(s32 *)(&contact->damage) = 0;
-        else if (object->in_view == 0 && kind == 0xB89)
+        else if (object->in_view == 0 && kind == MOBY_CLASS_BEAM_HAZARD)
             *(s32 *)(&contact->damage) = 0;
     }
     amount = moby_update_aim_target_strength_pal(object, contact);

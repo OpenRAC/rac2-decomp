@@ -39,7 +39,7 @@ void hud_draw_fade_bar_us2(Moby *moby) {
     s32 color;
     float fadeAmount;
     float screenHeight;
-    long long id;
+    long long texId;
     s32 i;
     s32 barY;
     s32 barHeight;
@@ -66,7 +66,7 @@ void hud_draw_fade_bar_us2(Moby *moby) {
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     screen = &g_screen_adjust_offsets;
     AppendScreenRectPacket(0, 0, screen->display_width, state->unk_1F4, g_screen_wipe_fill_color, 0);
-    id = tex_get_effect_descriptor_us2(0x10);
+    texId = tex_get_effect_descriptor_us2(0x10);
     color = g_screen_wipe_band_color_end;
     {
         float scale = (float)(s32)((u32)color >> 24);
@@ -80,5 +80,5 @@ void hud_draw_fade_bar_us2(Moby *moby) {
     if (g_screen_wipe_max_band_height < barHeight)
         barHeight = g_screen_wipe_max_band_height;
     margin = g_screen_wipe_margin;
-    DrawTexturedQuad(-margin, barY - (barHeight >> 1), screen->display_width + margin * 2, barHeight, 0, 0, 0x20, 0x20, color, id);
+    DrawTexturedQuad(-margin, barY - (barHeight >> 1), screen->display_width + margin * 2, barHeight, 0, 0, 0x20, 0x20, color, texId);
 }

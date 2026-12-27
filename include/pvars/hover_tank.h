@@ -3,6 +3,26 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum HoverTankBehavior {
+    HOVER_TANK_IS_OFF = 0,
+    HOVER_TANK_WAITS = 1,
+    HOVER_TANK_PATROLS = 2,
+    HOVER_TANK_PATROLS_ALERT = 3,
+    HOVER_TANK_FIGHTS = 4,
+    HOVER_TANK_WAS_HIT = 5
+};
+
+/* Moby.state */
+enum HoverTankState {
+    HOVER_TANK_STANDS = 1,
+    HOVER_TANK_MOVES_TO_PATH = 2,
+    HOVER_TANK_FOLLOWS_PATH = 3,
+    HOVER_TANK_MOVES_TO_NEAREST_POINT = 4,
+    HOVER_TANK_IS_HIT = 5,
+    HOVER_TANK_EXPLODES = 6
+};
+
 /*
  * Class 3260 (MOBY_CLASS_MEGACORP_HOVER_TANK).
  * Its update: hover_tank_update.

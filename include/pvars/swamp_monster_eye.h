@@ -3,6 +3,18 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum SwampMonsterEyeBehavior {
+    SWAMP_EYE_STARTS = 0,
+    SWAMP_EYE_WAITS = 1,
+    SWAMP_EYE_GOES_DOWN = 2,
+    SWAMP_EYE_COMES_UP = 3,
+    SWAMP_EYE_IS_UNDER_WATER = 4,
+    SWAMP_EYE_WATCHES = 5,
+    SWAMP_EYE_IS_HIT = 6,
+    SWAMP_EYE_DIES = 7
+};
+
 /*
  * Class 2702 (MOBY_CLASS_SWAMP_MONSTER_I_EYE).
  * Its update: swamp_monster_eye_update.

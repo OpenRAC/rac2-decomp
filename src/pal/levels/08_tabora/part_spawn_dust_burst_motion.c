@@ -10,8 +10,8 @@
 #include "structs/moby.h"
 #include "game/particles.h"
 
-static __inline__ void vzero(float *v) {
-    qzero(v);
+static __inline__ void vzero(float *vector) {
+    qzero(vector);
 }
 
 /* The same dust burst as part_spawn_dust_burst, except that a moby in state 5 hands the particles

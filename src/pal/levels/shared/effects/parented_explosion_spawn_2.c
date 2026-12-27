@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "game/math.h"
 #include "game/collision.h"
@@ -26,7 +27,7 @@ char *parented_explosion_spawn_l02_pal(float size, char *position, int trigger, 
                         char *parent)
 {
     VecQuad direction[1], up[1], attachment[1], sphere[1], difference[1];
-    Moby *object = CreateMoby(0x139c);
+    Moby *object = CreateMoby(MOBY_CLASS_PARENTED_EXPLOSION);
     ParentedSpawnState *state;
     Moby *self;
     if (object != 0) {

@@ -49,8 +49,8 @@ void patrol_drone_init_pal(Moby *obj) {
   vars->yaw_goal=obj->rot[2]; vars->turn_delay=0; vars->target=0;
   vars->spring_z=vars->spring_y=vars->yaw_speed=0.0f;
   moby_set_state(obj,1,-1);
-  {VoicePoolRow *r = VOICE_ROW(vars->sound);
-   if ((unsigned char *)r->voice.moby!=obj || !r->voice.state) vars->sound=PlayMobySound(g_patrol_drone_sound_primary,4,obj);
+  {VoicePoolRow *sound_entry = VOICE_ROW(vars->sound);
+   if ((unsigned char *)sound_entry->voice.moby!=obj || !sound_entry->voice.state) vars->sound=PlayMobySound(g_patrol_drone_sound_primary,4,obj);
   }
  }
 }

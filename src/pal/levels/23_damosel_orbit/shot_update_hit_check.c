@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/hit_info.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
@@ -35,7 +36,7 @@ void shot_update_hit_check_pal(Moby *shot, void *origin) {
     }
     hitMoby = g_last_ray_hit.moby;
     if (hitMoby != 0) {
-        if (hitMoby->oclass == 0x7E5) {
+        if (hitMoby->oclass == MOBY_CLASS_STATE_MACHINE_ENEMY) {
             return;
         }
         vec_scale_to_length(dir.v, (float *)payload, 1.0f);

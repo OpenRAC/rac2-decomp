@@ -50,7 +50,7 @@ void dobbo_path_enemy_update(Moby *obj)
             vars->aim_target = vars->next_path;
             vars->length = 0;
             vars->move.flags |= 4;
-            moby_set_state(obj, 4, 1);
+            moby_set_state(obj, DOBBO_PATH_ENEMY_NOTICES, 1);
         }
         break;
     case 2:
@@ -62,7 +62,7 @@ void dobbo_path_enemy_update(Moby *obj)
             moby_set_controller_speed_limits(obj, 0.006666667f, PER_SEC(4), PER_SEC(DEG(2880)), PER_SEC(DEG(2880)));
             vars->move.area_path = vars->area;
             vars->aim_target = vars->next_path;
-            moby_set_state(obj, 3, 3);
+            moby_set_state(obj, DOBBO_PATH_ENEMY_STANDS_UP, 3);
         }
         break;
     case 3:
@@ -70,20 +70,20 @@ void dobbo_path_enemy_update(Moby *obj)
             moby_set_controller_speed_limits(obj, 0.006666667f, PER_SEC(4), PER_SEC(DEG(2880)), PER_SEC(DEG(2880)));
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 20);
-            moby_set_state(obj, 2, 2);
+            moby_set_state(obj, DOBBO_PATH_ENEMY_WANDERS, 2);
         }
         break;
     }
 
     switch ((u8)(s8)obj->state) {
-    case 2:
+    case DOBBO_PATH_ENEMY_WANDERS:
         enemy_update_wander_heading(obj, &vars->wander, &vars->move.radius);
         break;
-    case 3:
+    case DOBBO_PATH_ENEMY_STANDS_UP:
         if ((s8)obj->anim_flags & MOBY_ANIM_ENDED)
-            moby_set_state(obj, 5, -1);
+            moby_set_state(obj, DOBBO_PATH_ENEMY_WALKS, -1);
         break;
-    case 4:
+    case DOBBO_PATH_ENEMY_NOTICES:
         if ((s8)obj->anim_flags & MOBY_ANIM_ENDED) {
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 20);
@@ -95,12 +95,12 @@ void dobbo_path_enemy_update(Moby *obj)
             vars->length = length;
             moby_set_controller_speed_limits(obj, 0.006666667f, PER_SEC(4), PER_SEC(DEG(2880)), PER_SEC(DEG(2880)));
             vars->move.flags &= ~4;
-            moby_set_state(obj, 5, 3);
+            moby_set_state(obj, DOBBO_PATH_ENEMY_WALKS, 3);
         }
         table_run_entry_by_index(vars->path, 0, obj->position, obj->rot, 0,
                          vars->length);
         break;
-    case 5:
+    case DOBBO_PATH_ENEMY_WALKS:
         if ((s8)obj->anim_flags & MOBY_ANIM_ENDED) {
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 20);
@@ -110,17 +110,17 @@ void dobbo_path_enemy_update(Moby *obj)
             moby_set_controller_speed_limits(obj, 0.006666667f, PER_SEC(4), PER_SEC(DEG(2880)), PER_SEC(DEG(2880)));
             if ((u8)(s8)obj->next_seq != 2)
                 anim_start_blended(obj, 2, 0, 5);
-            moby_set_state(obj, 6, -1);
+            moby_set_state(obj, DOBBO_PATH_ENEMY_STARTS_FLIGHT, -1);
         }
         break;
-    case 6:
+    case DOBBO_PATH_ENEMY_STARTS_FLIGHT:
         if (((s8)obj->anim_flags & MOBY_ANIM_ENDED) && (u8)(s8)obj->seq == 2) {
             if ((u8)(s8)obj->next_seq != 3)
                 anim_start_blended(obj, 3, 0, 5);
-            moby_set_state(obj, 7, -1);
+            moby_set_state(obj, DOBBO_PATH_ENEMY_FLIES_AT_PLAYER, -1);
         }
         break;
-    case 7:
+    case DOBBO_PATH_ENEMY_FLIES_AT_PLAYER:
         if (flag_set_first_pending(obj)) {
             VoicePoolRow *entry = VOICE_ROW(vars->sound);
             if ((char *)entry->voice.moby != obj || !entry->voice.state)
@@ -130,17 +130,17 @@ void dobbo_path_enemy_update(Moby *obj)
         if (g_hero.damage_source_moby == obj || vec_distance_xy(obj->position, g_hero.motion.pos) < 1.2f) {
             if ((u8)(s8)obj->next_seq != 4)
                 anim_start_blended(obj, 4, 0, 5);
-            moby_set_state(obj, 8, -1);
+            moby_set_state(obj, DOBBO_PATH_ENEMY_ENDS_FLIGHT, -1);
         }
         break;
-    case 8:
+    case DOBBO_PATH_ENEMY_ENDS_FLIGHT:
         if (((s8)obj->anim_flags & MOBY_ANIM_ENDED) && (u8)(s8)obj->seq == 4) {
             if (obj->next_seq != 0)
                 anim_start_blended(obj, 0, 0, 20);
-            moby_set_state(obj, 5, -1);
+            moby_set_state(obj, DOBBO_PATH_ENEMY_WALKS, -1);
         }
         break;
-    case 9:
+    case DOBBO_PATH_ENEMY_IS_HIT:
         flags = moby_dispatch_action_by_kind(obj, &vars->reaction.fade.timer);
         if (flags & 1) {
             STUB_printf(g_str_dobbo_path_debug, vars->sound, obj->uid);
@@ -161,13 +161,13 @@ void dobbo_path_enemy_update(Moby *obj)
             return;
         } else if (flags & 2) {
             vars->dobbo_timer = g_dobbo_timer_value;
-            moby_set_state(obj, 5, 3);
+            moby_set_state(obj, DOBBO_PATH_ENEMY_WALKS, 3);
             PlayMobySound(3, 0, obj);
         }
         break;
     }
 
-    if ((u8)(s8)obj->state != 7) {
+    if ((u8)(s8)obj->state != DOBBO_PATH_ENEMY_FLIES_AT_PLAYER) {
         index = vars->sound;
         if (index != -1) {
             VoicePoolRow *entry = VOICE_ROW(index);

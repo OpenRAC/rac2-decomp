@@ -10,13 +10,13 @@
 void part_update_color_changing_pal(char *particle)
 {
     char *d = particle + 32;
-    int e = (int)particle + 48;
+    int drift_address = (int)particle + 48;
     float drift_step[4], direction[4], drift[4], step[4];
     int color, alpha, fading, spin;
-    float size0, size1, speed, speed_end, drift_scale, t, done, a, lost_alpha;
+    float size0, size1, speed, speed_end, drift_scale, left, done, full_alpha, lost_alpha;
     direction[3] = 0;
     direction[0] = *(float *)d; direction[1] = *(float *)(d + 4); direction[2] = *(float *)(d + 8);
-    drift[0] = *(float *)e; drift[1] = *(float *)(e + 4); drift[2] = *(float *)(e + 8); drift[3] = 0;
+    drift[0] = *(float *)drift_address; drift[1] = *(float *)(drift_address + 4); drift[2] = *(float *)(drift_address + 8); drift[3] = 0;
     color = *(unsigned char *)(d + 0xC) & 15;
     alpha = (*(unsigned char *)(d + 0xC) >> 4) | 0x70;
     color |= (color << 16) | (color << 8);
@@ -28,8 +28,8 @@ void part_update_color_changing_pal(char *particle)
     speed_end = IntToFloat(*(unsigned char *)(d + 0x1D)) * (1.0f / 128);
     drift_scale = IntToFloat(*(unsigned char *)(d + 0xF)) * (1.0f / 128);
     vec_transform_or_copy(particle + 16, particle + 16);
-    t = IntToFloat(*(short *)(particle + 0xA));
-    t /= IntToFloat(*(unsigned char *)(d + 0xE)); done = 1.0f - t;
+    left = IntToFloat(*(short *)(particle + 0xA));
+    left /= IntToFloat(*(unsigned char *)(d + 0xE)); done = 1.0f - left;
     if (!fading) {
         *(int *)(particle + 4) = FastTweenColor(0x103080, color, done) | (alpha << 24);
         *(float *)(particle + 0xC) = size0 + (size1 - size0) * done;
@@ -37,9 +37,9 @@ void part_update_color_changing_pal(char *particle)
         FastVecScale(drift_step, drift, drift_scale * math_square(done));
     } else {
         speed = speed_end;
-        a = IntToFloat(alpha); lost_alpha = IntToFloat(alpha);
+        full_alpha = IntToFloat(alpha); lost_alpha = IntToFloat(alpha);
         lost_alpha *= math_square(done);
-        *(int *)(particle + 4) = color | (FloatToInt(a - lost_alpha) << 24);
+        *(int *)(particle + 4) = color | (FloatToInt(full_alpha - lost_alpha) << 24);
         FastVecScale(drift_step, drift, drift_scale);
     }
     vec_scale_to_length(step, direction, speed);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/message_mode.h"
 #include "structs/memcard.h"
 #include "enums/game_mode.h"
 #include "game/audio.h"
@@ -34,7 +35,7 @@ void menu_set_mode(s32 newMode, s32 modeArg)
     s32 i;
 
     g_menu_mode = newMode;
-    if (newMode == 5) {
+    if (newMode == MESSAGE_SAVE_FAILED) {
         g_modal_state.field80 = g_memcard_state.save_requests;
     } else {
         g_modal_state.field80 = 0;
@@ -55,7 +56,7 @@ void menu_set_mode(s32 newMode, s32 modeArg)
         g_modal_state.field5C[i] = 0;
         g_modal_state.field6C[i] = 0;
     }
-    if (newMode == 10) {
+    if (newMode == MESSAGE_NOTICE) {
         snd_play_from_global_bank(0x12, 0, 0);
     }
 }

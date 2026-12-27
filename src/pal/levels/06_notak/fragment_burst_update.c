@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/audio.h"
@@ -57,7 +58,7 @@ void debris_burst_on_hit_pal(Moby *moby)
     int i;
 
     hit = moby_get_hit(moby, 0x4010001, 0);
-    if (hit != 0 && hit->source->oclass != 0xFE5) {
+    if (hit != 0 && hit->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         PlayMobySound(0, 0, moby);
         SpawnExplosionEffects_pal(moby, moby->position, 0, 10, 3, 9, -1, 1, 1, -1, 0, 0x810001,
                       0.0f, 0.0f, 4.0f, 2.0f, 9.0f, 0.0f, 15.0f);

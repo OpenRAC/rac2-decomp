@@ -42,42 +42,42 @@ void ranged_enemy_update_l02(Moby *self) {
     int choice, animation, collision, contact;
     if (linked_child_update(self)) { DeleteMoby(self); return; }
     switch (self->behavior) {
-    case 0:
+    case BRUTE_IS_CALM:
         if (flag_set_second_pending(self)) moby_set_controller_speed_limits(self, PER_SEC_SQ(4), PER_SEC(3), DEG(0.2f), PER_SEC(DEG(1440)));
         if (((RangedEnemyVars *)state)->aim.found == 1) {
-            if (((RangedEnemyVars *)state)->was_called) { ((RangedEnemyVars *)state)->was_called = 0; moby_set_state(self, 8, 2); }
-            else moby_set_state(self, 10, 2);
+            if (((RangedEnemyVars *)state)->was_called) { ((RangedEnemyVars *)state)->was_called = 0; moby_set_state(self, BRUTE_NOTICES, BRUTE_FIGHTS); }
+            else moby_set_state(self, BRUTE_AIMS, BRUTE_FIGHTS);
         } else if (((RangedEnemyVars *)state)->idle_frames) {
-            moby_set_state(self, 3, 1); ((RangedEnemyVars *)state)->idle_frames = 0; ((RangedEnemyVars *)state)->call_delay = math_random_int_range(480, 600);
+            moby_set_state(self, BRUTE_STANDS_ALERT, BRUTE_IS_ALERT); ((RangedEnemyVars *)state)->idle_frames = 0; ((RangedEnemyVars *)state)->call_delay = math_random_int_range(480, 600);
         }
         break;
-    case 1:
+    case BRUTE_IS_ALERT:
         if (flag_set_second_pending(self)) moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(6), DEG(0.2f), PER_SEC(DEG(1440)));
-        if (((RangedEnemyVars *)state)->aim.found == 1) moby_set_state(self, 10, 2);
+        if (((RangedEnemyVars *)state)->aim.found == 1) moby_set_state(self, BRUTE_AIMS, BRUTE_FIGHTS);
         else if (!((RangedEnemyVars *)state)->call_delay) {
-            if (vec_distance_xy(self->position, g_hero.motion.pos) > 26) moby_set_state(self, 1, 0);
+            if (vec_distance_xy(self->position, g_hero.motion.pos) > 26) moby_set_state(self, BRUTE_STANDS, BRUTE_IS_CALM);
             else ((RangedEnemyVars *)state)->call_delay = 120;
         }
         break;
-    case 2:
+    case BRUTE_FIGHTS:
         if (flag_set_second_pending(self)) {
             moby_delay_group_except_nearest((struct L02NearObject *)self);
             moby_set_controller_speed_limits(self, PER_SEC_SQ(8), PER_SEC(6), DEG(0.2f), PER_SEC(DEG(1440)));
         }
-        if (((RangedEnemyVars *)state)->aim.found != 1 && (self->anim_flags & 2) && self->state != 11) {
-            if (fast_vec_dist(self->position, ((RangedEnemyVars *)state)->target) > 4) moby_set_state(self, 6, -1);
+        if (((RangedEnemyVars *)state)->aim.found != 1 && (self->anim_flags & 2) && self->state != BRUTE_SHOOTS) {
+            if (fast_vec_dist(self->position, ((RangedEnemyVars *)state)->target) > 4) moby_set_state(self, BRUTE_WALKS_BACK, -1);
             else {
                 switch (math_random_int_below(4)) {
-                case 0: moby_set_state(self, 3, 1); break;
-                case 1: moby_set_state(self, 4, 1); break;
-                case 2: moby_set_state(self, 5, 1); break;
-                case 3: moby_set_state(self, 7, 1); break;
+                case 0: moby_set_state(self, BRUTE_STANDS_ALERT, BRUTE_IS_ALERT); break;
+                case 1: moby_set_state(self, BRUTE_STEPS_ASIDE_ALERT, BRUTE_IS_ALERT); break;
+                case 2: moby_set_state(self, BRUTE_LOOKS_AROUND, BRUTE_IS_ALERT); break;
+                case 3: moby_set_state(self, BRUTE_WAITS_ALERT, BRUTE_IS_ALERT); break;
                 }
             }
             ((RangedEnemyVars *)state)->call_delay = math_random_int_range(580, 600);
         }
         break;
-    case 3:
+    case BRUTE_WAS_HIT:
         flags = moby_dispatch_action_by_kind(self, &((RangedEnemyVars *)state)->reaction.fade.timer);
         if (flags & 1) {
             ((RangedEnemyVars *)state)->attached_moby->flags |= 0x41; ((RangedEnemyVars *)state)->attached_moby->flags &= 0xEFFF; ((RangedEnemyVars *)state)->attached_moby->collision = 0;
@@ -85,116 +85,116 @@ void ranged_enemy_update_l02(Moby *self) {
         }
         if (flags & 2) {
             ((RangedEnemyVars *)state)->was_called = 0;
-            if (((RangedEnemyVars *)state)->path_2 != -1) moby_set_state(self, 18, 4);
-            else if (((RangedEnemyVars *)state)->aim.found == 1) moby_set_state(self, 10, 2);
-            else { moby_set_state(self, 3, 1); ((RangedEnemyVars *)state)->call_delay = math_random_int_range(580, 600); }
+            if (((RangedEnemyVars *)state)->path_2 != -1) moby_set_state(self, BRUTE_FOLLOWS_PATH, BRUTE_ARRIVES);
+            else if (((RangedEnemyVars *)state)->aim.found == 1) moby_set_state(self, BRUTE_AIMS, BRUTE_FIGHTS);
+            else { moby_set_state(self, BRUTE_STANDS_ALERT, BRUTE_IS_ALERT); ((RangedEnemyVars *)state)->call_delay = math_random_int_range(580, 600); }
 
         }
         break;
-    case 4:
+    case BRUTE_ARRIVES:
         if (flag_set_second_pending(self)) {
             moby_set_controller_speed_limits(self, 0.0033333334f, PER_SEC(6), DEG(0.2f), PER_SEC(DEG(1440))); ((RangedEnemyVars *)state)->move.arrive_distance = 0.25f;
         }
         break;
     }
     switch (self->state) {
-    case 1:
+    case BRUTE_STANDS:
         if (flag_set_first_pending(self) && self->next_seq) anim_start_blended(self, 0, 0, 20);
         if (!(self->anim_flags & 2)) break;
-        if (!math_random_int_below(4)) { moby_set_state(self, 5, -1); break; }
-        else if (!((RangedEnemyVars *)state)->was_called) { moby_set_state(self, 2, -1); break; }
+        if (!math_random_int_below(4)) { moby_set_state(self, BRUTE_LOOKS_AROUND, -1); break; }
+        else if (!((RangedEnemyVars *)state)->was_called) { moby_set_state(self, BRUTE_WANDERS, -1); break; }
         break;
-    case 2:
+    case BRUTE_WANDERS:
         if (flag_set_first_pending(self)) {
             if (self->next_seq != 5) anim_start_blended(self, 5, 0, 20); moby_set_random_spread_velocity(self, &((RangedEnemyVars *)state)->goal_x);
         }
-        if ((moby_turn_toward_target_l01(self, &((RangedEnemyVars *)state)->goal_x) & 0x80) || self->state_time >= 181 || ((RangedEnemyVars *)state)->move.blocked_frames >= 21) { moby_set_state(self, 5, -1); break; }
+        if ((moby_turn_toward_target_l01(self, &((RangedEnemyVars *)state)->goal_x) & 0x80) || self->state_time >= 181 || ((RangedEnemyVars *)state)->move.blocked_frames >= 21) { moby_set_state(self, BRUTE_LOOKS_AROUND, -1); break; }
         break;
-    case 3:
+    case BRUTE_STANDS_ALERT:
         if (flag_set_first_pending(self) && self->next_seq != 9) anim_start_blended(self, 9, 0, 20);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
-        if (FastDiffRots(self->rot[2], angle) > DEG_PER_SEC(900)) { moby_set_state(self, 9, -1); break; }
+        if (FastDiffRots(self->rot[2], angle) > DEG_PER_SEC(900)) { moby_set_state(self, BRUTE_TURNS, -1); break; }
         else if ((self->anim_flags & 2) && math_random_int_below(2)) {
             switch (math_random_int_below(3)) {
-            case 0: moby_set_state(self, 4, -1); break;
-            case 1: moby_set_state(self, 5, -1); break;
-            case 2: moby_set_state(self, 7, -1); break;
+            case 0: moby_set_state(self, BRUTE_STEPS_ASIDE_ALERT, -1); break;
+            case 1: moby_set_state(self, BRUTE_LOOKS_AROUND, -1); break;
+            case 2: moby_set_state(self, BRUTE_WAITS_ALERT, -1); break;
             }
 
         }
         break;
-    case 4:
+    case BRUTE_STEPS_ASIDE_ALERT:
         if (flag_set_first_pending(self)) {
             animation = moby_compute_aligned_direction(self, &((RangedEnemyVars *)state)->goal_x) ? 18 : 17;
             if (self->flags & 0x8000) animation = animation == 17 ? 18 : 17;
             if (self->next_seq != animation) anim_start_blended(self, animation, 0, 10);
         }
         angle = fast_arc_tan(((RangedEnemyVars *)state)->goal_x - self->position[0], ((RangedEnemyVars *)state)->goal_y - self->position[1]);
-        if ((moby_move_to_target_temp_limits(self, &((RangedEnemyVars *)state)->goal_x, 16, angle, -1, -1) & 0x80) || self->state_time >= 121) { moby_set_state(self, 3, -1); break; }
+        if ((moby_move_to_target_temp_limits(self, &((RangedEnemyVars *)state)->goal_x, 16, angle, -1, -1) & 0x80) || self->state_time >= 121) { moby_set_state(self, BRUTE_STANDS_ALERT, -1); break; }
         break;
-    case 5:
+    case BRUTE_LOOKS_AROUND:
         if (flag_set_first_pending(self)) {
-            if (self->behavior) { if (self->behavior == 1 && self->next_seq != math_random_int_below(2) + 3) anim_start_blended(self, math_random_int_below(2) + 3, 0, 20); }
+            if (self->behavior) { if (self->behavior == BRUTE_IS_ALERT && self->next_seq != math_random_int_below(2) + 3) anim_start_blended(self, math_random_int_below(2) + 3, 0, 20); }
             else if (self->next_seq != 1) anim_start_blended(self, 1, 0, 20);
         }
-        if (self->anim_flags & 2) { if (self->behavior) { if (self->behavior == 1) { moby_set_state(self, 3, -1); break; } } else { moby_set_state(self, 1, -1); break; } }
+        if (self->anim_flags & 2) { if (self->behavior) { if (self->behavior == BRUTE_IS_ALERT) { moby_set_state(self, BRUTE_STANDS_ALERT, -1); break; } } else { moby_set_state(self, BRUTE_STANDS, -1); break; } }
 
         break;
-    case 7:
+    case BRUTE_WAITS_ALERT:
         if (flag_set_first_pending(self)) { animation = math_random_int_below(2) ? 20 : 21; if (self->next_seq != animation) anim_start_blended(self, animation, 0, 15); }
-        if (self->anim_flags & 2) { moby_set_state(self, 3, -1); break; }
+        if (self->anim_flags & 2) { moby_set_state(self, BRUTE_STANDS_ALERT, -1); break; }
         break;
-    case 6:
+    case BRUTE_WALKS_BACK:
         if (flag_set_first_pending(self) && self->next_seq != 6) anim_start_blended(self, 6, 0, 15);
-        if ((moby_turn_toward_target_l01(self, ((RangedEnemyVars *)state)->target) & 0x80) || self->state_time >= 241) { moby_set_state(self, 3, -1); break; }
+        if ((moby_turn_toward_target_l01(self, ((RangedEnemyVars *)state)->target) & 0x80) || self->state_time >= 241) { moby_set_state(self, BRUTE_STANDS_ALERT, -1); break; }
         break;
-    case 9:
+    case BRUTE_TURNS:
         if (flag_set_first_pending(self) && self->next_seq != 5) anim_start_blended(self, 5, 0, 10);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
         moby_start_effect_from_entry(self, angle); turret_aim_at_hero_l02(self);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
         if (FastDiffRots(self->rot[2], angle) < DEG(5)) {
             switch (self->behavior) {
-            case 2: moby_set_state(self, 10, -1); break;
-            case 1: moby_set_state(self, 3, -1); break;
+            case BRUTE_FIGHTS: moby_set_state(self, BRUTE_AIMS, -1); break;
+            case BRUTE_IS_ALERT: moby_set_state(self, BRUTE_STANDS_ALERT, -1); break;
             }
 
         }
 
         break;
-    case 8:
+    case BRUTE_NOTICES:
         if (flag_set_first_pending(self) && self->next_seq != 2) anim_start_blended(self, 2, 0, 10);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
-        moby_start_effect_from_entry(self, angle); turret_aim_at_hero_l02(self); if (self->anim_flags & 2) { moby_set_state(self, 10, -1); break; }
+        moby_start_effect_from_entry(self, angle); turret_aim_at_hero_l02(self); if (self->anim_flags & 2) { moby_set_state(self, BRUTE_AIMS, -1); break; }
         break;
-    case 10:
+    case BRUTE_AIMS:
         if (flag_set_first_pending(self) && self->next_seq != 9) anim_start_blended(self, 9, 0, 20);
         turret_aim_at_hero_l02(self);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
-        if (FastDiffRots(self->rot[2], angle) > DEG(30)) { { moby_set_state(self, 9, -1); break; } break; }
+        if (FastDiffRots(self->rot[2], angle) > DEG(30)) { { moby_set_state(self, BRUTE_TURNS, -1); break; } break; }
         if (!((RangedEnemyVars *)state)->timer_378 && self->state_time > 15) {
             moby_transform_joint_to_world(((RangedEnemyVars *)state)->attached_moby, 0, &work.aim.muzzle);
             contact = CollLine(&work.aim.muzzle, g_hero.motion.near_ground_point, 16, self, 0);
-            if (contact && g_collision_hit_l02.moby && ((Moby *)g_collision_hit_l02.moby)->oclass == MOBY_CLASS_BREAKABLE_2) { { moby_set_state(self, 13, -1); break; } break; }
+            if (contact && g_collision_hit_l02.moby && ((Moby *)g_collision_hit_l02.moby)->oclass == MOBY_CLASS_BREAKABLE_2) { { moby_set_state(self, BRUTE_STEPS_ASIDE, -1); break; } break; }
             if (contact && (col = &g_collision_hit_l02)->moby != g_hero.moby && !((RangedEnemyVars *)state)->timer_386) {
                 if (!col->moby || (!moby_is_in_special_class_range(col->moby) && (!((Moby *)col->moby)->pclass || ((Moby *)col->moby)->pclass->type != 22))) break;
             }
-            { moby_set_state(self, 11, -1); break; }
+            { moby_set_state(self, BRUTE_SHOOTS, -1); break; }
         } else {
-            if (vec_distance_xy(self->position, g_hero.motion.pos) < 3 && math_fabs(self->position[2] - g_hero.motion.pos[2]) < 0.5f) { { moby_set_state(self, 14, -1); break; } break; }
-            if ((self->anim_flags & 2) && !math_random_int_below(2)) { moby_set_state(self, 13, -1); break; }
+            if (vec_distance_xy(self->position, g_hero.motion.pos) < 3 && math_fabs(self->position[2] - g_hero.motion.pos[2]) < 0.5f) { { moby_set_state(self, BRUTE_HITS, -1); break; } break; }
+            if ((self->anim_flags & 2) && !math_random_int_below(2)) { moby_set_state(self, BRUTE_STEPS_ASIDE, -1); break; }
         }
         break;
-    case 13:
+    case BRUTE_STEPS_ASIDE:
         if (flag_set_first_pending(self)) {
             animation = moby_compute_aligned_direction(self, &((RangedEnemyVars *)state)->goal_x) ? 18 : 17;
             if (self->flags & 0x8000) animation = animation == 17 ? 18 : 17;
             if (self->next_seq != animation) anim_start_blended(self, animation, 0, 10);
         }
         angle = fast_arc_tan(((RangedEnemyVars *)state)->goal_x - self->position[0], ((RangedEnemyVars *)state)->goal_y - self->position[1]);
-        if ((moby_move_to_target_temp_limits(self, &((RangedEnemyVars *)state)->goal_x, 16, angle, -1, -1) & 0x80) || self->state_time > 120 || ((RangedEnemyVars *)state)->move.blocked_frames >= 21) { moby_set_state(self, 10, -1); break; }
+        if ((moby_move_to_target_temp_limits(self, &((RangedEnemyVars *)state)->goal_x, 16, angle, -1, -1) & 0x80) || self->state_time > 120 || ((RangedEnemyVars *)state)->move.blocked_frames >= 21) { moby_set_state(self, BRUTE_AIMS, -1); break; }
         break;
-    case 11:
+    case BRUTE_SHOOTS:
         if (flag_set_first_pending(self)) {
             if (self->next_seq != 10) anim_start_blended(self, 10, 0, 10);
             ((RangedEnemyVars *)state)->timer_380 = math_random_int_range(3, 5); moby_randomize_group_timers((struct L02GroupObject *)self);
@@ -218,35 +218,35 @@ void ranged_enemy_update_l02(Moby *self) {
         moby_transform_joint_to_world(((RangedEnemyVars *)state)->attached_moby, 0, &work.aim.muzzle);
         collision = CollLine(&work.aim.muzzle, g_hero.motion.near_ground_point, 0, self, 0);
         if (FastDecTimer((short *)&((RangedEnemyVars *)state)->timer_380) || (collision && g_collision_hit_l02.moby != g_hero.moby)) {
-            ((RangedEnemyVars *)state)->timer_378 += 15; { if (!math_random_int_below(3)) moby_set_state(self, 12, -1); else moby_set_state(self, 13, -1); break; }
+            ((RangedEnemyVars *)state)->timer_378 += 15; { if (!math_random_int_below(3)) moby_set_state(self, BRUTE_PAUSES, -1); else moby_set_state(self, BRUTE_STEPS_ASIDE, -1); break; }
         } else {
             angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
-            if (FastDiffRots(self->rot[2], angle) > DEG(30)) { moby_set_state(self, 9, -1); break; }
-            else if (g_hero.state.control_mode == HERO_MODE_HURT && g_hero.damage_source_moby && g_hero.damage_source_moby->oclass == MOBY_CLASS_PROJECTILE_2) { moby_set_state(self, 12, -1); break; }
+            if (FastDiffRots(self->rot[2], angle) > DEG(30)) { moby_set_state(self, BRUTE_TURNS, -1); break; }
+            else if (g_hero.state.control_mode == HERO_MODE_HURT && g_hero.damage_source_moby && g_hero.damage_source_moby->oclass == MOBY_CLASS_PROJECTILE_2) { moby_set_state(self, BRUTE_PAUSES, -1); break; }
         }
         break;
-    case 14:
+    case BRUTE_HITS:
         if (flag_set_first_pending(self) && self->next_seq != 13) anim_start_blended(self, 13, 0, 10);
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
         moby_start_effect_from_entry(self, angle); time = moby_get_anim_value(self);
         if (time >= 11 && time < 12.5f) coll_test_hit_at_bone(self, 3, 0.6f, (float)(u8)*(char *)&((RangedEnemyVars *)state)->info.attack_damage[0], 1, 3.0f, 0, 1, 0);
-        if (self->anim_flags & 2) { moby_set_state(self, 15, -1); break; }
+        if (self->anim_flags & 2) { moby_set_state(self, BRUTE_LOADS, -1); break; }
         break;
-    case 15:
+    case BRUTE_LOADS:
         if (flag_set_first_pending(self) && self->next_seq != 11) anim_start_blended(self, 11, 10, 10);
         turret_aim_at_hero_l02(self); if (!(self->anim_flags & 2)) break;
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
-        if (FastDiffRots(self->rot[2], angle) > DEG(30)) moby_set_state(self, 9, -1); else moby_set_state(self, 11, -1);
+        if (FastDiffRots(self->rot[2], angle) > DEG(30)) moby_set_state(self, BRUTE_TURNS, -1); else moby_set_state(self, BRUTE_SHOOTS, -1);
         break;
-    case 12:
+    case BRUTE_PAUSES:
         if (flag_set_first_pending(self)) {
             if (g_hero.state.control_mode == HERO_MODE_HURT) { if (self->next_seq != 12) anim_start_blended(self, 12, 0, 20); }
             else if (self->next_seq != 11) anim_start_blended(self, 11, 0, 20);
         }
 
-        turret_aim_at_hero_l02(self); if (self->anim_flags & 2) { moby_set_state(self, 10, -1); break; }
+        turret_aim_at_hero_l02(self); if (self->anim_flags & 2) { moby_set_state(self, BRUTE_AIMS, -1); break; }
         break;
-    case 16:
+    case BRUTE_IS_HIT:
         if (!(((RangedEnemyVars *)state)->info.health > 0)) {
 
             if (flag_set_first_pending(self)) { ((RangedEnemyVars *)state)->timer_378 = math_random_int_range(10, 15); ((RangedEnemyVars *)state)->can_attack = math_random_int_below(3) == 0; }
@@ -261,11 +261,11 @@ void ranged_enemy_update_l02(Moby *self) {
             }
         }
         break;
-    case 17:
+    case BRUTE_WAITS_FOR_PATH:
         if (flag_set_first_pending(self) && self->next_seq) anim_start_blended(self, 0, 0, 20);
-        if (IsPointInCuboid(g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_324) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state(self, 18, -1); break; }
+        if (IsPointInCuboid(g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_324) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state(self, BRUTE_FOLLOWS_PATH, -1); break; }
         break;
-    case 18:
+    case BRUTE_FOLLOWS_PATH:
         path = (char *)g_paths_l02[((RangedEnemyVars *)state)->path_2];
         if (flag_set_first_pending(self)) { if (self->next_seq != 6) anim_start_blended(self, 6, 0, 20); coll_check_object_inside_polygon(self); }
         if (!(vec_distance_xy(self->position, (char *)((u8 *)path + (path->count) * 16)) < ((RangedEnemyVars *)state)->move.arrive_distance) && !path_follow_nodes(self, path)) break;
@@ -278,19 +278,19 @@ void ranged_enemy_update_l02(Moby *self) {
         angle = fast_arc_tan(((RangedEnemyVars *)state)->aim.position[0] - self->position[0], ((RangedEnemyVars *)state)->aim.position[1] - self->position[1]);
         if (FastDiffRots(self->rot[2], angle) < DEG(5) && (self->next_seq != 2 || (self->anim_flags & 2))) {
             ((RangedEnemyVars *)state)->path_2 = -1; qcopy(((RangedEnemyVars *)state)->target,self->position);
-            if (((RangedEnemyVars *)state)->group != -1) moby_set_state(self, 19, 4); else moby_set_state(self, 1, 0);
+            if (((RangedEnemyVars *)state)->group != -1) moby_set_state(self, BRUTE_GROUP_WAITS, BRUTE_ARRIVES); else moby_set_state(self, BRUTE_STANDS, BRUTE_IS_CALM);
 
         }
         break;
-    case 22:
+    case BRUTE_RUNS_BACK:
         if (flag_set_first_pending(self)) { if (self->next_seq != 6) anim_start_blended(self, 6, 0, 20); coll_check_object_inside_polygon(self); }
-        if (moby_turn_toward_target_l01(self, ((RangedEnemyVars *)state)->target) & 0x80) { moby_set_state(self, 1, 0); qcopy(((RangedEnemyVars *)state)->target,self->position); }
+        if (moby_turn_toward_target_l01(self, ((RangedEnemyVars *)state)->target) & 0x80) { moby_set_state(self, BRUTE_STANDS, BRUTE_IS_CALM); qcopy(((RangedEnemyVars *)state)->target,self->position); }
         break;
-    case 19:
+    case BRUTE_GROUP_WAITS:
         if (flag_set_first_pending(self) && self->next_seq) anim_start_blended(self, 0, 0, 20);
-        if (((RangedEnemyVars *)state)->cuboid_index_32C == -1 || IsPointInCuboid(g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_32C) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state(self, 20, -1); break; }
+        if (((RangedEnemyVars *)state)->cuboid_index_32C == -1 || IsPointInCuboid(g_hero.motion.pos, ((RangedEnemyVars *)state)->cuboid_index_32C) || ((RangedEnemyVars *)state)->aim.found == 1) { moby_set_state(self, BRUTE_GROUP_AIMS, -1); break; }
         break;
-    case 20:
+    case BRUTE_GROUP_AIMS:
         if (flag_set_first_pending(self)) {
             if (self->next_seq != 9) anim_start_blended(self, 9, 0, 20);
             if (((RangedEnemyVars *)state)->side_step == 0) ((RangedEnemyVars *)state)->side_step = math_random_int_below(2) ? DEG(20) : -DEG(20);
@@ -298,9 +298,9 @@ void ranged_enemy_update_l02(Moby *self) {
         }
         ((RangedEnemyVars *)state)->joint1_turn.goal[2] = ((RangedEnemyVars *)state)->side_step;
         if (self->state_time < 11) break;
-        if (moby_find_group_in_state_13(((RangedEnemyVars *)state)->group)) moby_set_state(self, 21, -1); else moby_set_state(self, 3, 1);
+        if (moby_find_group_in_state_13(((RangedEnemyVars *)state)->group)) moby_set_state(self, BRUTE_GROUP_SHOOTS, -1); else moby_set_state(self, BRUTE_STANDS_ALERT, BRUTE_IS_ALERT);
         break;
-    case 21:
+    case BRUTE_GROUP_SHOOTS:
         if (flag_set_first_pending(self) && self->next_seq != 10) anim_start_blended(self, 10, 0, 10);
         ((RangedEnemyVars *)state)->joint1_turn.goal[2] = ((RangedEnemyVars *)state)->side_step;
         if (math_is_value_within_step(self, 5)) {
@@ -313,7 +313,7 @@ void ranged_enemy_update_l02(Moby *self) {
                 }
                 moby_teleport_to_new_pose(other, &work.relay.origin, &work.relay.direction);
             }
-        } else if (self->anim_flags & 2) moby_set_state(self, 20, -1);
+        } else if (self->anim_flags & 2) moby_set_state(self, BRUTE_GROUP_AIMS, -1);
 
         break;
     }

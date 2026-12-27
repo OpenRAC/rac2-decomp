@@ -397,14 +397,14 @@ void UpdateArenaController_us2(char *actor) {
             arena_clear_spawn_slots(actor); spawned=0; actor_pick_watched_entity(actor);
             if(arena->slots[arena->slot] && moby_has_free_child_slot_state2(arena->slots[arena->slot])) {
                 int i;
-                for(i=arena->counts[3];i<*(short *)(wave_row + 6);i++) spawned|=arena_claim_enemy(actor,0xc3e);
-                for(i=arena->counts[1];i<*(short *)(wave_row + 2);i++) spawned|=arena_claim_enemy(actor,0xb22);
-                for(i=arena->counts[2];i<*(short *)(wave_row + 4);i++) spawned|=arena_claim_enemy(actor,0xc3b);
-                for(i=arena->counts[0];i<*(short *)wave_row;i++) spawned|=arena_claim_enemy(actor,0x9ca);
+                for(i=arena->counts[3];i<*(short *)(wave_row + 6);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_PX6_BLADEBALL);
+                for(i=arena->counts[1];i<*(short *)(wave_row + 2);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MSR_CHAINSAW_MODEL);
+                for(i=arena->counts[2];i<*(short *)(wave_row + 4);i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MEGACORP_SECURITY_ROBOT_FLAMETHROWER);
+                for(i=arena->counts[0];i<*(short *)wave_row;i++) spawned|=arena_claim_enemy(actor,MOBY_CLASS_MEGACORP_GLADIATOR);
             }
             if(!arena->counts[4] && *(unsigned char *)(wave_row + 0x10) && !arena->counts[5] && *(unsigned char *)(wave_row + 0x11)) {
                 char *a, *b;
-                a=arena_claim_boss(actor,0x9f8,0); b=arena_claim_boss(actor,0xa44,1);
+                a=arena_claim_boss(actor,MOBY_CLASS_CHAINBLADE,0); b=arena_claim_boss(actor,MOBY_CLASS_B2_BRAWLER_LEGS,1);
                 chainblade_set_helper(a,b); brawler_set_watched_entity(b,a); chainblade_advance_health_phase(a); arena->owner=a;
                 { CameraSystem *g=&g_camera_l02; if(!(char *)g->follow.look_moby) { g->follow.look_moby=a; g->follow.look_frames=0; } }
                 if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=a; FastMemSet(g_boss_damage_totals,0,224); }
@@ -412,13 +412,13 @@ void UpdateArenaController_us2(char *actor) {
                 arena_start_announcer_message(actor,15); script_queue_keyed_request(arena->track,arena->track_volume);
             } else if(!arena->counts[4] && *(unsigned char *)(wave_row + 0x10)) {
                 char *a;
-                a=arena_claim_boss(actor,0x9f8,0); arena->owner=a;
+                a=arena_claim_boss(actor,MOBY_CLASS_CHAINBLADE,0); arena->owner=a;
                 { CameraSystem *g=&g_camera_l02; if(!(char *)g->follow.look_moby) { g->follow.look_moby=a; g->follow.look_frames=0; } }
                 { char *snd=arena->owner; if(!g_boss_owner_slots[0]) { g_boss_owner_slots[0]=snd; FastMemSet(g_boss_damage_totals,0,224); } }
                 arena_start_announcer_message(actor,14); script_queue_keyed_request(arena->track,arena->track_volume);
             } else if(!arena->counts[5] && *(unsigned char *)(wave_row + 0x11)) {
                 char *a;
-                a=arena_claim_boss(actor,0xa44,0); arena->owner=a;
+                a=arena_claim_boss(actor,MOBY_CLASS_B2_BRAWLER_LEGS,0); arena->owner=a;
                 { CameraSystem *g=&g_camera_l02; if(!(char *)g->follow.look_moby) { g->follow.look_moby=a; g->follow.look_frames=0; } }
                 { char *snd=arena->owner; if(!g_boss_owner_slots[1]) { char *buf=g_boss_damage_totals; g_boss_owner_slots[1]=snd; FastMemSet(buf+224,0,224); } }
                 arena_start_announcer_message(actor,20); script_queue_keyed_request(arena->track,arena->track_volume);

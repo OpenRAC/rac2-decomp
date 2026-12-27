@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/path.h"
 #include "structs/collision.h"
 #include "game/moby.h"
@@ -17,7 +18,7 @@ extern Moby *g_moby_pool_start_l15 __attribute__((sda));
 typedef struct GornOwner {
     char pad00[0x11C];
     int flag11C;
-    char *target;
+    Moby *target;
     char pad124[0xC];
     int timer;
 } GornOwner;
@@ -54,7 +55,7 @@ void gorn_ship_update_flight_pal(Moby *object, int flag) {
             qcopy_nc(point, g_ship_route_points + i * 16);
             matrix_mul_vec3(point, point, object->rot_rows);
             FastVecAdd(point, point, object->position);
-            shot = space_spawn_enemy_pal(0x957, 1);
+            shot = space_spawn_enemy_pal(MOBY_CLASS_SPACE_ENEMY, 1);
             if (shot) {
                 shot_vars = moby_get_motion_data(shot);
                 qcopy_nc(shot->position, point);

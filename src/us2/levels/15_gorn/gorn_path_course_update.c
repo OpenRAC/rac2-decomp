@@ -80,7 +80,7 @@ void gorn_path_course_update_us2(Moby *moby)
         g_space_mission_state_l15.race_path = vars->unk_30;
         space_set_no_enemies(0);
         list = space_get_enemy_kinds(); count = level_get_saved_value();
-        for (i = 0; i < count; i++) if (((Moby *)list[i])->oclass == 0xF82) space_spawn_enemy_group(list[i], 1);
+        for (i = 0; i < count; i++) if (((Moby *)list[i])->oclass == MOBY_CLASS_FOLLOW_POINT_ROUTE) space_spawn_enemy_group(list[i], 1);
         path = g_paths_l15[vars->unk_30];
         while ((!g_gate_first_l15 || !g_gate_second_l15) && g_gorn_course_marker_index != path->count) {
             if (path->points[g_gorn_course_marker_index].w != -1) {

@@ -137,14 +137,6 @@ void hero_decide_todano_state(void) {
     f32 particle_velocity[4] __attribute__((aligned(16)));
     s32 idle_slot;
     s32 press_age;
-    s32 out_val48;
-    f32 out_float;
-    void *ptr_a;
-    void *ptr_b;
-    void *ptr_c;
-    s32 tmp_a;
-    s32 tmp_b;
-    s32 tmp_c;
     s32 launch_frames;
     s32 jump_press_age;
     s32 second_launch_frames;
@@ -1483,7 +1475,6 @@ void hero_decide_todano_state(void) {
         s32 state_frames;
         u32 move_state;
         u32 early_state;
-        u32 sb;
         u32 limit_state;
         s32 frame_limit;
         s32 frames;

@@ -31,7 +31,7 @@ void poll_pad_device_state_pal(void *controller)
 
             size = pad_read_button_mask(pad->socket, data);
             if (*(unsigned int *)data == 0xFFFFFFFF)
-                pad->model = 0x79;
+                pad->model = PAD_DUALSHOCK2;
             else
                 pad->model = 0;
             if (size < 5) {

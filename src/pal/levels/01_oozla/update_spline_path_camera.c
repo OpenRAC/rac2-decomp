@@ -62,7 +62,7 @@ void UpdateSplinePathCamera_pal(Camera *camera)
         config->finished = 1;
         cam_set_fov(0, CAM_FOV_SPRING, keys->old_fov, 0.005f, 0.2f, 0.0f);
         cam_set_transition_frames(4.0f);
-        camera->transition_state = 4;
+        camera->transition_state = CAMERA_TRANSITION_CUT;
         if (config->is_cutscene) g_camera_lock_flag_gp = 0;
         SetHeroMoveState_pal(0, 1);
         return;

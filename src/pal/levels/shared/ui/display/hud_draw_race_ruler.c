@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/enemy_hoverbike.h"
 #include "structs/ui_pal.h"
 #include "globals/view_params.h"
 #include "pal_units.h"
@@ -240,7 +241,7 @@ s32 hud_draw_race_ruler_pal(void)
     RaceRulerQuadC C = g_race_ruler_quad_c;
     u8 *p;
     u8 *arrow_icon;
-    u8 *racer_vars;
+    EnemyHoverbikeVars *racer_vars;
     Moby *racer;
     char lap_text[16];
     Vec4 m[4];
@@ -259,14 +260,11 @@ s32 hud_draw_race_ruler_pal(void)
     int one2;
     int none;
     int one3;
-    int one4;
     float half;
     float rh;
     float fz;
-    float k15;
     float tenth;
     int mcol;
-    Vec4 *mv;
     char *s;
 
     if (((unsigned long long)((PadDwords *)&g_pad_state)->held_pressed.l) & 0x400000001ULL) {
@@ -367,7 +365,6 @@ s32 hud_draw_race_ruler_pal(void)
             g_race_ruler_last_value = 0;
         }
         {
-
         if (*(s32 *)(p + 0x278) != 0)
             fa = (float)*(s32 *)(p + 0x278) / (float)*(s32 *)(p + 0x650);
         else
@@ -513,15 +510,15 @@ s32 hud_draw_race_ruler_pal(void)
                         if (cur == -1.0f)
                             OM(racer_vars)->unk_1D4 = t;
                         else
-                            math_approach_target_with_direction_mode(racer_vars + 0x1D4, t, PAL_ACCEL(DEG_PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(8)), 4.712389f,
-                                          racer_vars + 0x1E0, 0);
+                            math_approach_target_with_direction_mode(&racer_vars->steer, t, PAL_ACCEL(DEG_PER_SEC(8)), PAL_ACCEL(DEG_PER_SEC(8)), 4.712389f,
+                                          &racer_vars->pad_1D8[8], 0);
                         }
                         v = OM(racer_vars)->unk_1CC;
                         if (v == none) {
                             OM(racer_vars)->unk_1CC = screen_x;
                         } else {
                             tmp = (float)v;
-                            math_step_value_toward_target(&tmp, racer_vars + 0x1D8, (float)screen_x, 0.2f, 0.2f,
+                            math_step_value_toward_target(&tmp, racer_vars->pad_1D8, (float)screen_x, 0.2f, 0.2f,
                                           PAL_SPEED(PER_SEC(350)));
                             OM(racer_vars)->unk_1CC = tmp;
                         }
@@ -530,7 +527,7 @@ s32 hud_draw_race_ruler_pal(void)
                             OM(racer_vars)->unk_1D0 = screen_y;
                         } else {
                             tmp = (float)v;
-                            math_step_value_toward_target(&tmp, racer_vars + 0x1DC, (float)screen_y, 0.2f, 0.2f,
+                            math_step_value_toward_target(&tmp, &racer_vars->pad_1D8[4], (float)screen_y, 0.2f, 0.2f,
                                           PAL_SPEED(PER_SEC(350)));
                             OM(racer_vars)->unk_1D0 = tmp;
                         }
@@ -550,7 +547,7 @@ s32 hud_draw_race_ruler_pal(void)
                         OM(racer_vars)->unk_1D8 = 0;
                         OM(racer_vars)->unk_1DC = 0;
                     }
-                    GetAnimationPathPoint(psy, psy2, *(s32 *)(racer_vars + 0x120), *(s32 *)(racer_vars + 0x124), racer_vars + 0x1C4, racer_vars + 0x1C8,
+                    GetAnimationPathPoint(psy, psy2, racer_vars->anim_id, racer_vars->anim_frame, racer_vars->pad_1C4, &racer_vars->pad_1C4[4],
                                       p);
                     AppendScreenRectPacket(screen_x - 2, hud_coord_a((float)(screen_y - 1), g_hud_scale_l04, half, one2), screen_x + 2, hud_coord_a((float)(screen_y + 3), g_hud_scale_l04, half, one2),
                                   0x600040E4, 0);

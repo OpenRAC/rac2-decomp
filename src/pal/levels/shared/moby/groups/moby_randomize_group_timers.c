@@ -30,12 +30,12 @@ void moby_randomize_group_timers_pal(struct L02GroupObject *owner)
     unsigned short *cursor;
     struct L02GroupEntity *entity;
 
-    if (owner->group == 0xFF)
+    if (owner->group == MOBY_NO_GROUP)
         return;
     group_list = (unsigned short *)g_moby_group_lists_l02[owner->group];
     if (group_list != 0) {
         cursor = group_list;
-        while (owner->group != 0xFF && owner->group <= g_moby_group_count_l02 && cursor != 0 &&
+        while (owner->group != MOBY_NO_GROUP && owner->group <= g_moby_group_count_l02 && cursor != 0 &&
                ((cursor != 0 && (short)cursor[-1] >= 0) ||
                 cursor == (unsigned short *)g_moby_group_lists_l02[owner->group])) {
             struct L02GroupEntityObj *o;

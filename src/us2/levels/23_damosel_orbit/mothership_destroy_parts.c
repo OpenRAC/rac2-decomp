@@ -31,6 +31,6 @@ void mothership_destroy_parts_us2(void) {
     }
     flags = (unsigned char *)&g_game_flag_table;
     g_boss_part_age_counter = 1;
-    flags[0xA1] = 1;
-    flags[0x88] = 1;
+    flags[PROGRESS_MOTHERSHIP_REWARD] = 1;
+    flags[PROGRESS_MOTHERSHIP_DEFEATED] = 1;
 }

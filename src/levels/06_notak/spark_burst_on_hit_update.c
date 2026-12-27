@@ -147,7 +147,7 @@ extern void UpdatePathMobySpacing(char *);
 extern char *SpawnExplosion(void *, float, int, int, int, int, int, int, int, int, int, int, int, float);
 
 extern int g_moby_group_count_l06 __attribute__((sda));
-extern char *D_L06_001B281C_abs[3] __attribute__((sda));
+extern Moby *D_L06_001B281C_abs[3] __attribute__((sda));
 extern unsigned short *g_moby_group_lists_l06[];
 extern CameraSystem g_camera_l06;
 extern int g_switch_explode_param_a __attribute__((sda));
@@ -187,7 +187,7 @@ void group_switch_update(char *moby_in)
     case 1:
         if (vars->stop_region != -1 && coll_point_inside_region((char *)g_camera_l06.pos, vars->stop_region) != 0) {
             FOR_EACH_ID(member_id) {
-                member = D_L06_001B281C_abs[0] + ((*member_id & 0x7FFF) << 8);
+                member = &D_L06_001B281C_abs[0][*member_id & 0x7FFF];
                 if (member == 0)
                     break;
                 member->in_view = 0;
@@ -229,7 +229,7 @@ void group_switch_update(char *moby_in)
     case 4:
         if (coll_point_inside_region((char *)g_camera_l06.pos, vars->stop_region) == 0) {
             FOR_EACH_ID(member_id2) {
-                member2 = D_L06_001B281C_abs[0] + ((*member_id2 & 0x7FFF) << 8);
+                member2 = &D_L06_001B281C_abs[0][*member_id2 & 0x7FFF];
                 if (member2 == 0)
                     break;
                 member2->in_view = 1;

@@ -28,7 +28,6 @@ s32 hero_handle_hazard_contact_us2(s32 apply_push) {
     Moby *moby;
     Moby *source_moby;
     s32 flag;
-    s32 bits;
 
     if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_HURT) {
         return 0;

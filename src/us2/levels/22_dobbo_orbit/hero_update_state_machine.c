@@ -1,4 +1,6 @@
 #include "common.h"
+#include "moby_classes.h"
+#include "enums/hero_state.h"
 #include "units.h"
 #include "structs/hit_info.h"
 #include "enums/hero_anim.h"
@@ -364,7 +366,7 @@ case HERO_STATE_DYING: case HERO_STATE_MAGNET_ATTACK: case HERO_STATE_STAND_STIL
 
     case HERO_STATE_FREEZE_IN_WATER:
     if (g_hero.freeze_moby == 0) {
-        Moby *m = CreateMoby(0x52A);
+        Moby *m = CreateMoby(MOBY_CLASS_ICE_CUBE);
         g_hero.freeze_moby = m;
         if (g_hero.freeze_moby != 0) {
             qcopy(m->position, g_hero.motion.pos);
@@ -1042,10 +1044,10 @@ case HERO_STATE_WRENCH_THROW: case HERO_STATE_AIMED_ATTACK:
 
         } else {
             steer = 1;
-            if (g_hero.state.current == 131 && g_hero.state_timer > 11) steer = 0;
+            if (g_hero.state.current == HERO_STATE_AIMED_ATTACK && g_hero.state_timer > 11) steer = 0;
             else if (!g_hero.anim_changing && g_hero.anim_frame > 6.0f) steer = 0;
             if (steer) {
-                if (g_hero.state.current == 21) hero_select_aim_target_l00(14.0f, DEG(30), DEG(45));
+                if (g_hero.state.current == HERO_STATE_WRENCH_THROW) hero_select_aim_target_l00(14.0f, DEG(30), DEG(45));
                 else UpdateHeroAimTarget(64.0f, DEG(10), DEG(20));
             }
         }
@@ -1056,7 +1058,7 @@ case HERO_STATE_WRENCH_THROW: case HERO_STATE_AIMED_ATTACK:
             g_hero.motion.velocity[1] += FastSin(g_hero.motion.rot[2]) * PER_SEC_SQ(78);
             qcopy(&(*(Vec4A *)g_hero.motion.resolved_velocity_xy), &(*(Vec4A *)g_hero.motion.velocity));
         }
-        if (g_hero.state.current == 21) hero_setup_attached_object_transform();
+        if (g_hero.state.current == HERO_STATE_WRENCH_THROW) hero_setup_attached_object_transform();
     }
     if (g_hero.on_ice_ground) {
         if (math_is_below_plane_within_depth(84.0f)) {
@@ -1787,7 +1789,7 @@ case HERO_STATE_CLANK_LEDGE_HANG_ENTRY: case HERO_STATE_CLANK_LEDGE_HANG:
         hero_steer_heading(0, 0.02f, 0.2f, DEG_PER_SEC(270));
         FastVecSub(&workspace.mine.s60, &(*g_hero.ledge_hang_pos), &(*g_hero.ledge_pull_pos));
         vec_clear_128(&(*g_hero.motion.velocity));
-        if (g_hero.state.current == 0x19) FastVecCross(&workspace.mine.s40, &(*g_hero.gravity_dir), &workspace.mine.s60);
+        if (g_hero.state.current == HERO_STATE_LEDGE_SHIMMY_POSITIVE_YAW) FastVecCross(&workspace.mine.s40, &(*g_hero.gravity_dir), &workspace.mine.s60);
         else FastVecCross(&workspace.mine.s40, &workspace.mine.s60, &(*g_hero.gravity_dir));
         vec_scale_to_length(&workspace.mine.s40, &workspace.mine.s40, 0.2f);
         FastVecAdd(&workspace.mine.s50, &(*g_hero.motion.pos), &workspace.mine.s40);
@@ -1806,7 +1808,7 @@ case HERO_STATE_SLIP:
 
 case HERO_STATE_FALL: case HERO_STATE_GRAPPLE_SWING_FALL:
 {
-    if (g_hero.state.current == 44) {
+    if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) {
 
         float target = g_hero.ground_distance > 4.0f ? DEG(25) : 0.0f;
         qcopy(&workspace.state_06.rotation, &(*(Vec4A *)g_hero.motion.rot));
@@ -1939,14 +1941,14 @@ case HERO_STATE_GIANT_CLANK_JUMP: case HERO_STATE_QUICKSAND_JUMP: case HERO_STAT
 {
     float magnitude, saved_speed;
     int frame, mark;
-    if (g_hero.state.current == 27 && !g_hero.pack_disabled && g_hero.items[3].item_id == 3 && math_is_below_plane_within_depth(10.0f))
+    if (g_hero.state.current == HERO_STATE_LEDGE_JUMP && !g_hero.pack_disabled && g_hero.items[3].item_id == 3 && math_is_below_plane_within_depth(10.0f))
         hero_play_sound(4, 0);
     if (g_hero.jump_from_ice && g_hero.on_ice_ground) g_hero.target_speed = g_hero.ground_speed;
     else {
         if (g_hero.frames_since_landing) hero_resolve_stick_direction(PER_SEC_SQ(357), 0);
         hero_resolve_stick_direction(g_hero.air_stick_speed, 0);
     }
-    if (g_hero.state.current == 18) {
+    if (g_hero.state.current == HERO_STATE_WATER_JUMP) {
         if (g_hero.state_timer == 20) {
             part_emit_hero_splash(3, 16, 1);
             if (g_water_surface)
@@ -1958,11 +1960,11 @@ case HERO_STATE_GIANT_CLANK_JUMP: case HERO_STATE_QUICKSAND_JUMP: case HERO_STAT
     mark = g_hero.takeoff_frame; frame = g_hero.state_timer;
     if (frame == mark) qcopy(&(*(Vec4A *)g_hero.fall_look_point), &(*(Vec4A *)g_hero.motion.pos));
     if (g_hero.frames_since_landing || (frame < mark &&
-        g_hero.state.current != 11 && g_hero.state.current != 16 && g_hero.state.current != 12 &&
-        g_hero.state.current != 17 && g_hero.state.current != 27 && g_hero.state.current != 137 && g_hero.state.current != 72)) {
+        g_hero.state.current != HERO_STATE_HIGH_JUMP && g_hero.state.current != HERO_STATE_PACK_LONG_JUMP && g_hero.state.current != HERO_STATE_JUMP_12 &&
+        g_hero.state.current != HERO_STATE_WALL_JUMP && g_hero.state.current != HERO_STATE_LEDGE_JUMP && g_hero.state.current != HERO_STATE_JUMP_137 && g_hero.state.current != HERO_STATE_CLANK_LEDGE_JUMP)) {
         if (g_hero.jump_from_ice) {
             hero_steer_reference_point();
-            if (g_hero.state.current == 10 && g_hero.state_timer < 10 && g_hero.motion.forward_speed < PER_SEC(7)) {
+            if (g_hero.state.current == HERO_STATE_PACK_JUMP && g_hero.state_timer < 10 && g_hero.motion.forward_speed < PER_SEC(7)) {
                 g_hero.motion.velocity[0] += FastCos(g_hero.motion.rot[2]) * PER_SEC_SQ(42);
                 g_hero.motion.velocity[1] += FastSin(g_hero.motion.rot[2]) * PER_SEC_SQ(42);
                 qcopy(&(*(Vec4A *)g_hero.motion.resolved_velocity_xy), &(*(Vec4A *)g_hero.motion.velocity));
@@ -1980,9 +1982,9 @@ case HERO_STATE_GIANT_CLANK_JUMP: case HERO_STATE_QUICKSAND_JUMP: case HERO_STAT
                 if (g_hero.frames_since_landing) hero_shrink_vector_by_amount(g_hero.jump_decel);
             }
             hero_build_move_impulse(0.5f, PER_SEC(2));
-            if (g_hero.state.current == 9 && g_hero.state_timer < g_hero.takeoff_frame + 4)
+            if (g_hero.state.current == HERO_STATE_RUN_JUMP && g_hero.state_timer < g_hero.takeoff_frame + 4)
                 cam_offset_point_by_side_direction(((void *)g_hero.motion.velocity), ((void *)g_hero.motion.velocity), g_hero.state_timer * PER_SEC_SQ(16));
-            if (g_hero.state.current == 10 && g_hero.state_timer < 34)
+            if (g_hero.state.current == HERO_STATE_PACK_JUMP && g_hero.state_timer < 34)
                 cam_offset_point_by_side_direction(((void *)g_hero.motion.velocity), ((void *)g_hero.motion.velocity), g_hero.state_timer * PER_SEC_SQ(53));
             if (g_hero.state_timer < 10 && g_hero.stick_magnitude > 0.2f) {
 
@@ -1994,7 +1996,7 @@ case HERO_STATE_GIANT_CLANK_JUMP: case HERO_STATE_QUICKSAND_JUMP: case HERO_STAT
         }
     } else {
         hero_update_airborne_steering();
-        if (g_hero.state.current == 18) {
+        if (g_hero.state.current == HERO_STATE_WATER_JUMP) {
             magnitude = vec_length_xy(((void *)g_hero.motion.velocity));
             if (magnitude > PER_SEC(3.7f)) magnitude = PER_SEC(3.7f);
             vec_set_length_xy(((void *)g_hero.motion.velocity), ((void *)g_hero.motion.velocity), magnitude);
@@ -2007,17 +2009,17 @@ case HERO_STATE_GIANT_CLANK_JUMP: case HERO_STATE_QUICKSAND_JUMP: case HERO_STAT
     if (g_hero.smoothed_ground_z > g_hero.motion.pos[2]) g_hero.smoothed_ground_z = g_hero.motion.pos[2];
     if (g_hero.state_timer > g_hero.takeoff_frame && cam_get_view_space_height(((void *)g_hero.motion.velocity)) < 0.001f &&
         (!g_hero.velocity_keys_active || g_hero.state_timer > g_hero.velocity_keys_end_frame) &&
-        (g_hero.state.current != 14 || g_hero.state_timer > 17)) {
+        (g_hero.state.current != HERO_STATE_DOUBLE_JUMP || g_hero.state_timer > 17)) {
         g_hero.past_jump_apex = 1;
         if (g_hero.fall_gravity != 0.0f) g_hero.jump_gravity = g_hero.fall_gravity;
     }
     if (!g_hero.vehicle_mode) hero_apply_mode_pose_offsets();
     if (g_hero.vehicle_mode == 1) UpdateHeroMotionResponseParameters();
-    if (g_hero.state.current == 16 || g_hero.state.current == 13)
+    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP || g_hero.state.current == HERO_STATE_THRUSTER_JUMP)
         moby_trail_update(((void *)g_hero.trail.pos[0]), g_hero.state_timer < 13 ? 0 : 2);
-    if (g_hero.state.current == 129)
+    if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP)
         moby_trail_update(((void *)g_hero.trail.pos[0]), g_hero.state_timer < 14 ? 0 : 2);
-    if (g_hero.state.current == 16 && g_hero.state_timer > 8 && g_hero.anim_frame < 28.0f) {
+    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP && g_hero.state_timer > 8 && g_hero.anim_frame < 28.0f) {
 
         int count, i;
         hero_build_relative_point(&workspace.state_07.origin, 1, 0.8f, 0.0f, 0.3f);
@@ -2030,7 +2032,7 @@ case HERO_STATE_GIANT_CLANK_JUMP: case HERO_STATE_QUICKSAND_JUMP: case HERO_STAT
             }
         }
     }
-    if (g_hero.state.current == 56 && !g_hero.past_jump_apex && g_hero.motion.velocity[2] > PER_SEC(1.5f))
+    if (g_hero.state.current == HERO_STATE_BURN_JUMP && !g_hero.past_jump_apex && g_hero.motion.velocity[2] > PER_SEC(1.5f))
         EmitHeroTimedEffects();
     ApplyHeroGravityAndJumpMotion();
     ProbeHeroAirborneWallContact();

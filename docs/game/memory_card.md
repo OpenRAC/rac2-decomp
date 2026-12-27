@@ -30,6 +30,26 @@ frames, so it notices when a card is taken out. The menus ask for work by puttin
 After each job the state goes back to `CARD_GET_INFO`. When something fails, `error` gets a number that says where;
 `enum CardError` has a name for each.
 
+## What the player sees
+
+A second state machine, on top of the jobs, decides which question or warning is on the screen. `g_save_menu_screen` is
+its step ([`enum SaveScreen`](../../include/enums/save_screen.h)) and `g_map_state_handlers` has one function for each
+step; [map_update_state_machine](../../src/game/system/load_start_disc_entry_by_id.c) calls it once a frame. The steps
+are named after the texts that they show (data):
+
+1. `SAVE_SCREEN_NO_CARD` and `SAVE_SCREEN_LOOKS_FOR_CARD` wait for a card.
+2. A card without a format goes to `SAVE_SCREEN_INSERT_GAME_CARD`. On a page that can make a save the game asks whether
+   to format it (`SAVE_SCREEN_ASK_FORMAT`), and then creates the save file at once.
+3. `SAVE_SCREEN_START_CHECK` and `SAVE_SCREEN_CHECKS` look for the saves. The result is `SAVE_SCREEN_READY`,
+   `SAVE_SCREEN_NO_SPACE` or `SAVE_SCREEN_NO_SAVE_FILE`, which asks whether to create one (`SAVE_SCREEN_ASK_CREATE`).
+4. While the game runs the step is `SAVE_SCREEN_AUTO_SAVES`. A save goes to `SAVE_SCREEN_SAVES` and back. When the card
+   is taken out it is `SAVE_SCREEN_CARD_REMOVED`, and the game saves no more until the player saves in the menu.
+
+`g_save_menu_flags` (`SAVE_FLAG_...`) carries the answers of the player and what went wrong from one step to the next.
+The texts are drawn by [menu_draw_message_panel](../../src/game/ui/display/menu_draw_message_panel.c) and the buttons
+are read by [UpdateModalState](../../src/game/gameplay/update_modal_state.c), both in `GAME_MODE_MESSAGE` with
+`MESSAGE_MEMORY_CARD` ([`enum MessageMode`](../../include/enums/message_mode.h) has the other messages).
+
 ## A save
 
 A save file starts with two sizes: of the data of the game (up to 0x2800 bytes) and of the data of one level (up to

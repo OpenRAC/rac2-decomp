@@ -32,7 +32,7 @@ void target_follower_update_l08_pal(Moby *moby)
         (g_attached_effect_scale + (g_follower_scale_max-g_attached_effect_scale)* vars->grow);
     moby->alpha = g_follower_moby_flag;
     target = vars->target;
-    if (!target || target->state==0xFE || target->state==0xFD) {
+    if (!target || target->state==MOBY_FREE || target->state==MOBY_DELETED) {
         DeleteMoby(moby);
         return;
     }

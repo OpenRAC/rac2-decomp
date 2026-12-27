@@ -55,19 +55,19 @@ void part_spawn_explosion_l13_pal(Moby *object)
         outer = g_explosion_outer_radius_scale * state->scale * 210000.0f;
         effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_flash_life_l13), 0x388EF7, 0, 100, 0, inner,
             outer, 0.0f, 0);
-        if (effect) effect->texture = g_particle_texture_table_l13[92][0];
+        if (effect) effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][0];
         effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_flash_life_l13), 0xF76300, 0, 100, 0, inner,
             outer, 0.0f, 0);
-        if (effect) effect->texture = g_particle_texture_table_l13[92][0];
+        if (effect) effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][0];
         for (i = 0; i < 2; i++) {
             effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_flash_life_l13), 0xF78E38, 0, 127, 0,
                 inner, outer, 0.0f, 0);
-            if (effect) effect->texture = g_particle_texture_table_l13[92][5];
+            if (effect) effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][5];
         }
         for (i = 0; i < 2; i++) {
             effect = part_spawn_gravity_fade(object->position, &g_zero_vector_l13, PAL_FRAMES(g_explosion_flash_life_l13), 0xF78E38, 0, 127, 0,
                 inner, outer, 0.0f, 0);
-            if (effect) effect->texture = g_particle_texture_table_l13[92][6];
+            if (effect) effect->texture = g_particle_texture_table_l13[PARTICLE_DELAYED_SIZE_ALPHA][6];
         }
     }
     {
@@ -98,7 +98,7 @@ void part_spawn_explosion_l13_pal(Moby *object)
             phase *= 2;
             effect = part_spawn_fading_drift(position, velocity, PAL_FRAMES(lifetime), 0xFF2000, -phase, 48, 48, size * 1260000.0f,
                 state->scale * 4200.0f, 0.00584f, 0);
-            if (effect) effect->texture = g_particle_texture_table_l13[53][0];
+            if (effect) effect->texture = g_particle_texture_table_l13[PARTICLE_SIZE_ALPHA_TWEEN][0];
         }
     }
     {

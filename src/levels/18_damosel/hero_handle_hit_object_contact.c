@@ -29,7 +29,6 @@ s32 hero_handle_hit_object_contact(s32 apply_push) {
     Moby *touched_moby;
     Moby *hit_moby;
     s32 is_special;
-    s32 unused_bits;
 
     if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_HURT) {
         return 0;

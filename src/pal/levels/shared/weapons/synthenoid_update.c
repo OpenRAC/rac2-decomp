@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "pvars/synthenoid.h"
 #include "structs/voice.h"
@@ -119,7 +120,7 @@ void synthenoid_update_pal(Moby *object)
         if (g_hero.state.current != HERO_STATE_BOUNCE_JUMP &&
             vec_dist_squared(vars->hero_position, g_hero.motion.pos) > 400.0f) {
             if (g_current_map_index == LEVEL_SIBERIUS && g_hero.ground_moby &&
-                g_hero.ground_moby->oclass == 0x11D9) {
+                g_hero.ground_moby->oclass == MOBY_CLASS_SIBERIUS_SHIP) {
                 FastVecSub(&vector, g_hero.motion.pos, vars->hero_position);
                 FastVecAdd(object->position, object->position, &vector);
             } else {

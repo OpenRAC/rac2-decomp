@@ -18,17 +18,17 @@
 
 extern void joba_enemy_init();
 
-extern void joba_enemy_apply_damage(u8 *arg0);
+extern void joba_enemy_apply_damage(u8 *moby);
 
-extern void joba_enemy_update_state_machine(u8 *arg0);
+extern void joba_enemy_update_state_machine(u8 *moby);
 
-extern void joba_enemy_update_orbit(u8 *arg0);
+extern void joba_enemy_update_orbit(u8 *moby);
 
-extern void joba_enemy_update_effects(u8 *arg0);
+extern void joba_enemy_update_effects(u8 *moby);
 
-extern s32 joba_enemy_is_active(Moby *arg0);
+extern s32 joba_enemy_is_active(Moby *moby);
 
-extern void joba_enemy_reset(Moby *arg0);
+extern void joba_enemy_reset(Moby *moby);
 
 extern void arachnoid_stop_beams(u8 *arg0);
 

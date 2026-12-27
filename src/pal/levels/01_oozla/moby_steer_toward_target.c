@@ -46,13 +46,13 @@ int moby_steer_toward_target_l01_pal(Moby *moby,float turn,float turn2,float rat
     next_position[2]=0.0f;
     FastVecAdd(next_position,next_position,moby->position);
     height=state->min_height;
-    if(moby->state==8) height = height > g_hero.motion.pos[2] ? height : g_hero.motion.pos[2];
+    if(moby->state==FIREFLY_ATTACKS) height = height > g_hero.motion.pos[2] ? height : g_hero.motion.pos[2];
     next_position[2]=coll_get_ground_height_with_limit(next_position,state->ground_point[2]+2.0f,state->ground_point[2]-3.0f,height,state->ground_offset);
     if(vec_distance_xy(moby->position,g_hero.motion.pos)<5.0f && g_hero.motion.pos[2]<next_position[2]) next_position[2]=g_hero.motion.pos[2];
     next_position[2]+=altitude;
     pitch=fast_arc_tan(vec_distance_xy(moby->position,next_position),next_position[2]-moby->position[2]);
     vec_build_spherical_offset((float *)&state->movement,state->radius,moby->rot[2],pitch);
-    if(moby->state!=8) state->height_speed*=0.4f;
+    if(moby->state!=FIREFLY_ATTACKS) state->height_speed*=0.4f;
     else if((unsigned int)(moby->behavior-1)<2) {
         state->movement=0;
         state->unk_1F4=0;

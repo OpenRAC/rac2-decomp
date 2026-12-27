@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "game/math.h"
 #include "game/save.h"
 #include "game/moby.h"
@@ -18,7 +19,7 @@ void moving_beam_update_pal(Moby *moby)
     float previous[4], midpoint[4];
     MovingBeamVars *state = moby->pvars;
     char *position;
-    if (!save_is_record_value(0x5CB, state->weapon_slot)) {
+    if (!save_is_record_value(MOBY_CLASS_PULSE_RIFLE, state->weapon_slot)) {
         DeleteMoby(moby);
         return;
     }

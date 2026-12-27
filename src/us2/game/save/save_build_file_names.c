@@ -12,13 +12,13 @@ extern unsigned char g_save_name_format[];
 void save_build_file_names_us2(unsigned char *source)
 {
     int i;
-    int value = source[0x12];
-    if (value == 0x45)
-        g_save_name_source[2] = value;
-    else if (value == 0x50)
+    int region = source[0x12];
+    if (region == 0x45)
+        g_save_name_source[2] = region;
+    else if (region == 0x50)
         g_save_name_source[2] = 0x49;
-    else if (value == 0x4B)
-        g_save_name_source[2] = value;
+    else if (region == 0x4B)
+        g_save_name_source[2] = region;
     for (i = 3; i < 7; i++)
         g_save_name_source[i] = source[i + 0xd];
     for (i = 8; i < 11; i++)

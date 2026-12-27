@@ -14,10 +14,10 @@
 
 
 extern void moby_update_empty_alt(void);
-extern void pulsing_light_draw_group_glows(u8 *arg0);
+extern void pulsing_light_draw_group_glows(u8 *moby);
 extern s32 g_current_map_index[] __attribute__((sda));
 
-extern void pulsing_light_init_pal(u8 *arg0);
+extern void pulsing_light_init_pal(u8 *moby);
 
 /* Pulsing light: sets itself up in state 0, then steps its glow phase each frame and tints itself with it (PAL copy of pulsing_light_update_l10, 50 Hz phase step). */
 void pulsing_light_update_l10_pal(Moby *moby) {

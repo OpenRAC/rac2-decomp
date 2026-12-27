@@ -1,4 +1,6 @@
 #include "common.h"
+#include "enums/save_screen.h"
+#include "enums/message_mode.h"
 #include "enums/game_mode.h"
 #include "structs/moby.h"
 #include "game/gameplay.h"
@@ -26,8 +28,8 @@ void update_weapon_upgrade_frame_pal(void)
     short class_id;
 
     SetBackgroundColor(0, 0, 0);
-    if (g_level_game_mode == GAME_MODE_PLAY && (g_save_menu_flags & 1)) {
-        if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, 0, 0) == 0)
+    if (g_level_game_mode == GAME_MODE_PLAY && (g_save_menu_flags & SAVE_FLAG_CARD_REMOVED)) {
+        if (game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, 0, 0) == 0)
             return;
     }
     if (stub_return_zero_4_any() != 0)

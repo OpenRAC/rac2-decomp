@@ -38,11 +38,11 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
     int ready, result;
     crawler_update_hits_aim(object);
     switch(object->state) {
-    case 0:
+    case CRAWLER_STARTS:
         herd_animal_init(object);
         if(!object || object->state==MOBY_FREE || object->state==MOBY_DELETED) return;
         break;
-    case 1: {
+    case CRAWLER_WAITS: {
         int trigger;
         ready=0;
         switch(state->attack_kind) {
@@ -64,17 +64,17 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         if(ready) {
             state->move.area_path=state->shape_index; object->collision=object->pclass->collision;
             object->update_dist=state->near_range; qzero_nc(state->move.velocity);
-            state->delay=math_random_int_range(0,180); moby_set_state(object,3,-1);
+            state->delay=math_random_int_range(0,180); moby_set_state(object,CRAWLER_WAITS_TO_RISE,-1);
         }
         break;
     }
-    case 3:
+    case CRAWLER_WAITS_TO_RISE:
         if(fast_dec_word_timer(&state->delay)) {
             if(object->next_seq!=4) anim_start_blended(object,4,0,10);
-            object->in_view=1; object->flags&=0xFFFE;moby_set_state(object,2,0);
+            object->in_view=1; object->flags&=0xFFFE;moby_set_state(object,CRAWLER_DIGS,0);
         }
         break;
-    case 2:
+    case CRAWLER_DIGS:
         if(moby_get_anim_value(object)<12.0f) {
             qcopy_nc(old,object->position); old[2]=state->ground_z;
             part_spawn_radial_dust_puffs(object,old,3,1,1.5f,0.5f,0,0.1f,0.8f);
@@ -84,16 +84,16 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
                 object->flags&=0xFFFE; object->in_view=1; object->flags|=0x1000;
                 state->delay=math_random_int_range(180,360);crawler_choose_goal(object);
                 if(object->next_seq!=9) anim_start_blended(object,9,0,10);
-                moby_set_state(object,6,1);
+                moby_set_state(object,CRAWLER_WANDERS,1);
             break; } case 1: {
                 object->flags&=0xEFFF;
                 if(object->next_seq!=11) anim_start_blended(object,11,0,10);
                 state->delay=0; object->in_view=0; object->flags|=1;
-                moby_set_state(object,1,-1);
+                moby_set_state(object,CRAWLER_WAITS,-1);
             break; } }
         }
         break;
-    case 4: {
+    case CRAWLER_LEAPS: {
         Moby *collisionMoby;
         Moby *ground=(Moby *)object;
         qcopy_nc(old,object->position);FastVecAdd(object->position,object->position,state->reaction.velocity);
@@ -117,7 +117,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
                     ground->collision=ground->pclass->collision;ground->in_view=1;ground->flags&=0xFFFE;
                     state->delay=math_random_int_range(180,360);crawler_choose_goal(object);
                     if(object->next_seq!=15) anim_start_blended(object,15,0,5);
-                    moby_set_state(object,5,-1);
+                    moby_set_state(object,CRAWLER_LANDS,-1);
                     goto no_overlap_response;
                 }
             }
@@ -130,14 +130,14 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         if(object->position[2]<state->ground_z) object->position[2]=state->ground_z;
         break;
     }
-    case 5:
+    case CRAWLER_LANDS:
         moby_step_at_own_position(object);
         if(object->anim_flags&2) {
             if(object->next_seq!=9) anim_start_blended(object,9,0,2);
-            moby_set_state(object,6,1);
+            moby_set_state(object,CRAWLER_WANDERS,1);
         }
         break;
-    case 6:
+    case CRAWLER_WANDERS:
         switch(object->behavior) {
         case 0:
             moby_step_at_own_position(object);
@@ -145,7 +145,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
                 if(!state->delay) {
                     state->delay=math_random_int_range(180,360);crawler_choose_goal(object);
                     if(object->next_seq!=9) anim_start_blended(object,9,0,10);
-                    moby_set_state(object,6,1);
+                    moby_set_state(object,CRAWLER_WANDERS,1);
                 } else if(object->next_seq!=(rand()&1)) anim_start_blended(object,rand()&1,0,10);
             }
             break;
@@ -153,14 +153,14 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
             if((crawler_move_toward_goal(object,120,360,90,8,0,2,1)&0x80)||!state->delay) {
                 state->delay=math_random_int_range(30,90);
                 if(object->next_seq!=(rand()&1)) anim_start_blended(object,rand()&1,0,10);
-                moby_set_state(object,6,0);
+                moby_set_state(object,CRAWLER_WANDERS,0);
             }
             break;
         case 2:
             qcopy_nc(state->point,state->target_position);
             if(crawler_move_toward_goal(object,120,360,90,8,0,2,1)&0x80) {
                 if(object->next_seq!=5) anim_start_blended(object,5,0,10);
-                moby_set_state(object,2,1);
+                moby_set_state(object,CRAWLER_DIGS,1);
             }
             break;
         }
@@ -171,27 +171,27 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
                 state->alert_frames=600;state->move.area_path=state->shape_index;state->wake_mode=1;
                 qcopy_nc(state->point,state->goal);
                 if(object->next_seq!=9)anim_start_blended(object,9,0,math_random_int_range(3,6));
-                moby_set_state(object,8,0);state->stuck_count=0;
+                moby_set_state(object,CRAWLER_ATTACKS,0);state->stuck_count=0;
                 break;
             }
             if(!math_random_int_below(9)) {
                 state->move.area_path=state->shape_index;state->chase_frames=math_random_int_range(300,360)*2;
                 if(object->next_seq!=((rand()&1)+2))anim_start_blended(object,(rand()&1)|2,0,10);
-                moby_set_state(object,7,0);
+                moby_set_state(object,CRAWLER_HUNTS,0);
             }
-        } else if(object->state==6 && state->wake_mode==0 && object->behavior!=2) {
+        } else if(object->state==CRAWLER_WANDERS && state->wake_mode==0 && object->behavior!=2) {
             if(object->next_seq!=9)anim_start_blended(object,9,0,10);
-            moby_set_state(object,6,2);
+            moby_set_state(object,CRAWLER_WANDERS,2);
         }
         break;
-    case 7:
+    case CRAWLER_HUNTS:
         switch(object->behavior) { case 0: {
             moby_step_at_own_position(object);
             if((object->anim_flags&2) && (unsigned)(object->seq-2)<2)state->delay=0;
             if(!state->delay) {
                 state->delay=math_random_int_range(180,360);
                 if(object->next_seq!=9)anim_start_blended(object,9,0,10);
-                moby_set_state(object,7,1);
+                moby_set_state(object,CRAWLER_HUNTS,1);
             }
         break; } case 1: {
             int moved;
@@ -201,7 +201,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
             if(!state->delay) {
                 crawler_choose_goal(object);state->delay=math_random_int_range(20,60);
                 if(object->next_seq!=(rand()&1))anim_start_blended(object,rand()&1,0,10);
-                moby_set_state(object,7,0);
+                moby_set_state(object,CRAWLER_HUNTS,0);
             }
         break; } }
         if(math_random_int_below(7))break;
@@ -211,11 +211,11 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
                 state->mood=2;
                 if(!math_random_int_below(4)) {
                     if(object->next_seq!=6)anim_start_blended(object,6,0,math_random_int_range(3,6));
-                    moby_set_state(object,8,1);
+                    moby_set_state(object,CRAWLER_ATTACKS,1);
                 }
                 if(!state->chase_frames) {
                     if(object->next_seq!=(rand()&1))anim_start_blended(object,rand()&1,0,10);
-                    moby_set_state(object,6,0);
+                    moby_set_state(object,CRAWLER_WANDERS,0);
                 }
                 break;
             }
@@ -223,10 +223,10 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
         if(!state->wander_frames && (vec_distance_xy(object->position,state->goal)<12 || state->alert_frames)) {
             qcopy_nc(state->point,state->goal);
             if(object->next_seq!=9)anim_start_blended(object,9,0,math_random_int_range(3,6));
-            moby_set_state(object,8,0);state->stuck_count=0;
+            moby_set_state(object,CRAWLER_ATTACKS,0);state->stuck_count=0;
         }
         break;
-    case 8: {
+    case CRAWLER_ATTACKS: {
         int blocked=0;
         qcopy_nc(state->point,state->goal);
         switch(object->behavior) {
@@ -235,13 +235,13 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
             if(state->stuck_count>60) {
                 if(vec_distance_xy(object->position,state->goal)<6 && FastDiffRots(object->rot[2],fast_arc_tan(state->goal[0]-object->position[0],state->goal[1]-object->position[1]))<DEG(90)) {
                     if(object->next_seq!=6)anim_start_blended(object,6,0,math_random_int_range(3,6));
-                    moby_set_state(object,8,1);
+                    moby_set_state(object,CRAWLER_ATTACKS,1);
                 } else { state->stuck_count=0; blocked=1; }
             }
             if(vec_distance_xy(object->position,state->goal)<4.2f) {
                 if(FastDiffRots(object->rot[2],fast_arc_tan(state->goal[0]-object->position[0],state->goal[1]-object->position[1]))<DEG(90)) {
                     if(object->next_seq!=6)anim_start_blended(object,6,0,math_random_int_range(3,6));
-                    moby_set_state(object,8,1);
+                    moby_set_state(object,CRAWLER_ATTACKS,1);
                 }
             }
             if(!state->alert_frames) {
@@ -249,11 +249,11 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
                     if(!state->chase_frames) {
                         state->delay=0;
                         if(object->next_seq!=(rand()&1))anim_start_blended(object,rand()&1,0,10);
-                        moby_set_state(object,6,0);
+                        moby_set_state(object,CRAWLER_WANDERS,0);
                     } else {
                         crawler_move_toward_goal(object,360,180,180,16,0.2f,4,0.5f);
                         state->delay=0;state->wander_frames=math_random_int_range(90,180);
-                        crawler_choose_goal(object);moby_set_state(object,7,0);
+                        crawler_choose_goal(object);moby_set_state(object,CRAWLER_HUNTS,0);
                     }
                     break;
                 }
@@ -264,7 +264,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
             moby_step_at_own_position(object);
             if(object->seq==6 && (object->anim_flags&2)) {
                 if(object->next_seq!=7)anim_start_blended(object,7,0,5);
-                moby_set_state(object,8,2);
+                moby_set_state(object,CRAWLER_ATTACKS,2);
             }
             break;
         case 2:
@@ -275,7 +275,7 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
                 crawler_spawn_spit_effect(object);
                 if(object->anim_flags&2) {
                     if(object->next_seq!=8)anim_start_blended(object,8,0,10);
-                    moby_set_state(object,8,3);
+                    moby_set_state(object,CRAWLER_ATTACKS,3);
                 }
             }
             break;
@@ -283,32 +283,32 @@ void UpdateTaboraChaseEnemyAI(Moby *object)
             moby_step_at_own_position(object);
             if(object->anim_flags&2) {
                 state->alert_frames=0;state->delay=0;state->chase_frames=0;state->stuck_count=0;
-                state->wander_frames=math_random_int_range(90,180);moby_set_state(object,7,0);crawler_choose_goal(object);
+                state->wander_frames=math_random_int_range(90,180);moby_set_state(object,CRAWLER_HUNTS,0);crawler_choose_goal(object);
             }
             break;
         }
         break;
     }
-    case 9:
+    case CRAWLER_IS_HIT:
         state->hit_frames++; result=moby_dispatch_action_by_kind(object,&state->reaction.fade.timer);
-        if(result&1)moby_set_state(object,11,-1);
+        if(result&1)moby_set_state(object,CRAWLER_DIES,-1);
         else if((result&2) || state->hit_frames>360) {
             state->hit_frames=0;state->reaction.phase=2;qzero_nc(state->move.velocity);state->delay=0;
-            if(state->info.health<=0)moby_set_state(object,11,-1);
+            if(state->info.health<=0)moby_set_state(object,CRAWLER_DIES,-1);
             else if(!coll_check_object_inside_polygon(object)) {
                 if(object->next_seq!=9)anim_start_blended(object,9,0,10);
-                moby_set_state(object,10,-1);
+                moby_set_state(object,CRAWLER_TURNS_BACK,-1);
             } else {
                 if(object->next_seq)anim_start_blended(object,0,0,10);
-                moby_set_state(object,7,0);
+                moby_set_state(object,CRAWLER_HUNTS,0);
             }
         }
         break;
-    case 10:
+    case CRAWLER_TURNS_BACK:
         state->move.arrive_distance=0.1f;moby_turn_toward_target_l01(object,state->target_position);
-        if(!(state->move.result&0x100))moby_set_state(object,7,0);
+        if(!(state->move.result&0x100))moby_set_state(object,CRAWLER_HUNTS,0);
         break;
-    case 11: {
+    case CRAWLER_DIES: {
         int index;
         u8 idx;
         part_spawn_sparks_around(object);part_spawn_yellow_spark_burst(object,&g_zero_vector_l08);

@@ -21,7 +21,7 @@ extern void stub_empty_12(int, int, float);
 extern void hud_add_moby_marker(void *, float, u32, void *, int, float, int, float, int);
 extern void gfx_register_world_draw_callback(void (*)(char *), char *);
 extern void anim_start_blended_pal(void *, int, int, int);
-extern s32 swingshot_hook_spawn_pal(Moby *arg0, f32 fparg0);
+extern s32 swingshot_hook_spawn_pal(Moby *moby, f32 fparg0);
 
 /* Updates the Swingshot each frame. Its hook follows the hero's target, flies out to it, pulls the hero along, and lets go when the swing ends (PAL build). */
 void swingshot_update_pal(Moby *moby)
@@ -93,11 +93,11 @@ have:
             }
         } else if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING) {
             if (hook_vars != 0) {
-                f32 d = fast_vec_dist(g_hero.swing_target_moby->position, swingshot_vars->target->position);
+                f32 target_distance = fast_vec_dist(g_hero.swing_target_moby->position, swingshot_vars->target->position);
                 int flight_frames = 6;
                 if (g_hero.items[0].ready_frames <= 0x18)
                     flight_frames = 4;
-                *(f32 *)(hook_vars + 4) = d / (f32)flight_frames;
+                *(f32 *)(hook_vars + 4) = target_distance / (f32)flight_frames;
                 swingshot_vars->f20 = 0.28f;
                 swingshot_vars->f1C = 1.0f;
                 swingshot_vars->f18 = 0.0f;

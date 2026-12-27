@@ -126,7 +126,7 @@ int crawler_move_toward_goal(Moby *object, float accel, float unused1, float dam
                   accel * DEG_PER_SEC_SQ(1),
                   damping * DEG_PER_SEC(1));
     state->move.arrive_distance = friction;
-    if (fast_dec_word_timer((u8 *)state + 0x474) != 0) {
+    if (fast_dec_word_timer((u8 *)&state->unk_474) != 0) {
         state->unk_46C = -state->unk_46C;
         state->unk_470 = state->unk_46C * DEG(1);
         state->unk_474 = math_random_float_range(30.0f, 90.0f);
@@ -139,7 +139,7 @@ int crawler_move_toward_goal(Moby *object, float accel, float unused1, float dam
     amount = FastVecLength(state->move.velocity);
     amount += math_fabs(state->move.turn_velocity);
     if (result & 15) {
-        fast_dec_word_timer((u8 *)state + 0x448);
+        fast_dec_word_timer((u8 *)&state->chase_frames);
         amount = math_fabs(state->move.turn_velocity) + PER_SEC(0.6f);
     }
     object->anim_speed = amount * 29.999998f;
@@ -186,7 +186,7 @@ extern float math_approach_target_with_direction_mode(void *, float, void *, flo
 void crawler_update_hits_aim(Moby *object)
 {
     float point[4], angles[4], matrix[16], inverse[16], other[16];
-    char *state = object->pvars;
+    CrawlerVars *state = object->pvars;
     float yaw, pitch, target;
     float pointX, pointY;
     float *pitchAngle, *rollAngle;
@@ -205,19 +205,19 @@ void crawler_update_hits_aim(Moby *object)
         object->shadow_range = 22;
     }
     moby_store_ground_height(object);
-    if (object->position[2] < *(float *)(state + 0x434) + 0.12f) {
+    if (object->position[2] < state->ground_z + 0.12f) {
         if (GetCollHitMaterial() == 1 || GetCollHitMaterial() == 11) {
-            *(int *)(state + 0x20) = 0;
+            state->info.health = 0;
             object->state = 11;
             return;
         }
     }
     object->scale +=
         (object->pclass->scale * 1.7f - object->scale) * 0.05f;
-    hit = moby_apply_damage_to_object(object, state + 0x50, 0);
+    hit = moby_apply_damage_to_object(object, &state->reaction, 0);
     if (hit) {
-        if (hit == 5) *(int *)(state + 0xE0) = 0;
-        *(int *)(state + 0x48C) = 240;
+        if (hit == 5) state->reaction.spin[0] = 0;
+        state->alert_frames = 240;
         crawler_release_sounds(object);
     }
     if (object->state < 9 && object->state != 4) {
@@ -233,41 +233,41 @@ void crawler_update_hits_aim(Moby *object)
         vec_scale_to_length(angles, g_collision_hit_l08.normal.i, 1.0f);
         matrix_mul_vec3(angles, angles, inverse);
         target = fast_arc_tan(angles[2], angles[0]);
-        math_approach_target_with_direction_mode(pitchAngle, target, state + 0x460, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
+        math_approach_target_with_direction_mode(pitchAngle, target, &state->pad_454[12], DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
         target = -fast_arc_tan(angles[2], angles[1]);
-        math_approach_target_with_direction_mode(rollAngle, target, state + 0x464, DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
+        math_approach_target_with_direction_mode(rollAngle, target, &state->pad_454[16], DEG_PER_SEC(6), DEG_PER_SEC(6), PER_SEC(DEG(360)), 0);
     }
     if (object->state == 8 && !object->behavior) {
         moby_transform_joint_to_world(object, 1, point);
-        if (*(int *)(state + 0x250) == (int)g_hero.moby) {
-            qcopy(state + 0x210, g_hero.motion.pos);
-            qcopy(state + 0x230, g_hero.motion.near_ground_point);
+        if (state->hit == (int)g_hero.moby) {
+            qcopy(state->search_center, g_hero.motion.pos);
+            qcopy(state->goal, g_hero.motion.near_ground_point);
         }
         pointY = point[1];
         pointX = point[0];
-        yaw = fast_arc_tan(*(float *)(state + 0x230) - pointX, *(float *)(state + 0x234) - pointY);
-        pitch = fast_arc_tan(vec_distance_xy(point, state + 0x230), *(float *)(state + 0x238) - point[2]);
+        yaw = fast_arc_tan(state->goal[0] - pointX, state->goal[1] - pointY);
+        pitch = fast_arc_tan(vec_distance_xy(point, state->goal), state->goal[2] - point[2]);
         yaw = fast_subtract_rotations(yaw, object->rot[2]) * 0.5f;
         pitch = fast_subtract_rotations(-pitch, object->rot[1]) * PER_SEC(20);
         {
             int i;
             for (i = 0; i < 3; i++) {
-                *(float *)(state + 0x2C8 + i * 0x80) = yaw;
-                if (yaw > DEG(30)) *(float *)(state + 0x2C8 + i * 0x80) = DEG(30);
-                else if (yaw < -DEG(30)) *(float *)(state + 0x2C8 + i * 0x80) = -DEG(30);
-                *(float *)(state + 0x2C4 + i * 0x80) = pitch;
+                *(float *)(&state->pad_258[112] + i * 0x80) = yaw;
+                if (yaw > DEG(30)) *(float *)(&state->pad_258[112] + i * 0x80) = DEG(30);
+                else if (yaw < -DEG(30)) *(float *)(&state->pad_258[112] + i * 0x80) = -DEG(30);
+                *(float *)(&state->pad_258[108] + i * 0x80) = pitch;
             }
         }
     } else {
         int i;
         for (i = 0; i < 3; i++) {
-            *(float *)(state + 0x2C0 + i * 0x80) = 0;
-            *(float *)(state + 0x2C4 + i * 0x80) = 0;
+            *(float *)(&state->pad_258[104] + i * 0x80) = 0;
+            *(float *)(&state->pad_258[108] + i * 0x80) = 0;
         }
     }
     {
         int i;
-        for (i = 0; i < 3; i++) joint_turn_update(object, state + 0x260 + i * 0x80, 3, 0.02f, 0.4f);
+        for (i = 0; i < 3; i++) joint_turn_update(object, &state->pad_258[8] + i * 0x80, 3, 0.02f, 0.4f);
     }
 }
 
@@ -276,36 +276,36 @@ void crawler_spawn_spit_effect(Moby *object)
 {
     float origin[4], end[4], start[4], step[4], matrix[12], point[4];
     float velocity[4], accel[4], position[4];
-    char *state = object->pvars;
+    CrawlerVars *state = object->pvars;
     Particle *particle;
     float heading, angle;
     int fade_in, hold, fade_out;
-    coll_test_hit_at_bone(object, 1, 0.5f, (float)*(u8 *)(state+0x34), 1, 1.0f, 0, 1, 0);
+    coll_test_hit_at_bone(object, 1, 0.5f, (float)state->info.damage, 1, 1.0f, 0, 1, 0);
     copy_matrix_rotation(matrix,object->rot_rows[0]);
     moby_transform_joint_to_world(object,1,point);
     qcopy_nc(origin,point);
     matrix[2]=0;
     qcopy_nc(start,origin);
     vec_scale_to_length(end,matrix,3.0f);
-    if (*(int *)(state+0x250)) {
-        if ((unsigned)(g_hero.state.control_mode-17)<2) end[2]=*(float *)(state+0x218)-start[2];
-        else end[2]=*(float *)(state+0x248)-start[2];
+    if (state->hit) {
+        if ((unsigned)(g_hero.state.control_mode-17)<2) end[2]=state->search_center[2]-start[2];
+        else end[2]=state->unk_248-start[2];
         if (end[2]>1.2f) end[2]=1.2f;
         else if(end[2]<-1.2f) end[2]=-1.2f;
     }
     FastVecAdd(end,end,start);
     effect_create_timed(end,object,1,0x808080,127,30,255,0.5f);
-    coll_cast_object_line(object, start, end, 1, (float)*(u8 *)(state+0x34), 1.0f, 0, 1, 0);
+    coll_cast_object_line(object, start, end, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
     vec_scale_to_length(step,matrix+4,0.1f);
     FastVecAdd(start,start,step);
     FastVecAdd(end,end,step);
     end[2]+=math_random_float_range(-0.2f,0.2f);
-    coll_cast_object_line(object, start, end, 1, (float)*(u8 *)(state+0x34), 1.0f, 0, 1, 0);
+    coll_cast_object_line(object, start, end, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
     vec_scale_to_length(step,matrix+4,-0.2f);
     FastVecAdd(start,start,step);
     FastVecAdd(end,end,step);
     end[2]+=math_random_float_range(-0.2f,0.2f);
-    coll_cast_object_line(object, start, end, 1, (float)*(u8 *)(state+0x34), 1.0f, 0, 1, 0);
+    coll_cast_object_line(object, start, end, 1, (float)state->info.damage, 1.0f, 0, 1, 0);
     heading=object->rot[2];
     velocity[3]=0.6f; accel[3]=1.5f;
     { int i; for(i=1;i>=0;i--) {

@@ -57,24 +57,24 @@ void path_gunner_update_pal(Moby *obj)
             state = (unsigned char)(s8)obj->state;
             if (vars->start_behavior > 0) {
                 if (state < 3) {
-                    moby_set_state(obj, 2, 1);
+                    moby_set_state(obj, PATH_GUNNER_MOVES_TO_PATH, 1);
                 } else if (state < 8) {
                     if (IsPointInCuboid(obj->position, vars->cuboid_index)) {
-                        if (vars->cuboid != -1) moby_set_state(obj, 6, 1);
-                        else moby_set_state(obj, 5, 1);
+                        if (vars->cuboid != -1) moby_set_state(obj, PATH_GUNNER_HOVERS_IN_AREA, 1);
+                        else moby_set_state(obj, PATH_GUNNER_LEAVES_PATH, 1);
                     } else {
-                        if (vars->cuboid != -1) moby_set_state(obj, 4, 1);
-                        else moby_set_state(obj, 3, 1);
+                        if (vars->cuboid != -1) moby_set_state(obj, PATH_GUNNER_FOLLOWS_PATH_IN_AREA, 1);
+                        else moby_set_state(obj, PATH_GUNNER_FOLLOWS_PATH, 1);
                     }
                 }
             } else if (state >= 4) {
                 if (state < 8) {
                     if (IsPointInCuboid(obj->position, vars->cuboid_index)) {
-                        if (vars->cuboid != -1) moby_set_state(obj, 6, 1);
-                        else moby_set_state(obj, 5, 1);
+                        if (vars->cuboid != -1) moby_set_state(obj, PATH_GUNNER_HOVERS_IN_AREA, 1);
+                        else moby_set_state(obj, PATH_GUNNER_LEAVES_PATH, 1);
                     } else {
-                        if (vars->cuboid != -1) moby_set_state(obj, 4, 1);
-                        else moby_set_state(obj, 3, 1);
+                        if (vars->cuboid != -1) moby_set_state(obj, PATH_GUNNER_FOLLOWS_PATH_IN_AREA, 1);
+                        else moby_set_state(obj, PATH_GUNNER_FOLLOWS_PATH, 1);
                     }
                 }
             }
@@ -86,8 +86,8 @@ void path_gunner_update_pal(Moby *obj)
                 if (vars->start_behavior == 2) {
                     if ((unsigned int)((unsigned char)(s8)obj->state - 3) < 5) obj->behavior = 2;
                 } else if ((unsigned int)((unsigned char)(s8)obj->state - 3) < 5) {
-                    if (vars->cuboid != -1) moby_set_state(obj, 4, 1);
-                    else moby_set_state(obj, 3, 1);
+                    if (vars->cuboid != -1) moby_set_state(obj, PATH_GUNNER_FOLLOWS_PATH_IN_AREA, 1);
+                    else moby_set_state(obj, PATH_GUNNER_FOLLOWS_PATH, 1);
                 }
             }
             break;
@@ -100,7 +100,7 @@ void path_gunner_update_pal(Moby *obj)
             ++vars->stuck_frames;
             hit_flags = moby_dispatch_action_by_kind(obj, &vars->reaction.fade.timer);
             if (hit_flags & 1) {
-                moby_set_state(obj, 8, -1);
+                moby_set_state(obj, PATH_GUNNER_EXPLODES, -1);
             } else if (hit_flags & 2) {
                 if (obj->next_seq != 1) anim_start_blended_pal(obj, 1, 0, 10);
                 vars->stuck_frames = 0;
@@ -113,7 +113,7 @@ void path_gunner_update_pal(Moby *obj)
         case 0:
             STUB_printf(g_str_path_gunner_debug);
             break;
-        case 2: {
+        case PATH_GUNNER_MOVES_TO_PATH: {
             LevelPath *path;
             if (actor_move_toward_goal_pal(obj, 12.0f, 12.0f,
                                  fast_arc_tan(vars->goal[0] - obj->position[0],
@@ -126,13 +126,13 @@ void path_gunner_update_pal(Moby *obj)
                         vars->desired = 0;
                         qcopy(vars->goal, g_paths_l06[vars->path]->points);
                         qcopy(vars->path_goal, vars->goal);
-                        moby_set_state(obj, 3, -1);
-                    } else moby_set_state(obj, 4, -1);
+                        moby_set_state(obj, PATH_GUNNER_FOLLOWS_PATH, -1);
+                    } else moby_set_state(obj, PATH_GUNNER_FOLLOWS_PATH_IN_AREA, -1);
                 } else qcopy(vars->goal, &path->points[vars->desired]);
             }
             break;
         }
-        case 3: {
+        case PATH_GUNNER_FOLLOWS_PATH: {
             /* Its own block: these stack slots are free again for the next case. */
             {
                 L06Basis basis;
@@ -217,8 +217,8 @@ void path_gunner_update_pal(Moby *obj)
             }
             break;
         }
-        case 4:
-        case 6: {
+        case PATH_GUNNER_FOLLOWS_PATH_IN_AREA:
+        case PATH_GUNNER_HOVERS_IN_AREA: {
             /* Its own block: these stack slots are free again for the next case. */
             {
                 float local[4];
@@ -253,7 +253,7 @@ void path_gunner_update_pal(Moby *obj)
                 }
                 if (vars->holds_position) qcopy(vars->goal, obj->position);
                 vars->goal[2] = record->position[2] + 1.0f;
-                if ((unsigned char)(s8)obj->state == 6)
+                if ((unsigned char)(s8)obj->state == PATH_GUNNER_HOVERS_IN_AREA)
                     fast_arc_tan(vars->aim.position[0] - obj->position[0],
                                 vars->aim.position[1] - obj->position[1]);
                 actor_move_local_axes_pal(obj, 1, basis.direction, basis.inverse,
@@ -302,7 +302,7 @@ void path_gunner_update_pal(Moby *obj)
             }
             break;
         }
-        case 8: {
+        case PATH_GUNNER_EXPLODES: {
             float local[4], direction[4], velocity[4];
             VoicePoolRow *rec;
             Moby *effect;

@@ -25,21 +25,6 @@ extern float g_debris_speed __attribute__((sda));
 extern float g_debris_scale_factor_l07 __attribute__((sda));
 
 /* The spawned object and its state block, as far as SpawnBallisticMoby uses them. */
-typedef struct {
-    char pad00[0x10];
-    float pos[4];          /* 0x10 */
-    char pad20[0x04];
-    char *pClass;          /* 0x24: class data; +0x24 is its base scale */
-    char pad28[0x04];
-    float scale;           /* 0x2C */
-    char pad30[0x04];
-    unsigned short flags;  /* 0x34 */
-    char pad36[0x32];
-    char *pVars;           /* 0x68 */
-    char pad6C[0x54];
-    float mtx[12];         /* 0xC0 */
-    float rot[4];          /* 0xF0 */
-} F43E0Moby;
 
 typedef struct {
     float offset[4];       /* 0x00 */

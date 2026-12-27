@@ -156,7 +156,7 @@ void robot_init(Moby *object) {
     DamoselRobotVars *vars = object->pvars;
     float turn_degrees, turn_speed;
 
-    ((u8 *)vars)[0x70] = 9;
+    vars->reaction.state = 9;
     vars->reaction.behavior = 4;
     vars->reaction.radius = 0.8f;
     vars->reaction.height = 0.9f;
@@ -165,7 +165,7 @@ void robot_init(Moby *object) {
         vars->info.max_health = 16;
         vars->info.health = 16;
     }
-    ((u8 *)vars)[0x28] = 3;
+    vars->info.weight = 3;
     vars->move.arrive_distance = 0.25f;
     vars->move.radius = 0.8f;
     vars->move.gravity = PER_SEC_SQ(20);

@@ -59,12 +59,12 @@ void hero_update_button_hold_timers_pal(void)
     if (g_notice_owner_l00 != 0)
         return;
     pad = &g_pad_state;
-    if (pad->pressed & 0x10)
+    if (pad->pressed & PAD_TRIANGLE)
         hero->quick_swap_tap_timer = 17;
     timer = *(u32 *)&hero->quick_swap_tap_timer;
     if (timer == 0)
         return;
-    if (pad->raw_released & 0x10) {
+    if (pad->raw_released & PAD_TRIANGLE) {
         if (hero->quick_swap_tap_window == 0) {
             hero->quick_swap_tap_window = 17;
             return;

@@ -60,7 +60,7 @@ void shooting_enemy_update_pal(Moby *moby)
     LevelPath *path;
     int voice_slot;
     int idle_mode, walk_mode, damage_flags, st;
-    float landing_ground_z, descend_goal_z, stop_z, height, clearance, ground_z, ground_clearance, shot_anim_frame, dot, melee_anim_frame, volley_anim_frame, sx, sy, spark_drift;
+    float landing_ground_z, descend_goal_z, stop_z, height, clearance, ground_z, ground_clearance, shot_anim_frame, dot, melee_anim_frame, volley_anim_frame, spark_size_a, spark_size_b, spark_drift;
 
     if (g_hero.vehicle_mode == HERO_AS_CLANK)
         return;
@@ -397,10 +397,10 @@ void shooting_enemy_update_pal(Moby *moby)
             part_spawn_spinning_effect_moby(moby, shot_velocity, muzzle_pos, 0, 0, vars->info.damage);
         } else if (volley_anim_frame < 17.0f && moby->next_seq == 0x1E) {
             moby_transform_joint_to_world(moby, 4, muzzle_pos);
-            sx = math_random_float_range(1.0f, 1.5f) * 210000.0f;
-            sy = math_random_float_range(0.2f, 0.4f) * 210000.0f;
+            spark_size_a = math_random_float_range(1.0f, 1.5f) * 210000.0f;
+            spark_size_b = math_random_float_range(0.2f, 0.4f) * 210000.0f;
             spark_drift = math_random_signed_float_range(0.0f, 0.1f);
-            part_spawn_gravity_fade(muzzle_pos, &g_zero_vector_l00, 3, 0x808080, 9, 0x4F, 0, 0, sx, sy, spark_drift);
+            part_spawn_gravity_fade(muzzle_pos, &g_zero_vector_l00, 3, 0x808080, 9, 0x4F, 0, 0, spark_size_a, spark_size_b, spark_drift);
         }
         break;
     }

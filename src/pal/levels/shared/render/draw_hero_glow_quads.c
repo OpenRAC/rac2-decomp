@@ -18,7 +18,6 @@ void DrawHeroGlowQuads_pal(void)
 {
     int index, alpha;
     float value, divisor, size, step, peak;
-    unsigned int color;
 
     if (g_current_game_mode_l00 == GAME_MODE_CUTSCENE || g_current_game_mode_l00 == GAME_MODE_SPACE) {
         for (index = 0; index < g_hero.draw_queue_count; index++)

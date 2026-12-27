@@ -116,7 +116,7 @@ s32 menu_draw_mission_reward_pal(void) {
     f32 screen_center_x, pulse, image_y;
     void *sprite;
     char *text;
-    s32 x, y, t, hx;
+    s32 x, y, blink_frame, hx;
     
     u32 blink_color, color;
 
@@ -129,11 +129,11 @@ s32 menu_draw_mission_reward_pal(void) {
         gfx_draw_scaled_object(sprite, screen_center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l10, 0.5f, 1), 0x60442D00, 1.0f, 0.0f);
         sprite = image_table_find(g_ui_l10->images, 0x44);
         gfx_draw_scaled_object(sprite, screen_center_x, (f32)label_y(sprite, 200.0f, g_hud_scale_l10, 0.5f, 1), 0x55F0C070, 1.0f, 0.0f);
-        t = g_level_frame_count_l10 % 50;
-        if (t >= 25)
-            pulse = 1.0f - (f32)(t - 25) * 0.04f;
+        blink_frame = g_level_frame_count_l10 % 50;
+        if (blink_frame >= 25)
+            pulse = 1.0f - (f32)(blink_frame - 25) * 0.04f;
         else
-            pulse = (f32)t * 0.04f;
+            pulse = (f32)blink_frame * 0.04f;
         blink_color = FastTweenColor(0x80FFDE8D, 0x60442D00, pulse);
         color = (g_pad_state.held & PAD_RIGHT) ? 0x80007FFF : blink_color;
         sprite = image_table_find(g_ui_l10->images, 0x4A);

@@ -42,7 +42,7 @@ void patrol_shooter_update_us2(Moby *moby)
     actor_init_and_check_hits(moby);
     path_data = g_paths_l06[vars->path];
     switch (moby->behavior) {
-    case 0:
+    case PATROL_SHOOTER_IS_CALM:
         if (vars->sees_near == 1) {
             if (vars->is_startled) {
                 vars->is_startled = 0;
@@ -57,23 +57,23 @@ void patrol_shooter_update_us2(Moby *moby)
             actor_choose_idle_anim(moby);
         }
         break;
-    case 1:
+    case PATROL_SHOOTER_IS_ALERT:
         if (vars->sees_near == 1 || vars->sees_far == 1)
             actor_choose_idle_anim(moby);
         else if (vars->attack_delay == 0)
-            moby->behavior = 0;
+            moby->behavior = PATROL_SHOOTER_IS_CALM;
         vars->was_hit = 0;
         break;
-    case 2:
+    case PATROL_SHOOTER_FIGHTS:
         if (vars->sees_near != 1 && vars->sees_far != 1 && ((s8)moby->anim_flags & MOBY_ANIM_ENDED)) {
             if (vars->path != -1)
                 vars->path_point = path_data->count - 1;
             vars->alert_scale = 2.0f;
-            moby_set_state(moby, 14, 4);
+            moby_set_state(moby, PATROL_SHOOTER_STARTS_CHASE, PATROL_SHOOTER_PATROLS);
             vars->attack_delay = math_random_int_range(580, 600);
         }
         break;
-    case 3:
+    case PATROL_SHOOTER_WAS_HIT:
         hit_flags = moby_dispatch_action_by_kind(moby, &vars->reaction.fade.timer);
         if (hit_flags & 1) {
             SetDeathBits_us2(moby, 0, 3);
@@ -85,13 +85,13 @@ void patrol_shooter_update_us2(Moby *moby)
                 if (FastDiffRots(moby->rot[2],
                         fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                     vars->aim.position[1] - moby->position[1])) < DEG(25)) {
-                    moby_set_state(moby, 11, 2);
+                    moby_set_state(moby, PATROL_SHOOTER_SHOOTS, PATROL_SHOOTER_FIGHTS);
                     if (moby->next_seq != 9)
                         anim_start_blended(moby, 9, 0, 2);
                     vars->info.look_range = FloatToInt(20.0f);
                     vars->info.look_height = FloatToInt(8.0f);
                 } else {
-                    moby_set_state(moby, 9, 2);
+                    moby_set_state(moby, PATROL_SHOOTER_NOTICES, PATROL_SHOOTER_FIGHTS);
                     if (moby->next_seq != 18)
                         anim_start_blended(moby, 18, 0, 10);
                     vars->info.look_range = FloatToInt(20.0f);
@@ -99,7 +99,7 @@ void patrol_shooter_update_us2(Moby *moby)
                 }
             } else {
                 vars->attack_delay = math_random_int_range(580, 600);
-                moby_set_state(moby, 5, 1);
+                moby_set_state(moby, PATROL_SHOOTER_LOOKS_AROUND, PATROL_SHOOTER_IS_ALERT);
                 if (moby->next_seq != 18)
                     anim_start_blended(moby, 18, 0, 20);
                 vars->info.look_range = FloatToInt(20.0f);
@@ -107,22 +107,22 @@ void patrol_shooter_update_us2(Moby *moby)
             }
         }
         break;
-    case 4:
+    case PATROL_SHOOTER_PATROLS:
         if (vars->alert_scale <= 0.0f) {
             vars->goal_yaw = math_random_angle();
             qcopy(vars->goal, vars->home);
             vars->timer = 270;
-            moby_set_state(moby, 4, -1);
+            moby_set_state(moby, PATROL_SHOOTER_WALKS, -1);
             if (moby->next_seq != 6)
                 anim_start_blended(moby, 6, 0, 10);
             vars->info.look_range = FloatToInt(20.0f);
             vars->info.look_height = FloatToInt(24.0f);
-            moby_set_state(moby, 5, 1);
+            moby_set_state(moby, PATROL_SHOOTER_LOOKS_AROUND, PATROL_SHOOTER_IS_ALERT);
         }
         break;
     }
     switch (moby->state) {
-    case 1:
+    case PATROL_SHOOTER_STANDS:
         if (FastDecTimer(&vars->timer) && vars->is_alert == 0) {
             if (moby->next_seq != 2)
                 anim_start_blended(moby, 2, 0, 20);
@@ -136,35 +136,35 @@ void patrol_shooter_update_us2(Moby *moby)
             vars->info.look_height = FloatToInt(8.0f);
         }
         break;
-    case 2:
-    case 3:
+    case PATROL_SHOOTER_GESTURES:
+    case PATROL_SHOOTER_GESTURES_ALERT:
         break;
-    case 5:
+    case PATROL_SHOOTER_LOOKS_AROUND:
         if ((s8)moby->anim_flags & MOBY_ANIM_ENDED) {
             vars->goal_yaw = math_random_angle();
             actor_find_path_area_point(moby, vars);
             vars->timer = 270;
-            moby_set_state(moby, 4, -1);
+            moby_set_state(moby, PATROL_SHOOTER_WALKS, -1);
             if (moby->next_seq != 6)
                 anim_start_blended(moby, 6, 0, 10);
             vars->info.look_range = FloatToInt(20.0f);
             vars->info.look_height = FloatToInt(24.0f);
         }
         break;
-    case 4:
+    case PATROL_SHOOTER_WALKS:
         if (actor_steer_toward_goal(moby, vars->goal, vars->goal_yaw, 4.0f,
                               0.25f, vars->turn_speed) ||
             FastDecTimer(&vars->timer)) {
-            moby_set_state(moby, 5, -1);
+            moby_set_state(moby, PATROL_SHOOTER_LOOKS_AROUND, -1);
             if (moby->next_seq != 7)
                 anim_start_blended(moby, 7, 0, 10);
             vars->info.look_range = FloatToInt(20.0f);
             vars->info.look_height = FloatToInt(8.0f);
         }
         break;
-    case 7:
+    case PATROL_SHOOTER_LANDS:
         if ((s8)moby->anim_flags & MOBY_ANIM_ENDED) {
-            moby->state = 9;
+            moby->state = PATROL_SHOOTER_NOTICES;
             if (moby->next_seq != 18)
                 anim_start_blended(moby, 18, 0, 20);
             vars->info.look_range = FloatToInt(20.0f);
@@ -215,16 +215,16 @@ void patrol_shooter_update_us2(Moby *moby)
             }
         }
         break;
-    case 6:
+    case PATROL_SHOOTER_WAKES:
         if ((s8)moby->anim_flags & MOBY_ANIM_ENDED) {
-            moby_set_state(moby, 9, 2);
+            moby_set_state(moby, PATROL_SHOOTER_NOTICES, PATROL_SHOOTER_FIGHTS);
             if (moby->next_seq != 18)
                 anim_start_blended(moby, 18, 0, 20);
             vars->info.look_range = FloatToInt(20.0f);
             vars->info.look_height = FloatToInt(24.0f);
         }
         break;
-    case 8:
+    case PATROL_SHOOTER_FOLLOWS_PATH:
         if (vars->path != -1) {
             Vec4A *waypoint = &path_data->points[vars->path_point];
             actor_steer_toward_goal(moby, waypoint,
@@ -242,7 +242,7 @@ void patrol_shooter_update_us2(Moby *moby)
                         fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                     vars->aim.position[1] - moby->position[1])) < DEG(25)) {
                         qcopy(vars->home, moby->position);
-                        moby_set_state(moby, 10, -1);
+                        moby_set_state(moby, PATROL_SHOOTER_CHASES, -1);
                         if (moby->next_seq != 21)
                             anim_start_blended(moby, 21, 0, 16);
                         vars->info.look_range = FloatToInt(20.0f);
@@ -251,10 +251,10 @@ void patrol_shooter_update_us2(Moby *moby)
                 }
             }
         } else {
-            moby_set_state(moby, 9, -1);
+            moby_set_state(moby, PATROL_SHOOTER_NOTICES, -1);
         }
         break;
-    case 9:
+    case PATROL_SHOOTER_NOTICES:
         if (moby->state_time < 2)
             vars->turn_speed = math_random_signed_float_range(10.0f, 25.0f) * DEG(1);
         if (actor_steer_toward_goal(moby, vars->aim.position,
@@ -264,7 +264,7 @@ void patrol_shooter_update_us2(Moby *moby)
             if (FastDiffRots(moby->rot[2],
                 fast_arc_tan(vars->aim.position[0] - moby->position[0],
                             vars->aim.position[1] - moby->position[1])) < DEG(25)) {
-                moby_set_state(moby, 10, -1);
+                moby_set_state(moby, PATROL_SHOOTER_CHASES, -1);
                 if (moby->next_seq != 21)
                     anim_start_blended(moby, 21, 0, 16);
                 vars->info.look_range = FloatToInt(20.0f);
@@ -272,20 +272,20 @@ void patrol_shooter_update_us2(Moby *moby)
             }
         }
         break;
-    case 10:
+    case PATROL_SHOOTER_CHASES:
         actor_steer_toward_goal(moby, moby->position,
             fast_arc_tan(vars->aim.position[0] - moby->position[0],
                         vars->aim.position[1] - moby->position[1]),
             6.0f, 6.0f, 0.0f);
         if ((s8)moby->anim_flags & MOBY_ANIM_ENDED) {
             if (vec_distance_xy(moby->position, vars->aim.position) < 3.0f) {
-                moby_set_state(moby, 12, -1);
+                moby_set_state(moby, PATROL_SHOOTER_HITS, -1);
                 if (moby->next_seq != 13)
                     anim_start_blended(moby, 13, 10, 20);
                 vars->info.look_range = FloatToInt(20.0f);
                 vars->info.look_height = FloatToInt(24.0f);
             } else {
-                moby_set_state(moby, 11, -1);
+                moby_set_state(moby, PATROL_SHOOTER_SHOOTS, -1);
                 if (moby->next_seq != 9)
                     anim_start_blended(moby, 9, 0, 2);
                 vars->info.look_range = FloatToInt(20.0f);
@@ -293,9 +293,9 @@ void patrol_shooter_update_us2(Moby *moby)
             }
         }
         break;
-    case 11:
+    case PATROL_SHOOTER_SHOOTS:
         if ((s8)moby->anim_flags & MOBY_ANIM_ENDED) {
-            moby_set_state(moby, 13, -1);
+            moby_set_state(moby, PATROL_SHOOTER_PAUSES, -1);
             if (moby->next_seq != 10)
                 anim_start_blended(moby, 10, 0, math_random_int_range(10, 30));
             vars->info.look_range = FloatToInt(20.0f);
@@ -321,7 +321,7 @@ void patrol_shooter_update_us2(Moby *moby)
             vars->reaction.ignores_small = 0;
         }
         break;
-    case 12:
+    case PATROL_SHOOTER_HITS:
         frame = moby_get_anim_value(moby);
         if ((unsigned char)(s8)moby->seq == (unsigned char)(s8)moby->next_seq && frame >= 17.0f && frame <= 25.0f) {
             vars->reaction.ignores_small = 0;
@@ -332,20 +332,20 @@ void patrol_shooter_update_us2(Moby *moby)
             direction[3] = fast_vec_dist(direction, target) * 0.75f;
             coll_sweep_from_object(moby, direction, 1, 0, 1, 0, direction[3], vars->distance, 1.0f);
         } else if ((s8)moby->anim_flags & MOBY_ANIM_ENDED) {
-            moby_set_state(moby, 13, -1);
+            moby_set_state(moby, PATROL_SHOOTER_PAUSES, -1);
             if (moby->next_seq != 11)
                 anim_start_blended(moby, 11, 0, math_random_int_range(10, 30));
             vars->info.look_range = FloatToInt(20.0f);
             vars->info.look_height = FloatToInt(24.0f);
         }
         break;
-    case 13:
+    case PATROL_SHOOTER_PAUSES:
         if ((s8)moby->anim_flags & MOBY_ANIM_ENDED) {
-            if ((unsigned char)(s8)moby->behavior == 4) {
+            if ((unsigned char)(s8)moby->behavior == PATROL_SHOOTER_PATROLS) {
                 vars->alert_scale -= 1.0f;
-                moby_set_state(moby, 14, -1);
+                moby_set_state(moby, PATROL_SHOOTER_STARTS_CHASE, -1);
             } else {
-                moby_set_state(moby, 9, -1);
+                moby_set_state(moby, PATROL_SHOOTER_NOTICES, -1);
                 if (moby->next_seq != 18)
                     anim_start_blended(moby, 18, 0, 10);
                 vars->info.look_range = FloatToInt(20.0f);
@@ -355,7 +355,7 @@ void patrol_shooter_update_us2(Moby *moby)
                 if (FastDiffRots(moby->rot[2],
                     fast_arc_tan(vars->aim.position[0] - moby->position[0],
                                 vars->aim.position[1] - moby->position[1])) < DEG(25)) {
-                    moby_set_state(moby, 10, -1);
+                    moby_set_state(moby, PATROL_SHOOTER_CHASES, -1);
                     if (moby->next_seq != 21)
                         anim_start_blended(moby, 21, 0, 16);
                     vars->info.look_range = FloatToInt(20.0f);
@@ -364,8 +364,8 @@ void patrol_shooter_update_us2(Moby *moby)
             }
         }
         break;
-    case 14:
-        moby_set_state(moby, 10, -1);
+    case PATROL_SHOOTER_STARTS_CHASE:
+        moby_set_state(moby, PATROL_SHOOTER_CHASES, -1);
         if (moby->next_seq != 21)
             anim_start_blended(moby, 21, 0, 16);
         vars->info.look_range = FloatToInt(20.0f);

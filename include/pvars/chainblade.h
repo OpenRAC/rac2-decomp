@@ -5,6 +5,36 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum ChainbladeBehavior {
+    CHAINBLADE_ON_GROUND = 1,
+    CHAINBLADE_IN_AIR = 2,
+    CHAINBLADE_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum ChainbladeState {
+    CHAINBLADE_WAITS = 1,
+    CHAINBLADE_FLIES_TO_ARENA = 2,
+    CHAINBLADE_FLIES_TO_REST = 3, /* the helper fights in the meantime */
+    CHAINBLADE_RESTS = 4,
+    CHAINBLADE_WALKS = 6,
+    CHAINBLADE_SWINGS = 7,
+    CHAINBLADE_IS_HIT = 8,
+    CHAINBLADE_IS_DEAD = 9,
+    CHAINBLADE_GESTURES = 10, /* then goes back to previous_state */
+    CHAINBLADE_FLIES = 11,
+    CHAINBLADE_THROWS_LEFT = 12,
+    CHAINBLADE_HOLDS_LEFT = 13,
+    CHAINBLADE_PULLS_LEFT = 14,
+    CHAINBLADE_THROWS_RIGHT = 15,
+    CHAINBLADE_HOLDS_RIGHT = 16,
+    CHAINBLADE_PULLS_RIGHT = 17,
+    CHAINBLADE_IS_HIT_IN_AIR = 18,
+    CHAINBLADE_TAKES_OFF = 19,
+    CHAINBLADE_LANDS = 20
+};
+
 /*
  * Class 2552 (MOBY_CLASS_CHAINBLADE).
  * Its update: chainblade_update.

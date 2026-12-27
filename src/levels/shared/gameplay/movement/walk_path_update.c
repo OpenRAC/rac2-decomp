@@ -268,10 +268,6 @@ void lane_remember_chosen(Moby *obj, int lane_id) {
 }
 
 extern int mask_is_single_bit_set_and_valid(float);
-typedef struct PathIds {
-    char pad[0x2A0];
-    int ids[32];
-} PathIds;
 /* Chooses the next lane for the ship at a junction. Depending on the mode it picks randomly, the nearest lane or the one that fits the ship's heading best. */
 void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
     int lane_slots[4];
@@ -299,7 +295,7 @@ void WalkPathPickNext(Moby *moby, int mode, int skip_flagged, float lane_mask) {
     for (i = 0; i < count; i++) {
         lane_slot = lane_slots[i];
         entry_ends[i].value = lane_get_entry_end(moby, lane_slot, (short)vars->previous_lane);
-        lane_path = (char *)g_ship_path_table[((PathIds *)vars)->ids[lane_slot]];
+        lane_path = (char *)g_ship_path_table[((SpaceShipVars *)vars)->lane_ids[lane_slot]];
         if (!entry_ends[i].value) entry_points[i] = lane_path + *(int *)lane_path * 16;
         else entry_points[i] = lane_path + 16;
     }

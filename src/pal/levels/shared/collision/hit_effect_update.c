@@ -21,7 +21,7 @@ void hit_effect_update_pal(Moby *moby)
     float random_dir[4] __attribute__((aligned(16)));
     Moby *target = ((HitEffectVars *)moby->pvars)->target;
     int sparks_left;
-    if (!target || target->state == 0xFE || target->state == 0xFD) {
+    if (!target || target->state == MOBY_FREE || target->state == MOBY_DELETED) {
         DeleteMoby(moby);
         return;
     }

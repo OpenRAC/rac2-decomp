@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
 #include "game/moby.h"
@@ -15,7 +16,7 @@ void feltzin_target_spawn_random_pal(u8 *moby) {
     Moby *spawned;
     s32 point_index;
 
-    spawned = space_spawn_enemy_pal(0x10F5, 1);
+    spawned = space_spawn_enemy_pal(MOBY_CLASS_FELTZIN_ENEMY_C, 1);
     *(VecQuad *)v = 0;
     ((f32 *)v)[2] = 1.0f;
     if (spawned == 0)

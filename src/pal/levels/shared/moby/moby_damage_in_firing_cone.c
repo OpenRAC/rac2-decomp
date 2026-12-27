@@ -49,9 +49,9 @@ typedef struct {
    leaves an effect where one is blocked. gcse numbers the two spilled pointers in hash-bucket
    order, and retail's stack slots need at least 228 insns there: the argument locals, range
    and the initial values of angle, angle0, angle1, sign and i supply them, and leave no code. */
-void moby_damage_in_firing_cone_pal(Moby *moby, void *vars)
+void moby_damage_in_firing_cone_pal(Moby *moby, void *vars_arg)
 {
-    unsigned char *vars_bytes = vars;
+    unsigned char *vars_bytes = vars_arg;
     float radius = *(float *)(vars_bytes + 0x70) * *(float *)(vars_bytes + 0x7C);
     float angle = 0.0f, angle_from = 0.0f, angle_to = 0.0f, sign = 0.0f;
     int index, count, side, i = 0;

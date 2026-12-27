@@ -100,14 +100,14 @@ void HeroUpdateHopVelocity(void) {
     HopVector temp;
     float step, scale;
 
-    if (g_hero.state.current == 10) {
+    if (g_hero.state.current == HERO_STATE_PACK_JUMP) {
         hero_build_move_impulse(0.7f, 0.0f);
         qcopy(g_hero.motion.momentum, g_hero.move_impulse);
         g_hero.ground_speed = g_hero.motion.flat_speed;
         return;
     }
 
-    if (g_hero.state.current == 0x10) {
+    if (g_hero.state.current == HERO_STATE_PACK_LONG_JUMP) {
         if (g_hero.state_timer > 0x36)
             ApproachValue(&g_hero.jump_gravity, PER_SEC_SQ(25), PER_SEC_SQ(7));
         if (g_hero.state_timer <= 0x36)
@@ -120,7 +120,7 @@ void HeroUpdateHopVelocity(void) {
         return;
     }
 
-    if (g_hero.state.current == 0x1B) {
+    if (g_hero.state.current == HERO_STATE_LEDGE_JUMP) {
         if (g_hero.state_timer > 0x28) {
             hero_steer_heading(0, 0.04f, 0.2f, PER_SEC(DEG(860)));
             hero_approach_velocity(PER_SEC_SQ(20));
@@ -138,7 +138,7 @@ void HeroUpdateHopVelocity(void) {
         return;
     }
 
-    if (g_hero.state.current == 0x48) {
+    if (g_hero.state.current == HERO_STATE_CLANK_LEDGE_JUMP) {
         if (g_hero.anim_frame >= 5.0f && g_hero.anim_frame <= 18.0f) {
             if (g_hero.anim_frame > 15.0f)
                 ApproachValue(&g_hero.ledge_jump_speed, 0.0f, PER_SEC_SQ(8));
@@ -152,7 +152,7 @@ void HeroUpdateHopVelocity(void) {
         return;
     }
 
-    if (g_hero.state.current == 0xB) {
+    if (g_hero.state.current == HERO_STATE_HIGH_JUMP) {
         g_hero.motion.move_yaw = g_hero.takeoff_yaw;
         qcopy(g_hero.motion.move_dir, g_hero.takeoff_forward);
         hero_steer_heading(0, 0.04f, 0.2f, DEG_PER_SEC(400));
@@ -193,7 +193,7 @@ void HeroUpdateHopVelocity(void) {
         return;
     }
 
-    if (g_hero.state.current == 0x11) {
+    if (g_hero.state.current == HERO_STATE_WALL_JUMP) {
         g_hero.motion.move_yaw = g_hero.wall_jump_plane[3];
         qcopy(g_hero.motion.move_dir, g_hero.wall_jump_plane);
         if (g_hero.state_timer > 9)
@@ -212,13 +212,13 @@ void HeroUpdateHopVelocity(void) {
         return;
     }
 
-    if (g_hero.state.current == 0x81 && !g_spherical_world_l03[0]) {
+    if (g_hero.state.current == HERO_STATE_BOUNCE_JUMP && !g_spherical_world_l03[0]) {
         hero_steer_heading(0, 0.04f, 0.2f, g_hero.air_turn_rate);
         g_hero.ground_speed = 0.0f;
         return;
     }
 
-    if (g_hero.state.current == 0x2C) {
+    if (g_hero.state.current == HERO_STATE_GRAPPLE_SWING_FALL) {
         float angle = g_hero.motion.rot[2];
         float delta;
 

@@ -90,7 +90,7 @@ void feltzin_challenge_shutdown_us2(void)
     g_feltzin_challenge_active = 0;
     p->wave = 0;
     p->cease_fire = 1;
-    i = func_37AAC8(6);
+    i = func_37AAC8(SHIP_ITEM_SHIELD);
     g_feltzin_menu_started = 0;
     g_ship_items_l05[i].ammo = g_ship_items_l05[i].max_ammo;
     func_37D6E8();

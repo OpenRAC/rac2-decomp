@@ -75,7 +75,7 @@ typedef struct ThreePartTurretVars {
     /* 0x250 */ s32 unk_250;
     /* 0x254 */ f32 range;
     /* 0x258 */ s32 path;
-    /* 0x25C */ u8 pad_25C[0x4];
+    /* 0x25C */ u8 turn[4];
     /* 0x260 */ f32 pitch;
     /* 0x264 */ s32 active;
     /* 0x268 */ f32 sway;

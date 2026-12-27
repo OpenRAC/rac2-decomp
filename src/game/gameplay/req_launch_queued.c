@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/save_screen.h"
 #include "structs/memcard.h"
 #include "game/save.h"
 
@@ -61,7 +62,7 @@ void data_set_small_value_and_refresh(int newValue, int refresh)
         if (g_memcard_state.card[0].save_index >= 0) {
             g_memcard_state.card[0].save_index = (short)newValue;
         }
-        g_save_menu_flags &= ~0x200;
+        g_save_menu_flags &= ~SAVE_FLAG_SAVED;
     }
     if (refresh != 0) {
         flag_clear_word();

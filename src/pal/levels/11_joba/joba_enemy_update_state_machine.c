@@ -33,9 +33,9 @@ extern f32 g_joba_state_value_b __attribute__((sda));
 extern s32 g_joba_move_frame_count __attribute__((sda));
 extern f32 g_joba_move_distance __attribute__((sda));
 extern f32 g_joba_height_tolerance __attribute__((sda));
-static __inline__ void SetAnimation(Moby *p, s32 animation, s32 mode, s32 blend)
+static __inline__ void SetAnimation(Moby *moby, s32 animation, s32 mode, s32 blend)
 {
-    if (p->next_seq != animation) anim_start_blended_pal(p, animation, mode, blend);
+    if (moby->next_seq != animation) anim_start_blended_pal(moby, animation, mode, blend);
 }
 /* The two 16-bit counters at +0x278 and +0x27A, read as one value. */
 static __inline__ unsigned long CounterPair(ArachnoidVars *state)

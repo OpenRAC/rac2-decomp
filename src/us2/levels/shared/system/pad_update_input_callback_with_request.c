@@ -14,7 +14,7 @@ int pad_update_input_callback_with_request_us2(void)
     PadState *state = &g_pad_state;
     int flags = state->pressed_unmasked;
 
-    if (flags & 0x10) {
+    if (flags & PAD_TRIANGLE) {
         int value = *(int *)((char *)g_menu_system_l00.current + 0xE0);
 
         if (value != 0)
@@ -31,7 +31,7 @@ return_value:
         result = 1;
     else {
         ui_update_tab_screen_l00(flags);
-        if (((int)state->pressed_unmasked & 0x40) && D_L00_001A904C_3) {
+        if (((int)state->pressed_unmasked & PAD_CROSS) && D_L00_001A904C_3) {
             char *entry = (char *)tab_screen_get_selected_entry(D_L00_001A904C_3 + 0x3C160);
             struct { short unused; unsigned short id; int value; } request;
 

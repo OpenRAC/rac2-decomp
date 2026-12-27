@@ -36,7 +36,7 @@ void mesh_draw_four_signs_pal(Moby *object, float opacity)
     Vec4 transform[4];
     Vec3f positions[148];
     float uv[148][2];
-    Vec4 temp;
+    Vec4 vertex;
     int alpha;
     unsigned char *origin;
     g_mesh_uv_scroll += ((g_mesh_uv_scroll_rate) * 1.2f);
@@ -57,12 +57,12 @@ void mesh_draw_four_signs_pal(Moby *object, float opacity)
     {
     int i;
     for (i=0;i<148;++i) {
-        temp.f[0] = 0.0f;
-        temp.f[1] = g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
-        temp.f[2] = g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
-        temp.f[3] = 1.0f;
-        transform_vector(&temp,&temp,transform);
-        MeshStorePoint(&positions[i], &temp);
+        vertex.f[0] = 0.0f;
+        vertex.f[1] = g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
+        vertex.f[2] = g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
+        vertex.f[3] = 1.0f;
+        transform_vector(&vertex,&vertex,transform);
+        MeshStorePoint(&positions[i], &vertex);
         uv[i][0] = g_effect_mesh_uvs_a[i][1] + g_mesh_uv_scroll;
         uv[i][1] = g_effect_mesh_uvs_a[i][0];
         if (g_effect_mesh_colors_a[i] & 0xFF000000) {
@@ -78,12 +78,12 @@ void mesh_draw_four_signs_pal(Moby *object, float opacity)
     {
     int i;
     for (i=0;i<60;++i) {
-        temp.f[0] = 0.0f;
-        temp.f[1] = g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
-        temp.f[2] = g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
-        temp.f[3] = 1.0f;
-        transform_vector(&temp,&temp,transform);
-        MeshStorePoint(&positions[i], &temp);
+        vertex.f[0] = 0.0f;
+        vertex.f[1] = g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
+        vertex.f[2] = g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
+        vertex.f[3] = 1.0f;
+        transform_vector(&vertex,&vertex,transform);
+        MeshStorePoint(&positions[i], &vertex);
         uv[i][0] = g_effect_mesh_uvs_b[i][1] + g_mesh_uv_scroll;
         uv[i][1] = g_effect_mesh_uvs_b[i][0];
         if (g_effect_mesh_colors_b[i] & 0xFF000000) {
@@ -99,12 +99,12 @@ void mesh_draw_four_signs_pal(Moby *object, float opacity)
     {
     int i;
     for (i=0;i<148;++i) {
-        temp.f[0] = 0.0f;
-        temp.f[1] = -g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
-        temp.f[2] = g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
-        temp.f[3] = 1.0f;
-        transform_vector(&temp,&temp,transform);
-        MeshStorePoint(&positions[i], &temp);
+        vertex.f[0] = 0.0f;
+        vertex.f[1] = -g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
+        vertex.f[2] = g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
+        vertex.f[3] = 1.0f;
+        transform_vector(&vertex,&vertex,transform);
+        MeshStorePoint(&positions[i], &vertex);
         uv[i][0] = g_effect_mesh_uvs_a[i][1] + g_mesh_uv_scroll;
         uv[i][1] = g_effect_mesh_uvs_a[i][0];
     }
@@ -113,12 +113,12 @@ void mesh_draw_four_signs_pal(Moby *object, float opacity)
     {
     int i;
     for (i=0;i<60;++i) {
-        temp.f[0] = 0.0f;
-        temp.f[1] = -g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
-        temp.f[2] = g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
-        temp.f[3] = 1.0f;
-        transform_vector(&temp,&temp,transform);
-        MeshStorePoint(&positions[i], &temp);
+        vertex.f[0] = 0.0f;
+        vertex.f[1] = -g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
+        vertex.f[2] = g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
+        vertex.f[3] = 1.0f;
+        transform_vector(&vertex,&vertex,transform);
+        MeshStorePoint(&positions[i], &vertex);
         uv[i][0] = g_effect_mesh_uvs_b[i][1] + g_mesh_uv_scroll;
         uv[i][1] = g_effect_mesh_uvs_b[i][0];
     }
@@ -127,12 +127,12 @@ void mesh_draw_four_signs_pal(Moby *object, float opacity)
     {
     int i;
     for (i=0;i<148;++i) {
-        temp.f[0] = 0.0f;
-        temp.f[1] = g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
-        temp.f[2] = -g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
-        temp.f[3] = 1.0f;
-        transform_vector(&temp,&temp,transform);
-        MeshStorePoint(&positions[i], &temp);
+        vertex.f[0] = 0.0f;
+        vertex.f[1] = g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
+        vertex.f[2] = -g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
+        vertex.f[3] = 1.0f;
+        transform_vector(&vertex,&vertex,transform);
+        MeshStorePoint(&positions[i], &vertex);
         uv[i][0] = g_effect_mesh_uvs_a[i][1] + g_mesh_uv_scroll;
         uv[i][1] = g_effect_mesh_uvs_a[i][0];
     }
@@ -141,12 +141,12 @@ void mesh_draw_four_signs_pal(Moby *object, float opacity)
     {
     int i;
     for (i=0;i<60;++i) {
-        temp.f[0] = 0.0f;
-        temp.f[1] = g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
-        temp.f[2] = -g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
-        temp.f[3] = 1.0f;
-        transform_vector(&temp,&temp,transform);
-        MeshStorePoint(&positions[i], &temp);
+        vertex.f[0] = 0.0f;
+        vertex.f[1] = g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
+        vertex.f[2] = -g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
+        vertex.f[3] = 1.0f;
+        transform_vector(&vertex,&vertex,transform);
+        MeshStorePoint(&positions[i], &vertex);
         uv[i][0] = g_effect_mesh_uvs_b[i][1] + g_mesh_uv_scroll;
         uv[i][1] = g_effect_mesh_uvs_b[i][0];
     }
@@ -155,12 +155,12 @@ void mesh_draw_four_signs_pal(Moby *object, float opacity)
     {
     int i;
     for (i=0;i<148;++i) {
-        temp.f[0] = 0.0f;
-        temp.f[1] = -g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
-        temp.f[2] = -g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
-        temp.f[3] = 1.0f;
-        transform_vector(&temp,&temp,transform);
-        MeshStorePoint(&positions[i], &temp);
+        vertex.f[0] = 0.0f;
+        vertex.f[1] = -g_effect_mesh_vertices_a[i][1] * g_mesh_scale;
+        vertex.f[2] = -g_effect_mesh_vertices_a[i][0] * g_mesh_scale;
+        vertex.f[3] = 1.0f;
+        transform_vector(&vertex,&vertex,transform);
+        MeshStorePoint(&positions[i], &vertex);
         uv[i][0] = g_effect_mesh_uvs_a[i][1] + g_mesh_uv_scroll;
         uv[i][1] = g_effect_mesh_uvs_a[i][0];
     }
@@ -169,12 +169,12 @@ void mesh_draw_four_signs_pal(Moby *object, float opacity)
     {
     int i;
     for (i=0;i<60;++i) {
-        temp.f[0] = 0.0f;
-        temp.f[1] = -g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
-        temp.f[2] = -g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
-        temp.f[3] = 1.0f;
-        transform_vector(&temp,&temp,transform);
-        MeshStorePoint(&positions[i], &temp);
+        vertex.f[0] = 0.0f;
+        vertex.f[1] = -g_effect_mesh_vertices_b[i][1] * g_mesh_scale;
+        vertex.f[2] = -g_effect_mesh_vertices_b[i][0] * g_mesh_scale;
+        vertex.f[3] = 1.0f;
+        transform_vector(&vertex,&vertex,transform);
+        MeshStorePoint(&positions[i], &vertex);
         uv[i][0] = g_effect_mesh_uvs_b[i][1] + g_mesh_uv_scroll;
         uv[i][1] = g_effect_mesh_uvs_b[i][0];
     }

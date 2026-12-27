@@ -27,10 +27,10 @@ extern UiState *D_L00_001A904C_7 __attribute__((sda));
 extern void msg_box_init_short_pal(int a, int b, int c);
 
 /* Reads a bound global word; when it is zero it returns its first argument, otherwise it calls a helper with that value plus a fixed base offset and both of its arguments. */
-int ui_show_help_short_l00_pal(int fallback, int a1)
+int ui_show_help_short_l00_pal(int fallback, int extra)
 {
     UiState *ui = D_L00_001A904C_7;
 
     if (ui == 0) return fallback;
-    msg_box_init_short_pal(&ui->hud, fallback, a1);
+    msg_box_init_short_pal(&ui->hud, fallback, extra);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "enums/save_screen.h"
 #include "structs/map_overlay.h"
 #include "enums/level.h"
 #include "structs/memcard.h"
@@ -647,14 +648,14 @@ void map_update_state_machine(void)
         g_map_state_flag = 1;
     flags = *(int *)g_save_menu_flags;
     prevState = g_save_menu_screen[0];
-    if (flags & 0x80) {
-        g_save_menu_screen[0] = 21;
-        *(int *)g_save_menu_flags = (flags & ~0x80) | 0x40;
+    if (flags & SAVE_FLAG_SAVE_FAILED) {
+        g_save_menu_screen[0] = SAVE_SCREEN_SAVE_FAILED;
+        *(int *)g_save_menu_flags = (flags & ~SAVE_FLAG_SAVE_FAILED) | SAVE_FLAG_ERROR_SHOWN;
     }
     flags = *(int *)g_save_menu_flags;
-    if (flags & 0x100) {
-        g_save_menu_screen[0] = 20;
-        *(int *)g_save_menu_flags = (flags & ~0x100) | 0x40;
+    if (flags & SAVE_FLAG_LOAD_FAILED) {
+        g_save_menu_screen[0] = SAVE_SCREEN_LOAD_FAILED;
+        *(int *)g_save_menu_flags = (flags & ~SAVE_FLAG_LOAD_FAILED) | SAVE_FLAG_ERROR_SHOWN;
     }
     g_map_state_handlers[g_save_menu_screen[0]]();
     g_map_state_timer++;
@@ -664,7 +665,7 @@ void map_update_state_machine(void)
 
 /* Goes back to the default state 3 and clears the shared state fields. */
 void map_reset_state(void) {
-    g_save_menu_screen[0] = 3;
+    g_save_menu_screen[0] = SAVE_SCREEN_NO_CARD;
     g_memcard_state.save_requests = 0;
     g_memcard_state.card[0].result = 0;
 }
@@ -673,38 +674,38 @@ void map_reset_state(void) {
 void map_resolve_state_requests(void)
 {
     int flags = g_save_menu_flags[0];
-    int cleared = flags & ~4;
-    int kept_flags = cleared & ~2;
+    int cleared = flags & ~SAVE_FLAG_LOAD_PAGE;
+    int kept_flags = cleared & ~SAVE_FLAG_SAVE_PAGE;
     int new_flags, new_screen;
 
     g_save_menu_flags[0] = kept_flags;
     if (g_memcard_state.save_requests == 0) {
-        g_save_menu_screen[0] = 3;
+        g_save_menu_screen[0] = SAVE_SCREEN_NO_CARD;
         return;
     }
-    if ((flags & 0x80) || g_memcard_state.error != 0) {
-        int other_flags = kept_flags & ~0x80;
-        g_save_menu_screen[0] = 21;
-        g_save_menu_flags[0] = other_flags | 0x40;
+    if ((flags & SAVE_FLAG_SAVE_FAILED) || g_memcard_state.error != 0) {
+        int other_flags = kept_flags & ~SAVE_FLAG_SAVE_FAILED;
+        g_save_menu_screen[0] = SAVE_SCREEN_SAVE_FAILED;
+        g_save_menu_flags[0] = other_flags | SAVE_FLAG_ERROR_SHOWN;
         return;
     }
-    if (flags & 0x100) {
-        int card_flags = (kept_flags ^ 0x100) | 0x40;
-        g_save_menu_screen[0] = 20;
+    if (flags & SAVE_FLAG_LOAD_FAILED) {
+        int card_flags = (kept_flags ^ SAVE_FLAG_LOAD_FAILED) | SAVE_FLAG_ERROR_SHOWN;
+        g_save_menu_screen[0] = SAVE_SCREEN_LOAD_FAILED;
         g_save_menu_flags[0] = card_flags;
         return;
     }
     if (g_memcard_state.card[0].result != 0) {
         g_memcard_state.save_requests = 0;
         if (g_menu_panel_active[0] != 0 || g_menu_panel_flag[0] != 0) {
-            g_save_menu_screen[0] = 3;
+            g_save_menu_screen[0] = SAVE_SCREEN_NO_CARD;
             return;
         }
-        new_flags = kept_flags | 1;
-        new_screen = 2;
-    } else if (flags & 0x200) {
-        new_flags = kept_flags ^ 0x200;
-        new_screen = 25;
+        new_flags = kept_flags | SAVE_FLAG_CARD_REMOVED;
+        new_screen = SAVE_SCREEN_CARD_REMOVED;
+    } else if (flags & SAVE_FLAG_SAVED) {
+        new_flags = kept_flags ^ SAVE_FLAG_SAVED;
+        new_screen = SAVE_SCREEN_SAVES;
     } else {
         return;
     }
@@ -717,13 +718,13 @@ extern int g_save_menu_screen[] __attribute__((sda));
 
 /* Goes to state 3 when bit 0 of the flags is clear. */
 void map_return_to_default_state(void) {
-    if (((g_save_menu_flags[0] ^ 1) & 1) != 0)
-        g_save_menu_screen[0] = 3;
+    if (((g_save_menu_flags[0] ^ SAVE_FLAG_CARD_REMOVED) & SAVE_FLAG_CARD_REMOVED) != 0)
+        g_save_menu_screen[0] = SAVE_SCREEN_NO_CARD;
 }
 
 /* Enters state 4 and sets two shared fields to -1. */
 void map_set_alt_state(void) {
     g_memcard_state.job = CARD_NO_JOB;
-    g_save_menu_screen[0] = 4;
+    g_save_menu_screen[0] = SAVE_SCREEN_LOOKS_FOR_CARD;
     g_memcard_state.job_card = -1;
 }

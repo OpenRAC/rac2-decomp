@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/view_params.h"
 #include "structs/gs_packet.h"
 #include "structs/font_window.h"
@@ -272,12 +273,12 @@ void arena_draw_challenge_hud_us2(Moby *moby)
             LABEL50( 1);
             obj = *(u8 **)(data + 0xD0);
             switch (((Moby *)obj)->oclass) {
-            case 0x9F8:
+            case MOBY_CLASS_CHAINBLADE:
                 pv = ((Moby *)obj)->pvars;
                 hud_draw_boss_health_bar(*(f32 *)(pv + 0x20) / IntToFloat(*(s16 *)(pv + 0x24)));
                 LBL4(0x51, g_hud_label_a_word0, g_hud_label_a_word1, g_hud_label_a_word2, g_hud_label_unit_float, 1.0f, 2.0f, half, k2);
                 break;
-            case 0xA44:
+            case MOBY_CLASS_B2_BRAWLER_LEGS:
                 pv = ((Moby *)obj)->pvars;
                 hud_draw_boss_health_bar(*(f32 *)(pv + 0x20) / IntToFloat(*(s16 *)(pv + 0x24)));
                 LBL4(0x51, g_hud_label_a_word0, g_hud_label_a_word1, g_hud_label_a_word2, g_hud_label_unit_float, 1.0f, 1.0f, half, 1);

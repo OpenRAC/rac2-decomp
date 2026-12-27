@@ -28,7 +28,7 @@ typedef struct {
    becomes menu_seek_chain_entry(10, limit). */
 
 extern Vec4 g_zero_vector_l14 __attribute__((sda));
-extern char *g_moby_pool_start_l14 __attribute__((sda));
+extern Moby *g_moby_pool_start_l14 __attribute__((sda));
 
 extern UsageStat g_subtitle_history[];
 extern unsigned char g_help_prompt_flags;
@@ -85,7 +85,7 @@ void help_prompt_update_us2(Moby *obj)
         obj->state_time = 0;
         obj->update_dist = 0xFF;
         if (st->target >= 0)
-            st->moby = g_moby_pool_start_l14 + (st->target << 8);
+            st->moby = &g_moby_pool_start_l14[st->target];
         else
             st->moby = 0;
         if (!prisonGadgetUpgraded(limit)) {

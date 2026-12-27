@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/patrol_shooter.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -118,14 +119,14 @@ void wake_actors_trigger_update_pal(Moby *moby)
     Impact *hit;
     short *id_list, *id_cursor;
     Moby *actor;
-    char *actor_vars;
+    PatrolShooterVars *actor_vars;
     if (moby->state == 0) {
         moby->flags |= 0x800;
         moby->state = 1;
     }
     vars = moby->pvars;
     hit = moby_get_hit(moby, 0x10000, 0);
-    if (hit && hit->source->oclass != 0xFE5) {
+    if (hit && hit->source->oclass != MOBY_CLASS_TRAIL_PROJECTILE_2) {
         if (vars->first_group == 255) { part_emit_spark_burst_remove_pal(moby); return; }
         {
             id_list = g_moby_group_lists_l06[vars->first_group];
@@ -136,14 +137,14 @@ void wake_actors_trigger_update_pal(Moby *moby)
                     actor = &g_moby_pool_start_l06[0][*id_cursor & 0x7FFF];
                     if ((signed char)actor->state >= 0 && actor->oclass == MOBY_CLASS_PATROL_SHOOTER) {
                         actor_vars = actor->pvars;
-                        if (*(float *)(actor_vars + 0x20) > 0.0f) {
-                            *(float *)(actor_vars + 0x5A4) = math_random_angle();
-                            qcopy(actor_vars + 0x5B0, actor_vars + 0x460);
-                            *(short *)(actor_vars + 0x24C) = 0xE1;
+                        if (actor_vars->info.health > 0.0f) {
+                            actor_vars->goal_yaw = math_random_angle();
+                            qcopy(actor_vars->goal, actor_vars->home);
+                            actor_vars->timer = 0xE1;
                             actor->state = 4;
                             anim_start_blended_pal(actor, 6, 0, 8);
-                            *(int *)(actor_vars + 0x5A0) = 0;
-                            *(short *)(actor_vars + 0x492) = 0;
+                            actor_vars->is_firing = 0;
+                            actor_vars->is_alert = 0;
                             actor->state = 5;
                             actor->behavior = 1;
                         }
@@ -163,9 +164,9 @@ void wake_actors_trigger_update_pal(Moby *moby)
                 actor = &g_moby_pool_start_l06[0][*id_cursor & 0x7FFF];
                 if ((signed char)actor->state >= 0 && actor->oclass == MOBY_CLASS_PATROL_SHOOTER) {
                     actor_vars = actor->pvars;
-                    *(float *)(actor_vars + 0x5A4) = math_random_angle();
-                    qcopy(actor_vars + 0x5B0, actor_vars + 0x460);
-                    *(short *)(actor_vars + 0x24C) = 0xE1;
+                    actor_vars->goal_yaw = math_random_angle();
+                    qcopy(actor_vars->goal, actor_vars->home);
+                    actor_vars->timer = 0xE1;
                     actor->state = 4;
                     anim_start_blended_pal(actor, 6, 0, 8);
                     actor->state = 5;

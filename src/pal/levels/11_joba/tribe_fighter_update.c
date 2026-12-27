@@ -72,15 +72,11 @@ void tribe_fighter_update_pal(Moby *moby) {
     f32 start_z;
     f32 max_turn;
     f32 turn_angle;
-    s32 i1_9;
     s32 phase;
     f32 best_distance;
     s32 node_idx;
     s32 nearest_node;
     f32 node_distance;
-    s32 i1_2;
-    s32 i1_8;
-    f32 f1_4;
     s32 hit_flags;
     Moby *partner;
     Moby *saddle;
@@ -88,7 +84,6 @@ void tribe_fighter_update_pal(Moby *moby) {
     Moby *rider;
     u8 *rider_vars;
     f32 tilt_angle;
-    f32 f1_7;
     f32 ground_distance;
     f32 ground_distance2;
     s32 flag;
@@ -99,7 +94,6 @@ void tribe_fighter_update_pal(Moby *moby) {
     f32 dist_to_start_a;
     LevelPath *path_b;
     f32 dist_to_start_b;
-    f32 f2_23;
     u8 group_id;
     u16 *group_cursor;
     u8 *moby_table;
@@ -109,26 +103,21 @@ void tribe_fighter_update_pal(Moby *moby) {
     Moby *linked;
     u8 *linked_vars;
     Moby *linked_moby;
-    f32 f2_32;
     u8 *linked_moby2;
     s32 *patrol_point;
     s32 *patrol_point2;
     Moby *linked_moby3;
-    f32 f2_19;
-    f32 f2_20;
     s32 chance;
-    f32 f2_22;
     f32 spark_size;
     f32 anim_frame;
     s32 spark_sign;
-    f32 f2_28;
     f32 spark_size2, anim_frame2;
     f32 anim_frame3;
     s32 spark_sign2;
 
     if (g_level_chunks_l11.current != 0)
         return;
-    if (g_hero.state.current == HERO_STATE_STAND_STILL && moby->behavior != 4)
+    if (g_hero.state.current == HERO_STATE_STAND_STILL && moby->behavior != TRIBE_FIGHTER_WAS_HIT)
         return;
     start_z = moby->position[2];
     vars = moby->pvars;
@@ -152,35 +141,35 @@ void tribe_fighter_update_pal(Moby *moby) {
             vars->joint4_turn.goal[2] = turn_angle;
         }
         if (g_hero.items[0].item_id != 0x41)
-            moby->behavior = 0;
+            moby->behavior = TRIBE_FIGHTER_IS_CALM;
         break;
-    case 0:
+    case TRIBE_FIGHTER_IS_CALM:
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, 0.0022f, PAL_SPEED(PER_SEC(2.75f)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (vars->zone == 2) {
             if (vars->escape_path != -1) {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 0x8);
-                moby_set_state(moby, 0x1A, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_FOLLOWS_ESCAPE_PATH, TRIBE_FIGHTER_FIGHTS);
             }
             if (vars->linked_moby_3 != -1) {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 0x8);
-                moby_set_state(moby, 0x19, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_RUNS_TO_FLYER, TRIBE_FIGHTER_FIGHTS);
             } else if (vars->mood == 1) {
                 if (moby->next_seq != 0xA)
                     anim_start_blended_pal(moby, 0xA, math_random_int_below(4), PAL_FRAMES(math_random_int_range(7, 0x14)));
-                moby_set_state(moby, 0x13, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_FIGHTS);
             } else {
                 if (vars->is_on_platform != 0) {
                     if (moby->next_seq != 2)
                         anim_start_blended_pal(moby, 2, 0, 0x8);
-                    moby_set_state(moby, 0x13, 3);
+                    moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_WARNS);
                 } else {
                     vars->has_shot = 1;
                     if (moby->next_seq != 2)
                         anim_start_blended_pal(moby, 2, 0, 0x21);
-                    moby_set_state(moby, 0x13, 3);
+                    moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_WARNS);
                 }
             }
         } else if (vars->was_hit != 0) {
@@ -189,39 +178,39 @@ void tribe_fighter_update_pal(Moby *moby) {
                 if (phase == 1) {
                     if (moby->next_seq != 9)
                         anim_start_blended_pal(moby, 9, 0, PAL_FRAMES(math_random_int_range(5, 0xF)));
-                    moby_set_state(moby, 6, -1);
+                    moby_set_state(moby, TRIBE_FIGHTER_STARTS_PATH, -1);
                 } else if (phase >= 2) {
                     if (moby->next_seq != 3)
                         anim_start_blended_pal(moby, 3, 0, PAL_FRAMES(math_random_int_range(5, 0xF)));
-                    moby_set_state(moby, 7, -1);
+                    moby_set_state(moby, TRIBE_FIGHTER_FOLLOWS_RIDE_PATH, -1);
                     moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), 0.004886923f, PAL_SPEED(DEG_PER_SEC(900)));
                 }
             }
             if (vars->linked_moby_3 != -1) {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 0x8);
-                moby_set_state(moby, 0x19, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_RUNS_TO_FLYER, TRIBE_FIGHTER_FIGHTS);
             }
             if ((u16)(vars->zone - 1) < 2) {
                 if (vars->mood == 1) {
                     if (moby->next_seq != 0xA)
                         anim_start_blended_pal(moby, 0xA, 0, PAL_FRAMES(math_random_int_range(0xA, 0x14)));
-                    moby_set_state(moby, 0x13, 2);
+                    moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_FIGHTS);
                 } else if (vars->is_on_platform != 0) {
                     if (moby->next_seq != 2)
                         anim_start_blended_pal(moby, 2, 0, 0x21);
-                    moby_set_state(moby, 0x13, 3);
+                    moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_WARNS);
                 } else {
                     vars->has_shot = 1;
                     if (moby->next_seq != 2)
                         anim_start_blended_pal(moby, 2, 0, 0x8);
-                    moby_set_state(moby, 0x13, 3);
+                    moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_WARNS);
                 }
             }
             vars->was_hit = 0;
         }
         break;
-    case 1:
+    case TRIBE_FIGHTER_IS_ALERT:
         if (flag_set_second_pending(moby) != 0) {
             moby_set_controller_speed_limits(moby, 0.0022f, PAL_SPEED(PER_SEC(2.75f)), PAL_ACCEL(PER_SEC_SQ(DEG(780))), PAL_SPEED(DEG_PER_SEC(1020)));
             vars->unk_12C = 6.0f;
@@ -231,7 +220,7 @@ void tribe_fighter_update_pal(Moby *moby) {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 0x8);
                 best_distance = 100.0f;
-                moby_set_state(moby, 0x1A, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_FOLLOWS_ESCAPE_PATH, TRIBE_FIGHTER_FIGHTS);
                 node_idx = 0;
                 nearest_node = 0;
                 for (; node_idx < g_paths_l11[vars->escape_path]->count; ) {
@@ -247,51 +236,51 @@ void tribe_fighter_update_pal(Moby *moby) {
             if (vars->linked_moby_3 != -1) {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 0x8);
-                moby_set_state(moby, 0x19, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_RUNS_TO_FLYER, TRIBE_FIGHTER_FIGHTS);
             } else if (vars->mood == 1) {
                 if (moby->next_seq != 0xA)
                     anim_start_blended_pal(moby, 0xA, math_random_int_below(4), PAL_FRAMES(math_random_int_range(7, 0x14)));
-                moby_set_state(moby, 0x13, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_FIGHTS);
             } else {
                 vars->has_shot = 1;
                 if (moby->next_seq != 2)
                     anim_start_blended_pal(moby, 2, 0, 0x21);
-                moby_set_state(moby, 0x13, 3);
+                moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_WARNS);
             }
         }
         break;
-    case 2:
+    case TRIBE_FIGHTER_FIGHTS:
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(PER_SEC_SQ(DEG(780))), PAL_SPEED(DEG_PER_SEC(1020)));
-        if ((u16)(vars->zone - 1) >= 2 && moby->state != 0x19 && math_random_int_below(4) == 1) {
+        if ((u16)(vars->zone - 1) >= 2 && moby->state != TRIBE_FIGHTER_RUNS_TO_FLYER && math_random_int_below(4) == 1) {
             moby->anim_speed = 1.0f;
             if (moby->next_seq != 2)
                 anim_start_blended_pal(moby, 2, 0, 0x8);
-            moby_set_state(moby, 0xE, 1);
+            moby_set_state(moby, TRIBE_FIGHTER_STANDS, TRIBE_FIGHTER_IS_ALERT);
             vars->bump_count = 0;
             vars->attack_delay = PAL_FRAMES(math_random_int_range(0x244, 0x258));
         }
         if (g_hero.state.current == HERO_STATE_RIDE && vars->ride_path != -1) {
             if (moby->next_seq != 3)
                 anim_start_blended_pal(moby, 3, 0, PAL_FRAMES(math_random_int_range(5, 0xF)));
-            moby_set_state(moby, 7, 8);
+            moby_set_state(moby, TRIBE_FIGHTER_FOLLOWS_RIDE_PATH, TRIBE_FIGHTER_SEES_GRIND);
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), 0.004886923f, PAL_SPEED(DEG_PER_SEC(900)));
         }
         break;
-    case 8:
+    case TRIBE_FIGHTER_SEES_GRIND:
         if (g_hero.state.current != HERO_STATE_RIDE) {
             if (vars->linked_moby_3 != -1) {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 0x8);
-                moby_set_state(moby, 0x19, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_RUNS_TO_FLYER, TRIBE_FIGHTER_FIGHTS);
             } else {
                 if (moby->next_seq != 0xA)
                     anim_start_blended_pal(moby, 0xA, 0, 0x8);
-                moby_set_state(moby, 0x13, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_FIGHTS);
             }
         }
         break;
-    case 4:
+    case TRIBE_FIGHTER_WAS_HIT:
         if (vars->info.health > 0.0f)
             moby_step_controller_pal(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                            g_hero.motion.pos[1] - moby->position[1]));
@@ -308,50 +297,50 @@ void tribe_fighter_update_pal(Moby *moby) {
             if ((u16)(vars->zone - 1) < 2) {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 0x8);
-                moby_set_state(moby, 0x17, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_CHASES, TRIBE_FIGHTER_FIGHTS);
                 if (vec_distance_xy(moby->position, g_hero.motion.pos) < 6.5f &&
                     FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                                      g_hero.motion.pos[1] - moby->position[1])) < DEG(35)) {
                     if (moby->next_seq != 5)
                         anim_start_blended_pal(moby, 5, 1, 3);
                     moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
-                    moby_set_state(moby, 0x1D, 2);
+                    moby_set_state(moby, TRIBE_FIGHTER_HITS, TRIBE_FIGHTER_FIGHTS);
                 }
             } else if (vars->ride_path != -1) {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, PAL_FRAMES(math_random_int_range(5, 0xF)));
-                moby_set_state(moby, 7, 0);
+                moby_set_state(moby, TRIBE_FIGHTER_FOLLOWS_RIDE_PATH, TRIBE_FIGHTER_IS_CALM);
                 moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), 0.004886923f, PAL_SPEED(DEG_PER_SEC(900)));
             } else {
                 if (moby->next_seq != 0)
                     anim_start_blended_pal(moby, 0, 0, 0x8);
-                moby_set_state(moby, 0xE, 1);
+                moby_set_state(moby, TRIBE_FIGHTER_STANDS, TRIBE_FIGHTER_IS_ALERT);
                 vars->attack_delay = PAL_FRAMES(math_random_int_range(0x244, 0x258));
             }
         }
         break;
-    case 3:
+    case TRIBE_FIGHTER_WARNS:
         if (flag_set_second_pending(moby) != 0)
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
         if (vars->mood == 1) {
             if (moby->next_seq != 3)
                 anim_start_blended_pal(moby, 3, 0, 0x8);
-            moby_set_state(moby, 0x17, 2);
+            moby_set_state(moby, TRIBE_FIGHTER_CHASES, TRIBE_FIGHTER_FIGHTS);
             if (vars->escape_path != -1) {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 0x8);
-                moby_set_state(moby, 0x1A, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_FOLLOWS_ESCAPE_PATH, TRIBE_FIGHTER_FIGHTS);
             }
         }
         if ((u16)(vars->zone - 1) >= 2) {
             if (moby->next_seq != 0xB)
                 anim_start_blended_pal(moby, 0xB, 0, 0x19);
-            moby_set_state(moby, 0xE, 1);
+            moby_set_state(moby, TRIBE_FIGHTER_STANDS, TRIBE_FIGHTER_IS_ALERT);
             vars->attack_delay = PAL_FRAMES(math_random_int_range(0x244, 0x258));
             vars->bump_count = 0;
         }
         break;
-    case 5:
+    case TRIBE_FIGHTER_RIDES:
         if ((void *)vars->child_278 != 0)
             moby_copy_joint_transform_to_object(moby, vars->child_278, 1, 0);
         partner = vars->mount;
@@ -367,7 +356,7 @@ void tribe_fighter_update_pal(Moby *moby) {
             DeleteMoby(vars->child_278);
             DeleteMoby(vars->child_280);
             *(s32 *)(vars->mount->pvars + 0x27C) = 0;
-            moby_set_state(moby, 2, 6);
+            moby_set_state(moby, TRIBE_FIGHTER_JUMPS_OFF, TRIBE_FIGHTER_FALLS_OFF);
         } else if (tribesman_tick_linked_clock(moby) != 0) {
             part_spawn_explosion_with_sparks_pal(moby, vars->child_278->position, 0.5f, 3.0f, -1);
             DeleteMoby(vars->child_278);
@@ -375,10 +364,10 @@ void tribe_fighter_update_pal(Moby *moby) {
             *(s32 *)(vars->mount->pvars + 0x27C) = 0;
             if (moby->next_seq != 0)
                 anim_start_blended_pal(moby, 0, 0, 0);
-            moby_set_state(moby, 3, 6);
+            moby_set_state(moby, TRIBE_FIGHTER_IS_THROWN_OFF, TRIBE_FIGHTER_FALLS_OFF);
         }
         break;
-    case 6:
+    case TRIBE_FIGHTER_FALLS_OFF:
         if (flag_set_second_pending(moby) != 0) {
             hurt_effect = CreateMoby(0x9AC);
             vars->child_29C = hurt_effect;
@@ -400,11 +389,11 @@ void tribe_fighter_update_pal(Moby *moby) {
             }
         }
         break;
-    case 7:
+    case TRIBE_FIGHTER_IS_FLYING:
         vars->has_shot = 0;
         rider = g_moby_pool_start_l11[0] + (vars->linked_moby_3 << 8);
         rider_vars = rider->pvars;
-        if (moby->state != 0x22) {
+        if (moby->state != TRIBE_FIGHTER_FLIES) {
             moby_step_controller_pal(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                            g_hero.motion.pos[1] - moby->position[1]));
             tilt_angle = fast_arc_tan(vec_distance_xy(moby->position, g_hero.motion.near_ground_point),
@@ -415,29 +404,29 @@ void tribe_fighter_update_pal(Moby *moby) {
         moby->position[1] = rider->position[1];
         moby->position[2] = rider->position[2] + 1.5f;
         euler_rotation_basis(rider->rot_rows, moby->rot);
-        if ((u16)(vars->zone - 1) >= 2 && moby->state != 0x20) {
+        if ((u16)(vars->zone - 1) >= 2 && moby->state != TRIBE_FIGHTER_RISES) {
             if (moby->next_seq != 0)
                 anim_start_blended_pal(moby, 0, 0, 0x8);
             anim_start_blended_pal(rider, 0, 0, 0x8);
-            moby_set_state(moby, 0x22, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_FLIES, -1);
         }
-        if (moby->state == 0x22 && vars->zone == 2) {
+        if (moby->state == TRIBE_FIGHTER_FLIES && vars->zone == 2) {
             if (moby->next_seq != 0)
                 anim_start_blended_pal(moby, 0, 0, 0x8);
-            moby_set_state(moby, 0x21, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_HOVERS, -1);
             anim_start_blended_pal(rider, 1, 0, 0x8);
         }
         break;
     }
 
     switch (moby->state) {
-    case 1:
+    case TRIBE_FIGHTER_SITS:
         break;
-    case 2:
+    case TRIBE_FIGHTER_JUMPS_OFF:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             moby->flags |= MOBY_IS_TARGET | MOBY_TAKES_HITS;
             moby->collision = moby->pclass->collision;
-            moby_set_state(moby, 0xE, 1);
+            moby_set_state(moby, TRIBE_FIGHTER_STANDS, TRIBE_FIGHTER_IS_ALERT);
             if (vars->attack_delay < 0xFA)
                 vars->attack_delay = PAL_FRAMES(math_random_int_range(0x1E0, 0x258));
             if (moby->next_seq != 1)
@@ -457,11 +446,11 @@ void tribe_fighter_update_pal(Moby *moby) {
             FastVecAdd(moby->position, moby->position, offset_vec);
         }
         break;
-    case 3:
+    case TRIBE_FIGHTER_IS_THROWN_OFF:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             moby->flags |= MOBY_IS_TARGET | MOBY_TAKES_HITS;
             moby->collision = moby->pclass->collision;
-            moby_set_state(moby, 0xE, 1);
+            moby_set_state(moby, TRIBE_FIGHTER_STANDS, TRIBE_FIGHTER_IS_ALERT);
             if (vars->attack_delay < 0xFA)
                 vars->attack_delay = PAL_FRAMES(math_random_int_range(0x1E0, 0x258));
             if (moby->next_seq != 1)
@@ -483,7 +472,7 @@ void tribe_fighter_update_pal(Moby *moby) {
             moby_move_over_ground(moby, moby->position, start_vec, 0.5f, 0.55f, 0.5f, DEG(30), 0);
         }
         break;
-    case 5:
+    case TRIBE_FIGHTER_TALKS:
         if (vars->partner != 0) {
             flag = vars->partner_kind;
             if (flag == 1 && moby->seq == 0xD) {
@@ -519,28 +508,28 @@ void tribe_fighter_update_pal(Moby *moby) {
             }
         }
         break;
-    case 6:
+    case TRIBE_FIGHTER_STARTS_PATH:
         vars->has_shot = 1;
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
-            moby_set_state(moby, 7, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_FOLLOWS_RIDE_PATH, -1);
             if (moby->next_seq != 4)
                 anim_start_blended_pal(moby, 4, 0, 0x19);
             vars->has_shot = 0;
         }
         break;
-    case 7:
+    case TRIBE_FIGHTER_FOLLOWS_RIDE_PATH:
         if (path_follow_nodes_pal(moby, g_paths_l11[vars->ride_path]) != 0) {
-            moby_set_state(moby, 8, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_ENDS_PATH, -1);
             if (moby->next_seq != 9)
                 anim_start_blended_pal(moby, 9, 0, 0x11);
         }
         break;
-    case 8:
+    case TRIBE_FIGHTER_ENDS_PATH:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             moby_set_controller_speed_limits(moby, 0.0022f, PAL_SPEED(PER_SEC(2.75f)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             if (moby_count_group_not_in_state(moby->group, -1) >= 2) {
                 vars->partner = moby_find_linked_object(moby);
-                moby_set_state(moby, 0xA, -1);
+                moby_set_state(moby, TRIBE_FIGHTER_TURNS_TO_GROUP, -1);
                 if (moby->next_seq != 0xD)
                     anim_start_blended_pal(moby, 0xD, 0, 0x19);
                 vars->partner_kind = 1;
@@ -552,22 +541,22 @@ void tribe_fighter_update_pal(Moby *moby) {
             }
         }
         break;
-    case 10:
+    case TRIBE_FIGHTER_TURNS_TO_GROUP:
         moby_step_controller_pal(moby, moby->position, fast_arc_tan(vars->partner->position[0] - moby->position[0],
                                                        vars->partner->position[1] - moby->position[1]));
         if (FastDiffRots(moby->rot[2], fast_arc_tan(vars->partner->position[0] - moby->position[0],
                                                               vars->partner->position[1] - moby->position[1])) < 0.087266475f)
-            moby_set_state(moby, 5, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_TALKS, -1);
         break;
-    case 11:
+    case TRIBE_FIGHTER_FOLLOWS_ENTER_PATH:
         moby_set_controller_speed_limits(moby, 0.0022f, PAL_SPEED(PER_SEC(2.75f)), PAL_ACCEL(PER_SEC_SQ(DEG(780))), PAL_SPEED(DEG_PER_SEC(1020)));
         if (path_follow_nodes_pal(moby, g_paths_l11[vars->enter_path]) != 0) {
-            moby_set_state(moby, 0xC, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_PAUSES, -1);
             if (moby->next_seq != 1)
                 anim_start_blended_pal(moby, 1, 0, 0x11);
         }
         break;
-    case 12:
+    case TRIBE_FIGHTER_PAUSES:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             path_a = g_paths_l11[vars->enter_path];
             dist_to_start_a = vec_distance_xy(moby->position, path_a->points);
@@ -575,37 +564,37 @@ void tribe_fighter_update_pal(Moby *moby) {
                 path_set_follower_nodes(moby, g_paths_l11[vars->enter_path], 0, path_a->count - 1);
             else
                 path_set_follower_nodes(moby, g_paths_l11[vars->enter_path], path_a->count - 1, 0);
-            moby_set_state(moby, 0xB, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_FOLLOWS_ENTER_PATH, -1);
             if (moby->next_seq != 4)
                 anim_start_blended_pal(moby, 4, 0, 0x11);
         }
         break;
-    case 14:
+    case TRIBE_FIGHTER_STANDS:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->next_seq != 4)
                 anim_start_blended_pal(moby, 4, 0, 0x11);
-            moby_set_state(moby, 0xF, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_WANDERS, -1);
             if (vars->exit_path != -1)
-                moby_set_state(moby, 0x11, -1);
+                moby_set_state(moby, TRIBE_FIGHTER_FOLLOWS_EXIT_PATH, -1);
         }
         break;
-    case 15:
+    case TRIBE_FIGHTER_WANDERS:
         moby_turn_toward_target_l01_pal(moby, vars->target);
         if (vec_distance_xy(moby->position, vars->target) < 2.0f) {
-            moby_set_state(moby, 0x10, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_ENDS_WANDER, -1);
             if (moby->next_seq != 9)
                 anim_start_blended_pal(moby, 9, 0, 0x11);
         }
         break;
-    case 17:
+    case TRIBE_FIGHTER_FOLLOWS_EXIT_PATH:
         moby_set_controller_speed_limits(moby, 0.0022f, PAL_SPEED(PER_SEC(2.75f)), PAL_ACCEL(PER_SEC_SQ(DEG(780))), PAL_SPEED(DEG_PER_SEC(1020)));
         if (path_follow_nodes_pal(moby, g_paths_l11[vars->exit_path]) != 0) {
-            moby_set_state(moby, 0x12, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_PAUSES_ON_EXIT_PATH, -1);
             if (moby->next_seq != 9)
                 anim_start_blended_pal(moby, 9, 0, 0x11);
         }
         break;
-    case 18:
+    case TRIBE_FIGHTER_PAUSES_ON_EXIT_PATH:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             path_b = g_paths_l11[vars->exit_path];
             dist_to_start_b = vec_distance_xy(moby->position, path_b->points);
@@ -613,21 +602,21 @@ void tribe_fighter_update_pal(Moby *moby) {
                 path_set_follower_nodes(moby, g_paths_l11[vars->exit_path], 0, path_b->count - 1);
             else
                 path_set_follower_nodes(moby, g_paths_l11[vars->exit_path], path_b->count - 1, 0);
-            moby_set_state(moby, 0x11, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_FOLLOWS_EXIT_PATH, -1);
             if (moby->next_seq != 4)
                 anim_start_blended_pal(moby, 4, 0, 0x11);
         }
         break;
-    case 23:
+    case TRIBE_FIGHTER_CHASES:
         if (vars->home_cuboid != -1) {
-            moby_set_state(moby, 0x18, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_RUNS_TO_POST, -1);
         } else if (vec_distance_xy(moby->position, g_hero.motion.pos) < 3.5f &&
                    FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                                     g_hero.motion.pos[1] - moby->position[1])) < DEG(20)) {
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 5);
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
-            moby_set_state(moby, 0x1C, 2);
+            moby_set_state(moby, TRIBE_FIGHTER_SHOOTS, TRIBE_FIGHTER_FIGHTS);
         } else if (vec_distance_xy(moby->position, g_hero.motion.pos) < 3.5f) {
             moby_step_controller_pal(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                            g_hero.motion.pos[1] - moby->position[1]));
@@ -647,7 +636,7 @@ void tribe_fighter_update_pal(Moby *moby) {
                                 vars->mood = 0;
                                 if (moby->next_seq != 2)
                                     anim_start_blended_pal(moby, 2, 0, 0x8);
-                                moby_set_state(moby, 0x13, 3);
+                                moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_WARNS);
                             }
                             break;
                         }
@@ -658,7 +647,7 @@ void tribe_fighter_update_pal(Moby *moby) {
             moby_turn_toward_target_and_step_pal(moby, g_hero.motion.pos, vars->margin);
         }
         break;
-    case 24:
+    case TRIBE_FIGHTER_RUNS_TO_POST:
         vars->has_shot = 0;
         moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), 0.004886923f, 0.33510327f);
         vec_copy(work_vec, &((u8 *)g_cuboids_l11[0])[(vars->home_cuboid << 7) + 0x30]);
@@ -667,16 +656,16 @@ void tribe_fighter_update_pal(Moby *moby) {
             if (moby->next_seq != 0x12)
                 anim_start_blended_pal(moby, 0x12, 0, 0xD);
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC_SQ(740)), 0.33510327f);
-            moby_set_state(moby, 0x1B, 2);
+            moby_set_state(moby, TRIBE_FIGHTER_CHARGES_SHOT, TRIBE_FIGHTER_FIGHTS);
         }
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 3.5f) {
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 5);
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC_SQ(740)), 0.33510327f);
-            moby_set_state(moby, 0x1D, 2);
+            moby_set_state(moby, TRIBE_FIGHTER_HITS, TRIBE_FIGHTER_FIGHTS);
         }
         break;
-    case 25:
+    case TRIBE_FIGHTER_RUNS_TO_FLYER:
         linked = g_moby_pool_start_l11[0] + (vars->linked_moby_3 << 8);
         linked_vars = linked->pvars;
         if (linked->state != 5) {
@@ -693,18 +682,18 @@ void tribe_fighter_update_pal(Moby *moby) {
             vars->ride_height = linked->position[2] + 0.75f;
             if (moby->next_seq != 0)
                 anim_start_blended_pal(moby, 0, 0, 0x15);
-            moby_set_state(moby, 0x20, 7);
+            moby_set_state(moby, TRIBE_FIGHTER_RISES, TRIBE_FIGHTER_IS_FLYING);
             moby->command = 1;
         }
         break;
-    case 32:
+    case TRIBE_FIGHTER_RISES:
         linked_moby = g_moby_pool_start_l11[0] + (vars->linked_moby_3 << 8);
         math_spring_float_to_goal(&linked_moby->position[2], &vars->mount_velocity, vars->ride_height, PAL_ACCEL(PER_SEC_SQ(1)), 0.0024f, PAL_SPEED(PER_SEC(2)));
         moby->position[2] = linked_moby->position[2] + 1.5f;
         if (math_fabs(linked_moby->position[2] - vars->ride_height) < 0.1f) {
             if (moby->next_seq != 0)
                 anim_start_blended_pal(moby, 0, 0, 4);
-            moby_set_state(moby, 0x21, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_HOVERS, -1);
             if (linked_moby->next_seq != 1)
                 anim_start_blended_pal(linked_moby, 1, 0, 4);
         }
@@ -728,7 +717,7 @@ void tribe_fighter_update_pal(Moby *moby) {
             }
         }
         break;
-    case 33:
+    case TRIBE_FIGHTER_HOVERS:
         linked_moby2 = g_moby_pool_start_l11[0] + (vars->linked_moby_3 << 8);
         if (math_is_value_within_step_pal(linked_moby2, 6.0f) != 0 || math_is_value_within_step_pal(linked_moby2, 12.0f) != 0 || math_is_value_within_step_pal(linked_moby2, 0.0f) != 0) {
             moby_transform_joint_to_world(linked_moby2, 1, work_vec);
@@ -742,7 +731,7 @@ void tribe_fighter_update_pal(Moby *moby) {
             SpawnStateVectorMoby(linked_moby2, offset_vec, work_vec, 1.0f);
         }
         break;
-    case 34:
+    case TRIBE_FIGHTER_FLIES:
         if (vars->route_path != -1) {
             patrol_point = (int *)((u8 *)g_paths_l11[vars->route_path] + (vars->route_point) * 16);
             linked_moby3 = g_moby_pool_start_l11[0] + (vars->linked_moby_3 << 8);
@@ -760,7 +749,7 @@ void tribe_fighter_update_pal(Moby *moby) {
             }
         }
         break;
-    case 19:
+    case TRIBE_FIGHTER_TAUNTS:
         vars->has_shot = 0;
         moby_step_controller_pal(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                        g_hero.motion.pos[1] - moby->position[1]));
@@ -768,24 +757,24 @@ void tribe_fighter_update_pal(Moby *moby) {
             vars->has_shot = 1;
             if (moby->next_seq != 0x11)
                 anim_start_blended_pal(moby, 0x11, 0, 0x8);
-            moby_set_state(moby, 0x14, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_WATCHES, -1);
         } else {
             if (moby->next_seq != 3)
                 anim_start_blended_pal(moby, 3, 0, 0x8);
-            moby_set_state(moby, 0x17, 2);
+            moby_set_state(moby, TRIBE_FIGHTER_CHASES, TRIBE_FIGHTER_FIGHTS);
             if (vars->escape_path != -1) {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 0x8);
-                moby_set_state(moby, 0x1A, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_FOLLOWS_ESCAPE_PATH, TRIBE_FIGHTER_FIGHTS);
             }
         }
         break;
-    case 20:
+    case TRIBE_FIGHTER_WATCHES:
         moby_turn_toward_position(moby, g_hero.moby, &vars->brake, 0.001f, 0.01f, 0.1f);
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 3.5f) {
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 0x8);
-            moby_set_state(moby, 0x1C, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_SHOOTS, -1);
         }
         chance = math_random_int_below(3);
         if (chance == 1 && (moby->anim_flags & MOBY_ANIM_ENDED)) {
@@ -793,15 +782,15 @@ void tribe_fighter_update_pal(Moby *moby) {
                 anim_start_blended_pal(moby, 0xA, 0, 0x8);
             if (math_random_int_below(3) == chance && moby->next_seq != 9)
                 anim_start_blended_pal(moby, 9, 0, 0x8);
-            moby_set_state(moby, 0x13, 3);
+            moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_WARNS);
         }
         break;
-    case 21:
+    case TRIBE_FIGHTER_COMES_CLOSER:
         if (vars->has_route != 0) {
             if (saur_beast_walk_to_target_pal(moby, g_hero.motion.pos, moby->rot[2], 7.0f, 0.25f, vars->margin) != 0) {
                 if (moby->next_seq != 0x11)
                     anim_start_blended_pal(moby, 0x11, 0, 0x8);
-                moby_set_state(moby, 0x14, -1);
+                moby_set_state(moby, TRIBE_FIGHTER_WATCHES, -1);
             }
         } else {
             moby_turn_toward_target_and_step_pal(moby, g_hero.motion.pos, vars->margin);
@@ -809,17 +798,17 @@ void tribe_fighter_update_pal(Moby *moby) {
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 8.0f) {
             if (moby->next_seq != 0x11)
                 anim_start_blended_pal(moby, 0x11, 0, 0x8);
-            moby_set_state(moby, 0x14, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_WATCHES, -1);
         }
         break;
-    case 22:
+    case TRIBE_FIGHTER_CHARGES:
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 3.5f &&
             FastDiffRots(moby->rot[2], fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                              g_hero.motion.pos[1] - moby->position[1])) < DEG(20)) {
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 5);
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
-            moby_set_state(moby, 0x1C, 2);
+            moby_set_state(moby, TRIBE_FIGHTER_SHOOTS, TRIBE_FIGHTER_FIGHTS);
         } else if (vec_distance_xy(moby->position, g_hero.motion.pos) < 3.5f) {
             moby_step_controller_pal(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                            g_hero.motion.pos[1] - moby->position[1]));
@@ -827,18 +816,18 @@ void tribe_fighter_update_pal(Moby *moby) {
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             if (moby->next_seq != 3)
                 anim_start_blended_pal(moby, 3, 0, 0x8);
-            moby_set_state(moby, 0x17, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_CHASES, -1);
         } else {
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(2)), PAL_SPEED(PER_SEC(1)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
             moby_turn_toward_target_and_step_pal(moby, g_hero.motion.pos, vars->margin);
         }
         break;
-    case 26:
+    case TRIBE_FIGHTER_FOLLOWS_ESCAPE_PATH:
         vars->move.arrive_distance = 1.5f;
         if (vec_distance_xy(moby->position, g_hero.motion.pos) < 3.5f) {
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 2);
-            moby_set_state(moby, 0x1C, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_SHOOTS, -1);
             vars->escape_path = -1;
             vars->move.braking = PAL_ACCEL(PER_SEC_SQ(3));
         } else {
@@ -847,29 +836,29 @@ void tribe_fighter_update_pal(Moby *moby) {
                 if (vars->mood == 1) {
                     if (moby->next_seq != 3)
                         anim_start_blended_pal(moby, 3, 0, 0x8);
-                    moby_set_state(moby, 0x17, 2);
+                    moby_set_state(moby, TRIBE_FIGHTER_CHASES, TRIBE_FIGHTER_FIGHTS);
                 } else {
                     vars->has_shot = 1;
                     if (math_random_int_below(3) == 1) {
                         if (moby->next_seq != 2)
                             anim_start_blended_pal(moby, 2, 0, 0x8);
-                        moby_set_state(moby, 0x13, 3);
+                        moby_set_state(moby, TRIBE_FIGHTER_TAUNTS, TRIBE_FIGHTER_WARNS);
                     } else {
                         if (moby->next_seq != 3)
                             anim_start_blended_pal(moby, 3, 0, 0x8);
-                        moby_set_state(moby, 0x15, 3);
+                        moby_set_state(moby, TRIBE_FIGHTER_COMES_CLOSER, TRIBE_FIGHTER_WARNS);
                     }
                 }
                 vars->escape_path = -1;
             }
         }
         break;
-    case 27:
+    case TRIBE_FIGHTER_CHARGES_SHOT:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             if (moby->next_seq != 0x13)
                 anim_start_blended_pal(moby, 0x13, 0, 5);
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC(4)), PAL_SPEED(PER_SEC(DEG(360))));
-            moby_set_state(moby, 0x1C, 2);
+            moby_set_state(moby, TRIBE_FIGHTER_SHOOTS, TRIBE_FIGHTER_FIGHTS);
         }
         moby_step_controller_pal(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                        g_hero.motion.pos[1] - moby->position[1]));
@@ -892,10 +881,10 @@ void tribe_fighter_update_pal(Moby *moby) {
             if (moby->next_seq != 5)
                 anim_start_blended_pal(moby, 5, 0, 5);
             moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC_SQ(740)), 0.33510327f);
-            moby_set_state(moby, 0x1D, 2);
+            moby_set_state(moby, TRIBE_FIGHTER_HITS, TRIBE_FIGHTER_FIGHTS);
         }
         break;
-    case 28:
+    case TRIBE_FIGHTER_SHOOTS:
         moby_step_controller_pal(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                        g_hero.motion.pos[1] - moby->position[1]));
         vars->has_shot = 0;
@@ -942,16 +931,16 @@ void tribe_fighter_update_pal(Moby *moby) {
                 anim_start_blended_pal(moby, 0x14, 0, 0x11);
             if (vars->is_beam_on != 0 && moby->next_seq != 0xA)
                 anim_start_blended_pal(moby, 0xA, 0, 0x11);
-            moby_set_state(moby, 0x1E, -1);
-            if (moby->behavior != 2) {
-                moby_set_state(moby, 0x14, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_RECOVERS, -1);
+            if (moby->behavior != TRIBE_FIGHTER_FIGHTS) {
+                moby_set_state(moby, TRIBE_FIGHTER_WATCHES, -1);
                 if (moby->next_seq != 0x11)
                     anim_start_blended_pal(moby, 0x11, 0, 0x8);
             }
             vars->beam_frames = 0.0f;
         }
         break;
-    case 29:
+    case TRIBE_FIGHTER_HITS:
         moby_step_controller_pal(moby, moby->position, fast_arc_tan(g_hero.motion.pos[0] - moby->position[0],
                                                        g_hero.motion.pos[1] - moby->position[1]));
         vars->has_shot = 0;
@@ -1015,26 +1004,26 @@ void tribe_fighter_update_pal(Moby *moby) {
             if (moby->next_seq != 0x11)
                 anim_start_blended_pal(moby, 0x11, 0, 0x11);
             math_random_int_below(3);
-            moby_set_state(moby, 0x1E, -1);
-            if (moby->behavior != 2) {
-                moby_set_state(moby, 0x14, -1);
+            moby_set_state(moby, TRIBE_FIGHTER_RECOVERS, -1);
+            if (moby->behavior != TRIBE_FIGHTER_FIGHTS) {
+                moby_set_state(moby, TRIBE_FIGHTER_WATCHES, -1);
                 if (moby->next_seq != 0x11)
                     anim_start_blended_pal(moby, 0x11, 0, 0x8);
             }
             vars->beam_frames = 0.0f;
         }
         break;
-    case 30:
+    case TRIBE_FIGHTER_RECOVERS:
         if (moby->anim_flags & MOBY_ANIM_ENDED) {
             vars->unk_5B0 = 0;
             if (vec_distance_xy(moby->position, g_hero.motion.pos) < 3.5f) {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 0x8);
-                moby_set_state(moby, 0x17, -1);
+                moby_set_state(moby, TRIBE_FIGHTER_CHASES, -1);
             } else {
                 if (moby->next_seq != 3)
                     anim_start_blended_pal(moby, 3, 0, 0x8);
-                moby_set_state(moby, 0x17, -1);
+                moby_set_state(moby, TRIBE_FIGHTER_CHASES, -1);
             }
             vec_copy(work_vec, &((u8 *)g_cuboids_l11[0])[(vars->home_cuboid << 7) + 0x30]);
             moby_turn_toward_target_l01_pal(moby, work_vec);
@@ -1046,13 +1035,13 @@ void tribe_fighter_update_pal(Moby *moby) {
                     anim_start_blended_pal(moby, 0x12, 0, 5);
                 }
                 moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC_SQ(740)), 0.33510327f);
-                moby_set_state(moby, 0x1B, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_CHARGES_SHOT, TRIBE_FIGHTER_FIGHTS);
             }
             if (vec_distance_xy(moby->position, g_hero.motion.pos) < 3.5f) {
                 if (moby->next_seq != 5)
                     anim_start_blended_pal(moby, 5, 0, 5);
                 moby_set_controller_speed_limits(moby, PAL_ACCEL(PER_SEC_SQ(14)), PAL_SPEED(PER_SEC(7)), PAL_ACCEL(DEG_PER_SEC_SQ(740)), 0.33510327f);
-                moby_set_state(moby, 0x1D, 2);
+                moby_set_state(moby, TRIBE_FIGHTER_HITS, TRIBE_FIGHTER_FIGHTS);
             }
         }
         break;

@@ -57,7 +57,6 @@ extern CameraSystem g_camera_l04;
 /* Changes the player's action, initializes its movement parameters and selects animation. */
 s32 hero_set_move_state_l04_pal(s32 action, s32 animate) {
     Moby *old_hero_moby;
-    u8 *hit_52;
     SwingshotNodeVars *target_pvars;
     Impact *damage_hit_8c;
     Impact *damage_hit_16;
@@ -311,8 +310,8 @@ s32 hero_set_move_state_l04_pal(s32 action, s32 animate) {
         if (!animate) break;
         old_anim_3 = old_hero_moby->seq;
         {
-            frame_3 = g_hero.anim_frame; next_anim_3 = 6;
-            if (math_return_argument_l00(old_anim_3) == 4 && frame_3 > 3.0f && frame_3 < 16.0f) next_anim_3 = 5;
+            frame_3 = g_hero.anim_frame; next_anim_3 = HERO_ANIM_STOP;
+            if (math_return_argument_l00(old_anim_3) == 4 && frame_3 > 3.0f && frame_3 < 16.0f) next_anim_3 = HERO_ANIM_STOP_FROM_STEP;
             set_hero_animation_pal(next_anim_3, 4, 7.0f);
             break;
         }
@@ -321,8 +320,8 @@ s32 hero_set_move_state_l04_pal(s32 action, s32 animate) {
         g_hero.ground_speed = cam_get_view_space_vector_length(g_hero.motion.resolved_velocity); vec_copy(g_hero.motion.momentum, g_hero.motion.resolved_velocity);
         if (!animate) break;
         old_anim_63 = old_hero_moby->seq; {
-            frame_63 = g_hero.anim_frame; next_anim_63 = 6;
-            if (math_return_argument_l00(old_anim_63) == 4 && frame_63 > 3.0f && frame_63 < 16.0f) next_anim_63 = 5;
+            frame_63 = g_hero.anim_frame; next_anim_63 = HERO_ANIM_STOP;
+            if (math_return_argument_l00(old_anim_63) == 4 && frame_63 > 3.0f && frame_63 < 16.0f) next_anim_63 = HERO_ANIM_STOP_FROM_STEP;
             set_hero_animation_pal(next_anim_63, 4, 7.0f);
             break;
         }

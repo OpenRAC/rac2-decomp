@@ -12,7 +12,7 @@
 #include "game/math.h"
 #include "game/audio.h"
 
-extern void cloud_puff_init(u8 *arg0);
+extern void cloud_puff_init(u8 *moby);
 extern void part_spawn_large_tail_trail(u8 *arg0);
 extern void moby_handler_empty(void);
 

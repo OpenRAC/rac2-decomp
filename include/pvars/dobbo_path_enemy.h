@@ -3,6 +3,18 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.state */
+enum DobboPathEnemyState {
+    DOBBO_PATH_ENEMY_WANDERS = 2,
+    DOBBO_PATH_ENEMY_STANDS_UP = 3,
+    DOBBO_PATH_ENEMY_NOTICES = 4,
+    DOBBO_PATH_ENEMY_WALKS = 5,
+    DOBBO_PATH_ENEMY_STARTS_FLIGHT = 6,
+    DOBBO_PATH_ENEMY_FLIES_AT_PLAYER = 7,
+    DOBBO_PATH_ENEMY_ENDS_FLIGHT = 8,
+    DOBBO_PATH_ENEMY_IS_HIT = 9
+};
+
 /*
  * Class 3415.
  * Its update: dobbo_path_enemy_update.
@@ -14,15 +26,15 @@ typedef struct DobboPathEnemyVars {
     /* 0x100 */ MoveController move;
     /* 0x1F0 */ WanderState wander;
     /* 0x220 */ AimTarget aim;
-    /* 0x240 */ u8 pad_240[0x4];
+    /* 0x240 */ s32 unk_240;
     /* 0x244 */ s32 next_path;
     /* 0x248 */ u8 pad_248[0x4];
     /* 0x24C */ f32 range;
     /* 0x250 */ s32 path;
     /* 0x254 */ s32 area;
-    /* 0x258 */ u8 pad_258[0x4];
+    /* 0x258 */ s32 unk_258;
     /* 0x25C */ f32 travel_time;
-    /* 0x260 */ u8 pad_260[0x4];
+    /* 0x260 */ f32 unk_260;
     /* 0x264 */ f32 height_limit;
     /* 0x268 */ u8 pad_268[0x2];
     /* 0x26A */ s16 is_flying;

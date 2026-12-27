@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "globals/request_queue.h"
 #include "pal_units.h"
 #include "enums/level.h"
@@ -151,7 +152,7 @@ void cutscene_start_pal(int cutscene_id)
     load_relocate_world_object_parts();
     gfx_empty_stub();
     for (moby_ptr = g_moby_pool_end; (unsigned char)moby_ptr[0x20] != 255; moby_ptr += 0x100) {
-        if (!((unsigned char)moby_ptr[0x20] & 0x80) && ((Moby *)moby_ptr)->oclass == 0xCB)
+        if (!((unsigned char)moby_ptr[0x20] & 0x80) && ((Moby *)moby_ptr)->oclass == MOBY_CLASS_DECOY)
             ((Moby *)moby_ptr)->flags |= 0x80;
     }
     g_music_state.queued_secondary_track = g_scene_playback_state.selected;

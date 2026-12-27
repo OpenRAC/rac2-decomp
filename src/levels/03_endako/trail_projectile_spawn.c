@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/endako_trail_projectile.h"
 #include "moby_classes.h"
 #include "structs/moby.h"
 #include "vector_math.h"
@@ -10,7 +11,7 @@ extern f32 g_trail_projectile_scale __attribute__((sda));
 char *trail_projectile_spawn(char *parent, char *position, f32 *direction, s32 lifetime)
 {
     Moby *new_moby = CreateMoby(MOBY_CLASS_TRAIL_PROJECTILE);
-    char *vars;
+    EndakoTrailProjectileVars *vars;
 
     if (new_moby != 0) {
         vars = new_moby->pvars;
@@ -24,8 +25,8 @@ char *trail_projectile_spawn(char *parent, char *position, f32 *direction, s32 l
             f32 scale = g_trail_projectile_scale;
 
             new_moby->rot[1] = angle;
-            *(s32 *)(vars + 0x30) = 0x78;
-            *(s32 *)(vars + 0x38) = lifetime;
+            vars->timer = 0x78;
+            vars->damage = lifetime;
             new_moby->scale = new_moby->pclass->scale
                 * scale;
         }

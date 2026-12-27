@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_units.h"
 #include "game/moby.h"
 #include "game/gameplay.h"
@@ -108,7 +109,7 @@ void smasher_robot_deactivate_pal(Moby *object) {
     int i;
 
     if (state->alert_kind == 1)
-        arena_add_waiting_fighter(object->parent, 0xDCF);
+        arena_add_waiting_fighter(object->parent, MOBY_CLASS_SMASHER_ROBOT);
     state->alert_kind = 0;
     state->target_moby = 0;
     if (object->in_view != 0) {

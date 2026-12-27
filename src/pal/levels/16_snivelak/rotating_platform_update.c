@@ -18,7 +18,6 @@ void rotating_platform_update_pal(Moby *object)
 {
     RotatingMoverWorkspace local;
     RotatingPlatformVars *state=object->pvars;
-    char *target;
     VoicePoolRow *sound;
     qcopy(&local.position,object->position);
     qcopy(&local.angles,object->rot);

@@ -29,7 +29,6 @@ s32 hero_apply_contact_push_l19_us2(s32 apply_push) {
     Moby *hero_moby;
     Moby *source_moby;
     s32 strong_push;
-    s32 bits;
 
     if (g_hero.state.control_mode == HERO_MODE_DYING || g_hero.state.control_mode == HERO_MODE_HURT) {
         return 0;

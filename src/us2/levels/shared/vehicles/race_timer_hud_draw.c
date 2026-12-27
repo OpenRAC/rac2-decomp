@@ -51,8 +51,8 @@ static __inline__ int label_y(void *handle, float value, float scale, float half
 /* Draws the race timer box with the lap and elapsed time (USA v2.00). */
 void race_timer_hud_draw_us2(void) {
     float layout_scale, half, box_x, box_y;
-    int x1, y1, x4, y4, active;
-    float fx, fy;
+    int top, bottom, center_x, text_y, active;
+    float top_f, bottom_f;
     char text[64], prefix[64];
     sprintf(prefix, GetLocalizedString(0x2e18), g_current_lap);
     if (D_L04_001B0920_gp / 60 % 60 < 10)
@@ -63,15 +63,15 @@ void race_timer_hud_draw_us2(void) {
     half = 0.5f;
     box_x = 112.0f;
     layout_scale = g_hud_scale_l04;
-    x1 = menu_coord(box_x, layout_scale, half, active);
+    top = menu_coord(box_x, layout_scale, half, active);
     box_y = 142.0f;
-    y1 = menu_coord(box_y, layout_scale, half, active);
-    gfx_draw_rounded_box(x1, y1, 50, g_screen_width - 50, 96, 0x60442D00);
+    bottom = menu_coord(box_y, layout_scale, half, active);
+    gfx_draw_rounded_box(top, bottom, 50, g_screen_width - 50, 96, 0x60442D00);
     layout_scale = g_hud_scale_l04;
-    fx = (float)menu_coord(box_x, layout_scale, half, active);
-    fy = (float)menu_coord(box_y, layout_scale, half, active);
-    hud_draw_box_frame_us2(fx, fy, 50.0f, (float)(g_screen_width - 50), 96, 0x55F0C070);
-    x4 = g_screen_width / 2;
-    y4 = label_y((void *)x4, 118.0f, g_hud_scale_l04, half, 1);
-    text_draw_centered_large(x4, y4, 0x80F0F0F0ULL, text, strlen(text));
+    top_f = (float)menu_coord(box_x, layout_scale, half, active);
+    bottom_f = (float)menu_coord(box_y, layout_scale, half, active);
+    hud_draw_box_frame_us2(top_f, bottom_f, 50.0f, (float)(g_screen_width - 50), 96, 0x55F0C070);
+    center_x = g_screen_width / 2;
+    text_y = label_y((void *)center_x, 118.0f, g_hud_scale_l04, half, 1);
+    text_draw_centered_large(center_x, text_y, 0x80F0F0F0ULL, text, strlen(text));
 }

@@ -33,8 +33,8 @@ extern int moby_apply_damage_to_object(struct Moby *object, struct HitReaction *
 extern int moby_count_group_not_in_state(int index, int value);
 extern int moby_get_busy_flag(struct Moby *moby);
 extern int moby_has_free_child_slot_state2(struct Moby *moby);
-extern int moby_turn_toward_target_l01(void *moby, void *target);
-extern void moby_set_anim_type_three(void *moby, int unused_a1, int unused_a2);
+extern int moby_turn_toward_target_l01(Moby *moby, void *target);
+extern void moby_set_anim_type_three(Moby *moby, int unused_a1, int unused_a2);
 extern void moby_set_controller_speed_limits(void *object, float, float y, float z, float w);
 extern void moby_set_state(struct Moby *moby, int new_state, int sub_state);
 extern void moby_transform_joint_point(struct Moby *moby, int joint_index, void *out);
@@ -197,7 +197,7 @@ void part_spawn_spinning_pairs_l02(float *pos, int count) {
    range, converts all four and hands them to the four-argument report, then applies the
    same bend to the local angles. */
 /* Reads the object's angles and shows them on the debug display. */
-void moby_show_angles_debug(char *moby)
+void moby_show_angles_debug(Moby *moby)
 {
     Moby *obj = moby;
     float angles[4];
@@ -306,7 +306,7 @@ void PulseGroupMobyColors(Moby *obj, u32 color1, u32 color2) {
 /* The zero vector the boot keeps for the shared helper. */
 
 /* Works out how far to turn left or right and up or down to face the player. The turn amounts are limited to a small range. */
-void turret_aim_at_hero_l02(char *moby) {
+void turret_aim_at_hero_l02(Moby *moby) {
     Moby *self = moby;
     RangedEnemyVars *vars = self->pvars;
     VecQuad v[2];
@@ -581,7 +581,7 @@ void moby_reset_turn_place(Moby *moby) {
 /* The entity pool base and the highest group id once more, as the `sda` arrays the twin walk
    group_find_entity_in_state reads (02_maktar_nebula/armed_enemy_is_holding_in_attack.c): read as X[0] they give retail's
    rotated loop; moby_set_group_state_timer above reads the same two words as scalars. */
-extern u8 *D_L02_001B359C_tbl[] __asm__("D_L02_001B359C") __attribute__((sda));
+extern Moby *D_L02_001B359C_tbl[] __asm__("D_L02_001B359C") __attribute__((sda));
 extern int D_L02_001B35B8_tbl[] __asm__("D_L02_001B35B8") __attribute__((sda));
 
 /* Returns the first entity of the group whose state byte is 0xD, or 0. */
@@ -593,7 +593,7 @@ u8 *moby_find_group_in_state_13(int group) {
          (u8)group != 0xFF && group <= D_L02_001B35B8_tbl[0] && cursor != 0 &&
          ((s16)cursor[-1] >= 0 || cursor == (u16 *)g_moby_group_lists_l02[group]);
          cursor++) {
-        entity = D_L02_001B359C_tbl[0] + ((*cursor & 0x7FFF) << 8);
+        entity = &D_L02_001B359C_tbl[0][*cursor & 0x7FFF];
         if (entity == 0)
             break;
         if (entity[0x20] == 0xD)
@@ -777,7 +777,7 @@ float vec_normalized_direction_dot(Moby *moby, char *target) {
 }
 
 /* When the +0x3C counter of the object at +0x68 is clear, runs the reset, then the dispatch. */
-void moby_reset_and_run_dispatch(char *moby) {
+void moby_reset_and_run_dispatch(Moby *moby) {
     Moby *self = moby;
 
     if (((AndDispatchVars *)self->pvars)->unk_3C == 0)
@@ -787,7 +787,7 @@ void moby_reset_and_run_dispatch(char *moby) {
 
 /* The level's own sound-emitter update: the kind byte at +0x20 of the object picks the
    work, the shared emitter table at g_sound_state holds the listeners. */
-void snd_emitter_update(char *moby)
+void snd_emitter_update(Moby *moby)
 {
     Moby *self = moby;
     SndEmitterVars *vars;
@@ -936,14 +936,14 @@ void moby_copy_vars_byte_40_to_25(Moby *moby) {
 
 /* Forwards the first argument with a null second and a third of three. */
 /* Its callback callers also supply two integer slots that this body ignores. */
-void moby_set_anim_type_three(void *moby, int unused_a1, int unused_a2) {
+void moby_set_anim_type_three(Moby *moby, int unused_a1, int unused_a2) {
     SetDeathBits(moby, 0, 3);
 }
 
 /* The two entry scalers live in the -g8 sibling: retail reads the table through $gp. */
 
 /* Allocates sixteen of sixty with no owner; on success attaches A0 as kind two. */
-void moby_try_alloc_enter_state2(void *moby) {
+void moby_try_alloc_enter_state2(Moby *moby) {
     if (PadPressedWithin(PAD_TRIANGLE, 60, 0))
         moby_set_state(moby, 2, -1);
 }

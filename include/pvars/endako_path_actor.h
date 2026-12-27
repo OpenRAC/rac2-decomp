@@ -3,6 +3,24 @@
 
 #include "structs/moby_blocks.h"
 
+/* Moby.behavior */
+enum EndakoPathActorBehavior {
+    ENDAKO_ACTOR_IS_CALM = 0,
+    ENDAKO_ACTOR_IS_ALERT = 1,
+    ENDAKO_ACTOR_FIGHTS = 2,
+    ENDAKO_ACTOR_WAS_HIT = 3
+};
+
+/* Moby.state */
+enum EndakoPathActorState {
+    ENDAKO_ACTOR_STANDS = 1,
+    ENDAKO_ACTOR_LOOKS_AROUND = 2,
+    ENDAKO_ACTOR_STARTS_WALK = 3,
+    ENDAKO_ACTOR_WALKS = 4,
+    ENDAKO_ACTOR_AIMS = 5,
+    ENDAKO_ACTOR_SHOOTS = 6
+};
+
 /*
  * Class 4092 (MOBY_CLASS_MEGACORP_RIVET_BOT).
  * Its update: UpdateEndakoPathActor.

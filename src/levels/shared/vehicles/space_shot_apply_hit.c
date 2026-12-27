@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/collision.h"
 #include "units.h"
 #include "structs/particle.h"
@@ -38,7 +39,7 @@ void space_shot_apply_hit(Moby *moby, SpaceShotVars *shot_pvars, float *spark_po
     if (collision->moby)
         QueueMobyImpact(collision->moby, &impact);
     space_explosion_allocate_slot(moby->position, 0, 0);
-    if ((char *)collision->moby && collision->moby->oclass == 0x956) {
+    if ((char *)collision->moby && collision->moby->oclass == MOBY_CLASS_SPACE_DEBRIS_PIECE_3) {
         float count = 20.0f, size = 3.0f, spread = 2.0f;
         qcopy(center, moby->position);
         for (i = 0; (float)i < count; i++) {

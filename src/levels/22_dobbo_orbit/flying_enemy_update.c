@@ -51,7 +51,7 @@ void flying_enemy_update_l22(Moby *enemy) {
     if (enemy->state != 6 && enemy->behavior != 5) {
         if (fast_vec_dist(g_space_ship_owner_moby[0] + 0x10, enemy->position) < g_flyer_near_distance) {
             collision = 1;
-            moby_set_state(enemy, 5, 3);
+            moby_set_state(enemy, 5, FLYING_ENEMY_WAS_HIT);
         }
         FastVecSub(&delta, g_hero.motion.pos, enemy->position);
         if (moby_measure_step_angle(enemy, &delta, 0) <= PI / 4) facing = 1;
@@ -67,37 +67,37 @@ void flying_enemy_update_l22(Moby *enemy) {
         }
     }
     switch (enemy->behavior) {
-        case 0:
+        case FLYING_ENEMY_IS_CALM:
             if (flag_set_second_pending(enemy) && enemy->next_seq != 1) anim_start_blended(enemy, 1, 0, 20);
             if (g_space_ship_timer[0]) break;
             if (visible && distance < 40.0f) {
-                moby_set_state(enemy, 3, 1);
+                moby_set_state(enemy, 3, FLYING_ENEMY_IS_ALERT);
                 if (vars->attack_delay < 300) vars->attack_delay = math_random_int_range(480, 600);
             } else if (enemy->in_view && distance < 80.0f) {
                 moby_steer_toward_target_l22(enemy, vars->target, 1, g_flyer_steer_turn_a);
             } else moby_call_with_zero_vector(enemy);
             break;
-        case 1:
+        case FLYING_ENEMY_IS_ALERT:
             if (flag_set_second_pending(enemy) && enemy->next_seq != 1) anim_start_blended(enemy, 1, 0, 20);
             if (!vars->attack_delay) {
-                moby_set_state(enemy, 2, 0);
+                moby_set_state(enemy, 2, FLYING_ENEMY_IS_CALM);
             } else if (visible && facing && distance < 30.0f) {
-                moby_set_state(enemy, 4, 2);
+                moby_set_state(enemy, 4, FLYING_ENEMY_FIGHTS);
                 moby_call_with_zero_vector(enemy);
             } else moby_steer_toward_target_l22(enemy, g_hero.motion.pos, 1, g_flyer_steer_turn_c);
             break;
-        case 2:
+        case FLYING_ENEMY_FIGHTS:
             if (facing || flag_set_second_pending(enemy)) {
                 if (enemy->next_seq != 3) anim_start_blended(enemy, 3, 0, 10);
                 enemy->anim_speed = g_space_ship_param_w;
             } else if ((enemy->anim_flags & MOBY_ANIM_ENDED) && enemy->next_seq == 3) anim_start_blended(enemy, 1, 0, 10);
             if (!visible || distance > 50.0f) {
-                moby_set_state(enemy, 2, 0);
+                moby_set_state(enemy, 2, FLYING_ENEMY_IS_CALM);
                 vars->attack_delay = 0;
             } else if (distance > 20.0f) moby_steer_toward_target_l22(enemy, g_hero.motion.pos, 1, g_flyer_steer_turn_c);
             else moby_check_target_point_from_offset(enemy, g_hero.motion.pos);
             break;
-        case 3:
+        case FLYING_ENEMY_WAS_HIT:
             flags = moby_dispatch_action_by_kind(enemy, &vars->reaction.fade.timer);
             if ((flags & 1) || collision) {
                 Vec4 *saved_position;
@@ -154,9 +154,9 @@ void flying_enemy_update_l22(Moby *enemy) {
                     arena_push_point_out(enemy->position, 7.2f);
                 }
                 qcopy(vars->target, enemy->position);
-                moby_set_state(enemy, 2, 0);
+                moby_set_state(enemy, 2, FLYING_ENEMY_IS_CALM);
             } else if (flags & 2) {
-                moby_set_state(enemy, 3, 1);
+                moby_set_state(enemy, 3, FLYING_ENEMY_IS_ALERT);
                 vars->attack_delay = math_random_int_range(580, 600);
             }
             break;
@@ -172,7 +172,7 @@ void flying_enemy_update_l22(Moby *enemy) {
         arena_push_point_out(&delta, 7.2f);
         if (enemy->state_time >= 61 && !(enemy->state_time & 63)) part_spawn_joint_trails(enemy, vars->target, 50.0f);
         if (fast_vec_dist(enemy->position, &delta) < 0.1f) {
-            moby_set_state(enemy, 2, 0);
+            moby_set_state(enemy, 2, FLYING_ENEMY_IS_CALM);
             vars->move.flags &= ~0x10;
         } else moby_steer_toward_target_l22(enemy, &delta, 0, g_flyer_steer_turn_b);
         break;

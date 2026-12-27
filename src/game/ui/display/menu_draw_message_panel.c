@@ -6,6 +6,8 @@
  * the switches.
  */
 #include "common.h"
+#include "enums/message_mode.h"
+#include "enums/save_screen.h"
 #include "structs/menu.h"
 #include "units.h"
 #include "structs/gs_packet.h"
@@ -119,7 +121,7 @@ void menu_draw_message_panel(void)
     VU1_addGSregister(GS_REG_ALPHA, GS_BLEND_MIX | GS_BLEND_FIXED(128));
     VU1_addGSregister(GS_REG_TEST, GS_TEST_ALPHA(96) | GS_FAIL_COLOUR | GS_DEPTH_CLOSER);
     switch (g_modal_state.mode) {
-    case 2: {
+    case MESSAGE_SAVING: {
         unsigned char *spr;
         unsigned char *p;
         int h, len, i, x, y;
@@ -152,7 +154,7 @@ void menu_draw_message_panel(void)
                       GetFrameTexture(GetIconFrame(0x755D, 1)));
         break;
     }
-    case 4:
+    case MESSAGE_CARD_REMOVED:
         if (g_modal_state.elapsed > 0) {
             unsigned char *p;
             int id;
@@ -178,7 +180,7 @@ void menu_draw_message_panel(void)
             level_forward_draw_args(&box, 0x80F0F0F0, p, 1, 1, -1, 0, id ? GetLocalizedString(id) : 0, 0, 0);
         }
         break;
-    case 5:
+    case MESSAGE_SAVE_FAILED:
         if (g_modal_state.elapsed > 0) {
             char *text;
             int id;
@@ -197,7 +199,7 @@ void menu_draw_message_panel(void)
             level_forward_draw_args(&box, 0x80F0F0F0, text, 1, 1, -1, 0, id ? GetLocalizedString(id) : 0, 0, 0);
         }
         break;
-    case 1: {
+    case MESSAGE_MEMORY_CARD: {
         int show, id1, id2;
         char *text;
 
@@ -211,48 +213,48 @@ void menu_draw_message_panel(void)
                 text = GetLocalizedString(0x2E04);
             } else {
                 switch (g_save_menu_screen) {
-                case 6:
+                case SAVE_SCREEN_ASK_FORMAT:
                     id1 = 0x113C;
                     id2 = 0x1138;
                     text = GetLocalizedString(0x2DF4);
                     break;
-                case 12:
-                    if (g_menu_system.unk_15C[1]) {
+                case SAVE_SCREEN_NO_SAVE_FILE:
+                    if (g_menu_system.is_loading) {
                         id1 = 0x2DE8;
                         text = GetLocalizedString(0x2DE6);
                         break;
                     }
-                case 13:
+                case SAVE_SCREEN_ASK_CREATE:
                     id1 = 0x113C;
                     id2 = 0x1138;
                     text = GetLocalizedString(0x2DF0);
                     break;
-                case 10:
-                case 11:
+                case SAVE_SCREEN_START_CHECK:
+                case SAVE_SCREEN_CHECKS:
                     text = GetLocalizedString(0x2E00);
                     break;
-                case 7:
-                case 8:
+                case SAVE_SCREEN_START_FORMAT:
+                case SAVE_SCREEN_FORMATS:
                     text = GetLocalizedString(0x2DFE);
                     break;
-                case 14:
-                case 15:
+                case SAVE_SCREEN_START_CREATE:
+                case SAVE_SCREEN_CREATES:
                     text = GetLocalizedString(0x2DFF);
                     break;
-                case 17:
+                case SAVE_SCREEN_FORMAT_FAILED:
                     id1 = 0x1137;
                     text = GetLocalizedString(0x2E01);
                     break;
-                case 18:
+                case SAVE_SCREEN_CREATE_FAILED:
                     id1 = 0x1137;
                     text = GetLocalizedString(0x2E03);
                     break;
-                case 2:
+                case SAVE_SCREEN_CARD_REMOVED:
                     text = GetLocalizedString(0x2DE5);
                     id1 = g_modal_state.countdown ? 0 : 0x1137;
                     break;
-                case 19:
-                    if (g_menu_system.unk_15C[1]) {
+                case SAVE_SCREEN_NO_SPACE:
+                    if (g_menu_system.is_loading) {
                         id1 = 0x2DE8;
                         text = GetLocalizedString(0x2DE6);
                     } else if (g_menu_panel_active) {
@@ -270,36 +272,36 @@ void menu_draw_message_panel(void)
                             id1 = 0x113C;
                     }
                     break;
-                case 21:
+                case SAVE_SCREEN_SAVE_FAILED:
                     text = GetLocalizedString((!g_menu_panel_active && menu_is_confirm_pending()) ? 0x2E04 : 0x2E03);
                     id1 = 0x1137;
                     break;
-                case 20:
+                case SAVE_SCREEN_LOAD_FAILED:
                     id1 = 0x1137;
                     text = GetLocalizedString(0x2E02);
                     break;
-                case 24:
+                case SAVE_SCREEN_ASK_NO_CREATE:
                     id1 = 0x113B;
                     id2 = 0x1138;
                     sprintf(buf, g_str_message_format, GetLocalizedString(0x2DF2), 1, 1,
                                   GetLocalizedString(0x2DEB));
                     text = buf;
                     break;
-                case 23:
+                case SAVE_SCREEN_ASK_NO_FORMAT:
                     id1 = 0x113B;
                     id2 = 0x1138;
                     text = GetLocalizedString(0x2DF6);
                     break;
-                case 3:
-                case 4:
-                    if (g_menu_panel_active && !g_menu_system.unk_15C[1]) {
+                case SAVE_SCREEN_NO_CARD:
+                case SAVE_SCREEN_LOOKS_FOR_CARD:
+                    if (g_menu_panel_active && !g_menu_system.is_loading) {
                         id1 = 0x113B;
                         id2 = 0x1138;
                         text = GetLocalizedString(0x2DEC);
                     } else if (g_menu_panel_flag) {
                         id1 = 0x113B;
                         text = GetLocalizedString(0x2DEC);
-                    } else if (g_menu_system.unk_15C[1]) {
+                    } else if (g_menu_system.is_loading) {
                         id1 = 0x2DE8;
                         text = GetLocalizedString(0x2DE6);
                     } else {
@@ -307,7 +309,7 @@ void menu_draw_message_panel(void)
                         text = GetLocalizedString(0x2DEE);
                     }
                     break;
-                case 5:
+                case SAVE_SCREEN_INSERT_GAME_CARD:
                     id1 = 0x2DE8;
                     text = GetLocalizedString(0x2DE6);
                     break;
@@ -332,7 +334,7 @@ void menu_draw_message_panel(void)
         }
         break;
     }
-    case 3: {
+    case MESSAGE_60HZ: {
         float fade;
         int textColor, promptColor, id;
 
@@ -365,7 +367,7 @@ void menu_draw_message_panel(void)
             FontPrintWindow(&box, textColor, GetLocalizedString(id), -1, GetEffectTextureDescriptor(1), g_font_glyphs_small);
         break;
     }
-    case 9: {
+    case MESSAGE_QUESTION: {
         char *icon1, *icon2, *message;
 
         FontSetWindow(&box, 0xF0, 0x1E0, 0x60, 0x1A0, 0x100,
@@ -382,7 +384,7 @@ void menu_draw_message_panel(void)
         level_forward_draw_args(&box, 0x80F0F0F0, message, 1, 1, -1, 0, icon1, icon2, g_message_panel_extra);
         break;
     }
-    case 10: {
+    case MESSAGE_NOTICE: {
         char *icon1, *message;
 
         FontSetWindow(&box, 0xF0, 0x1E0, 0x60, 0x1A0, 0x100,
@@ -396,7 +398,7 @@ void menu_draw_message_panel(void)
         level_forward_draw_args(&box, 0x80F0F0F0, message, 1, 1, -1, 0, icon1, 0, g_message_panel_extra);
         break;
     }
-    case 11: {
+    case MESSAGE_PROGRESSIVE: {
         int enabled;
         char *icon1;
         float k, sc, h;

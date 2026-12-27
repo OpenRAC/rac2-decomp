@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "structs/space_ship_ammo.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -303,7 +304,7 @@ void space_ship_update_pal(Moby *moby) {
         g_pad_state.pressed = 0;
         if ((g_space_ship_target_moby == NULL) && (g_game_mode_l22 != GAME_MODE_CUTSCENE) && (moby->state == 0)) {
             for (listed_moby = g_trigger_event_list_head; listed_moby != NULL; listed_moby = (listed_moby->next)) {
-                if ((listed_moby->oclass) == 0xF6E) {
+                if ((listed_moby->oclass) == MOBY_CLASS_TRIGGER_ZONE) {
                     g_space_ship_target_moby = listed_moby;
                     (listed_moby->update_dist) = 0xFF;
                     target_vars = (*(void **)((s8 *)g_space_ship_target_moby + 0x68));
@@ -321,7 +322,7 @@ void space_ship_update_pal(Moby *moby) {
         }
         if (moby->state == 0x27) {
             for (ptr27 = g_trigger_event_list_head; ptr27 != NULL; ptr27 = (ptr27->next)) {
-                if ((ptr27->oclass) == 0xF6E) {
+                if ((ptr27->oclass) == MOBY_CLASS_TRIGGER_ZONE) {
                     return;
                 }
             }

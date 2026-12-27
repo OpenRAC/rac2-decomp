@@ -5,6 +5,28 @@
 
 struct Moby;
 
+/* Moby.behavior */
+enum SecurityRobotBehavior {
+    SECURITY_ROBOT_WANDERS = 2,
+    SECURITY_ROBOT_AIMS = 3,
+    SECURITY_ROBOT_FIGHTS = 4,
+    SECURITY_ROBOT_GESTURES = 5,
+    SECURITY_ROBOT_IS_PUSHED = 6,
+    SECURITY_ROBOT_IS_HIT = 7
+};
+
+/* Moby.state */
+enum SecurityRobotState {
+    SECURITY_ROBOT_STANDS = 3,
+    SECURITY_ROBOT_WALKS = 6,
+    SECURITY_ROBOT_RUNS = 7,
+    SECURITY_ROBOT_SIDESTEPS_LEFT = 8,
+    SECURITY_ROBOT_SIDESTEPS_RIGHT = 9,
+    SECURITY_ROBOT_CIRCLES = 10,
+    SECURITY_ROBOT_BACKS_AWAY = 11,
+    SECURITY_ROBOT_LAUGHS = 12
+};
+
 /*
  * Class 3480.
  * Its update: security_robot_update.

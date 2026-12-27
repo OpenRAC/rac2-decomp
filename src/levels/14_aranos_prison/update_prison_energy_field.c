@@ -15,7 +15,7 @@ typedef struct {
     int proximity;
     int contact;
     int mobIndex;
-    unsigned char *linked;
+    Moby *linked;
     int openTime;
     int activeTime;
     int closeTime;
@@ -50,7 +50,7 @@ extern void DrawFadingField(char *self);
 extern void part_spawn_flash_l14(void *);
 
 /* The level's entity array, read as a bare symbol (lui/lw) as in the level's other units. */
-extern unsigned char *g_moby_pool_start_l14[3] __attribute__((sda));
+extern Moby *g_moby_pool_start_l14[3] __attribute__((sda));
 extern int g_emitter_color_blue __attribute__((sda));
 extern int g_emitter_color_green __attribute__((sda));
 extern int g_emitter_color_red __attribute__((sda));
@@ -75,7 +75,7 @@ void UpdatePrisonEnergyField(FieldMob *self) {
         get_moby_color(self, &red, &green, &blue);
         field->color = (long long)(int)(0x80000000 + (blue << 16) + (green << 8)) + red;
         if (field->mobIndex != -1) {
-            field->linked = g_moby_pool_start_l14[0] + (field->mobIndex << 8);
+            field->linked = &g_moby_pool_start_l14[0][field->mobIndex];
         } else {
             field->linked = 0;
         }

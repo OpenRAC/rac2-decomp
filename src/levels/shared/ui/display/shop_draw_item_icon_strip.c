@@ -16,11 +16,8 @@ extern int __fixdfsi(double);
 /* Draws the row of item icons with a pulsing highlight box around the selected one, fading them at the edges. */
 void shop_draw_item_icon_strip(void) {
     unsigned int colors[4];
-    int top;
-    int bottom;
     int outer_top, outer_bottom, inner_top, inner_bottom;
     int y;
-    int start;
     int initial_y;
     int pulse;
     int relative;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pvars/path_walker.h"
 #include "structs/path.h"
 #include "pal_units.h"
 #include "pal_frames.h"
@@ -32,7 +33,7 @@ extern void changeMode3173Six(void *, int, int) __asm__("func_002A7750");
 /* Updates the flying enemy each frame: handles its moods, rises, follows its path and attacks (PAL: 50 Hz timings). */
 void flyer_update_states_pal(Moby *self)
 {
-    char *data = self->pvars;
+    PathWalkerVars *data = self->pvars;
     int flags, n, i;
     VoicePoolRow *sound;
     LevelPath *path;
@@ -49,27 +50,27 @@ void flyer_update_states_pal(Moby *self)
     case 0:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
-        if (*(int *)(data + 0x258)==1 && fast_dec_word_timer(data+0x2A4) && *(int *)(data + 0x2AC)) {
-            if (*(int *)(data + 0x294)==-1) {
+        if (data->sees_target==1 && fast_dec_word_timer(&data->timer_2A4) && data->can_attack) {
+            if (data->launch_path==-1) {
                 moby_set_state(self,6,2);
-                self->position[2]=*(float *)(data + 0x28C);
+                self->position[2]=data->unk_28C;
                 if (self->next_seq!=2) anim_start_blended_pal(self,2,0,4);
             } else moby_set_state(self,4,2);
-        } else if (*(short *)(data + 0x276)) {
+        } else if (data->was_hit) {
             moby_set_state(self,3,1);
-            *(short *)(data + 0x276)=0;
-            if (*(short *)(data + 0x270)<250) *(short *)(data + 0x270)=PAL_FRAMES(math_random_int_range(480,600));
+            data->was_hit=0;
+            if (data->call_delay<250) data->call_delay=PAL_FRAMES(math_random_int_range(480,600));
         }
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 1:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
-        if ((*(int *)(data + 0x258)==1 || *(int *)(data + 0x25C)==1) && *(int *)(data + 0x2AC)) {
-            if (*(int *)(data + 0x294)!=-1) moby_set_state(self,4,2);
+        if ((data->sees_target==1 || data->sees_target_2==1) && data->can_attack) {
+            if (data->launch_path!=-1) moby_set_state(self,4,2);
             else {
                 moby_set_state(self,6,2);
-                self->position[2]=*(float *)(data + 0x28C);
+                self->position[2]=data->unk_28C;
                 if (self->next_seq!=2) anim_start_blended_pal(self,2,0,4);
             }
         }
@@ -78,21 +79,21 @@ void flyer_update_states_pal(Moby *self)
     case 2:
         if (flag_set_second_pending(self))
             moby_set_controller_speed_limits(self,PAL_ACCEL(0.006666667f),PAL_SPEED(PER_SEC(4)),PAL_SPEED(PER_SEC(DEG(2880))),PAL_SPEED(PER_SEC(DEG(2880))));
-        if (*(int *)(data + 0x258)!=1 && *(int *)(data + 0x25C)!=1 && self->state!=4) {
+        if (data->sees_target!=1 && data->sees_target_2!=1 && self->state!=4) {
             moby_set_state(self,1,1);
             if (self->next_seq) anim_start_blended_pal(self,0,0,17);
-            *(short *)(data + 0x270)=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
+            data->call_delay=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
         }
         break;
     case 3:
-        flags=moby_dispatch_action_by_kind_pal(self,data+0x60);
+        flags=moby_dispatch_action_by_kind_pal(self,&data->reaction);
         if (flags&1) {
-            n=*(int *)(data + 0x2A8);
+            n=data->voice;
             if (n!=-1) {
                 sound=VOICE_ROW(n);
                 if ((char *)sound->voice.moby==self && sound->voice.state) snd_stop_voice(n);
             }
-            *(int *)(data + 0x2A8)=-1;
+            data->voice=-1;
             part_spawn_explosion_pal(self->position,0,0,0,0,20,45,1,0.3f,20.0f,1,0,0,0);
             PlayMobySound(0,0,self);
             SetDeathBits_pal(self,0,3);
@@ -100,13 +101,13 @@ void flyer_update_states_pal(Moby *self)
             return;
         }
         if (flags&2) {
-            if (*(int *)(data + 0x258)==1 || *(int *)(data + 0x25C)==1) {
+            if (data->sees_target==1 || data->sees_target_2==1) {
                 moby_set_state(self,5,2);
                 if (self->next_seq) anim_start_blended_pal(self,0,0,4);
-                if (*(int *)(data + 0x294)!=-1) moby_set_state(self,4,2);
+                if (data->launch_path!=-1) moby_set_state(self,4,2);
             } else {
                 moby_set_state(self,3,1);
-                *(short *)(data + 0x270)=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
+                data->call_delay=(((int)(math_random_int_range(580,600)) * 5 + 2) / 6);
             }
         }
         break;
@@ -116,39 +117,39 @@ void flyer_update_states_pal(Moby *self)
         if (self->state_time>=26) {
             if (self->next_seq) anim_start_blended_pal(self,0,0,4);
             moby_set_state(self,2,-1);
-            self->position[2]=*(float *)(data + 0x28C);
+            self->position[2]=data->unk_28C;
         } else {
             f=FastSin((float)self->state_time*0.14842157f)*0.02f;
-            if (self->position[2]>*(float *)(data + 0x28C)) self->position[2]-=f;
+            if (self->position[2]>data->unk_28C) self->position[2]-=f;
             else self->position[2]+=f;
         }
         break;
     case 4:
-        path=(char *)g_paths[*(int *)(data + 0x294)];
-        if (*(int *)(data + 0x298)>=path->count) {
-            *(int *)(data + 0x294)=-1;
-            *(float *)(data + 0x28C)=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
+        path=(char *)g_paths[data->launch_path];
+        if (data->path_point>=path->count) {
+            data->launch_path=-1;
+            data->unk_28C=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             moby_set_state(self,5,-1);
         } else {
-            qcopy(target,(char *)&path->points[*(int *)(data + 0x298)]);
+            qcopy(target,(char *)&path->points[data->path_point]);
             FastVecSub(delta,target,self->position);
-            vec_scale_to_length(delta,delta,*(float *)(data + 0x1C0));
+            vec_scale_to_length(delta,delta,data->move.speed);
             FastVecAdd(self->position,self->position,delta);
-            if (vec_distance_xy(self->position,target)<0.5f) (*(int *)(data + 0x298))++;
-            if (*(int *)(data + 0x298)>=path->count-6 && *(float *)(data + 0x1C0)>=0.120000005f)
-                *(float *)(data + 0x1C0)-=0.0032000002f;
+            if (vec_distance_xy(self->position,target)<0.5f) (data->path_point)++;
+            if (data->path_point>=path->count-6 && data->move.speed>=0.120000005f)
+                data->move.speed-=0.0032000002f;
             height=coll_probe_ground_height_below(self->position,0,0.5f)+0.5f;
             if (self->position[2]<height) self->position[2]=height;
-            *(float *)(data + 0x28C)=self->position[2];
+            data->unk_28C=self->position[2];
             light_moby_from_zones(self);
         }
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 5:
         savedHeight=self->position[2];
-        moby_turn_toward_target_and_step_pal(self,data+0x230,*(float *)(data + 0x290));
+        moby_turn_toward_target_and_step_pal(self,(u8 *)data+0x230,data->turn_speed);
         self->position[2]=savedHeight;
-        if (vec_distance_xy(self->position,*(char **)(data + 0x240)+0x10)<1.3f) moby_set_state(self,7,-1);
+        if (vec_distance_xy(self->position,*(char **)((u8 *)data + 0x240)+0x10)<1.3f) moby_set_state(self,7,-1);
         self->rot[2]=FastAddRotations(self->rot[2],DEG(2));
         break;
     case 6:
@@ -160,9 +161,9 @@ void flyer_update_states_pal(Moby *self)
     case 8:
         height=1.75f;
         self->anim_speed=height;
-        for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,*(float *)(data + 0x2B0),1,1.0f,0,1,0);
+        for (i=0;i<4;i++) coll_test_hit_at_bone(self,i,0.17f,data->hit_damage,1,1.0f,0,1,0);
         if (g_hero.damage_source_moby==self) moby_set_state(self,9,-1);
-        if (vec_distance_xy(self->position,*(char **)(data + 0x240)+0x10)>1.3f && (float)self->state_time>120.0f) {
+        if (vec_distance_xy(self->position,*(char **)((u8 *)data + 0x240)+0x10)>1.3f && (float)self->state_time>120.0f) {
             if (self->next_seq) anim_start_blended_pal(self,0,0,12);
             moby_set_state(self,5,-1);
             self->anim_speed=1.0f;
@@ -189,6 +190,6 @@ void flyer_update_states_pal(Moby *self)
         }
         break;
     }
-    if (self->state!=4 && self->behavior==2 && self->position[2]<*(float *)(data + 0x28C)) self->position[2]=*(float *)(data + 0x28C);
+    if (self->state!=4 && self->behavior==2 && self->position[2]<data->unk_28C) self->position[2]=data->unk_28C;
     flyer_tick_timers_pal(self);
 }

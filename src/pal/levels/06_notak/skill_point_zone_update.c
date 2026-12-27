@@ -1,4 +1,5 @@
 #include "common.h"
+#include "moby_classes.h"
 #include "pal_frames.h"
 #include "structs/checkpoint.h"
 #include "game/math.h"
@@ -79,7 +80,7 @@ void skill_point_zone_update_pal(Moby *obj)
             if(g_hero.state.current==HERO_STATE_CRANK) vars->hero_cranked=1;
             if(vars->hero_cranked && g_hero.state.current!=HERO_STATE_CRANK) {
                 for(other=g_moby_list_head_l06;other;other=other->next) {
-                    if(other->oclass==0xb57 && fast_vec_dist(other->position,g_hero.motion.pos)<3.0f && *(float *)other->pvars!=1.0f && vars->hero_cranked) {
+                    if(other->oclass==MOBY_CLASS_BOLT_CRANK_2 && fast_vec_dist(other->position,g_hero.motion.pos)<3.0f && *(float *)other->pvars!=1.0f && vars->hero_cranked) {
                         vars->hero_cranked=0;
                         vars->line_kind++;
                         if(vars->line_kind==3 || vars->line_kind==6) subtitle_request_voice_line_pal(0x9e2,0x39);

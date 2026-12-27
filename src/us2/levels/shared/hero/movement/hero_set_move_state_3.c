@@ -56,7 +56,6 @@ s32 hero_set_move_state_l22_us2(s32 action, s32 animate) {
     f32 dir[4];
     f32 pos[4];
     Moby *hero_moby;
-    u8 *hit_52;
     SwingshotNodeVars *hit_29;
     Impact *hit_45;
     Impact *hit_44;

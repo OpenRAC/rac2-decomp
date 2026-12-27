@@ -650,7 +650,6 @@ extern int g_packet_buffer_size __attribute__((sda));
    update run, then store the sum of the two counters there. */
 void load_select_segment_update_world(int index)
 {
-
     g_scene_playback_part_table.cur = g_scene_playback_part_table.entry[index];
     load_relocate_world_object_parts();
     g_scene_playback_part_table.cur = g_map_scratch_buffer + g_packet_buffer_size;
@@ -696,7 +695,6 @@ void load_class_into_cache_slot_synced(void *id, void *slotIndex)
 /* Checks whether the class with this id is already in one of the three cache slots. Returns 1 if it is unknown or loaded. */
 s32 load_is_class_cached(s32 value) {
     s32 i = 0;
-    s32 *q;
     if (Fee2b87d1_D_0014B540.slots[0].oclass != value) {
         while (++i < 48) {
             if (Fee2b87d1_D_0014B540.slots[i].oclass == value) break;

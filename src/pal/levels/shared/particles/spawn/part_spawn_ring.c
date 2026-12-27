@@ -74,7 +74,7 @@ void part_spawn_ring_pal(Moby *object, void *position, int count,
         particle = part_spawn_trail(&frame.offset, &frame.velocity, &frame.acceleration, start_color, end_color,
                                kind, duration, size, -1);
         if (particle && (rand() & 1))
-            particle->blend = 0x48;
+            particle->blend = PARTICLE_ADDS;
         } while (--n != 0);
     }
 }

@@ -3,6 +3,8 @@
  * of its screens. The functions stay together because they are one compiled object.
  */
 #include "common.h"
+#include "enums/save_screen.h"
+#include "enums/message_mode.h"
 #include "enums/game_mode.h"
 #include "structs/menu.h"
 #include "structs/ui_us2.h"
@@ -74,8 +76,8 @@ void menu_update_pause_us2(void)
         g_menu_system.card_idle_frames = 0;
     }
     process_unlock_code_input_us2();
-    if ((g_save_menu_flags & 1) && (g_menu_system.state == MENU_IS_OPEN) && (g_level_loop_count >= 8)) {
-        if (!game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, 1, (int)g_menu_system.current, 0)) {
+    if ((g_save_menu_flags & SAVE_FLAG_CARD_REMOVED) && (g_menu_system.state == MENU_IS_OPEN) && (g_level_loop_count >= 8)) {
+        if (!game_mode_begin(GAME_MODE_MESSAGE, GAME_MODE_COMES_BACK, MESSAGE_MEMORY_CARD, (int)g_menu_system.current, 0)) {
             return;
         }
     }

@@ -7,7 +7,7 @@
 #include "vector_math.h"
 #include "structs/flight_motion.h"
 
-extern void space_enemy_spawn_pal(u8 *arg0, s32 a1);
+extern void space_enemy_spawn_pal(u8 *moby, s32 a1);
 
 /* Sets the Hrugis boss up: its state, health, size and timers (PAL copy of hrugis_boss_init). */
 void hrugis_boss_init_pal(Moby *moby) {

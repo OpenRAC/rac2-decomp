@@ -69,9 +69,9 @@ void cam_update_pivot_state_pal(Camera *moby, void *result)
         FastVecSub(state,state,result);
         FastVecScale(result,axis,FastVecDot(axis,state->eased));
         qcopy(state->pos_up,result);
-        if (state->mode!=11) {
+        if (state->mode!=FOLLOW_CAMERA_FATAL_FALL) {
             FollowCameraView *mode_data;
-            state->mode=11;
+            state->mode=FOLLOW_CAMERA_FATAL_FALL;
             qcopy(moby->type_data,moby);
             mode_data=moby->state_buf+0x20;
             mode_data->blend_frames=PAL_FRAMES(g_cam_pivot_mode_value);
@@ -83,7 +83,7 @@ void cam_update_pivot_state_pal(Camera *moby, void *result)
     case 2: {
         float angle;
         if (g_hero.state.current==HERO_STATE_WALL_JUMP || (g_hero.past_jump_apex && g_hero.ground_distance>0.2f && ((angle=cam_compute_signed_angle_to_point(moby,state->look_height))<g_cam_pivot_angle_limit_b || angle>g_cam_pivot_angle_limit_a))) {
-            state->mode=1;
+            state->mode=FOLLOW_CAMERA_FALL;
             state->blend_frames=g_cam_pivot_state_value_a;
             state->blend_rate=1.0f/IntToFloat(state->blend_frames);
         }
@@ -116,16 +116,16 @@ void cam_update_pivot_state_pal(Camera *moby, void *result)
         FastVecScale(&temp_vec,axis,scalar);
         FastVecSub(state,&base_vec,&temp_vec);
         if (FastDecTimer(&state->move_frames)) {
-            if (state->mode==9) {
-                state->mode=10; state->move_frames=PAL_FRAMES(g_cam_pivot_state_half);
+            if (state->mode==FOLLOW_CAMERA_SLAM) {
+                state->mode=FOLLOW_CAMERA_SLAM_ENDS; state->move_frames=PAL_FRAMES(g_cam_pivot_state_half);
                 qcopy(state->move_from,state->pos_up);
                 FastVecScale(&temp_vec,axis,state->move_offset);
                 FastVecSub(state->move_to,state->move_from,&temp_vec);
-            } else if (state->mode==6) {
-                state->mode=7; state->move_frames=PAL_FRAMES(g_cam_pivot_state_value_b);
+            } else if (state->mode==FOLLOW_CAMERA_HIGH_JUMP_UP) {
+                state->mode=FOLLOW_CAMERA_HIGH_JUMP_DOWN; state->move_frames=PAL_FRAMES(g_cam_pivot_state_value_b);
                 qcopy(state->move_to,state->move_from); qcopy(state->move_from,state->pos_up);
             } else {
-                state->mode=4; state->blend_frames=g_cam_pivot_state_value_c;
+                state->mode=FOLLOW_CAMERA_MOVE_DONE; state->blend_frames=g_cam_pivot_state_value_c;
                 state->blend_rate=1.0f/IntToFloat(state->blend_frames);
             }
         }

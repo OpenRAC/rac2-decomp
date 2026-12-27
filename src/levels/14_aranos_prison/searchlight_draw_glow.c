@@ -283,7 +283,7 @@ void pulsing_tint_update(Moby *self)
    leaves a load in a branch delay slot on $gp and every other load on `lui`/`lw`. */
 extern unsigned short *g_moby_group_lists_l14[];
 extern int g_moby_group_count_l14;
-extern unsigned char *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribute__((sda));
+extern Moby *D_L14_001B259C_base[3] __asm__("D_L14_001B259C") __attribute__((sda));
 
 /* Sets the flag bit (+0xBE, 4) of every entity in the id list the state's group word names,
    unless the word is -1. */
@@ -291,14 +291,14 @@ void moby_activate_group_entities(Moby *self)
 {
     LiftSceneVars *vars = self->pvars;
     unsigned short *id_entry;
-    unsigned char *entity;
+    Moby *entity;
 
     if (vars != 0 && vars->group_list != -1) {
         for (id_entry = g_moby_group_lists_l14[vars->group_list];
              (vars->group_list & 0xFF) != 0xFF && vars->group_list <= g_moby_group_count_l14 &&
              id_entry != 0 && ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l14[vars->group_list]);
              id_entry++) {
-            entity = D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8);
+            entity = &D_L14_001B259C_base[0][*id_entry & 0x7FFF];
             if (entity == 0)
                 break;
             moby_set_flag_bit(entity, 1);
@@ -352,7 +352,7 @@ void group_marker_update_pulse(Moby *self)
              self->group != 0xFF && self->group <= g_moby_group_count_l14 && id_entry != 0 &&
              ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l14[self->group]);
              id_entry++) {
-            member = (Moby *)(D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8));
+            member = &D_L14_001B259C_base[0][*id_entry & 0x7FFF];
             if (member == 0)
                 break;
             if (member->in_view != 0) {
@@ -397,7 +397,7 @@ void group_marker_draw(Moby *self)
     for (id_entry = list; self->group != 0xFF && self->group <= g_moby_group_count_l14 && id_entry != 0 &&
                 ((id_entry != 0 && (short)id_entry[-1] >= 0) || id_entry == g_moby_group_lists_l14[self->group]);
          id_entry++) {
-        member = (Moby *)(D_L14_001B259C_base[0] + ((*id_entry & 0x7FFF) << 8));
+        member = &D_L14_001B259C_base[0][*id_entry & 0x7FFF];
         if (member == 0)
             break;
         if (member->in_view != 0) {
